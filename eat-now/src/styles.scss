@@ -3329,6 +3329,152 @@ select.form-select,
 }
 
 /* ---------------------------------------------------------------
+  ANGULAR MATERIAL FORM FIELDS - 4px Border Radius, No Background
+--------------------------------------------------------------- */
+/* Outline appearance form fields */
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-container-shape: 4px !important;
+  --mdc-filled-text-field-container-color: transparent !important;
+  --mat-form-field-container-background-color: transparent !important;
+
+  .mdc-notched-outline {
+
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-radius: 4px !important;
+      border-color: #d1d5db !important;
+    }
+
+    .mdc-notched-outline__leading {
+      border-top-left-radius: 4px !important;
+      border-bottom-left-radius: 4px !important;
+      border-top-right-radius: 0 !important;
+      border-bottom-right-radius: 0 !important;
+    }
+
+    .mdc-notched-outline__trailing {
+      border-top-right-radius: 4px !important;
+      border-bottom-right-radius: 4px !important;
+      border-top-left-radius: 0 !important;
+      border-bottom-left-radius: 0 !important;
+    }
+  }
+
+  /* Input container - remove background */
+  .mat-mdc-text-field-wrapper {
+    border-radius: 4px !important;
+    background-color: transparent !important;
+
+    &:hover {
+      background-color: transparent !important;
+    }
+  }
+
+  .mdc-text-field--outlined {
+    border-radius: 4px !important;
+    background-color: transparent !important;
+
+    &:hover {
+      background-color: transparent !important;
+    }
+  }
+
+  .mdc-text-field--filled {
+    background-color: transparent !important;
+
+    &:not(.mdc-text-field--disabled) {
+      background-color: transparent !important;
+    }
+
+    &:hover {
+      background-color: transparent !important;
+    }
+  }
+
+  /* Remove the filled background indicator */
+  .mdc-text-field__ripple::before,
+  .mdc-text-field__ripple::after {
+    background-color: transparent !important;
+  }
+
+  .mat-mdc-form-field-focus-overlay {
+    background-color: transparent !important;
+    opacity: 0 !important;
+  }
+
+  /* Remove hover background */
+  &:hover {
+    .mat-mdc-form-field-focus-overlay {
+      background-color: transparent !important;
+      opacity: 0 !important;
+    }
+
+    .mat-mdc-text-field-wrapper {
+      background-color: transparent !important;
+    }
+  }
+
+  /* Remove focus background */
+  &.mat-focused {
+    .mat-mdc-form-field-focus-overlay {
+      background-color: transparent !important;
+      opacity: 0 !important;
+    }
+  }
+}
+
+/* Select dropdown panel */
+.mat-mdc-select-panel {
+  border-radius: 4px !important;
+  background-color: #ffffff !important;
+}
+
+/* Autocomplete panel */
+.mat-mdc-autocomplete-panel {
+  border-radius: 4px !important;
+  background-color: #ffffff !important;
+}
+
+/* Datepicker popup */
+.mat-datepicker-content {
+  border-radius: 4px !important;
+}
+
+/* Chip input */
+.mat-mdc-chip-grid {
+  .mdc-evolution-chip-set__chips {
+    .mat-mdc-chip {
+      border-radius: 4px !important;
+    }
+  }
+}
+
+/* Button toggle group */
+.mat-button-toggle-group {
+  border-radius: 4px !important;
+
+  .mat-button-toggle {
+    &:first-child {
+      border-top-left-radius: 4px !important;
+      border-bottom-left-radius: 4px !important;
+    }
+
+    &:last-child {
+      border-top-right-radius: 4px !important;
+      border-bottom-right-radius: 4px !important;
+    }
+  }
+}
+
+/* Slide toggle */
+.mat-mdc-slide-toggle {
+  .mdc-switch__track {
+    border-radius: 4px !important;
+  }
+}
+
+/* ---------------------------------------------------------------
   MOBILE APP SHELL STYLES
 --------------------------------------------------------------- */
 
