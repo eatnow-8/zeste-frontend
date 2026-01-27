@@ -40,80 +40,88 @@
 
     <!-- Desktop/Tablet: Table View -->
     <div class="desktop-view">
-      <div class="table-container">
-        <table class="case-table table-suppliers" role="table" aria-label="Suppliers">
-          <thead>
-            <tr>
-              <th scope="col">Supplier Name</th>
-              <th scope="col">Contact Person</th>
-              <th scope="col">Phone</th>
-              <th scope="col">Email</th>
-              <th scope="col">Status</th>
-              <th scope="col" class="text-center">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let supplier of pagedSuppliers; trackBy: trackBySupplierId" class="table-row-hover">
-              <!-- Supplier Name -->
-              <td class="f-14-m col-name">
-                <span class="text-truncate-cell" [title]="supplier.name">
-                  {{ supplier.name }}
-                </span>
-              </td>
+      <div class="table-container mat-elevation-z0">
+        <table mat-table [dataSource]="pagedSuppliers" class="mat-mdc-table" role="table" aria-label="Suppliers">
 
-              <!-- Contact Person -->
-              <td class="f-14-r col-contact">
-                <span class="text-truncate-cell" [title]="supplier.contactPerson || '-'">
-                  {{ supplier.contactPerson || '-' }}
-                </span>
-              </td>
+          <!-- Name Column -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Supplier Name</th>
+            <td mat-cell *matCellDef="let supplier" class="f-14-m">
+              <span class="text-truncate-cell" [title]="supplier.name">
+                {{ supplier.name }}
+              </span>
+            </td>
+          </ng-container>
 
-              <!-- Phone -->
-              <td class="f-14-r col-phone">
-                <span class="text-truncate-cell">
-                  {{ supplier.phone }}
-                </span>
-              </td>
+          <!-- Contact Person Column -->
+          <ng-container matColumnDef="contactPerson">
+            <th mat-header-cell *matHeaderCellDef>Contact Person</th>
+            <td mat-cell *matCellDef="let supplier" class="f-14-r">
+              <span class="text-truncate-cell" [title]="supplier.contactPerson || '-'">
+                {{ supplier.contactPerson || '-' }}
+              </span>
+            </td>
+          </ng-container>
 
-              <!-- Email -->
-              <td class="f-14-r col-email">
-                <span class="text-truncate-cell" [title]="supplier.email || '-'">
-                  {{ supplier.email || '-' }}
-                </span>
-              </td>
+          <!-- Phone Column -->
+          <ng-container matColumnDef="phone">
+            <th mat-header-cell *matHeaderCellDef>Phone</th>
+            <td mat-cell *matCellDef="let supplier" class="f-14-r">{{ supplier.phone }}</td>
+          </ng-container>
 
-              <!-- Status -->
-              <td class="col-status">
-                <span class="status-pill" [ngClass]="{
-                    'status-available': supplier.isActive,
-                    'status-maintenance': !supplier.isActive
-                  }">
-                  <span class="status-dot"></span>
-                  <span class="status-text">
-                    {{ supplier.isActive ? 'Active' : 'Inactive' }}
-                  </span>
-                </span>
-              </td>
+          <!-- Email Column -->
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef>Email</th>
+            <td mat-cell *matCellDef="let supplier" class="f-14-r">
+              <span class="text-truncate-cell" [title]="supplier.email || '-'">
+                {{ supplier.email || '-' }}
+              </span>
+            </td>
+          </ng-container>
 
-              <!-- Action -->
-              <td class="text-center col-action">
-                <div class="d-inline-flex align-items-center gap-2 action-icons">
-                  <button type="button" class="icon-btn" title="Edit" (click)="onEditSupplier(supplier)">
-                    <i class="bi bi-pencil-square"></i>
-                  </button>
-                  <button type="button" class="icon-btn" title="Delete" (click)="onDeleteSupplier(supplier)">
-                    <i class="bi bi-trash text-danger"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let supplier">
+              <span class="status-pill" [ngClass]="{
+                  'status-available': supplier.isActive,
+                  'status-maintenance': !supplier.isActive
+                }">
+                <span class="status-dot"></span>
+                <span class="status-text">{{ supplier.isActive ? 'Active' : 'Inactive' }}</span>
+              </span>
+            </td>
+          </ng-container>
 
-            <tr *ngIf="pagedSuppliers.length === 0">
-              <td colspan="6" class="text-center py-5 text-muted">
-                No suppliers found.
-              </td>
-            </tr>
-          </tbody>
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
+            <td mat-cell *matCellDef="let supplier" class="text-center">
+              <button mat-icon-button [matMenuTriggerFor]="menu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="onEditSupplier(supplier)">
+                  <mat-icon>edit</mat-icon>
+                  <span>Edit Supplier</span>
+                </button>
+                <button mat-menu-item (click)="onDeleteSupplier(supplier)">
+                  <mat-icon>trash</mat-icon>
+                  <span>Delete Supplier</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
+
+          <!-- Row shown when there is no matching data. -->
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell text-center py-5 text-muted" colspan="6">
+              No suppliers found.
+            </td>
+          </tr>
         </table>
       </div>
     </div>

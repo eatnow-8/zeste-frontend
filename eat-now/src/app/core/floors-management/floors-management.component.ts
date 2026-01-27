@@ -26,6 +26,7 @@ export class FloorsManagementComponent implements OnInit {
   private allFloors: Floor[] = [];
   public filteredFloors: Floor[] = [];
   public pagedFloors: Floor[] = [];
+  public displayedColumns: string[] = ['floorNo', 'description', 'status', 'actions'];
 
   constructor(private dialog: MatDialog) { }
 
@@ -125,35 +126,35 @@ export class FloorsManagementComponent implements OnInit {
   }
 
   private openFloorModal(floor?: Floor): void {
-  const dialogRef = this.dialog.open(FloorsManagementModalComponent, {
-    width: '520px',
-    maxWidth: '100vw',
-    height: '100vh',
-    position: { right: '0', top: '0' },
-    panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
-    hasBackdrop: true,
-    backdropClass: 'cdk-overlay-dark-backdrop',
-    disableClose: false,
-    autoFocus: false,
-    data: { floor: floor ? { ...floor } : null }
-  });
+    const dialogRef = this.dialog.open(FloorsManagementModalComponent, {
+      width: '520px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      disableClose: false,
+      autoFocus: false,
+      data: { floor: floor ? { ...floor } : null }
+    });
 
-  dialogRef.afterClosed().subscribe((result: Floor | undefined) => {
-    if (result) {
-      if (floor) {
-        // Edit: preserve original status
-        const idx = this.allFloors.findIndex(f => f.floorNo === floor.floorNo);
-        if (idx > -1) {
-          this.allFloors[idx] = { ...result, status: this.allFloors[idx].status };
+    dialogRef.afterClosed().subscribe((result: Floor | undefined) => {
+      if (result) {
+        if (floor) {
+          // Edit: preserve original status
+          const idx = this.allFloors.findIndex(f => f.floorNo === floor.floorNo);
+          if (idx > -1) {
+            this.allFloors[idx] = { ...result, status: this.allFloors[idx].status };
+          }
+        } else {
+          // Create: default to Active
+          this.allFloors.push({ ...result, status: 'Active' });
         }
-      } else {
-        // Create: default to Active
-        this.allFloors.push({ ...result, status: 'Active' });
+        this.applyAllFilters();
       }
-      this.applyAllFilters();
-    }
-  });
-}
+    });
+  }
 
   deleteFloor(floorNo: string): void {
     if (confirm(`Delete floor ${floorNo}?`)) {

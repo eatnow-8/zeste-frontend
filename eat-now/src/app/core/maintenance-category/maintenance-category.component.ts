@@ -28,6 +28,7 @@ export class MaintenanceCategoryComponent {
   private allCategories: MaintenanceCategory[] = [];
   public filteredCategories: MaintenanceCategory[] = [];
   public pagedCategories: MaintenanceCategory[] = [];
+  public displayedColumns: string[] = ['id', 'name', 'description', 'status', 'actions'];
 
   constructor(private dialog: MatDialog) { }
 
@@ -141,7 +142,7 @@ export class MaintenanceCategoryComponent {
   onEditCategory(category: MaintenanceCategory): void {
     const dialogRef = this.dialog.open(MaintenanceCategoryModalComponent, {
       width: '720px',
-    maxWidth: '100vw',
+      maxWidth: '100vw',
       height: '100vh',
       position: { right: '0', top: '0' },
       panelClass: 'custom-dialog-container',

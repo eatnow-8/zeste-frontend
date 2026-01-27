@@ -30,11 +30,12 @@ export class InventoryMovementsComponent implements OnInit {
   private allMovements: Movement[] = [];
   public filteredMovements: Movement[] = [];
   public pagedMovements: Movement[] = [];
+  public displayedColumns: string[] = ['date', 'item', 'type', 'quantity', 'reason', 'reference', 'performedBy', 'actions'];
 
   constructor(
     private dialog: MatDialog,
     private inventoryService: InventoryService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     // Subscribe to items (for item name / unit in list)

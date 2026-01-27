@@ -67,8 +67,9 @@ export class MenuComponent {
 
   public filteredMenuItems: MenuItem[] = [];
   public pagedMenuItems: MenuItem[] = [];
+  public displayedColumns: string[] = ['itemName', 'mealType', 'itemType', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog) {}
+  constructor(private dialog: MatDialog) { }
 
   ngOnInit(): void {
     this.applyFilters();

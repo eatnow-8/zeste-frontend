@@ -23,8 +23,9 @@ export class ExpensesCategoryComponent {
   private allCategories: MaintenanceCategory[] = [];
   public filteredCategories: MaintenanceCategory[] = [];
   public pagedCategories: MaintenanceCategory[] = [];
+  public displayedColumns: string[] = ['id', 'name', 'description', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog) {}
+  constructor(private dialog: MatDialog) { }
 
   ngOnInit(): void {
     // Seed sample data
@@ -107,8 +108,8 @@ export class ExpensesCategoryComponent {
   // ─────────────────────────────────── CRUD ───────────────────────────────────
   onAddNewMaintenance(): void {
     const dialogRef = this.dialog.open(ExpensesCategoryModalComponent, {
-       width: '720px',
-     maxWidth: '100vw',
+      width: '720px',
+      maxWidth: '100vw',
       height: '100vh',
       position: { right: '0', top: '0' },
       panelClass: 'custom-dialog-container',
@@ -135,8 +136,8 @@ export class ExpensesCategoryComponent {
 
   onEditCategory(category: MaintenanceCategory): void {
     const dialogRef = this.dialog.open(MaintenanceCategoryModalComponent, {
-     width: '720px',
-     maxWidth: '100vw',
+      width: '720px',
+      maxWidth: '100vw',
       height: '100vh',
       position: { right: '0', top: '0' },
       panelClass: 'custom-dialog-container',

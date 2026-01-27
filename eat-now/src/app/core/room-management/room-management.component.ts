@@ -2,6 +2,7 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { RoomManagementModalComponent, RoomDetails } from '../room-management-modal/room-management-modal.component';
+import { SelectionModel } from '@angular/cdk/collections';
 
 type RoomStatus = 'Available' | 'Occupied' | 'Maintenance';
 type CaseStatus = 'Open' | 'Closed' | 'On Hold';
@@ -37,7 +38,11 @@ export class RoomManagementComponent implements OnInit {
   public filteredRooms: RoomDetails[] = [];
   public pagedRooms: RoomDetails[] = [];
 
-  constructor(private dialog: MatDialog) {}
+  // Table Columns
+  public displayedColumns: string[] = ['roomNumber', 'type', 'floor', 'monthlyRent', 'amenities', 'status', 'actions'];
+  public selection = new SelectionModel<RoomDetails>(true, []);
+
+  constructor(private dialog: MatDialog) { }
 
   ngOnInit(): void {
     // Seed sample room data
@@ -122,6 +127,28 @@ export class RoomManagementComponent implements OnInit {
 
   trackByRoomNumber(_: number, room: RoomDetails): string {
     return room.roomNumber;
+  }
+
+  /** Whether the number of selected elements matches the total number of rows. */
+  isAllSelected() {
+    const numSelected = this.selection.selected.length;
+    const numRows = this.pagedRooms.length;
+    return numSelected === numRows;
+  }
+
+  /** Selects all rows if they are not all selected; otherwise clear selection. */
+  masterToggle() {
+    this.isAllSelected() ?
+      this.selection.clear() :
+      this.pagedRooms.forEach(row => this.selection.select(row));
+  }
+
+  /** The label for the checkbox on the passed row */
+  checkboxLabel(row?: RoomDetails): string {
+    if (!row) {
+      return `${this.isAllSelected() ? 'select' : 'deselect'} all`;
+    }
+    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.roomNumber}`;
   }
 
   /* ------------------- Core filtering + pagination ------------------- */

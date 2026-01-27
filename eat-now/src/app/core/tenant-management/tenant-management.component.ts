@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { TenantManagementModalComponent } from '../tenant-management-modal/tenant-management-modal.component';
+import { SelectionModel } from '@angular/cdk/collections';
 
 export interface Tenant {
   id?: string;
@@ -30,6 +31,10 @@ export class TenantManagementComponent {
   public filteredTenants: Tenant[] = [];
   public pagedTenants: Tenant[] = [];
 
+  // Table Columns
+  public displayedColumns: string[] = ['fullName', 'email', 'phone', 'roomNumber', 'checkinDate', 'monthlyRent', 'status', 'actions'];
+  public selection = new SelectionModel<Tenant>(true, []);
+
   // Filter: Fixed typo — "Inactive Chine" → "Inactive"
   public selectedCaseFilter: 'All' | 'Active' | 'Inactive' | 'Pending' = 'All';
 
@@ -38,7 +43,7 @@ export class TenantManagementComponent {
   public pageSize = 5;
   public currentPage = 1;
 
-  constructor(private dialog: MatDialog) {}
+  constructor(private dialog: MatDialog) { }
 
   ngOnInit(): void {
     this.allTenants = [
@@ -193,6 +198,28 @@ export class TenantManagementComponent {
 
   trackByTenantId(_: number, item: Tenant): string {
     return item.id ?? item.roomNumber;
+  }
+
+  /** Whether the number of selected elements matches the total number of rows. */
+  isAllSelected() {
+    const numSelected = this.selection.selected.length;
+    const numRows = this.pagedTenants.length;
+    return numSelected === numRows;
+  }
+
+  /** Selects all rows if they are not all selected; otherwise clear selection. */
+  masterToggle() {
+    this.isAllSelected() ?
+      this.selection.clear() :
+      this.pagedTenants.forEach(row => this.selection.select(row));
+  }
+
+  /** The label for the checkbox on the passed row */
+  checkboxLabel(row?: Tenant): string {
+    if (!row) {
+      return `${this.isAllSelected() ? 'select' : 'deselect'} all`;
+    }
+    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.fullName}`;
   }
 
   // Tenant Actions

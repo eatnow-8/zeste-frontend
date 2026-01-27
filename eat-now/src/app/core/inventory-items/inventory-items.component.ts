@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { InventoryItemsModalComponent } from '../inventory-items-modal/inventory-items-modal.component';
+import { SelectionModel } from '@angular/cdk/collections';
 
 export type ItemStatusFilter = 'All' | 'Active' | 'Inactive';
 
@@ -50,7 +51,11 @@ export class InventoryItemsComponent implements OnInit {
   public filteredItems: InventoryItem[] = [];
   public pagedItems: InventoryItem[] = [];
 
-  constructor(private dialog: MatDialog) {}
+  // Table Columns
+  public displayedColumns: string[] = ['name', 'categoryId', 'unitId', 'minStockLevel', 'costPrice', 'status', 'actions'];
+  public selection = new SelectionModel<InventoryItem>(true, []);
+
+  constructor(private dialog: MatDialog) { }
 
   ngOnInit(): void {
     // Seed sample categories
@@ -222,6 +227,28 @@ export class InventoryItemsComponent implements OnInit {
 
   trackByItemId(_: number, item: InventoryItem): string {
     return item.id;
+  }
+
+  /** Whether the number of selected elements matches the total number of rows. */
+  isAllSelected() {
+    const numSelected = this.selection.selected.length;
+    const numRows = this.pagedItems.length;
+    return numSelected === numRows;
+  }
+
+  /** Selects all rows if they are not all selected; otherwise clear selection. */
+  masterToggle() {
+    this.isAllSelected() ?
+      this.selection.clear() :
+      this.pagedItems.forEach(row => this.selection.select(row));
+  }
+
+  /** The label for the checkbox on the passed row */
+  checkboxLabel(row?: InventoryItem): string {
+    if (!row) {
+      return `${this.isAllSelected() ? 'select' : 'deselect'} all`;
+    }
+    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.name}`;
   }
 
   /* ------------------- Core filtering + pagination ------------------- */

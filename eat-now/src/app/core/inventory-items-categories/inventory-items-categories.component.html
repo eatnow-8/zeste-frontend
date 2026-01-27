@@ -43,63 +43,82 @@
 
     <!-- Desktop/Tablet: Table View -->
     <div class="desktop-view">
-      <div class="table-container">
-        <table class="case-table table-item-categories" role="table" aria-label="Item Categories">
-          <thead>
-            <tr>
-              <th scope="col">Category Name</th>
-              <th scope="col">Parent Category</th>
-              <th scope="col">Description</th>
-              <th scope="col">Status</th>
-              <th scope="col" class="text-center">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let category of pagedCategories; trackBy: trackByCategoryId" class="table-row-hover">
-              <td class="f-14-m col-name">
-                <span class="text-truncate-cell" [title]="category.name">
-                  {{ category.name }}
-                </span>
-              </td>
-              <td class="f-14-r col-parent">
-                <span class="text-truncate-cell">
-                  {{ getParentName(category.parentId) || '-' }}
-                </span>
-              </td>
-              <td class="f-14-r col-description">
-                <span class="text-truncate-cell" [title]="category.description || '-'">
-                  {{ category.description || '-' }}
-                </span>
-              </td>
-              <td class="col-status">
-                <span class="status-pill" [ngClass]="{
-                    'status-available': category.isActive,
-                    'status-maintenance': !category.isActive
-                  }">
-                  <span class="status-dot"></span>
-                  <span class="status-text">
-                    {{ category.isActive ? 'Active' : 'Inactive' }}
-                  </span>
-                </span>
-              </td>
-              <td class="text-center col-action">
-                <div class="d-inline-flex align-items-center gap-2 action-icons">
-                  <button type="button" class="icon-btn" title="Edit" (click)="onEditCategory(category)">
-                    <i class="bi bi-pencil-square"></i>
-                  </button>
-                  <button type="button" class="icon-btn" title="Delete" (click)="onDeleteCategory(category)">
-                    <i class="bi bi-trash text-danger"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
+      <div class="table-container mat-elevation-z0">
+        <table mat-table [dataSource]="pagedCategories" class="mat-mdc-table" role="table" aria-label="Item Categories">
 
-            <tr *ngIf="pagedCategories.length === 0">
-              <td colspan="5" class="text-center py-5 text-muted">
-                No categories found.
-              </td>
-            </tr>
-          </tbody>
+          <!-- Category Name Column -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Category Name</th>
+            <td mat-cell *matCellDef="let category" class="f-14-m">
+              <span class="text-truncate-cell" [title]="category.name">
+                {{ category.name }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Parent Category Column -->
+          <ng-container matColumnDef="parent">
+            <th mat-header-cell *matHeaderCellDef>Parent Category</th>
+            <td mat-cell *matCellDef="let category" class="f-14-r">
+              <span class="text-truncate-cell">
+                {{ getParentName(category.parentId) || '-' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Description Column -->
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef>Description</th>
+            <td mat-cell *matCellDef="let category" class="f-14-r">
+              <span class="text-truncate-cell" [title]="category.description || '-'">
+                {{ category.description || '-' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let category">
+              <span class="status-pill" [ngClass]="{
+                  'status-available': category.isActive,
+                  'status-maintenance': !category.isActive
+                }">
+                <span class="status-dot"></span>
+                <span class="status-text">{{ category.isActive ? 'Active' : 'Inactive' }}</span>
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
+            <td mat-cell *matCellDef="let category" class="text-center">
+              <button mat-icon-button [matMenuTriggerFor]="menu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="onEditCategory(category)">
+                  <mat-icon>edit</mat-icon>
+                  <span>Edit Category</span>
+                </button>
+                <button mat-menu-item (click)="onDeleteCategory(category)">
+                  <mat-icon>trash</mat-icon>
+                  <span>Delete Category</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
+
+          <!-- Row shown when there is no matching data. -->
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell text-center py-5 text-muted" colspan="5">
+              No categories found.
+            </td>
+          </tr>
         </table>
       </div>
     </div>

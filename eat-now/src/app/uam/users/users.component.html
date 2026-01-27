@@ -31,59 +31,85 @@
     <div class="toolbar-divider"></div>
 
     <!-- Table -->
-    <div class="table-container">
-      <table class="case-table table-7col" role="table" aria-label="Users">
-        <thead>
-          <tr>
-            <th scope="col">Room No</th>
-            <th scope="col">Room Type</th>
-            <th scope="col">Floor</th>
-            <th scope="col">Rent</th>
-            <th scope="col">Amenities</th>
-            <th scope="col">Status</th>
-            <th scope="col" class="text-center">Action</th>
-          </tr>
-        </thead>
+    <div class="table-container mat-elevation-z0">
+      <table mat-table [dataSource]="pagedRooms" class="mat-mdc-table" role="table" aria-label="Users">
 
-        <tbody>
-          <tr *ngFor="let room of pagedRooms; trackBy: trackByRoomNumber" class="table-row-hover">
-            <td class="f-14-m">{{ room.roomNumber }}</td>
-            <td class="f-14-r">{{ room.type }}</td>
-            <td class="f-14-r">{{ room.floor }}</td>
-            <td class="f-14-r">
-              {{ room.monthlyRent | currency:'INR':'symbol':'1.0-0' }}
-            </td>
-            <td class="f-14-r text-capitalize">
-              {{ room.amenities.length ? room.amenities.join(', ') : '-' }}
-            </td>
-            <td>
-              <span class="status-pill" [ngClass]="{
-                  'status-available': room.status === 'Available',
-                  'status-occupied': room.status === 'Occupied',
-                  'status-maintenance': room.status === 'Maintenance'
-                }">
-                <span class="status-dot"></span>
-                {{ room.status }}
-              </span>
-            </td>
-            <td class="text-center">
-              <div class="d-inline-flex align-items-center gap-3 action-icons">
-                <button type="button" class="btn-icon icon-btn" title="Edit" (click)="onEditRoom(room)">
-                  <i class="bi bi-pencil-square"></i>
-                </button>
-                <button type="button" class="btn-icon icon-btn" title="Delete" (click)="onDeleteRoom(room)">
-                  <i class="bi bi-trash text-danger"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
 
-          <tr *ngIf="pagedRooms.length === 0">
-            <td colspan="7" class="text-center py-4 text-muted">
-              No users found.
-            </td>
-          </tr>
-        </tbody>
+
+        <!-- Room No Column -->
+        <ng-container matColumnDef="roomNumber">
+          <th mat-header-cell *matHeaderCellDef>Room No</th>
+          <td mat-cell *matCellDef="let room" class="f-14-m">{{ room.roomNumber }}</td>
+        </ng-container>
+
+        <!-- Room Type Column -->
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Room Type</th>
+          <td mat-cell *matCellDef="let room" class="f-14-r">{{ room.type }}</td>
+        </ng-container>
+
+        <!-- Floor Column -->
+        <ng-container matColumnDef="floor">
+          <th mat-header-cell *matHeaderCellDef>Floor</th>
+          <td mat-cell *matCellDef="let room" class="f-14-r">{{ room.floor }}</td>
+        </ng-container>
+
+        <!-- Rent Column -->
+        <ng-container matColumnDef="monthlyRent">
+          <th mat-header-cell *matHeaderCellDef>Rent</th>
+          <td mat-cell *matCellDef="let room" class="f-14-r">
+            {{ room.monthlyRent | currency:'INR':'symbol':'1.0-0' }}
+          </td>
+        </ng-container>
+
+        <!-- Amenities Column -->
+        <ng-container matColumnDef="amenities">
+          <th mat-header-cell *matHeaderCellDef>Amenities</th>
+          <td mat-cell *matCellDef="let room" class="f-14-r text-capitalize">
+            {{ room.amenities.length ? room.amenities.join(', ') : '-' }}
+          </td>
+        </ng-container>
+
+        <!-- Status Column (Toggle Style) -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Enable/Disable</th>
+          <td mat-cell *matCellDef="let room">
+            <mat-slide-toggle [checked]="room.status === 'Available'" [color]="'accent'"
+              (click)="$event.stopPropagation()">
+            </mat-slide-toggle>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
+          <td mat-cell *matCellDef="let room" class="text-center">
+            <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu">
+              <button mat-menu-item (click)="onEditRoom(room)">
+                <mat-icon>edit</mat-icon>
+                <span>Edit User</span>
+              </button>
+              <button mat-menu-item (click)="onDeleteRoom(room)">
+                <mat-icon>trash</mat-icon>
+                <span>Delete User</span>
+              </button>
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover">
+        </tr>
+
+        <!-- Row shown when there is no matching data. -->
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell text-center py-4 text-muted" colspan="8">
+            No users found.
+          </td>
+        </tr>
       </table>
     </div>
 

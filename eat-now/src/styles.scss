@@ -948,13 +948,13 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   background: var(--card-background) !important;
   color: var(--text-color) !important;
   border-color: var(--card-border) !important;
-  border-radius: 12px !important;
-  /* Perfect rounded corners */
+  border-radius: 0 !important;
+  /* Square headers */
 }
 
 /* Perfect Table Design from Image */
 .mat-mdc-table {
-  border-radius: 12px !important;
+  border-radius: 0 !important;
   overflow: hidden !important;
   border: 1px solid var(--card-border) !important;
   box-shadow: var(--shadow-sm) !important;
@@ -988,42 +988,70 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   }
 
   .mdc-data-table__row {
-    height: 52px !important;
+    height: 56px !important;
     transition: background-color 0.2s ease;
 
     &:hover {
-      background-color: var(--surface-hover) !important;
+      background-color: #F8FAFC !important;
     }
   }
 
   .mdc-data-table__cell {
     font-size: 14px !important;
-    color: var(--text-color) !important;
-    border-bottom: 1px solid var(--card-border) !important;
+    color: #334155 !important;
+    border-bottom: 1px solid #E2E8F0 !important;
     padding: 0 16px !important;
+    vertical-align: middle !important;
   }
 
-  /* Action Links in Table */
-  .action-link {
-    font-weight: 500;
-    text-decoration: underline;
-    font-size: 13px;
-    cursor: pointer;
+  /* Action Menu Button */
+  .mat-mdc-button,
+  .mat-mdc-icon-button {
+    color: #64748B !important;
 
-    &.view {
-      color: var(--brand-primary);
-    }
-
-    &.delete {
-      color: #f05252;
-      margin-left: 8px;
+    &:hover {
+      background-color: #F1F5F9 !important;
     }
   }
+}
+
+/* Checkbox Styling to match image */
+.mat-mdc-checkbox {
+  --mdc-checkbox-unselected-icon-color: #CBD5E1;
+  --mdc-checkbox-selected-focus-icon-color: var(--brand-primary);
+  --mdc-checkbox-selected-hover-icon-color: var(--brand-primary);
+  --mdc-checkbox-selected-icon-color: var(--brand-primary);
+  --mdc-checkbox-selected-pressed-icon-color: var(--brand-primary);
+}
+
+/* Slide Toggle (Switch) Styling to match image */
+.mat-mdc-slide-toggle {
+  --mdc-switch-selected-handle-color: #FFFFFF;
+  --mdc-switch-selected-track-color: #10B981;
+  /* Green from image */
+  --mdc-switch-unselected-handle-color: #FFFFFF;
+  --mdc-switch-unselected-track-color: #E2E8F0;
+
+  &.mat-checked {
+    .mdc-switch__track {
+      background-color: #10B981 !important;
+      border-color: #10B981 !important;
+    }
+  }
+}
+
+/* Radio Button Styling */
+.mat-mdc-radio-button {
+  --mdc-radio-selected-focus-icon-color: var(--brand-primary);
+  --mdc-radio-selected-hover-icon-color: var(--brand-primary);
+  --mdc-radio-selected-icon-color: var(--brand-primary);
+  --mdc-radio-selected-pressed-icon-color: var(--brand-primary);
 }
 
 .mat-mdc-card {
   border: 1px solid var(--card-border) !important;
   box-shadow: none !important;
+  border-radius: 0 !important;
 }
 
 /* ---------------------------------------------------------------
@@ -1174,7 +1202,7 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
 .case-card {
   border: 1px solid var(--card-border);
   background: var(--card-background);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 16px;
 }
 
@@ -1191,7 +1219,7 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
 .table-container {
   width: 100%;
   overflow: auto;
-  border-radius: 8px;
+  border-radius: 0;
   border: 1px solid var(--card-border);
   background-color: var(--card-background);
 }

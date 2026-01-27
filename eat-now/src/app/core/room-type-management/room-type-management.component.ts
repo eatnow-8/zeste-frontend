@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { RoomTypeManagementModalComponent } from '../room-type-management-modal/room-type-management-modal.component';
+import { SelectionModel } from '@angular/cdk/collections';
 
 export interface RoomType {
   roomType: string;
@@ -27,6 +28,10 @@ export class RoomTypeManagementComponent implements OnInit {
   private allRoomTypes: RoomType[] = [];
   public filteredRoomTypes: RoomType[] = [];
   public pagedRoomTypes: RoomType[] = [];
+
+  // Table Columns
+  public displayedColumns: string[] = ['roomType', 'beds', 'description', 'actions'];
+  public selection = new SelectionModel<RoomType>(true, []);
 
   constructor(private dialog: MatDialog) { }
 
@@ -107,6 +112,28 @@ export class RoomTypeManagementComponent implements OnInit {
 
   trackByRoomType(_: number, item: RoomType): string {
     return item.roomType;
+  }
+
+  /** Whether the number of selected elements matches the total number of rows. */
+  isAllSelected() {
+    const numSelected = this.selection.selected.length;
+    const numRows = this.pagedRoomTypes.length;
+    return numSelected === numRows;
+  }
+
+  /** Selects all rows if they are not all selected; otherwise clear selection. */
+  masterToggle() {
+    this.isAllSelected() ?
+      this.selection.clear() :
+      this.pagedRoomTypes.forEach(row => this.selection.select(row));
+  }
+
+  /** The label for the checkbox on the passed row */
+  checkboxLabel(row?: RoomType): string {
+    if (!row) {
+      return `${this.isAllSelected() ? 'select' : 'deselect'} all`;
+    }
+    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.roomType}`;
   }
 
   onAddNewRoom(): void {

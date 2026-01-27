@@ -30,8 +30,9 @@ export class InventoryItemsCategoriesComponent implements OnInit {
   private allCategories: InventoryCategory[] = [];
   public filteredCategories: InventoryCategory[] = [];
   public pagedCategories: InventoryCategory[] = [];
+  public displayedColumns: string[] = ['name', 'parent', 'description', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog) {}
+  constructor(private dialog: MatDialog) { }
 
   ngOnInit(): void {
     // Seed sample category data

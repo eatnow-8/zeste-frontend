@@ -56,55 +56,89 @@
         <ng-container *ngIf="pagedBeds.length > 0; else emptyState">
             <!-- Desktop Table View -->
             <div class="desktop-view">
-                <div class="table-container">
-                    <table class="case-table" role="table" aria-label="Beds">
-                        <thead>
-                            <tr>
-                                <th>Bed No</th>
-                                <th>Room No</th>
-                                <th>Floor</th>
-                                <th>Type</th>
-                                <th>Rent</th>
-                                <th>Amenities</th>
-                                <th>Status</th>
-                                <th class="text-center">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let bed of pagedBeds; trackBy: trackById">
-                                <td class="f-14-m col-bed-no">{{ bed.bedNumber }}</td>
-                                <td class="f-14-r col-room-no">{{ bed.roomNumber }}</td>
-                                <td class="f-14-r col-floor">{{ bed.floor }}</td>
-                                <td class="f-14-r col-type">{{ bed.roomType }}</td>
-                                <td class="f-14-r col-rent">₹{{ bed.rent }}</td>
-                                <td class="col-amenities">
-                                    <div class="amenity-tags-wrapper">
-                                        <span class="amenity-tag" *ngFor="let a of bed.amenities.slice(0, 2)">
-                                            {{ a }}
-                                        </span>
-                                        <span class="amenity-tag more-tag" *ngIf="bed.amenities.length > 2">
-                                            +{{ bed.amenities.length - 2 }}
-                                        </span>
-                                    </div>
-                                </td>
-                                <td class="col-status">
-                                    <span class="status-pill" [ngClass]="'status-' + bed.status.toLowerCase()">
-                                        <span class="status-dot"></span>
-                                        <span class="status-text">{{ bed.status }}</span>
+                <div class="table-container mat-elevation-z0">
+                    <table mat-table [dataSource]="pagedBeds" class="mat-mdc-table" role="table" aria-label="Beds">
+
+
+
+                        <!-- Bed No Column -->
+                        <ng-container matColumnDef="bedNumber">
+                            <th mat-header-cell *matHeaderCellDef>Bed No</th>
+                            <td mat-cell *matCellDef="let bed" class="f-14-m">{{ bed.bedNumber }}</td>
+                        </ng-container>
+
+                        <!-- Room No Column -->
+                        <ng-container matColumnDef="roomNumber">
+                            <th mat-header-cell *matHeaderCellDef>Room No</th>
+                            <td mat-cell *matCellDef="let bed" class="f-14-r">{{ bed.roomNumber }}</td>
+                        </ng-container>
+
+                        <!-- Floor Column -->
+                        <ng-container matColumnDef="floor">
+                            <th mat-header-cell *matHeaderCellDef>Floor</th>
+                            <td mat-cell *matCellDef="let bed" class="f-14-r">{{ bed.floor }}</td>
+                        </ng-container>
+
+                        <!-- Type Column -->
+                        <ng-container matColumnDef="roomType">
+                            <th mat-header-cell *matHeaderCellDef>Type</th>
+                            <td mat-cell *matCellDef="let bed" class="f-14-r">{{ bed.roomType }}</td>
+                        </ng-container>
+
+                        <!-- Rent Column -->
+                        <ng-container matColumnDef="rent">
+                            <th mat-header-cell *matHeaderCellDef>Rent</th>
+                            <td mat-cell *matCellDef="let bed" class="f-14-r">₹{{ bed.rent }}</td>
+                        </ng-container>
+
+                        <!-- Amenities Column -->
+                        <ng-container matColumnDef="amenities">
+                            <th mat-header-cell *matHeaderCellDef>Amenities</th>
+                            <td mat-cell *matCellDef="let bed">
+                                <div class="amenity-tags-wrapper">
+                                    <span class="amenity-tag" *ngFor="let a of bed.amenities.slice(0, 2)">
+                                        {{ a }}
                                     </span>
-                                </td>
-                                <td class="text-center col-action">
-                                    <div class="action-icons d-inline-flex align-items-center gap-2">
-                                        <button class="icon-btn" (click)="onEditBed(bed)" title="Edit">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </button>
-                                        <button class="icon-btn" (click)="onDeleteBed(bed)" title="Delete">
-                                            <i class="bi bi-trash text-danger"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
+                                    <span class="amenity-tag more-tag" *ngIf="bed.amenities.length > 2">
+                                        +{{ bed.amenities.length - 2 }}
+                                    </span>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <!-- Status Column (Toggle Style) -->
+                        <ng-container matColumnDef="status">
+                            <th mat-header-cell *matHeaderCellDef>Enable/Disable</th>
+                            <td mat-cell *matCellDef="let bed">
+                                <mat-slide-toggle [checked]="bed.status === 'Available'" [color]="'accent'"
+                                    (click)="$event.stopPropagation()">
+                                </mat-slide-toggle>
+                            </td>
+                        </ng-container>
+
+                        <!-- Actions Column -->
+                        <ng-container matColumnDef="actions">
+                            <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
+                            <td mat-cell *matCellDef="let bed" class="text-center">
+                                <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+                                    <mat-icon>more_vert</mat-icon>
+                                </button>
+                                <mat-menu #menu="matMenu">
+                                    <button mat-menu-item (click)="onEditBed(bed)">
+                                        <mat-icon>edit</mat-icon>
+                                        <span>Edit Bed</span>
+                                    </button>
+                                    <button mat-menu-item (click)="onDeleteBed(bed)">
+                                        <mat-icon>trash</mat-icon>
+                                        <span>Delete Bed</span>
+                                    </button>
+                                </mat-menu>
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover">
+                        </tr>
                     </table>
                 </div>
             </div>

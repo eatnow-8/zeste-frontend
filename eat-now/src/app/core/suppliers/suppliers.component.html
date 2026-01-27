@@ -1,59 +1,99 @@
-<div class="p-5 section">
-    <mat-card class="p-5" style="background-color: #AE8E481A;">
-    </mat-card>
-    <mat-card class="p-2 mt-4">
-        <div class="d-flex align-items-center">
-            <div>
-              <mat-form-field appearance="outline" class="search-field ms-3 mt-3">
-                <mat-label>Search by</mat-label>
-                <input matInput>
-                <mat-icon matSuffix>search</mat-icon>
-              </mat-form-field>
+<div class="page-container suppliers-page">
+    <!-- Page Header -->
+    <mat-card class="case-card mb-4">
+        <mat-card-content>
+            <div class="page-header d-flex align-items-center justify-content-between">
+                <div class="page-header-title">
+                    <h1 class="page-title f-20-b mb-0">Suppliers</h1>
+                    <p class="subtitle f-12-r-07 mb-0">Manage your product and service suppliers</p>
+                </div>
+
+                <div class="page-header-actions">
+                    <button mat-raised-button color="primary" (click)="addSuppliers()" class="btn-create">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        <span class="btn-text">Add Supplier</span>
+                    </button>
+                </div>
             </div>
-            <div class="flex-grow-1"></div>
-            <div class="me-3">
-              <button mat-flat-button color="accent" style="height: 48px;width: 146px;" (click)="addSuppliers()">Add Suppliers</button>
-            </div>
-          </div>
+        </mat-card-content>
     </mat-card>
-    <div class="row mt-4 mb-5">
-        <div class="col">
-           
-            <table mat-table [dataSource]="dataSource" class="mat-elevation-z2">
-                <ng-container matColumnDef="supplierName">
-                    <th mat-header-cell *matHeaderCellDef class="table-header p-14-v1">Supplier Name</th>
-                    <td mat-cell *matCellDef="let element"> {{element.supplierName}} </td>
-                </ng-container>
-                <ng-container matColumnDef="shopType">
-                    <th mat-header-cell *matHeaderCellDef class="table-header p-14-v1"> Shop Type</th>
-                    <td mat-cell *matCellDef="let element">{{element.shopType}}</td>
-                </ng-container>
-                <ng-container matColumnDef="email">
-                    <th mat-header-cell *matHeaderCellDef class="table-header p-14-v1"> Email</th>
-                    <td mat-cell *matCellDef="let element">{{element.email}}</td>
-                </ng-container>
-                <ng-container matColumnDef="contactNumber">
-                    <th mat-header-cell *matHeaderCellDef class="table-header p-14-v1"> Contact Number</th>
-                    <td mat-cell *matCellDef="let element">{{element.contactNumber}}</td>
-                </ng-container>
-                <ng-container matColumnDef="status">
-                    <th mat-header-cell *matHeaderCellDef class="table-header p-14-v1"> Status</th>
-                    <td mat-cell *matCellDef="let element">{{element.status}}</td>
-                </ng-container>
-                <ng-container matColumnDef="actions">
-                    <th mat-header-cell *matHeaderCellDef class="table-header p-14-v1"> Actions </th>
-                    <td mat-cell *matCellDef="let element">
-                        <span class="me-3" (click)="supplierInq(element)"><i
-                                class="bi bi-pencil-fill cursor-pointer"></i></span>
-                    </td>
-                </ng-container>
-                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-            </table>
-            &nbsp;
-            <mat-paginator [pageIndex]="pageNumber" [length]="totalElements" [pageSize]="pageSize"
-            [pageSizeOptions]="[10, 20, 50]" (page)="pageEvent = getPagination($event)" showFirstLastButtons>
-          </mat-paginator>
-        </div>
-    </div>
+
+    <!-- Table Section -->
+    <mat-card class="case-card">
+        <mat-card-content>
+            <div class="table-container mat-elevation-z0">
+                <table mat-table [dataSource]="dataSource" class="mat-mdc-table" role="table" aria-label="Suppliers">
+
+                    <!-- Supplier Name Column -->
+                    <ng-container matColumnDef="supplierName">
+                        <th mat-header-cell *matHeaderCellDef>Supplier Name</th>
+                        <td mat-cell *matCellDef="let element" class="f-14-m">{{element.supplierName}}</td>
+                    </ng-container>
+
+                    <!-- Shop Type Column -->
+                    <ng-container matColumnDef="shopType">
+                        <th mat-header-cell *matHeaderCellDef>Shop Type</th>
+                        <td mat-cell *matCellDef="let element" class="f-14-r">{{element.shopType}}</td>
+                    </ng-container>
+
+                    <!-- Email Column -->
+                    <ng-container matColumnDef="email">
+                        <th mat-header-cell *matHeaderCellDef>Email</th>
+                        <td mat-cell *matCellDef="let element" class="f-14-r">{{element.email}}</td>
+                    </ng-container>
+
+                    <!-- Contact Number Column -->
+                    <ng-container matColumnDef="contactNumber">
+                        <th mat-header-cell *matHeaderCellDef>Contact Number</th>
+                        <td mat-cell *matCellDef="let element" class="f-14-r">{{element.contactNumber}}</td>
+                    </ng-container>
+
+                    <!-- Status Column -->
+                    <ng-container matColumnDef="status">
+                        <th mat-header-cell *matHeaderCellDef>Status</th>
+                        <td mat-cell *matCellDef="let element">
+                            <span class="status-pill" [ngClass]="{
+                                'status-available': element.status === 'Active' || element.status === 'Enabled',
+                                'status-occupied': element.status === 'Pending',
+                                'status-maintenance': element.status === 'Inactive' || element.status === 'Disabled'
+                            }">
+                                <span class="status-dot"></span>
+                                <span class="status-text">{{element.status}}</span>
+                            </span>
+                        </td>
+                    </ng-container>
+
+                    <!-- Actions Column -->
+                    <ng-container matColumnDef="actions">
+                        <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
+                        <td mat-cell *matCellDef="let element" class="text-center">
+                            <button mat-icon-button [matMenuTriggerFor]="menu">
+                                <mat-icon>more_vert</mat-icon>
+                            </button>
+                            <mat-menu #menu="matMenu">
+                                <button mat-menu-item (click)="supplierInq(element)">
+                                    <mat-icon>edit</mat-icon>
+                                    <span>Edit Supplier</span>
+                                </button>
+                            </mat-menu>
+                        </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
+
+                    <!-- No Data Row -->
+                    <tr class="mat-row" *matNoDataRow>
+                        <td class="mat-cell text-center py-5 text-muted" colspan="6">
+                            No suppliers found.
+                        </td>
+                    </tr>
+                </table>
+
+                <mat-paginator [pageIndex]="pageNumber" [length]="totalElements" [pageSize]="pageSize"
+                    [pageSizeOptions]="[10, 20, 50]" (page)="pageEvent = getPagination($event)" showFirstLastButtons>
+                </mat-paginator>
+            </div>
+        </mat-card-content>
+    </mat-card>
 </div>

@@ -58,8 +58,9 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
   private allOrders: PurchaseOrder[] = [];
   public filteredOrders: PurchaseOrder[] = [];
   public pagedOrders: PurchaseOrder[] = [];
+  public displayedColumns: string[] = ['orderNumber', 'supplier', 'orderDate', 'expectedDate', 'items', 'total', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog) {}
+  constructor(private dialog: MatDialog) { }
 
   ngOnInit(): void {
     // Seed suppliers

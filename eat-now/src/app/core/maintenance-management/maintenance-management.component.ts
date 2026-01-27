@@ -10,7 +10,7 @@ export interface MaintenanceIssue {
   priority: string;
   title: string;
   description: string;
-  status:string;
+  status: string;
   imageFile?: File;         // Actual file
   imagePreview?: string;    // Base64 for preview
   imageName?: string;       // Original filename
@@ -21,7 +21,7 @@ export interface MaintenanceIssue {
   styleUrl: './maintenance-management.component.scss'
 })
 export class MaintenanceManagementComponent {
-public selectedCaseFilter: 'All' | 'Open' | 'Closed' | 'On Hold' = 'All';
+  public selectedCaseFilter: 'All' | 'Open' | 'Closed' | 'On Hold' = 'All';
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -32,8 +32,9 @@ public selectedCaseFilter: 'All' | 'Open' | 'Closed' | 'On Hold' = 'All';
   private allCases: MaintenanceIssue[] = [];
   public filteredCases: MaintenanceIssue[] = [];
   public pagedCases: MaintenanceIssue[] = [];
+  public displayedColumns: string[] = ['roomNumber', 'tenantName', 'title', 'category', 'priority', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog) {}
+  constructor(private dialog: MatDialog) { }
 
   ngOnInit(): void {
     // Seed sample maintenance data
@@ -197,8 +198,8 @@ public selectedCaseFilter: 'All' | 'Open' | 'Closed' | 'On Hold' = 'All';
 
   onEdit(issue: MaintenanceIssue): void {
     const dialogRef = this.dialog.open(MaintenanceManagementModalComponent, {
-     width: '720px',
-     maxWidth: '100vw',
+      width: '720px',
+      maxWidth: '100vw',
       height: '100vh',
       position: { right: '0', top: '0' },
       panelClass: 'custom-dialog-container',
@@ -235,7 +236,7 @@ public selectedCaseFilter: 'All' | 'Open' | 'Closed' | 'On Hold' = 'All';
   }
 
 
-  
+
 
 }
 

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ExpensesManagementModalComponent } from '../expenses-management-modal/expenses-management-modal.component';
+import { SelectionModel } from '@angular/cdk/collections';
 
 export interface ExpenseItem {
   id: string;
@@ -34,11 +35,15 @@ export class ExpensesManagementComponent {
   public filteredExpenses: ExpenseItem[] = [];
   public pagedExpenses: ExpenseItem[] = [];
 
+  // Table Columns
+  public displayedColumns: string[] = ['title', 'category', 'amount', 'date', 'paymentMethod', 'vendor', 'actions'];
+  public selection = new SelectionModel<ExpenseItem>(true, []);
+
   // Categories & Payment Methods (for filtering & modal)
   public categories: string[] = ['Utilities', 'Maintenance', 'Supplies', 'Rent', 'Salaries', 'Others'];
   public paymentMethods: string[] = ['Cash', 'Bank Transfer', 'Credit Card', 'UPI', 'Cheque'];
 
-  constructor(private dialog: MatDialog) {}
+  constructor(private dialog: MatDialog) { }
 
   ngOnInit(): void {
     this.allExpenses = [
@@ -172,6 +177,28 @@ export class ExpensesManagementComponent {
     return item.id;
   }
 
+  /** Whether the number of selected elements matches the total number of rows. */
+  isAllSelected() {
+    const numSelected = this.selection.selected.length;
+    const numRows = this.pagedExpenses.length;
+    return numSelected === numRows;
+  }
+
+  /** Selects all rows if they are not all selected; otherwise clear selection. */
+  masterToggle() {
+    this.isAllSelected() ?
+      this.selection.clear() :
+      this.pagedExpenses.forEach(row => this.selection.select(row));
+  }
+
+  /** The label for the checkbox on the passed row */
+  checkboxLabel(row?: ExpenseItem): string {
+    if (!row) {
+      return `${this.isAllSelected() ? 'select' : 'deselect'} all`;
+    }
+    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.title}`;
+  }
+
   // --- Core Logic ---
   private applyAllFilters(): void {
     this.filteredExpenses = this.applyCategoryFilter(this.allExpenses, this.selectedCategoryFilter);
@@ -192,8 +219,8 @@ export class ExpensesManagementComponent {
   // --- CRUD Actions ---
   onAddNewExpenses(): void {
     const dialogRef = this.dialog.open(ExpensesManagementModalComponent, {
-     width: '720px',
-     maxWidth: '100vw',
+      width: '720px',
+      maxWidth: '100vw',
       height: '100vh',
       position: { right: '0', top: '0' },
       panelClass: 'custom-dialog-container',

@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { BedsManagementModalComponent } from '../beds-management-modal/beds-management-modal.component';
 import { Subscription } from 'rxjs';
 import { Bed, BedsService } from '../../shared/services/beds.service';
+import { SelectionModel } from '@angular/cdk/collections';
 
 @Component({
   selector: 'app-beds-management',
@@ -19,6 +20,10 @@ export class BedsManagementComponent implements OnInit, OnDestroy {
   private allBeds: Bed[] = [];
   public filteredBeds: Bed[] = [];
   public pagedBeds: Bed[] = [];
+
+  // Table Columns
+  public displayedColumns: string[] = ['bedNumber', 'roomNumber', 'floor', 'roomType', 'rent', 'amenities', 'status', 'actions'];
+  public selection = new SelectionModel<Bed>(true, []);
 
   private subscription: Subscription | null = null;
 
@@ -108,6 +113,28 @@ export class BedsManagementComponent implements OnInit, OnDestroy {
 
   trackById(_: number, item: Bed): string {
     return item.id;
+  }
+
+  /** Whether the number of selected elements matches the total number of rows. */
+  isAllSelected() {
+    const numSelected = this.selection.selected.length;
+    const numRows = this.pagedBeds.length;
+    return numSelected === numRows;
+  }
+
+  /** Selects all rows if they are not all selected; otherwise clear selection. */
+  masterToggle() {
+    this.isAllSelected() ?
+      this.selection.clear() :
+      this.pagedBeds.forEach(row => this.selection.select(row));
+  }
+
+  /** The label for the checkbox on the passed row */
+  checkboxLabel(row?: Bed): string {
+    if (!row) {
+      return `${this.isAllSelected() ? 'select' : 'deselect'} all`;
+    }
+    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.bedNumber}`;
   }
 
   private applyAllFilters(): void {

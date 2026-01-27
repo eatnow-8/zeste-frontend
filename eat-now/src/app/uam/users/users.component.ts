@@ -3,6 +3,7 @@ import { OPSMenu } from '../../shared/en-common-table/en-common-table.component'
 import { Router } from '@angular/router';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
+import { SelectionModel } from '@angular/cdk/collections';
 import { ApiService } from '../../common-library/services/api.service';
 import { HttpClient } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
@@ -47,7 +48,11 @@ export class UsersComponent implements OnInit {
   public filteredRooms: RoomDetails[] = [];
   public pagedRooms: RoomDetails[] = [];
 
-  constructor(private dialog: MatDialog,private router: Router) {}
+  // Table Columns
+  public displayedColumns: string[] = ['roomNumber', 'type', 'floor', 'monthlyRent', 'amenities', 'status', 'actions'];
+  public selection = new SelectionModel<RoomDetails>(true, []);
+
+  constructor(private dialog: MatDialog, private router: Router) { }
 
   ngOnInit(): void {
     // Seed sample room data
@@ -205,6 +210,28 @@ export class UsersComponent implements OnInit {
     return room.roomNumber;
   }
 
+  /** Whether the number of selected elements matches the total number of rows. */
+  isAllSelected() {
+    const numSelected = this.selection.selected.length;
+    const numRows = this.pagedRooms.length;
+    return numSelected === numRows;
+  }
+
+  /** Selects all rows if they are not all selected; otherwise clear selection. */
+  masterToggle() {
+    this.isAllSelected() ?
+      this.selection.clear() :
+      this.pagedRooms.forEach(row => this.selection.select(row));
+  }
+
+  /** The label for the checkbox on the passed row */
+  checkboxLabel(row?: RoomDetails): string {
+    if (!row) {
+      return `${this.isAllSelected() ? 'select' : 'deselect'} all`;
+    }
+    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.roomNumber}`;
+  }
+
   /* -------------------  Core filtering + pagination  ------------------- */
   private applyAllFilters(): void {
     this.filteredRooms = this.applyStatusFilter(this.allRooms, this.selectedStatusFilter);
@@ -228,10 +255,10 @@ export class UsersComponent implements OnInit {
   }
 
   onEditRoom(room: RoomDetails): void {
-   this.router.navigate(['/uam/user-details']);
+    this.router.navigate(['/uam/user-details']);
   }
 
-  
+
 
   onDeleteRoom(room: RoomDetails): void {
     if (confirm(`Delete room ${room.roomNumber}?`)) {

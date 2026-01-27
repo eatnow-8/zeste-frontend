@@ -313,4 +313,13 @@ export class ProductConfigComponent implements OnInit {
         }
         return '';
     }
+
+    get displayedColumns(): string[] {
+        const columns = ['name', 'description'];
+        if (this.selectedSubItem === 'room-type-management') {
+            columns.push('extra');
+        }
+        columns.push('actions');
+        return columns;
+    }
 }

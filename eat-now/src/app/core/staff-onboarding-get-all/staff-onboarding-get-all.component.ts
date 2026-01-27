@@ -36,11 +36,12 @@ export class StaffOnboardingGetAllComponent implements OnInit {
   private allStaff: StaffListItem[] = [];
   public filteredStaff: StaffListItem[] = [];
   public pagedStaff: StaffListItem[] = [];
+  public displayedColumns: string[] = ['employeeId', 'name', 'department', 'designation', 'contact', 'status', 'actions'];
 
   constructor(
     private dialog: MatDialog,
     public router: Router
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     // Seed sample staff data – fields match the onboarding popup

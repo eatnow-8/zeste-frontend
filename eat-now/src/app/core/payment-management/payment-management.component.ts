@@ -32,8 +32,9 @@ export class PaymentManagementComponent {
   private allPayments: PaymentItem[] = [];
   public filteredPayments: PaymentItem[] = [];
   public pagedPayments: PaymentItem[] = [];
+  public displayedColumns: string[] = ['tenantName', 'roomNumber', 'amount', 'paymentType', 'dueDate', 'paymentMethod', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog) {}
+  constructor(private dialog: MatDialog) { }
 
   ngOnInit(): void {
     // Sample data – matches the fields from the modal
@@ -227,7 +228,7 @@ export class PaymentManagementComponent {
 
   onEditPayment(payment: PaymentItem): void {
     const dialogRef = this.dialog.open(PaymentManagementModalComponent, {
-     width: '720px',
+      width: '720px',
       maxWidth: '100vw',
       height: '100vh',
       position: { right: '0', top: '0' },

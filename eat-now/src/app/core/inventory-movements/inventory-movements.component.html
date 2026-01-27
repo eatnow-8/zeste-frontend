@@ -35,97 +35,101 @@
 
     <!-- Desktop/Tablet: Table View -->
     <div class="desktop-view">
-      <div class="table-container">
-        <table class="case-table table-inventory-movements" role="table" aria-label="Inventory Movements">
-          <thead>
-            <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Item</th>
-              <th scope="col">Type</th>
-              <th scope="col">Qty</th>
-              <th scope="col">Reason</th>
-              <th scope="col">Reference</th>
-              <th scope="col">By</th>
-              <th scope="col" class="text-center">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let mv of pagedMovements; trackBy: trackByMovementId" class="table-row-hover">
-              <!-- Date -->
-              <td class="f-14-r col-date">
-                <span class="text-truncate-cell">
-                  {{ mv.date | date: 'dd MMM yy' }}
-                </span>
-                <div class="f-11-r text-muted time-text">
-                  {{ mv.date | date: 'h:mm a' }}
-                </div>
-              </td>
+      <div class="table-container mat-elevation-z0">
+        <table mat-table [dataSource]="pagedMovements" class="mat-mdc-table" role="table"
+          aria-label="Inventory Movements">
 
-              <!-- Item -->
-              <td class="f-14-m col-item">
-                <div class="text-truncate-cell" [title]="mv.itemName || getItemName(mv.itemId)">
-                  {{ mv.itemName || getItemName(mv.itemId) || 'Unknown' }}
-                </div>
-                <div class="f-11-r text-muted unit-text" *ngIf="getItemUnitName(mv.itemId)">
-                  {{ getItemUnitName(mv.itemId) }}
-                </div>
-              </td>
+          <!-- Date Column -->
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef>Date</th>
+            <td mat-cell *matCellDef="let mv" class="f-14-r">
+              <span>{{ mv.date | date: 'dd MMM yy' }}</span>
+              <div class="f-11-r text-muted time-text">{{ mv.date | date: 'h:mm a' }}</div>
+            </td>
+          </ng-container>
 
-              <!-- Type -->
-              <td class="col-type">
-                <span class="status-pill" [ngClass]="{
-                    'status-available': mv.type === 'IN',
-                    'status-occupied': mv.type === 'OUT'
-                  }">
-                  <span class="status-dot"></span>
-                  <span class="status-text">
-                    {{ mv.type === 'IN' ? 'In' : 'Out' }}
-                  </span>
-                </span>
-              </td>
+          <!-- Item Column -->
+          <ng-container matColumnDef="item">
+            <th mat-header-cell *matHeaderCellDef>Item</th>
+            <td mat-cell *matCellDef="let mv" class="f-14-m">
+              <div class="text-truncate-cell" [title]="mv.itemName || getItemName(mv.itemId)">
+                {{ mv.itemName || getItemName(mv.itemId) || 'Unknown' }}
+              </div>
+              <div class="f-11-r text-muted unit-text" *ngIf="getItemUnitName(mv.itemId)">
+                {{ getItemUnitName(mv.itemId) }}
+              </div>
+            </td>
+          </ng-container>
 
-              <!-- Quantity -->
-              <td class="f-14-r col-qty">
-                {{ mv.quantity }}
-              </td>
+          <!-- Type Column -->
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let mv">
+              <span class="status-pill" [ngClass]="{
+                  'status-available': mv.type === 'IN',
+                  'status-occupied': mv.type === 'OUT'
+                }">
+                <span class="status-dot"></span>
+                <span class="status-text">{{ mv.type === 'IN' ? 'In' : 'Out' }}</span>
+              </span>
+            </td>
+          </ng-container>
 
-              <!-- Reason -->
-              <td class="f-14-r col-reason">
-                <span class="text-truncate-cell" [title]="mv.reason">
-                  {{ mv.reason }}
-                </span>
-              </td>
+          <!-- Quantity Column -->
+          <ng-container matColumnDef="quantity">
+            <th mat-header-cell *matHeaderCellDef>Qty</th>
+            <td mat-cell *matCellDef="let mv" class="f-14-r">{{ mv.quantity }}</td>
+          </ng-container>
 
-              <!-- Reference -->
-              <td class="f-14-r col-ref">
-                <span class="text-truncate-cell">
-                  {{ mv.reference || '-' }}
-                </span>
-              </td>
+          <!-- Reason Column -->
+          <ng-container matColumnDef="reason">
+            <th mat-header-cell *matHeaderCellDef>Reason</th>
+            <td mat-cell *matCellDef="let mv" class="f-14-r">
+              <span class="text-truncate-cell" [title]="mv.reason">{{ mv.reason }}</span>
+            </td>
+          </ng-container>
 
-              <!-- Performed By -->
-              <td class="f-14-r col-by">
-                <span class="text-truncate-cell">
-                  {{ mv.performedBy || '-' }}
-                </span>
-              </td>
+          <!-- Reference Column -->
+          <ng-container matColumnDef="reference">
+            <th mat-header-cell *matHeaderCellDef>Reference</th>
+            <td mat-cell *matCellDef="let mv" class="f-14-r">
+              <span class="text-truncate-cell">{{ mv.reference || '-' }}</span>
+            </td>
+          </ng-container>
 
-              <!-- Action -->
-              <td class="text-center col-action">
-                <div class="d-inline-flex align-items-center gap-2 action-icons">
-                  <button type="button" class="icon-btn" title="Delete Movement" (click)="onDeleteMovement(mv)">
-                    <i class="bi bi-trash text-danger"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
+          <!-- Performed By Column -->
+          <ng-container matColumnDef="performedBy">
+            <th mat-header-cell *matHeaderCellDef>By</th>
+            <td mat-cell *matCellDef="let mv" class="f-14-r">
+              <span class="text-truncate-cell">{{ mv.performedBy || '-' }}</span>
+            </td>
+          </ng-container>
 
-            <tr *ngIf="pagedMovements.length === 0">
-              <td colspan="8" class="text-center py-5 text-muted">
-                No movements found.
-              </td>
-            </tr>
-          </tbody>
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
+            <td mat-cell *matCellDef="let mv" class="text-center">
+              <button mat-icon-button [matMenuTriggerFor]="menu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="onDeleteMovement(mv)">
+                  <mat-icon>trash</mat-icon>
+                  <span>Delete Movement</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
+
+          <!-- Row shown when there is no matching data. -->
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell text-center py-5 text-muted" colspan="8">
+              No movements found.
+            </td>
+          </tr>
         </table>
       </div>
     </div>

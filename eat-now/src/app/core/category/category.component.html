@@ -1,56 +1,87 @@
-<div class="p-5 section">
-<mat-card class="my-3">
-    <div>
-        <p class="f-16-m">Category</p>
-    </div>
-</mat-card>
-<mat-card>
-    <div class="d-flex justify-content-between">
-        <div>
-            <mat-form-field>
-                <input matInput placeholder="search">
-                <mat-icon matSuffix>search</mat-icon>
-            </mat-form-field>
-           
-        </div>
-        <button mat-flat-button color="accent" style="height: 48px;width: 146px;" (click)="addArea()">Add Category</button>
-    </div>
-</mat-card>
+<div class="page-container category-page">
+    <!-- Page Header -->
+    <mat-card class="case-card mb-4">
+        <mat-card-content>
+            <div class="page-header d-flex align-items-center justify-content-between">
+                <div class="page-header-title">
+                    <h1 class="page-title f-20-b mb-0">Categories</h1>
+                    <p class="subtitle f-12-r-07 mb-0">Organize your inventory with categories</p>
+                </div>
 
- <div class="row mt-4 mb-5">
-        <div class="col">
-            <table mat-table [dataSource]="dataSource" class="mat-elevation-z2">
-                <ng-container matColumnDef="id">
-                    <th mat-header-cell *matHeaderCellDef class="table-header p-14-v1">Category ID</th>
-                    <td mat-cell *matCellDef="let element"> {{element.id}} </td>
-                </ng-container>
-                <ng-container matColumnDef="categoryName">
-                    <th mat-header-cell *matHeaderCellDef class="table-header p-14-v1"> Category Name </th>
-                    <td mat-cell *matCellDef="let element">{{element.categoryName}}</td>
-                </ng-container>
-                <ng-container matColumnDef="description">
-                    <th mat-header-cell *matHeaderCellDef class="table-header p-14-v1"> Description</th>
-                    <td mat-cell *matCellDef="let element">{{element.description}}</td>
-                </ng-container>
-                  <ng-container matColumnDef="status">
-                    <th mat-header-cell *matHeaderCellDef class="table-header p-14-v1"> Status</th>
-                    <td mat-cell *matCellDef="let element">{{element.status}}</td>
-                </ng-container>
-                <ng-container matColumnDef="actions">
-                    <th mat-header-cell *matHeaderCellDef class="table-header p-14-v1"> Actions </th>
-                    <td mat-cell *matCellDef="let element">
-                        <span class="me-3" (click)="outletInq(element)"><i
-                                class="bi bi-pencil-fill cursor-pointer"></i></span>
-                    </td>
-                </ng-container>
-                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-            </table>
-            &nbsp;
-            <mat-paginator [pageIndex]="pageNumber" [length]="totalElements" [pageSize]="pageSize"
-            [pageSizeOptions]="[10, 20, 50]" (page)="pageEvent = getPagination($event)" showFirstLastButtons>
-          </mat-paginator>
-        </div>
-    </div>
+                <div class="page-header-actions">
+                    <button mat-raised-button color="primary" (click)="addArea()" class="btn-create">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        <span class="btn-text">Add Category</span>
+                    </button>
+                </div>
+            </div>
+        </mat-card-content>
+    </mat-card>
 
+    <!-- Table Section -->
+    <mat-card class="case-card">
+        <mat-card-content>
+            <div class="table-container mat-elevation-z0">
+                <table mat-table [dataSource]="dataSource" class="mat-mdc-table" role="table" aria-label="Categories">
+
+                    <ng-container matColumnDef="id">
+                        <th mat-header-cell *matHeaderCellDef>Category ID</th>
+                        <td mat-cell *matCellDef="let element" class="f-14-m">{{element.id}}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="categoryName">
+                        <th mat-header-cell *matHeaderCellDef>Category Name</th>
+                        <td mat-cell *matCellDef="let element" class="f-14-m">{{element.categoryName}}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="description">
+                        <th mat-header-cell *matHeaderCellDef>Description</th>
+                        <td mat-cell *matCellDef="let element" class="f-14-r">{{element.description}}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="status">
+                        <th mat-header-cell *matHeaderCellDef>Status</th>
+                        <td mat-cell *matCellDef="let element">
+                            <span class="status-pill" [ngClass]="{
+                                'status-available': element.status === 'Active',
+                                'status-maintenance': element.status !== 'Active'
+                            }">
+                                <span class="status-dot"></span>
+                                <span class="status-text">{{element.status}}</span>
+                            </span>
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="actions">
+                        <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
+                        <td mat-cell *matCellDef="let element" class="text-center">
+                            <button mat-icon-button [matMenuTriggerFor]="menu">
+                                <mat-icon>more_vert</mat-icon>
+                            </button>
+                            <mat-menu #menu="matMenu">
+                                <button mat-menu-item (click)="outletInq(element)">
+                                    <mat-icon>edit</mat-icon>
+                                    <span>Edit</span>
+                                </button>
+                            </mat-menu>
+                        </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
+
+                    <!-- No Data Row -->
+                    <tr class="mat-row" *matNoDataRow>
+                        <td class="mat-cell text-center py-5 text-muted" colspan="5">
+                            No categories found.
+                        </td>
+                    </tr>
+                </table>
+
+                <mat-paginator [pageIndex]="pageNumber" [length]="totalElements" [pageSize]="pageSize"
+                    [pageSizeOptions]="[10, 20, 50]" (page)="pageEvent = getPagination($event)" showFirstLastButtons>
+                </mat-paginator>
+            </div>
+        </mat-card-content>
+    </mat-card>
 </div>

@@ -46,11 +46,12 @@ export class RolesComponent implements OnInit {
   private allRooms: RoomDetails[] = [];
   public filteredRooms: RoomDetails[] = [];
   public pagedRooms: RoomDetails[] = [];
+  public displayedColumns: string[] = ['roomNumber', 'type', 'floor', 'rent', 'amenities', 'status', 'actions'];
 
   constructor(
     private dialog: MatDialog,
     public router: Router,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     // Seed sample room data
@@ -227,8 +228,8 @@ export class RolesComponent implements OnInit {
 
   /* -------------------  Modal handling  ------------------- */
   onAddNewRole(): void {
-  
-  this.router.navigate(['/uam/role-details']);
+
+    this.router.navigate(['/uam/role-details']);
   }
 
   onEditRoom(room: RoomDetails): void {

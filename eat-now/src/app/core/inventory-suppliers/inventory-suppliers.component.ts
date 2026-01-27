@@ -33,8 +33,9 @@ export class InventorySuppliersComponent implements OnInit {
   private allSuppliers: Supplier[] = [];
   public filteredSuppliers: Supplier[] = [];
   public pagedSuppliers: Supplier[] = [];
+  public displayedColumns: string[] = ['name', 'contactPerson', 'phone', 'email', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog) {}
+  constructor(private dialog: MatDialog) { }
 
   ngOnInit(): void {
     // Seed sample suppliers

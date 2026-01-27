@@ -30,8 +30,9 @@ export class InventoryUnitsComponent implements OnInit {
   private allUnits: InventoryUnit[] = [];
   public filteredUnits: InventoryUnit[] = [];
   public pagedUnits: InventoryUnit[] = [];
+  public displayedColumns: string[] = ['name', 'shortName', 'description', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog) {}
+  constructor(private dialog: MatDialog) { }
 
   ngOnInit(): void {
     // Seed sample unit data
