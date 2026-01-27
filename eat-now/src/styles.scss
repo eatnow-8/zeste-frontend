@@ -2575,6 +2575,140 @@ app-breadcrumb,
   }
 }
 
+/* ---------------------------------------------------------------
+  GLOBAL PAGINATION STYLES
+--------------------------------------------------------------- */
+.pagination {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+
+  .page-item {
+    .page-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--font-family);
+      color: var(--text-secondary);
+      background-color: transparent;
+      border: 1.5px solid var(--card-border);
+      border-radius: 8px !important;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      min-width: 36px;
+      height: 36px;
+
+      &:hover:not(:disabled) {
+        background-color: var(--surface-hover);
+        border-color: var(--text-muted);
+        color: var(--text-color);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      i {
+        font-size: 14px;
+      }
+    }
+
+    /* Active page - outlined style with primary border */
+    &.active .page-link {
+      background-color: transparent !important;
+      border-color: var(--brand-primary) !important;
+      color: var(--brand-primary) !important;
+      font-weight: 600;
+    }
+
+    &.disabled .page-link {
+      opacity: 0.5;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+  }
+}
+
+/* Previous/Next buttons styling */
+.prev-next-text {
+  margin: 0 4px;
+}
+
+/* Table footer container */
+.table-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  margin-top: 16px;
+  border-top: 1px solid var(--card-border);
+  gap: 16px;
+
+  .footer-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .rows-per-page {
+    padding: 6px 12px;
+    border: 1.5px solid var(--card-border);
+    border-radius: 8px;
+    background-color: var(--card-background);
+    font-size: 13px;
+    font-family: var(--font-family);
+    color: var(--text-color);
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+
+    &:hover {
+      border-color: var(--text-muted);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+    }
+  }
+}
+
+/* Responsive pagination */
+@media (max-width: 768px) {
+  .pagination {
+    gap: 4px;
+
+    .page-item .page-link {
+      padding: 6px 10px;
+      font-size: 12px;
+      min-width: 32px;
+      height: 32px;
+    }
+  }
+
+  .prev-next-text {
+    display: none;
+  }
+
+  .table-footer {
+    flex-direction: column;
+    align-items: flex-start;
+
+    .footer-left {
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+    }
+  }
+}
+
 /* Chips */
 .mat-mdc-chip-set {
   gap: 10px !important;
