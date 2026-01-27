@@ -960,14 +960,14 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   box-shadow: var(--shadow-sm) !important;
   width: 100% !important;
 
-  /* Force Table Header Background precisely to #1A365D for ALL table types */
+  /* Force Table Header Background to use brand primary color dynamically */
   .mdc-data-table__header-row,
   .mat-mdc-header-row,
   .case-table thead tr,
   .report-table thead tr,
   tr[mat-header-row],
   thead tr {
-    background-color: #1A365D !important;
+    background-color: var(--brand-primary) !important;
     height: 56px !important;
   }
 
@@ -977,7 +977,7 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   .case-table thead th,
   .report-table thead th,
   th {
-    background-color: #1A365D !important;
+    background-color: var(--brand-primary) !important;
     /* Force cell background too */
     color: #ffffff !important;
     font-weight: 600 !important;
