@@ -1,29 +1,34 @@
-# Stage 1: Build the Angular project
-FROM node:18-alpine as build-step
-
-# Set the working directory inside the container
+# =========================
+# Stage 1: Build Angular app
+# =========================
+FROM node:18-alpine AS build-step
+ 
+# Set working directory
 WORKDIR /app
-
-# Copy package.json and package-lock.json to the working directory
-COPY package*.json /app/
-
-# Install Angular CLI globally and project dependencies
-RUN npm install -g @angular/cli@17 && npm install
-
-# Copy the rest of the app to the working directory
-COPY . /app
+ 
+# Copy package files first (better caching)
+COPY package*.json ./
+ 
+# Install dependencies
+RUN npm install
+ 
+# Copy rest of the Angular workspace
+COPY . .
 
 # Build the Angular app in production mode
-RUN ng build --configuration production
+RUN npm run build -- --configuration production
 
-# Stage 2: Serve the app with Nginx
+# =========================
+# Stage 2: Serve with Nginx
+# =========================
 FROM nginx:alpine
 
-# Copy the build output from stage 1
+# Copy the build output from the build-step stage to the nginx html directory
+# In Angular 17+, the build output is typically in dist/<app-name>/browser
 COPY --from=build-step /app/dist/eat-now/browser /usr/share/nginx/html
 
-# Expose port 80
+# Expose port 80 for Render (Render will automatically detect this)
 EXPOSE 80
 
-# Start Nginx and keep it running
+# Start Nginx and keep it running in the foreground
 CMD ["nginx", "-g", "daemon off;"]
