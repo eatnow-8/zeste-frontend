@@ -2764,13 +2764,13 @@ app-breadcrumb,
     }
   }
 
-  /* Variant for delete action - same teal color as edit */
+  /* Variant for delete action - light red color */
   &.delete-btn,
   &.btn-delete {
-    color: var(--brand-secondary);
+    color: #dc3545;
 
     &:hover {
-      background-color: rgba(18, 179, 147, 0.1);
+      background-color: rgba(220, 53, 69, 0.1);
     }
   }
 
