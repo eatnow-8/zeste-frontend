@@ -94,19 +94,15 @@
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
             <td mat-cell *matCellDef="let category" class="text-center">
-              <button mat-icon-button [matMenuTriggerFor]="menu">
-                <mat-icon>more_vert</mat-icon>
-              </button>
-              <mat-menu #menu="matMenu">
-                <button mat-menu-item (click)="onEditCategory(category)">
-                  <mat-icon>edit</mat-icon>
-                  <span>Edit Category</span>
+              <div class="table-action-icons">
+                <button class="table-action-btn edit-btn" (click)="onEditCategory(category)" matTooltip="Edit Category">
+                  <i class="bi bi-pencil-square"></i>
                 </button>
-                <button mat-menu-item (click)="onDeleteCategory(category)">
-                  <mat-icon>trash</mat-icon>
-                  <span>Delete Category</span>
+                <button class="table-action-btn delete-btn" (click)="onDeleteCategory(category)"
+                  matTooltip="Delete Category">
+                  <i class="bi bi-trash"></i>
                 </button>
-              </mat-menu>
+              </div>
             </td>
           </ng-container>
 

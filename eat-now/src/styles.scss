@@ -2710,6 +2710,126 @@ app-breadcrumb,
 }
 
 /* ---------------------------------------------------------------
+  TABLE ACTION ICONS (Edit, Delete, View icons in action column)
+--------------------------------------------------------------- */
+.table-action-icons,
+.action-icons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.table-action-btn,
+.action-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--brand-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  i {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  &:hover {
+    background-color: rgba(18, 179, 147, 0.1);
+    transform: scale(1.1);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+
+    &:hover {
+      background: transparent;
+      transform: none;
+    }
+  }
+
+  /* Variant for edit action */
+  &.edit-btn,
+  &.btn-edit {
+    color: var(--brand-secondary);
+
+    &:hover {
+      background-color: rgba(18, 179, 147, 0.1);
+    }
+  }
+
+  /* Variant for delete action - same teal color as edit */
+  &.delete-btn,
+  &.btn-delete {
+    color: var(--brand-secondary);
+
+    &:hover {
+      background-color: rgba(18, 179, 147, 0.1);
+    }
+  }
+
+  /* Variant for view action */
+  &.view-btn,
+  &.btn-view {
+    color: var(--brand-secondary);
+
+    &:hover {
+      background-color: rgba(18, 179, 147, 0.1);
+    }
+  }
+}
+
+/* Override Angular Material icon button for table actions */
+.mat-mdc-icon-button.table-action-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1.5px solid var(--brand-secondary);
+  border-radius: 8px;
+
+  .mat-mdc-button-persistent-ripple,
+  .mat-mdc-button-ripple {
+    border-radius: 8px;
+  }
+
+  &[color="primary"] {
+    border-color: var(--brand-secondary);
+    color: var(--brand-secondary);
+
+    &:hover {
+      background-color: var(--brand-secondary);
+      color: #ffffff;
+    }
+  }
+
+  &[color="warn"] {
+    border-color: var(--status-danger-color);
+    color: var(--status-danger-color);
+
+    &:hover {
+      background-color: var(--status-danger-color);
+      color: #ffffff;
+    }
+  }
+
+  &[color="accent"] {
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+
+    &:hover {
+      background-color: var(--brand-primary);
+      color: #ffffff;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------
   CUSTOM PAGINATION STYLES (For Reports, Billing, Subscription Tables)
 --------------------------------------------------------------- */
 .custom-pagination-container,
