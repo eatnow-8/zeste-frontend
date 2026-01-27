@@ -140,42 +140,36 @@
             </div>
 
             <!-- Custom Pagination -->
-            <div
-                class="custom-pagination-bar border-top p-3 d-flex justify-content-between align-items-center flex-wrap gap-3">
-                <div class="pagination-left d-flex align-items-center gap-4 flex-wrap">
-                    <div class="pagination-info f-12-r-07">
-                        Showing {{ startIndex }} to {{ endIndex }} of {{ totalRecords }} entries
-                    </div>
-
-                    <div class="rows-per-page d-flex align-items-center gap-2 f-12-r-07">
-                        <span>Rows per page:</span>
-                        <select class="form-select form-select-sm" (change)="onPageSizeChange($event)">
+            <div class="custom-pagination-container">
+                <div class="pagination-info">
+                    <span class="range-label">Showing {{ startIndex }} to {{ endIndex }} of {{ totalRecords }}
+                        entries</span>
+                    <span class="rows-per-page-label">Rows per page:</span>
+                    <div class="custom-select-wrapper">
+                        <select class="custom-page-select" (change)="onPageSizeChange($event)">
                             <option *ngFor="let size of pageSizeOptions" [value]="size" [selected]="size === pageSize">
                                 {{ size }}</option>
                         </select>
                     </div>
                 </div>
 
-                <div class="pagination-controls d-flex align-items-center">
-                    <div class="page-navigation d-flex gap-1">
-                        <button mat-stroked-button class="btn-sm" [disabled]="pageIndex === 0"
-                            (click)="onPageChange(pageIndex - 1)">
-                            <i class="bi bi-chevron-left"></i> Previous
-                        </button>
+                <div class="pagination-actions">
+                    <button class="paginator-btn prev-btn" [disabled]="pageIndex === 0"
+                        (click)="onPageChange(pageIndex - 1)">
+                        <i class="bi bi-chevron-left"></i> Previous
+                    </button>
 
-                        <div class="page-numbers d-flex gap-1">
-                            <button *ngFor="let page of getPageNumbers()" mat-flat-button
-                                [color]="page === pageIndex ? 'primary' : ''" class="btn-sm page-num-btn"
-                                [class.active]="page === pageIndex" (click)="onPageChange(page)">
-                                {{ page + 1 }}
-                            </button>
-                        </div>
-
-                        <button mat-stroked-button class="btn-sm" [disabled]="endIndex === totalRecords"
-                            (click)="onPageChange(pageIndex + 1)">
-                            Next <i class="bi bi-chevron-right"></i>
+                    <div class="page-numbers-container">
+                        <button *ngFor="let page of getPageNumbers()" class="page-number-btn"
+                            [class.active]="page === pageIndex" (click)="onPageChange(page)">
+                            {{ page + 1 }}
                         </button>
                     </div>
+
+                    <button class="paginator-btn next-btn" [disabled]="endIndex === totalRecords"
+                        (click)="onPageChange(pageIndex + 1)">
+                        Next <i class="bi bi-chevron-right"></i>
+                    </button>
                 </div>
             </div>
 

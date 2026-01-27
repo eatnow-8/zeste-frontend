@@ -2596,7 +2596,7 @@ app-breadcrumb,
       color: var(--text-secondary);
       background-color: transparent;
       border: 1.5px solid var(--card-border);
-      border-radius: 8px !important;
+      border-radius: 0 !important;
       cursor: pointer;
       transition: all 0.2s ease;
       text-decoration: none;
@@ -2707,6 +2707,232 @@ app-breadcrumb,
       width: 100%;
     }
   }
+}
+
+/* ---------------------------------------------------------------
+  CUSTOM PAGINATION STYLES (For Reports, Billing, Subscription Tables)
+--------------------------------------------------------------- */
+.custom-pagination-container,
+.custom-pagination-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  gap: 16px;
+  border-top: 1px solid var(--card-border);
+  margin-top: 8px;
+
+  .pagination-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+
+    .range-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .rows-per-page-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  }
+
+  .custom-select-wrapper {
+    border: none !important;
+    padding: 0;
+    background: transparent;
+
+    select,
+    .custom-page-select {
+      padding: 6px 12px;
+      border: 1.5px solid var(--card-border);
+      border-radius: 0 !important;
+      background-color: var(--card-background);
+      font-size: 13px;
+      font-family: var(--font-family);
+      color: var(--text-color);
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+
+      &:hover {
+        border-color: var(--text-muted);
+      }
+
+      &:focus {
+        outline: none;
+        border-color: var(--brand-primary);
+      }
+    }
+  }
+
+  .custom-page-select {
+    padding: 6px 12px;
+    border: 1.5px solid var(--card-border);
+    border-radius: 0 !important;
+    background-color: var(--card-background);
+    font-size: 13px;
+    font-family: var(--font-family);
+    color: var(--text-color);
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+
+    &:hover {
+      border-color: var(--text-muted);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+    }
+  }
+
+  .pagination-actions,
+  .pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .page-navigation {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .page-numbers,
+  .page-numbers-container {
+    display: flex;
+    gap: 4px;
+  }
+
+  /* Paginator prev/next buttons */
+  .paginator-btn,
+  .prev-btn,
+  .next-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: var(--font-family);
+    color: var(--text-secondary);
+    background-color: transparent;
+    border: 1.5px solid var(--card-border);
+    border-radius: 0 !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background-color: var(--surface-hover);
+      border-color: var(--text-muted);
+      color: var(--text-color);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    i {
+      font-size: 14px;
+    }
+  }
+
+  /* Page number buttons */
+  .page-number-btn,
+  .page-num-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: var(--font-family);
+    color: var(--text-secondary);
+    background-color: transparent !important;
+    border: 1.5px solid var(--card-border);
+    border-radius: 0 !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled):not(.active) {
+      background-color: var(--surface-hover) !important;
+      border-color: var(--text-muted);
+      color: var(--text-color);
+    }
+
+    /* Active page - outlined style with primary border */
+    &.active {
+      background-color: transparent !important;
+      border-color: var(--brand-primary) !important;
+      color: var(--brand-primary) !important;
+      font-weight: 600;
+    }
+  }
+}
+
+/* Report pagination bar specific styles */
+.report-pagination-bar {
+  padding: 16px 0;
+  margin-top: 8px;
+}
+
+/* Responsive custom pagination */
+@media (max-width: 768px) {
+
+  .custom-pagination-container,
+  .custom-pagination-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+
+    .pagination-info {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .pagination-actions,
+    .pagination-controls {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .page-navigation {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .paginator-btn,
+    .prev-btn,
+    .next-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .page-number-btn,
+    .page-num-btn {
+      min-width: 32px;
+      height: 32px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------
+  TENANT PAGINATION BAR (used in Announcements, etc.)
+--------------------------------------------------------------- */
+.tenant-pagination-bar {
+  padding: 16px;
+  border-top: 1px solid var(--card-border);
 }
 
 /* Chips */
