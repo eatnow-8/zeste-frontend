@@ -54,7 +54,7 @@
                     <div *ngFor="let item of menu.items" class="food-item-mobile">
                         <div class="img-wrapper">
                             <img [src]="item.imageUrl || 'assets/default-food.png'">
-                            <span class="veg-non-veg" [class]="item.itemType?.toLowerCase()"></span>
+                            <span class="veg-non-veg" [class]="item.itemType.toLowerCase()"></span>
                         </div>
                         <span class="item-name">{{ item.itemName }}</span>
                     </div>

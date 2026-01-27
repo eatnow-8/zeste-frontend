@@ -2,7 +2,7 @@
 <div class="modal-slide-in">
   <div class="modal-header d-flex align-items-center justify-content-between">
     <p class="f-18-m mb-0">
-      {{ data?.issue ? 'Edit' : 'Report New' }} Complaint
+      {{ data.issue ? 'Edit' : 'Report New' }} Complaint
     </p>
     <button mat-icon-button type="button" (click)="onCancel()" class="text-muted">
       <i class="bi bi-x-lg"></i>
@@ -252,7 +252,7 @@
       [disabled]="!f.valid || !issue.imageFile || isSubmitting">
       <i class="bi bi-check2 me-1"></i>
       <span *ngIf="!isSubmitting">
-        {{ data?.issue ? 'Update' : 'Submit' }} Complaint
+        {{ data.issue ? 'Update' : 'Submit' }} Complaint
       </span>
       <span *ngIf="isSubmitting">Submitting...</span>
     </button>

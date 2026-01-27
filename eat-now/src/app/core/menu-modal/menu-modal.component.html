@@ -131,7 +131,7 @@
             <input matInput [(ngModel)]="newMealType" placeholder="e.g., Snacks, Brunch" (keydown.enter)="addMealType()"
                 autocomplete="off" spellcheck="false" />
             <button matSuffix mat-icon-button type="button" class="add-btn" (click)="addMealType()"
-                [disabled]="!newMealType?.trim()" matTooltip="Add new meal type">
+                [disabled]="!newMealType.trim()" matTooltip="Add new meal type">
                 <i class="bi bi-plus-lg"></i>
             </button>
         </mat-form-field>

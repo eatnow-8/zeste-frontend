@@ -37,7 +37,7 @@
     <button type="button" class="btn btn-secondary btn-sm" (click)="onCancel()">
       Cancel
     </button>
-    <button type="button" class="btn btn-primary btn-sm" (click)="onSave()" [disabled]="!floor.floorNo?.trim()">
+    <button type="button" class="btn btn-primary btn-sm" (click)="onSave()" [disabled]="!floor.floorNo.trim()">
       <i class="bi bi-check2 me-1"></i>
       {{ data?.floor ? 'Update' : 'Create' }} Floor
     </button>
