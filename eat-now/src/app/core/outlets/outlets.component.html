@@ -1,92 +1,191 @@
+<!-- Page container ensures fixed L/R space and max width -->
 <div class="page-container">
   <section class="case-card">
     <!-- Header & Toolbar -->
-    <div class="d-flex align-items-center justify-content-between mb-3">
-      <p class="mb-0 f-18-m text-high-contrast">Clients Details</p>
+    <div class="d-flex align-items-center justify-content-between mb-3 page-header">
+      <p class="mb-0 f-18-m text-high-contrast page-header-title">
+        Client Details
+      </p>
 
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 page-header-actions">
         <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-          <span class="f-12-m">Filter</span>
+          <span class="btn-text f-12-m">
+            Filter
+            <ng-container *ngIf="selectedStatusFilter !== 'All'">
+              ({{ selectedStatusFilter }})
+            </ng-container>
+          </span>
         </button>
 
         <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="f-12-m">Reset</span>
+          <span class="btn-text f-12-m">Reset</span>
         </button>
 
         <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onAddNewRoom()">
           <i class="bi bi-plus-circle"></i>
-          <span class="f-14-m">Add New Client</span>
+          <span class="btn-text-primary f-14-m">Add New Client</span>
         </button>
       </div>
     </div>
 
     <div class="toolbar-divider"></div>
 
-    <!-- Table -->
-    <div class="table-container">
-      <table class="case-table" role="table" aria-label="Rooms">
-        <thead>
-          <tr>
-            <th scope="col">Room No</th>
-            <th scope="col">Room Type</th>
-            <th scope="col">Floor</th>
-            <th scope="col">Rent</th>
-            <th scope="col">Amenities</th>
-            <th scope="col">Status</th>
-            <th scope="col" class="text-center">Action</th>
-          </tr>
-        </thead>
+    <!-- Desktop Table -->
+    <div class="desktop-view">
+      <div class="table-container mat-elevation-z0">
+        <table mat-table [dataSource]="pagedRooms" class="mat-mdc-table" role="table" aria-label="Clients">
 
-        <tbody>
-          <tr *ngFor="let room of pagedRooms; trackBy: trackByRoomNumber" class="table-row-hover">
-            <td class="f-14-m">{{ room.roomNumber }}</td>
-            <td class="f-14-r">{{ room.type }}</td>
-            <td class="f-14-r">{{ room.floor }}</td>
-            <td class="f-14-r">
+          <!-- Client No Column -->
+          <ng-container matColumnDef="roomNumber">
+            <th mat-header-cell *matHeaderCellDef>Client No</th>
+            <td mat-cell *matCellDef="let room" class="f-14-m">
+              <span class="text-truncate-cell">{{ room.roomNumber }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Type Column -->
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let room" class="f-14-r">
+              <span class="text-truncate-cell">{{ room.type }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Floor Column -->
+          <ng-container matColumnDef="floor">
+            <th mat-header-cell *matHeaderCellDef>Floor</th>
+            <td mat-cell *matCellDef="let room" class="f-14-r">{{ room.floor }}</td>
+          </ng-container>
+
+          <!-- Rent Column -->
+          <ng-container matColumnDef="monthlyRent">
+            <th mat-header-cell *matHeaderCellDef>Rent</th>
+            <td mat-cell *matCellDef="let room" class="f-14-r">
               {{ room.monthlyRent | currency: 'INR':'symbol':'1.0-0' }}
             </td>
-            <td class="f-14-r text-capitalize">
-              {{ room.amenities.length ? room.amenities.join(', ') : '-' }}
+          </ng-container>
+
+          <!-- Amenities Column -->
+          <ng-container matColumnDef="amenities">
+            <th mat-header-cell *matHeaderCellDef>Amenities</th>
+            <td mat-cell *matCellDef="let room" class="f-14-r text-capitalize">
+              <span class="text-truncate-cell">
+                {{ room.amenities.length ? room.amenities.join(', ') : '-' }}
+              </span>
             </td>
-            <td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let room">
               <span class="status-pill" [ngClass]="{
                   'status-available': room.status === 'Available',
                   'status-occupied': room.status === 'Occupied',
                   'status-maintenance': room.status === 'Maintenance'
                 }">
                 <span class="status-dot"></span>
-                {{ room.status }}
+                <span class="status-text">{{ room.status }}</span>
               </span>
             </td>
-            <td class="text-center">
-              <div class="d-inline-flex align-items-center gap-3 action-icons">
-                <button type="button" class="btn-icon" title="Edit" (click)="onEditRoom(room)">
-                  <i class="bi bi-pencil-square"></i>
-                </button>
-                <button type="button" class="btn-icon" title="Delete" (click)="onDeleteRoom(room)">
-                  <i class="bi bi-trash text-danger"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
+          </ng-container>
 
-          <tr *ngIf="pagedRooms.length === 0">
-            <td colspan="7" class="text-center py-4 text-muted">
-              No rooms found.
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
+            <td mat-cell *matCellDef="let room" class="text-center">
+              <button mat-icon-button [matMenuTriggerFor]="menu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="onEditRoom(room)">
+                  <mat-icon>edit</mat-icon>
+                  <span>Edit Client</span>
+                </button>
+                <button mat-menu-item (click)="onDeleteRoom(room)">
+                  <mat-icon>trash</mat-icon>
+                  <span>Delete Client</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
+
+          <!-- No Data Row -->
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell text-center py-5 text-muted" colspan="7">
+              No clients found.
             </td>
           </tr>
-        </tbody>
-      </table>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile Cards -->
+    <div class="mobile-cards">
+      <div *ngFor="let room of pagedRooms; trackBy: trackByRoomNumber" class="mobile-card">
+        <div class="mobile-card-header d-flex justify-content-between align-items-center">
+          <div class="room-number f-28-m fw-bold">{{ room.roomNumber }}</div>
+          <span class="status-pill" [ngClass]="{
+              'status-available': room.status === 'Available',
+              'status-occupied': room.status === 'Occupied',
+              'status-maintenance': room.status === 'Maintenance'
+            }">
+            <span class="status-dot"></span>
+            {{ room.status }}
+          </span>
+        </div>
+
+        <div class="mobile-card-body">
+          <div class="detail-grid">
+            <div class="detail-item">
+              <strong class="label">Client Type:</strong>
+              <span class="value">{{ room.type }}</span>
+            </div>
+            <div class="detail-item">
+              <strong class="label">Floor:</strong>
+              <span class="value">{{ room.floor }}</span>
+            </div>
+            <div class="detail-item">
+              <strong class="label">Rent:</strong>
+              <span class="value">
+                {{ room.monthlyRent | currency:'INR':'symbol':'1.0-0' }}
+              </span>
+            </div>
+            <div class="detail-item full-width">
+              <strong class="label">Amenities:</strong>
+              <span class="value text-capitalize">
+                {{ room.amenities.length ? room.amenities.join(', ') : '-' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mobile-card-footer">
+          <button type="button" class="btn-icon icon-btn" title="Edit" (click)="onEditRoom(room)">
+            <i class="bi bi-pencil-square"></i>
+          </button>
+          <button type="button" class="btn-icon icon-btn" title="Delete" (click)="onDeleteRoom(room)">
+            <i class="bi bi-trash text-danger"></i>
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="pagedRooms.length === 0" class="text-center py-5 text-muted f-16-r">
+        No clients found.
+      </div>
     </div>
 
     <!-- Footer -->
     <div class="table-footer">
-      <div class="footer-left">
+      <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
         <div class="f-12-r text-muted text-high-contrast">
           Showing {{ showingFrom }} to {{ showingTo }} of {{ totalItems }} entries
         </div>
@@ -107,7 +206,8 @@
         <ul class="pagination pagination-sm mb-0">
           <li class="page-item" [class.disabled]="currentPage === 1">
             <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 1">
-              <i class="bi bi-chevron-left"></i> Previous
+              <i class="bi bi-chevron-left"></i>
+              <span class="prev-next-text ms-1">Previous</span>
             </button>
           </li>
 
@@ -119,7 +219,8 @@
 
           <li class="page-item" [class.disabled]="currentPage === totalPages">
             <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages">
-              Next <i class="bi bi-chevron-right"></i>
+              <span class="prev-next-text me-1">Next</span>
+              <i class="bi bi-chevron-right"></i>
             </button>
           </li>
         </ul>

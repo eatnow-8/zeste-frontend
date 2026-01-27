@@ -46,8 +46,9 @@ export class OutletsComponent implements OnInit {
   private allRooms: RoomDetails[] = [];
   public filteredRooms: RoomDetails[] = [];
   public pagedRooms: RoomDetails[] = [];
+  public displayedColumns: string[] = ['roomNumber', 'type', 'floor', 'monthlyRent', 'amenities', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog,public router: Router) {}
+  constructor(private dialog: MatDialog, public router: Router) { }
 
   ngOnInit(): void {
     // Seed sample room data
@@ -225,11 +226,11 @@ export class OutletsComponent implements OnInit {
 
   /* -------------------  Modal handling  ------------------- */
   onAddNewRoom(): void {
-     this.router.navigate(['/core/outlet-onboarding'], )
+    this.router.navigate(['/core/outlet-onboarding'],)
   }
 
   onEditRoom(room: RoomDetails): void {
-    this.router.navigate(['/core/outlet-onboarding'], )
+    this.router.navigate(['/core/outlet-onboarding'],)
   }
 
   onDeleteRoom(room: RoomDetails): void {
