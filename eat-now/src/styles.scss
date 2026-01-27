@@ -2935,6 +2935,51 @@ app-breadcrumb,
   border-top: 1px solid var(--card-border);
 }
 
+/* ---------------------------------------------------------------
+  GLOBAL PAGINATION SELECT STYLES (Remove border-radius from all)
+--------------------------------------------------------------- */
+/* Target all select elements in pagination contexts */
+.pagination select,
+.pagination-info select,
+.rows-per-page select,
+.custom-pagination-container select,
+.custom-pagination-bar select,
+.tenant-pagination-bar select,
+.report-pagination-bar select,
+.table-footer select,
+select.rows-per-page,
+select.custom-page-select,
+select.form-select,
+.form-select,
+.form-select-sm {
+  border-radius: 0 !important;
+  -webkit-border-radius: 0 !important;
+  -moz-border-radius: 0 !important;
+}
+
+/* Override Bootstrap form-select specifically */
+.form-select,
+.form-select-sm,
+.form-select-lg {
+  border-radius: 0 !important;
+  border: 1.5px solid var(--card-border);
+  font-size: 13px;
+  font-family: var(--font-family);
+  padding: 6px 12px;
+  background-color: var(--card-background);
+  color: var(--text-color);
+
+  &:focus {
+    border-color: var(--brand-primary);
+    box-shadow: none;
+    outline: none;
+  }
+
+  &:hover {
+    border-color: var(--text-muted);
+  }
+}
+
 /* Chips */
 .mat-mdc-chip-set {
   gap: 10px !important;
