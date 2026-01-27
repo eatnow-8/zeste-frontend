@@ -3236,34 +3236,96 @@ select.form-select,
   }
 }
 
-/* Modals / Popups */
+/* Modals / Popups - Clean Square Design */
 .mat-mdc-dialog-container {
-  --mdc-dialog-container-shape: 24px;
+  --mdc-dialog-container-shape: 0px !important;
 
   .mdc-dialog__surface {
-    border-radius: 24px !important;
-    padding: 8px !important;
-    /* Internal padding handled by content */
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15) !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2) !important;
+    overflow: hidden !important;
   }
 
   .mat-mdc-dialog-title {
     font-family: var(--font-family) !important;
-    font-weight: 700 !important;
-    font-size: 22px !important;
+    font-weight: 600 !important;
+    font-size: 18px !important;
+    padding: 16px 24px !important;
+    margin: 0 !important;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e5e7eb;
   }
 
   .mat-mdc-dialog-content {
     font-family: var(--font-family) !important;
     color: var(--text-secondary) !important;
-    font-size: 15px !important;
+    font-size: 14px !important;
     line-height: 1.6 !important;
+    padding: 24px !important;
+    max-height: 70vh !important;
   }
 
   .mat-mdc-dialog-actions {
-    padding: 16px 24px 24px !important;
+    padding: 16px 24px !important;
     gap: 12px;
+    border-top: 1px solid #e5e7eb;
+    background-color: #f8f9fa;
+    margin: 0 !important;
   }
+}
+
+/* Ensure no double container styling */
+.cdk-overlay-pane {
+  .mat-mdc-dialog-container {
+    .mdc-dialog__container {
+      .mdc-dialog__surface {
+        border-radius: 0 !important;
+      }
+    }
+  }
+}
+
+/* Custom Dialog Header & Footer Styles */
+.dialog-header {
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+
+  .f-16-m {
+    font-weight: 600;
+    color: var(--text-color);
+    margin: 0;
+  }
+
+  mat-divider {
+    display: none;
+  }
+}
+
+.dialog-footer {
+  background-color: #ffffff;
+  border-top: 1px solid #e5e7eb;
+
+  mat-divider {
+    display: none;
+  }
+}
+
+/* Modal Content Padding Fix */
+.modal-height {
+  padding: 16px 24px !important;
+  max-height: 70vh !important;
+  overflow-y: auto !important;
+}
+
+/* Prevent double popup visual - ensure clean single layer */
+.mat-mdc-dialog-surface {
+  border-radius: 0 !important;
+}
+
+.mdc-dialog__surface {
+  border-radius: 0 !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15) !important;
 }
 
 /* ---------------------------------------------------------------
