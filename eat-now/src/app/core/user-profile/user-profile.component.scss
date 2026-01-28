@@ -20,7 +20,9 @@
 
     // Profile sidebar container
     .profile-sidebar {
-        display: block; // Changed from flex to block for simple margin control
+        display: flex;
+        flex-direction: column;
+        height: 100%;
     }
 
     .user-info-card {
@@ -115,22 +117,25 @@
     .navigation-card {
         background: var(--card-background);
         border-radius: 16px;
-        padding: 12px;
+        padding: 16px; // Increased padding
         border: 1px solid var(--card-border);
         display: flex;
         flex-direction: column;
+        gap: 12px; // Space between nav items
         box-shadow: var(--shadow-md);
+        flex: 1; // Expand to fill remaining height
 
         .nav-item {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 10px 14px;
-            border-radius: 8px;
+            gap: 12px;
+            padding: 16px 20px; // Increased padding for better spacing
+            border-radius: 10px;
             cursor: pointer;
             transition: all 0.2s;
             color: var(--text-secondary);
             font-weight: 600;
+            font-size: 15px;
 
             i {
                 font-size: 16px;
