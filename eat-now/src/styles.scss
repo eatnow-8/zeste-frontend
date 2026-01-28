@@ -1015,6 +1015,30 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   }
 }
 
+/* Hide dividers between table and pagination/footer */
+.table-container+mat-divider,
+.table-responsive+mat-divider,
+mat-card-content mat-divider,
+.mat-mdc-card-content mat-divider,
+.case-card>mat-divider,
+mat-divider+.table-footer,
+mat-divider+.custom-pagination-container {
+  display: none !important;
+}
+
+/* Also hide dividers before table-footer */
+mat-divider:has(+ .table-footer),
+mat-divider:has(+ .custom-pagination-container) {
+  display: none !important;
+}
+
+/* Remove border-top from table-footer if any */
+.table-footer {
+  border-top: none !important;
+  margin-top: 0 !important;
+  padding-top: 16px !important;
+}
+
 /* Checkbox Styling to match image */
 .mat-mdc-checkbox {
   --mdc-checkbox-unselected-icon-color: #CBD5E1;
@@ -1221,6 +1245,7 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   overflow: auto;
   border-radius: 0;
   border: 1px solid var(--card-border);
+  border-bottom: none;
   background-color: var(--card-background);
 }
 
