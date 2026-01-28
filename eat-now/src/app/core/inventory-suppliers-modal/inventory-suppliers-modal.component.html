@@ -3,7 +3,6 @@
   <div class="modal-header d-flex align-items-center justify-content-between">
     <div>
       <p class="f-18-m mb-0">
-        <i class="bi bi-building me-2"></i>
         {{ isEditMode ? 'Edit Supplier' : 'Add New Supplier' }}
       </p>
       <small class="text-muted">
@@ -34,7 +33,7 @@
         <!-- Supplier Name -->
         <div class="col-12">
           <mat-label class="required">Supplier Name</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <mat-icon matPrefix>store</mat-icon>
             <input matInput [(ngModel)]="supplier.name" name="name" required
               placeholder="e.g. Reliance Fresh, Big Basket" />
@@ -44,7 +43,7 @@
         <!-- Contact Person -->
         <div class="col-12 col-md-6">
           <mat-label>Contact Person</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <mat-icon matPrefix>person</mat-icon>
             <input matInput [(ngModel)]="supplier.contactPerson" name="contactPerson" placeholder="e.g. Mr. Rajesh" />
           </mat-form-field>
@@ -53,7 +52,7 @@
         <!-- Phone -->
         <div class="col-12 col-md-6">
           <mat-label class="required">Phone Number</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <mat-icon matPrefix>phone</mat-icon>
             <input matInput [(ngModel)]="supplier.phone" name="phone" required placeholder="9876543210" />
           </mat-form-field>
@@ -62,7 +61,7 @@
         <!-- Email -->
         <div class="col-12 col-md-6">
           <mat-label>Email</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <mat-icon matPrefix>email</mat-icon>
             <input matInput type="email" [(ngModel)]="supplier.email" name="email" placeholder="supplier@example.com" />
           </mat-form-field>
@@ -71,7 +70,7 @@
         <!-- GST -->
         <div class="col-12 col-md-6">
           <mat-label>GST Number (Optional)</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <input matInput [(ngModel)]="supplier.gst" name="gst" placeholder="22AAAAA0000A1Z5" />
           </mat-form-field>
         </div>
@@ -79,7 +78,7 @@
         <!-- Address -->
         <div class="col-12">
           <mat-label>Address</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <mat-icon matPrefix>location_on</mat-icon>
             <textarea matInput rows="3" [(ngModel)]="supplier.address" name="address"
               placeholder="Full shop address..."></textarea>

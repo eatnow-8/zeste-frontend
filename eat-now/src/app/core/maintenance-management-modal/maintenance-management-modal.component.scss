@@ -1,70 +1,22 @@
-/* complaint-modal.component.scss
-   Uses shared modal + button styles + camera/upload specifics
-*/
+/* Required asterisk - Handled globally in styles.scss now */
 
-.modal-slide-in {
-  width: 720px;
-  max-width: 100%;
-  background: var(--card-background);
-  border-left: 1px solid var(--card-border);
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
-  border-radius: 8px 0 0 8px;
-}
-
-@media (max-width: 768px) {
-  .modal-slide-in {
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-    border-radius: 0;
-    border-left: none;
-    box-shadow: none;
-  }
-}
-
-.modal-header {
-  padding: 16px 24px;
-  border-bottom: 1px solid var(--card-border);
-  background: var(--card-background);
-  flex-shrink: 0;
-}
-
-.modal-body {
-  flex: 1;
-  padding: 20px 24px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.modal-footer {
-  padding: 16px 24px;
-  border-top: 1px solid var(--card-border);
-  background: var(--card-background);
-  flex-shrink: 0;
-}
-
-.modal-footer .btn {
-  min-width: 90px;
-}
-
-/* Required asterisk */
-mat-label.required::after {
-  content: ' *';
-  color: var(--status-error-color);
-  margin-left: 4px;
-  font-weight: bold;
-}
 
 /* ===== Upload Container ===== */
 .upload-container {
-  background: var(--input-background, #fafafa);
-  border: 2px dashed var(--card-border, #e0e0e0);
-  border-radius: 12px;
+  background: var(--input-background);
+  border: 2px dashed var(--card-border);
+  border-radius: 4px; // Consistent with design system
   padding: 24px;
   transition: all 0.3s ease;
+  margin-bottom: 20px; // Added gap before description
+}
+
+.camera-preview-container {
+  margin-bottom: 20px; // Added gap before description
+}
+
+.file-preview-container {
+  margin-bottom: 20px; // Added gap before description
 }
 
 .upload-container:hover {
@@ -82,11 +34,9 @@ mat-label.required::after {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: linear-gradient(
-    135deg,
-    rgba(25, 118, 210, 0.1),
-    rgba(25, 118, 210, 0.05)
-  );
+  background: linear-gradient(135deg,
+      rgba(25, 118, 210, 0.1),
+      rgba(25, 118, 210, 0.05));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -258,10 +208,8 @@ mat-label.required::after {
   justify-content: center;
   gap: 24px;
   padding: 20px;
-  background: linear-gradient(
-    transparent,
-    rgba(0, 0, 0, 0.7)
-  );
+  background: linear-gradient(transparent,
+      rgba(0, 0, 0, 0.7));
 }
 
 .camera-controls .camera-btn {
@@ -371,16 +319,8 @@ mat-label.required::after {
   min-width: 110px;
 }
 
-/* Material overrides */
-::ng-deep .mat-mdc-form-field {
-  .mdc-notched-outline {
-    border-radius: 8px !important;
-  }
+/* Material overrides handled globally */
 
-  .mat-mdc-form-field-infix {
-    padding: 12px 0 !important;
-  }
-}
 
 /* Responsive */
 @media (max-width: 576px) {

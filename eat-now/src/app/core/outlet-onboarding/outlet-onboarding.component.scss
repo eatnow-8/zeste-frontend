@@ -1,10 +1,9 @@
 .wizard-wrapper {
   display: flex;
   justify-content: center;
-  align-items: center;
-  min-height: calc(100vh - 120px);
-  padding: 40px 20px;
-  /* Increased padding */
+  align-items: flex-start; // Changed from center to bring it top
+  min-height: calc(100vh - 64px);
+  padding: 20px 0 0 0; // Added some top padding to avoid touching the very top
   background: var(--bg-page);
   width: 100%;
   box-sizing: border-box;
@@ -13,14 +12,14 @@
 .wizard-container {
   display: flex;
   flex-direction: column;
-  width: 1400px;
-  max-width: 95%;
+  width: 100%;
+  max-width: 1400px; // Matching common width used in profile page
   height: 850px;
   background: var(--bg-page);
   /* Changed from card-background to page background */
   font-family: var(--font-family);
   color: var(--text-color);
-  border-radius: 16px;
+  border-radius: 4px; // Reduced from 16px
   overflow: hidden;
   position: relative;
   border: 1px solid var(--card-border);
@@ -211,13 +210,13 @@
   background: var(--bg-page);
 
   .step-view {
-    max-width: 1000px;
+    max-width: 100%; // Fill the container width
     margin: 0 auto;
     animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 
     background: var(--card-background);
     border: 1px solid var(--card-border);
-    border-radius: 16px;
+    border-radius: 4px; // Reduced from 16px
     padding: 32px 48px;
     margin-bottom: 24px;
   }
@@ -298,7 +297,7 @@
 
 .upload-area {
   border: 2px dashed var(--card-border);
-  border-radius: 16px;
+  border-radius: 4px; // Reduced from 16px
   padding: 40px;
   text-align: center;
   background: var(--card-background);
@@ -349,7 +348,7 @@
   .photo-thumb {
     position: relative;
     aspect-ratio: 1;
-    border-radius: 12px;
+    border-radius: 4px; // Reduced from 12px
     overflow: hidden;
     border: 1px solid var(--card-border);
 
@@ -385,7 +384,7 @@
 .license-toggle-box {
   padding: 24px;
   background: var(--input-background);
-  border-radius: 16px;
+  border-radius: 4px; // Reduced from 16px
   border: 1px solid var(--card-border);
 
   h4 {

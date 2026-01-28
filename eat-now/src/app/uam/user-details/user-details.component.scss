@@ -1,11 +1,20 @@
-
 .create-user-page {
   padding-block: 24px;
 }
 
 /* Optional hook if you want to target this card only */
 .create-user-card {
-  /* extra customizations for main card can go here if needed */
+  padding: 24px !important; // Consistent padding
+
+  .section-header {
+    margin: -24px -24px 24px -24px;
+    padding: 24px 24px 16px 24px;
+    border-bottom: 1px solid var(--card-border);
+
+    h2 {
+      margin-bottom: 4px;
+    }
+  }
 }
 
 /* -------------------------------
@@ -127,7 +136,9 @@
 
 /* Divider between sections inside main card */
 .section-divider {
-  margin: 32px 0;
+  margin: 32px -24px; // Cancel out card padding
+  border-top: 1px solid var(--card-border);
+  width: auto;
 }
 
 /* Footer card uses shared case-card + these extras */
@@ -314,9 +325,8 @@
         }
       }
 
-      .mdc-checkbox__native-control:checked ~ .mdc-checkbox__background,
-      .mdc-checkbox__native-control:indeterminate
-        ~ .mdc-checkbox__background {
+      .mdc-checkbox__native-control:checked~.mdc-checkbox__background,
+      .mdc-checkbox__native-control:indeterminate~.mdc-checkbox__background {
         background-color: var(--brand-primary) !important;
         border-color: var(--brand-primary) !important;
       }

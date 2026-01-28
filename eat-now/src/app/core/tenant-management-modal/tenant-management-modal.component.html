@@ -15,7 +15,7 @@
                 <!-- Full Name -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Full Name</mat-label>
-                    <mat-form-field appearance="outline" class="w-100 mt-1">
+                    <mat-form-field appearance="outline" class="w-100">
                         <input matInput [(ngModel)]="tenant.fullName" name="fullName" required placeholder="John Doe" />
                     </mat-form-field>
                 </div>
@@ -23,7 +23,7 @@
                 <!-- Email -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Email</mat-label>
-                    <mat-form-field appearance="outline" class="w-100 mt-1">
+                    <mat-form-field appearance="outline" class="w-100">
                         <input matInput [(ngModel)]="tenant.email" name="email" type="email" required
                             placeholder="john.doe@email.com" />
                     </mat-form-field>
@@ -32,7 +32,7 @@
                 <!-- Phone Number -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Phone Number</mat-label>
-                    <mat-form-field appearance="outline" class="w-100 mt-1">
+                    <mat-form-field appearance="outline" class="w-100">
                         <input matInput [(ngModel)]="tenant.phone" name="phone" required placeholder="+91 9876543210" />
                     </mat-form-field>
                 </div>
@@ -40,7 +40,7 @@
                 <!-- Room Number -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Room Number</mat-label>
-                    <mat-form-field appearance="outline" class="w-100 mt-1">
+                    <mat-form-field appearance="outline" class="w-100">
                         <input matInput [(ngModel)]="tenant.roomNumber" name="roomNumber" required placeholder="101" />
                     </mat-form-field>
                 </div>
@@ -48,7 +48,7 @@
                 <!-- Bed Number -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Bed Number</mat-label>
-                    <mat-form-field appearance="outline" class="w-100 mt-1">
+                    <mat-form-field appearance="outline" class="w-100">
                         <input matInput [(ngModel)]="tenant.bedNumber" name="bedNumber" required placeholder="f101-1" />
                     </mat-form-field>
                 </div>
@@ -56,7 +56,7 @@
                 <!-- Check-in Date -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Check-in Date</mat-label>
-                    <mat-form-field appearance="outline" class="w-100 mt-1">
+                    <mat-form-field appearance="outline" class="w-100">
                         <input matInput [matDatepicker]="checkinPicker" [(ngModel)]="tenant.checkinDate"
                             name="checkinDate" required />
                         <mat-datepicker-toggle matIconSuffix [for]="checkinPicker"></mat-datepicker-toggle>
@@ -67,7 +67,7 @@
                 <!-- Status -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Status</mat-label>
-                    <mat-form-field appearance="outline" class="w-100 mt-1">
+                    <mat-form-field appearance="outline" class="w-100">
                         <mat-select [(ngModel)]="tenant.status" name="status" required>
                             <mat-option value="Active">Active</mat-option>
                             <mat-option value="Inactive">Inactive</mat-option>
@@ -79,7 +79,7 @@
                 <!-- Monthly Rent -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Monthly Rent</mat-label>
-                    <mat-form-field appearance="outline" class="w-100 mt-1">
+                    <mat-form-field appearance="outline" class="w-100">
                         <span matTextPrefix>₹&nbsp;</span>
                         <input matInput [(ngModel)]="tenant.monthlyRent" name="monthlyRent" type="number" required
                             min="0" placeholder="8000" />
@@ -89,7 +89,7 @@
                 <!-- Security Deposit -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Security Deposit</mat-label>
-                    <mat-form-field appearance="outline" class="w-100 mt-1">
+                    <mat-form-field appearance="outline" class="w-100">
                         <span matTextPrefix>₹&nbsp;</span>
                         <input matInput [(ngModel)]="tenant.securityDeposit" name="securityDeposit" type="number"
                             required min="0" placeholder="16000" />
@@ -99,7 +99,7 @@
                 <!-- Emergency Contact -->
                 <div class="col-12 col-md-6">
                     <mat-label>Emergency Contact</mat-label>
-                    <mat-form-field appearance="outline" class="w-100 mt-1">
+                    <mat-form-field appearance="outline" class="w-100">
                         <input matInput [(ngModel)]="tenant.emergencyContact" name="emergencyContact"
                             placeholder="+91 9876543211" />
                     </mat-form-field>
@@ -108,7 +108,7 @@
                 <!-- Occupation -->
                 <div class="col-12 col-md-6">
                     <mat-label>Occupation</mat-label>
-                    <mat-form-field appearance="outline" class="w-100 mt-1">
+                    <mat-form-field appearance="outline" class="w-100">
                         <input matInput [(ngModel)]="tenant.occupation" name="occupation"
                             placeholder="Software Engineer" />
                     </mat-form-field>
@@ -117,7 +117,7 @@
                 <!-- ID Proof Type -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">ID Proof Type</mat-label>
-                    <mat-form-field appearance="outline" class="w-100 mt-1">
+                    <mat-form-field appearance="outline" class="w-100">
                         <mat-select [(ngModel)]="tenant.idProofType" name="idProofType" required
                             (selectionChange)="onIdProofTypeChange()">
                             <mat-option value="">-- Select --</mat-option>

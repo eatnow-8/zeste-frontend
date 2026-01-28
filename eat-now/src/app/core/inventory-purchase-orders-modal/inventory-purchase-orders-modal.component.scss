@@ -2,74 +2,26 @@
    Uses shared modal + button styles and PO-specific UI
 */
 
+/* 
+   Note: Core modal styles (modal-slide-in, header, body, footer) 
+   and Material field tweaks are now handled globally in styles.scss 
+   for application-wide consistency.
+*/
+
 .modal-slide-in {
   width: 800px;
   max-width: 100%;
-  background: var(--card-background);
-  border-left: 1px solid var(--card-border);
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
-  border-radius: 8px 0 0 8px;
 }
 
-/* Full screen on mobile */
 @media (max-width: 768px) {
   .modal-slide-in {
     width: 100vw;
     height: 100vh;
     height: 100dvh;
-    border-radius: 0;
-    border-left: none;
-    box-shadow: none;
   }
 }
 
-.modal-header,
-.modal-footer {
-  padding: 16px 24px;
-  border: 1px solid var(--card-border);
-  background: var(--card-background);
-  flex-shrink: 0;
-}
-
-.modal-header {
-  border-bottom-width: 1px;
-}
-
-.modal-footer {
-  border-top-width: 1px;
-}
-
+/* Specific button width for consistency */
 .modal-footer .btn {
   min-width: 90px;
-}
-
-.modal-body {
-  flex: 1;
-  padding: 20px 24px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* Help styling could be added here if needed in future */
-
-/* Required asterisk */
-mat-label.required::after {
-  content: ' *';
-  color: #d32f2f;
-  margin-left: 4px;
-  font-weight: bold;
-}
-
-/* Material form-field tweaks */
-::ng-deep .mat-mdc-form-field {
-  .mdc-notched-outline {
-    border-radius: 8px !important;
-  }
-
-  .mat-mdc-form-field-infix {
-    padding: 12px 0 !important;
-  }
 }

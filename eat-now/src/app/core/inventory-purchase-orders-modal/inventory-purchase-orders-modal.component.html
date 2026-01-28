@@ -15,7 +15,7 @@
       <div class="row">
         <div class="col-md-6">
           <mat-label class="required">Supplier</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <mat-select [(ngModel)]="order.supplierId" name="supplierId" required placeholder="Select Supplier">
               <mat-option *ngFor="let supplier of suppliers" [value]="supplier.id">
                 {{ supplier.name }}
@@ -29,7 +29,7 @@
 
         <div class="col-md-6">
           <mat-label class="required">Status</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <mat-select [(ngModel)]="order.status" name="status" required>
               <mat-option value="Draft">Draft</mat-option>
               <mat-option value="Pending">Pending</mat-option>
@@ -43,7 +43,7 @@
 
         <div class="col-md-6">
           <mat-label class="required">Order Date</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <input matInput [matDatepicker]="orderDatePicker" [(ngModel)]="order.orderDate" name="orderDate" required />
             <mat-datepicker-toggle matIconSuffix [for]="orderDatePicker"></mat-datepicker-toggle>
             <mat-datepicker #orderDatePicker></mat-datepicker>
@@ -54,7 +54,7 @@
           <mat-label class="required">
             Expected Delivery Date
           </mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <input matInput [matDatepicker]="expectedDatePicker" [(ngModel)]="order.expectedDate" name="expectedDate"
               required />
             <mat-datepicker-toggle matIconSuffix [for]="expectedDatePicker"></mat-datepicker-toggle>
@@ -66,10 +66,10 @@
       <!-- Add Items Section -->
       <div class="mt-4">
         <p class="f-18-m mb-3">Add Items to Order</p>
-        <div class="row align-items-end g-2">
+        <div class="row align-items-end">
           <div class="col-md-4">
             <mat-label>Select Item</mat-label>
-            <mat-form-field appearance="outline" class="w-100 mt-1">
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
               <mat-select [(ngModel)]="selectedItemId" name="selectedItemId" (selectionChange)="onItemSelect()"
                 placeholder="Choose item">
                 <mat-option *ngFor="let item of availableItems" [value]="item.id">
@@ -81,7 +81,7 @@
 
           <div class="col-md-2">
             <mat-label>Quantity</mat-label>
-            <mat-form-field appearance="outline" class="w-100 mt-1">
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
               <input matInput type="number" [(ngModel)]="selectedQuantity" name="selectedQuantity" min="1"
                 placeholder="Qty" />
             </mat-form-field>
@@ -89,14 +89,14 @@
 
           <div class="col-md-3">
             <mat-label>Unit Price</mat-label>
-            <mat-form-field appearance="outline" class="w-100 mt-1">
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
               <input matInput type="number" [(ngModel)]="selectedUnitPrice" name="selectedUnitPrice" min="0"
                 placeholder="Price" />
             </mat-form-field>
           </div>
 
           <div class="col-md-3">
-            <button type="button" class="btn btn-secondary btn-sm w-100 mb-3" (click)="addItem()"
+            <button type="button" class="btn btn-secondary btn-sm w-100" (click)="addItem()"
               [disabled]="!selectedItemId || selectedQuantity <= 0">
               <i class="bi bi-plus-lg me-1"></i>
               Add Item
@@ -166,7 +166,7 @@
       <!-- Notes -->
       <div class="mt-4">
         <mat-label>Notes</mat-label>
-        <mat-form-field appearance="outline" class="w-100 mt-1">
+        <mat-form-field appearance="outline" class="w-100">
           <textarea matInput rows="3" [(ngModel)]="order.notes" name="notes"
             placeholder="Add any notes or special instructions..."></textarea>
         </mat-form-field>

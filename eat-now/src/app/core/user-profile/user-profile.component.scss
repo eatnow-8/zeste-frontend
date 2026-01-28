@@ -1,7 +1,7 @@
 @import '../../../styles.scss';
 
 .profile-settings-page {
-    padding: var(--content-padding-top) 0 var(--content-padding-bottom);
+    padding: 20px 0 var(--content-padding-bottom); // Reduced top padding to bring it up
     background-color: var(--bg-page);
     min-height: calc(100vh - 64px);
     font-family: var(--font-family);
@@ -27,7 +27,7 @@
 
     .user-info-card {
         background: var(--card-background);
-        border-radius: 16px;
+        border-radius: 4px; // Reduced from 16px
         padding: 32px 24px;
         margin-bottom: 30px !important; // Explicit margin for clear separation
         display: flex;
@@ -116,7 +116,7 @@
 
     .navigation-card {
         background: var(--card-background);
-        border-radius: 16px;
+        border-radius: 4px; // Reduced from 16px
         padding: 16px; // Increased padding
         border: 1px solid var(--card-border);
         display: flex;
@@ -160,7 +160,7 @@
 
     .content-area {
         background: var(--card-background);
-        border-radius: 16px;
+        border-radius: 4px; // Reduced from 16px
         padding: 40px; // More internal padding for premium feel
         border: 1px solid var(--card-border);
         box-shadow: var(--shadow-md);

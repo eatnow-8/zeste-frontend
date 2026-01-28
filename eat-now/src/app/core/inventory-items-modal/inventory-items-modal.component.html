@@ -4,7 +4,6 @@
   <div class="modal-header d-flex align-items-center justify-content-between">
     <div>
       <p class="f-18-m mb-0">
-        <i class="bi bi-box-seam me-2"></i>
         {{ isEditMode ? 'Edit Item' : 'Add New Item' }}
       </p>
       <small class="text-muted">
@@ -55,7 +54,7 @@
         <!-- Item Name -->
         <div class="col-12 col-lg-8">
           <mat-label class="required">Item Name</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <input matInput [(ngModel)]="item.name" name="name" required placeholder="e.g. Basmati Rice" />
             <mat-hint>Clear name for easy identification</mat-hint>
           </mat-form-field>
@@ -64,7 +63,7 @@
         <!-- SKU -->
         <div class="col-12 col-lg-4">
           <mat-label>Item Code (SKU)</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <input matInput [(ngModel)]="item.sku" name="sku" placeholder="Auto-generated" readonly />
             <button type="button" mat-icon-button matSuffix (click)="regenerateSKU()" matTooltip="Regenerate">
               <i class="bi bi-arrow-clockwise"></i>
@@ -75,7 +74,7 @@
         <!-- Category -->
         <div class="col-12 col-md-6">
           <mat-label class="required">Category</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <mat-select [(ngModel)]="item.categoryId" name="categoryId" required>
               <mat-option *ngFor="let cat of categories" [value]="cat.id">
                 {{ cat.name }}
@@ -87,7 +86,7 @@
         <!-- Unit -->
         <div class="col-12 col-md-6">
           <mat-label class="required">Measuring Unit</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <mat-select [(ngModel)]="item.unitId" name="unitId" required>
               <mat-option *ngFor="let u of units" [value]="u.id">
                 {{ u.name }} ({{ u.shortName }})
@@ -101,7 +100,7 @@
           <mat-label class="required">
             Minimum Stock Level
           </mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <input matInput type="number" [(ngModel)]="item.minStockLevel" name="minStockLevel" required min="0" />
             <mat-hint>Low stock alert threshold</mat-hint>
           </mat-form-field>
@@ -110,7 +109,7 @@
         <!-- Cost Price -->
         <div class="col-12 col-md-6">
           <mat-label>Cost Price (per unit)</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <span matTextPrefix>₹&nbsp;</span>
             <input matInput type="number" [(ngModel)]="item.costPrice" name="costPrice" min="0" />
           </mat-form-field>
@@ -119,7 +118,7 @@
         <!-- Description -->
         <div class="col-12">
           <mat-label>Description</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <textarea matInput rows="4" [(ngModel)]="item.description" name="description"
               placeholder="Brand, size, specifications..."></textarea>
           </mat-form-field>

@@ -3474,8 +3474,116 @@ select.form-select,
 }
 
 .mdc-dialog__surface {
-  border-radius: 0 !important;
+  border-radius: 4px !important; // Align with new design
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* ---------------------------------------------------------------
+  GLOBAL MODAL ENHANCEMENTS - Alignment, Gaps & Close Button Fix
+--------------------------------------------------------------- */
+.modal-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 16px 24px !important;
+  background: var(--card-background) !important;
+  border-bottom: 1px solid var(--card-border) !important;
+  border-radius: 4px 4px 0 0 !important;
+
+  p,
+  h1,
+  h2,
+  h3 {
+    margin: 0 !important;
+    font-weight: 600 !important;
+    font-size: 18px !important;
+    color: var(--text-color) !important;
+    font-family: var(--font-family) !important;
+  }
+
+  /* Close Icon Alignment & Background Fix */
+  .mat-mdc-icon-button {
+    width: 32px !important;
+    height: 32px !important;
+    line-height: 32px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: var(--text-muted) !important;
+    border-radius: 4px !important;
+    background: transparent !important;
+    transition: all 0.2s ease !important;
+    margin-right: -8px !important; // Optical alignment with right edge
+
+    &:hover {
+      background: var(--surface-hover) !important;
+      color: var(--brand-primary) !important;
+    }
+
+    i,
+    mat-icon {
+      font-size: 18px !important;
+      width: 18px !important;
+      height: 18px !important;
+      line-height: 18px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    /* Remove oversized Material touch target that can offset the bg circle */
+    .mat-mdc-button-touch-target {
+      display: none !important;
+    }
+  }
+}
+
+.modal-body {
+  padding: 24px !important;
+  overflow-y: auto !important;
+  background: var(--card-background) !important;
+
+  .row {
+    row-gap: 0px !important; // Removed row-gap to rely on label/field margins
+  }
+
+  /* Compact form fields in modals */
+  .mat-mdc-form-field {
+    margin-bottom: 0px !important;
+  }
+}
+
+.modal-footer {
+  padding: 16px 24px !important;
+  background: var(--card-background) !important;
+  border-top: 1px solid var(--card-border) !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+  border-radius: 0 0 4px 4px !important;
+}
+
+.modal-slide-in {
+  border-radius: 4px !important;
+  overflow: hidden !important;
+}
+
+/* Global Form Label Styling for Modals/Pages */
+mat-label,
+.field-label {
+  display: block !important;
+  font-size: 14px !important;
+  font-weight: 500 !important; // Match design system
+  color: var(--text-color) !important;
+  margin-bottom: 4px !important; // Tightened from 8px
+  font-family: var(--font-family) !important;
+
+  &.required::after {
+    content: " *";
+    color: var(--status-error-color) !important;
+    margin-left: 2px;
+  }
 }
 
 /* ---------------------------------------------------------------

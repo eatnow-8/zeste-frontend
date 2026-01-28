@@ -4,7 +4,6 @@
   <div class="modal-header d-flex align-items-center justify-content-between">
     <div>
       <p class="f-18-m mb-0">
-        <i class="bi bi-folder me-2"></i>
         {{ isEditMode ? 'Edit Category' : 'Add New Category' }}
       </p>
       <small class="text-muted">
@@ -53,7 +52,7 @@
         <!-- Category Name -->
         <div class="col-12">
           <mat-label class="required">Category Name</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <input matInput [(ngModel)]="category.name" name="name"
               placeholder="e.g. Food & Groceries, Cleaning Supplies" required />
             <mat-hint>Give a clear, simple name</mat-hint>
@@ -63,7 +62,7 @@
         <!-- Parent Category (Optional) -->
         <div class="col-12 mt-3">
           <mat-label>Parent Category (Optional)</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <mat-select [(ngModel)]="category.parentId" name="parentId">
               <mat-option [value]="null">
                 -- No Parent (Main Category) --
@@ -81,7 +80,7 @@
         <!-- Description -->
         <div class="col-12 mt-3">
           <mat-label>Description</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <textarea matInput rows="3" [(ngModel)]="category.description" name="description"
               placeholder="List some items that will be in this category..."></textarea>
             <mat-hint>

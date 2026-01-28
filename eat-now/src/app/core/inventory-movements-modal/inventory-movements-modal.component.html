@@ -4,7 +4,6 @@
   <div class="modal-header d-flex align-items-center justify-content-between">
     <div>
       <p class="f-18-m mb-0">
-        <i class="bi bi-arrow-left-right me-2"></i>
         Stock Movement
       </p>
       <small class="text-muted">
@@ -55,7 +54,7 @@
         <!-- Select Item -->
         <div class="col-12">
           <mat-label class="required">Select Item</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <mat-select [(ngModel)]="movement.itemId" name="itemId" required (selectionChange)="onItemChange()">
               <mat-option *ngFor="let item of items" [value]="item.id">
                 {{ item.name }}
@@ -99,7 +98,7 @@
         <!-- Quantity -->
         <div class="col-12 col-md-6">
           <mat-label class="required">Quantity</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <input matInput type="number" [(ngModel)]="movement.quantity" name="quantity" min="1" required />
             <span matSuffix *ngIf="selectedItem">
               {{ selectedItem.unitName }}
@@ -110,7 +109,7 @@
         <!-- Reference -->
         <div class="col-12 col-md-6">
           <mat-label>Reference Number</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <input matInput [(ngModel)]="movement.reference" name="reference" readonly />
           </mat-form-field>
         </div>
@@ -118,7 +117,7 @@
         <!-- Reason -->
         <div class="col-12">
           <mat-label class="required">Reason</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <mat-select [(ngModel)]="movement.reason" name="reason" required>
               <mat-option *ngFor="let r of (movement.type === 'IN' ? reasonsIN : reasonsOUT)" [value]="r">
                 {{ r }}
@@ -130,14 +129,14 @@
         <!-- Performed By & Notes -->
         <div class="col-12 col-md-6">
           <mat-label>Done By</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <input matInput [(ngModel)]="movement.performedBy" name="performedBy" />
           </mat-form-field>
         </div>
 
         <div class="col-12 col-md-6">
           <mat-label>Notes</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <mat-form-field appearance="outline" class="w-100">
             <input matInput [(ngModel)]="movement.notes" name="notes" />
           </mat-form-field>
         </div>
