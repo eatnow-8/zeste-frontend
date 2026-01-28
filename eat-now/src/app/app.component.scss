@@ -134,8 +134,7 @@ $large-desktop-breakpoint: 1536px;
   min-width: 0;
   margin-left: $sidenav-width;
   transition: margin-left 0.3s ease;
-  margin: 0;
-  padding: 0;
+  position: relative;
 
   @include tablet {
     margin-left: $sidenav-width-tablet;
@@ -167,9 +166,9 @@ $large-desktop-breakpoint: 1536px;
 }
 
 .content-container {
-  padding: 24px;
-  max-width: 1600px;
-  margin: 0 auto;
+  padding: 24px 200px 24px 160px; // Nudged slightly left to achieve visual horizontal balance
+  max-width: 100%;
+  margin: 0;
 
   @include tablet {
     padding: 20px;
@@ -180,8 +179,8 @@ $large-desktop-breakpoint: 1536px;
   }
 
   @include large-desktop {
-    max-width: 1800px;
-    padding: 32px;
+    padding: 32px 240px 32px 180px;
+    max-width: 100%;
   }
 }
 
