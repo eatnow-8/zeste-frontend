@@ -170,9 +170,9 @@
         margin-left: 20px !important; // Removing ad-hoc margin, using row gutters instead
 
         .section-header {
-            margin-bottom: 20px;
+            margin: -40px -40px 20px -40px; // Cancel out parent padding to touch edges
+            padding: 40px 40px 12px 40px; // Restore padding internally
             border-bottom: 1px solid var(--card-border);
-            padding-bottom: 12px;
 
             h2 {
                 font-size: 1.25rem;
@@ -333,8 +333,8 @@
         }
 
         .section-footer {
-            margin-top: 24px;
-            padding-top: 16px;
+            margin: 24px -40px -40px -40px; // Cancel out parent padding to touch edges
+            padding: 16px 40px 40px 40px; // Restore padding internally (bottom padding matches card top)
             border-top: 1px solid var(--card-border);
             display: flex;
             justify-content: flex-end;
