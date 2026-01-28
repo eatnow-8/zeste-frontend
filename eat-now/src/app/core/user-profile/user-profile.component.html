@@ -1,156 +1,216 @@
-<div class="profile-container animate__animated animate__fadeIn">
-    <div class="profile-header mb-4">
-        <div class="header-content">
-            <h1 class="f-24-b mb-1">My Profile</h1>
-            <p class="text-muted f-14-r mb-0">Manage your personal information and account settings.</p>
-        </div>
-    </div>
+<div class="profile-settings-page animate__animated animate__fadeIn">
+    <div class="container-fluid">
+        <!-- Use standard Bootstrap row with gutters for horizontal spacing -->
+        <div class="row g-4 mx-auto">
 
-    <div class="row g-4">
-        <!-- LEFT SIDE: Profile Info -->
-        <div class="col-lg-4">
-            <div class="profile-card shadow-sm text-center p-4 h-100 animate__animated animate__fadeInLeft">
-                <div class="avatar-wrapper mb-3">
-                    <div class="avatar-circle">
-                        <span class="avatar-initials">{{user.name.charAt(0)}}</span>
-                        <button class="btn-avatar-edit" title="Change Avatar">
+            <!-- LEFT SIDEBAR: User Card + Nav Menu -->
+            <div class="col-lg-3 col-md-4 profile-sidebar">
+                <!-- User Info Card -->
+                <div class="user-info-card mat-mdc-card">
+                    <div class="avatar-section">
+                        <div class="avatar-circle">
+                            {{user.name.charAt(0).toUpperCase()}}
+                        </div>
+                        <!-- Brand color for upload button as requested -->
+                        <div class="edit-avatar-btn">
                             <i class="bi bi-camera"></i>
-                        </button>
+                        </div>
                     </div>
-                </div>
-                <h2 class="f-20-b mb-1 text-dark">{{user.name}}</h2>
-                <span class="bg-primary-soft text-brand-primary mb-3">{{user.designation}}</span>
-                <div class="divider mb-3"></div>
-                <div class="quick-info text-start">
-                    <div class="info-item mb-2">
-                        <i class="bi bi-envelope"></i>
-                        <span class="f-14-r">{{user.email}}</span>
+                    <h1 class="user-name f-20-b">{{user.name}}</h1>
+                    <p class="user-role f-14-m">{{user.role}}</p>
+                    <div class="status-badge">
+                        <span class="status-dot"></span>
+                        {{user.status}} Status
                     </div>
-                    <div class="info-item mb-2">
-                        <i class="bi bi-telephone"></i>
-                        <span class="f-14-r">{{user.mobile}}</span>
-                    </div>
-                    <div class="info-item">
-                        <i class="bi bi-geo-alt"></i>
-                        <span class="f-14-r">{{user.location}}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- RIGHT SIDE: Forms -->
-        <div class="col-lg-8">
-            <!-- Profile Details Form -->
-            <div class="profile-card shadow-sm p-4 mb-4 animate__animated animate__fadeInRight">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <div class="section-title-wrapper">
-                        <h3 class="f-18-b mb-1">Personal Information</h3>
-                        <p class="text-muted f-12-r mb-0">Update your public profile information.</p>
-                    </div>
-                    <button class="btn btn-sm d-flex align-items-center gap-2"
-                        [ngClass]="isViewMode ? 'btn-outline-primary' : 'btn-secondary-action'" (click)="toggleEdit()">
-                        <i class="bi" [ngClass]="isViewMode ? 'bi-pencil-square' : 'bi-x-lg'"></i>
-                        <span>{{isViewMode ? 'Edit Profile' : 'Cancel'}}</span>
-                    </button>
                 </div>
 
-                <form [formGroup]="profileForm" (ngSubmit)="onSaveProfile()">
-                    <div class="row g-4">
-                        <div class="col-md-6">
-                            <label class="form-label">Full Name</label>
-                            <mat-form-field appearance="outline" class="w-100">
-                                <mat-icon matPrefix class="text-muted me-2">person</mat-icon>
-                                <input matInput formControlName="name" [readonly]="isViewMode" />
-                            </mat-form-field>
+                <!-- Navigation Card -->
+                <div class="navigation-card mat-mdc-card">
+                    <div class="nav-item" [class.active]="activeTab === 'general'" (click)="setActiveTab('general')">
+                        <i class="bi bi-person"></i>
+                        <span class="f-14-b">General Information</span>
+                    </div>
+                    <div class="nav-item" [class.active]="activeTab === 'security'" (click)="setActiveTab('security')">
+                        <i class="bi bi-shield-lock"></i>
+                        <span class="f-14-b">Security & Password</span>
+                    </div>
+                    <div class="nav-item" [class.active]="activeTab === 'notifications'"
+                        (click)="setActiveTab('notifications')">
+                        <i class="bi bi-bell"></i>
+                        <span class="f-14-b">Notifications</span>
+                    </div>
+                </div>
+            </div> <!-- CLOSE SIDEBAR -->
+
+            <!-- RIGHT CONTENT AREA -->
+            <div class="col-lg-9 col-md-8">
+                <div class="content-area mat-mdc-card h-100">
+
+                    <!-- Tab: General Information -->
+                    <ng-container *ngIf="activeTab === 'general'">
+                        <div class="section-header">
+                            <h2 class="f-24-b mb-1">General Information</h2>
+                            <p class="text-muted f-14-r">Update your personal details and contact information.</p>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Email Address</label>
-                            <mat-form-field appearance="outline" class="w-100">
-                                <mat-icon matPrefix class="text-muted me-2">alternate_email</mat-icon>
-                                <input matInput formControlName="email" [readonly]="isViewMode" />
-                            </mat-form-field>
+                        <div class="section-body">
+                            <form [formGroup]="profileForm" class="row g-4 mt-1">
+                                <div class="col-md-6 field-item">
+                                    <label class="form-label f-14-b">Full Name</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <i class="bi bi-person" matPrefix></i>
+                                        <input matInput formControlName="name" placeholder="Enter full name">
+                                    </mat-form-field>
+                                </div>
+                                <div class="col-md-6 field-item">
+                                    <label class="form-label f-14-b">Email Address</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <i class="bi bi-envelope" matPrefix></i>
+                                        <input matInput formControlName="email" placeholder="Enter email address">
+                                    </mat-form-field>
+                                </div>
+                                <div class="col-md-6 field-item">
+                                    <label class="form-label f-14-b">Phone Number</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <i class="bi bi-phone" matPrefix></i>
+                                        <input matInput formControlName="mobile" placeholder="Enter phone number">
+                                    </mat-form-field>
+                                </div>
+                                <div class="col-md-6 field-item">
+                                    <label class="form-label f-14-b">Role</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <i class="bi bi-shield-check" matPrefix></i>
+                                        <input matInput formControlName="role" placeholder="Role" readonly>
+                                    </mat-form-field>
+                                </div>
+                            </form>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Phone Number</label>
-                            <mat-form-field appearance="outline" class="w-100">
-                                <mat-icon matPrefix class="text-muted me-2">phone</mat-icon>
-                                <input matInput formControlName="mobile" [readonly]="isViewMode" />
-                            </mat-form-field>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Designation</label>
-                            <mat-form-field appearance="outline" class="w-100">
-                                <mat-icon matPrefix class="text-muted me-2">badge</mat-icon>
-                                <input matInput formControlName="designation" [readonly]="isViewMode" />
-                            </mat-form-field>
-                        </div>
-                        <div class="col-12 text-end" *ngIf="!isViewMode">
-                            <button mat-raised-button color="primary" type="submit" [disabled]="profileForm.invalid"
-                                class="px-4">
-                                <i class="bi bi-check2-circle me-2"></i> Save Changes
+                        <div class="section-footer">
+                            <!-- Use common button classes from styles.scss -->
+                            <button class="btn btn-cancel" type="button">Cancel</button>
+                            <button class="btn btn-primary px-4" (click)="onSaveProfile()"
+                                [disabled]="profileForm.invalid">
+                                Save Changes
                             </button>
                         </div>
-                    </div>
-                </form>
-            </div>
+                    </ng-container>
 
-            <!-- Security / Password Form -->
-            <div class="profile-card shadow-sm p-4 animate__animated animate__fadeInRight animate__delay-1s">
-                <div class="section-title-wrapper mb-4">
-                    <h3 class="f-18-b mb-1">Account Security</h3>
-                    <p class="text-muted f-12-r mb-0">Keep your account safe by updating your password.</p>
-                </div>
+                    <!-- Tab: Security & Password -->
+                    <ng-container *ngIf="activeTab === 'security'">
+                        <div class="section-header">
+                            <h2 class="f-24-b mb-1">Security Settings</h2>
+                            <p class="text-muted f-14-r">Manage your password and security preferences.</p>
+                        </div>
+                        <div class="section-body">
+                            <form [formGroup]="passwordForm" class="d-flex flex-column gap-4 mt-1">
+                                <div class="field-item max-w-400">
+                                    <label class="form-label f-14-b">Current Password</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <i class="bi bi-key" matPrefix></i>
+                                        <input matInput [type]="hideCurrent ? 'password' : 'text'"
+                                            formControlName="currentPassword" placeholder="Enter current password">
+                                        <button mat-icon-button matSuffix (click)="togglePassword('current')"
+                                            type="button">
+                                            <mat-icon>{{hideCurrent ? 'visibility_off' : 'visibility'}}</mat-icon>
+                                        </button>
+                                    </mat-form-field>
+                                </div>
+                                <div class="field-item max-w-400">
+                                    <label class="form-label f-14-b">New Password</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <i class="bi bi-key" matPrefix></i>
+                                        <input matInput [type]="hideNew ? 'password' : 'text'"
+                                            formControlName="newPassword" placeholder="Enter new password">
+                                        <button mat-icon-button matSuffix (click)="togglePassword('new')" type="button">
+                                            <mat-icon>{{hideNew ? 'visibility_off' : 'visibility'}}</mat-icon>
+                                        </button>
+                                    </mat-form-field>
+                                    <p class="password-hint f-12-r mt-1">Must be at least 8 characters long with 1
+                                        special character.</p>
+                                </div>
+                                <div class="field-item max-w-400">
+                                    <label class="form-label f-14-b">Confirm New Password</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <i class="bi bi-key" matPrefix></i>
+                                        <input matInput [type]="hideConfirm ? 'password' : 'text'"
+                                            formControlName="confirmPassword" placeholder="Confirm new password">
+                                        <button mat-icon-button matSuffix (click)="togglePassword('confirm')"
+                                            type="button">
+                                            <mat-icon>{{hideConfirm ? 'visibility_off' : 'visibility'}}</mat-icon>
+                                        </button>
+                                    </mat-form-field>
+                                </div>
 
-                <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()">
-                    <div class="row g-4">
-                        <div class="col-md-4">
-                            <label class="form-label">Current Password</label>
-                            <mat-form-field appearance="outline" class="w-100">
-                                <mat-icon matPrefix class="text-muted me-2">lock_open</mat-icon>
-                                <input matInput [type]="hideOld ? 'password' : 'text'" formControlName="oldPassword"
-                                    placeholder="••••••••" />
-                                <button mat-icon-button type="button" matSuffix (click)="togglePassword('old')">
-                                    <mat-icon>{{hideOld ? 'visibility_off' : 'visibility'}}</mat-icon>
-                                </button>
-                            </mat-form-field>
+                                <div class="two-fa-section mt-2">
+                                    <h3 class="f-18-b mb-3">Two-Factor Authentication</h3>
+                                    <div class="two-fa-card">
+                                        <div class="tf-icon-box">
+                                            <i class="bi bi-phone"></i>
+                                        </div>
+                                        <div class="tf-info">
+                                            <h4 class="f-14-b mb-0">Authenticator App</h4>
+                                            <p class="text-muted f-12-r">Secure your account with 2FA</p>
+                                        </div>
+                                        <button class="btn btn-secondary btn-sm" type="button">Setup</button>
+                                    </div>
+                                </div>
+                            </form>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label">New Password</label>
-                            <mat-form-field appearance="outline" class="w-100">
-                                <mat-icon matPrefix class="text-muted me-2">lock</mat-icon>
-                                <input matInput [type]="hideNew ? 'password' : 'text'" formControlName="newPassword"
-                                    placeholder="New Password" />
-                                <button mat-icon-button type="button" matSuffix (click)="togglePassword('new')">
-                                    <mat-icon>{{hideNew ? 'visibility_off' : 'visibility'}}</mat-icon>
-                                </button>
-                            </mat-form-field>
+                        <div class="section-footer">
+                            <button class="btn btn-primary px-4" (click)="onChangePassword()"
+                                [disabled]="passwordForm.invalid">
+                                Update Password
+                            </button>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Confirm Password</label>
-                            <mat-form-field appearance="outline" class="w-100">
-                                <mat-icon matPrefix class="text-muted me-2">verified_user</mat-icon>
-                                <input matInput [type]="hideConfirm ? 'password' : 'text'"
-                                    formControlName="confirmPassword" placeholder="Confirm" />
-                                <button mat-icon-button type="button" matSuffix (click)="togglePassword('confirm')">
-                                    <mat-icon>{{hideConfirm ? 'visibility_off' : 'visibility'}}</mat-icon>
-                                </button>
-                            </mat-form-field>
+                    </ng-container>
+
+                    <!-- Tab: Notifications -->
+                    <ng-container *ngIf="activeTab === 'notifications'">
+                        <div class="section-header">
+                            <h2 class="f-24-b mb-1">Notification Preferences</h2>
+                            <p class="text-muted f-14-r">Choose how and when you want to be notified.</p>
                         </div>
-                    </div>
-                    <div
-                        class="alert alert-info d-flex align-items-center bg-primary-soft text-brand-primary border-0 mt-3 mb-4">
-                        <i class="bi bi-shield-lock-fill me-3 f-20"></i>
-                        <span class="f-12-r">Ensure your new password contains at least 6 characters and mixed case for
-                            better security.</span>
-                    </div>
-                    <div class="text-end">
-                        <button mat-raised-button color="primary" type="submit" [disabled]="passwordForm.invalid"
-                            class="px-4">
-                            <i class="bi bi-arrow-repeat me-2"></i> Update Password
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+                        <div class="section-body">
+                            <div class="notification-list pt-2" [formGroup]="notificationForm">
+                                <div class="notification-item">
+                                    <div class="ni-info">
+                                        <h4 class="f-16-b mb-1">Email Notifications</h4>
+                                        <p class="text-muted f-13-r">Receive updates about email notifications</p>
+                                    </div>
+                                    <mat-slide-toggle color="accent"
+                                        formControlName="emailNotifications"></mat-slide-toggle>
+                                </div>
+                                <div class="notification-item">
+                                    <div class="ni-info">
+                                        <h4 class="f-16-b mb-1">Push Notifications</h4>
+                                        <p class="text-muted f-13-r">Receive updates about push notifications</p>
+                                    </div>
+                                    <mat-slide-toggle color="accent"
+                                        formControlName="pushNotifications"></mat-slide-toggle>
+                                </div>
+                                <div class="notification-item">
+                                    <div class="ni-info">
+                                        <h4 class="f-16-b mb-1">Weekly Reports</h4>
+                                        <p class="text-muted f-13-r">Receive updates about weekly reports</p>
+                                    </div>
+                                    <mat-slide-toggle color="accent" formControlName="weeklyReports"></mat-slide-toggle>
+                                </div>
+                                <div class="notification-item">
+                                    <div class="ni-info">
+                                        <h4 class="f-16-b mb-1">Security Alerts</h4>
+                                        <p class="text-muted f-13-r">Receive updates about security alerts</p>
+                                    </div>
+                                    <mat-slide-toggle color="accent"
+                                        formControlName="securityAlerts"></mat-slide-toggle>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="section-footer">
+                            <button class="btn btn-primary px-4" (click)="onSaveNotifications()">Save
+                                Preferences</button>
+                        </div>
+                    </ng-container>
+                </div> <!-- CLOSE CONTENT AREA CARD -->
+            </div> <!-- CLOSE COL-LG-9 -->
+        </div> <!-- CLOSE ROW -->
+    </div> <!-- CLOSE CONTAINER-FLUID -->
+</div> <!-- CLOSE PAGE WRAPPER -->

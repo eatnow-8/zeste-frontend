@@ -7,19 +7,21 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
     styleUrls: ['./user-profile.component.scss']
 })
 export class UserProfileComponent implements OnInit {
+    activeTab: 'general' | 'security' | 'notifications' = 'general';
     profileForm: FormGroup;
     passwordForm: FormGroup;
-    isViewMode = true;
+    notificationForm: FormGroup;
+
     user = {
-        name: 'Lokesh Kumar Kanuboina',
-        email: 'lokeshkumarkanuboina@gmail.com',
-        mobile: '+91 9876543210',
-        designation: 'Super Admin',
-        location: 'Hyderabad, India',
-        avatar: 'assets/images/avatar-placeholder.png'
+        name: 'Lokesh',
+        email: 'lo*********a@toucanus.com',
+        mobile: '+1 (555) 123-4567',
+        role: 'Admin',
+        status: 'Active',
+        avatar: '' // Will show initials
     };
 
-    hideOld = true;
+    hideCurrent = true;
     hideNew = true;
     hideConfirm = true;
 
@@ -28,48 +30,54 @@ export class UserProfileComponent implements OnInit {
             name: [this.user.name, Validators.required],
             email: [this.user.email, [Validators.required, Validators.email]],
             mobile: [this.user.mobile, Validators.required],
-            designation: [this.user.designation, Validators.required],
-            location: [this.user.location]
+            role: [this.user.role, Validators.required]
         });
 
         this.passwordForm = this.fb.group({
-            oldPassword: ['', Validators.required],
-            newPassword: ['', [Validators.required, Validators.minLength(6)]],
+            currentPassword: ['', Validators.required],
+            newPassword: ['', [Validators.required, Validators.minLength(8)]],
             confirmPassword: ['', Validators.required]
         }, { validators: this.passwordMatchValidator });
+
+        this.notificationForm = this.fb.group({
+            emailNotifications: [true],
+            pushNotifications: [false],
+            weeklyReports: [true],
+            securityAlerts: [false]
+        });
     }
 
     ngOnInit(): void { }
+
+    setActiveTab(tab: 'general' | 'security' | 'notifications'): void {
+        this.activeTab = tab;
+    }
 
     passwordMatchValidator(g: FormGroup) {
         return g.get('newPassword')?.value === g.get('confirmPassword')?.value
             ? null : { 'mismatch': true };
     }
 
-    toggleEdit(): void {
-        this.isViewMode = !this.isViewMode;
-        if (this.isViewMode) {
-            this.profileForm.patchValue(this.user);
-        }
-    }
-
     onSaveProfile(): void {
         if (this.profileForm.valid) {
-            this.user = { ...this.user, ...this.profileForm.value };
-            this.isViewMode = true;
-            console.log('Profile saved:', this.user);
+            console.log('Profile saved:', this.profileForm.value);
+            // In a real app, update this.user and call service
         }
     }
 
     onChangePassword(): void {
         if (this.passwordForm.valid) {
-            console.log('Password change requested');
+            console.log('Password updated');
             this.passwordForm.reset();
         }
     }
 
+    onSaveNotifications(): void {
+        console.log('Notifications saved:', this.notificationForm.value);
+    }
+
     togglePassword(field: string): void {
-        if (field === 'old') this.hideOld = !this.hideOld;
+        if (field === 'current') this.hideCurrent = !this.hideCurrent;
         if (field === 'new') this.hideNew = !this.hideNew;
         if (field === 'confirm') this.hideConfirm = !this.hideConfirm;
     }

@@ -1,216 +1,327 @@
-.profile-container {
-    padding: 2.5rem 2rem;
-    max-width: 1300px;
-    margin: 0 auto;
+@import '../../../styles.scss';
+
+.profile-settings-page {
+    padding: var(--content-padding-top) 0 var(--content-padding-bottom);
+    background-color: var(--bg-page);
+    min-height: calc(100vh - 64px);
     font-family: var(--font-family);
-    background: var(--bg-page);
-    min-height: calc(100vh - 80px);
 
-    .profile-header {
-        border-bottom: 1px solid var(--card-border);
-        padding-bottom: 1.5rem;
-        margin-bottom: 2rem;
-
-        h1 {
-            color: var(--text-color);
-            letter-spacing: -0.02em;
-        }
+    .container-fluid {
+        width: 100% !important;
+        max-width: 1400px !important; // Use a generous max-width for large screens
+        margin: 0 auto !important;
+        padding: 0 !important; // Parent .content-container already handles global padding
     }
 
-    .profile-card {
+    // Main row - add horizontal gap between columns
+    .row {
+        --bs-gutter-x: 40px; // Increased gap between sidebar and content area for better separation
+    }
+
+    // Profile sidebar container
+    .profile-sidebar {
+        display: block; // Changed from flex to block for simple margin control
+    }
+
+    .user-info-card {
         background: var(--card-background);
+        border-radius: 16px;
+        padding: 32px 24px;
+        margin-bottom: 30px !important; // Explicit margin for clear separation
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
         border: 1px solid var(--card-border);
-        border-radius: 20px;
-        padding: 2rem;
-        height: 100%;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: var(--shadow-md);
 
-        &:hover {
-            box-shadow: var(--shadow-md);
-        }
-
-        /* Left Sidebar Profile Image */
-        .avatar-wrapper {
-            display: flex;
-            justify-content: center;
+        .avatar-section {
             position: relative;
+            margin-bottom: 16px;
 
             .avatar-circle {
-                width: 140px;
-                height: 140px;
+                width: 80px;
+                height: 80px;
                 border-radius: 50%;
-                background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-dark) 100%);
-                color: #ffffff;
+                background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-700) 100%);
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 3.5rem;
+                color: #ffffff;
+                font-size: 26px;
                 font-weight: 700;
-                position: relative;
-                border: 6px solid var(--brand-primary-light);
-                box-shadow: var(--shadow-md);
+                box-shadow: 0 6px 12px rgba(0, 43, 97, 0.15);
+            }
 
-                .avatar-initials {
-                    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            .edit-avatar-btn {
+                position: absolute;
+                bottom: 0;
+                right: 0;
+                width: 26px;
+                height: 26px;
+                border-radius: 50%;
+                background: #ffffff;
+                border: 1px solid var(--card-border);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                box-shadow: var(--shadow-sm);
+                color: var(--brand-primary);
+                transition: all 0.2s;
+
+                &:hover {
+                    background: var(--brand-primary);
+                    color: #ffffff;
+                    transform: scale(1.1);
                 }
 
-                .btn-avatar-edit {
-                    position: absolute;
-                    bottom: 5px;
-                    right: 5px;
-                    width: 42px;
-                    height: 42px;
-                    border-radius: 50%;
-                    background: #ffffff;
-                    border: 1px solid var(--card-border);
+                i {
+                    font-size: 11px;
+                }
+            }
+        }
+
+        .user-name {
+            color: var(--text-color);
+            margin-bottom: 2px;
+        }
+
+        .user-role {
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: var(--status-success-bg);
+            color: var(--status-success-color);
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 600;
+
+            .status-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--brand-secondary);
+            }
+        }
+    }
+
+    .navigation-card {
+        background: var(--card-background);
+        border-radius: 16px;
+        padding: 12px;
+        border: 1px solid var(--card-border);
+        display: flex;
+        flex-direction: column;
+        box-shadow: var(--shadow-md);
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+            font-weight: 600;
+
+            i {
+                font-size: 16px;
+                color: var(--text-muted);
+            }
+
+            &:hover:not(.active) {
+                background: var(--surface-hover);
+                color: var(--text-color);
+            }
+
+            &.active {
+                background: var(--brand-primary-soft);
+                color: var(--brand-primary);
+
+                i {
+                    color: var(--brand-primary);
+                }
+            }
+        }
+    }
+
+    .content-area {
+        background: var(--card-background);
+        border-radius: 16px;
+        padding: 40px; // More internal padding for premium feel
+        border: 1px solid var(--card-border);
+        box-shadow: var(--shadow-md);
+        display: flex;
+        flex-direction: column;
+        height: 100%; // Ensure it matches sidebar height
+        margin-left: 20px !important; // Removing ad-hoc margin, using row gutters instead
+
+        .section-header {
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 12px;
+
+            h2 {
+                font-size: 1.25rem;
+                margin-bottom: 4px;
+            }
+
+            p {
+                font-size: 0.8125rem;
+            }
+        }
+
+        .section-body {
+            flex: 1;
+
+            // Form row styling
+            form.row {
+                row-gap: 40px !important; // Increased vertical spacing
+                --bs-gutter-x: 48px !important; // Significantly increased horizontal spacing between side-by-side fields
+
+                .col-md-6 {
+                    flex: 0 0 auto;
+                    width: calc(50% - 24px); // Adjusting for 48px gutter
+                    max-width: none !important; // Allow fields to fill the space for better visibility
+                }
+            }
+
+            .field-item {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+
+                label {
+                    // Styles now coming from .form-label in HTML
+                    margin-bottom: 0px !important; // Resetting margin-bottom since gap handles it
+                }
+
+                &.max-w-400 {
+                    max-width: 260px;
+                }
+
+                ::ng-deep .mat-mdc-form-field {
+                    .mat-mdc-text-field-wrapper {
+                        background-color: var(--input-background) !important;
+                        border-radius: 6px !important;
+                        padding: 0 10px !important;
+
+                        .mat-mdc-form-field-flex {
+                            height: 40px;
+                            align-items: center;
+                        }
+                    }
+
+                    .mdc-notched-outline {
+                        border: none !important;
+                    }
+
+                    input {
+                        font-size: 13px;
+                        color: var(--text-color);
+                        font-weight: 500;
+                    }
+
+                    .mat-mdc-form-field-icon-prefix {
+                        color: var(--text-muted);
+                        margin-right: 8px;
+
+                        i {
+                            font-size: 14px;
+                        }
+                    }
+                }
+            }
+
+            /* Security / 2FA */
+            .two-fa-card {
+                background: var(--input-background);
+                border-radius: 10px;
+                padding: 12px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                border: 1px solid var(--card-border);
+                max-width: 280px;
+
+                .tf-icon-box {
+                    width: 36px;
+                    height: 36px;
+                    border-radius: 6px;
+                    background: var(--brand-primary-light);
                     color: var(--brand-primary);
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    box-shadow: var(--shadow-sm);
-                    cursor: pointer;
-                    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-                    z-index: 2;
-
-                    &:hover {
-                        background: var(--brand-primary);
-                        color: #ffffff;
-                        transform: scale(1.1);
-                        border-color: var(--brand-primary);
-                    }
 
                     i {
-                        font-size: 1.25rem;
+                        font-size: 16px;
+                    }
+                }
+
+                .tf-info {
+                    flex: 1;
+                }
+            }
+
+            /* Notifications */
+            .notification-list {
+                .notification-item {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    padding: 14px 0;
+                    border-bottom: 1px solid var(--card-border);
+
+                    &:last-child {
+                        border-bottom: none;
+                    }
+
+                    ::ng-deep .mat-mdc-slide-toggle {
+                        .mdc-switch__track {
+                            border-radius: 50px !important;
+                        }
+
+                        .mdc-switch__handle {
+                            border-radius: 50% !important;
+                        }
                     }
                 }
             }
         }
 
-        .divider {
-            height: 1px;
-            background: linear-gradient(to right, transparent, var(--card-border), transparent);
-            margin: 1.5rem 0;
+        .section-footer {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--card-border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
         }
-
-        .quick-info {
-            .info-item {
-                display: flex;
-                align-items: center;
-                padding: 0.75rem;
-                border-radius: 12px;
-                transition: background 0.2s;
-
-                &:hover {
-                    background: var(--surface-hover);
-                }
-
-                i {
-                    font-size: 1.2rem;
-                    color: var(--brand-primary);
-                    width: 32px;
-                }
-
-                span {
-                    color: var(--text-secondary);
-                }
-            }
-        }
-
-        .bg-primary-soft {
-            background: var(--brand-primary-light);
-            color: var(--brand-primary);
-            padding: 0.5rem 1rem;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            display: inline-block;
-        }
-    }
-
-    /* Form Elements Styling */
-    .form-label {
-        color: var(--text-color);
-        font-weight: 600;
-        font-size: 0.8rem;
-        margin-bottom: 0.6rem;
-        display: block;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        opacity: 0.8;
-    }
-
-    /* Responsive Spacing for Rows */
-    .row.g-4 {
-        --bs-gutter-x: 1.5rem;
-        --bs-gutter-y: 1.5rem;
-    }
-
-    /* Material Form Field Specific Adjustments */
-    ::v-deep {
-        .mat-mdc-form-field {
-            margin-bottom: 0.5rem;
-
-            .mat-mdc-form-field-icon-prefix {
-                padding: 0 4px 0 12px !important;
-            }
-        }
-    }
-
-    .alert-info {
-        border-radius: 14px;
-        padding: 1rem 1.25rem;
-        border: none;
-        font-weight: 500;
     }
 }
 
-/* PWA / Mobile Responsiveness */
+// Responsive adjustments
 @media (max-width: 991px) {
-    .profile-container {
-        padding: 1.5rem 1rem;
-
-        .row.g-4 {
-            flex-direction: column;
+    .profile-settings-page {
+        .container-fluid {
+            padding: 0 16px;
         }
 
-        .col-lg-4,
-        .col-lg-8 {
-            width: 100%;
+        .profile-sidebar {
+            gap: 16px;
         }
 
-        .profile-card {
-            padding: 1.5rem;
-
-            .avatar-wrapper .avatar-circle {
-                width: 120px;
-                height: 120px;
-                font-size: 3rem;
-            }
+        .col-md-8 {
+            margin-top: 16px;
         }
-    }
-}
-
-@media (max-width: 576px) {
-    .profile-container {
-        .profile-header {
-            text-align: center;
-        }
-
-        .btn-sm {
-            width: 100%;
-            margin-top: 1rem;
-        }
-
-        .mat-mdc-raised-button {
-            width: 100%;
-        }
-    }
-}
-
-/* Standalone PWA adjustments */
-@media all and (display-mode: standalone) {
-    .profile-container {
-        padding-top: env(safe-area-inset-top, 20px);
-        padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 20px);
     }
 }
