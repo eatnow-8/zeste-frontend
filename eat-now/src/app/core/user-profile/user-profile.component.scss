@@ -184,13 +184,17 @@
 
             // Form row styling
             form.row {
-                row-gap: 40px !important; // Increased vertical spacing
-                --bs-gutter-x: 48px !important; // Significantly increased horizontal spacing between side-by-side fields
+                display: flex !important;
+                flex-wrap: wrap !important;
+                row-gap: 32px !important;
+                column-gap: 40px !important; // Clear horizontal gap between fields
+                margin: 0 !important;
 
                 .col-md-6 {
                     flex: 0 0 auto;
-                    width: calc(50% - 24px); // Adjusting for 48px gutter
-                    max-width: none !important; // Allow fields to fill the space for better visibility
+                    width: calc(50% - 20px) !important; // Half minus half the gap
+                    max-width: 380px !important; // Reduced width for better focus
+                    padding: 0 !important; // Resetting BS padding for precise gap control
                 }
             }
 
