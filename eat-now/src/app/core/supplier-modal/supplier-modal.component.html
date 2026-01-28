@@ -97,11 +97,14 @@
 <div class="dialog-footer">
     <mat-divider></mat-divider>
     <div class=" d-flex align-items-center px-4 py-3">
-        <div class="ms-auto " >
-            <button mat-stroked-button color="accent" (click)="dialogClose()" class="me-5">Cancel</button>
+        <div class="ms-auto ">
+            <button class="btn-cancel" (click)="dialogClose()">
+                <mat-icon>close</mat-icon>
+                Cancel
+            </button>
             <button mat-flat-button color="accent" (click)="CreateUpdate()">Save
             </button>
         </div>
-        
+
     </div>
 </div>

@@ -11,7 +11,7 @@
             </div>
           </div>
           <div class="header-actions">
-            <button mat-stroked-button  type="button" class="btn btn-secondary btn-sm me-2"(click)="exportSettings()">
+            <button mat-stroked-button type="button" class="btn btn-secondary btn-sm me-2" (click)="exportSettings()">
               <mat-icon>download</mat-icon>
               <span class="btn-text">Export Settings</span>
             </button>
@@ -613,7 +613,8 @@
         </form>
 
         <div class="dialog-actions">
-          <button mat-stroked-button (click)="closeRuleDialog()">
+          <button class="btn-cancel" (click)="closeRuleDialog()">
+            <mat-icon>close</mat-icon>
             Cancel
           </button>
           <button mat-raised-button color="primary" (click)="saveRule()">

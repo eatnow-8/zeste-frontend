@@ -131,23 +131,7 @@
     }
   }
 
-  .btn-cancel {
-    border-color: var(--card-border) !important;
-    color: var(--text-color) !important;
-    border-radius: 8px !important;
-    height: 42px;
-    padding: 0 20px;
-    font-weight: 500;
-
-    &:hover {
-      background: var(--surface-hover) !important;
-      border-color: var(--text-muted) !important;
-    }
-
-    .btn-text {
-      color: var(--text-color) !important;
-    }
-  }
+  // .btn-cancel handled globally in styles.scss
 
   .btn-text {
     font-size: 0.9rem;

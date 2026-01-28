@@ -633,11 +633,7 @@
         border-radius: 10px;
     }
 
-    .btn-cancel {
-        mat-icon {
-            margin-right: 4px;
-        }
-    }
+    // .btn-cancel handled globally in styles.scss
 
     .footer-actions {
         display: flex;
@@ -752,6 +748,7 @@
                     white-space: normal;
                     display: -webkit-box;
                     -webkit-line-clamp: 2;
+                    line-clamp: 2;
                     -webkit-box-orient: vertical;
                     height: 2.5em;
                 }
@@ -789,9 +786,7 @@
         background: var(--bg-page);
         box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
 
-        .btn-cancel {
-            display: none;
-        }
+        // .btn-cancel handled globally in styles.scss
 
         .footer-actions {
             width: 100%;

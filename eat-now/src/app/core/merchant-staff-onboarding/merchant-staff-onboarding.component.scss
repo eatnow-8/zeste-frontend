@@ -551,9 +551,7 @@
     .wizard-footer {
         padding: 12px 20px;
 
-        .btn-cancel {
-            display: none;
-        }
+        // .btn-cancel handled globally in styles.scss
 
         .footer-actions {
             width: 100%;

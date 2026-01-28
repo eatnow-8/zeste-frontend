@@ -46,18 +46,20 @@
                             </mat-form-field>
                             <mat-form-field appearance="outline" class="w-600">
                                 <mat-label>Preffered Suppliers</mat-label>
-                                <input matInput name="prefferedSupplier" name="prefferedSupplier" #prefferedSupplier="ngModel"
-                                    [(ngModel)]="dataObj.prefferedSupplier" required />
+                                <input matInput name="prefferedSupplier" name="prefferedSupplier"
+                                    #prefferedSupplier="ngModel" [(ngModel)]="dataObj.prefferedSupplier" required />
                                 <mat-error *ngIf="prefferedSupplier.errors?.required">Value is required</mat-error>
                             </mat-form-field>
                         </div>
                     </form>
                 </div>
                 <div class="d-flex justify-content-end mt-4">
-                    <button mat-stroked-button color="accent" class="me-3"
-                        style="height: 48px;width: 130px;" >Cancel</button>
-                    <button mat-flat-button color="accent"  style="height: 48px;width: 146px;margin-right: 76px;"
-                        >Save</button>
+                    <button class="btn-cancel" type="button">
+                        <mat-icon>close</mat-icon>
+                        Cancel
+                    </button>
+                    <button mat-flat-button color="accent"
+                        style="height: 48px;width: 146px;margin-right: 76px;">Save</button>
                 </div>
             </div>
         </div>

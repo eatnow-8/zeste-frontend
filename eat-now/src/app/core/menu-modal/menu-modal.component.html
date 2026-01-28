@@ -106,7 +106,8 @@
 
     <!-- Footer -->
     <div class="modal-footer d-flex justify-content-end gap-2">
-        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="onCancel()">
+        <button type="button" class="btn-cancel" (click)="onCancel()">
+            <i class="bi bi-x-lg"></i>
             Cancel
         </button>
         <button type="button" class="btn btn-primary btn-sm" [disabled]="!isFormValid" (click)="onSave()">

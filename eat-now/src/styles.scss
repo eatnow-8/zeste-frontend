@@ -1255,6 +1255,47 @@ mat-divider:has(+ .custom-pagination-container) {
   border-color: var(--brand-primary) !important;
 }
 
+/* Common Cancel Button Utility */
+.btn-cancel {
+  height: 44px !important;
+  min-width: 130px !important;
+  border-radius: 4px !important;
+  padding: 0 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+  border: 1px solid var(--brand-secondary-light) !important;
+  background-color: var(--brand-secondary-light) !important;
+  color: var(--brand-secondary) !important;
+
+  mat-icon,
+  i {
+    font-size: 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: inherit !important;
+    margin: 0 !important;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--brand-secondary) !important;
+    color: #ffffff !important;
+    border-color: var(--brand-secondary) !important;
+  }
+
+  &:disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+  }
+}
+
 /* Icon buttons */
 .btn-icon,
 .icon-btn {
