@@ -165,24 +165,7 @@ $large-desktop-breakpoint: 1536px;
   }
 }
 
-.content-container {
-  padding: 24px 200px 24px 160px; // Nudged slightly left to achieve visual horizontal balance
-  max-width: 100%;
-  margin: 0;
 
-  @include tablet {
-    padding: 20px;
-  }
-
-  @include mobile {
-    padding: 16px;
-  }
-
-  @include large-desktop {
-    padding: 32px 240px 32px 180px;
-    max-width: 100%;
-  }
-}
 
 // ===== Tenant Mode Overrides =====
 .tenant-mode {

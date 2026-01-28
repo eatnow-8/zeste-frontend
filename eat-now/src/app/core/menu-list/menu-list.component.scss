@@ -1,9 +1,7 @@
 .hostel-menu-page {
-  padding-block: 24px;
+  padding-block: 0; // Padding handled in styles.scss
   background: var(--bg-page);
   min-height: 100vh;
-  --page-max: 1440px;
-  /* Increased from 1280px */
 }
 
 /* ---------------- HEADER ---------------- */

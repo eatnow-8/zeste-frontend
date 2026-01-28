@@ -58,6 +58,34 @@ $color-neutral-900: #F2F2F2;
 }
 
 /* ---------------------------------------------------------------
+   RESPONSIVE BREAKPOINTS
+--------------------------------------------------------------- */
+
+@mixin mobile {
+  @media (max-width: 768px) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (min-width: 769px) and (max-width: 1024px) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: 1025px) {
+    @content;
+  }
+}
+
+@mixin large-desktop {
+  @media (min-width: 1440px) {
+    @content;
+  }
+}
+
+/* ---------------------------------------------------------------
   ROOT VARIABLES – LIGHT THEME
 --------------------------------------------------------------- */
 
@@ -148,6 +176,29 @@ $color-neutral-900: #F2F2F2;
 
   --avatar-bg: var(--brand-primary-light);
   --avatar-color: var(--brand-primary-700);
+
+  /* Layout Variables - Centralized Gutters */
+  --content-padding-left: 160px;
+  --content-padding-right: 200px;
+  --content-padding-top: 24px;
+  --content-padding-bottom: 24px;
+
+  @include tablet {
+    --content-padding-left: 20px;
+    --content-padding-right: 20px;
+  }
+
+  @include mobile {
+    --content-padding-left: 16px;
+    --content-padding-right: 16px;
+  }
+
+  @include large-desktop {
+    --content-padding-left: 180px;
+    --content-padding-right: 240px;
+    --content-padding-top: 32px;
+    --content-padding-bottom: 32px;
+  }
 
   --status-info-color: var(--color-primary-300);
   --status-info-bg: var(--color-primary-50);
@@ -1232,12 +1283,18 @@ mat-divider:has(+ .custom-pagination-container) {
    PAGE CONTAINER & CARD
 --------------------------------------------------------------- */
 
-.page-container {
-  --page-gutter: 24px;
+.page-container,
+.dashboard-container,
+.content-container {
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 !important;
-  padding: 0 !important;
+  box-sizing: border-box;
+}
+
+// Apply padding only to the main content container to avoid double-padding
+.content-container {
+  padding: var(--content-padding-top) var(--content-padding-right) var(--content-padding-bottom) var(--content-padding-left) !important;
 }
 
 .case-card {

@@ -4,15 +4,8 @@
    DASHBOARD CONTAINER
    ======================================== */
 .dashboard-container {
-  --page-gutter: 24px;
-  --page-max: 1400px;
-  --sidebar-width-desktop: 280px;
-
-  width: min(var(--page-max), 100% - (var(--page-gutter) * 2));
-  margin-inline: auto;
-  padding: 24px 0;
+  padding-top: 0; // Top padding handled by content-container
   min-height: calc(100vh - 64px);
-  box-sizing: border-box;
   font-family: var(--font-family);
 }
 
@@ -460,9 +453,11 @@
 .stat-dot.occupied {
   background: var(--status-success-color);
 }
+
 .stat-dot.vacant {
   background: var(--brand-primary);
 }
+
 .stat-dot.maintenance {
   background: var(--status-warning-color);
 }
@@ -721,10 +716,12 @@
   background: var(--status-error-bg);
   color: var(--status-error-color);
 }
+
 .priority-medium {
   background: var(--status-warning-bg);
   color: var(--status-warning-color);
 }
+
 .priority-low {
   background: var(--status-success-bg);
   color: var(--status-success-color);
@@ -734,10 +731,12 @@
   background: var(--status-warning-bg);
   color: var(--status-warning-color);
 }
+
 .status-in-progress {
   background: var(--status-info-bg);
   color: var(--status-info-color);
 }
+
 .status-resolved {
   background: var(--status-success-bg);
   color: var(--status-success-color);
@@ -747,10 +746,12 @@
   background: var(--status-warning-bg);
   color: var(--status-warning-color);
 }
+
 .status-overdue {
   background: var(--status-error-bg);
   color: var(--status-error-color);
 }
+
 .status-paid {
   background: var(--status-success-bg);
   color: var(--status-success-color);
@@ -761,10 +762,7 @@
    ======================================== */
 @media (min-width: 769px) and (max-width: 1024px) {
   .dashboard-container {
-    --page-gutter: 16px;
-    padding: 20px 0;
-    margin-inline: auto;
-    width: min(var(--page-max), 100% - (var(--page-gutter) * 2));
+    padding-top: 0;
   }
 
   .greeting-section h1 {
@@ -934,8 +932,10 @@
 
   /* ===== Charts (STACK ONE BY ONE) ===== */
   .main-grid {
-    display: flex;               /* override grid */
-    flex-direction: column;      /* vertical stack */
+    display: flex;
+    /* override grid */
+    flex-direction: column;
+    /* vertical stack */
     gap: 16px;
     margin-bottom: 24px;
   }
@@ -1040,6 +1040,7 @@
     font-size: 13px;
   }
 }
+
 /* ========================================
    DESKTOP / LARGE DESKTOP
    ======================================== */
@@ -1048,9 +1049,7 @@
     max-width: none;
     margin-left: var(--sidebar-width-desktop);
     margin-right: var(--page-gutter);
-    width: calc(
-      100% - var(--sidebar-width-desktop) - var(--page-gutter)
-    );
+    width: calc(100% - var(--sidebar-width-desktop) - var(--page-gutter));
   }
 }
 
