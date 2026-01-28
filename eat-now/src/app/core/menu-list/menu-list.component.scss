@@ -7,7 +7,7 @@
 /* ---------------- HEADER ---------------- */
 .header-card {
   background: var(--card-background);
-  border-radius: 16px;
+  border-radius: 4px;
   border: 1px solid var(--card-border);
   box-shadow: var(--shadow-sm);
   padding: 20px 24px;
@@ -81,7 +81,7 @@
 /* ---------------- TOGGLE SECTION ---------------- */
 .mode-toggle-section {
   background: var(--card-background);
-  border-radius: 16px;
+  border-radius: 4px;
   border: 1px solid var(--card-border);
   padding: 12px 20px;
   display: flex;
@@ -174,7 +174,7 @@
 .left-panel,
 .right-panel {
   background: var(--card-background);
-  border-radius: 16px;
+  border-radius: 4px;
   border: 1px solid var(--card-border);
   box-shadow: var(--shadow-sm);
   padding: 24px;
@@ -301,7 +301,7 @@
 
 .menu-card {
   background: var(--card-background);
-  border-radius: 16px;
+  border-radius: 4px;
   border: 1px solid var(--card-border);
   overflow: hidden;
   position: relative;
@@ -323,7 +323,7 @@
       position: absolute;
       inset: 0;
       border: 2px solid var(--brand-primary);
-      border-radius: 16px;
+      border-radius: 4px;
       z-index: 2;
     }
   }

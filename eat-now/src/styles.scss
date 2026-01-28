@@ -999,8 +999,7 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   background: var(--card-background) !important;
   color: var(--text-color) !important;
   border-color: var(--card-border) !important;
-  border-radius: 0 !important;
-  /* Square headers */
+  border-radius: 4px !important;
 }
 
 /* Perfect Table Design from Image */
@@ -1300,7 +1299,7 @@ mat-divider:has(+ .custom-pagination-container) {
 .case-card {
   border: 1px solid var(--card-border);
   background: var(--card-background);
-  border-radius: 0;
+  border-radius: 4px;
   padding: 16px;
 
   /* Divider touches card edges by cancelling out card padding */
@@ -2294,7 +2293,7 @@ app-breadcrumb,
 .staff-card {
   border: 1px solid var(--card-border);
   background: var(--card-background);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 14px;
   margin-bottom: 14px;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
@@ -3753,7 +3752,7 @@ select.form-select,
 /* Utility for card-based mobile UI */
 .mobile-card {
   background: var(--card-background);
-  border-radius: 20px;
+  border-radius: 4px;
   padding: 20px;
   border: 1px solid var(--card-border);
   box-shadow: var(--shadow-sm);

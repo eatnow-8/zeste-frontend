@@ -3,15 +3,7 @@ PAGE CONTAINER
 ======================================== */
 // .page-container layout handled in styles.scss
 
-/* ========================================
-CASE CARD
-======================================== */
-.case-card {
-  border: 1px solid var(--card-border);
-  background: var(--card-background);
-  border-radius: 8px;
-  padding: 16px;
-}
+// .case-card handled in styles.scss
 
 /* ========================================
 HEADER TOOLBAR
@@ -92,7 +84,7 @@ AMENITIES SECTION
 .amenity-card {
   background: var(--card-background);
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 20px;
   transition: all 0.3s ease;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);

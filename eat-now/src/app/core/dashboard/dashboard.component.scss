@@ -93,7 +93,7 @@
 
 .stat-card {
   background: var(--card-background);
-  border-radius: 16px;
+  border-radius: 4px;
   padding: 20px;
   border: 1px solid var(--card-border);
   display: flex;
@@ -193,7 +193,7 @@
   padding: 16px 12px;
   background: var(--card-background);
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -213,7 +213,7 @@
 .action-icon {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 4px;
   background: var(--icon-bg);
   color: var(--action-color);
   display: flex;
@@ -243,7 +243,7 @@
 
 .chart-card {
   background: var(--card-background);
-  border-radius: 16px;
+  border-radius: 4px;
   padding: 20px;
   border: 1px solid var(--card-border);
   box-shadow: var(--shadow-sm);
@@ -377,7 +377,7 @@
 
 .occupancy-card {
   background: var(--card-background);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 16px;
   border: 1px solid var(--card-border);
 }
@@ -473,7 +473,7 @@
 
 .list-card {
   background: var(--card-background);
-  border-radius: 16px;
+  border-radius: 4px;
   padding: 20px;
   border: 1px solid var(--card-border);
   box-shadow: var(--shadow-sm);
