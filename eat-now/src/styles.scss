@@ -1076,6 +1076,19 @@ mat-divider:has(+ .custom-pagination-container) {
   border: 1px solid var(--card-border) !important;
   box-shadow: none !important;
   border-radius: 0 !important;
+
+  /* Divider touches card edges by cancelling out card padding */
+  mat-divider,
+  .mat-divider,
+  .toolbar-divider {
+    margin-left: -16px !important;
+    margin-right: -16px !important;
+    width: auto !important;
+    display: block !important;
+    border-top: 1px solid var(--card-border) !important;
+    height: 1px !important;
+    background: transparent !important;
+  }
 }
 
 /* ---------------------------------------------------------------
@@ -1228,6 +1241,21 @@ mat-divider:has(+ .custom-pagination-container) {
   background: var(--card-background);
   border-radius: 0;
   padding: 16px;
+
+  /* Divider touches card edges by cancelling out card padding */
+  mat-divider,
+  .mat-divider,
+  .toolbar-divider {
+    margin-left: -16px !important;
+    margin-right: -16px !important;
+    width: auto !important;
+    display: block !important;
+    border-top: 1px solid var(--card-border) !important;
+    height: 1px !important;
+    background: transparent !important;
+    margin-top: 16px !important;
+    margin-bottom: 16px !important;
+  }
 }
 
 /* ---------------------------------------------------------------
