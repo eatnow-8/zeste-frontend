@@ -4,42 +4,45 @@ export enum APIPath {
     USER_VALIDATION = "/api/eatnow/uam/users/uservalidation",
     USER_LOGIN = "/api/eatnow/uam/users/login",
 
+    // Authentication - UAM
+    AUTH_LOGIN = "/auth/login",
+
     // CATEGORY
     CREATE_CATEGORY = "/category/save",
     UPDATE_CATEGORY = "/category/update",
     GETALL_CATEGORY = "/category/getAll",
     INQ_CATEGORY = "/category/findById",
 
-     // MENU
-     CREATE_MENU = "/menu/v1/save",
-     UPDATE_MENU = "/menu/v1/update",
-     GETALL_MENU = "/menu/v1/getAll",
-     INQ_CMENU = "/menu/v1/findById",
+    // MENU
+    CREATE_MENU = "/menu/v1/save",
+    UPDATE_MENU = "/menu/v1/update",
+    GETALL_MENU = "/menu/v1/getAll",
+    INQ_CMENU = "/menu/v1/findById",
 
-      // AREA
-      CREATE_AREA = "/area/save",
-      UPDATE_AREA = "/area/update",
-      GETALL_AREA = "/area/getAll",
-      INQ_AREA = "/area/findById",
+    // AREA
+    CREATE_AREA = "/area/save",
+    UPDATE_AREA = "/area/update",
+    GETALL_AREA = "/area/getAll",
+    INQ_AREA = "/area/findById",
 
 
-       // TABLE
-       CREATE_TABLE = "/table/save",
-       UPDATE_TABLE = "/table/update",
-       GETALL_TABLE = "/table/getAll",
-       INQ_TABLE = "/table/findById",
+    // TABLE
+    CREATE_TABLE = "/table/save",
+    UPDATE_TABLE = "/table/update",
+    GETALL_TABLE = "/table/getAll",
+    INQ_TABLE = "/table/findById",
 
-       // INVENTORY
-       CREATE_INVENTORY = "/inventory/save",
-       UPDATE_INVENTORY = "/inventory/update",
-       GETALL_INVENTORY= "/inventory/getAllByOutlet",
-       INQ_INVENTORY = "/inventory/findById",
+    // INVENTORY
+    CREATE_INVENTORY = "/inventory/save",
+    UPDATE_INVENTORY = "/inventory/update",
+    GETALL_INVENTORY = "/inventory/getAllByOutlet",
+    INQ_INVENTORY = "/inventory/findById",
 
-        // STOCK MOVEMENT
-        CREATE_STOCK_MOVEMENT = "/stock/save",
-        UPDATE_STOCK_MOVEMENT = "/stock/update",
-        GETALL_STOCK_MOVEMENT= "/stock/getAllByOutlet",
-        INQ_STOCK_MOVEMENT = "/stock/findById",
+    // STOCK MOVEMENT
+    CREATE_STOCK_MOVEMENT = "/stock/save",
+    UPDATE_STOCK_MOVEMENT = "/stock/update",
+    GETALL_STOCK_MOVEMENT = "/stock/getAllByOutlet",
+    INQ_STOCK_MOVEMENT = "/stock/findById",
 
 
 

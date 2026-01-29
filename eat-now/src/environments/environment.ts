@@ -1,0 +1,21 @@
+/**
+ * Environment Configuration Interface
+ * Defines the structure for all environment-specific settings
+ */
+export interface Environment {
+    production: boolean;
+    envName: 'DEV' | 'QA' | 'UAT' | 'PROD';
+    apiBaseUrl: string;
+    uamApiBaseUrl: string;
+}
+
+/**
+ * Development Environment Configuration
+ * Used for local development with localhost endpoints
+ */
+export const environment: Environment = {
+    production: false,
+    envName: 'DEV',
+    apiBaseUrl: 'http://localhost:5000',
+    uamApiBaseUrl: 'http://localhost:5000/uam'
+};

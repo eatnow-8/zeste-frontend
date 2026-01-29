@@ -1,0 +1,12 @@
+import { Environment } from './environment';
+
+/**
+ * Production Environment Configuration
+ * Used for production deployment
+ */
+export const environment: Environment = {
+    production: true,
+    envName: 'PROD',
+    apiBaseUrl: 'https://api.zeste.com',  // Update with actual production server URL
+    uamApiBaseUrl: 'https://api.zeste.com/uam'  // Update with actual production UAM URL
+};

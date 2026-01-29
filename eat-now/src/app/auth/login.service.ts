@@ -1,32 +1,269 @@
 import { Injectable } from '@angular/core';
-import { APIPath } from '../common-library/api-enum';
-import { Observable, catchError } from 'rxjs';
-import { ApiService } from '../common-library/services/api.service';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { Observable, throwError, BehaviorSubject } from 'rxjs';
+import { catchError, tap, map } from 'rxjs/operators';
+import { Router } from '@angular/router';
+import { environment } from '../../environments/environment';
+import {
+  LoginRequest,
+  LoginResponse,
+  LoginResponseData,
+  UserSession,
+  DecodedToken
+} from './models/auth.models';
 
+/**
+ * Authentication Service
+ * Handles user authentication, session management, and token operations
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class LoginService {
-  isLoggedIn: any;
 
-  constructor(public ApiService: ApiService, private http: HttpClient,) { }
-  isUserLoggedIn() {
-    // Check if either a temporary token or an authentication token is present in sessionStorage
-    if (sessionStorage.getItem('tempToken')) {
-      return true;
-    }
-    return false;
+  // Authentication state observable
+  private authStateSubject = new BehaviorSubject<boolean>(this.hasValidToken());
+  public authState$ = this.authStateSubject.asObservable();
+
+  // Loading state for UI
+  private loadingSubject = new BehaviorSubject<boolean>(false);
+  public loading$ = this.loadingSubject.asObservable();
+
+  // Storage keys
+  private readonly TOKEN_KEY = 'token';
+  private readonly TEMP_TOKEN_KEY = 'tempToken';
+  private readonly USER_SESSION_KEY = 'userSession';
+  private readonly FORCE_PASSWORD_CHANGE_KEY = 'forcePasswordChange';
+
+  constructor(
+    private http: HttpClient,
+    private router: Router
+  ) { }
+
+  /**
+   * Get the UAM API base URL from environment configuration
+   */
+  private getUamBaseUrl(): string {
+    return environment.uamApiBaseUrl;
   }
-  public doPostAuth(endPath: APIPath, obj: any): Observable<any> {
-    const apiURL = this.ApiService.getBaseURL() + endPath;
-    // Define HTTP headers for the request
-    const httpOptions = new HttpHeaders({ 'Content-Type': 'application/json; charset=utf-8' });
-    return this.http.post(`${apiURL}`, JSON.stringify(obj), { headers: httpOptions, observe: 'response' }).pipe(catchError(async (err) => this.handleError(err)))
+
+  /**
+   * Create HTTP headers for API requests
+   */
+  private createHttpOptions(): HttpHeaders {
+    return new HttpHeaders({
+      'Content-Type': 'application/json; charset=utf-8'
+    });
   }
-  public handleError(err: HttpErrorResponse) {
-    if (err.status === 401) {
-      // this.postService.openSnackBar('Invalid Credentials.', 'ERROR');
+
+  /**
+   * Authenticate user with username and password
+   * @param username - User's username
+   * @param password - User's password
+   * @returns Observable with login response
+   */
+  login(username: string, password: string): Observable<LoginResponse> {
+    const loginRequest: LoginRequest = {
+      requestObject: {
+        username: username,
+        password: password
+      }
+    };
+
+    const apiUrl = `${this.getUamBaseUrl()}/auth/login`;
+
+    this.loadingSubject.next(true);
+
+    return this.http.post<LoginResponse>(apiUrl, loginRequest, {
+      headers: this.createHttpOptions()
+    }).pipe(
+      tap(response => {
+        this.loadingSubject.next(false);
+        if (response.success && response.data) {
+          this.handleSuccessfulLogin(response.data);
+        }
+      }),
+      catchError(error => this.handleLoginError(error))
+    );
+  }
+
+  /**
+   * Handle successful login response
+   * @param data - Login response data containing token and user info
+   */
+  private handleSuccessfulLogin(data: LoginResponseData): void {
+    // Store token
+    sessionStorage.setItem(this.TOKEN_KEY, data.token);
+    sessionStorage.setItem(this.TEMP_TOKEN_KEY, data.token);
+
+    // Store force password change flag
+    if (data.forcePasswordChange) {
+      sessionStorage.setItem(this.FORCE_PASSWORD_CHANGE_KEY, 'true');
     }
+
+    // Decode token and create user session
+    const decodedToken = this.decodeToken(data.token);
+    if (decodedToken) {
+      const userSession: UserSession = {
+        username: decodedToken.sub,
+        token: data.token,
+        roles: decodedToken.roles || [],
+        clientId: decodedToken.clientId,
+        issuedAt: new Date(decodedToken.iat * 1000),
+        expiresAt: new Date(decodedToken.exp * 1000),
+        forcePasswordChange: data.forcePasswordChange
+      };
+      sessionStorage.setItem(this.USER_SESSION_KEY, JSON.stringify(userSession));
+    }
+
+    // Update auth state
+    this.authStateSubject.next(true);
+  }
+
+  /**
+   * Handle login errors
+   * @param error - HTTP error response
+   */
+  private handleLoginError(error: HttpErrorResponse): Observable<never> {
+    this.loadingSubject.next(false);
+
+    let errorMessage = 'An unexpected error occurred. Please try again.';
+
+    if (error.status === 0) {
+      errorMessage = 'Unable to connect to the server. Please check your internet connection.';
+    } else if (error.status === 401) {
+      errorMessage = 'Invalid username or password.';
+    } else if (error.status === 403) {
+      errorMessage = 'Access denied. Please contact administrator.';
+    } else if (error.status === 404) {
+      errorMessage = 'Service not available. Please try again later.';
+    } else if (error.status >= 500) {
+      errorMessage = 'Server error. Please try again later.';
+    } else if (error.error?.message) {
+      errorMessage = error.error.message;
+    }
+
+    return throwError(() => new Error(errorMessage));
+  }
+
+  /**
+   * Decode JWT token to extract payload
+   * @param token - JWT token string
+   * @returns Decoded token payload or null if invalid
+   */
+  private decodeToken(token: string): DecodedToken | null {
+    try {
+      const payload = token.split('.')[1];
+      const decodedPayload = atob(payload);
+      return JSON.parse(decodedPayload);
+    } catch (error) {
+      console.error('Error decoding token:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Check if user is logged in (has valid token)
+   */
+  isUserLoggedIn(): boolean {
+    return this.hasValidToken();
+  }
+
+  /**
+   * Check if a valid token exists in session storage
+   */
+  private hasValidToken(): boolean {
+    const token = sessionStorage.getItem(this.TOKEN_KEY) || sessionStorage.getItem(this.TEMP_TOKEN_KEY);
+    if (!token) return false;
+
+    // Check token expiration
+    const decodedToken = this.decodeToken(token);
+    if (!decodedToken) return false;
+
+    const expirationDate = new Date(decodedToken.exp * 1000);
+    return expirationDate > new Date();
+  }
+
+  /**
+   * Get current user session from storage
+   */
+  getUserSession(): UserSession | null {
+    const sessionData = sessionStorage.getItem(this.USER_SESSION_KEY);
+    if (!sessionData) return null;
+
+    try {
+      return JSON.parse(sessionData);
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Get stored authentication token
+   */
+  getToken(): string | null {
+    return sessionStorage.getItem(this.TOKEN_KEY);
+  }
+
+  /**
+   * Get user roles from session
+   */
+  getUserRoles(): string[] {
+    const session = this.getUserSession();
+    return session?.roles || [];
+  }
+
+  /**
+   * Check if password change is required
+   */
+  isPasswordChangeRequired(): boolean {
+    return sessionStorage.getItem(this.FORCE_PASSWORD_CHANGE_KEY) === 'true';
+  }
+
+  /**
+   * Clear password change flag after successful password update
+   */
+  clearPasswordChangeFlag(): void {
+    sessionStorage.removeItem(this.FORCE_PASSWORD_CHANGE_KEY);
+    const session = this.getUserSession();
+    if (session) {
+      session.forcePasswordChange = false;
+      sessionStorage.setItem(this.USER_SESSION_KEY, JSON.stringify(session));
+    }
+  }
+
+  /**
+   * Logout user and clear all session data
+   */
+  logout(): void {
+    // Clear all session storage
+    sessionStorage.removeItem(this.TOKEN_KEY);
+    sessionStorage.removeItem(this.TEMP_TOKEN_KEY);
+    sessionStorage.removeItem(this.USER_SESSION_KEY);
+    sessionStorage.removeItem(this.FORCE_PASSWORD_CHANGE_KEY);
+
+    // Update auth state
+    this.authStateSubject.next(false);
+
+    // Navigate to login
+    this.router.navigate(['/']);
+  }
+
+  /**
+   * Check if user has a specific role
+   * @param role - Role to check
+   */
+  hasRole(role: string): boolean {
+    const roles = this.getUserRoles();
+    return roles.includes(role);
+  }
+
+  /**
+   * Check if user has any of the specified roles
+   * @param roles - Array of roles to check
+   */
+  hasAnyRole(roles: string[]): boolean {
+    const userRoles = this.getUserRoles();
+    return roles.some(role => userRoles.includes(role));
   }
 }

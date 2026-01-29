@@ -1,29 +1,41 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { LoginService } from '../login.service';
+import { LoginResponse } from '../models/auth.models';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent implements OnInit, OnDestroy {
   loginForm: FormGroup;
   forgotForm: FormGroup;
   resetForm: FormGroup;
   hide = true;
   hideNew = true;
   hideConfirm = true;
+  isLoading = false;
 
   // States: 'login', 'forgot', 'reset'
   currentMode: 'login' | 'forgot' | 'reset' = 'login';
   successMessage: string | null = null;
   errorMessage: string | null = null;
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  // Subscription cleanup
+  private destroy$ = new Subject<void>();
+
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private loginService: LoginService
+  ) {
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]]
+      username: ['', [Validators.required, Validators.minLength(3)]],
+      password: ['', [Validators.required, Validators.minLength(4)]]
     });
 
     this.forgotForm = this.fb.group({
@@ -37,7 +49,24 @@ export class LoginComponent implements OnInit {
     }, { validators: this.passwordMatchValidator });
   }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+    // Subscribe to loading state
+    this.loginService.loading$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(loading => {
+        this.isLoading = loading;
+      });
+
+    // Check if already logged in
+    if (this.loginService.isUserLoggedIn()) {
+      this.navigateAfterLogin();
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
   passwordMatchValidator(g: FormGroup) {
     const newPassword = g.get('newPassword')?.value;
@@ -49,65 +78,161 @@ export class LoginComponent implements OnInit {
   get forgotF() { return this.forgotForm.controls; }
   get resetF() { return this.resetForm.controls; }
 
+  /**
+   * Handle login form submission
+   */
   onSubmit(): void {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
     }
 
-    const { email, password } = this.loginForm.value;
-    // Mock authentication
-    if (email === 'lokeshkumarkanuboina@gmail.com' && password === 'lokesh') {
-      localStorage.setItem('isAuthenticated', 'true');
-      this.router.navigate(['/core/outlet-onboarding']);
-    } else {
-      this.errorMessage = 'Invalid email or password';
-      setTimeout(() => this.errorMessage = null, 3000);
-    }
+    // Clear previous messages
+    this.clearMessages();
+
+    const { username, password } = this.loginForm.value;
+
+    this.loginService.login(username, password)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: LoginResponse) => {
+          if (response.success) {
+            this.handleLoginSuccess(response);
+          } else {
+            this.errorMessage = response.message || 'Login failed. Please try again.';
+            this.autoClearError();
+          }
+        },
+        error: (error: Error) => {
+          this.errorMessage = error.message;
+          this.autoClearError();
+        }
+      });
   }
 
+  /**
+   * Handle successful login
+   */
+  private handleLoginSuccess(response: LoginResponse): void {
+    this.successMessage = response.message || 'Login successful!';
+
+    // Check if password change is required
+    if (response.data.forcePasswordChange) {
+      this.successMessage = 'Please update your password.';
+      setTimeout(() => {
+        this.setMode('reset');
+        this.successMessage = null;
+      }, 1500);
+      return;
+    }
+
+    // Navigate to dashboard/home
+    this.navigateAfterLogin();
+  }
+
+  /**
+   * Navigate to appropriate page after successful login
+   */
+  private navigateAfterLogin(): void {
+    // Check if password change is required before navigating
+    if (this.loginService.isPasswordChangeRequired()) {
+      this.setMode('reset');
+      return;
+    }
+
+    // Navigate to main application
+    this.router.navigate(['/core/outlet-onboarding']);
+  }
+
+  /**
+   * Handle forgot password form submission
+   */
   onForgotSubmit(): void {
     if (this.forgotForm.invalid) {
       this.forgotForm.markAllAsTouched();
       return;
     }
 
+    this.clearMessages();
+
+    // TODO: Implement forgot password API call
     console.log('Sending temporary password to:', this.forgotForm.value.email);
+
     // Simulate sending email
     this.currentMode = 'reset';
     this.successMessage = 'A temporary password has been sent to your email.';
-    setTimeout(() => this.successMessage = null, 5000);
+    this.autoClearSuccess();
   }
 
+  /**
+   * Handle reset password form submission
+   */
   onResetSubmit(): void {
     if (this.resetForm.invalid) {
       this.resetForm.markAllAsTouched();
       return;
     }
 
+    this.clearMessages();
+
+    // TODO: Implement password reset API call
     console.log('Password updated successfully');
+
+    // Clear password change flag
+    this.loginService.clearPasswordChangeFlag();
+
     this.currentMode = 'login';
     this.successMessage = 'Password updated successfully. Please login with your new password.';
     this.loginForm.reset();
     this.forgotForm.reset();
     this.resetForm.reset();
-    setTimeout(() => this.successMessage = null, 5000);
+    this.autoClearSuccess();
   }
 
+  /**
+   * Set current mode (login, forgot, reset)
+   */
   setMode(mode: 'login' | 'forgot' | 'reset'): void {
     this.currentMode = mode;
-    this.successMessage = null;
-    this.errorMessage = null;
+    this.clearMessages();
   }
 
+  /**
+   * Toggle password visibility
+   */
   togglePassword(field: string = 'hide'): void {
     if (field === 'hide') this.hide = !this.hide;
     if (field === 'hideNew') this.hideNew = !this.hideNew;
     if (field === 'hideConfirm') this.hideConfirm = !this.hideConfirm;
   }
 
+  /**
+   * Handle forgot password link click
+   */
   onForgotPassword(event: Event): void {
     event.preventDefault();
     this.setMode('forgot');
+  }
+
+  /**
+   * Clear all messages
+   */
+  private clearMessages(): void {
+    this.successMessage = null;
+    this.errorMessage = null;
+  }
+
+  /**
+   * Auto clear error message after delay
+   */
+  private autoClearError(delay: number = 5000): void {
+    setTimeout(() => this.errorMessage = null, delay);
+  }
+
+  /**
+   * Auto clear success message after delay
+   */
+  private autoClearSuccess(delay: number = 5000): void {
+    setTimeout(() => this.successMessage = null, delay);
   }
 }

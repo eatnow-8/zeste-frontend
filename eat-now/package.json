@@ -4,7 +4,15 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "start:dev": "ng serve --configuration=development",
+    "start:qa": "ng serve --configuration=qa",
+    "start:uat": "ng serve --configuration=uat",
+    "start:prod": "ng serve --configuration=production",
     "build": "ng build",
+    "build:dev": "ng build --configuration=development",
+    "build:qa": "ng build --configuration=qa",
+    "build:uat": "ng build --configuration=uat",
+    "build:prod": "ng build --configuration=production",
     "watch": "ng build --watch --configuration production",
     "test": "ng test",
     "serve:ssr:eat-now": "node dist/eat-now/server/server.mjs"

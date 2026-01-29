@@ -1,0 +1,12 @@
+import { Environment } from './environment';
+
+/**
+ * UAT Environment Configuration
+ * Used for User Acceptance Testing environment
+ */
+export const environment: Environment = {
+    production: false,
+    envName: 'UAT',
+    apiBaseUrl: 'http://localhost:5002',  // Update with actual UAT server URL
+    uamApiBaseUrl: 'http://localhost:5002/uam'  // Update with actual UAT UAM URL
+};

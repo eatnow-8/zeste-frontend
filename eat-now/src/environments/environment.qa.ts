@@ -1,0 +1,12 @@
+import { Environment } from './environment';
+
+/**
+ * QA Environment Configuration
+ * Used for QA/testing environment
+ */
+export const environment: Environment = {
+    production: false,
+    envName: 'QA',
+    apiBaseUrl: 'http://localhost:5001',  // Update with actual QA server URL
+    uamApiBaseUrl: 'http://localhost:5001/uam'  // Update with actual QA UAM URL
+};

@@ -192,9 +192,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   // -------- navigation helpers --------
   logout(): void {
-    sessionStorage.clear();
-    localStorage.removeItem('authToken');
-    this.router.navigate(['/login']);
+    this.loginService.logout();
     this.snackbar.open('Logged out successfully', 'Close', {
       duration: 3000,
       horizontalPosition: 'end',
@@ -217,6 +215,6 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   get isAuthenticated(): boolean {
-    return this.loginService.isLoggedIn();
+    return this.loginService.isUserLoggedIn();
   }
 }
