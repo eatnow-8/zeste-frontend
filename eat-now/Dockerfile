@@ -3,31 +3,26 @@
 # =========================
 FROM node:18-alpine AS build-step
  
-# Set working directory
 WORKDIR /app
  
-# Copy Angular workspace
+# Copy package files
 COPY package*.json ./
  
 # Install dependencies
-RUN cd eat-now && npm install
+RUN npm install
  
-# Copy rest of the Angular app
-COPY eat-now ./eat-now
+# Copy rest of the app
+COPY . .
  
 # Build Angular app
-RUN cd eat-now && npx ng build --configuration production
+RUN npx ng build --configuration production
  
 # =========================
 # Stage 2: Serve with Nginx
 # =========================
 FROM nginx:alpine
  
-# Copy build output
-COPY --from=build-step /app/eat-now/dist/eat-now/browser /usr/share/nginx/html
+COPY --from=build-step /app/dist/eat-now/browser /usr/share/nginx/html
  
-# Expose port
 EXPOSE 80
- 
 CMD ["nginx", "-g", "daemon off;"]
-
