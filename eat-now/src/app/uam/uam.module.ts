@@ -10,6 +10,7 @@ import { MaterialModule } from '../material/material.module';
 import { RoleDetailsComponent } from './role-details/role-details.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UserDetailsComponent } from './user-details/user-details.component';
+import { UamService } from './services/uam.service';
 
 @NgModule({
   declarations: [
@@ -27,6 +28,7 @@ import { UserDetailsComponent } from './user-details/user-details.component';
     SharedRoutingModule,
     FormsModule,
     ReactiveFormsModule
-  ]
+  ],
+  providers: [UamService]
 })
 export class UamModule { }

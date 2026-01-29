@@ -29,11 +29,6 @@ interface UserDetails {
   countryCode: string;
 }
 
-interface Role {
-  name: string;
-  description: string;
-  selected: boolean;
-}
 
 
 
@@ -44,7 +39,7 @@ interface Role {
 })
 export class UserDetailsComponent implements OnInit {
   userForm!: FormGroup;
-  
+
   businessTypes: string[] = [
     'Retail',
     'Wholesale',
@@ -75,7 +70,7 @@ export class UserDetailsComponent implements OnInit {
   roleDisplayedColumns: string[] = ['select', 'name', 'description'];
   permissionDisplayedColumns: string[] = ['function', 'create', 'edit'];
 
-  constructor(private fb: FormBuilder,private router: Router) {}
+  constructor(private fb: FormBuilder, private router: Router) { }
 
   ngOnInit(): void {
     this.initForm();
@@ -109,7 +104,7 @@ export class UserDetailsComponent implements OnInit {
   // Update permissions based on selected roles
   updatePermissionsBasedOnRoles(): void {
     const selectedRoles = this.roles.filter(r => r.selected);
-    
+
     // Reset permissions
     this.permissions.forEach(p => {
       p.create = false;
@@ -162,11 +157,11 @@ export class UserDetailsComponent implements OnInit {
   // Toggle individual permission
   togglePermission(permission: Permission, type: 'create' | 'edit', event: MatSlideToggleChange): void {
     permission[type] = event.checked;
-    
+
     if (type === 'edit') {
       permission.editLabel = event.checked ? 'Custom' : '';
     }
-    
+
     console.log('Permission toggled:', permission.function, type, event.checked);
   }
 
@@ -189,7 +184,7 @@ export class UserDetailsComponent implements OnInit {
   onCreateUser(): void {
     if (this.userForm.valid) {
       const selectedRoles = this.roles.filter(r => r.selected);
-      
+
       if (selectedRoles.length === 0) {
         console.warn('Please select at least one role');
         return;
@@ -213,7 +208,7 @@ export class UserDetailsComponent implements OnInit {
   }
 
 
- onAddNewRole(): void {
+  onAddNewRole(): void {
     this.router.navigate(['/uam/role-details']);
   }
 

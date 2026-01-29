@@ -7,6 +7,8 @@ export enum APIPath {
     // Authentication - UAM
     AUTH_LOGIN = "/auth/login",
     AUTH_CHANGE_PASSWORD = "/auth/change-password",
+    UAM_USERS_GET_ALL = "/users/get-all",
+    UAM_ROLES_GET_ALL = "/roles/get-all",
 
     // Client Onboarding - Zeste Core
     CLIENT_ONBOARDING_CREATE = "/onboarding/create",

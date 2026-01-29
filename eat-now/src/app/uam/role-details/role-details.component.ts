@@ -49,7 +49,7 @@ export class RoleDetailsComponent implements OnInit {
           permissions: [
             { id: 'CREATE_ROLE', label: 'Create' },
             { id: 'UPDATE_ROLE', label: 'Update' },
-            { id: 'VIEW_ROLE',   label: 'View' },
+            { id: 'VIEW_ROLE', label: 'View' },
             { id: 'DELETE_ROLE', label: 'Delete' }
           ]
         }
@@ -65,7 +65,7 @@ export class RoleDetailsComponent implements OnInit {
           permissions: [
             { id: 'CREATE_RESIDENT_ROLE', label: 'Create' },
             { id: 'UPDATE_RESIDENT_ROLE', label: 'Update' },
-            { id: 'VIEW_RESIDENT_ROLE',   label: 'View' },
+            { id: 'VIEW_RESIDENT_ROLE', label: 'View' },
             { id: 'DELETE_RESIDENT_ROLE', label: 'Delete' }
           ]
         }
@@ -81,7 +81,7 @@ export class RoleDetailsComponent implements OnInit {
           permissions: [
             { id: 'CREATE_COMMUNITY_ROLE', label: 'Create' },
             { id: 'UPDATE_COMMUNITY_ROLE', label: 'Update' },
-            { id: 'VIEW_COMMUNITY_ROLE',   label: 'View' },
+            { id: 'VIEW_COMMUNITY_ROLE', label: 'View' },
             { id: 'DELETE_COMMUNITY_ROLE', label: 'Delete' }
           ]
         }
@@ -94,12 +94,12 @@ export class RoleDetailsComponent implements OnInit {
     private router: Router,
     private postService: ApiService,
     public http: HttpClient
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.form = this.fb.group({
       roleTitle: ['', [Validators.required, Validators.maxLength(60)]],
-      roleDescription: ['', [ Validators.maxLength(160)]]
+      roleDescription: ['', [Validators.maxLength(160)]]
     });
 
     // Breadcrumbs: IAM / Roles / Create New Role
@@ -134,11 +134,6 @@ export class RoleDetailsComponent implements OnInit {
     if (this.form.invalid || this.permissionsSelection.size === 0) return;
 
     const payload: roelDetails = {
-      ...new (class implements roelDetails {
-        roleTitle!: string;
-        roleDescription!: string;
-        privilegeId!: string[];
-      })(),
       roleTitle: this.form.value.roleTitle?.trim(),
       roleDescription: this.form.value.roleDescription?.trim(),
       privilegeId: Array.from(this.permissionsSelection)

@@ -1,152 +1,76 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { OPSMenu } from '../../shared/en-common-table/en-common-table.component';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { MatTableDataSource } from '@angular/material/table';
-import { MatPaginator } from '@angular/material/paginator';
-import { ApiService } from '../../common-library/services/api.service';
-import { HttpClient } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
-import { RoomDetails, RoomManagementModalComponent } from '../../core/room-management-modal/room-management-modal.component';
-import { RoleDetailsComponent } from '../role-details/role-details.component';
-
-
-
-type RoomStatus = 'Available' | 'Occupied' | 'Maintenance';
-
-
-type CaseStatus = 'Open' | 'Closed' | 'On Hold';
-type CasePriority = 'Low' | 'Medium' | 'High';
-
-export interface CaseItem {
-  id: string;
-  type: string;
-  subtype: string;
-  status: CaseStatus;
-  priority: CasePriority;
-  owner: string;
-  date: Date;
-}
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Subject } from 'rxjs';
+import { takeUntil, finalize } from 'rxjs/operators';
+import { UamService } from '../services/uam.service';
+import { UamRole } from '../models/uam.models';
 
 @Component({
   selector: 'app-roles',
   templateUrl: './roles.component.html',
-  styleUrl: './roles.component.scss'
+  styleUrls: ['./roles.component.scss']
 })
-export class RolesComponent implements OnInit {
-
-  // Toolbar filters
-  public selectedStatusFilter: 'All' | RoomStatus = 'All';
+export class RolesComponent implements OnInit, OnDestroy {
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
-  public pageSize = 5;
+  public pageSize = 10;
   public currentPage = 1;
+  public totalItems = 0;
+  public totalPages = 0;
 
   // Data
-  private allRooms: RoomDetails[] = [];
-  public filteredRooms: RoomDetails[] = [];
-  public pagedRooms: RoomDetails[] = [];
-  public displayedColumns: string[] = ['roomNumber', 'type', 'floor', 'rent', 'amenities', 'status', 'actions'];
+  public roles: UamRole[] = [];
+  public loading = false;
+
+  // Table Columns
+  public displayedColumns: string[] = ['roleName', 'description', 'privilegesCount', 'actions'];
+
+  private destroy$ = new Subject<void>();
 
   constructor(
+    private uamService: UamService,
+    private snackBar: MatSnackBar,
     private dialog: MatDialog,
-    public router: Router,
+    public router: Router
   ) { }
 
   ngOnInit(): void {
-    // Seed sample room data
-    this.allRooms = [
-      {
-        roomNumber: '101',
-        type: 'Single',
-        monthlyRent: 8000,
-        securityDeposit: 16000,
-        floor: 'Ground',
-        beds: 1,
-        status: 'Available',
-        description: 'Spacious single room with attached bathroom',
-        amenities: ['Wi-Fi', 'AC', 'TV']
-      },
-      {
-        roomNumber: '102',
-        type: 'Double',
-        monthlyRent: 12000,
-        securityDeposit: 24000,
-        floor: 'Ground',
-        beds: 2,
-        status: 'Occupied',
-        description: '',
-        amenities: ['Wi-Fi', 'AC']
-      },
-      {
-        roomNumber: '201',
-        type: 'Single',
-        monthlyRent: 8500,
-        securityDeposit: 17000,
-        floor: 'First',
-        beds: 1,
-        status: 'Maintenance',
-        description: '',
-        amenities: ['Wi-Fi', 'TV']
-      },
-      {
-        roomNumber: '202',
-        type: 'Double',
-        monthlyRent: 13000,
-        securityDeposit: 26000,
-        floor: 'First',
-        beds: 2,
-        status: 'Available',
-        description: 'Balcony view',
-        amenities: ['Wi-Fi', 'AC', 'Balcony']
-      },
-      {
-        roomNumber: '301',
-        type: 'Single',
-        monthlyRent: 8200,
-        securityDeposit: 16400,
-        floor: 'Second',
-        beds: 1,
-        status: 'Occupied',
-        description: '',
-        amenities: ['Wi-Fi']
-      },
-      {
-        roomNumber: '302',
-        type: 'Double',
-        monthlyRent: 12500,
-        securityDeposit: 25000,
-        floor: 'Second',
-        beds: 2,
-        status: 'Available',
-        description: '',
-        amenities: ['Wi-Fi', 'AC', 'TV']
-      },
-      {
-        roomNumber: '303',
-        type: 'Single',
-        monthlyRent: 7900,
-        securityDeposit: 15800,
-        floor: 'Second',
-        beds: 1,
-        status: 'Available',
-        description: '',
-        amenities: ['Wi-Fi']
-      }
-    ];
+    this.loadRoles();
+  }
 
-    this.applyAllFilters();
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  loadRoles(): void {
+    this.loading = true;
+
+    this.uamService.getAllRoles(this.currentPage - 1, this.pageSize)
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => this.loading = false)
+      )
+      .subscribe({
+        next: (response) => {
+          if (response.success && response.data) {
+            this.roles = response.data.content || [];
+            this.totalItems = response.data.totalElements || 0;
+            this.totalPages = response.data.totalPages || Math.ceil(this.totalItems / this.pageSize);
+          } else {
+            this.snackBar.open(response.message || 'Failed to load roles', 'Close', { duration: 3000 });
+          }
+        },
+        error: (err) => {
+          this.snackBar.open(err.message || 'Error loading roles. Please try again.', 'Close', { duration: 3000 });
+        }
+      });
   }
 
   /* -------------------  Pagination getters  ------------------- */
-  get totalItems(): number {
-    return this.filteredRooms.length;
-  }
-
-  get totalPages(): number {
-    return Math.max(1, Math.ceil(this.totalItems / this.pageSize));
-  }
-
   get showingFrom(): number {
     return this.totalItems === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
   }
@@ -156,117 +80,75 @@ export class RolesComponent implements OnInit {
   }
 
   get pageNumbers(): number[] {
-    return Array.from({ length: this.totalPages }, (_, i) => i + 1);
+    const pages: number[] = [];
+    const maxVisiblePages = 5;
+    let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
+
+    if (endPage - startPage + 1 < maxVisiblePages) {
+      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i);
+    }
+    return pages;
   }
 
   /* -------------------  UI Actions  ------------------- */
-  onSelectStatusChange(value: 'All' | RoomStatus): void {
-    this.selectedStatusFilter = value;
-    this.currentPage = 1;
-    this.applyAllFilters();
-  }
-
   onFilter(): void {
-    const order: Array<'All' | RoomStatus> = ['All', 'Available', 'Occupied', 'Maintenance'];
-    const idx = order.indexOf(this.selectedStatusFilter);
-    this.onSelectStatusChange(order[(idx + 1) % order.length]);
+    // Add filtering logic if needed
   }
 
   onReset(): void {
-    this.selectedStatusFilter = 'All';
-    this.pageSize = this.pageSizeOptions[0];
+    this.pageSize = this.pageSizeOptions[1] || 10;
     this.currentPage = 1;
-    this.applyAllFilters();
+    this.loadRoles();
   }
 
   onPageSizeChange(size: number): void {
     this.pageSize = +size;
     this.currentPage = 1;
-    this.updatePagedRooms();
+    this.loadRoles();
   }
 
   goToPage(page: number): void {
     if (page < 1 || page > this.totalPages) return;
     this.currentPage = page;
-    this.updatePagedRooms();
+    this.loadRoles();
   }
 
   prevPage(): void {
     if (this.currentPage > 1) {
       this.currentPage--;
-      this.updatePagedRooms();
+      this.loadRoles();
     }
   }
 
   nextPage(): void {
     if (this.currentPage < this.totalPages) {
       this.currentPage++;
-      this.updatePagedRooms();
+      this.loadRoles();
     }
   }
 
-  trackByRoomNumber(_: number, room: RoomDetails): string {
-    return room.roomNumber;
+  trackByRoleId(_: number, role: UamRole): string {
+    return role.id;
   }
 
-  /* -------------------  Core filtering + pagination  ------------------- */
-  private applyAllFilters(): void {
-    this.filteredRooms = this.applyStatusFilter(this.allRooms, this.selectedStatusFilter);
-    this.updatePagedRooms();
-  }
-
-  private applyStatusFilter(list: RoomDetails[], selected: 'All' | RoomStatus): RoomDetails[] {
-    if (selected === 'All') return [...list];
-    return list.filter(r => r.status === selected);
-  }
-
-  private updatePagedRooms(): void {
-    const start = (this.currentPage - 1) * this.pageSize;
-    const end = start + this.pageSize;
-    this.pagedRooms = this.filteredRooms.slice(start, end);
-  }
-
-  /* -------------------  Modal handling  ------------------- */
+  /* -------------------  CRUD / Modal handling  ------------------- */
   onAddNewRole(): void {
-
     this.router.navigate(['/uam/role-details']);
   }
 
-  onEditRoom(room: RoomDetails): void {
-    const dialogRef = this.dialog.open(RoleDetailsComponent, {
-      width: '600px',
-      height: '100vh',
-      position: { right: '0', top: '0' },
-      panelClass: 'custom-dialog-container',
-      hasBackdrop: true,
-      backdropClass: 'cdk-overlay-dark-backdrop',
-      disableClose: false,
-      autoFocus: false,
-      data: { room: { ...room }, amenityOptions: this.getAllAmenities() }
-    });
-
-    dialogRef.afterClosed().subscribe((updated: RoomDetails | undefined) => {
-      if (updated) {
-        const idx = this.allRooms.findIndex(r => r.roomNumber === room.roomNumber);
-        if (idx > -1) {
-          this.allRooms[idx] = updated;
-          this.applyAllFilters();
-        }
-      }
-    });
+  onEditRole(role: UamRole): void {
+    this.router.navigate(['/uam/role-details'], { queryParams: { id: role.id } });
   }
 
-  onDeleteRoom(room: RoomDetails): void {
-    if (confirm(`Delete room ${room.roomNumber}?`)) {
-      this.allRooms = this.allRooms.filter(r => r.roomNumber !== room.roomNumber);
-      this.applyAllFilters();
+  onDeleteRole(role: UamRole): void {
+    if (confirm(`Are you sure you want to delete role "${role.roleName}"?`)) {
+      // API call to delete coming soon
+      this.snackBar.open('Delete functionality coming soon', 'Close', { duration: 2000 });
     }
-  }
-
-  /** Helper – collect all unique amenities from existing rooms */
-  private getAllAmenities(): string[] {
-    const set = new Set<string>();
-    this.allRooms.forEach(r => r.amenities.forEach(a => set.add(a)));
-    return Array.from(set);
   }
 }

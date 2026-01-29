@@ -1,153 +1,78 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { OPSMenu } from '../../shared/en-common-table/en-common-table.component';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { MatTableDataSource } from '@angular/material/table';
-import { MatPaginator } from '@angular/material/paginator';
 import { SelectionModel } from '@angular/cdk/collections';
-import { ApiService } from '../../common-library/services/api.service';
-import { HttpClient } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
-import { RoomDetails, RoomManagementModalComponent } from '../../core/room-management-modal/room-management-modal.component';
-import { UserDetailsComponent } from '../user-details/user-details.component';
-
-
-
-type RoomStatus = 'Available' | 'Occupied' | 'Maintenance';
-
-
-type CaseStatus = 'Open' | 'Closed' | 'On Hold';
-type CasePriority = 'Low' | 'Medium' | 'High';
-
-export interface CaseItem {
-  id: string;
-  type: string;
-  subtype: string;
-  status: CaseStatus;
-  priority: CasePriority;
-  owner: string;
-  date: Date;
-}
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Subject } from 'rxjs';
+import { takeUntil, finalize } from 'rxjs/operators';
+import { UamService } from '../services/uam.service';
+import { UamUser } from '../models/uam.models';
 
 @Component({
   selector: 'app-users',
   templateUrl: './users.component.html',
-  styleUrl: './users.component.scss'
+  styleUrls: ['./users.component.scss']
 })
-export class UsersComponent implements OnInit {
-
-  // Toolbar filters
-  public selectedStatusFilter: 'All' | RoomStatus = 'All';
+export class UsersComponent implements OnInit, OnDestroy {
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
-  public pageSize = 5;
+  public pageSize = 10;
   public currentPage = 1;
+  public totalItems = 0;
+  public totalPages = 0;
 
   // Data
-  private allRooms: RoomDetails[] = [];
-  public filteredRooms: RoomDetails[] = [];
-  public pagedRooms: RoomDetails[] = [];
+  public users: UamUser[] = [];
+  public loading = false;
 
   // Table Columns
-  public displayedColumns: string[] = ['roomNumber', 'type', 'floor', 'monthlyRent', 'amenities', 'status', 'actions'];
-  public selection = new SelectionModel<RoomDetails>(true, []);
+  public displayedColumns: string[] = ['username', 'email', 'roleNames', 'createdAt', 'active', 'actions'];
+  public selection = new SelectionModel<UamUser>(true, []);
 
-  constructor(private dialog: MatDialog, private router: Router) { }
+  private destroy$ = new Subject<void>();
+
+  constructor(
+    private uamService: UamService,
+    private snackBar: MatSnackBar,
+    private dialog: MatDialog,
+    private router: Router
+  ) { }
 
   ngOnInit(): void {
-    // Seed sample room data
-    this.allRooms = [
-      {
-        roomNumber: '101',
-        type: 'Single',
-        monthlyRent: 8000,
-        securityDeposit: 16000,
-        floor: 'Ground',
-        beds: 1,
-        status: 'Available',
-        description: 'Spacious single room with attached bathroom',
-        amenities: ['Wi-Fi', 'AC', 'TV']
-      },
-      {
-        roomNumber: '102',
-        type: 'Double',
-        monthlyRent: 12000,
-        securityDeposit: 24000,
-        floor: 'Ground',
-        beds: 2,
-        status: 'Occupied',
-        description: '',
-        amenities: ['Wi-Fi', 'AC']
-      },
-      {
-        roomNumber: '201',
-        type: 'Single',
-        monthlyRent: 8500,
-        securityDeposit: 17000,
-        floor: 'First',
-        beds: 1,
-        status: 'Maintenance',
-        description: '',
-        amenities: ['Wi-Fi', 'TV']
-      },
-      {
-        roomNumber: '202',
-        type: 'Double',
-        monthlyRent: 13000,
-        securityDeposit: 26000,
-        floor: 'First',
-        beds: 2,
-        status: 'Available',
-        description: 'Balcony view',
-        amenities: ['Wi-Fi', 'AC', 'Balcony']
-      },
-      {
-        roomNumber: '301',
-        type: 'Single',
-        monthlyRent: 8200,
-        securityDeposit: 16400,
-        floor: 'Second',
-        beds: 1,
-        status: 'Occupied',
-        description: '',
-        amenities: ['Wi-Fi']
-      },
-      {
-        roomNumber: '302',
-        type: 'Double',
-        monthlyRent: 12500,
-        securityDeposit: 25000,
-        floor: 'Second',
-        beds: 2,
-        status: 'Available',
-        description: '',
-        amenities: ['Wi-Fi', 'AC', 'TV']
-      },
-      {
-        roomNumber: '303',
-        type: 'Single',
-        monthlyRent: 7900,
-        securityDeposit: 15800,
-        floor: 'Second',
-        beds: 1,
-        status: 'Available',
-        description: '',
-        amenities: ['Wi-Fi']
-      }
-    ];
+    this.loadUsers();
+  }
 
-    this.applyAllFilters();
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  loadUsers(): void {
+    this.loading = true;
+
+    this.uamService.getAllUsers(this.currentPage - 1, this.pageSize)
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => this.loading = false)
+      )
+      .subscribe({
+        next: (response) => {
+          if (response.success && response.data) {
+            this.users = response.data.content || [];
+            this.totalItems = response.data.totalElements || 0;
+            this.totalPages = response.data.totalPages || Math.ceil(this.totalItems / this.pageSize);
+          } else {
+            this.snackBar.open(response.message || 'Failed to load users', 'Close', { duration: 3000 });
+          }
+        },
+        error: (err) => {
+          this.snackBar.open(err.message || 'Error loading users. Please try again.', 'Close', { duration: 3000 });
+        }
+      });
   }
 
   /* -------------------  Pagination getters  ------------------- */
-  get totalItems(): number {
-    return this.filteredRooms.length;
-  }
-
-  get totalPages(): number {
-    return Math.max(1, Math.ceil(this.totalItems / this.pageSize));
-  }
-
   get showingFrom(): number {
     return this.totalItems === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
   }
@@ -157,63 +82,66 @@ export class UsersComponent implements OnInit {
   }
 
   get pageNumbers(): number[] {
-    return Array.from({ length: this.totalPages }, (_, i) => i + 1);
+    const pages: number[] = [];
+    const maxVisiblePages = 5;
+    let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
+
+    if (endPage - startPage + 1 < maxVisiblePages) {
+      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i);
+    }
+    return pages;
   }
 
   /* -------------------  UI Actions  ------------------- */
-  onSelectStatusChange(value: 'All' | RoomStatus): void {
-    this.selectedStatusFilter = value;
-    this.currentPage = 1;
-    this.applyAllFilters();
-  }
-
   onFilter(): void {
-    const order: Array<'All' | RoomStatus> = ['All', 'Available', 'Occupied', 'Maintenance'];
-    const idx = order.indexOf(this.selectedStatusFilter);
-    this.onSelectStatusChange(order[(idx + 1) % order.length]);
+    // Add filtering logic if needed
   }
 
   onReset(): void {
-    this.selectedStatusFilter = 'All';
-    this.pageSize = this.pageSizeOptions[0];
+    this.pageSize = this.pageSizeOptions[1] || 10;
     this.currentPage = 1;
-    this.applyAllFilters();
+    this.loadUsers();
   }
 
   onPageSizeChange(size: number): void {
     this.pageSize = +size;
     this.currentPage = 1;
-    this.updatePagedRooms();
+    this.loadUsers();
   }
 
   goToPage(page: number): void {
     if (page < 1 || page > this.totalPages) return;
     this.currentPage = page;
-    this.updatePagedRooms();
+    this.loadUsers();
   }
 
   prevPage(): void {
     if (this.currentPage > 1) {
       this.currentPage--;
-      this.updatePagedRooms();
+      this.loadUsers();
     }
   }
 
   nextPage(): void {
     if (this.currentPage < this.totalPages) {
       this.currentPage++;
-      this.updatePagedRooms();
+      this.loadUsers();
     }
   }
 
-  trackByRoomNumber(_: number, room: RoomDetails): string {
-    return room.roomNumber;
+  trackByUserId(_: number, user: UamUser): string {
+    return user.id;
   }
 
   /** Whether the number of selected elements matches the total number of rows. */
   isAllSelected() {
     const numSelected = this.selection.selected.length;
-    const numRows = this.pagedRooms.length;
+    const numRows = this.users.length;
     return numSelected === numRows;
   }
 
@@ -221,56 +149,30 @@ export class UsersComponent implements OnInit {
   masterToggle() {
     this.isAllSelected() ?
       this.selection.clear() :
-      this.pagedRooms.forEach(row => this.selection.select(row));
+      this.users.forEach(row => this.selection.select(row));
   }
 
   /** The label for the checkbox on the passed row */
-  checkboxLabel(row?: RoomDetails): string {
+  checkboxLabel(row?: UamUser): string {
     if (!row) {
       return `${this.isAllSelected() ? 'select' : 'deselect'} all`;
     }
-    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.roomNumber}`;
+    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.username}`;
   }
 
-  /* -------------------  Core filtering + pagination  ------------------- */
-  private applyAllFilters(): void {
-    this.filteredRooms = this.applyStatusFilter(this.allRooms, this.selectedStatusFilter);
-    this.updatePagedRooms();
-  }
-
-  private applyStatusFilter(list: RoomDetails[], selected: 'All' | RoomStatus): RoomDetails[] {
-    if (selected === 'All') return [...list];
-    return list.filter(r => r.status === selected);
-  }
-
-  private updatePagedRooms(): void {
-    const start = (this.currentPage - 1) * this.pageSize;
-    const end = start + this.pageSize;
-    this.pagedRooms = this.filteredRooms.slice(start, end);
-  }
-
-  /* -------------------  Modal handling  ------------------- */
-  onAddNewRoom(): void {
+  /* -------------------  CRUD / Modal handling  ------------------- */
+  onAddNewUser(): void {
     this.router.navigate(['/uam/user-details']);
   }
 
-  onEditRoom(room: RoomDetails): void {
-    this.router.navigate(['/uam/user-details']);
+  onEditUser(user: UamUser): void {
+    this.router.navigate(['/uam/user-details'], { queryParams: { id: user.id } });
   }
 
-
-
-  onDeleteRoom(room: RoomDetails): void {
-    if (confirm(`Delete room ${room.roomNumber}?`)) {
-      this.allRooms = this.allRooms.filter(r => r.roomNumber !== room.roomNumber);
-      this.applyAllFilters();
+  onDeleteUser(user: UamUser): void {
+    if (confirm(`Are you sure you want to delete user "${user.username}"?`)) {
+      // API call to delete coming soon
+      this.snackBar.open('Delete functionality coming soon', 'Close', { duration: 2000 });
     }
-  }
-
-  /** Helper – collect all unique amenities from existing rooms */
-  private getAllAmenities(): string[] {
-    const set = new Set<string>();
-    this.allRooms.forEach(r => r.amenities.forEach(a => set.add(a)));
-    return Array.from(set);
   }
 }
