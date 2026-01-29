@@ -1,22 +1,16 @@
-import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Location } from '@angular/common';
-import { OPSMenu } from '../../shared/en-common-table/en-common-table.component';
-import { Outlet, Owners } from '../../common-library/model';
-import { MatTableDataSource } from '@angular/material/table';
-import { ApiService } from '../../common-library/services/api.service';
-import { APIPath } from '../../common-library/api-enum';
-import { Subscription } from 'rxjs';
-import { BedsService } from '../../shared/services/beds.service';
-import { RoomConfigService } from '../../shared/services/room-config.service';
-import { AmenitiesManagementModalComponent } from '../amenities-management-modal/amenities-management-modal.component';
-import { RoomManagementModalComponent } from '../room-management-modal/room-management-modal.component';
-import { RoomType } from '../room-type-management/room-type-management.component';
+import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { MatStepper } from '@angular/material/stepper';
+import { Subject } from 'rxjs';
+import { takeUntil, take } from 'rxjs/operators';
 import { HostelService } from '../../shared/services/hostel.service';
+import { ClientOnboardingService } from './services/client-onboarding.service';
+import { ClientOnboardingRequest, ClientOnboardingResponse } from './models/onboarding.models';
+import { ValidationPatternsService } from '../../common-library/services/validation-patterns.service';
+import { ErrorMessagesService } from '../../common-library/services/error-messages.service';
+
 
 
 interface PhotoUpload {
@@ -42,7 +36,7 @@ export interface RoomDetails {
   styleUrl: './outlet-onboarding.component.scss'
 })
 
-export class OutletOnboardingComponent implements OnInit {
+export class OutletOnboardingComponent implements OnInit, OnDestroy {
   activeStep: number = 1;
 
   steps = [
@@ -59,6 +53,9 @@ export class OutletOnboardingComponent implements OnInit {
   hostelPhotos: PhotoUpload[] = [];
   fssaiDocument: File | null = null;
 
+  // Subscription cleanup
+  private destroy$ = new Subject<void>();
+
   indianStates = [
     'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
     'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka',
@@ -73,8 +70,16 @@ export class OutletOnboardingComponent implements OnInit {
     private snackBar: MatSnackBar,
     private dialog: MatDialog,
     public router: Router,
-    private onboardingService: HostelService
+    private hostelService: HostelService,
+    private clientOnboardingService: ClientOnboardingService,
+    public validationPatterns: ValidationPatternsService,
+    public errorMessages: ErrorMessagesService
   ) { }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
   setStep(stepId: number) {
     if (stepId < this.activeStep || this.isStepValid(stepId - 1)) {
@@ -97,11 +102,52 @@ export class OutletOnboardingComponent implements OnInit {
         this.activeStep++;
         this.steps[this.activeStep - 1].status = 'active';
       } else {
-        // Submit logic
+        // On last step - submit the form
+        this.submitOnboarding();
       }
     } else {
-      this.snackBar.open('Please complete the current step.', 'Close', { duration: 2000 });
+      // Mark all fields as touched to show validation errors
+      this.markCurrentFormAsTouched();
+      this.snackBar.open(this.errorMessages.REQUIRED.DEFAULT + ' Please check all required fields.', 'Close', { duration: 3000 });
     }
+  }
+
+  /**
+   * Mark all fields in the current step's form as touched
+   * This triggers validation error display
+   */
+  private markCurrentFormAsTouched(): void {
+    let currentForm: FormGroup | null = null;
+
+    switch (this.activeStep) {
+      case 1:
+        currentForm = this.ownerForm;
+        break;
+      case 2:
+        currentForm = this.hostelForm;
+        break;
+      case 3:
+        currentForm = this.licenseForm;
+        break;
+    }
+
+    if (currentForm) {
+      Object.keys(currentForm.controls).forEach(key => {
+        currentForm!.get(key)?.markAsTouched();
+      });
+    }
+  }
+
+  /**
+   * Get error message for a form control
+   */
+  getErrorMessage(form: FormGroup, controlName: string): string {
+    const control = form.get(controlName);
+    if (control && control.errors && control.touched) {
+      const errorKey = Object.keys(control.errors)[0];
+      return this.errorMessages.getErrorMessage(controlName, errorKey, control.errors[errorKey]);
+    }
+    return '';
   }
 
   prevStep() {
@@ -125,31 +171,31 @@ export class OutletOnboardingComponent implements OnInit {
   }
 
   private initForms(): void {
-    // Owner Form
+    // Owner Form - Using common validation patterns
     this.ownerForm = this.fb.group({
-      fullName: ['', [Validators.required, Validators.minLength(3)]],
-      email: ['', [Validators.required, Validators.email]],
-      phone: ['', [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)]],
-      alternatePhone: ['', [Validators.pattern(/^[6-9]\d{9}$/)]],
-      aadharNumber: ['', [Validators.pattern(/^\d{4}\s?\d{4}\s?\d{4}$/)]],
-      panNumber: ['', [Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/)]]
+      fullName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
+      email: ['', [Validators.required, Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]],
+      phone: ['', [Validators.required, Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
+      alternatePhone: ['', [Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
+      aadharNumber: ['', [Validators.pattern(this.validationPatterns.IDENTITY.AADHAR)]],
+      panNumber: ['', [Validators.pattern(this.validationPatterns.IDENTITY.PAN)]]
     });
 
-    // Hostel Form
+    // Hostel Form - Using common validation patterns
     this.hostelForm = this.fb.group({
-      hostelName: ['', [Validators.required, Validators.minLength(3)]],
+      hostelName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
       hostelType: ['', Validators.required],
-      addressLine1: ['', Validators.required],
+      addressLine1: ['', [Validators.required, Validators.minLength(5)]],
       addressLine2: [''],
       landmark: [''],
-      city: ['', Validators.required],
+      city: ['', [Validators.required, Validators.minLength(2)]],
       state: ['', Validators.required],
-      pincode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
-      googleMapsLink: [''],
+      pincode: ['', [Validators.required, Validators.pattern(this.validationPatterns.ADDRESS.PINCODE)]],
+      googleMapsLink: ['', [Validators.pattern(this.validationPatterns.URL.GOOGLE_MAPS)]],
       contactEmail: ['', Validators.email]
     });
 
-    // License Form
+    // License Form - Using common validation patterns
     this.licenseForm = this.fb.group({
       propertyType: ['', Validators.required],
       hasFoodLicense: [false],
@@ -159,17 +205,19 @@ export class OutletOnboardingComponent implements OnInit {
     });
 
     // Enable/disable FSSAI fields based on toggle
-    this.licenseForm.get('hasFoodLicense')?.valueChanges.subscribe(hasFoodLicense => {
-      const fssaiNumberControl = this.licenseForm.get('fssaiNumber');
-      if (hasFoodLicense) {
-        fssaiNumberControl?.setValidators([Validators.pattern(/^\d{14}$/)]);
-      } else {
-        fssaiNumberControl?.clearValidators();
-        fssaiNumberControl?.setValue('');
-        this.fssaiDocument = null;
-      }
-      fssaiNumberControl?.updateValueAndValidity();
-    });
+    this.licenseForm.get('hasFoodLicense')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(hasFoodLicense => {
+        const fssaiNumberControl = this.licenseForm.get('fssaiNumber');
+        if (hasFoodLicense) {
+          fssaiNumberControl?.setValidators([Validators.pattern(this.validationPatterns.LICENSE.FSSAI)]);
+        } else {
+          fssaiNumberControl?.clearValidators();
+          fssaiNumberControl?.setValue('');
+          this.fssaiDocument = null;
+        }
+        fssaiNumberControl?.updateValueAndValidity();
+      });
   }
 
   // Photo Upload Methods
@@ -221,7 +269,7 @@ export class OutletOnboardingComponent implements OnInit {
     const draftData = this.collectFormData();
     draftData.status = 'Draft';
 
-    this.onboardingService.saveDraft(draftData).subscribe({
+    this.hostelService.saveDraft(draftData).subscribe({
       next: () => {
         this.snackBar.open('Draft saved successfully!', 'Close', {
           duration: 3000,
@@ -229,7 +277,7 @@ export class OutletOnboardingComponent implements OnInit {
         });
         this.saving = false;
       },
-      error: (error) => {
+      error: (error: any) => {
         this.snackBar.open('Failed to save draft. Please try again.', 'Close', {
           duration: 3000,
           panelClass: ['error-snackbar']
@@ -241,8 +289,8 @@ export class OutletOnboardingComponent implements OnInit {
 
   // Load Draft
   loadDraft(): void {
-    this.onboardingService.getDraft().subscribe({
-      next: (draft) => {
+    this.hostelService.getDraft().subscribe({
+      next: (draft: any) => {
         if (draft) {
           this.populateForms(draft);
         }
@@ -265,48 +313,65 @@ export class OutletOnboardingComponent implements OnInit {
     }
   }
 
-  // Submit Onboarding
-  // submitOnboarding(): void {
-  //   if (!this.canSubmit()) {
-  //     this.snackBar.open('Please fill all required fields', 'Close', {
-  //       duration: 3000,
-  //       panelClass: ['error-snackbar']
-  //     });
-  //     return;
-  //   }
+  /**
+   * Submit Onboarding to API
+   * Uses ClientOnboardingService to submit the hostel registration
+   */
+  submitOnboarding(): void {
+    if (this.saving) return; // Prevent double execution if button clicked multiple times
 
-  //   this.saving = true;
-  //   const formData = this.collectFormData();
-  //   formData.status = 'Submitted';
+    if (!this.canSubmit()) {
+      this.snackBar.open('Please fill all required fields', 'Close', {
+        duration: 3000,
+        panelClass: ['error-snackbar']
+      });
+      return;
+    }
 
-  //   // Create FormData for file upload
-  //   const submitData = new FormData();
-  //   submitData.append('data', JSON.stringify(formData));
+    this.saving = true;
 
-  //   // Append photos
-  //   this.hostelPhotos.forEach((photo, index) => {
-  //     submitData.append(`photo_${index}`, photo.file);
-  //   });
+    // Build the request object
+    const photoUrls = this.hostelPhotos.map(photo => photo.file.name);
+    const onboardingRequest = this.clientOnboardingService.buildOnboardingRequest(
+      this.ownerForm.value,
+      this.hostelForm.value,
+      this.licenseForm.value,
+      photoUrls
+    );
 
-  //   // Append FSSAI document
-  //   if (this.fssaiDocument) {
-  //     submitData.append('fssaiDocument', this.fssaiDocument);
-  //   }
+    // Submit to API
+    this.clientOnboardingService.submitOnboarding(onboardingRequest)
+      .pipe(
+        take(1), // Ensure observable completes after first emission
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: (response: ClientOnboardingResponse) => {
+          this.saving = false;
+          if (response.success) {
+            this.snackBar.open(this.errorMessages.SUCCESS.SUBMIT, 'Close', {
+              duration: 3000,
+              panelClass: ['success-snackbar']
+            });
 
-  //   this.onboardingService.submitOnboarding(submitData).subscribe({
-  //     next: (response) => {
-  //       this.saving = false;
-  //       this.showSuccessDialog();
-  //     },
-  //     error: (error) => {
-  //       this.saving = false;
-  //       this.snackBar.open('Failed to submit. Please try again.', 'Close', {
-  //         duration: 3000,
-  //         panelClass: ['error-snackbar']
-  //       });
-  //     }
-  //   });
-  // }
+            // Redirect to Outlets (GetAll) screen on success as requested
+            this.router.navigate(['/core/outlet-getAll']);
+          } else {
+            this.snackBar.open(response.message || this.errorMessages.API.UNKNOWN, 'Close', {
+              duration: 3000,
+              panelClass: ['error-snackbar']
+            });
+          }
+        },
+        error: (error: Error) => {
+          this.saving = false;
+          this.snackBar.open(error.message || 'Failed to submit. Please try again.', 'Close', {
+            duration: 4000,
+            panelClass: ['error-snackbar']
+          });
+        }
+      });
+  }
 
   private collectFormData(): any {
     return {

@@ -7,6 +7,7 @@ export interface Environment {
     envName: 'DEV' | 'QA' | 'UAT' | 'PROD';
     apiBaseUrl: string;
     uamApiBaseUrl: string;
+    zesteApiBaseUrl: string;
 }
 
 /**
@@ -17,5 +18,6 @@ export const environment: Environment = {
     production: false,
     envName: 'DEV',
     apiBaseUrl: 'http://192.168.29.102:5000',
-    uamApiBaseUrl: 'http://192.168.29.102:5000/uam'
+    uamApiBaseUrl: 'http://192.168.29.102:5000/uam',
+    zesteApiBaseUrl: 'http://192.168.29.102:5000/zestecore'
 };

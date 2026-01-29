@@ -101,10 +101,14 @@
           <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover">
           </tr>
 
-          <!-- Row shown when there is no matching data. -->
+          <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-4 text-muted" colspan="7">
-              No expenses found.
+            <td class="mat-cell text-center py-5 text-muted" colspan="7">
+              <div class="no-records-container py-5">
+                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                <p class="f-16-m mb-1 text-high-contrast">No expenses found.</p>
+                <p class="f-12-r text-muted">Log your first expense to begin tracking your spending.</p>
+              </div>
             </td>
           </tr>
         </table>
@@ -163,8 +167,9 @@
         </div>
       </div>
 
-      <div *ngIf="pagedExpenses.length === 0" class="text-center py-5 text-muted">
-        No expenses found.
+      <div *ngIf="pagedExpenses.length === 0" class="no-records-container text-center py-5 text-muted">
+        <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+        <p class="f-16-m mb-0">No expenses found.</p>
       </div>
     </div>
 

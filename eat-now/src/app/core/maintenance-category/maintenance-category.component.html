@@ -93,10 +93,14 @@
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
           <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
 
-          <!-- Row shown when there is no matching data. -->
+          <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-4 text-muted" colspan="5">
-              No categories found.
+            <td class="mat-cell text-center py-5 text-muted" colspan="5">
+              <div class="no-records-container py-5">
+                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                <p class="f-16-m mb-1 text-high-contrast">No categories found.</p>
+                <p class="f-12-r text-muted">Awaiting your first complaint category (e.g., Plumbing, Electrical).</p>
+              </div>
             </td>
           </tr>
         </table>
@@ -141,8 +145,9 @@
         </div>
       </div>
 
-      <div *ngIf="pagedCategories.length === 0" class="text-center py-5 text-muted">
-        No categories found.
+      <div *ngIf="pagedCategories.length === 0" class="no-records-container text-center py-5 text-muted">
+        <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+        <p class="f-16-m mb-0 text-high-contrast">No categories found.</p>
       </div>
     </div>
 

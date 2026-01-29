@@ -124,8 +124,12 @@
 
           <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-4 text-muted" colspan="7">
-              No staff found.
+            <td class="mat-cell text-center py-5 text-muted" colspan="7">
+              <div class="no-records-container py-5">
+                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                <p class="f-16-m mb-1 text-high-contrast">No staff found.</p>
+                <p class="f-12-r text-muted">Get started by onboarding your team members.</p>
+              </div>
             </td>
           </tr>
         </table>
@@ -186,8 +190,9 @@
         </div>
       </div>
 
-      <div *ngIf="pagedStaff.length === 0" class="text-center py-4 text-muted">
-        No staff found.
+      <div *ngIf="pagedStaff.length === 0" class="no-records-container text-center py-5 text-muted">
+        <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+        <p class="f-16-m mb-0">No staff found.</p>
       </div>
     </div>
 

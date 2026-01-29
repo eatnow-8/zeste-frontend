@@ -272,10 +272,6 @@
       margin-left: 4px;
     }
   }
-
-  ::v-deep .mat-mdc-form-field-subscript-wrapper {
-    display: none;
-  }
 }
 
 .form-row {
@@ -459,4 +455,18 @@
       }
     }
   }
+}
+
+.spinner-white {
+  ::v-deep circle {
+    stroke: white !important;
+  }
+}
+
+.f-12 {
+  font-size: 12px;
+}
+
+.mt-1 {
+  margin-top: 4px;
 }

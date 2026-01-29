@@ -82,7 +82,12 @@
                     <!-- No Data Row -->
                     <tr class="mat-row" *matNoDataRow>
                         <td class="mat-cell text-center py-5 text-muted" colspan="6">
-                            No suppliers found.
+                            <div class="no-records-container py-5">
+                                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                                <p class="f-16-m mb-1 text-high-contrast">No suppliers found.</p>
+                                <p class="f-12-r text-muted">Register your first supplier to manage your supply chain.
+                                </p>
+                            </div>
                         </td>
                     </tr>
                 </table>

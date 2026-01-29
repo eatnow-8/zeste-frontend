@@ -76,8 +76,18 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
      */
     passwordMatchValidator(group: FormGroup) {
         const newPassword = group.get('newPassword')?.value;
-        const confirmPassword = group.get('confirmPassword')?.value;
-        return newPassword === confirmPassword ? null : { mismatch: true };
+        const confirmPasswordControl = group.get('confirmPassword');
+        const confirmPassword = confirmPasswordControl?.value;
+
+        if (newPassword && confirmPassword && newPassword !== confirmPassword) {
+            confirmPasswordControl?.setErrors({ ...confirmPasswordControl.errors, mismatch: true });
+            return { mismatch: true };
+        } else if (confirmPasswordControl?.hasError('mismatch')) {
+            const errors = { ...confirmPasswordControl.errors };
+            delete errors['mismatch'];
+            confirmPasswordControl?.setErrors(Object.keys(errors).length ? errors : null);
+        }
+        return null;
     }
 
     // Form control getters

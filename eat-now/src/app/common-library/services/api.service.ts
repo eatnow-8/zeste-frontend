@@ -12,7 +12,7 @@ export class ApiService {
 
   public isCollapsed = true;
   private onlineStatus: boolean = navigator.onLine;
-  
+
   constructor(
     private snackBar: MatSnackBar,
     private router: Router,
@@ -34,12 +34,12 @@ export class ApiService {
     return this.onlineStatus;
   }
 
- 
+
 
   private createHttpOptions(withAuth: boolean = false): HttpHeaders {
     let headers = new HttpHeaders({ 'Content-Type': 'application/json; charset=utf-8' });
     if (withAuth) {
-      const token = sessionStorage.getItem('token');
+      const token = sessionStorage.getItem('zeste_access_token');
       if (token) {
         headers = headers.set('Authorization', `Bearer ${token}`);
       }
@@ -52,7 +52,7 @@ export class ApiService {
   //   if (baseUrl.includes('localhost')) {
   //     if (baseUrl.endsWith('4200') || baseUrl.endsWith('4300')) {
   //       return 'http://192.168.1.5:8085';
-        
+
   //     }
   //     if (baseUrl.endsWith('4500') || baseUrl.endsWith('4600')) {
   //       return 'https://cards-qa.toucanint.com/toucan';
@@ -68,34 +68,34 @@ export class ApiService {
   // }
 
 
-public getBaseURL(): string {
-  const baseUrl = window.location.href.split('/#/')[0];
+  public getBaseURL(): string {
+    const baseUrl = window.location.href.split('/#/')[0];
 
-  // ✅ Use 192.168.29.102:8082 instead of localhost:8082
-  if (
-    baseUrl.includes('localhost') ||
-    baseUrl.includes('192.168.29.102:4200')
-  ) {
-    return 'http://192.168.29.102:8082';
+    // ✅ Use 192.168.29.102:8082 instead of localhost:8082
+    if (
+      baseUrl.includes('localhost') ||
+      baseUrl.includes('192.168.29.102:4200')
+    ) {
+      return 'http://192.168.29.102:8082';
+    }
+
+    // Other environments if needed (QA, DEV, etc.)
+    if (
+      baseUrl.startsWith('https://cards-qa.toucanint.com') ||
+      baseUrl.startsWith('https://cust-onb-qa.toucanint.com')
+    ) {
+      return 'https://cards-qa.toucanint.com/toucan';
+    }
+
+    if (
+      baseUrl.startsWith('http://192.168.1.5:8085') ||
+      baseUrl.startsWith('https://cust-onb-dev.toucanint.com')
+    ) {
+      return 'https://cards-dev.toucanint.com/toucan';
+    }
+
+    return baseUrl; // fallback
   }
-
-  // Other environments if needed (QA, DEV, etc.)
-  if (
-    baseUrl.startsWith('https://cards-qa.toucanint.com') ||
-    baseUrl.startsWith('https://cust-onb-qa.toucanint.com')
-  ) {
-    return 'https://cards-qa.toucanint.com/toucan';
-  }
-
-  if (
-    baseUrl.startsWith('http://192.168.1.5:8085') ||
-    baseUrl.startsWith('https://cust-onb-dev.toucanint.com')
-  ) {
-    return 'https://cards-dev.toucanint.com/toucan';
-  }
-
-  return baseUrl; // fallback
-}
 
 
 
@@ -137,11 +137,11 @@ public getBaseURL(): string {
       .pipe(catchError(err => this.handleError(err, endPath, obj)));
   }
 
- 
+
 
   doPostParams(endPath: APIPath, formData: FormData): Observable<any> {
     let token: string;
-    token = sessionStorage.getItem('token')!;
+    token = sessionStorage.getItem('zeste_access_token')!;
     token = 'Bearer ' + token;
     const apiURL = this.getBaseURL() + endPath;
     const baseUrl = window.location.href.split('/#/')[0];
@@ -159,7 +159,7 @@ public getBaseURL(): string {
       return this.refreshToken(APIPath.REFRESH_TOKEN).pipe(
         switchMap((response) => {
           if (response.success) {
-            sessionStorage.setItem('token', response.token);
+            sessionStorage.setItem('zeste_access_token', response.token);
             return this.doPost(endPath, obj);
           } else {
             return throwError(() => new Error('refresh token generation failed.'));
@@ -203,7 +203,7 @@ public getBaseURL(): string {
     }
   }
 
- 
+
 
   public closeNotification() {
     this.snackBar.dismiss();

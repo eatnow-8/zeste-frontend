@@ -31,11 +31,11 @@ export class LoginService {
   private loadingSubject = new BehaviorSubject<boolean>(false);
   public loading$ = this.loadingSubject.asObservable();
 
-  // Storage keys
-  private readonly TOKEN_KEY = 'token';
-  private readonly TEMP_TOKEN_KEY = 'tempToken';
-  private readonly USER_SESSION_KEY = 'userSession';
-  private readonly FORCE_PASSWORD_CHANGE_KEY = 'forcePasswordChange';
+  // Storage keys - IMPORTANT: Keep in sync with TokenService for consistency
+  private readonly TOKEN_KEY = 'zeste_access_token';
+  private readonly TEMP_TOKEN_KEY = 'zeste_temp_token';
+  private readonly USER_SESSION_KEY = 'zeste_user_session';
+  private readonly FORCE_PASSWORD_CHANGE_KEY = 'zeste_force_pwd_change';
 
   constructor(
     private http: HttpClient,

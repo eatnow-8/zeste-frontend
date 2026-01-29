@@ -285,8 +285,11 @@
 
                     <tr class="no-data-row" *matNoDataRow>
                         <td [attr.colspan]="stockColumns.length" class="no-data">
-                            <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
-                            <p>No stock data available</p>
+                            <div class="no-records-container py-5">
+                                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                                <p class="f-16-m mb-1 text-high-contrast">No stock data available</p>
+                                <p class="f-12-r text-muted">Awaiting your first stock entry to begin reporting.</p>
+                            </div>
                         </td>
                     </tr>
                 </table>
@@ -338,11 +341,10 @@
                     </div>
                 </div>
 
-                <div class="no-data no-data-card" *ngIf="
-              (stockDataSource?.filteredData?.length || 0) === 0
-            ">
-                    <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
-                    <p>No stock data available</p>
+                <div class="no-records-container no-data no-data-card p-5"
+                    *ngIf="(stockDataSource?.filteredData?.length || 0) === 0">
+                    <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    <p class="f-16-m mb-0 text-high-contrast">No stock data available</p>
                 </div>
             </div>
 
@@ -489,8 +491,11 @@
 
                     <tr class="no-data-row" *matNoDataRow>
                         <td [attr.colspan]="movementColumns.length" class="no-data">
-                            <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
-                            <p>No movement data available</p>
+                            <div class="no-records-container py-5">
+                                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                                <p class="f-16-m mb-1 text-high-contrast">No movement data available</p>
+                                <p class="f-12-r text-muted">Awaiting your first stock movement transaction.</p>
+                            </div>
                         </td>
                     </tr>
                 </table>
@@ -543,11 +548,10 @@
                     </div>
                 </div>
 
-                <div class="no-data no-data-card" *ngIf="
-              (movementDataSource?.filteredData?.length || 0) === 0
-            ">
-                    <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
-                    <p>No movement data available</p>
+                <div class="no-records-container no-data no-data-card p-5"
+                    *ngIf="(movementDataSource?.filteredData?.length || 0) === 0">
+                    <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    <p class="f-16-m mb-0 text-high-contrast">No movement data available</p>
                 </div>
             </div>
 
@@ -679,8 +683,11 @@
 
                     <tr class="no-data-row" *matNoDataRow>
                         <td [attr.colspan]="purchaseColumns.length" class="no-data">
-                            <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
-                            <p>No purchase order data available</p>
+                            <div class="no-records-container py-5">
+                                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                                <p class="f-16-m mb-1 text-high-contrast">No purchase order data available</p>
+                                <p class="f-12-r text-muted">Awaiting your first purchase order entry.</p>
+                            </div>
                         </td>
                     </tr>
                 </table>
@@ -732,11 +739,10 @@
                     </div>
                 </div>
 
-                <div class="no-data no-data-card" *ngIf="
-              (purchaseDataSource?.filteredData?.length || 0) === 0
-            ">
-                    <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
-                    <p>No purchase order data available</p>
+                <div class="no-records-container no-data no-data-card p-5"
+                    *ngIf="(purchaseDataSource?.filteredData?.length || 0) === 0">
+                    <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    <p class="f-16-m mb-0 text-high-contrast">No purchase order data available</p>
                 </div>
             </div>
 
@@ -857,8 +863,11 @@
 
                     <tr class="no-data-row" *matNoDataRow>
                         <td [attr.colspan]="categoryColumns.length" class="no-data">
-                            <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
-                            <p>No category data available</p>
+                            <div class="no-records-container py-5">
+                                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                                <p class="f-16-m mb-1 text-high-contrast">No category data available</p>
+                                <p class="f-12-r text-muted">Awaiting your first category-wise stock entry.</p>
+                            </div>
                         </td>
                     </tr>
                 </table>
@@ -903,11 +912,10 @@
                     </div>
                 </div>
 
-                <div class="no-data no-data-card" *ngIf="
-              (categoryDataSource?.filteredData?.length || 0) === 0
-            ">
-                    <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
-                    <p>No category data available</p>
+                <div class="no-records-container no-data no-data-card p-5"
+                    *ngIf="(categoryDataSource?.filteredData?.length || 0) === 0">
+                    <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    <p class="f-16-m mb-0 text-high-contrast">No category data available</p>
                 </div>
             </div>
 
@@ -1037,8 +1045,11 @@
 
                     <tr class="no-data-row" *matNoDataRow>
                         <td [attr.colspan]="supplierColumns.length" class="no-data">
-                            <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
-                            <p>No supplier data available</p>
+                            <div class="no-records-container py-5">
+                                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                                <p class="f-16-m mb-1 text-high-contrast">No supplier data available</p>
+                                <p class="f-12-r text-muted">Awaiting your first supplier-wise transaction data.</p>
+                            </div>
                         </td>
                     </tr>
                 </table>
@@ -1083,11 +1094,10 @@
                     </div>
                 </div>
 
-                <div class="no-data no-data-card" *ngIf="
-              (supplierDataSource?.filteredData?.length || 0) === 0
-            ">
-                    <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
-                    <p>No supplier data available</p>
+                <div class="no-records-container no-data no-data-card p-5"
+                    *ngIf="(supplierDataSource?.filteredData?.length || 0) === 0">
+                    <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    <p class="f-16-m mb-0 text-high-contrast">No supplier data available</p>
                 </div>
             </div>
 
@@ -1230,8 +1240,11 @@
 
                     <tr class="no-data-row" *matNoDataRow>
                         <td [attr.colspan]="consumptionColumns.length" class="no-data">
-                            <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
-                            <p>No consumption data available</p>
+                            <div class="no-records-container py-5">
+                                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                                <p class="f-16-m mb-1 text-high-contrast">No consumption data available</p>
+                                <p class="f-12-r text-muted">Awaiting your first stock consumption log.</p>
+                            </div>
                         </td>
                     </tr>
                 </table>
@@ -1282,12 +1295,10 @@
                     </div>
                 </div>
 
-                <div class="no-data no-data-card" *ngIf="
-              (consumptionDataSource?.filteredData?.length || 0) ===
-              0
-            ">
-                    <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
-                    <p>No consumption data available</p>
+                <div class="no-records-container no-data no-data-card p-5"
+                    *ngIf="(consumptionDataSource?.filteredData?.length || 0) === 0">
+                    <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    <p class="f-16-m mb-0 text-high-contrast">No consumption data available</p>
                 </div>
             </div>
 

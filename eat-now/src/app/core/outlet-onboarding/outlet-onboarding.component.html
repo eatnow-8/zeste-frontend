@@ -50,6 +50,12 @@
                             <mat-form-field appearance="outline" class="full-width">
                                 <input matInput formControlName="fullName" placeholder="Enter owner's full name">
                                 <mat-icon matPrefix>person</mat-icon>
+                                <mat-error *ngIf="ownerForm.get('fullName')?.hasError('required')">
+                                    {{ errorMessages.REQUIRED.NAME }}
+                                </mat-error>
+                                <mat-error *ngIf="ownerForm.get('fullName')?.hasError('minlength')">
+                                    {{ errorMessages.LENGTH.MIN_NAME }}
+                                </mat-error>
                             </mat-form-field>
                         </div>
 
@@ -60,6 +66,13 @@
                                     <input matInput formControlName="email" type="email"
                                         placeholder="owner@example.com">
                                     <mat-icon matPrefix>email</mat-icon>
+                                    <mat-error *ngIf="ownerForm.get('email')?.hasError('required')">
+                                        {{ errorMessages.REQUIRED.EMAIL }}
+                                    </mat-error>
+                                    <mat-error
+                                        *ngIf="ownerForm.get('email')?.hasError('email') || ownerForm.get('email')?.hasError('pattern')">
+                                        {{ errorMessages.FORMAT.EMAIL }}
+                                    </mat-error>
                                 </mat-form-field>
                             </div>
                             <div class="form-item flex-1">
@@ -67,6 +80,12 @@
                                 <mat-form-field appearance="outline" class="full-width">
                                     <span matPrefix>+91&nbsp;</span>
                                     <input matInput formControlName="phone" placeholder="9876543210" maxlength="10">
+                                    <mat-error *ngIf="ownerForm.get('phone')?.hasError('required')">
+                                        {{ errorMessages.REQUIRED.PHONE }}
+                                    </mat-error>
+                                    <mat-error *ngIf="ownerForm.get('phone')?.hasError('pattern')">
+                                        {{ errorMessages.FORMAT.PHONE }}
+                                    </mat-error>
                                 </mat-form-field>
                             </div>
                         </div>
@@ -78,6 +97,9 @@
                                     <input matInput formControlName="aadharNumber" placeholder="XXXX XXXX XXXX"
                                         maxlength="14">
                                     <mat-icon matPrefix>vignette</mat-icon>
+                                    <mat-error *ngIf="ownerForm.get('aadharNumber')?.hasError('pattern')">
+                                        {{ errorMessages.FORMAT.AADHAR_FORMAT }}
+                                    </mat-error>
                                 </mat-form-field>
                             </div>
                             <div class="form-item flex-1">
@@ -86,6 +108,9 @@
                                     <input matInput formControlName="panNumber" placeholder="ABCDE1234F" maxlength="10"
                                         style="text-transform: uppercase;">
                                     <mat-icon matPrefix>badge</mat-icon>
+                                    <mat-error *ngIf="ownerForm.get('panNumber')?.hasError('pattern')">
+                                        {{ errorMessages.FORMAT.PAN }}
+                                    </mat-error>
                                 </mat-form-field>
                             </div>
                         </div>
@@ -103,16 +128,25 @@
                                     <input matInput formControlName="hostelName"
                                         placeholder="e.g., Sunrise PG & Hostel">
                                     <mat-icon matPrefix>business</mat-icon>
+                                    <mat-error *ngIf="hostelForm.get('hostelName')?.hasError('required')">
+                                        {{ errorMessages.BUSINESS.HOSTEL_NAME }}
+                                    </mat-error>
+                                    <mat-error *ngIf="hostelForm.get('hostelName')?.hasError('minlength')">
+                                        {{ errorMessages.LENGTH.MIN_NAME }}
+                                    </mat-error>
                                 </mat-form-field>
                             </div>
                             <div class="form-item flex-1">
                                 <label class="field-label">Hostel Type<span class="required">*</span></label>
                                 <mat-form-field appearance="outline" class="full-width">
                                     <mat-select formControlName="hostelType" placeholder="Select type">
-                                        <mat-option value="Boys">Boys Hostel</mat-option>
-                                        <mat-option value="Girls">Girls Hostel</mat-option>
-                                        <mat-option value="Co-ed">Co-ed (Mixed)</mat-option>
+                                        <mat-option value="BOYS">Boys Hostel</mat-option>
+                                        <mat-option value="GIRLS">Girls Hostel</mat-option>
+                                        <mat-option value="CO_ED">Co-ed (Mixed)</mat-option>
                                     </mat-select>
+                                    <mat-error *ngIf="hostelForm.get('hostelType')?.hasError('required')">
+                                        {{ errorMessages.BUSINESS.HOSTEL_TYPE }}
+                                    </mat-error>
                                 </mat-form-field>
                             </div>
                         </div>
@@ -122,6 +156,9 @@
                             <mat-form-field appearance="outline" class="full-width">
                                 <input matInput formControlName="addressLine1" placeholder="Building name, Door no.">
                                 <mat-icon matPrefix>location_on</mat-icon>
+                                <mat-error *ngIf="hostelForm.get('addressLine1')?.hasError('required')">
+                                    {{ errorMessages.BUSINESS.ADDRESS }}
+                                </mat-error>
                             </mat-form-field>
                         </div>
 
@@ -130,6 +167,9 @@
                                 <label class="field-label">City<span class="required">*</span></label>
                                 <mat-form-field appearance="outline" class="full-width">
                                     <input matInput formControlName="city" placeholder="Enter city">
+                                    <mat-error *ngIf="hostelForm.get('city')?.hasError('required')">
+                                        {{ errorMessages.BUSINESS.CITY }}
+                                    </mat-error>
                                 </mat-form-field>
                             </div>
                             <div class="form-item flex-1">
@@ -140,12 +180,21 @@
                                             {{ state }}
                                         </mat-option>
                                     </mat-select>
+                                    <mat-error *ngIf="hostelForm.get('state')?.hasError('required')">
+                                        {{ errorMessages.BUSINESS.STATE }}
+                                    </mat-error>
                                 </mat-form-field>
                             </div>
                             <div class="form-item flex-1">
                                 <label class="field-label">Pincode<span class="required">*</span></label>
                                 <mat-form-field appearance="outline" class="full-width">
                                     <input matInput formControlName="pincode" placeholder="XXXXXX" maxlength="6">
+                                    <mat-error *ngIf="hostelForm.get('pincode')?.hasError('required')">
+                                        {{ errorMessages.BUSINESS.PINCODE }}
+                                    </mat-error>
+                                    <mat-error *ngIf="hostelForm.get('pincode')?.hasError('pattern')">
+                                        {{ errorMessages.FORMAT.PINCODE }}
+                                    </mat-error>
                                 </mat-form-field>
                             </div>
                         </div>
@@ -183,10 +232,13 @@
                             <label class="field-label">Property Ownership<span class="required">*</span></label>
                             <mat-form-field appearance="outline" class="full-width">
                                 <mat-select formControlName="propertyType" placeholder="Select ownership type">
-                                    <mat-option value="Owned">Owned Property</mat-option>
-                                    <mat-option value="Rented">Rented Property</mat-option>
-                                    <mat-option value="Leased">Leased Property</mat-option>
+                                    <mat-option value="OWNED">Owned Property</mat-option>
+                                    <mat-option value="RENTED">Rented Property</mat-option>
+                                    <mat-option value="LEASED">Leased Property</mat-option>
                                 </mat-select>
+                                <mat-error *ngIf="licenseForm.get('propertyType')?.hasError('required')">
+                                    {{ errorMessages.BUSINESS.PROPERTY_TYPE }}
+                                </mat-error>
                             </mat-form-field>
                         </div>
 
@@ -199,13 +251,16 @@
                                 <mat-slide-toggle formControlName="hasFoodLicense" color="primary"></mat-slide-toggle>
                             </div>
 
-                            <div class="fssai-details mt-4" *ngIf="licenseForm.get('hasFoodLicense')?.value" @slideUp>
+                            <div class="fssai-details mt-4" *ngIf="licenseForm.get('hasFoodLicense')?.value">
                                 <div class="form-row">
                                     <div class="form-item flex-1">
                                         <label class="field-label">FSSAI Number</label>
                                         <mat-form-field appearance="outline" class="full-width">
                                             <input matInput formControlName="fssaiNumber" placeholder="14-digit number"
                                                 maxlength="14">
+                                            <mat-error *ngIf="licenseForm.get('fssaiNumber')?.hasError('pattern')">
+                                                {{ errorMessages.FORMAT.FSSAI }}
+                                            </mat-error>
                                         </mat-form-field>
                                     </div>
                                     <div class="form-item flex-1">
@@ -230,6 +285,11 @@
                                         class="branded-link">Terms & Conditions</a> and <a href="javascript:void(0)"
                                         class="branded-link">Privacy Policy</a></span>
                             </mat-checkbox>
+                            <mat-error
+                                *ngIf="licenseForm.get('termsAccepted')?.invalid && licenseForm.get('termsAccepted')?.touched"
+                                class="f-12 mt-1">
+                                {{ errorMessages.REQUIRED.TERMS }}
+                            </mat-error>
                         </div>
                     </form>
                 </div>
@@ -238,17 +298,20 @@
 
         <!-- Footer -->
         <div class="wizard-footer">
-            <button class="btn-cancel" (click)="router.navigate(['/dashboard'])">
+            <button type="button" class="btn-cancel" (click)="router.navigate(['/dashboard'])">
                 <mat-icon>close</mat-icon> Cancel
             </button>
             <div class="footer-actions">
-                <button mat-stroked-button (click)="prevStep()" [disabled]="activeStep === 1" class="btn-prev">
+                <button type="button" mat-stroked-button (click)="prevStep()" [disabled]="activeStep === 1"
+                    class="btn-prev">
                     <mat-icon>chevron_left</mat-icon> Previous
                 </button>
-                <button mat-flat-button class="btn-next" [disabled]="saving" (click)="nextStep()">
-                    <span>{{activeStep === steps.length ? 'Submit Review' : 'Next Step'}}</span>
-                    <mat-icon *ngIf="activeStep < steps.length">chevron_right</mat-icon>
-                    <mat-icon *ngIf="activeStep === steps.length">send</mat-icon>
+                <button type="button" mat-flat-button class="btn-next" [disabled]="saving" (click)="nextStep()">
+                    <span *ngIf="!saving">{{activeStep === steps.length ? 'Submit Onboarding' : 'Next Step'}}</span>
+                    <span *ngIf="saving">Submitting...</span>
+                    <mat-icon *ngIf="!saving && activeStep < steps.length">chevron_right</mat-icon>
+                    <mat-icon *ngIf="!saving && activeStep === steps.length">send</mat-icon>
+                    <mat-spinner diameter="20" *ngIf="saving" class="ms-2 spinner-white"></mat-spinner>
                 </button>
             </div>
         </div>

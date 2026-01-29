@@ -159,6 +159,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   isTenantView = false;
+  isAuthPage = false;
 
   private subscribeToRouteChanges(): void {
     this.router.events
@@ -168,7 +169,12 @@ export class AppComponent implements OnInit, OnDestroy {
       )
       .subscribe((event: any) => {
         const url = event.urlAfterRedirects || event.url;
+
+        // Check if current page is a tenant view (mobile layout)
         this.isTenantView = url.includes('/core/tenant-') && !url.includes('/core/tenant-management');
+
+        // Check if current page is an auth page (login, change-password, etc.)
+        this.isAuthPage = url.includes('/auth/');
 
         // Auto-close only on mobile after navigation
         if (this.isMobile && !this.sidebarCollapsed) {

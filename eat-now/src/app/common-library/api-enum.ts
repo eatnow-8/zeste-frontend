@@ -8,6 +8,12 @@ export enum APIPath {
     AUTH_LOGIN = "/auth/login",
     AUTH_CHANGE_PASSWORD = "/auth/change-password",
 
+    // Client Onboarding - Zeste Core
+    CLIENT_ONBOARDING_CREATE = "/onboarding/create",
+    CLIENT_ONBOARDING_UPLOAD_PHOTOS = "/onboarding/upload-photos",
+    CLIENT_ONBOARDING_UPLOAD_DOCUMENT = "/onboarding/upload-document",
+    CLIENT_ONBOARDING_GET_ALL = "/onboarding/all",
+
     // CATEGORY
     CREATE_CATEGORY = "/category/save",
     UPDATE_CATEGORY = "/category/update",

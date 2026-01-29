@@ -161,11 +161,18 @@
                                 <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover">
                                 </tr>
 
-                                <!-- Row shown when there is no matching data. -->
+                                <!-- No Data Row -->
                                 <tr class="mat-row" *matNoDataRow>
-                                    <td class="mat-cell text-center py-5 text-muted f-16-r"
+                                    <td class="mat-cell text-center py-5 text-muted"
                                         [attr.colspan]="displayedColumns.length">
-                                        No records found. Use the Quick Add form to create one.
+                                        <div class="no-records-container py-5">
+                                            <i class="bi bi-inbox-fill d-block mb-3"
+                                                style="font-size: 3rem; opacity: 0.3;"></i>
+                                            <p class="f-16-m mb-1 text-high-contrast">No {{currentSubItemLabel}} records
+                                                found</p>
+                                            <p class="f-12-r text-muted">Use the Quick Add form to create your first
+                                                {{currentSubItemLabel}}.</p>
+                                        </div>
                                     </td>
                                 </tr>
                             </table>

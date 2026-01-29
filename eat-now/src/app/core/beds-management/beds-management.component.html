@@ -215,13 +215,11 @@
 
         <!-- Empty State -->
         <ng-template #emptyState>
-            <div class="empty-state">
-                <div class="empty-icon">
-                    <i class="bi bi-bed"></i>
-                </div>
-                <h3 class="empty-title f-20-m">No beds found</h3>
-                <p class="empty-description f-14-r">
-                    Create a room to automatically generate beds
+            <div class="no-records-container py-5 text-center">
+                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                <h3 class="f-18-m text-high-contrast mb-1">No beds found</h3>
+                <p class="f-12-r text-muted">
+                    Create a room to automatically generate beds or add them manually.
                 </p>
             </div>
         </ng-template>

@@ -1,0 +1,201 @@
+:host {
+    display: block;
+}
+
+/* Local badge styles for hostel types */
+.badge-type {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    display: inline-block;
+
+    &.boys {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+
+    &.girls {
+        background: #fce4ec;
+        color: #c2185b;
+    }
+
+    &.co_ed {
+        background: #f3e5f5;
+        color: #7b1fa2;
+    }
+}
+
+/* Desktop and Mobile View Containers */
+.table-container {
+    position: relative;
+    min-height: 200px;
+    border: 1px solid var(--card-border) !important;
+    border-bottom: 1px solid var(--card-border) !important;
+    margin-bottom: 16px;
+}
+
+.loading-shade {
+    &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.6);
+        z-index: 10;
+    }
+}
+
+/* Desktop table typography and spacing */
+.mat-mdc-table {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.mat-mdc-header-cell {
+    background-color: var(--brand-primary) !important;
+    color: #ffffff !important;
+}
+
+.text-truncate-cell {
+    display: block;
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Table Footer / Pagination matching staff details exactly */
+.table-footer {
+    padding: 16px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    .rows-per-page {
+        border: 1px solid var(--card-border);
+        border-radius: 4px;
+        padding: 2px 8px;
+        background: #fff;
+        color: var(--text-color);
+        font-size: 12px;
+        height: 32px;
+        outline: none;
+
+        &:focus {
+            border-color: var(--brand-primary);
+        }
+    }
+}
+
+.pagination {
+    .page-item {
+        .page-link {
+            border: 1px solid #dee2e6;
+            color: var(--text-color);
+            font-size: 13px;
+            padding: 6px 12px;
+            background: #fff;
+            transition: all 0.2s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+
+            i {
+                font-size: 14px;
+            }
+
+            &:hover:not([disabled]) {
+                background-color: #f8f9fa;
+                color: var(--brand-primary);
+            }
+        }
+
+        &.active .page-link {
+            background-color: #fff !important;
+            border: 1px solid #1a365d !important; // Match blue in image
+            color: #1a365d !important;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        &.disabled .page-link {
+            color: #adb5bd;
+            cursor: not-allowed;
+            pointer-events: none;
+            background-color: #fff;
+        }
+    }
+}
+
+/* Mobile cards - matching staff detail layout */
+.mobile-card {
+    background: var(--card-background);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    margin-bottom: 20px;
+    padding: 16px;
+
+    .mobile-card-header {
+        border-bottom: 1px solid var(--card-border);
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+    }
+
+    .detail-item {
+        .label {
+            color: var(--text-muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .value {
+            color: var(--text-color);
+            font-weight: 500;
+            font-size: 13px;
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .desktop-view {
+        display: none;
+    }
+
+    .mobile-cards {
+        display: block;
+    }
+
+    .table-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 16px;
+
+        .footer-left {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        nav {
+            width: 100%;
+
+            .pagination {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    }
+}
+
+@media (min-width: 769px) {
+    .mobile-cards {
+        display: none;
+    }
+}
