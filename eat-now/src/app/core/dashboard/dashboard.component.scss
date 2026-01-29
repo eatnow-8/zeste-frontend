@@ -111,7 +111,7 @@
 .stat-icon {
   width: 56px;
   height: 56px;
-  border-radius: 14px;
+  border-radius: 8px;
   background: var(--card-bg);
   color: var(--card-color);
   display: flex;
@@ -213,7 +213,7 @@
 .action-icon {
   width: 44px;
   height: 44px;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--icon-bg);
   color: var(--action-color);
   display: flex;
@@ -516,7 +516,7 @@
 .activity-icon {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;

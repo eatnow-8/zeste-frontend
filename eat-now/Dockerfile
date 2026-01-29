@@ -7,7 +7,7 @@ FROM node:18-alpine AS build-step
 WORKDIR /app
  
 # Copy Angular workspace
-COPY eat-now/package*.json ./eat-now/
+COPY package*.json ./
  
 # Install dependencies
 RUN cd eat-now && npm install
