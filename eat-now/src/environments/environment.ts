@@ -16,6 +16,6 @@ export interface Environment {
 export const environment: Environment = {
     production: false,
     envName: 'DEV',
-    apiBaseUrl: 'http://localhost:5000',
-    uamApiBaseUrl: 'http://localhost:5000/uam'
+    apiBaseUrl: 'http://192.168.222.61:5000',
+    uamApiBaseUrl: 'http://192.168.222.61:5000/uam'
 };
