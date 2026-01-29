@@ -9,7 +9,9 @@ import {
   LoginResponse,
   LoginResponseData,
   UserSession,
-  DecodedToken
+  DecodedToken,
+  ChangePasswordRequest,
+  ChangePasswordResponse
 } from './models/auth.models';
 
 /**
@@ -265,5 +267,78 @@ export class LoginService {
   hasAnyRole(roles: string[]): boolean {
     const userRoles = this.getUserRoles();
     return roles.some(role => userRoles.includes(role));
+  }
+
+  /**
+   * Get current username from session
+   */
+  getUsername(): string | null {
+    const session = this.getUserSession();
+    return session?.username || null;
+  }
+
+  /**
+   * Change user password
+   * @param oldPassword - Current/temporary password
+   * @param newPassword - New password to set
+   * @returns Observable with change password response
+   */
+  changePassword(oldPassword: string, newPassword: string): Observable<ChangePasswordResponse> {
+    const username = this.getUsername();
+
+    if (!username) {
+      return throwError(() => new Error('User session not found. Please login again.'));
+    }
+
+    const changePasswordRequest: ChangePasswordRequest = {
+      requestObject: {
+        username: username,
+        oldPassword: oldPassword,
+        newPassword: newPassword
+      }
+    };
+
+    const apiUrl = `${this.getUamBaseUrl()}/auth/change-password`;
+
+    this.loadingSubject.next(true);
+
+    return this.http.post<ChangePasswordResponse>(apiUrl, changePasswordRequest, {
+      headers: this.createHttpOptions()
+    }).pipe(
+      tap(response => {
+        this.loadingSubject.next(false);
+        if (response.success) {
+          // Clear the force password change flag after successful password update
+          this.clearPasswordChangeFlag();
+        }
+      }),
+      catchError(error => this.handleChangePasswordError(error))
+    );
+  }
+
+  /**
+   * Handle change password errors
+   * @param error - HTTP error response
+   */
+  private handleChangePasswordError(error: HttpErrorResponse): Observable<never> {
+    this.loadingSubject.next(false);
+
+    let errorMessage = 'Failed to change password. Please try again.';
+
+    if (error.status === 0) {
+      errorMessage = 'Unable to connect to the server. Please check your internet connection.';
+    } else if (error.status === 400) {
+      errorMessage = error.error?.message || 'Invalid request. Please check your input.';
+    } else if (error.status === 401) {
+      errorMessage = 'Invalid current password.';
+    } else if (error.status === 403) {
+      errorMessage = 'Access denied. Please contact administrator.';
+    } else if (error.status >= 500) {
+      errorMessage = 'Server error. Please try again later.';
+    } else if (error.error?.message) {
+      errorMessage = error.error.message;
+    }
+
+    return throwError(() => new Error(errorMessage));
   }
 }

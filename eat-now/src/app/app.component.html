@@ -13,7 +13,14 @@
   </div>
 </div>
 
-<div class="app-layout" [class.sidenav-collapsed]="sidebarCollapsed" [class.tenant-mode]="isTenantView">
+<!-- Auth Layout (No sidenav/header) -->
+<ng-container *ngIf="!isAuthenticated">
+  <router-outlet></router-outlet>
+</ng-container>
+
+<!-- Main App Layout (With sidenav/header) -->
+<div class="app-layout" *ngIf="isAuthenticated" [class.sidenav-collapsed]="sidebarCollapsed"
+  [class.tenant-mode]="isTenantView">
   <!-- Standard Admin Sidenav -->
   <app-sidenav *ngIf="!isTenantView" [isCollapsed]="sidebarCollapsed" (toggle)="onSidebarToggle()">
   </app-sidenav>

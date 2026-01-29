@@ -77,3 +77,29 @@ export interface AuthState {
     error: string | null;
     user: UserSession | null;
 }
+
+/**
+ * Change Password Request Object
+ * Wrapper for password change credentials
+ */
+export interface ChangePasswordRequest {
+    requestObject: {
+        username: string;
+        oldPassword: string;
+        newPassword: string;
+    };
+}
+
+/**
+ * Change Password Response Data
+ * Contains details returned from the password change API
+ */
+export interface ChangePasswordResponseData {
+    message?: string;
+}
+
+/**
+ * Change Password Response
+ * Complete change password API response
+ */
+export type ChangePasswordResponse = ApiResponse<ChangePasswordResponseData | null>;

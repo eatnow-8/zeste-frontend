@@ -1,0 +1,170 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { LoginService } from '../login.service';
+import { ChangePasswordResponse } from '../models/auth.models';
+
+@Component({
+    selector: 'app-change-password',
+    templateUrl: './change-password.component.html',
+    styleUrls: ['./change-password.component.scss']
+})
+export class ChangePasswordComponent implements OnInit, OnDestroy {
+    changePasswordForm: FormGroup;
+
+    // Password visibility toggles
+    hideTempPassword = true;
+    hideNewPassword = true;
+    hideConfirmPassword = true;
+
+    // Loading state
+    isLoading = false;
+
+    // Messages
+    successMessage: string | null = null;
+    errorMessage: string | null = null;
+
+    // User info
+    username: string | null = null;
+
+    // Subscription cleanup
+    private destroy$ = new Subject<void>();
+
+    constructor(
+        private fb: FormBuilder,
+        private router: Router,
+        private loginService: LoginService
+    ) {
+        this.changePasswordForm = this.fb.group({
+            tempPassword: ['', [Validators.required, Validators.minLength(4)]],
+            newPassword: ['', [
+                Validators.required,
+                Validators.minLength(8),
+                Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)
+            ]],
+            confirmPassword: ['', [Validators.required]]
+        }, { validators: this.passwordMatchValidator });
+    }
+
+    ngOnInit(): void {
+        // Get username from session
+        this.username = this.loginService.getUsername();
+
+        // Subscribe to loading state
+        this.loginService.loading$
+            .pipe(takeUntil(this.destroy$))
+            .subscribe(loading => {
+                this.isLoading = loading;
+            });
+
+        // Redirect if not authenticated or password change not required
+        if (!this.loginService.isUserLoggedIn()) {
+            this.router.navigate(['/auth/login']);
+            return;
+        }
+    }
+
+    ngOnDestroy(): void {
+        this.destroy$.next();
+        this.destroy$.complete();
+    }
+
+    /**
+     * Custom validator to check if passwords match
+     */
+    passwordMatchValidator(group: FormGroup) {
+        const newPassword = group.get('newPassword')?.value;
+        const confirmPassword = group.get('confirmPassword')?.value;
+        return newPassword === confirmPassword ? null : { mismatch: true };
+    }
+
+    // Form control getters
+    get f() { return this.changePasswordForm.controls; }
+
+    /**
+     * Toggle password visibility
+     */
+    togglePasswordVisibility(field: 'temp' | 'new' | 'confirm'): void {
+        switch (field) {
+            case 'temp':
+                this.hideTempPassword = !this.hideTempPassword;
+                break;
+            case 'new':
+                this.hideNewPassword = !this.hideNewPassword;
+                break;
+            case 'confirm':
+                this.hideConfirmPassword = !this.hideConfirmPassword;
+                break;
+        }
+    }
+
+    /**
+     * Handle form submission
+     */
+    onSubmit(): void {
+        if (this.changePasswordForm.invalid) {
+            this.changePasswordForm.markAllAsTouched();
+            return;
+        }
+
+        this.clearMessages();
+
+        const { tempPassword, newPassword } = this.changePasswordForm.value;
+
+        this.loginService.changePassword(tempPassword, newPassword)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+                next: (response: ChangePasswordResponse) => {
+                    if (response.success) {
+                        this.handleSuccess(response);
+                    } else {
+                        this.errorMessage = response.message || 'Failed to change password.';
+                        this.autoClearError();
+                    }
+                },
+                error: (error: Error) => {
+                    this.errorMessage = error.message;
+                    this.autoClearError();
+                }
+            });
+    }
+
+    /**
+     * Handle successful password change
+     */
+    private handleSuccess(response: ChangePasswordResponse): void {
+        this.successMessage = response.message || 'Password changed successfully!';
+
+        // Reset form
+        this.changePasswordForm.reset();
+
+        // Navigate to main application after a short delay
+        setTimeout(() => {
+            this.router.navigate(['/core/outlet-onboarding']);
+        }, 2000);
+    }
+
+    /**
+     * Clear all messages
+     */
+    private clearMessages(): void {
+        this.successMessage = null;
+        this.errorMessage = null;
+    }
+
+    /**
+     * Auto clear error message after delay
+     */
+    private autoClearError(delay: number = 5000): void {
+        setTimeout(() => this.errorMessage = null, delay);
+    }
+
+    /**
+     * Navigate back to login
+     */
+    goToLogin(): void {
+        this.loginService.logout();
+    }
+}

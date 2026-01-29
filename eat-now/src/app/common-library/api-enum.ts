@@ -6,6 +6,7 @@ export enum APIPath {
 
     // Authentication - UAM
     AUTH_LOGIN = "/auth/login",
+    AUTH_CHANGE_PASSWORD = "/auth/change-password",
 
     // CATEGORY
     CREATE_CATEGORY = "/category/save",

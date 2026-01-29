@@ -120,9 +120,9 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (response.data.forcePasswordChange) {
       this.successMessage = 'Please update your password.';
       setTimeout(() => {
-        this.setMode('reset');
-        this.successMessage = null;
-      }, 1500);
+        // Navigate to change password screen
+        this.router.navigate(['/auth/change-password']);
+      }, 1000);
       return;
     }
 
@@ -136,7 +136,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   private navigateAfterLogin(): void {
     // Check if password change is required before navigating
     if (this.loginService.isPasswordChangeRequired()) {
-      this.setMode('reset');
+      this.router.navigate(['/auth/change-password']);
       return;
     }
 

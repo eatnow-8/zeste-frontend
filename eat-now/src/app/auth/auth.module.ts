@@ -8,12 +8,14 @@ import { MaterialModule } from '../material/material.module';
 import { LoginComponent } from './login/login.component';
 import { OtpValidateComponent } from './otp-validate/otp-validate.component';
 import { LandingPageComponent } from './landing-page/landing-page.component';
+import { ChangePasswordComponent } from './change-password/change-password.component';
 
 @NgModule({
   declarations: [
     LoginComponent,
     LandingPageComponent,
-    OtpValidateComponent
+    OtpValidateComponent,
+    ChangePasswordComponent
   ],
   imports: [
     CommonModule,
@@ -23,4 +25,4 @@ import { LandingPageComponent } from './landing-page/landing-page.component';
     ReactiveFormsModule
   ]
 })
-export class AuthModule {}
+export class AuthModule { }
