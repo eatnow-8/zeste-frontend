@@ -1,4 +1,4 @@
-import { AppEnvironment } from './environment';
+import { AppEnvironment } from './environment.model';
 
 /**
  * QA Environment Configuration

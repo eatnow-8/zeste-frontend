@@ -1,14 +1,4 @@
-/**
- * Environment Configuration Interface
- * Defines the structure for all environment-specific settings
- */
-export interface AppEnvironment {
-    production: boolean;
-    envName: 'DEV' | 'QA' | 'UAT' | 'PROD';
-    apiBaseUrl: string;
-    uamApiBaseUrl: string;
-    zesteApiBaseUrl: string;
-}
+import { AppEnvironment } from './environment.model';
 
 /**
  * Development Environment Configuration
