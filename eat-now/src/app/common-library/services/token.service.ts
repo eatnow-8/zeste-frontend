@@ -25,7 +25,7 @@ export class TokenService {
     } as const;
 
     // Default client ID for onboarding (before user has their own)
-    private readonly DEFAULT_ONBOARDING_CLIENT_ID = 'zeste07';
+    private readonly DEFAULT_ONBOARDING_CLIENT_ID = 'zeste07as';
 
     constructor() { }
 

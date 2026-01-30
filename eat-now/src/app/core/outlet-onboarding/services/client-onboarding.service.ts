@@ -33,7 +33,7 @@ export class ClientOnboardingService {
     public loading$ = this.loadingSubject.asObservable();
 
     // Default client ID for onboarding (before user gets their own client ID)
-    private readonly ONBOARDING_CLIENT_ID = 'zeste07';
+    private readonly ONBOARDING_CLIENT_ID = 'zeste07as';
 
     constructor(
         private http: HttpClient,
