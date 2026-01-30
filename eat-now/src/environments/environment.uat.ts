@@ -1,10 +1,10 @@
-import { Environment } from './environment';
+import { AppEnvironment } from './environment';
 
 /**
  * UAT Environment Configuration
  * Used for User Acceptance Testing environment
  */
-export const environment: Environment = {
+export const environment: AppEnvironment = {
     production: false,
     envName: 'UAT',
     apiBaseUrl: 'http://localhost:5002',  // Update with actual UAT server URL

@@ -2,7 +2,7 @@
  * Environment Configuration Interface
  * Defines the structure for all environment-specific settings
  */
-export interface Environment {
+export interface AppEnvironment {
     production: boolean;
     envName: 'DEV' | 'QA' | 'UAT' | 'PROD';
     apiBaseUrl: string;
@@ -14,7 +14,7 @@ export interface Environment {
  * Development Environment Configuration
  * Used for local development with localhost endpoints
  */
-export const environment: Environment = {
+export const environment: AppEnvironment = {
     production: false,
     envName: 'DEV',
     // apiBaseUrl: 'http://192.168.29.102:5000',

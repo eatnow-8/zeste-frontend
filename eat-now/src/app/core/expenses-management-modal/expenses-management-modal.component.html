@@ -2,7 +2,7 @@
 <div class="modal-slide-in">
   <div class="modal-header d-flex align-items-center justify-content-between">
     <p class="f-18-m mb-0">
-      {{ data?.expense ? 'Edit' : 'Add' }} Expense
+      {{ data.expense ? 'Edit' : 'Add' }} Expense
     </p>
     <button mat-icon-button type="button" (click)="onCancel()" class="text-muted">
       <i class="bi bi-x-lg"></i>
@@ -194,7 +194,7 @@
                     <i class="bi bi-check-circle-fill text-success"></i>
                     <span>
                       {{
-                      attachmentName?.includes('capture')
+                      attachmentName.includes('capture')
                       ? 'Captured'
                       : 'Uploaded'
                       }}
@@ -282,7 +282,7 @@
     </button>
     <button type="button" class="btn btn-primary btn-sm" [disabled]="!expenseForm.valid" (click)="onSave()">
       <i class="bi bi-check2 me-1"></i>
-      {{ data?.expense ? 'Update' : 'Save' }} Expense
+      {{ data.expense ? 'Update' : 'Save' }} Expense
     </button>
   </div>
 </div>

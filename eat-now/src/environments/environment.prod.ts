@@ -1,10 +1,10 @@
-import { Environment } from './environment';
+import { AppEnvironment } from './environment';
 
 /**
  * Production Environment Configuration
  * Used for production deployment
  */
-export const environment: Environment = {
+export const environment: AppEnvironment = {
     production: true,
     envName: 'PROD',
     apiBaseUrl: 'https://api.zeste.com',  // Update with actual production server URL

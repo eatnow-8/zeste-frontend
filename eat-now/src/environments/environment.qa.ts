@@ -1,10 +1,10 @@
-import { Environment } from './environment';
+import { AppEnvironment } from './environment';
 
 /**
  * QA Environment Configuration
  * Used for QA/testing environment
  */
-export const environment: Environment = {
+export const environment: AppEnvironment = {
     production: false,
     envName: 'QA',
     apiBaseUrl: 'http://localhost:5001',  // Update with actual QA server URL
