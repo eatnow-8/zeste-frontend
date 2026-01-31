@@ -247,26 +247,7 @@
         }
     }
 
-    .case-card {
-        mat-card-content {
-            padding: 0 !important;
-        }
 
-        .table-responsive {
-            padding: 0;
-            border-top: 1px solid #edf2f7;
-            border-left: 1px solid #edf2f7;
-            border-right: 1px solid #edf2f7;
-            background: white;
-        }
-
-        .table-footer {
-            padding: 1.25rem 1.75rem !important;
-            border: 1px solid #edf2f7;
-            border-top: none;
-            background: #fcfcfc;
-        }
-    }
 
     // Quick Add Card
     .quick-add-card {

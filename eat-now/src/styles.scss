@@ -1380,7 +1380,6 @@ mat-divider:has(+ .custom-pagination-container) {
   overflow: auto;
   border-radius: 0;
   border: 1px solid var(--card-border);
-  border-bottom: none;
   background-color: var(--card-background);
 }
 

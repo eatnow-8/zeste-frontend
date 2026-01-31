@@ -95,18 +95,18 @@
             <!-- Left Side: Table & Summary -->
             <div class="col-lg-8">
                 <!-- Summary Cards -->
-                <div class="row g-4 mb-5">
+                <div class="row g-4 mb-4">
                     <div class="col-md-6 col-lg-3">
-                        <mat-card class="summary-card" appearance="outlined">
-                            <mat-card-content class="p-4 px-md-4">
+                        <mat-card class="summary-card h-100" appearance="outlined">
+                            <mat-card-content class="p-3">
                                 <div class="d-flex align-items-center">
-                                    <div class="sum-icon me-4" [style.color]="currentSubItem?.color"
+                                    <div class="sum-icon me-3" [style.color]="currentSubItem?.color"
                                         [style.background-color]="currentSubItem?.bgColor">
                                         <i class="bi" [ngClass]="currentSubItemIcon"></i>
                                     </div>
                                     <div class="sum-details">
-                                        <p class="f-13-r text-muted mb-1">Total {{currentSubItemLabel}}</p>
-                                        <h4 class="f-24-b mb-0">{{totalItems}}</h4>
+                                        <p class="f-12-r text-muted mb-0">Total {{currentSubItemLabel}}</p>
+                                        <h4 class="f-20-b mb-0">{{totalItems}}</h4>
                                     </div>
                                 </div>
                             </mat-card-content>
@@ -114,140 +114,145 @@
                     </div>
                     <div class="col-md-6 col-lg-9">
                         <mat-card class="info-card h-100" appearance="outlined">
-                            <mat-card-content class="p-4 d-flex align-items-center h-100">
-                                <div class="info-icon me-4">
-                                    <i class="bi bi-info-circle text-primary"></i>
+                            <mat-card-content class="p-3 d-flex align-items-center h-100">
+                                <div class="info-icon me-3">
+                                    <i class="bi bi-info-circle text-primary" style="font-size: 1.2rem;"></i>
                                 </div>
                                 <div class="info-text">
-                                    <span class="f-13-b d-block text-primary">Configuration Status</span>
-                                    <span class="f-13-r text-muted">Managing master records for system-wide
-                                        availability and operational consistency.</span>
+                                    <span class="f-13-b d-block text-primary">Master Setup</span>
+                                    <span class="f-12-r text-muted">Initialize master records for operational
+                                        consistency.</span>
                                 </div>
                             </mat-card-content>
                         </mat-card>
                     </div>
                 </div>
 
-                <!-- Table Card -->
-                <mat-card class="case-card" appearance="outlined">
-                    <mat-card-content>
-                        <div class="table-responsive table-bordered-side">
-                            <table mat-table [dataSource]="pagedData" class="w-100 table-data">
-                                <!-- Columns -->
-                                <ng-container matColumnDef="name">
-                                    <th mat-header-cell *matHeaderCellDef class="f-14-m">Name</th>
-                                    <td mat-cell *matCellDef="let element" class="f-14-r">{{element.name}}</td>
-                                </ng-container>
+                <!-- Table Section -->
+                <section class="case-card">
+                    <div class="d-flex align-items-center justify-content-between mb-3 page-header">
+                        <p class="mb-0 f-18-m text-high-contrast page-header-title">
+                            {{currentSubItemLabel}} List
+                        </p>
+                    </div>
 
-                                <ng-container matColumnDef="description">
-                                    <th mat-header-cell *matHeaderCellDef class="f-14-m">Description</th>
-                                    <td mat-cell *matCellDef="let element" class="f-14-r text-muted">
-                                        {{element.description
-                                        || '--'}}</td>
-                                </ng-container>
+                    <div class="toolbar-divider"></div>
 
-                                <!-- Extra for Room Type -->
-                                <ng-container matColumnDef="extra">
-                                    <th mat-header-cell *matHeaderCellDef class="f-14-m">Beds</th>
-                                    <td mat-cell *matCellDef="let element" class="f-14-r">{{element.extra || 0}}</td>
-                                </ng-container>
+                    <div class="table-container mat-elevation-z0">
+                        <table mat-table [dataSource]="pagedData" class="w-100 mat-mdc-table">
+                            <!-- Generic Columns -->
+                            <ng-container matColumnDef="name">
+                                <th mat-header-cell *matHeaderCellDef>Name</th>
+                                <td mat-cell *matCellDef="let element" class="f-14-m">{{element.name}}</td>
+                            </ng-container>
 
-                                <!-- Room Specific Columns -->
-                                <ng-container matColumnDef="roomNumber">
-                                    <th mat-header-cell *matHeaderCellDef class="f-14-m">Room No</th>
-                                    <td mat-cell *matCellDef="let element" class="f-14-r">{{element.roomNumber}}</td>
-                                </ng-container>
-                                <ng-container matColumnDef="type">
-                                    <th mat-header-cell *matHeaderCellDef class="f-14-m">Type</th>
-                                    <td mat-cell *matCellDef="let element" class="f-14-r">{{element.type}}</td>
-                                </ng-container>
-                                <ng-container matColumnDef="floor">
-                                    <th mat-header-cell *matHeaderCellDef class="f-14-m">Floor</th>
-                                    <td mat-cell *matCellDef="let element" class="f-14-r">{{element.floor}}</td>
-                                </ng-container>
-                                <ng-container matColumnDef="monthlyRent">
-                                    <th mat-header-cell *matHeaderCellDef class="f-14-m">Monthly Rent</th>
-                                    <td mat-cell *matCellDef="let element" class="f-14-r">₹{{element.monthlyRent}}</td>
-                                </ng-container>
-                                <ng-container matColumnDef="status">
-                                    <th mat-header-cell *matHeaderCellDef class="f-14-m">Status</th>
-                                    <td mat-cell *matCellDef="let element">
-                                        <span class="status-badge" [ngClass]="element.status?.toLowerCase()">
-                                            {{element.status}}
-                                        </span>
-                                    </td>
-                                </ng-container>
+                            <ng-container matColumnDef="description">
+                                <th mat-header-cell *matHeaderCellDef>Description</th>
+                                <td mat-cell *matCellDef="let element" class="f-14-r text-muted">
+                                    {{element.description || '--'}}
+                                </td>
+                            </ng-container>
 
-                                <ng-container matColumnDef="actions">
-                                    <th mat-header-cell *matHeaderCellDef class="text-end f-14-m px-4">Action</th>
-                                    <td mat-cell *matCellDef="let element" class="text-end px-4">
-                                        <button class="btn btn-link text-primary p-1 me-2" (click)="onEdit(element)"
-                                            title="Edit">
+                            <!-- Extra for Room Type -->
+                            <ng-container matColumnDef="extra">
+                                <th mat-header-cell *matHeaderCellDef>Beds</th>
+                                <td mat-cell *matCellDef="let element" class="f-14-r">{{element.extra || 0}}</td>
+                            </ng-container>
+
+                            <!-- Room Specific Columns -->
+                            <ng-container matColumnDef="roomNumber">
+                                <th mat-header-cell *matHeaderCellDef>Room No</th>
+                                <td mat-cell *matCellDef="let element" class="f-14-r">{{element.roomNumber}}</td>
+                            </ng-container>
+                            <ng-container matColumnDef="type">
+                                <th mat-header-cell *matHeaderCellDef>Type</th>
+                                <td mat-cell *matCellDef="let element" class="f-14-r">{{element.type}}</td>
+                            </ng-container>
+                            <ng-container matColumnDef="floor">
+                                <th mat-header-cell *matHeaderCellDef>Floor</th>
+                                <td mat-cell *matCellDef="let element" class="f-14-r">{{element.floor}}</td>
+                            </ng-container>
+                            <ng-container matColumnDef="monthlyRent">
+                                <th mat-header-cell *matHeaderCellDef>Monthly Rent</th>
+                                <td mat-cell *matCellDef="let element" class="f-14-r">₹{{element.monthlyRent}}</td>
+                            </ng-container>
+                            <ng-container matColumnDef="status">
+                                <th mat-header-cell *matHeaderCellDef>Status</th>
+                                <td mat-cell *matCellDef="let element">
+                                    <span class="status-badge" [ngClass]="element.status?.toLowerCase()">
+                                        {{element.status}}
+                                    </span>
+                                </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="actions">
+                                <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
+                                <td mat-cell *matCellDef="let element" class="text-center">
+                                    <div class="table-action-icons">
+                                        <button class="table-action-btn edit-btn" (click)="onEdit(element)"
+                                            matTooltip="Edit">
                                             <i class="bi bi-pencil-square"></i>
                                         </button>
-                                        <button class="btn btn-link text-danger p-1" (click)="onDelete(element)"
-                                            title="Delete">
+                                        <button class="table-action-btn delete-btn" (click)="onDelete(element.id)"
+                                            matTooltip="Delete">
                                             <i class="bi bi-trash"></i>
                                         </button>
-                                    </td>
-                                </ng-container>
+                                    </div>
+                                </td>
+                            </ng-container>
 
-                                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+                            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
 
-                                <!-- No Data Row -->
-                                <tr class="mat-row" *matNoDataRow>
-                                    <td class="mat-cell text-center py-5 text-muted"
-                                        [attr.colspan]="displayedColumns.length">
-                                        <div class="no-records-container py-5 animate__animated animate__fadeIn">
-                                            <i class="bi bi-inbox-fill d-block mb-3"
-                                                style="font-size: 3.5rem; opacity: 0.2;"></i>
-                                            <p class="f-18-b mb-1 text-dark">No {{currentSubItemLabel}} found.</p>
-                                            <p class="f-14-r text-muted">Awaiting first {{currentSubItemLabel ||
-                                                'record'}}
-                                                definition.</p>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
+                            <!-- No Records Row -->
+                            <tr class="mat-row" *matNoDataRow>
+                                <td class="mat-cell text-center py-5" [attr.colspan]="displayedColumns.length">
+                                    <div class="no-records-container py-4">
+                                        <i class="bi bi-inbox-fill d-block mb-2"
+                                            style="font-size: 2.5rem; opacity: 0.15;"></i>
+                                        <p class="f-16-m mb-1 text-high-contrast">No records found</p>
+                                        <p class="f-12-r text-muted">Awaiting your first {{currentSubItemLabel}} entry.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
 
-                        <!-- Pagination moved inside card for unified look -->
-                        <div class="table-footer p-3" *ngIf="totalItems > 0">
-                            <div class="footer-left">
-                                <span class="f-14-r text-muted">Showing {{showingFrom}} to {{showingTo}} of
-                                    {{totalItems}}
-                                    entries</span>
-                                <span class="f-14-r text-muted ms-4">Rows per page:</span>
-                                <select class="rows-per-page ms-2"
-                                    (change)="onPageSizeChange($any($event.target).value)">
+                    <!-- Pagination -->
+                    <div class="table-footer" *ngIf="totalItems > 0">
+                        <div class="footer-left">
+                            <div class="f-12-r text-muted text-high-contrast">
+                                Showing {{showingFrom}} to {{showingTo}} of {{totalItems}} entries
+                            </div>
+                            <div class="d-inline-flex align-items-center gap-2">
+                                <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
+                                <select class="rows-per-page" (change)="onPageSizeChange($any($event.target).value)">
                                     <option *ngFor="let opt of pageSizeOptions" [value]="opt">{{opt}}</option>
                                 </select>
                             </div>
-
-                            <nav aria-label="Page navigation">
-                                <ul class="pagination mb-0">
-                                    <li class="page-item" [class.disabled]="currentPage === 1">
-                                        <button class="page-link prev-next" (click)="prevPage()">
-                                            <i class="bi bi-chevron-left"></i>
-                                            <span class="ms-1">Previous</span>
-                                        </button>
-                                    </li>
-                                    <li class="page-item" *ngFor="let p of pageNumbers"
-                                        [class.active]="p === currentPage">
-                                        <button class="page-link page-num" (click)="goToPage(p)">{{p}}</button>
-                                    </li>
-                                    <li class="page-item" [class.disabled]="currentPage === totalPages">
-                                        <button class="page-link prev-next" (click)="nextPage()">
-                                            <span class="me-1">Next</span>
-                                            <i class="bi bi-chevron-right"></i>
-                                        </button>
-                                    </li>
-                                </ul>
-                            </nav>
                         </div>
-                    </mat-card-content>
-                </mat-card>
+
+                        <nav aria-label="Table pagination">
+                            <ul class="pagination pagination-sm mb-0">
+                                <li class="page-item" [class.disabled]="currentPage === 1">
+                                    <button class="page-link" (click)="prevPage()" [disabled]="currentPage === 1">
+                                        <i class="bi bi-chevron-left"></i> Previous
+                                    </button>
+                                </li>
+                                <li class="page-item" *ngFor="let p of pageNumbers" [class.active]="p === currentPage">
+                                    <button class="page-link" (click)="goToPage(p)">{{p}}</button>
+                                </li>
+                                <li class="page-item" [class.disabled]="currentPage === totalPages">
+                                    <button class="page-link" (click)="nextPage()"
+                                        [disabled]="currentPage === totalPages">
+                                        Next <i class="bi bi-chevron-right"></i>
+                                    </button>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </section>
             </div>
 
             <!-- Right Side: Quick Add Form -->
@@ -262,8 +267,7 @@
                         <form [formGroup]="quickAddForm" (ngSubmit)="onSave()" class="form-wrapper">
                             <p class="f-12-r text-muted mb-4">
                                 {{ isEditMode ? 'Modify' : 'Add a new record to' }}
-                                <strong>{{currentSubItemLabel}}</strong>
-                                master instantly.
+                                <strong>{{currentSubItemLabel}}</strong> master instantly.
                             </p>
 
                             <!-- Generic Fields -->
@@ -385,4 +389,3 @@
             </div>
         </div>
     </div>
-</div>
