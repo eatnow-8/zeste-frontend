@@ -124,8 +124,15 @@
 
     <!-- Occupancy Analysis Bar Chart -->
     <mat-card class="chart-card project-stats-card">
-      <mat-card-header>
+      <mat-card-header class="header-with-action">
         <h3>Occupancy Analysis</h3>
+        <mat-form-field appearance="outline" class="header-select">
+          <mat-select [(value)]="occupancyFilter">
+            <mat-option value="Last 6 Months">Last 6 Months</mat-option>
+            <mat-option value="Last 12 Months">Last 12 Months</mat-option>
+            <mat-option value="Monthly Status">Monthly Status</mat-option>
+          </mat-select>
+        </mat-form-field>
       </mat-card-header>
       <mat-card-content>
         <div class="bar-chart-container">

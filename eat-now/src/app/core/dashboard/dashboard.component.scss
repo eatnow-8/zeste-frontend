@@ -192,6 +192,58 @@
   mat-card-header {
     padding: 16px 20px 0 !important;
     display: block !important;
+
+    &.header-with-action {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important; // Align items to the start
+      padding: 18px 20px 8px !important;
+
+      h3 {
+        margin-bottom: 0 !important;
+        font-size: 18px; // Increased size
+        font-weight: 700;
+        color: #1e293b;
+        margin-right: auto; // Push subsequent items to the right
+      }
+    }
+
+    .header-select {
+      width: 160px;
+      font-size: 13px;
+      margin-bottom: -1.25em; // Offset Material spacing
+
+      ::v-deep .mat-mdc-text-field-wrapper {
+        padding: 0 12px !important;
+        background: transparent !important;
+        border-radius: 6px !important;
+        height: 36px !important;
+      }
+
+      ::v-deep .mat-mdc-form-field-flex {
+        height: 36px !important;
+        align-items: center !important;
+      }
+
+      ::v-deep .mat-mdc-select-value {
+        font-size: 12px;
+        font-weight: 500;
+        color: #64748b;
+      }
+
+      ::v-deep .mat-mdc-form-field-infix {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        min-height: auto !important;
+        display: flex;
+        align-items: center;
+      }
+
+      ::v-deep .mat-mdc-form-field-subscript-wrapper {
+        display: none !important;
+      }
+    }
   }
 
   mat-card-content {
@@ -314,10 +366,11 @@
     display: block !important;
 
     h3 {
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 18px;
+      font-weight: 700;
       color: #1e293b;
       margin-bottom: 20px;
+      text-align: left;
     }
   }
 
@@ -406,10 +459,11 @@
     display: block !important;
 
     h3 {
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 18px;
+      font-weight: 700;
       color: #1e293b;
       margin-bottom: 20px;
+      text-align: left;
     }
   }
 
