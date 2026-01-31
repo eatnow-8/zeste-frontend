@@ -96,13 +96,13 @@
   border: none !important;
 
   mat-card-content {
-    padding: 24px !important;
+    padding: 16px 20px !important;
     display: flex;
     align-items: center;
     justify-content: space-between;
 
     @include mobile {
-      padding: 20px !important;
+      padding: 16px !important;
       flex-direction: column;
       text-align: center;
       align-items: center;
@@ -110,7 +110,7 @@
   }
 
   .welcome-content {
-    max-width: 60%;
+    max-width: 55%;
     display: flex;
     flex-direction: column;
 
@@ -118,20 +118,14 @@
       max-width: 100%;
     }
 
-    @include mobile {
-      max-width: 100%;
-    }
-
     h1 {
-      font-size: 26px;
+      font-size: 22px;
       font-weight: 700;
       color: #1e293b;
-      margin-top: -8px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
 
       @include mobile {
-        font-size: 22px;
-        margin-top: 0;
+        font-size: 20px;
       }
     }
 
@@ -139,69 +133,35 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 500;
       color: #64748b;
-      background: transparent !important;
-      padding: 0;
-      width: fit-content;
-      margin-bottom: 20px;
-
-      @include mobile {
-        justify-content: center;
-        width: 100%;
-        font-size: 12px;
-      }
-
-      i {
-        font-size: 16px;
-        color: #94a3b8;
-        display: flex;
-        align-items: center;
-      }
-
-      .mx-2 {
-        opacity: 0.5;
-        color: #cbd5e1;
-      }
+      margin-bottom: 12px;
     }
 
     p {
-      font-size: 14px;
+      font-size: 13px;
       color: #64748b;
-      line-height: 1.6;
-      margin-bottom: 24px;
-
-      @include mobile {
-        font-size: 13px;
-      }
+      line-height: 1.5;
+      margin-bottom: 16px;
     }
 
     .btn-latest {
       background: white;
       border: 1px solid #e2e8f0;
-      padding: 10px 20px;
-      border-radius: 8px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
       font-weight: 600;
       color: #1e293b;
-      cursor: pointer;
-      transition: all 0.2s;
-
-      &:hover {
-        background: #f8fafc;
-        border-color: #cbd5e1;
-      }
+      width: fit-content;
     }
   }
 
   .welcome-illustration {
     .illustration-img {
-      max-width: 180px;
+      max-width: 140px;
       height: auto;
-
-      @include mobile {
-        display: none; // Hide illustration on mobile to save vertical space
-      }
     }
   }
 }
@@ -214,38 +174,28 @@
   flex-direction: column;
 
   mat-card-header {
-    padding: 20px 20px 0 !important;
+    padding: 16px 20px 0 !important;
     display: block !important;
   }
 
   mat-card-content {
-    padding: 12px 20px 20px !important;
+    padding: 8px 20px 16px !important;
   }
 
   .card-header {
-    margin-bottom: 16px;
-
-    h3 {
-      font-size: 16px;
-      font-weight: 600;
-      color: #1e293b;
-    }
+    margin-bottom: 8px;
 
     .card-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       color: #64748b;
     }
 
     .card-value {
-      font-size: 28px;
+      font-size: 22px;
       font-weight: 700;
       color: #1e293b;
-      margin-top: 4px;
-
-      @include mobile {
-        font-size: 24px;
-      }
+      margin-top: 2px;
     }
   }
 }
@@ -254,19 +204,14 @@
   .donut-layout {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 16px;
     flex: 1;
-
-    @media (max-width: 500px) {
-      flex-direction: column;
-      gap: 16px;
-    }
   }
 
   .donut-chart-wrapper {
     position: relative;
-    width: 140px;
-    height: 140px;
+    width: 160px;
+    height: 160px;
     flex-shrink: 0;
 
     .donut-center {
@@ -277,14 +222,15 @@
       text-align: center;
 
       .center-label {
-        font-size: 9px;
+        font-size: 8px;
         color: #94a3b8;
         display: block;
         line-height: 1;
+        margin-bottom: 2px;
       }
 
       .center-value {
-        font-size: 16px;
+        font-size: 18px;
         font-weight: 700;
         color: #1e293b;
       }
@@ -295,31 +241,19 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
 
     .legend-item {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 13px;
+      font-size: 12px;
 
       .dot {
         width: 10px;
         height: 10px;
         border-radius: 2px;
-      }
-
-      .dot.prepaid {
-        background: #0E9177;
-      }
-
-      .dot.credit {
-        background: #002B61;
-      }
-
-      .dot.debit {
-        background: #E11D48;
       }
 
       .label {

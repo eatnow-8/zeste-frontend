@@ -13,8 +13,9 @@
             <i class="bi bi-clock me-2"></i>
             <span>{{ currentDate | date:'h:mm a' }}</span>
           </div>
-          <p>Welcome to the Toucan family! We are delighted that you have visited our dashboard.</p>
-          <button class="btn-latest">Latest Cards</button>
+          <p>Welcome to the Zeste Hostel family! Manage your residents, payments, and services with ease on our unified
+            dashboard.</p>
+          <button class="btn-latest">Latest Reports</button>
         </div>
         <div class="welcome-illustration">
           <img src="https://illustrations.popsy.co/blue/presentation.svg" alt="Illustration" class="illustration-img">
@@ -25,8 +26,8 @@
     <!-- Total Residents Sparkline -->
     <mat-card class="chart-card issued-cards-card">
       <mat-card-header>
-        <span class="card-title">Total Issued Cards</span>
-        <h2 class="card-value">3652</h2>
+        <span class="card-title">Resident Population</span>
+        <h2 class="card-value">3,652</h2>
       </mat-card-header>
       <mat-card-content>
         <div class="sparkline-container">
@@ -39,7 +40,7 @@
     <!-- Payment Overview Donut -->
     <mat-card class="chart-card overview-card">
       <mat-card-header>
-        <span class="card-title">Overview</span>
+        <span class="card-title">Payment Status</span>
       </mat-card-header>
       <mat-card-content>
         <div class="donut-layout">
@@ -47,15 +48,15 @@
             <canvas baseChart [type]="overviewChartType" [data]="overviewChartData"
               [options]="overviewChartOptions"></canvas>
             <div class="donut-center">
-              <span class="center-label">Total Overview</span>
-              <span class="center-value">140</span>
+              <span class="center-label">Total Outstanding</span>
+              <span class="center-value">₹1.4M</span>
             </div>
           </div>
           <div class="donut-legend">
-            <div class="legend-item" *ngFor="let item of ['Prepaid', 'Credit', 'Debit']; let i = index">
+            <div class="legend-item" *ngFor="let item of ['Full Paid', 'Partial', 'Overdue']; let i = index">
               <span class="dot" [ngClass]="['prepaid', 'credit', 'debit'][i]"></span>
               <span class="label">{{ item }}</span>
-              <span class="value">{{ [86, 44, 12][i] }}</span>
+              <span class="value">{{ [86, 44, 12][i] }}%</span>
             </div>
           </div>
         </div>
@@ -63,12 +64,12 @@
     </mat-card>
   </div>
 
-  <!-- Middle Section: Application Status, On Demand Products, Project Statistics -->
+  <!-- Middle Section: Booking Status, Service Requests, Occupancy Stats -->
   <div class="dashboard-middle-grid">
     <!-- Booking Status -->
     <mat-card class="status-section">
       <mat-card-header>
-        <h3>Application Status</h3>
+        <h3>Booking Status</h3>
       </mat-card-header>
       <mat-card-content>
         <div class="status-grid">
@@ -87,19 +88,19 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- On Demand Products Table -->
+    <!-- Service Requests Table -->
     <mat-card class="products-card">
       <mat-card-header>
-        <h3>On Demand Products</h3>
+        <h3>Service Requests</h3>
       </mat-card-header>
       <mat-card-content>
         <div class="table-responsive">
           <table class="products-table">
             <thead>
               <tr>
-                <th>Product Name</th>
-                <th>Card Type</th>
-                <th>Scheme</th>
+                <th>Task Name</th>
+                <th>Category</th>
+                <th>Frequency</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -121,10 +122,10 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- Project Statistics Bar Chart -->
+    <!-- Occupancy Analysis Bar Chart -->
     <mat-card class="chart-card project-stats-card">
       <mat-card-header>
-        <h3>Project Statistics</h3>
+        <h3>Occupancy Analysis</h3>
       </mat-card-header>
       <mat-card-content>
         <div class="bar-chart-container">
@@ -140,7 +141,7 @@
     <!-- Reports Line Chart -->
     <mat-card class="chart-card reports-card">
       <mat-card-header>
-        <h3>Reports</h3>
+        <h3>Monthly Revenue</h3>
       </mat-card-header>
       <mat-card-content>
         <div class="line-chart-container">
@@ -153,16 +154,16 @@
     <!-- Transactions Table -->
     <mat-card class="transactions-card">
       <mat-card-header>
-        <h3>Transactions</h3>
+        <h3>Recent Payments</h3>
       </mat-card-header>
       <mat-card-content>
         <div class="table-responsive">
           <table class="products-table">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Auth Type</th>
-                <th>Scheme</th>
+                <th>Resident</th>
+                <th>Description</th>
+                <th>Method</th>
                 <th>Status</th>
                 <th>Amount</th>
               </tr>

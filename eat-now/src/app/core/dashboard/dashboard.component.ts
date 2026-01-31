@@ -14,33 +14,33 @@ export class DashboardComponent implements OnInit {
   // Status Cards (Hostel Context)
   applicationStatus = [
     {
-      title: 'Approved',
-      value: '3590 Cards',
-      icon: 'bi-check-lg',
+      title: 'Active Residents',
+      value: '3,240 Persons',
+      icon: 'bi-people-fill',
       color: '#ffffff',
       iconBg: 'var(--color-secondary-500)',
       bgColor: 'var(--status-success-bg)'
     },
     {
-      title: 'In Progress',
-      value: '32 Cards',
-      icon: 'bi-hourglass-bottom',
+      title: 'Pending Check-In',
+      value: '124 Persons',
+      icon: 'bi-box-arrow-in-right',
       color: '#ffffff',
       iconBg: 'var(--color-primary-400)',
       bgColor: 'var(--status-info-bg)'
     },
     {
-      title: 'Rejected',
-      value: '05 Cards',
-      icon: 'bi-archive',
+      title: 'Overdue Rent',
+      value: '12 Invoices',
+      icon: 'bi-exclamation-triangle-fill',
       color: '#ffffff',
       iconBg: 'var(--status-error-color)',
       bgColor: 'var(--status-error-bg)'
     },
     {
-      title: 'Total',
-      value: '3652 Cards',
-      icon: 'bi-grid-fill',
+      title: 'Total Capacity',
+      value: '3,652 Beds',
+      icon: 'bi-door-closed-fill',
       color: '#ffffff',
       iconBg: 'var(--color-primary-600)',
       bgColor: 'var(--color-primary-50)'
@@ -49,19 +49,19 @@ export class DashboardComponent implements OnInit {
 
   // Service Requests (Table)
   onDemandProducts = [
-    { name: 'Laundry Service', type: 'Cleaning', scheme: 'Weekly', status: 'Active' },
-    { name: 'AC Maintenance', type: 'Repair', scheme: 'Urgent', status: 'Active' },
-    { name: 'Evening Meals', type: 'Food', scheme: 'Monthly', status: 'Blocked' },
-    { name: 'Gym Membership', type: 'Health', scheme: 'Premium', status: 'Active' },
-    { name: 'High-Speed Wi-Fi', type: 'Utility', scheme: 'Standard', status: 'Active' }
+    { name: 'Laundry Request', type: 'Service', scheme: 'Express', status: 'Active' },
+    { name: 'Room Repair', type: 'Maintenance', scheme: 'Urgent', status: 'Active' },
+    { name: 'Meal Plan Setup', type: 'Dining', scheme: 'Monthly', status: 'Blocked' },
+    { name: 'Wi-Fi Upgrade', type: 'Add-on', scheme: 'Premium', status: 'Active' },
+    { name: 'Gym Entry', type: 'Access', scheme: 'Daily', status: 'Active' }
   ];
 
   // Recent Transactions (Bottom Table)
   recentTransactions = [
-    { name: 'Arjun Kumar', type: 'Rent Payment', scheme: 'UPI', status: 'Success', amount: '₹12,000' },
-    { name: 'Sreya Singh', type: 'Amenity Fee', scheme: 'Card', status: 'Success', amount: '₹1,500' },
-    { name: 'John Doe', type: 'Refund', scheme: 'Bank Transfer', status: 'Pending', amount: '₹2,000' },
-    { name: 'Ananya Rao', type: 'Security Deposit', scheme: 'Cash', status: 'Success', amount: '₹5,000' }
+    { name: 'Siddharth Jain', type: 'January Rent', scheme: 'UPI', status: 'Success', amount: '₹15,000' },
+    { name: 'Priya Verma', type: 'Meal Subscription', scheme: 'Card', status: 'Success', amount: '₹3,500' },
+    { name: 'Rahul Sharma', type: 'Security Refund', scheme: 'Transfer', status: 'Pending', amount: '₹5,000' },
+    { name: 'Neha Gupta', type: 'Maintenance Fee', scheme: 'Cash', status: 'Success', amount: '₹500' }
   ];
 
   // ========================================
@@ -133,7 +133,7 @@ export class DashboardComponent implements OnInit {
         barThickness: 10
       },
       {
-        label: 'In Maintenance',
+        label: 'Cleaning',
         data: [40, 30, 35, 25, 30, 35, 32, 28],
         backgroundColor: '#002B61',
         borderRadius: 4,
