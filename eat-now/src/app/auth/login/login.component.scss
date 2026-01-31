@@ -31,51 +31,64 @@
   z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  padding-left: 8%;
+  justify-content: center;
+  /* Center horizontally */
+  padding: 0 40px;
+  /* Balance padding */
 }
 
 .hero-content {
   color: #ffffff;
-  max-width: 500px;
+  max-width: 100%;
+  /* Allow it to take full width of wrapper for centering */
+  text-align: center;
+  width: 100%;
 }
 
 .hero-logo-container {
   margin-bottom: 40px;
+  display: flex;
+  justify-content: center;
 }
 
 .hero-logo {
-  height: 32px;
+  height: 48px;
+  /* Slightly larger logo */
   width: auto;
 }
 
 .hero-title {
   font-size: 3.5rem;
-  line-height: 1;
-  font-weight: 700;
+  line-height: 1.1;
+  font-weight: 500;
+  /* Bold as per Image 1 */
   margin-bottom: 24px;
   color: var(--brand-secondary);
   /* Teal #12B393 */
 }
 
 .hero-subtitle {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: 600;
+  /* Bolder weight */
   margin-bottom: 40px;
   opacity: 1;
 }
 
 .hero-illustration {
-  margin-top: 40px;
+  margin-top: 50px;
   position: relative;
+  display: flex;
+  justify-content: center;
 }
 
 .main-illustration {
-  max-width: 320px;
+  max-width: 450px;
+  /* Larger illustration as per Image 1 */
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.3));
+  filter: drop-shadow(0 25px 50px rgba(0, 0, 0, 0.3));
 }
 
 /* RIGHT LOGIN AREA ----------------------------------------------- */
