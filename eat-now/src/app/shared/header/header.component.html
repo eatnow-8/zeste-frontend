@@ -1,8 +1,8 @@
 <mat-toolbar class="app-header" [class.collapsed]="sidebarCollapsed">
   <!-- Left: Menu toggle -->
-  <button mat-icon-button class="menu-toggle  circle-icon-btn" (click)="toggleSidebar()" aria-label="Toggle sidebar"
+  <button mat-icon-button class="menu-toggle circle-icon-btn" (click)="toggleSidebar()" aria-label="Toggle sidebar"
     type="button">
-    <mat-icon>menu</mat-icon>
+    <mat-icon>notes</mat-icon>
   </button>
 
   <!-- Center: breadcrumb / title placeholder -->
@@ -11,13 +11,14 @@
   <!-- Right: icons + user -->
   <div class="header-actions">
     <div class="icon-group">
-      <button mat-icon-button class="action-btn scan-btn" aria-label="Scan" type="button">
-        <i class="bi bi-qr-code-scan"></i>
+      <button mat-icon-button class="action-btn circle-icon-btn scan-btn" aria-label="Scan" type="button">
+        <mat-icon>crop_free</mat-icon>
       </button>
 
-      <button mat-icon-button class="action-btn notification-btn" [matMenuTriggerFor]="notificationMenu"
+      <button mat-icon-button class="action-btn circle-icon-btn notification-btn" [matMenuTriggerFor]="notificationMenu"
         aria-label="Notifications" type="button">
-        <i class="bi bi-bell" [matBadge]="notificationCount > 0 ? notificationCount : null" matBadgeColor="warn"></i>
+        <mat-icon [matBadge]="notificationCount > 0 ? notificationCount : null" matBadgeColor="warn"
+          matBadgeSize="small">notifications_none</mat-icon>
       </button>
     </div>
 

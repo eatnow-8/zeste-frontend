@@ -32,41 +32,7 @@ $hover-bg: var(--surface-hover);
 $active-bg: var(--surface-active);
 $border-color: var(--card-border);
 
-// ===== Breakpoints =====
-$mobile-breakpoint: 768px;
-$small-mobile-breakpoint: 480px;
-$tablet-breakpoint: 1024px;
-
-// ===== Mixins =====
-@mixin mobile {
-  @media (max-width: #{$mobile-breakpoint - 1px}) {
-    @content;
-  }
-}
-
-@mixin small-mobile {
-  @media (max-width: #{$small-mobile-breakpoint - 1px}) {
-    @content;
-  }
-}
-
-@mixin tablet {
-  @media (min-width: $mobile-breakpoint) and (max-width: #{$tablet-breakpoint - 1px}) {
-    @content;
-  }
-}
-
-@mixin tablet-and-below {
-  @media (max-width: #{$tablet-breakpoint - 1px}) {
-    @content;
-  }
-}
-
-@mixin desktop {
-  @media (min-width: $tablet-breakpoint) {
-    @content;
-  }
-}
+@import '../../../styles-variables.scss';
 
 // ======================================================
 // HEADER – FULL WIDTH, CONTENT OFFSET TO THE RIGHT OF SIDENAV
@@ -150,6 +116,22 @@ $tablet-breakpoint: 1024px;
 
 // ===== Left menu toggle (spacing on mobile) =====
 .menu-toggle {
+  color: var(--brand-primary) !important;
+  background: transparent !important;
+  border: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  mat-icon {
+    font-size: 28px !important;
+    width: 28px !important;
+    height: 28px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
   @include mobile {
     margin-right: 4px;
   }
@@ -206,8 +188,8 @@ $tablet-breakpoint: 1024px;
 // Circular icon buttons (quick action + notification + toggle)
 // ======================================================
 .action-btn {
-  color: #64748b !important; // Slate 500
-  background: transparent !important;
+  color: #1e293b !important; // Deep slate icon color
+  background: #f1f5f9 !important; // Light circular background from image
   border: none !important;
   box-shadow: none !important;
   position: relative;
@@ -218,19 +200,26 @@ $tablet-breakpoint: 1024px;
   padding: 0 !important;
   box-sizing: border-box !important;
   flex-shrink: 0;
+  border-radius: 50% !important;
 
-  mat-icon,
-  i {
+  mat-icon {
     font-size: 20px !important;
     width: 20px !important;
     height: 20px !important;
-    line-height: 20px !important;
     display: flex !important;
     align-items: center;
     justify-content: center;
+    line-height: 1 !important;
+  }
+
+  // Ensure svg inside i [data-lucide] is sized
+  svg {
+    width: 18px !important;
+    height: 18px !important;
   }
 
   &:hover {
+    background: #e2e8f0 !important; // Slightly darker hover
     color: var(--brand-primary) !important;
   }
 }
@@ -298,14 +287,18 @@ $tablet-breakpoint: 1024px;
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #f1f5f9; // Slate 100
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--brand-primary);
-  border: 1px solid #e2e8f0;
+  background: var(--avatar-bg) !important; // Same color as image
+  color: var(--avatar-color) !important; // Same color as image
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-weight: 600 !important;
+  font-size: 15px !important;
+  border: none !important; // No border as per image
+
+  span {
+    line-height: 1 !important;
+  }
 
   @include mobile {
     width: 32px;

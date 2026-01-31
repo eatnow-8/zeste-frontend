@@ -10,6 +10,7 @@ import { ChartConfiguration, ChartData } from 'chart.js';
 export class DashboardComponent implements OnInit {
   userName = 'Lokesh Kumar';
   currentDate = new Date();
+  occupancyFilter = 'Last 6 Months';
 
   // Status Cards (Hostel Context)
   applicationStatus = [
@@ -116,28 +117,28 @@ export class DashboardComponent implements OnInit {
   // ========================================
   projectStatsChartType = 'bar' as const;
   projectStatsChartData: ChartData<'bar'> = {
-    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+    labels: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan'],
     datasets: [
       {
         label: 'Vacant',
-        data: [12, 10, 8, 15, 10, 12, 11, 14],
+        data: [14, 12, 10, 15, 8, 11],
         backgroundColor: '#E11D48',
         borderRadius: 4,
-        barThickness: 10
+        barThickness: 12
       },
       {
         label: 'Occupied',
-        data: [50, 60, 45, 55, 40, 50, 48, 52],
+        data: [52, 55, 60, 50, 65, 58],
         backgroundColor: '#0E9177',
         borderRadius: 4,
-        barThickness: 10
+        barThickness: 12
       },
       {
         label: 'Cleaning',
-        data: [40, 30, 35, 25, 30, 35, 32, 28],
+        data: [28, 30, 25, 32, 22, 26],
         backgroundColor: '#002B61',
         borderRadius: 4,
-        barThickness: 10
+        barThickness: 12
       }
     ]
   };
@@ -149,7 +150,7 @@ export class DashboardComponent implements OnInit {
       legend: {
         display: true,
         position: 'bottom',
-        labels: { usePointStyle: true, font: { size: 10 } }
+        labels: { usePointStyle: true, font: { size: 10 }, padding: 15 }
       }
     },
     scales: {

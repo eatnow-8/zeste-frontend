@@ -1,6 +1,7 @@
 import {
   Component,
   OnInit,
+  AfterViewInit,
   OnDestroy,
   Input,
   Output,
@@ -30,7 +31,7 @@ interface Notification {
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss']
 })
-export class HeaderComponent implements OnInit, OnDestroy {
+export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() sidebarCollapsed = false;
   @Output() sidebarToggle = new EventEmitter<void>();
 
@@ -74,6 +75,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.initializeTheme();
     this.loadNotifications();
     this.subscribeToLayoutChanges();
+  }
+
+  ngAfterViewInit(): void {
+    if ((window as any).lucide) {
+      (window as any).lucide.createIcons();
+    }
   }
 
   ngOnDestroy(): void {
