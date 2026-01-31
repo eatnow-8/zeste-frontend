@@ -14,32 +14,36 @@ export class DashboardComponent implements OnInit {
   // Status Cards (Hostel Context)
   applicationStatus = [
     {
-      title: 'Active Residents',
-      value: '3590 Persons',
-      icon: 'bi-check-circle-fill',
-      color: 'var(--color-secondary-500)',
-      bgColor: 'var(--color-secondary-100)'
+      title: 'Approved',
+      value: '3590 Cards',
+      icon: 'bi-check-lg',
+      color: '#ffffff',
+      iconBg: 'var(--color-secondary-500)',
+      bgColor: 'var(--status-success-bg)'
     },
     {
-      title: 'Pending Onboarding',
-      value: '32 Persons',
-      icon: 'bi-hourglass-split',
-      color: 'var(--color-primary-500)',
-      bgColor: 'rgba(0, 43, 97, 0.1)'
+      title: 'In Progress',
+      value: '32 Cards',
+      icon: 'bi-hourglass-bottom',
+      color: '#ffffff',
+      iconBg: 'var(--color-primary-400)',
+      bgColor: 'var(--status-info-bg)'
     },
     {
-      title: 'Cancelled Bookings',
-      value: '05 Persons',
-      icon: 'bi-shield-x',
-      color: '#E11D48',
-      bgColor: 'rgba(225, 29, 72, 0.1)'
+      title: 'Rejected',
+      value: '05 Cards',
+      icon: 'bi-archive',
+      color: '#ffffff',
+      iconBg: 'var(--status-error-color)',
+      bgColor: 'var(--status-error-bg)'
     },
     {
-      title: 'Total Capacity',
-      value: '3652 Beds',
+      title: 'Total',
+      value: '3652 Cards',
       icon: 'bi-grid-fill',
-      color: '#1A1A1A',
-      bgColor: 'rgba(26, 26, 26, 0.1)'
+      color: '#ffffff',
+      iconBg: 'var(--color-primary-600)',
+      bgColor: 'var(--color-primary-50)'
     }
   ];
 

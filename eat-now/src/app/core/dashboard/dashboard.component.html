@@ -2,168 +2,188 @@
   <!-- Top Section: Welcome, Total Residents, Revenue Overview -->
   <div class="dashboard-top-grid">
     <!-- Welcome Card -->
-    <div class="welcome-card">
-      <div class="welcome-content">
-        <h1>{{ greeting }}, {{ userName }}</h1>
-        <div class="welcome-date-time">
-          <i class="bi bi-calendar3 me-2"></i>
-          <span>{{ currentDate | date:'EEEE, d MMMM y' }}</span>
-          <span class="mx-2">|</span>
-          <i class="bi bi-clock me-2"></i>
-          <span>{{ currentDate | date:'h:mm a' }}</span>
+    <mat-card class="welcome-card">
+      <mat-card-content class="welcome-content">
+        <div class="welcome-text-side">
+          <h1>{{ greeting }}, {{ userName }}</h1>
+          <div class="welcome-date-time">
+            <i class="bi bi-calendar3 me-2"></i>
+            <span>{{ currentDate | date:'EEEE, d MMMM y' }}</span>
+            <span class="mx-2">|</span>
+            <i class="bi bi-clock me-2"></i>
+            <span>{{ currentDate | date:'h:mm a' }}</span>
+          </div>
+          <p>Welcome to the Toucan family! We are delighted that you have visited our dashboard.</p>
+          <button class="btn-latest">Latest Cards</button>
         </div>
-        <p>Welcome to the Zeste Hostel management dashboard! Here you can track occupancy, payments, and service
-          requests in real-time.</p>
-        <button class="btn-latest">Latest Reports</button>
-      </div>
-      <div class="welcome-illustration">
-        <img src="https://illustrations.popsy.co/blue/presentation.svg" alt="Illustration" class="illustration-img">
-      </div>
-    </div>
+        <div class="welcome-illustration">
+          <img src="https://illustrations.popsy.co/blue/presentation.svg" alt="Illustration" class="illustration-img">
+        </div>
+      </mat-card-content>
+    </mat-card>
 
     <!-- Total Residents Sparkline -->
-    <div class="chart-card issued-cards-card">
-      <div class="card-header">
-        <span class="card-title">Total Residents</span>
+    <mat-card class="chart-card issued-cards-card">
+      <mat-card-header>
+        <span class="card-title">Total Issued Cards</span>
         <h2 class="card-value">3652</h2>
-      </div>
-      <div class="sparkline-container">
-        <canvas baseChart [type]="issuedCardsChartType" [data]="issuedCardsChartData"
-          [options]="issuedCardsChartOptions"></canvas>
-      </div>
-    </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="sparkline-container">
+          <canvas baseChart [type]="issuedCardsChartType" [data]="issuedCardsChartData"
+            [options]="issuedCardsChartOptions"></canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
 
     <!-- Payment Overview Donut -->
-    <div class="chart-card overview-card">
-      <div class="card-header">
-        <span class="card-title">Payment Overview</span>
-      </div>
-      <div class="donut-layout">
-        <div class="donut-chart-wrapper">
-          <canvas baseChart [type]="overviewChartType" [data]="overviewChartData"
-            [options]="overviewChartOptions"></canvas>
-          <div class="donut-center">
-            <span class="center-label">Total Outstanding</span>
-            <span class="center-value">₹1.4M</span>
+    <mat-card class="chart-card overview-card">
+      <mat-card-header>
+        <span class="card-title">Overview</span>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="donut-layout">
+          <div class="donut-chart-wrapper">
+            <canvas baseChart [type]="overviewChartType" [data]="overviewChartData"
+              [options]="overviewChartOptions"></canvas>
+            <div class="donut-center">
+              <span class="center-label">Total Overview</span>
+              <span class="center-value">140</span>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <div class="legend-item" *ngFor="let item of ['Prepaid', 'Credit', 'Debit']; let i = index">
+              <span class="dot" [ngClass]="['prepaid', 'credit', 'debit'][i]"></span>
+              <span class="label">{{ item }}</span>
+              <span class="value">{{ [86, 44, 12][i] }}</span>
+            </div>
           </div>
         </div>
-        <div class="donut-legend">
-          <div class="legend-item" *ngFor="let item of ['Full Paid', 'Partial', 'Overdue']; let i = index">
-            <span class="dot" [ngClass]="['prepaid', 'credit', 'debit'][i]"></span>
-            <span class="label">{{ item }}</span>
-            <span class="value">{{ [86, 44, 12][i] }}%</span>
-          </div>
-        </div>
-      </div>
-    </div>
+      </mat-card-content>
+    </mat-card>
   </div>
 
-  <!-- Middle Section: Booking Status, Service Requests, Occupancy Stats -->
+  <!-- Middle Section: Application Status, On Demand Products, Project Statistics -->
   <div class="dashboard-middle-grid">
     <!-- Booking Status -->
-    <div class="status-section">
-      <h3>Booking Status</h3>
-      <div class="status-grid">
-        <div class="status-box" *ngFor="let stat of applicationStatus" [style.background-color]="stat.bgColor">
-          <div class="status-icon" [style.color]="stat.color">
-            <i class="bi {{ stat.icon }}"></i>
-          </div>
-          <div class="status-info">
-            <span class="status-title">{{ stat.title }}</span>
-            <span class="status-value">{{ stat.value }}</span>
-          </div>
+    <mat-card class="status-section">
+      <mat-card-header>
+        <h3>Application Status</h3>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="status-grid">
+          <mat-card class="status-box" *ngFor="let stat of applicationStatus" [style.--card-bg]="stat.bgColor">
+            <mat-card-content>
+              <div class="status-icon" [style.background-color]="stat.iconBg" [style.color]="stat.color">
+                <i class="bi {{ stat.icon }}"></i>
+              </div>
+              <div class="status-info">
+                <span class="status-title">{{ stat.title }}</span>
+                <span class="status-value">{{ stat.value }}</span>
+              </div>
+            </mat-card-content>
+          </mat-card>
         </div>
-      </div>
-    </div>
+      </mat-card-content>
+    </mat-card>
 
-    <!-- Service Requests Table -->
-    <div class="products-card">
-      <div class="card-header">
-        <h3>Service Requests</h3>
-      </div>
-      <div class="table-responsive">
-        <table class="products-table">
-          <thead>
-            <tr>
-              <th>Request Name</th>
-              <th>Category</th>
-              <th>Frequency</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let product of onDemandProducts">
-              <td>{{ product.name }}</td>
-              <td>{{ product.type }}</td>
-              <td>{{ product.scheme }}</td>
-              <td>
-                <span class="status-badge" [class.active]="product.status === 'Active'"
-                  [class.blocked]="product.status === 'Blocked'">
-                  {{ product.status }}
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <!-- On Demand Products Table -->
+    <mat-card class="products-card">
+      <mat-card-header>
+        <h3>On Demand Products</h3>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="table-responsive">
+          <table class="products-table">
+            <thead>
+              <tr>
+                <th>Product Name</th>
+                <th>Card Type</th>
+                <th>Scheme</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let product of onDemandProducts">
+                <td>{{ product.name }}</td>
+                <td>{{ product.type }}</td>
+                <td>{{ product.scheme }}</td>
+                <td>
+                  <span class="status-badge" [class.active]="product.status === 'Active'"
+                    [class.blocked]="product.status === 'Blocked'">
+                    {{ product.status }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
 
-    <!-- Occupancy Analysis Bar Chart -->
-    <div class="chart-card project-stats-card">
-      <div class="card-header">
-        <h3>Occupancy Analysis</h3>
-      </div>
-      <div class="bar-chart-container">
-        <canvas baseChart [type]="projectStatsChartType" [data]="projectStatsChartData"
-          [options]="projectStatsChartOptions"></canvas>
-      </div>
-    </div>
+    <!-- Project Statistics Bar Chart -->
+    <mat-card class="chart-card project-stats-card">
+      <mat-card-header>
+        <h3>Project Statistics</h3>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="bar-chart-container">
+          <canvas baseChart [type]="projectStatsChartType" [data]="projectStatsChartData"
+            [options]="projectStatsChartOptions"></canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
   </div>
 
-  <!-- Bottom Section: Monthly Reports, Recent Transactions -->
+  <!-- Bottom Section: Reports, Transactions -->
   <div class="dashboard-bottom-grid">
-    <!-- Monthly Reports Line Chart -->
-    <div class="chart-card reports-card">
-      <div class="card-header">
-        <h3>Monthly Reports</h3>
-      </div>
-      <div class="line-chart-container">
-        <canvas baseChart [type]="reportsChartType" [data]="reportsChartData" [options]="reportsChartOptions"></canvas>
-      </div>
-    </div>
+    <!-- Reports Line Chart -->
+    <mat-card class="chart-card reports-card">
+      <mat-card-header>
+        <h3>Reports</h3>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="line-chart-container">
+          <canvas baseChart [type]="reportsChartType" [data]="reportsChartData"
+            [options]="reportsChartOptions"></canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
 
-    <!-- Recent Transactions Table -->
-    <div class="transactions-card">
-      <div class="card-header">
-        <h3>Recent Transactions</h3>
-      </div>
-      <div class="table-responsive">
-        <table class="products-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Type</th>
-              <th>Method</th>
-              <th>Status</th>
-              <th>Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let tx of recentTransactions">
-              <td class="tx-name">{{ tx.name }}</td>
-              <td>{{ tx.type }}</td>
-              <td>{{ tx.scheme }}</td>
-              <td>
-                <span class="status-badge" [class.active]="tx.status === 'Success'"
-                  [class.pending]="tx.status === 'Pending'">
-                  {{ tx.status }}
-                </span>
-              </td>
-              <td class="tx-amount">{{ tx.amount }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <!-- Transactions Table -->
+    <mat-card class="transactions-card">
+      <mat-card-header>
+        <h3>Transactions</h3>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="table-responsive">
+          <table class="products-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Auth Type</th>
+                <th>Scheme</th>
+                <th>Status</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let tx of recentTransactions">
+                <td class="tx-name">{{ tx.name }}</td>
+                <td>{{ tx.type }}</td>
+                <td>{{ tx.scheme }}</td>
+                <td>
+                  <span class="status-badge" [class.active]="tx.status === 'Success'"
+                    [class.pending]="tx.status === 'Pending'">
+                    {{ tx.status }}
+                  </span>
+                </td>
+                <td class="tx-amount">{{ tx.amount }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
   </div>
 </div>
