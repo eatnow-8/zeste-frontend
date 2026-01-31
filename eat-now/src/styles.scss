@@ -2736,11 +2736,11 @@ app-breadcrumb,
 }
 
 /* ---------------------------------------------------------------
-  GLOBAL PAGINATION STYLES
+   PAGINATION STYLING (MATCHING IMAGE DESIGN)
 --------------------------------------------------------------- */
 .pagination {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
   flex-wrap: wrap;
 
@@ -2749,14 +2749,14 @@ app-breadcrumb,
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 14px;
+      padding: 8px 16px;
       font-size: 13px;
       font-weight: 500;
       font-family: var(--font-family);
-      color: var(--text-secondary);
-      background-color: transparent;
-      border: 1.5px solid var(--card-border);
-      border-radius: 0 !important;
+      color: var(--text-color);
+      background-color: transparent !important;
+      border: 1px solid #E2E8F0 !important;
+      border-radius: 2px !important;
       cursor: pointer;
       transition: all 0.2s ease;
       text-decoration: none;
@@ -2764,33 +2764,37 @@ app-breadcrumb,
       height: 40px;
 
       &:hover:not(:disabled) {
-        background-color: var(--surface-hover);
-        border-color: var(--text-muted);
-        color: var(--text-color);
+        background-color: #f8fafc !important;
+        border-color: #cbd5e1 !important;
+        color: var(--brand-primary) !important;
       }
 
       &:disabled {
-        opacity: 0.5;
+        opacity: 0.4;
         cursor: not-allowed;
       }
 
       i {
         font-size: 14px;
+        color: inherit;
       }
     }
 
-    /* Active page - outlined style with primary border */
+    /* Active page - Outlined with primary border */
     &.active .page-link {
       background-color: transparent !important;
       border-color: var(--brand-primary) !important;
       color: var(--brand-primary) !important;
+      border-width: 1.5px !important;
       font-weight: 600;
+      z-index: 1;
     }
 
     &.disabled .page-link {
-      opacity: 0.5;
+      opacity: 0.4;
       cursor: not-allowed;
       pointer-events: none;
+      background-color: transparent !important;
     }
   }
 }
