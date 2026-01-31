@@ -1,3 +1,5 @@
+@import '../../../styles-variables.scss';
+
 .dashboard-container {
   padding: 24px;
   background: #f8fafc;
@@ -5,22 +7,40 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+
+  @include mobile {
+    padding: 16px;
+    gap: 16px;
+  }
 }
 
 // ==========================================
-// GRIDS
+// GRIDS - Perfected for all screen sizes
 // ==========================================
 .dashboard-top-grid {
   display: grid;
   grid-template-columns: 2fr 1fr 1.2fr;
   gap: 24px;
 
-  @media (max-width: 1400px) {
-    grid-template-columns: 1fr 1fr;
+  @media (max-width: 1600px) {
+    grid-template-columns: 1.5fr 1fr 1fr;
   }
 
-  @media (max-width: 992px) {
+  @media (max-width: 1400px) {
+    grid-template-columns: 1fr 1fr;
+
+    .overview-card {
+      grid-column: span 2;
+    }
+  }
+
+  @media (max-width: 768px) {
     grid-template-columns: 1fr;
+    gap: 16px;
+
+    .overview-card {
+      grid-column: span 1;
+    }
   }
 }
 
@@ -30,12 +50,25 @@
   gap: 24px;
   align-items: stretch;
 
+  @media (max-width: 1600px) {
+    grid-template-columns: 1.2fr 1.8fr 1.2fr;
+  }
+
   @media (max-width: 1400px) {
     grid-template-columns: 1fr 1fr;
+
+    .project-stats-card {
+      grid-column: span 2;
+    }
   }
 
   @media (max-width: 992px) {
     grid-template-columns: 1fr;
+    gap: 16px;
+
+    .project-stats-card {
+      grid-column: span 1;
+    }
   }
 }
 
@@ -44,8 +77,12 @@
   grid-template-columns: 1fr 1fr;
   gap: 24px;
 
-  @media (max-width: 992px) {
+  @media (max-width: 1200px) {
     grid-template-columns: 1fr;
+  }
+
+  @media (max-width: 768px) {
+    gap: 16px;
   }
 }
 
@@ -60,15 +97,64 @@
   align-items: center;
   justify-content: space-between;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+
+  @include mobile {
+    padding: 24px;
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+  }
 
   .welcome-content {
     max-width: 60%;
+
+    @include mobile {
+      max-width: 100%;
+    }
 
     h1 {
       font-size: 26px;
       font-weight: 700;
       color: #1e293b;
+      margin-top: -8px;
       margin-bottom: 12px;
+
+      @include mobile {
+        font-size: 22px;
+        margin-top: 0;
+      }
+    }
+
+    .welcome-date-time {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748b;
+      background: transparent !important;
+      padding: 0;
+      width: fit-content;
+      margin-bottom: 20px;
+
+      @include mobile {
+        justify-content: center;
+        width: 100%;
+        font-size: 12px;
+      }
+
+      i {
+        font-size: 16px;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+      }
+
+      .mx-2 {
+        opacity: 0.5;
+        color: #cbd5e1;
+      }
     }
 
     p {
@@ -76,6 +162,10 @@
       color: #64748b;
       line-height: 1.6;
       margin-bottom: 24px;
+
+      @include mobile {
+        font-size: 13px;
+      }
     }
 
     .btn-latest {
@@ -86,12 +176,24 @@
       font-weight: 600;
       color: #1e293b;
       cursor: pointer;
+      transition: all 0.2s;
+
+      &:hover {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+      }
     }
   }
 
-  .welcome-illustration .illustration-img {
-    max-width: 180px;
-    height: auto;
+  .welcome-illustration {
+    .illustration-img {
+      max-width: 180px;
+      height: auto;
+
+      @include mobile {
+        display: none; // Hide illustration on mobile to save vertical space
+      }
+    }
   }
 }
 
@@ -102,6 +204,10 @@
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
+
+  @include mobile {
+    padding: 20px;
+  }
 
   .card-header {
     margin-bottom: 16px;
@@ -123,6 +229,10 @@
       font-weight: 700;
       color: #1e293b;
       margin-top: 4px;
+
+      @include mobile {
+        font-size: 24px;
+      }
     }
   }
 }
@@ -133,12 +243,18 @@
     align-items: center;
     gap: 20px;
     flex: 1;
+
+    @media (max-width: 500px) {
+      flex-direction: column;
+      gap: 16px;
+    }
   }
 
   .donut-chart-wrapper {
     position: relative;
     width: 140px;
     height: 140px;
+    flex-shrink: 0;
 
     .donut-center {
       position: absolute;
@@ -167,6 +283,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    width: 100%;
 
     .legend-item {
       display: flex;
@@ -220,6 +337,10 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
+
+    @media (max-width: 500px) {
+      grid-template-columns: 1fr;
+    }
   }
 
   .status-box {
@@ -230,6 +351,11 @@
     align-items: center;
     gap: 10px;
     text-align: center;
+    transition: transform 0.2s;
+
+    &:hover {
+      transform: translateY(-2px);
+    }
 
     .status-icon {
       width: 40px;
@@ -266,6 +392,11 @@
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+
+  @include mobile {
+    padding: 20px;
+  }
 
   .card-header h3 {
     font-size: 16px;
@@ -275,8 +406,24 @@
   }
 }
 
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #e2e8f0;
+    border-radius: 4px;
+  }
+}
+
 .products-table {
   width: 100%;
+  min-width: 500px; // Ensure table doesn't get too squashed
   border-collapse: collapse;
 
   th {
@@ -285,6 +432,7 @@
     color: #94a3b8;
     padding: 12px 8px;
     border-bottom: 1px solid #f1f5f9;
+    white-space: nowrap;
   }
 
   td {
@@ -292,6 +440,7 @@
     font-size: 13px;
     color: #334155;
     border-bottom: 1px solid #f8fafc;
+    white-space: nowrap;
   }
 
   .status-badge {
@@ -299,6 +448,7 @@
     border-radius: 6px;
     font-size: 11px;
     font-weight: 600;
+    display: inline-block;
 
     &.active {
       background: #E0F6F3;
@@ -315,17 +465,18 @@
   }
 }
 
-.reports-card {
-  .line-chart-container {
-    flex: 1;
-    min-height: 250px;
-  }
-}
-
+.reports-card,
 .project-stats-card {
+
+  .line-chart-container,
   .bar-chart-container {
     flex: 1;
     min-height: 250px;
+    width: 100%;
+
+    @include mobile {
+      min-height: 200px;
+    }
   }
 }
 

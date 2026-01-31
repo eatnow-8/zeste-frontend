@@ -8,7 +8,7 @@ import { ChartConfiguration, ChartData } from 'chart.js';
   styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardComponent implements OnInit {
-  userName = 'Mehraj Uddin';
+  userName = 'Lokesh Kumar';
   currentDate = new Date();
 
   // Status Cards (Hostel Context)
@@ -184,9 +184,31 @@ export class DashboardComponent implements OnInit {
     }
   };
 
+  greeting = 'Good day';
+
   constructor() { }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+    this.setGreeting();
+    // Update every minute for time and greeting consistency
+    setInterval(() => {
+      this.currentDate = new Date();
+      this.setGreeting();
+    }, 60000);
+  }
+
+  private setGreeting(): void {
+    const hour = this.currentDate.getHours();
+    if (hour >= 5 && hour < 12) {
+      this.greeting = 'Good morning';
+    } else if (hour >= 12 && hour < 17) {
+      this.greeting = 'Good afternoon';
+    } else if (hour >= 17 && hour < 21) {
+      this.greeting = 'Good evening';
+    } else {
+      this.greeting = 'Good night';
+    }
+  }
 
   trackByIndex(index: number): number {
     return index;

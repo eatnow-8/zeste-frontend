@@ -4,8 +4,15 @@
     <!-- Welcome Card -->
     <div class="welcome-card">
       <div class="welcome-content">
-        <h1>Good day, {{ userName }}</h1>
-        <p>Welcome to the Toucan Hostel management dashboard! Here you can track occupancy, payments, and service
+        <h1>{{ greeting }}, {{ userName }}</h1>
+        <div class="welcome-date-time">
+          <i class="bi bi-calendar3 me-2"></i>
+          <span>{{ currentDate | date:'EEEE, d MMMM y' }}</span>
+          <span class="mx-2">|</span>
+          <i class="bi bi-clock me-2"></i>
+          <span>{{ currentDate | date:'h:mm a' }}</span>
+        </div>
+        <p>Welcome to the Zeste Hostel management dashboard! Here you can track occupancy, payments, and service
           requests in real-time.</p>
         <button class="btn-latest">Latest Reports</button>
       </div>

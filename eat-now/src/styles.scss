@@ -169,8 +169,8 @@ $color-neutral-900: #F2F2F2;
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 
-  --avatar-bg: var(--brand-primary-light);
-  --avatar-color: var(--brand-primary-700);
+  --avatar-bg: var(--color-primary-200);
+  --avatar-color: var(--color-primary-800);
 
   /* Layout Variables - Centralized Gutters */
   --content-padding-left: 160px;
@@ -267,8 +267,8 @@ $color-neutral-900: #F2F2F2;
   --shadow-md: 0 8px 18px rgba(15, 23, 42, 0.45);
   --shadow-lg: 0 10px 40px rgba(15, 23, 42, 0.55);
 
-  --avatar-bg: rgba(59, 130, 246, 0.2);
-  --avatar-color: #93c5fd;
+  --avatar-bg: rgba(150, 172, 207, 0.2);
+  --avatar-color: #cbd5f5;
 
   --status-info-color: #7dd3fc;
   --status-info-bg: rgba(14, 165, 233, 0.18);
