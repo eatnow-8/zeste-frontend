@@ -1,1090 +1,340 @@
-/* dashboard.component.scss */
-
-/* ========================================
-   DASHBOARD CONTAINER
-   ======================================== */
 .dashboard-container {
-  padding-top: 0; // Top padding handled by content-container
+  padding: 24px;
+  background: #f8fafc;
   min-height: calc(100vh - 64px);
-  font-family: var(--font-family);
-}
-
-/* ========================================
-   HEADER SECTION
-   ======================================== */
-.dashboard-header {
-  margin-bottom: 24px;
-}
-
-.header-content {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.greeting-section h1 {
-  margin: 0;
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--text-color);
-}
-
-.header-subtitle {
-  margin: 8px 0 0;
-  font-size: 14px;
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-/* refine existing .btn-icon with theme vars */
-.header-actions .btn-icon {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  border: 1px solid var(--card-border);
-  background: var(--card-background);
-  color: var(--text-secondary) !important;
-  font-size: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.header-actions .btn-icon:hover {
-  background: var(--input-background);
-  border-color: var(--brand-primary-light);
-  color: var(--text-color) !important;
-}
-
-.notification-badge {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--status-error-color);
-  color: var(--button-text);
-  font-size: 10px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* ========================================
-   STATS CARDS
-   ======================================== */
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  margin-bottom: 24px;
-}
-
-.stat-card {
-  background: var(--card-background);
-  border-radius: 4px;
-  padding: 20px;
-  border: 1px solid var(--card-border);
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  transition: all 0.2s ease;
-  box-shadow: var(--shadow-sm);
-}
-
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
-.stat-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 8px;
-  background: var(--card-bg);
-  color: var(--card-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  flex-shrink: 0;
-}
-
-.stat-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.stat-title {
-  margin: 0;
-  font-size: 13px;
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.stat-value {
-  margin: 4px 0 8px;
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--text-color);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.stat-trend {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.stat-trend.positive {
-  color: var(--status-success-color);
-}
-
-.stat-trend.negative {
-  color: var(--status-error-color);
-}
-
-.stat-trend i {
-  font-size: 10px;
-}
-
-/* ========================================
-   QUICK ACTIONS
-   ======================================== */
-.quick-actions-section {
-  margin-bottom: 24px;
-}
-
-.section-title {
-  margin: 0 0 16px;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-color);
-  display: flex;
-  align-items: center;
-}
-
-.quick-actions-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 12px;
-}
-
-.quick-action-btn {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 16px 12px;
-  background: var(--card-background);
-  border: 1px solid var(--card-border);
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  gap: 24px;
 }
 
-.quick-action-btn:hover {
-  border-color: var(--action-color);
-  background: color-mix(in srgb, var(--action-color) 5%, var(--card-background));
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+// ==========================================
+// GRIDS
+// ==========================================
+.dashboard-top-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.2fr;
+  gap: 24px;
+
+  @media (max-width: 1400px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+  }
 }
 
-.quick-action-btn:hover .action-icon {
-  background: var(--action-color);
-  color: var(--button-text);
+.dashboard-middle-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+
+  @media (max-width: 1400px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+  }
 }
 
-.action-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  background: var(--icon-bg);
-  color: var(--action-color);
+.dashboard-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ==========================================
+// CARDS & COMPONENTS
+// ==========================================
+.welcome-card {
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  transition: all 0.2s ease;
-}
+  justify-content: space-between;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 
-.action-label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  text-align: center;
-}
+  .welcome-content {
+    max-width: 60%;
 
-/* ========================================
-   MAIN GRID (Charts)
-   ======================================== */
-.main-grid {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  grid-template-rows: auto auto;
-  gap: 20px;
-  margin-bottom: 24px;
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 12px;
+    }
+
+    p {
+      font-size: 14px;
+      color: #64748b;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .btn-latest {
+      background: white;
+      border: 1px solid #e2e8f0;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: pointer;
+    }
+  }
+
+  .welcome-illustration .illustration-img {
+    max-width: 180px;
+    height: auto;
+  }
 }
 
 .chart-card {
-  background: var(--card-background);
-  border-radius: 4px;
-  padding: 20px;
-  border: 1px solid var(--card-border);
-  box-shadow: var(--shadow-sm);
-}
-
-.card-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 16px;
-  gap: 12px;
-}
-
-.header-left h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-color);
-}
-
-.card-subtitle {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-.period-select {
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--card-border);
-  background: var(--card-background);
-  font-size: 13px;
-  color: var(--text-color);
-  cursor: pointer;
-}
-
-.period-select:focus {
-  outline: none;
-  border-color: var(--brand-primary);
-}
-
-.chart-container {
-  height: 280px;
-  position: relative;
-}
-
-.chart-container canvas {
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.revenue-chart {
-  grid-column: 1 / 2;
-  grid-row: 1 / 2;
-}
-
-.occupancy-chart {
-  grid-column: 2 / 3;
-  grid-row: 1 / 2;
-}
-
-.payment-chart {
-  grid-column: 1 / 2;
-  grid-row: 2 / 3;
-}
-
-.maintenance-chart {
-  grid-column: 2 / 3;
-  grid-row: 2 / 3;
-}
-
-.doughnut-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.doughnut-center {
-  position: absolute;
-  inset: 0;
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.occupancy-percent {
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--text-color);
-}
-
-.occupancy-label {
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-/* ========================================
-   FLOOR-WISE OCCUPANCY
-   ======================================== */
-.occupancy-section {
-  margin-bottom: 24px;
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.btn-text {
-  background: none;
-  border: none;
-  color: var(--brand-primary);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  padding: 0;
-}
-
-.btn-text:hover {
-  text-decoration: underline;
-}
-
-.occupancy-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-}
-
-.occupancy-card {
-  background: var(--card-background);
-  border-radius: 4px;
-  padding: 16px;
-  border: 1px solid var(--card-border);
-}
-
-.floor-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.floor-header h4 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-color);
-}
-
-.occupancy-badge {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--status-success-color);
-  background: var(--status-success-bg);
-  padding: 4px 10px;
-  border-radius: 20px;
-}
-
-.floor-progress {
-  margin-bottom: 12px;
-}
-
-.progress-bar {
-  height: 8px;
-  background: var(--input-background);
-  border-radius: 4px;
-  overflow: hidden;
-  display: flex;
-}
-
-.progress-fill {
-  height: 100%;
-  transition: width 0.3s ease;
-}
-
-.progress-fill.occupied {
-  background: var(--status-success-color);
-}
-
-.progress-fill.maintenance {
-  background: var(--status-warning-color);
-}
-
-.floor-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.floor-stat {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.stat-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.stat-dot.occupied {
-  background: var(--status-success-color);
-}
-
-.stat-dot.vacant {
-  background: var(--brand-primary);
-}
-
-.stat-dot.maintenance {
-  background: var(--status-warning-color);
-}
-
-/* ========================================
-   BOTTOM GRID (Lists)
-   ======================================== */
-.bottom-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-
-.list-card {
-  background: var(--card-background);
-  border-radius: 4px;
-  padding: 20px;
-  border: 1px solid var(--card-border);
-  box-shadow: var(--shadow-sm);
-}
-
-.list-card .card-header {
-  margin-bottom: 16px;
-}
-
-.list-card .card-header h3 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text-color);
-  display: flex;
-  align-items: center;
-}
-
-/* Activities List */
-.activities-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.activity-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px;
-  background: var(--input-background);
-  border-radius: 10px;
-  transition: background 0.2s ease;
-}
-
-.activity-item:hover {
-  background: var(--surface-hover);
-}
-
-.activity-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  flex-shrink: 0;
-}
-
-.activity-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.activity-title {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-color);
-}
-
-.activity-description {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.activity-time {
-  font-size: 11px;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-/* Payments List */
-.payments-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.payment-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px;
-  background: var(--input-background);
-  border-radius: 10px;
-  gap: 12px;
-}
-
-.payment-item:hover {
-  background: var(--surface-hover);
-}
-
-.payment-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-  min-width: 0;
-}
-
-.tenant-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--brand-primary), var(--brand-primary-700));
-  color: var(--button-text);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.payment-details {
-  min-width: 0;
-}
-
-.tenant-name {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-color);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.room-number {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.payment-amount-section {
-  text-align: right;
-  flex-shrink: 0;
-}
-
-.payment-amount {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-color);
-}
-
-.payment-status {
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 12px;
-  margin-top: 4px;
-}
-
-/* Maintenance List */
-.maintenance-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.maintenance-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px;
-  background: var(--input-background);
-  border-radius: 10px;
-  gap: 12px;
-}
-
-.maintenance-item:hover {
-  background: var(--surface-hover);
-}
-
-.maintenance-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-  min-width: 0;
-}
-
-.priority-indicator {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.maintenance-details {
-  min-width: 0;
-}
-
-.maintenance-title {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-color);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.maintenance-room {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.maintenance-meta {
-  text-align: right;
-  flex-shrink: 0;
-}
-
-.maintenance-status {
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 12px;
-}
-
-.maintenance-date {
-  display: block;
-  font-size: 11px;
-  color: var(--text-muted);
-  margin-top: 4px;
-}
-
-/* Priority & status chips */
-.priority-high {
-  background: var(--status-error-bg);
-  color: var(--status-error-color);
-}
-
-.priority-medium {
-  background: var(--status-warning-bg);
-  color: var(--status-warning-color);
-}
-
-.priority-low {
-  background: var(--status-success-bg);
-  color: var(--status-success-color);
-}
-
-.status-pending {
-  background: var(--status-warning-bg);
-  color: var(--status-warning-color);
-}
-
-.status-in-progress {
-  background: var(--status-info-bg);
-  color: var(--status-info-color);
-}
-
-.status-resolved {
-  background: var(--status-success-bg);
-  color: var(--status-success-color);
-}
-
-.status-due {
-  background: var(--status-warning-bg);
-  color: var(--status-warning-color);
-}
-
-.status-overdue {
-  background: var(--status-error-bg);
-  color: var(--status-error-color);
-}
-
-.status-paid {
-  background: var(--status-success-bg);
-  color: var(--status-success-color);
-}
 
-/* ========================================
-   TABLET STYLES (769px - 1024px)
-   ======================================== */
-@media (min-width: 769px) and (max-width: 1024px) {
-  .dashboard-container {
-    padding-top: 0;
+  .card-header {
+    margin-bottom: 16px;
+
+    h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .card-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 4px;
+    }
+  }
+}
+
+.overview-card {
+  .donut-layout {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex: 1;
   }
 
-  .greeting-section h1 {
-    font-size: 24px;
+  .donut-chart-wrapper {
+    position: relative;
+    width: 140px;
+    height: 140px;
+
+    .donut-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+
+      .center-label {
+        font-size: 9px;
+        color: #94a3b8;
+        display: block;
+        line-height: 1;
+      }
+
+      .center-value {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1e293b;
+      }
+    }
   }
 
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-  }
-
-  .stat-card {
-    padding: 16px;
-  }
-
-  .stat-icon {
-    width: 48px;
-    height: 48px;
-    font-size: 20px;
-  }
-
-  .stat-value {
-    font-size: 22px;
-  }
-
-  .quick-actions-grid {
-    grid-template-columns: repeat(3, 1fr);
+  .donut-legend {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     gap: 10px;
-  }
 
-  .quick-action-btn {
-    padding: 14px 10px;
-  }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
 
-  .action-icon {
-    width: 40px;
-    height: 40px;
-    font-size: 18px;
-  }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+      }
 
-  .action-label {
-    font-size: 11px;
-  }
+      .dot.prepaid {
+        background: #0E9177;
+      }
 
-  .main-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
+      .dot.credit {
+        background: #002B61;
+      }
 
-  .revenue-chart,
-  .occupancy-chart,
-  .payment-chart,
-  .maintenance-chart {
-    grid-column: auto;
-    grid-row: auto;
-  }
+      .dot.debit {
+        background: #E11D48;
+      }
 
-  .chart-container {
-    height: 250px;
-  }
+      .label {
+        color: #64748b;
+        flex: 1;
+      }
 
-  .occupancy-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
-
-  .bottom-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .list-card {
-    padding: 16px;
+      .value {
+        font-weight: 600;
+        color: #334155;
+      }
+    }
   }
 }
 
-/* Small tablet (769px - 850px) */
-@media (min-width: 769px) and (max-width: 850px) {
-  .greeting-section h1 {
-    font-size: 22px;
-  }
+.status-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 
-  .stat-value {
-    font-size: 20px;
-  }
-
-  .quick-actions-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-/* ========================================
-   MOBILE STYLES (≤768px)
-   ======================================== */
-@media (max-width: 768px) {
-  .dashboard-container {
-    --page-gutter: 16px;
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    padding: 16px var(--page-gutter);
-    box-sizing: border-box;
-    overflow-x: hidden;
-  }
-
-  .header-content {
-    flex-direction: column;
-  }
-
-  .greeting-section h1 {
-    font-size: 22px;
-  }
-
-  .header-subtitle {
-    font-size: 13px;
-  }
-
-  .header-actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
-
-  /* ===== Stats ===== */
-  .stats-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .stat-card {
-    padding: 16px;
-  }
-
-  .stat-icon {
-    width: 50px;
-    height: 50px;
-    font-size: 22px;
-  }
-
-  .stat-value {
-    font-size: 24px;
-  }
-
-  /* ===== Quick actions ===== */
-  .quick-actions-section {
-    margin-bottom: 20px;
-  }
-
-  .quick-actions-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-
-  .quick-action-btn {
-    padding: 12px 8px;
-  }
-
-  .action-icon {
-    width: 36px;
-    height: 36px;
+  h3 {
     font-size: 16px;
-    border-radius: 10px;
+    font-weight: 600;
+    color: #1e293b;
   }
 
-  .action-label {
-    font-size: 10px;
-  }
-
-  /* ===== Charts (STACK ONE BY ONE) ===== */
-  .main-grid {
-    display: flex;
-    /* override grid */
-    flex-direction: column;
-    /* vertical stack */
+  .status-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 16px;
-    margin-bottom: 24px;
   }
 
-  .chart-card {
-    width: 100%;
-    padding: 16px;
-  }
+  .status-box {
+    padding: 20px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
 
-  .chart-container {
-    height: 220px;
-  }
+    .status-icon {
+      width: 40px;
+      height: 40px;
+      background: white;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
 
-  .header-left h3 {
-    font-size: 14px;
-  }
+    .status-info {
+      .status-title {
+        font-size: 11px;
+        color: #64748b;
+        display: block;
+        margin-bottom: 2px;
+      }
 
-  .card-subtitle {
-    font-size: 12px;
+      .status-value {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1e293b;
+      }
+    }
   }
+}
 
-  .period-select {
-    padding: 6px 10px;
-    font-size: 12px;
-  }
+.products-card,
+.transactions-card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 
-  .occupancy-percent {
-    font-size: 26px;
-  }
-
-  .section-title {
-    font-size: 14px;
-  }
-
-  /* ===== Floor-wise occupancy ===== */
-  .occupancy-section {
+  .card-header h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
     margin-bottom: 20px;
   }
+}
 
-  .occupancy-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
+.products-table {
+  width: 100%;
+  border-collapse: collapse;
 
-  .occupancy-card {
-    padding: 14px;
-  }
-
-  /* ===== Bottom lists: cards full-width ===== */
-  .bottom-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 100%;
-  }
-
-  .occupancy-card,
-  .list-card {
-    width: 100%;
-    box-sizing: border-box;
-    border-radius: 12px;
-    padding: 14px;
-    border: 1px solid var(--card-border);
-    box-shadow: none;
-  }
-
-  .list-card .card-header h3 {
-    font-size: 14px;
-  }
-
-  .activity-item,
-  .payment-item,
-  .maintenance-item {
-    padding: 10px;
-  }
-
-  .activity-icon {
-    width: 36px;
-    height: 36px;
-    font-size: 14px;
-  }
-
-  .activity-title,
-  .tenant-name,
-  .maintenance-title {
+  th {
+    text-align: left;
     font-size: 12px;
+    color: #94a3b8;
+    padding: 12px 8px;
+    border-bottom: 1px solid #f1f5f9;
   }
 
-  .activity-description,
-  .room-number,
-  .maintenance-room {
-    font-size: 11px;
-  }
-
-  .tenant-avatar {
-    width: 36px;
-    height: 36px;
-    font-size: 14px;
-  }
-
-  .payment-amount {
+  td {
+    padding: 14px 8px;
     font-size: 13px;
+    color: #334155;
+    border-bottom: 1px solid #f8fafc;
+  }
+
+  .status-badge {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+
+    &.active {
+      background: #E0F6F3;
+      color: #0E9177;
+      border: 1px solid #0E9177;
+    }
+
+    &.blocked,
+    &.pending {
+      background: #fff1f2;
+      color: #E11D48;
+      border: 1px solid #E11D48;
+    }
   }
 }
 
-/* ========================================
-   DESKTOP / LARGE DESKTOP
-   ======================================== */
-@media (min-width: 1025px) {
-  .dashboard-container {
-    max-width: none;
-    margin-left: var(--sidebar-width-desktop);
-    margin-right: var(--page-gutter);
-    width: calc(100% - var(--sidebar-width-desktop) - var(--page-gutter));
+.reports-card {
+  .line-chart-container {
+    flex: 1;
+    min-height: 250px;
   }
 }
 
-@media (min-width: 1400px) {
-  .stats-grid {
-    gap: 24px;
+.project-stats-card {
+  .bar-chart-container {
+    flex: 1;
+    min-height: 250px;
   }
+}
 
-  .stat-card {
-    padding: 24px;
-  }
+.tx-name {
+  font-weight: 600;
+  color: #1e293b !important;
+}
 
-  .stat-icon {
-    width: 64px;
-    height: 64px;
-    font-size: 28px;
-  }
-
-  .stat-value {
-    font-size: 32px;
-  }
-
-  .quick-actions-grid {
-    gap: 16px;
-  }
-
-  .main-grid {
-    gap: 24px;
-  }
-
-  .chart-container {
-    height: 320px;
-  }
-
-  .bottom-grid {
-    gap: 24px;
-  }
+.tx-amount {
+  font-weight: 700;
+  color: #0E9177;
 }

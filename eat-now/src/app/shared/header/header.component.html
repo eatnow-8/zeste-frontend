@@ -11,22 +11,13 @@
   <!-- Right: icons + user -->
   <div class="header-actions">
     <div class="icon-group">
-      <button mat-icon-button class="action-btn circle-icon-btn hide-on-mobile" aria-label="Quick actions"
-        type="button">
-        <mat-icon>crop_free</mat-icon>
+      <button mat-icon-button class="action-btn scan-btn" aria-label="Scan" type="button">
+        <i class="bi bi-qr-code-scan"></i>
       </button>
 
-      <button mat-icon-button class="action-btn circle-icon-btn notification-btn" [matMenuTriggerFor]="notificationMenu"
+      <button mat-icon-button class="action-btn notification-btn" [matMenuTriggerFor]="notificationMenu"
         aria-label="Notifications" type="button">
-        <mat-icon [matBadge]="notificationCount > 0 ? notificationCount : null" matBadgeColor="warn"
-          matBadgeSize="small">
-          notifications_none
-        </mat-icon>
-      </button>
-
-      <button mat-icon-button class="action-btn circle-icon-btn lang-btn" [matMenuTriggerFor]="langMenu"
-        aria-label="Switch Language" type="button">
-        <mat-icon>language</mat-icon>
+        <i class="bi bi-bell" [matBadge]="notificationCount > 0 ? notificationCount : null" matBadgeColor="warn"></i>
       </button>
     </div>
 
@@ -34,16 +25,14 @@
       <button mat-button class="profile-btn" [matMenuTriggerFor]="profileMenu" aria-label="User menu" type="button">
         <div class="profile-content">
           <div class="avatar-circle">
-            <img *ngIf="userAvatar; else initialsTemplate" [src]="userAvatar" [alt]="userName" class="avatar-img" />
-            <ng-template #initialsTemplate>{{ userInitials }}</ng-template>
+            <span *ngIf="!userAvatar">{{ userInitials }}</span>
+            <img *ngIf="userAvatar" [src]="userAvatar" [alt]="userName" class="avatar-img" />
           </div>
           <div class="profile-info">
             <span class="profile-name">{{ userName }}</span>
-            <div class="profile-meta">
-              <span class="profile-role">{{ userRole }}</span>
-              <i class="bi bi-chevron-down profile-chevron"></i>
-            </div>
+            <span class="profile-role">{{ userRole }}</span>
           </div>
+          <i class="bi bi-chevron-down profile-chevron"></i>
         </div>
       </button>
     </div>

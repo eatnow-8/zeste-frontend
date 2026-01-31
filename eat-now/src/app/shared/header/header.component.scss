@@ -205,11 +205,10 @@ $tablet-breakpoint: 1024px;
 // ======================================================
 // Circular icon buttons (quick action + notification + toggle)
 // ======================================================
-.action-btn.circle-icon-btn {
-  border-radius: 50% !important;
-  background: $icon-bg !important;
-  border: 1px solid $icon-border !important;
-  color: $icon-color !important;
+.action-btn {
+  color: #64748b !important; // Slate 500
+  background: transparent !important;
+  border: none !important;
   box-shadow: none !important;
   position: relative;
   overflow: visible !important;
@@ -226,26 +225,13 @@ $tablet-breakpoint: 1024px;
     width: 20px !important;
     height: 20px !important;
     line-height: 20px !important;
-
-    @include mobile {
-      font-size: 18px !important;
-      width: 18px !important;
-      height: 18px !important;
-      line-height: 18px !important;
-    }
-
-    @include small-mobile {
-      font-size: 16px !important;
-      width: 16px !important;
-      height: 16px !important;
-      line-height: 16px !important;
-    }
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
   }
 
   &:hover {
-    background: $icon-hover-bg !important;
-    color: $icon-hover-color !important;
-    box-shadow: var(--shadow-md);
+    color: var(--brand-primary) !important;
   }
 }
 
@@ -287,17 +273,14 @@ $tablet-breakpoint: 1024px;
 .user-wrapper {
   display: flex;
   align-items: center;
-  padding-left: 16px;
+  padding-left: 12px;
   margin-left: 4px;
-  border-left: 1px solid $header-border;
+  border-left: 1px solid rgba(0, 0, 0, 0.05);
 
   @include mobile {
     padding-left: 8px;
     margin-left: 2px;
-  }
-
-  @include small-mobile {
-    padding-left: 6px;
+    border: none;
   }
 }
 
@@ -312,40 +295,30 @@ $tablet-breakpoint: 1024px;
 }
 
 .avatar-circle {
-  width: 32px;
-  height: 32px;
-  border-radius: 9999px;
-  background: var(--avatar-bg);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f1f5f9; // Slate 100
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  font-size: 14px;
-  color: var(--avatar-color);
+  font-size: 15px;
+  color: var(--brand-primary);
+  border: 1px solid #e2e8f0;
 
   @include mobile {
-    width: 30px;
-    height: 30px;
-    font-size: 12px;
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
   }
-
-  @include small-mobile {
-    width: 28px;
-    height: 28px;
-  }
-}
-
-.avatar-img {
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
 }
 
 .profile-info {
   display: flex;
   flex-direction: column;
   line-height: 1.2;
+  text-align: left;
 
   @include mobile {
     display: none;
@@ -354,28 +327,19 @@ $tablet-breakpoint: 1024px;
 
 .profile-name {
   font-size: 14px;
-  font-weight: 500;
-  color: $text-primary;
+  font-weight: 600;
+  color: #1e293b; // Slate 800
 }
 
 .profile-role {
-  font-size: 13px;
-  color: $text-muted;
-}
-
-.profile-meta {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 2px;
+  font-size: 12px;
+  color: #64748b; // Slate 500
 }
 
 .profile-chevron {
-  font-size: 14px;
-  color: $text-muted;
-  line-height: 1;
-  display: flex;
-  align-items: center;
+  font-size: 12px;
+  color: #94a3b8; // Slate 400
+  margin-left: 4px;
 }
 
 .profile-btn {
@@ -660,6 +624,7 @@ $tablet-breakpoint: 1024px;
     line-height: 1.4;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
 

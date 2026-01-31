@@ -1330,6 +1330,12 @@ mat-divider:has(+ .custom-pagination-container) {
 // Apply padding only to the main content container to avoid double-padding
 .content-container {
   padding: var(--content-padding-top) var(--content-padding-right) var(--content-padding-bottom) var(--content-padding-left) !important;
+
+  // Modern wide view specifically for the dashboard
+  &:has(app-dashboard) {
+    --content-padding-left: 24px;
+    --content-padding-right: 24px;
+  }
 }
 
 .case-card {
