@@ -1331,8 +1331,13 @@ mat-divider:has(+ .custom-pagination-container) {
 .content-container {
   padding: var(--content-padding-top) var(--content-padding-right) var(--content-padding-bottom) var(--content-padding-left) !important;
 
-  // Modern wide view specifically for the dashboard
+  // Modern wide view specifically for the dashboard and product config
   &:has(app-dashboard) {
+    --content-padding-left: 24px;
+    --content-padding-right: 24px;
+  }
+
+  &:has(app-product-config) {
     --content-padding-left: 24px;
     --content-padding-right: 24px;
   }

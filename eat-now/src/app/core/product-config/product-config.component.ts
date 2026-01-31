@@ -8,6 +8,7 @@ interface ConfigItem {
     name: string;
     description?: string;
     extra?: any;
+    [key: string]: any;
 }
 
 @Component({
@@ -34,43 +35,48 @@ export class ProductConfigComponent implements OnInit {
         'beds-management': [],
         'amenities-management': [],
         'maintenance-category': [],
-        'expenses-category': []
+        'expenses-category': [],
+        'room-management': []
     };
 
     public pagedData: ConfigItem[] = [];
 
-    sections = [
+    configSections = [
         {
             id: 'rooms',
             title: 'Room Configuration',
             icon: 'bi-door-open',
             description: 'Manage floors, room types, beds, and standard amenities.',
             items: [
-                { id: 'floors-management', label: 'Floors', icon: 'bi-layers' },
-                { id: 'room-type-management', label: 'Room Types', icon: 'bi-house-gear' },
-                { id: 'beds-management', label: 'Beds', icon: 'bi-bed' },
-                { id: 'amenities-management', label: 'Amenities', icon: 'bi-stars' }
+                { id: 'floors-management', label: 'Floors', icon: 'bi-layers', color: '#6366f1', bgColor: '#eef2ff' },
+                { id: 'room-type-management', label: 'Room Types', icon: 'bi-house-gear', color: '#10b981', bgColor: '#ecfdf5' },
+                { id: 'beds-management', label: 'Beds', icon: 'bi-bed', color: '#f59e0b', bgColor: '#fffbeb' },
+                { id: 'amenities-management', label: 'Amenities', icon: 'bi-stars', color: '#f43f5e', bgColor: '#fff1f2' },
+                { id: 'room-management', label: 'Room Details', icon: 'bi-door-closed', color: '#8b5cf6', bgColor: '#f5f3ff' }
             ]
         },
         {
             id: 'maintenance',
-            title: 'Maintenance',
+            label: 'Maintenance',
             icon: 'bi-tools',
-            description: 'Define categories for maintenance tasks and service requests.',
             items: [
-                { id: 'maintenance-category', label: 'Categories', icon: 'bi-tags' }
+                { id: 'maintenance-category', label: 'Maintenance Categories', icon: 'bi-clipboard-check', color: '#f97316', bgColor: '#fff7ed' }
             ]
         },
         {
             id: 'expenses',
-            title: 'Expenses',
+            label: 'Expenses',
             icon: 'bi-wallet2',
-            description: 'Configure expense categories for better financial tracking.',
             items: [
-                { id: 'expenses-category', label: 'Categories', icon: 'bi-receipt' }
+                { id: 'expenses-category', label: 'Expense Categories', icon: 'bi-cash-coin', color: '#06b6d4', bgColor: '#ecfeff' }
             ]
         }
     ];
+
+    floorsList: string[] = [];
+    roomTypesList: any[] = [];
+    statusOptions: string[] = ['Available', 'Occupied', 'Maintenance'];
+    amenityOptions: string[] = [];
 
     constructor(
         private fb: FormBuilder,
@@ -80,7 +86,16 @@ export class ProductConfigComponent implements OnInit {
         this.quickAddForm = this.fb.group({
             name: ['', Validators.required],
             description: [''],
-            extra: ['']
+            extra: [''],
+            // Room Specific
+            roomNumber: [''],
+            floor: [''],
+            type: [''],
+            beds: [{ value: '', disabled: true }],
+            monthlyRent: [''],
+            securityDeposit: [''],
+            status: ['Available'],
+            amenities: [[]]
         });
     }
 
@@ -108,6 +123,7 @@ export class ProductConfigComponent implements OnInit {
         this.masterData['amenities-management'] = this.loadDetailed('amenities_detailed_info');
         this.masterData['maintenance-category'] = this.loadDetailed('maintenanceCategories');
         this.masterData['expenses-category'] = this.loadDetailed('expenseCategories');
+        this.masterData['room-management'] = this.loadDetailed('rooms_detailed_list');
 
         // Fallback/Sync for Rooms from Service
         if (this.masterData['floors-management'].length === 0) {
@@ -143,8 +159,20 @@ export class ProductConfigComponent implements OnInit {
     selectSubItem(itemId: string) {
         this.selectedSubItem = itemId;
         this.currentPage = 1;
+
+        // Load specific options for room management
+        if (itemId === 'room-management') {
+            this.levels_onInit();
+        }
+
         this.resetForm();
         this.updatePagedData();
+    }
+
+    private levels_onInit() {
+        this.floorsList = this.roomService.getFloors();
+        this.roomTypesList = this.roomService.getRoomTypes();
+        this.amenityOptions = this.roomService.getAmenities();
     }
 
     backToMain() {
@@ -156,17 +184,33 @@ export class ProductConfigComponent implements OnInit {
         this.quickAddForm.reset();
         this.isEditMode = false;
         this.editingId = null;
-        this.quickAddForm.patchValue({ extra: '' });
+        this.quickAddForm.patchValue({ extra: '', status: 'Available', amenities: [] });
     }
 
-    onEdit(item: ConfigItem) {
+    onEdit(item: any) {
         this.isEditMode = true;
         this.editingId = item.id;
-        this.quickAddForm.patchValue({
-            name: item.name,
-            description: item.description,
-            extra: item.extra
-        });
+
+        if (this.selectedSubItem === 'room-management') {
+            this.quickAddForm.patchValue({
+                name: item.name || item.roomNumber,
+                roomNumber: item.roomNumber,
+                floor: item.floor,
+                type: item.type,
+                beds: item.beds,
+                monthlyRent: item.monthlyRent,
+                securityDeposit: item.securityDeposit,
+                status: item.status,
+                amenities: item.amenities || [],
+                description: item.description
+            });
+        } else {
+            this.quickAddForm.patchValue({
+                name: item.name,
+                description: item.description,
+                extra: item.extra
+            });
+        }
     }
 
     onDelete(item: ConfigItem) {
@@ -181,31 +225,46 @@ export class ProductConfigComponent implements OnInit {
 
     onSave() {
         if (this.quickAddForm.valid && this.selectedSubItem) {
-            const formVal = this.quickAddForm.value;
+            const formVal = this.quickAddForm.getRawValue(); // raw to get disabled 'beds'
+
+            const itemData: any = {
+                id: this.isEditMode && this.editingId ? this.editingId : 'ITEM_' + Date.now(),
+                ...formVal
+            };
+
+            // Ensure name is set for non-room items
+            if (this.selectedSubItem === 'room-management') {
+                itemData.name = formVal.roomNumber;
+            }
 
             if (this.isEditMode && this.editingId) {
                 const index = this.masterData[this.selectedSubItem].findIndex(i => i.id === this.editingId);
                 if (index !== -1) {
-                    this.masterData[this.selectedSubItem][index] = {
-                        ...this.masterData[this.selectedSubItem][index],
-                        name: formVal.name,
-                        description: formVal.description,
-                        extra: formVal.extra
-                    };
+                    this.masterData[this.selectedSubItem][index] = itemData;
                 }
             } else {
-                const newItem: ConfigItem = {
-                    id: 'ITEM_' + Date.now(),
-                    name: formVal.name,
-                    description: formVal.description,
-                    extra: formVal.extra
-                };
-                this.masterData[this.selectedSubItem].push(newItem);
+                this.masterData[this.selectedSubItem].push(itemData);
             }
 
             this.saveData();
             this.updatePagedData();
             this.resetForm();
+        }
+    }
+
+    onRoomTypeChange(typeName: string) {
+        const type = this.roomTypesList.find(t => t.name === typeName);
+        if (type) {
+            this.quickAddForm.patchValue({ beds: type.beds });
+        }
+    }
+
+    onAmenityToggle(amenity: string, selected: boolean) {
+        const current = this.quickAddForm.get('amenities')?.value || [];
+        if (selected) {
+            this.quickAddForm.patchValue({ amenities: [...current, amenity] });
+        } else {
+            this.quickAddForm.patchValue({ amenities: current.filter((a: string) => a !== amenity) });
         }
     }
 
@@ -232,6 +291,7 @@ export class ProductConfigComponent implements OnInit {
             case 'beds-management': detailedKey = 'bedsMaster'; break;
             case 'maintenance-category': detailedKey = 'maintenanceCategories'; break;
             case 'expenses-category': detailedKey = 'expenseCategories'; break;
+            case 'room-management': detailedKey = 'rooms_detailed_list'; break;
         }
 
         if (detailedKey) {
@@ -297,29 +357,28 @@ export class ProductConfigComponent implements OnInit {
     }
 
     get currentSubItemIcon() {
-        if (!this.selectedSubItem) return 'bi-stack';
-        for (const section of this.sections) {
-            const item = section.items.find(i => i.id === this.selectedSubItem);
-            if (item) return item.icon;
-        }
-        return 'bi-stack';
+        return this.currentSubItem?.icon || 'bi-stack';
     }
 
-    get currentSubItemLabel() {
-        if (!this.selectedSubItem) return '';
-        for (const section of this.sections) {
-            const item = section.items.find(i => i.id === this.selectedSubItem);
-            if (item) return item.label;
+    get currentSubItemLabel(): string {
+        return this.currentSubItem?.label || 'Item';
+    }
+
+    get currentSubItem(): any {
+        for (const section of this.configSections) {
+            const found = section.items.find(i => i.id === this.selectedSubItem);
+            if (found) return found;
         }
-        return '';
+        return null;
     }
 
     get displayedColumns(): string[] {
-        const columns = ['name', 'description'];
         if (this.selectedSubItem === 'room-type-management') {
-            columns.push('extra');
+            return ['name', 'extra', 'description', 'actions'];
         }
-        columns.push('actions');
-        return columns;
+        if (this.selectedSubItem === 'room-management') {
+            return ['roomNumber', 'type', 'floor', 'monthlyRent', 'status', 'actions'];
+        }
+        return ['name', 'description', 'actions'];
     }
 }
