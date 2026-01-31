@@ -25,11 +25,15 @@
       <div class="card-decoration"></div>
 
       <!-- Success/Error Messages -->
-      <div *ngIf="successMessage" class="alert alert-success animate__animated animate__fadeIn">
-        {{ successMessage }}
+      <div *ngIf="successMessage"
+        class="alert alert-success animate__animated animate__fadeIn d-flex align-items-center gap-2">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>{{ successMessage }}</span>
       </div>
-      <div *ngIf="errorMessage" class="alert alert-danger animate__animated animate__fadeIn">
-        {{ errorMessage }}
+      <div *ngIf="errorMessage"
+        class="alert alert-danger animate__animated animate__fadeIn d-flex align-items-center gap-2">
+        <i class="bi bi-info-circle-fill"></i>
+        <span>{{ errorMessage }}</span>
       </div>
 
       <!-- Mode: Login -->
@@ -55,7 +59,7 @@
               <input matInput [type]="hide ? 'password' : 'text'" formControlName="password"
                 autocomplete="current-password" required placeholder="••••••••" />
               <button mat-icon-button type="button" matSuffix class="visibility-btn" (click)="togglePassword('hide')">
-                <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
+                <i class="bi" [ngClass]="hide ? 'bi-eye-slash-fill' : 'bi-eye-fill'"></i>
               </button>
               <mat-error *ngIf="f.password?.hasError('required')">Password is required</mat-error>
             </mat-form-field>
@@ -124,7 +128,7 @@
               <input matInput [type]="hideNew ? 'password' : 'text'" formControlName="newPassword" required />
               <button mat-icon-button type="button" matSuffix class="visibility-btn"
                 (click)="togglePassword('hideNew')">
-                <mat-icon>{{ hideNew ? 'visibility_off' : 'visibility' }}</mat-icon>
+                <i class="bi" [ngClass]="hideNew ? 'bi-eye-slash-fill' : 'bi-eye-fill'"></i>
               </button>
               <mat-error *ngIf="resetF.newPassword?.hasError('required')">New password is required</mat-error>
             </mat-form-field>
@@ -136,7 +140,7 @@
               <input matInput [type]="hideConfirm ? 'password' : 'text'" formControlName="confirmPassword" required />
               <button mat-icon-button type="button" matSuffix class="visibility-btn"
                 (click)="togglePassword('hideConfirm')">
-                <mat-icon>{{ hideConfirm ? 'visibility_off' : 'visibility' }}</mat-icon>
+                <i class="bi" [ngClass]="hideConfirm ? 'bi-eye-slash-fill' : 'bi-eye-fill'"></i>
               </button>
               <mat-error *ngIf="resetForm.hasError('mismatch')">Passwords do not match</mat-error>
             </mat-form-field>
