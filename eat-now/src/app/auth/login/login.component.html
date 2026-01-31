@@ -2,17 +2,27 @@
   <!-- LEFT HERO (diagonal blue area) -->
   <div class="hero-wrapper d-none d-lg-flex">
     <div class="hero-content">
-      <img src="assets/Images/Zeste Logo White Text 1.jpg" alt="Zeste Hostel Management" class="hero-logo" />
-      <h1 class="hero-title">Manage any hostel,<br />anywhere!</h1>
-      <p class="hero-subtitle">The most powerful platform, tailored for modern hostels and PGs.</p>
-      <p class="hero-description">Streamline student check‑ins, room allocation, fee collection, visitors and complaints
-        — all from a single, secure Zeste dashboard.</p>
+      <div class="hero-logo-container">
+        <img src="assets/Images/Zeste Logo White Text 1.jpg" alt="Toucan Logo" class="hero-logo" />
+      </div>
+      <h1 class="hero-title">Issue any card,<br />anywhere!</h1>
+      <p class="hero-subtitle">The most powerful Platform,<br />tailored for top-tier banks and fintechs.</p>
+
+      <div class="hero-illustration">
+        <!-- Using a placeholder/placeholder container for the 3D illustration -->
+        <div class="illustration-container">
+          <img src="assets/Images/login-illustration.png" alt="Card Illustration" class="main-illustration" />
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- RIGHT LOGIN CARD -->
   <div class="login-wrapper">
     <div class="login-card">
+      <!-- Decoration Ring -->
+      <div class="card-decoration"></div>
+
       <!-- Success/Error Messages -->
       <div *ngIf="successMessage" class="alert alert-success animate__animated animate__fadeIn">
         {{ successMessage }}
@@ -23,38 +33,36 @@
 
       <!-- Mode: Login -->
       <div *ngIf="currentMode === 'login'">
-        <div class="login-header mb-4">
-          <h2 class="login-heading mb-1">Let’s Get Started</h2>
-          <p class="login-subtitle text-muted mb-0">Your Zeste admin dashboard</p>
+        <div class="login-header text-start">
+          <h2 class="login-heading">Let's Get Started</h2>
+          <p class="login-subtitle text-muted">Your Admin Dashboard</p>
         </div>
 
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
-          <div class="mb-3">
-            <label class="form-label mb-1">User name</label>
-            <mat-form-field appearance="outline" class="login-form-field w-100">
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="mt-4">
+          <div class="field-container">
+            <label class="form-label">User name</label>
+            <mat-form-field appearance="outline" class="w-100">
               <input matInput formControlName="username" autocomplete="username" required
-                placeholder="Enter username" />
+                placeholder="example@gmail.com" />
               <mat-error *ngIf="f.username?.hasError('required')">User name is required</mat-error>
-              <mat-error *ngIf="f.username?.hasError('minlength')">User name must be at least 3 characters</mat-error>
             </mat-form-field>
           </div>
 
-          <div class="mb-1">
-            <label class="form-label mb-1">Password</label>
-            <mat-form-field appearance="outline" class="login-form-field w-100">
+          <div class="field-container">
+            <label class="form-label">Password</label>
+            <mat-form-field appearance="outline" class="w-100">
               <input matInput [type]="hide ? 'password' : 'text'" formControlName="password"
-                autocomplete="current-password" required placeholder="Enter password" />
+                autocomplete="current-password" required placeholder="••••••••" />
               <button mat-icon-button type="button" matSuffix class="visibility-btn" (click)="togglePassword('hide')">
                 <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
               </button>
               <mat-error *ngIf="f.password?.hasError('required')">Password is required</mat-error>
-              <mat-error *ngIf="f.password?.hasError('minlength')">Password must be at least 4 characters</mat-error>
             </mat-form-field>
           </div>
 
           <div class="d-flex justify-content-end mb-4">
-            <button type="button" class="btn btn-link p-0 forgot-link" (click)="onForgotPassword($event)">Forgot
-              Password?</button>
+            <p class=" btn-link p-0 forgot-link" (click)="onForgotPassword($event)">Forgot
+              Password?</p>
           </div>
 
           <button mat-raised-button color="primary" class="w-100 btn-signin"
@@ -70,14 +78,14 @@
 
       <!-- Mode: Forgot Password (Step 1) -->
       <div *ngIf="currentMode === 'forgot'" class="animate__animated animate__fadeIn">
-        <div class="login-header mb-4">
-          <h2 class="login-heading mb-1">Forgot Password?</h2>
-          <p class="login-subtitle text-muted mb-0">Enter your email to receive a temporary password.</p>
+        <div class="login-header">
+          <h2 class="login-heading">Forgot Password?</h2>
+          <p class="login-subtitle text-muted">Enter your email to receive a temporary password.</p>
         </div>
 
-        <form [formGroup]="forgotForm" (ngSubmit)="onForgotSubmit()" novalidate>
-          <div class="mb-4">
-            <label class="form-label mb-1">Email Address</label>
+        <form [formGroup]="forgotForm" (ngSubmit)="onForgotSubmit()" novalidate class="mt-4">
+          <div class="field-container">
+            <label class="form-label">Email Address</label>
             <mat-form-field appearance="outline" class="login-form-field w-100">
               <input matInput formControlName="email" required placeholder="name@example.com" />
               <mat-error *ngIf="forgotF.email?.hasError('required')">Email is required</mat-error>
@@ -85,7 +93,8 @@
             </mat-form-field>
           </div>
 
-          <button mat-raised-button color="primary" class="w-100 btn-signin mb-3" [disabled]="forgotForm.invalid">Send
+          <button mat-raised-button color="primary" class="w-100 btn-signin mt-4 mb-3"
+            [disabled]="forgotForm.invalid">Send
             Temp Password</button>
           <button type="button" class="btn btn-outline-secondary w-100" (click)="setMode('login')">Back to
             Login</button>
@@ -94,14 +103,14 @@
 
       <!-- Mode: Reset Password (Step 2) -->
       <div *ngIf="currentMode === 'reset'" class="animate__animated animate__fadeIn">
-        <div class="login-header mb-4">
-          <h2 class="login-heading mb-1">Update Password</h2>
-          <p class="login-subtitle text-muted mb-0">Enter temporary password and set new one.</p>
+        <div class="login-header">
+          <h2 class="login-heading">Update Password</h2>
+          <p class="login-subtitle text-muted">Enter temporary password and set new one.</p>
         </div>
 
-        <form [formGroup]="resetForm" (ngSubmit)="onResetSubmit()" novalidate>
+        <form [formGroup]="resetForm" (ngSubmit)="onResetSubmit()" novalidate class="mt-4">
           <div class="mb-3">
-            <label class="form-label mb-1">Temporary Password</label>
+            <label class="form-label">Temporary Password</label>
             <mat-form-field appearance="outline" class="login-form-field w-100">
               <input matInput formControlName="tempPassword" required placeholder="Check your email" />
               <mat-error *ngIf="resetF.tempPassword?.hasError('required')">Temp password is required</mat-error>
@@ -109,7 +118,7 @@
           </div>
 
           <div class="mb-3">
-            <label class="form-label mb-1">New Password</label>
+            <label class="form-label">New Password</label>
             <mat-form-field appearance="outline" class="login-form-field w-100">
               <input matInput [type]="hideNew ? 'password' : 'text'" formControlName="newPassword" required />
               <button mat-icon-button type="button" matSuffix class="visibility-btn"
@@ -117,19 +126,17 @@
                 <mat-icon>{{ hideNew ? 'visibility_off' : 'visibility' }}</mat-icon>
               </button>
               <mat-error *ngIf="resetF.newPassword?.hasError('required')">New password is required</mat-error>
-              <mat-error *ngIf="resetF.newPassword?.hasError('minlength')">At least 6 characters</mat-error>
             </mat-form-field>
           </div>
 
           <div class="mb-4">
-            <label class="form-label mb-1">Confirm New Password</label>
+            <label class="form-label">Confirm New Password</label>
             <mat-form-field appearance="outline" class="login-form-field w-100">
               <input matInput [type]="hideConfirm ? 'password' : 'text'" formControlName="confirmPassword" required />
               <button mat-icon-button type="button" matSuffix class="visibility-btn"
                 (click)="togglePassword('hideConfirm')">
                 <mat-icon>{{ hideConfirm ? 'visibility_off' : 'visibility' }}</mat-icon>
               </button>
-              <mat-error *ngIf="resetF.confirmPassword?.hasError('required')">Confirm password is required</mat-error>
               <mat-error *ngIf="resetForm.hasError('mismatch')">Passwords do not match</mat-error>
             </mat-form-field>
           </div>
@@ -139,9 +146,11 @@
         </form>
       </div>
 
-      <div class="powered-by text-center mt-4 text-muted small">
-        Powered by
-        <img src="assets/Images/zeste logo.png" alt="Zeste Hostel Management" class="powered-logo ms-1" />
+      <div class="powered-by text-center mt-5">
+        <span class="text-muted small">Powered by</span>
+        <div class="mt-1">
+          <img src="assets/Images/zeste logo.png" alt="Toucan Logo" class="powered-logo" />
+        </div>
       </div>
     </div>
   </div>
