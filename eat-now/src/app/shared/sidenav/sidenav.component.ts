@@ -64,18 +64,6 @@ export class SidenavComponent implements OnInit, OnDestroy {
       ]
     },
     {
-      key: 'rooms',
-      title: 'NAV.ROOMS',
-      icon: 'building',
-      items: [
-        { title: 'NAV.ROOMS', route: '/core/room-management' },
-        { title: 'NAV.FLOORS', route: '/core/floors-management' },
-        { title: 'NAV.ROOM_TYPES', route: '/core/room-type-management' },
-        { title: 'NAV.BEDS', route: '/core/beds-management' },
-        { title: 'NAV.AMENITIES', route: '/core/amenities-management' }
-      ]
-    },
-    {
       key: 'tenants',
       title: 'NAV.TENANTS',
       icon: 'people',

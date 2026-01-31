@@ -1,11 +1,6 @@
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
-import { BedsService } from '../../shared/services/beds.service';
-import { RoomConfigService } from '../../shared/services/room-config.service';
-import { AmenitiesManagementModalComponent } from '../amenities-management-modal/amenities-management-modal.component';
-import { RoomManagementModalComponent } from '../room-management-modal/room-management-modal.component';
-import { RoomType } from '../room-type-management/room-type-management.component';
 import { InventoryService } from '../../shared/services/inventory.service';
 import { Category } from '../../shared/services/inventory.service';
 
@@ -29,7 +24,7 @@ export interface RoomDetails {
   styleUrl: './inventory-items-categories-modal.component.scss'
 })
 export class InventoryItemsCategoriesModalComponent implements OnInit {
-  
+
   category: Partial<Category> = {
     name: '',
     description: '',
@@ -65,7 +60,7 @@ export class InventoryItemsCategoriesModalComponent implements OnInit {
 
   ngOnInit(): void {
     this.inventoryService.categories$.subscribe(cats => {
-      this.existingCategories = cats.filter(c => 
+      this.existingCategories = cats.filter(c =>
         !this.data?.category || c.id !== this.data.category.id
       );
     });

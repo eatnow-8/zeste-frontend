@@ -10,7 +10,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../common-library/services/api.service';
 import { MatDialog } from '@angular/material/dialog';
 import { LocaldataService } from '../services/localdata.service';
-import { MerchantStaffOnboardingComponent } from '../../core/merchant-staff-onboarding/merchant-staff-onboarding.component';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 
 @Component({
@@ -154,119 +153,14 @@ export class EnCommonTableComponent {
   //     console.warn('No valid columns data available');
   //   }
   // }
-  newRow(tableID: string) {
-    let dialogRef!: any;
-    if (tableID == 'GET_MERCHANT_DETAILS') {
-      dialogRef = this.dialog.open(MerchantStaffOnboardingComponent, {
-        width: '80%',
-        height: '700px',
-        position: { top: '0px', right: '0px' },
-        autoFocus: false,
-        minHeight: '100vh',
-        maxWidth: '50vw',
-        minWidth: '600px',
-        panelClass: 'custom-dialog-animation',
-        disableClose: true,
-      });
-    } else if (tableID == 'GET_MERCHANTSTAFF_DETAILS') {
-      dialogRef = this.dialog.open(MerchantStaffOnboardingComponent, {
-        width: '80%',
-        height: '700px',
-        position: { top: '0px', right: '0px' },
-        autoFocus: false,
-        minHeight: '100vh',
-        maxWidth: '40vw',
-        minWidth: '600px',
-        panelClass: 'custom-dialog-animation',
-        disableClose: true,
-      });
-    } else if (tableID == 'GET_EATNOWSTAFF_DETAILS') {
-      dialogRef = this.dialog.open(MerchantStaffOnboardingComponent, {
-        width: '80%',
-        height: '700px',
-        position: { top: '0px', right: '0px' },
-        autoFocus: false,
-        minHeight: '100vh',
-        maxWidth: '50vw',
-        minWidth: '600px',
-        panelClass: 'custom-dialog-animation',
-        disableClose: true,
-      });
-    } else if (tableID == 'GET_USERS') {
-      dialogRef = this.dialog.open(MerchantStaffOnboardingComponent, {
-        width: '80%',
-        height: '700px',
-        position: { top: '0px', right: '0px' },
-        autoFocus: false,
-        minHeight: '100vh',
-        maxWidth: '50vw',
-        minWidth: '600px',
-        panelClass: 'custom-dialog-animation',
-        disableClose: true,
-      });
-    } else if (tableID == 'GET_MAKER_CHECKER') {
-      return this.tableService.goToCreate(tableID);
-    }
-  }
-  editRow(tableID: string, dataObj: any) {
-    let dialogRef!: any;
-    if (tableID == 'GET_MERCHANT_DETAILS') {
-      dialogRef = this.dialog.open(MerchantStaffOnboardingComponent, {
-        width: '80%',
-        height: '700px',
-        position: { top: '0px', right: '0px' },
-        autoFocus: false,
-        minHeight: '100vh',
-        maxWidth: '50vw',
-        minWidth: '600px',
-        panelClass: 'custom-dialog-animation',
-        disableClose: true,
-        data: dataObj
-      });
-    } else if (tableID == 'GET_MERCHANTSTAFF_DETAILS') {
-      dialogRef = this.dialog.open(MerchantStaffOnboardingComponent, {
-        width: '80%',
-        height: '700px',
-        position: { top: '0px', right: '0px' },
-        autoFocus: false,
-        minHeight: '100vh',
-        maxWidth: '50vw',
-        minWidth: '600px',
-        panelClass: 'custom-dialog-animation',
-        disableClose: true,
-        data: dataObj
-      });
 
-    } else if (tableID == 'GET_EATNOWSTAFF_DETAILS') {
-      dialogRef = this.dialog.open(MerchantStaffOnboardingComponent, {
-        width: '80%',
-        height: '700px',
-        position: { top: '0px', right: '0px' },
-        autoFocus: false,
-        minHeight: '100vh',
-        maxWidth: '50vw',
-        minWidth: '600px',
-        panelClass: 'custom-dialog-animation',
-        disableClose: true,
-        data: dataObj
-      });
-    }
-  }
+
   applyFilter(event: any) {
 
   }
 
 
-  readRow(tableID: string, dataObj: any) {
-    this.bottomSheet.open(MerchantStaffOnboardingComponent, {
-      data: dataObj,
-      autoFocus: false,
-      panelClass: 'custom-bootomsheet-animation',
-      disableClose: true,
-    }).afterDismissed().subscribe(() => {
 
-    });
-  }
 }
 
 export class OPSMenu {
