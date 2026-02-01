@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { UamService } from '../../uam/services/uam.service';
+import { LoginService } from '../../auth/login.service';
+import { ApiService } from '../../common-library/services/api.service';
 
 @Component({
     selector: 'app-user-profile',
@@ -11,11 +14,12 @@ export class UserProfileComponent implements OnInit {
     profileForm: FormGroup;
     passwordForm: FormGroup;
     notificationForm: FormGroup;
+    isLoading = false;
 
     user = {
         name: 'Lokesh',
-        email: 'lo*********a@toucanus.com',
-        mobile: '+1 (555) 123-4567',
+        email: 'lokesh@toucanus.com',
+        mobile: '+91 9876543210',
         role: 'Admin',
         status: 'Active',
         avatar: '' // Will show initials
@@ -25,7 +29,12 @@ export class UserProfileComponent implements OnInit {
     hideNew = true;
     hideConfirm = true;
 
-    constructor(private fb: FormBuilder) {
+    constructor(
+        private fb: FormBuilder,
+        private uamService: UamService,
+        private loginService: LoginService,
+        private apiService: ApiService
+    ) {
         this.profileForm = this.fb.group({
             name: [this.user.name, Validators.required],
             email: [this.user.email, [Validators.required, Validators.email]],
@@ -47,7 +56,46 @@ export class UserProfileComponent implements OnInit {
         });
     }
 
-    ngOnInit(): void { }
+    ngOnInit(): void {
+        this.loadUserDetails();
+    }
+
+    /**
+     * Fetch user details from UAM Inquiry API
+     */
+    loadUserDetails(): void {
+        const username = this.loginService.getUsername();
+        if (username) {
+            this.isLoading = true;
+            this.uamService.inquiryUser(username).subscribe({
+                next: (res) => {
+                    this.isLoading = false;
+                    if (res.success && res.data && res.data.content && res.data.content.length > 0) {
+                        const userData = res.data.content[0];
+                        this.user = {
+                            name: userData.username,
+                            email: userData.email,
+                            mobile: this.user.mobile, // Mobile not in UamUser model for now
+                            role: userData.roleNames && userData.roleNames.length > 0 ? userData.roleNames[0] : 'User',
+                            status: userData.active ? 'Active' : 'Inactive',
+                            avatar: ''
+                        };
+
+                        this.profileForm.patchValue({
+                            name: this.user.name,
+                            email: this.user.email,
+                            role: this.user.role
+                        });
+                    }
+                },
+                error: (err) => {
+                    this.isLoading = false;
+                    console.error('Error loading profile:', err);
+                    this.apiService.openSnackBar('Failed to load user details', 'ERROR');
+                }
+            });
+        }
+    }
 
     setActiveTab(tab: 'general' | 'security' | 'notifications'): void {
         this.activeTab = tab;
@@ -61,19 +109,37 @@ export class UserProfileComponent implements OnInit {
     onSaveProfile(): void {
         if (this.profileForm.valid) {
             console.log('Profile saved:', this.profileForm.value);
-            // In a real app, update this.user and call service
+            this.apiService.openSnackBar('Profile details saved locally', 'SUCCESS');
         }
     }
 
+    /**
+     * Call Change Password API
+     */
     onChangePassword(): void {
         if (this.passwordForm.valid) {
-            console.log('Password updated');
-            this.passwordForm.reset();
+            const { currentPassword, newPassword } = this.passwordForm.value;
+            this.isLoading = true;
+            this.loginService.changePassword(currentPassword, newPassword).subscribe({
+                next: (res) => {
+                    this.isLoading = false;
+                    if (res.success) {
+                        this.apiService.openSnackBar('Password updated successfully', 'SUCCESS');
+                        this.passwordForm.reset();
+                    } else {
+                        this.apiService.openSnackBar(res.message || 'Failed to update password', 'ERROR');
+                    }
+                },
+                error: (err) => {
+                    this.isLoading = false;
+                    this.apiService.openSnackBar(err.message || 'Error updating password', 'ERROR');
+                }
+            });
         }
     }
 
     onSaveNotifications(): void {
-        console.log('Notifications saved:', this.notificationForm.value);
+        this.apiService.openSnackBar('Notification preferences saved', 'SUCCESS');
     }
 
     togglePassword(field: string): void {

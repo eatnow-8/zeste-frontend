@@ -60,7 +60,6 @@ export class SidenavComponent implements OnInit, OnDestroy {
       items: [
         { title: 'NAV.USERS', route: '/uam/users' },
         { title: 'NAV.ROLES', route: '/uam/roles' },
-        { title: 'NAV.USER_PROFILE', route: '/core/user-profile' }
       ]
     },
     {

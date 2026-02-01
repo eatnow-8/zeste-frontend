@@ -77,9 +77,35 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     this.checkScreenSize();
     this.initializeUser();
+    this.fetchUserDetails();
     this.initializeTheme();
     this.loadNotifications();
     this.subscribeToLayoutChanges();
+  }
+
+  /**
+   * Fetch full user details from the UAM inquiry API
+   */
+  private fetchUserDetails(): void {
+    const username = this.loginService.getUsername();
+    if (username) {
+      this.uamService.inquiryUser(username).subscribe({
+        next: (res) => {
+          if (res.success && res.data && res.data.content && res.data.content.length > 0) {
+            const userData = res.data.content[0];
+            // Update UI with real data from inquiry API
+            this.userName = this.formatUserName(userData.username);
+            this.userEmail = userData.email;
+            this.userRole = userData.roleNames && userData.roleNames.length > 0
+              ? userData.roleNames[0]
+              : 'User';
+          }
+        },
+        error: (err) => {
+          console.error('Error fetching user details in header:', err);
+        }
+      });
+    }
   }
 
   ngAfterViewInit(): void {
