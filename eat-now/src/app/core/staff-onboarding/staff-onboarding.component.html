@@ -1,20 +1,22 @@
 <div class="wizard-wrapper">
     <div class="wizard-container">
-        <!-- Header -->
-        <div class="wizard-header">
-            <div class="header-brand-box">
-                <button mat-icon-button class="mobile-back-btn" (click)="backToMain()">
-                    <mat-icon>arrow_back</mat-icon>
-                </button>
-                <div class="header-info">
-                    <h1>Staff Onboarding</h1>
-                    <p>Register and configure new staff member profiles</p>
+        <!-- Header Section -->
+        <mat-card class="wizard-header-card">
+            <div class="header-content">
+                <div class="header-brand-box">
+                    <button mat-icon-button class="mobile-back-btn" (click)="backToMain()">
+                        <mat-icon>arrow_back</mat-icon>
+                    </button>
+                    <div class="header-info">
+                        <h1 class="main-title">Staff Onboarding</h1>
+                        <p class="sub-title">Register and configure new staff member profiles</p>
+                    </div>
                 </div>
             </div>
-        </div>
+        </mat-card>
 
-        <!-- Mobile Stepper (Hidden on Desktop) -->
-        <div class="mobile-stepper">
+        <!-- Mobile Stepper Card (Visible on Mobile) -->
+        <mat-card class="mobile-stepper-card">
             <div class="stepper-progress">
                 <div class="progress-bar" [style.width.%]="(activeStep / steps.length) * 100"></div>
             </div>
@@ -31,51 +33,59 @@
                 <span class="step-num">Step {{activeStep}}/{{steps.length}}</span>
                 <span class="step-title">{{steps[activeStep-1].title}}</span>
             </div>
-        </div>
+        </mat-card>
 
-        <div class="wizard-main">
-            <!-- Sidebar -->
+        <div class="wizard-main-layout">
+            <!-- Sidebar / Stepper Section -->
             <aside class="wizard-sidebar">
-                <div class="steps-list">
-                    <div class="step-item" *ngFor="let step of steps" [class.active]="activeStep === step.id"
-                        [class.completed]="step.status === 'completed'" (click)="setStep(step.id)" matRipple>
-                        <div class="step-icon">
-                            <i [class]="step.icon" *ngIf="step.status !== 'completed'"></i>
-                            <mat-icon *ngIf="step.status === 'completed'">check</mat-icon>
-                        </div>
-                        <div class="step-content">
-                            <span class="step-title">{{step.title}}</span>
-                            <span class="step-subtitle">{{step.subtitle}}</span>
-                        </div>
+                <mat-card class="sidebar-stepper-card">
+                    <div class="steps-container">
+                        <mat-card *ngFor="let step of steps" class="step-card" [class.active]="activeStep === step.id"
+                            [class.completed]="step.status === 'completed'" (click)="setStep(step.id)" matRipple>
+                            <div class="step-card-content">
+                                <div class="step-icon-box">
+                                    <i [class]="step.icon" *ngIf="step.status !== 'completed'"></i>
+                                    <mat-icon *ngIf="step.status === 'completed'">check</mat-icon>
+                                </div>
+                                <div class="step-text">
+                                    <span class="step-title">{{step.title}}</span>
+                                    <span class="step-subtitle">{{step.subtitle}}</span>
+                                </div>
+                            </div>
+                        </mat-card>
                     </div>
-                </div>
 
-                <div class="auto-save-banner">
-                    <div class="banner-icon"><mat-icon>security</mat-icon></div>
-                    <div class="banner-text">
-                        <strong>Secure Processing</strong>
-                        <p>All staff data is encrypted and handled securely.</p>
+                    <div class="auto-save-section">
+                        <div class="banner-content">
+                            <div class="banner-icon"><mat-icon>info_outline</mat-icon></div>
+                            <div class="banner-text">
+                                <strong>Auto-save enabled</strong>
+                                <p>Your progress is automatically saved as you work</p>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </mat-card>
             </aside>
 
-            <!-- Content Area -->
-            <main class="wizard-content">
-                <form [formGroup]="staffForm">
-                    <!-- Step 1: Identity -->
-                    <div class="step-view" *ngIf="activeStep === 1">
-                        <h2 class="section-title">Identity Details</h2>
-                        <div class="form-grid">
+            <!-- Main Content Area -->
+            <main class="wizard-content-area">
+                <mat-card class="form-container-card">
+                    <form [formGroup]="staffForm" class="form-grid">
+                        <!-- Step 1: Identity -->
+                        <div class="step-view" *ngIf="activeStep === 1">
+                            <h2 class="form-section-title">Identity Details</h2>
                             <div class="form-row">
                                 <div class="form-item flex-1">
-                                    <label class="field-label">First Name<span class="required">*</span></label>
+                                    <label class="field-label">First Name <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
+                                        <mat-icon matPrefix>person_outline</mat-icon>
                                         <input matInput formControlName="firstName" placeholder="Enter first name">
                                     </mat-form-field>
                                 </div>
                                 <div class="form-item flex-1">
-                                    <label class="field-label">Last Name<span class="required">*</span></label>
+                                    <label class="field-label">Last Name <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
+                                        <mat-icon matPrefix>person_outline</mat-icon>
                                         <input matInput formControlName="lastName" placeholder="Enter last name">
                                     </mat-form-field>
                                 </div>
@@ -83,7 +93,7 @@
 
                             <div class="form-row">
                                 <div class="form-item flex-1">
-                                    <label class="field-label">Date of Birth<span class="required">*</span></label>
+                                    <label class="field-label">Date of Birth <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
                                         <input matInput [matDatepicker]="dbPicker" formControlName="dateOfBirth"
                                             placeholder="Select DOB">
@@ -92,7 +102,7 @@
                                     </mat-form-field>
                                 </div>
                                 <div class="form-item flex-1">
-                                    <label class="field-label">Gender<span class="required">*</span></label>
+                                    <label class="field-label">Gender <span class="required">*</span></label>
                                     <div class="radio-group-container">
                                         <mat-radio-group formControlName="gender">
                                             <mat-radio-button value="Male">Male</mat-radio-button>
@@ -104,15 +114,15 @@
                             </div>
 
                             <div class="form-item">
-                                <label class="field-label">Aadhar Card Number<span class="required">*</span></label>
+                                <label class="field-label">Aadhar Card Number <span class="required">*</span></label>
                                 <mat-form-field appearance="outline" class="full-width">
+                                    <mat-icon matPrefix>vignette</mat-icon>
                                     <input matInput formControlName="aadharNumber" placeholder="12-digit Aadhar number"
                                         maxlength="12">
-                                    <mat-icon matPrefix>vignette</mat-icon>
                                 </mat-form-field>
                             </div>
 
-                            <div class="photo-upload-section mt-2">
+                            <div class="photo-upload-section">
                                 <label class="field-label">Profile Photo</label>
                                 <div class="upload-area" matRipple (click)="profPhoto.click()">
                                     <input type="file" #profPhoto accept="image/*" hidden
@@ -128,15 +138,13 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Step 2: Contact -->
-                    <div class="step-view" *ngIf="activeStep === 2">
-                        <h2 class="section-title">Communication Details</h2>
-                        <div class="form-grid">
+                        <!-- Step 2: Contact -->
+                        <div class="step-view" *ngIf="activeStep === 2">
+                            <h2 class="form-section-title">Communication Details</h2>
                             <div class="form-row">
                                 <div class="form-item flex-1">
-                                    <label class="field-label">Primary Mobile Number<span
+                                    <label class="field-label">Primary Mobile Number <span
                                             class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
                                         <span matPrefix>+91&nbsp;</span>
@@ -146,25 +154,25 @@
                                 <div class="form-item flex-1">
                                     <label class="field-label">Email Address</label>
                                     <mat-form-field appearance="outline" class="full-width">
+                                        <mat-icon matPrefix>email</mat-icon>
                                         <input matInput formControlName="email" type="email"
                                             placeholder="staff@example.com">
-                                        <mat-icon matPrefix>email</mat-icon>
                                     </mat-form-field>
                                 </div>
                             </div>
 
-                            <div class="emergency-box mt-4">
-                                <h3 class="f-15-m mb-3">Emergency Contact</h3>
+                            <div class="sub-section-box mt-4">
+                                <h3 class="sub-section-title">Emergency Contact</h3>
                                 <div class="form-row">
                                     <div class="form-item flex-1">
-                                        <label class="field-label">Relative Name<span class="required">*</span></label>
+                                        <label class="field-label">Relative Name <span class="required">*</span></label>
                                         <mat-form-field appearance="outline" class="full-width">
                                             <input matInput formControlName="emergencyContactName"
                                                 placeholder="Full name">
                                         </mat-form-field>
                                     </div>
                                     <div class="form-item flex-1">
-                                        <label class="field-label">Mobile Number<span class="required">*</span></label>
+                                        <label class="field-label">Mobile Number <span class="required">*</span></label>
                                         <mat-form-field appearance="outline" class="full-width">
                                             <span matPrefix>+91&nbsp;</span>
                                             <input matInput formControlName="emergencyContactPhone"
@@ -174,15 +182,13 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Step 3: Employment & Bank -->
-                    <div class="step-view" *ngIf="activeStep === 3">
-                        <h2 class="section-title">Work & Bank Profile</h2>
-                        <div class="form-grid">
+                        <!-- Step 3: Employment & Bank -->
+                        <div class="step-view" *ngIf="activeStep === 3">
+                            <h2 class="form-section-title">Work & Bank Profile</h2>
                             <div class="form-row">
                                 <div class="form-item flex-1">
-                                    <label class="field-label">Hostel Role<span class="required">*</span></label>
+                                    <label class="field-label">Hostel Role <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
                                         <mat-select formControlName="role" placeholder="Select role">
                                             <mat-option *ngFor="let role of hostelRoles"
@@ -191,7 +197,7 @@
                                     </mat-form-field>
                                 </div>
                                 <div class="form-item flex-1">
-                                    <label class="field-label">Shift Type<span class="required">*</span></label>
+                                    <label class="field-label">Shift Type <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
                                         <mat-select formControlName="assignedShift" placeholder="Select shift">
                                             <mat-option *ngFor="let shift of shifts" [value]="shift.name">{{shift.name}}
@@ -202,7 +208,8 @@
                             </div>
 
                             <div class="form-item">
-                                <label class="field-label">Basic Salary (Monthly)<span class="required">*</span></label>
+                                <label class="field-label">Basic Salary (Monthly) <span
+                                        class="required">*</span></label>
                                 <mat-form-field appearance="outline" class="full-width">
                                     <span matPrefix>₹&nbsp;</span>
                                     <input matInput type="number" formControlName="basicSalary"
@@ -210,13 +217,13 @@
                                 </mat-form-field>
                             </div>
 
-                            <div class="bank-section-box mt-4">
-                                <h3 class="f-15-m mb-3">Salary Account Details</h3>
+                            <div class="sub-section-box mt-4">
+                                <h3 class="sub-section-title">Salary Account Details</h3>
                                 <div class="form-item">
                                     <label class="field-label">Bank Name</label>
                                     <mat-form-field appearance="outline" class="full-width">
-                                        <input matInput formControlName="bankName" placeholder="e.g. HDFC Bank">
                                         <mat-icon matPrefix>account_balance</mat-icon>
+                                        <input matInput formControlName="bankName" placeholder="e.g. HDFC Bank">
                                     </mat-form-field>
                                 </div>
                                 <div class="form-row">
@@ -237,16 +244,14 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Step 4: Address -->
-                    <div class="step-view" *ngIf="activeStep === 4">
-                        <h2 class="section-title">Address Details</h2>
-                        <div class="form-grid">
-                            <h3 class="f-15-m mb-3">Current Address</h3>
+                        <!-- Step 4: Address -->
+                        <div class="step-view" *ngIf="activeStep === 4">
+                            <h2 class="form-section-title">Address Details</h2>
+                            <h3 class="sub-section-title mb-3">Current Address</h3>
                             <div formGroupName="currentAddress">
                                 <div class="form-item">
-                                    <label class="field-label">Street Address<span class="required">*</span></label>
+                                    <label class="field-label">Street Address <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
                                         <input matInput formControlName="street"
                                             placeholder="House No, Street, Landmark">
@@ -254,13 +259,13 @@
                                 </div>
                                 <div class="form-row">
                                     <div class="form-item flex-1">
-                                        <label class="field-label">City<span class="required">*</span></label>
+                                        <label class="field-label">City <span class="required">*</span></label>
                                         <mat-form-field appearance="outline" class="full-width">
                                             <input matInput formControlName="city" placeholder="City">
                                         </mat-form-field>
                                     </div>
                                     <div class="form-item flex-1">
-                                        <label class="field-label">Pincode<span class="required">*</span></label>
+                                        <label class="field-label">Pincode <span class="required">*</span></label>
                                         <mat-form-field appearance="outline" class="full-width">
                                             <input matInput formControlName="pincode" placeholder="6-digit ZIP"
                                                 maxlength="6">
@@ -269,17 +274,18 @@
                                 </div>
                             </div>
 
-                            <div class="mt-4 pt-3 border-top">
+                            <div class="mt-4 pt-4 border-top">
                                 <div class="d-flex align-items-center justify-content-between mb-3">
-                                    <h3 class="f-15-m mb-0">Permanent Address</h3>
-                                    <mat-checkbox formControlName="sameAsCurrentAddress">
+                                    <h3 class="sub-section-title mb-0">Permanent Address</h3>
+                                    <mat-checkbox formControlName="sameAsCurrentAddress" color="primary">
                                         Same as current address
                                     </mat-checkbox>
                                 </div>
                                 <div formGroupName="permanentAddress"
-                                    *ngIf="!staffForm.get('sameAsCurrentAddress')?.value">
+                                    *ngIf="!staffForm.get('sameAsCurrentAddress')?.value" class="animation-fade">
                                     <div class="form-item">
-                                        <label class="field-label">Street Address<span class="required">*</span></label>
+                                        <label class="field-label">Street Address <span
+                                                class="required">*</span></label>
                                         <mat-form-field appearance="outline" class="full-width">
                                             <input matInput formControlName="street"
                                                 placeholder="House No, Street, Landmark">
@@ -287,13 +293,13 @@
                                     </div>
                                     <div class="form-row">
                                         <div class="form-item flex-1">
-                                            <label class="field-label">City<span class="required">*</span></label>
+                                            <label class="field-label">City <span class="required">*</span></label>
                                             <mat-form-field appearance="outline" class="full-width">
                                                 <input matInput formControlName="city" placeholder="City">
                                             </mat-form-field>
                                         </div>
                                         <div class="form-item flex-1">
-                                            <label class="field-label">Pincode<span class="required">*</span></label>
+                                            <label class="field-label">Pincode <span class="required">*</span></label>
                                             <mat-form-field appearance="outline" class="full-width">
                                                 <input matInput formControlName="pincode" placeholder="6-digit ZIP"
                                                     maxlength="6">
@@ -303,27 +309,33 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </form>
-            </main>
-        </div>
+                    </form>
+                </mat-card>
 
-        <!-- Footer -->
-        <div class="wizard-footer">
-            <button class="btn-cancel" (click)="backToMain()">
-                <mat-icon>close</mat-icon> Cancel
-            </button>
-            <div class="footer-actions">
-                <button mat-stroked-button (click)="prevStep()" [disabled]="activeStep === 1" class="btn-prev">
-                    <mat-icon>chevron_left</mat-icon> Previous
-                </button>
-                <button mat-flat-button class="btn-next" [disabled]="activeStep === steps.length && !staffForm.valid"
-                    (click)="nextStep()">
-                    <span>{{activeStep === steps.length ? 'Finalize Onboarding' : 'Continue'}}</span>
-                    <mat-icon *ngIf="activeStep < steps.length">chevron_right</mat-icon>
-                    <mat-icon *ngIf="activeStep === steps.length">person_add_check</mat-icon>
-                </button>
-            </div>
+                <!-- Footer Card -->
+                <mat-card class="wizard-footer-card">
+                    <div class="footer-actions-left">
+                        <button mat-button class="btn-cancel" (click)="backToMain()" [disabled]="isSaving">
+                            <mat-icon>close</mat-icon> Cancel
+                        </button>
+                    </div>
+                    <div class="footer-actions">
+                        <button mat-stroked-button class="btn-prev" (click)="prevStep()"
+                            [disabled]="activeStep === 1 || isSaving">
+                            <mat-icon>chevron_left</mat-icon> Previous
+                        </button>
+                        <button mat-flat-button class="btn btn-primary btn-sm"
+                            [disabled]="(activeStep === steps.length && !staffForm.valid) || isSaving"
+                            (click)="nextStep()">
+                            <span *ngIf="!isSaving">{{activeStep === steps.length ? 'Finalize Onboarding' :
+                                'Continue'}}</span>
+                            <span *ngIf="isSaving">Processing...</span>
+                            <mat-icon *ngIf="!isSaving">chevron_right</mat-icon>
+                            <mat-spinner diameter="20" *ngIf="isSaving" class="ms-2 spinner-white"></mat-spinner>
+                        </button>
+                    </div>
+                </mat-card>
+            </main>
         </div>
     </div>
 </div>
