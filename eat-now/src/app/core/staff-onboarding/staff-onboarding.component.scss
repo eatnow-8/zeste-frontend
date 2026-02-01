@@ -86,28 +86,35 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 14px 16px;
+    padding: 16px 20px;
     border-radius: 12px;
     cursor: pointer;
     transition: all 0.2s ease;
     position: relative;
     overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 12px;
 
     .step-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: var(--icon-bg);
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #f1f5f9;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
-      color: var(--icon-color);
+      font-size: 18px;
+      color: #64748b;
       flex-shrink: 0;
+      transition: all 0.3s;
 
       i,
       mat-icon {
-        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
       }
     }
 
@@ -118,46 +125,59 @@
 
       .step-title {
         font-size: 14px;
-        font-weight: 500;
-        color: var(--text-color);
+        font-weight: 600;
+        color: #475569;
         white-space: nowrap;
       }
 
       .step-subtitle {
         font-size: 11px;
-        color: var(--text-muted);
+        color: #94a3b8;
         white-space: nowrap;
       }
     }
 
     &.active {
-      background: var(--brand-primary-light);
+      background: #ffffff;
+      border-color: #1a365d;
 
       .step-icon {
-        background: var(--brand-primary);
+        background: #1a365d;
         color: #ffffff;
+        box-shadow: 0 4px 10px rgba(26, 54, 93, 0.15);
       }
 
       .step-title {
-        color: var(--brand-primary);
+        color: #1a365d;
         font-weight: 600;
+      }
+
+      .step-subtitle {
+        color: #64748b;
       }
     }
 
     &.completed {
+      border-color: #10b981;
+
       .step-icon {
-        background: var(--status-success-bg);
-        color: var(--status-success-color);
+        background: #10b981;
+        color: #ffffff;
+      }
+
+      .step-title {
+        color: #10b981;
       }
     }
 
     &:hover:not(.active) {
-      background: var(--surface-hover);
+      background: #f8fafc;
+      border-color: #cbd5e1;
     }
   }
 
   .auto-save-banner {
-    background: var(--brand-primary-light);
+    background: #f0f7ff;
     border-radius: 12px;
     padding: 16px;
     display: flex;
