@@ -135,8 +135,8 @@ export class ProductConfigComponent implements OnInit {
         // Data loading is now deferred until the user selects a specific item (Lazy Loading)
     }
 
-    private loadItemData(itemId: string) {
-        if (this.masterData[itemId] && this.masterData[itemId].length > 0) {
+    private loadItemData(itemId: string, forceRefresh: boolean = false) {
+        if (!forceRefresh && this.masterData[itemId] && this.masterData[itemId].length > 0) {
             return;
         }
 
@@ -171,27 +171,30 @@ export class ProductConfigComponent implements OnInit {
     onSearch(query: string) {
         this.searchQuery = query;
         this.currentPage = 1;
-        this.loadItemData(this.selectedSubItem!);
+        this.loadItemData(this.selectedSubItem!, true);
     }
 
     onClearSearch() {
         this.searchQuery = '';
         this.currentPage = 1;
-        this.loadItemData(this.selectedSubItem!);
+        this.loadItemData(this.selectedSubItem!, true);
     }
 
     private loadFloorsFromApi() {
         this.isLoading = true;
-        const criteria = {
-            floorName: this.searchQuery,
-            page: this.currentPage - 1,
-            size: this.pageSize
-        };
-        this.floorService.searchFloors(criteria).subscribe({
+
+        const page = this.currentPage - 1;
+        const size = this.pageSize;
+
+        const floorsObs = this.searchQuery.trim()
+            ? this.floorService.searchFloors({ floorName: this.searchQuery, page, size })
+            : this.floorService.getFloors(page, size);
+
+        floorsObs.subscribe({
             next: (res) => {
                 this.isLoading = false;
                 if (res.success) {
-                    this.serverSideTotal = res.data.totalCount;
+                    this.serverSideTotal = res.data.totalCount || res.data.totalElements || 0;
                     this.masterData['floors-management'] = res.data.records.map((r: any) => ({
                         id: r.id,
                         name: r.floorName,
@@ -201,7 +204,6 @@ export class ProductConfigComponent implements OnInit {
                     if (this.selectedSubItem === 'floors-management') {
                         this.updatePagedData();
                     }
-                    this.saveData();
                 }
             },
             error: (err) => {
@@ -359,7 +361,8 @@ export class ProductConfigComponent implements OnInit {
     selectSubItem(itemId: string) {
         this.selectedSubItem = itemId;
         this.currentPage = 1;
-        this.loadItemData(itemId);
+        this.searchQuery = ''; // Clear search when navigating to a list
+        this.loadItemData(itemId, true); // Force refresh data on navigation
         this.resetForm();
         this.updatePagedData();
     }
