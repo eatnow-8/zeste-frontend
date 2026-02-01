@@ -1002,6 +1002,7 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   border-radius: 0 !important;
   overflow: hidden !important;
   border: 1px solid var(--card-border) !important;
+  border-bottom: none !important;
   box-shadow: var(--shadow-sm) !important;
   width: 100% !important;
 
@@ -1379,7 +1380,6 @@ mat-divider:has(+ .custom-pagination-container) {
   width: 100%;
   overflow: auto;
   border-radius: 0;
-  border: 1px solid var(--card-border);
   background-color: var(--card-background);
 }
 
