@@ -49,6 +49,8 @@ export class ProductConfigComponent implements OnInit {
 
     public pagedData: ConfigItem[] = [];
 
+    serverSideTotal: number = 0;
+
     configSections = [
         {
             id: 'rooms',
@@ -164,12 +166,32 @@ export class ProductConfigComponent implements OnInit {
         }
     }
 
+    searchQuery: string = '';
+
+    onSearch(query: string) {
+        this.searchQuery = query;
+        this.currentPage = 1;
+        this.loadItemData(this.selectedSubItem!);
+    }
+
+    onClearSearch() {
+        this.searchQuery = '';
+        this.currentPage = 1;
+        this.loadItemData(this.selectedSubItem!);
+    }
+
     private loadFloorsFromApi() {
         this.isLoading = true;
-        this.floorService.getFloors(this.currentPage - 1, this.pageSize).subscribe({
+        const criteria = {
+            floorName: this.searchQuery,
+            page: this.currentPage - 1,
+            size: this.pageSize
+        };
+        this.floorService.searchFloors(criteria).subscribe({
             next: (res) => {
                 this.isLoading = false;
                 if (res.success) {
+                    this.serverSideTotal = res.data.totalCount;
                     this.masterData['floors-management'] = res.data.records.map((r: any) => ({
                         id: r.id,
                         name: r.floorName,
@@ -566,6 +588,9 @@ export class ProductConfigComponent implements OnInit {
 
     /* ------------------- Pagination Logic ------------------- */
     get totalItems(): number {
+        if (this.selectedSubItem === 'floors-management') {
+            return this.serverSideTotal;
+        }
         return this.selectedSubItem ? this.masterData[this.selectedSubItem].length : 0;
     }
 
