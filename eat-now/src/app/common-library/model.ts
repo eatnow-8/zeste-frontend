@@ -147,6 +147,58 @@ export class Floor {
   createdAt?: string;
   updatedAt?: string;
 }
+
+export class RoomType {
+  id?: string;
+  clientId?: string;
+  roomTypeName!: string;
+  noOfBeds!: number;
+  description?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export class Amenity {
+  id?: string;
+  clientId?: string;
+  amenityName!: string;
+  description?: string | null;
+  createdAt?: string;
+  updatedAt?: string | null;
+}
+
+export class Room {
+  id?: string;
+  clientId?: string;
+  floorId!: string;
+  roomTypeId!: string;
+  roomNumber!: string;
+  beds!: number;
+  monthlyRent!: number;
+  securityDeposit!: number;
+  amenityIds!: string[];
+  description?: string;
+  status?: string;
+  floorName?: string;
+  roomTypeName?: string;
+  amenityNames?: string[];
+  createdAt?: string;
+  updatedAt?: string | null;
+}
+
+export class Bed {
+  id?: string;
+  clientId?: string;
+  roomId!: string;
+  bedNumber!: string;
+  status!: string;
+  roomNumber?: string;
+  floorName?: string;
+  roomTypeName?: string;
+  monthlyRent?: number;
+  createdAt?: string;
+  updatedAt?: string | null;
+}
 export class Area {
   area_name!: string;
   noOfTables!: string

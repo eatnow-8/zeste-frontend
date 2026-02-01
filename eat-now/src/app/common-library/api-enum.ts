@@ -67,4 +67,28 @@ export enum APIPath {
     CREATE_FLOOR = "/zestecore/floors/create",
     UPDATE_FLOOR = "/zestecore/floors/update",
     GETALL_FLOOR = "/zestecore/floors/all",
+    SEARCH_FLOOR = "/zestecore/floors/search",
+
+    // ROOM TYPE
+    ROOM_TYPE_CREATE = "/room-types/create",
+    ROOM_TYPE_UPDATE = "/room-types/update",
+    ROOM_TYPE_GET_ALL = "/room-types/all",
+    ROOM_TYPE_SEARCH = "/room-types/search",
+
+    // AMENITIES
+    AMENITY_CREATE = "/amenities/create",
+    AMENITY_UPDATE = "/amenities/update",
+    AMENITY_GET_ALL = "/amenities/all",
+    AMENITY_SEARCH = "/amenities/search",
+
+    // ROOMS
+    ROOM_CREATE = "/rooms/create",
+    ROOM_UPDATE = "/rooms/update",
+    ROOM_GET_ALL = "/rooms/all",
+    ROOM_SEARCH = "/rooms/search",
+
+    // BEDS
+    BED_GET_ALL = "/zestecore/beds/all",
+    BED_UPDATE = "/zestecore/beds/update",
+    BED_SEARCH = "/zestecore/beds/search",
 }

@@ -1,9 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { RoomConfigService, RoomType } from '../../shared/services/room-config.service';
+import { RoomConfigService } from '../../shared/services/room-config.service';
 import { ActivatedRoute } from '@angular/router';
 import { FloorService } from '../../shared/services/floor.service';
-import { Floor } from '../../common-library/model';
+import { RoomTypeService } from '../../shared/services/room-type.service';
+import { AmenityService } from '../../shared/services/amenity.service';
+import { RoomService } from '../../shared/services/room.service';
+import { BedsService } from '../../shared/services/beds.service';
+import { Floor, RoomType, Amenity, Room, Bed } from '../../common-library/model';
 import { ApiService } from '../../common-library/services/api.service';
 
 interface ConfigItem {
@@ -77,15 +81,19 @@ export class ProductConfigComponent implements OnInit {
         }
     ];
 
-    floorsList: string[] = [];
+    floorsList: any[] = [];
     roomTypesList: any[] = [];
     statusOptions: string[] = ['Available', 'Occupied', 'Maintenance'];
-    amenityOptions: string[] = [];
+    amenityOptions: any[] = [];
 
     constructor(
         private fb: FormBuilder,
         private roomService: RoomConfigService,
         private floorService: FloorService,
+        private roomTypeService: RoomTypeService,
+        private amenityService: AmenityService,
+        private roomApiService: RoomService,
+        private bedsService: BedsService,
         private apiService: ApiService,
         private route: ActivatedRoute
     ) {
@@ -123,12 +131,10 @@ export class ProductConfigComponent implements OnInit {
 
     loadAllData() {
         // Data loading is now deferred until the user selects a specific item (Lazy Loading)
-        // This improves initial page load and respects application performance.
     }
 
     private loadItemData(itemId: string) {
         if (this.masterData[itemId] && this.masterData[itemId].length > 0) {
-            // Data already loaded for this session
             return;
         }
 
@@ -136,38 +142,24 @@ export class ProductConfigComponent implements OnInit {
             case 'floors-management':
                 this.loadFloorsFromApi();
                 break;
-
             case 'room-type-management':
-                this.masterData[itemId] = this.loadDetailed('roomTypes_detailed');
-                if (this.masterData[itemId].length === 0) {
-                    const types = this.roomService.getRoomTypes();
-                    this.masterData[itemId] = types.map((t, i) => ({ id: 'RT' + i, name: t.name, extra: t.beds }));
-                }
+                this.loadRoomTypesFromApi();
                 break;
-
             case 'beds-management':
-                this.masterData[itemId] = this.loadDetailed('bedsMaster');
+                this.loadBedsFromApi();
                 break;
-
             case 'amenities-management':
-                this.masterData[itemId] = this.loadDetailed('amenities_detailed_info');
-                if (this.masterData[itemId].length === 0) {
-                    const amenities = this.roomService.getAmenities();
-                    this.masterData[itemId] = amenities.map((a, i) => ({ id: 'AM' + i, name: a }));
-                }
+                this.loadAmenitiesFromApi();
                 break;
-
             case 'maintenance-category':
                 this.masterData[itemId] = this.loadDetailed('maintenanceCategories');
                 break;
-
             case 'expenses-category':
                 this.masterData[itemId] = this.loadDetailed('expenseCategories');
                 break;
-
             case 'room-management':
-                this.masterData[itemId] = this.loadDetailed('rooms_detailed_list');
-                this.levels_onInit();
+                this.loadRoomsFromApi();
+                this.loadDropdownData();
                 break;
         }
     }
@@ -187,6 +179,7 @@ export class ProductConfigComponent implements OnInit {
                     if (this.selectedSubItem === 'floors-management') {
                         this.updatePagedData();
                     }
+                    this.saveData();
                 }
             },
             error: (err) => {
@@ -194,6 +187,134 @@ export class ProductConfigComponent implements OnInit {
                 console.error('Error fetching floors:', err);
                 this.apiService.openSnackBar('Failed to load floors', 'ERROR');
             }
+        });
+    }
+
+    private loadRoomTypesFromApi() {
+        this.isLoading = true;
+        this.roomTypeService.getAllRoomTypes(this.currentPage - 1, this.pageSize).subscribe({
+            next: (res) => {
+                this.isLoading = false;
+                if (res.success) {
+                    this.masterData['room-type-management'] = res.data.records.map((r: any) => ({
+                        id: r.id,
+                        name: r.roomTypeName,
+                        description: r.description,
+                        extra: r.noOfBeds,
+                        ...r
+                    }));
+                    if (this.selectedSubItem === 'room-type-management') {
+                        this.updatePagedData();
+                    }
+                    this.saveData();
+                }
+            },
+            error: (err) => {
+                this.isLoading = false;
+                console.error('Error fetching room types:', err);
+                this.apiService.openSnackBar('Failed to load room types', 'ERROR');
+            }
+        });
+    }
+
+    private loadAmenitiesFromApi() {
+        this.isLoading = true;
+        this.amenityService.getAllAmenities(this.currentPage - 1, this.pageSize).subscribe({
+            next: (res) => {
+                this.isLoading = false;
+                if (res.success) {
+                    this.masterData['amenities-management'] = res.data.records.map((r: any) => ({
+                        id: r.id,
+                        name: r.amenityName,
+                        description: r.description,
+                        ...r
+                    }));
+                    if (this.selectedSubItem === 'amenities-management') {
+                        this.updatePagedData();
+                    }
+                    this.saveData();
+                }
+            },
+            error: (err) => {
+                this.isLoading = false;
+                console.error('Error fetching amenities:', err);
+                this.apiService.openSnackBar('Failed to load amenities', 'ERROR');
+            }
+        });
+    }
+
+    private loadRoomsFromApi() {
+        this.isLoading = true;
+        this.roomApiService.getRooms(this.currentPage - 1, this.pageSize).subscribe({
+            next: (res) => {
+                this.isLoading = false;
+                if (res.success) {
+                    this.masterData['room-management'] = res.data.records.map((r: any) => ({
+                        id: r.id,
+                        name: r.roomNumber,
+                        description: r.description,
+                        extra: r.beds,
+                        type: r.roomTypeName,
+                        floor: r.floorName,
+                        monthlyRent: r.monthlyRent,
+                        status: r.status,
+                        roomNumber: r.roomNumber,
+                        beds: r.beds,
+                        ...r
+                    }));
+                    if (this.selectedSubItem === 'room-management') {
+                        this.updatePagedData();
+                    }
+                    this.saveData();
+                }
+            },
+            error: (err) => {
+                this.isLoading = false;
+                console.error('Error fetching rooms:', err);
+                this.apiService.openSnackBar('Failed to load rooms', 'ERROR');
+            }
+        });
+    }
+
+    private loadBedsFromApi() {
+        this.isLoading = true;
+        (this.bedsService as any).getAllBeds(this.currentPage - 1, this.pageSize).subscribe({
+            next: (res: any) => {
+                this.isLoading = false;
+                if (res.success) {
+                    this.masterData['beds-management'] = res.data.records.map((r: any) => ({
+                        id: r.id,
+                        name: r.bedNumber,
+                        bedNumber: r.bedNumber,
+                        roomNumber: r.roomNumber,
+                        monthlyRent: r.monthlyRent,
+                        status: r.status,
+                        description: `Bed ${r.bedNumber} in Room ${r.roomNumber}`,
+                        ...r
+                    }));
+                    if (this.selectedSubItem === 'beds-management') {
+                        this.updatePagedData();
+                    }
+                    this.saveData();
+                }
+            },
+            error: (err: any) => {
+                this.isLoading = false;
+                console.error('Error fetching beds:', err);
+                this.apiService.openSnackBar('Failed to load beds', 'ERROR');
+            }
+        });
+    }
+
+    private loadDropdownData() {
+        this.floorService.getFloors(0, 100).subscribe(res => {
+            if (res.success) this.floorsList = res.data.records;
+        });
+        this.roomTypeService.getAllRoomTypes(0, 100).subscribe(res => {
+            if (res.success) this.roomTypesList = res.data.records;
+        });
+        this.amenityService.getAllAmenities(0, 100).subscribe(res => {
+            if (res.success) this.amenityOptions = res.data.records;
         });
     }
 
@@ -216,18 +337,9 @@ export class ProductConfigComponent implements OnInit {
     selectSubItem(itemId: string) {
         this.selectedSubItem = itemId;
         this.currentPage = 1;
-
-        // Fetch data only when needed (On-Demand)
         this.loadItemData(itemId);
-
         this.resetForm();
         this.updatePagedData();
-    }
-
-    private levels_onInit() {
-        this.floorsList = this.roomService.getFloors();
-        this.roomTypesList = this.roomService.getRoomTypes();
-        this.amenityOptions = this.roomService.getAmenities();
     }
 
     backToMain() {
@@ -248,15 +360,14 @@ export class ProductConfigComponent implements OnInit {
 
         if (this.selectedSubItem === 'room-management') {
             this.quickAddForm.patchValue({
-                name: item.name || item.roomNumber,
                 roomNumber: item.roomNumber,
-                floor: item.floor,
-                type: item.type,
+                floor: item.floorId,
+                type: item.roomTypeId,
                 beds: item.beds,
                 monthlyRent: item.monthlyRent,
                 securityDeposit: item.securityDeposit,
                 status: item.status,
-                amenities: item.amenities || [],
+                amenities: item.amenityIds || [],
                 description: item.description
             });
         } else {
@@ -288,11 +399,7 @@ export class ProductConfigComponent implements OnInit {
                     floorName: formVal.name,
                     description: formVal.description
                 };
-
-                const floorObs = this.isEditMode
-                    ? this.floorService.updateFloor(floorData)
-                    : this.floorService.createFloor(floorData);
-
+                const floorObs = this.isEditMode ? this.floorService.updateFloor(floorData) : this.floorService.createFloor(floorData);
                 floorObs.subscribe({
                     next: (res) => {
                         if (res.success) {
@@ -311,53 +418,130 @@ export class ProductConfigComponent implements OnInit {
                 return;
             }
 
+            if (this.selectedSubItem === 'room-type-management') {
+                const rtData: RoomType = {
+                    id: this.isEditMode && this.editingId ? this.editingId : undefined,
+                    roomTypeName: formVal.name,
+                    noOfBeds: Number(formVal.extra) || 0,
+                    description: formVal.description
+                };
+                const rtObs = this.isEditMode ? this.roomTypeService.updateRoomType(rtData) : this.roomTypeService.createRoomType(rtData);
+                rtObs.subscribe({
+                    next: (res) => {
+                        if (res.success) {
+                            this.apiService.openSnackBar(res.message || 'Room type saved successfully', 'SUCCESS');
+                            this.loadRoomTypesFromApi();
+                            this.resetForm();
+                        } else {
+                            this.apiService.openSnackBar(res.message || 'Failed to save room type', 'ERROR');
+                        }
+                    },
+                    error: (err) => {
+                        console.error('Error saving room type:', err);
+                        this.apiService.openSnackBar('An error occurred while saving room type', 'ERROR');
+                    }
+                });
+                return;
+            }
+
+            if (this.selectedSubItem === 'amenities-management') {
+                const amenityData: Amenity = {
+                    id: this.isEditMode && this.editingId ? this.editingId : undefined,
+                    amenityName: formVal.name,
+                    description: formVal.description
+                };
+                const amenityObs = this.isEditMode ? this.amenityService.updateAmenity(amenityData) : this.amenityService.createAmenity(amenityData);
+                amenityObs.subscribe({
+                    next: (res) => {
+                        if (res.success) {
+                            this.apiService.openSnackBar(res.message || 'Amenity saved successfully', 'SUCCESS');
+                            this.loadAmenitiesFromApi();
+                            this.resetForm();
+                        } else {
+                            this.apiService.openSnackBar(res.message || 'Failed to save amenity', 'ERROR');
+                        }
+                    },
+                    error: (err) => {
+                        console.error('Error saving amenity:', err);
+                        this.apiService.openSnackBar('An error occurred while saving amenity', 'ERROR');
+                    }
+                });
+                return;
+            }
+
+            if (this.selectedSubItem === 'room-management') {
+                const roomData: any = {
+                    floorId: formVal.floor,
+                    roomTypeId: formVal.type,
+                    roomNumber: formVal.roomNumber,
+                    beds: Number(formVal.beds) || 0,
+                    monthlyRent: Number(formVal.monthlyRent) || 0,
+                    securityDeposit: Number(formVal.securityDeposit) || 0,
+                    amenityIds: formVal.amenities || [],
+                    description: formVal.description,
+                    status: formVal.status?.toUpperCase()
+                };
+
+                if (this.isEditMode && this.editingId) {
+                    roomData.id = this.editingId;
+                }
+
+                const roomObs = this.isEditMode ? this.roomApiService.updateRoom(roomData) : this.roomApiService.createRoom(roomData);
+                roomObs.subscribe({
+                    next: (res) => {
+                        if (res.success) {
+                            this.apiService.openSnackBar(res.message || 'Room saved successfully', 'SUCCESS');
+                            this.loadRoomsFromApi();
+                            this.resetForm();
+                        } else {
+                            this.apiService.openSnackBar(res.message || 'Failed to save room', 'ERROR');
+                        }
+                    },
+                    error: (err) => {
+                        console.error('Error saving room:', err);
+                        this.apiService.openSnackBar('An error occurred while saving room', 'ERROR');
+                    }
+                });
+                return;
+            }
+
+            // Fallback for local storage data
             const itemData: any = {
                 id: this.isEditMode && this.editingId ? this.editingId : 'ITEM_' + Date.now(),
                 ...formVal
             };
-
-            // Ensure name is set for non-room items
-            if (this.selectedSubItem === 'room-management') {
-                itemData.name = formVal.roomNumber;
-            }
-
             if (this.isEditMode && this.editingId) {
                 const index = this.masterData[this.selectedSubItem].findIndex(i => i.id === this.editingId);
-                if (index !== -1) {
-                    this.masterData[this.selectedSubItem][index] = itemData;
-                }
+                if (index !== -1) this.masterData[this.selectedSubItem][index] = itemData;
             } else {
                 this.masterData[this.selectedSubItem].push(itemData);
             }
-
             this.saveData();
             this.updatePagedData();
             this.resetForm();
         }
     }
 
-    onRoomTypeChange(typeName: string) {
-        const type = this.roomTypesList.find(t => t.name === typeName);
+    onRoomTypeChange(typeId: string) {
+        const type = this.roomTypesList.find(t => t.id === typeId);
         if (type) {
-            this.quickAddForm.patchValue({ beds: type.beds });
+            this.quickAddForm.patchValue({ beds: type.noOfBeds });
         }
     }
 
-    onAmenityToggle(amenity: string, selected: boolean) {
+    onAmenityToggle(amenityId: string, selected: boolean) {
         const current = this.quickAddForm.get('amenities')?.value || [];
         if (selected) {
-            this.quickAddForm.patchValue({ amenities: [...current, amenity] });
+            this.quickAddForm.patchValue({ amenities: [...current, amenityId] });
         } else {
-            this.quickAddForm.patchValue({ amenities: current.filter((a: string) => a !== amenity) });
+            this.quickAddForm.patchValue({ amenities: current.filter((a: string) => a !== amenityId) });
         }
     }
 
     saveData() {
         if (!this.selectedSubItem) return;
-
         const data = this.masterData[this.selectedSubItem];
         let detailedKey = '';
-
         switch (this.selectedSubItem) {
             case 'floors-management':
                 detailedKey = 'floors_detailed';
@@ -365,7 +549,7 @@ export class ProductConfigComponent implements OnInit {
                 break;
             case 'room-type-management':
                 detailedKey = 'roomTypes_detailed';
-                const rt: RoomType[] = data.map(i => ({ name: i.name, beds: Number(i.extra) || 0 }));
+                const rt: any[] = data.map(i => ({ name: i.name, beds: Number(i.extra) || 0 }));
                 this.roomService.setRoomTypes(rt);
                 break;
             case 'amenities-management':
@@ -377,10 +561,7 @@ export class ProductConfigComponent implements OnInit {
             case 'expenses-category': detailedKey = 'expenseCategories'; break;
             case 'room-management': detailedKey = 'rooms_detailed_list'; break;
         }
-
-        if (detailedKey) {
-            localStorage.setItem(detailedKey, JSON.stringify(data));
-        }
+        if (detailedKey) localStorage.setItem(detailedKey, JSON.stringify(data));
     }
 
     /* ------------------- Pagination Logic ------------------- */
@@ -407,9 +588,16 @@ export class ProductConfigComponent implements OnInit {
     onPageSizeChange(size: number): void {
         this.pageSize = +size;
         this.currentPage = 1;
-
         if (this.selectedSubItem === 'floors-management') {
             this.loadFloorsFromApi();
+        } else if (this.selectedSubItem === 'room-type-management') {
+            this.loadRoomTypesFromApi();
+        } else if (this.selectedSubItem === 'amenities-management') {
+            this.loadAmenitiesFromApi();
+        } else if (this.selectedSubItem === 'room-management') {
+            this.loadRoomsFromApi();
+        } else if (this.selectedSubItem === 'beds-management') {
+            this.loadBedsFromApi();
         } else {
             this.updatePagedData();
         }
@@ -418,26 +606,27 @@ export class ProductConfigComponent implements OnInit {
     goToPage(page: number): void {
         if (page < 1 || page > this.totalPages) return;
         this.currentPage = page;
-
         if (this.selectedSubItem === 'floors-management') {
             this.loadFloorsFromApi();
+        } else if (this.selectedSubItem === 'room-type-management') {
+            this.loadRoomTypesFromApi();
+        } else if (this.selectedSubItem === 'amenities-management') {
+            this.loadAmenitiesFromApi();
+        } else if (this.selectedSubItem === 'room-management') {
+            this.loadRoomsFromApi();
+        } else if (this.selectedSubItem === 'beds-management') {
+            this.loadBedsFromApi();
         } else {
             this.updatePagedData();
         }
     }
 
     prevPage(): void {
-        if (this.currentPage > 1) {
-            this.currentPage--;
-            this.updatePagedData();
-        }
+        this.goToPage(this.currentPage - 1);
     }
 
     nextPage(): void {
-        if (this.currentPage < this.totalPages) {
-            this.currentPage++;
-            this.updatePagedData();
-        }
+        this.goToPage(this.currentPage + 1);
     }
 
     updatePagedData(): void {
@@ -445,10 +634,7 @@ export class ProductConfigComponent implements OnInit {
             this.pagedData = [];
             return;
         }
-
-        if (this.selectedSubItem === 'floors-management') {
-            // Data is already paginated by API mapping, but we slice for safety 
-            // and because updatePagedData is called from different places.
+        if (['floors-management', 'room-type-management', 'amenities-management', 'room-management', 'beds-management'].includes(this.selectedSubItem)) {
             this.pagedData = this.masterData[this.selectedSubItem];
         } else {
             const start = (this.currentPage - 1) * this.pageSize;
@@ -479,6 +665,9 @@ export class ProductConfigComponent implements OnInit {
         }
         if (this.selectedSubItem === 'room-management') {
             return ['roomNumber', 'type', 'floor', 'monthlyRent', 'status', 'actions'];
+        }
+        if (this.selectedSubItem === 'beds-management') {
+            return ['bedNumber', 'roomNumber', 'status'];
         }
         return ['name', 'description', 'actions'];
     }

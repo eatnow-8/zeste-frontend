@@ -56,4 +56,16 @@ export class FloorService {
         };
         return this.apiService.doPost(APIPath.GETALL_FLOOR, payload);
     }
+
+    /**
+     * Search floors
+     * @param criteria Search criteria
+     * @returns Observable of the response
+     */
+    searchFloors(criteria: { floorName?: string, page: number, size: number }): Observable<any> {
+        const payload = {
+            requestObject: criteria
+        };
+        return this.apiService.doPost(APIPath.SEARCH_FLOOR, payload);
+    }
 }
