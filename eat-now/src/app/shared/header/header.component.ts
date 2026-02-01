@@ -15,6 +15,7 @@ import { ThemeService } from '../services/theme.service';
 import { LayoutService } from '../services/layout.service';
 import { TranslateService } from '@ngx-translate/core';
 import { UamService } from '../../uam/services/uam.service';
+import { LoginService } from '../../auth/login.service';
 import { finalize } from 'rxjs/operators';
 
 type NotificationType = 'info' | 'success' | 'warning' | 'error';
@@ -40,9 +41,9 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   isMobile = false;
   isTablet = false;
 
-  userName = 'Lokesh Kumar';
-  userRole = 'Admin';
-  userEmail = 'lokesh.kumar@zeste.com';
+  userName = '';
+  userRole = '';
+  userEmail = '';
   userAvatar: string | null = null;
 
   loggedInUser = '';
@@ -59,7 +60,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     private readonly theme: ThemeService,
     public layout: LayoutService,
     private translate: TranslateService,
-    private uamService: UamService
+    private uamService: UamService,
+    private loginService: LoginService
   ) {
     this.currentLang = this.translate.currentLang || this.translate.defaultLang || 'en';
   }
@@ -104,9 +106,17 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private initializeUser(): void {
-    this.loggedInUser = sessionStorage.getItem('loggedInUser') || '';
-    if (this.loggedInUser && !this.userName) {
-      this.userName = this.formatUserName(this.loggedInUser);
+    const session = this.loginService.getUserSession();
+    if (session) {
+      this.userName = this.formatUserName(session.username);
+      this.userRole = session.roles.length > 0 ? session.roles[0] : 'User';
+      this.userEmail = session.username; // Assuming username is email or similar
+    } else {
+      // Fallback or secondary check
+      this.loggedInUser = sessionStorage.getItem('loggedInUser') || '';
+      if (this.loggedInUser) {
+        this.userName = this.formatUserName(this.loggedInUser);
+      }
     }
   }
 

@@ -1,5 +1,6 @@
 // dashboard.component.ts
 import { Component, OnInit } from '@angular/core';
+import { LoginService } from '../../auth/login.service';
 import { ChartConfiguration, ChartData } from 'chart.js';
 
 @Component({
@@ -8,7 +9,7 @@ import { ChartConfiguration, ChartData } from 'chart.js';
   styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardComponent implements OnInit {
-  userName = 'Lokesh Kumar';
+  userName = '';
   currentDate = new Date();
   occupancyFilter = 'Last 6 Months';
 
@@ -190,16 +191,39 @@ export class DashboardComponent implements OnInit {
   };
 
   greeting = 'Good day';
+  private readonly DEFAULT_USER = 'Guest';
 
-  constructor() { }
+  constructor(private loginService: LoginService) { }
 
   ngOnInit(): void {
+    this.initializeUser();
     this.setGreeting();
     // Update every minute for time and greeting consistency
     setInterval(() => {
       this.currentDate = new Date();
+      this.initializeUser();
       this.setGreeting();
     }, 60000);
+  }
+
+  private initializeUser(): void {
+    const session = this.loginService.getUserSession();
+    if (session) {
+      this.userName = this.formatUserName(session.username);
+    } else {
+      this.userName = this.DEFAULT_USER;
+    }
+  }
+
+  private formatUserName(name: string): string {
+    if (!name) return '';
+    // Handle email-like usernames
+    const namePart = name.includes('@') ? name.split('@')[0] : name;
+    return namePart
+      .replace(/[._]/g, ' ')
+      .split(' ')
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(' ');
   }
 
   private setGreeting(): void {

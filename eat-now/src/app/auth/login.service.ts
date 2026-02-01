@@ -106,10 +106,13 @@ export class LoginService {
     // Decode token and create user session
     const decodedToken = this.decodeToken(data.token);
     if (decodedToken) {
+      // Prioritize roles from API response data if available, otherwise use from token
+      const userRoles = (data.roles && data.roles.length > 0) ? data.roles : (decodedToken.roles || []);
+
       const userSession: UserSession = {
         username: decodedToken.sub,
         token: data.token,
-        roles: decodedToken.roles || [],
+        roles: userRoles,
         clientId: decodedToken.clientId,
         issuedAt: new Date(decodedToken.iat * 1000),
         expiresAt: new Date(decodedToken.exp * 1000),
