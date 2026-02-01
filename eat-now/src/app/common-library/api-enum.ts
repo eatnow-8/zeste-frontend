@@ -91,4 +91,23 @@ export enum APIPath {
     BED_GET_ALL = "/zestecore/beds/all",
     BED_UPDATE = "/zestecore/beds/update",
     BED_SEARCH = "/zestecore/beds/search",
+
+    // MEAL TYPE
+    MEAL_TYPE_SAVE = "/zestecore/mealtype/save",
+    MEAL_TYPE_UPDATE = "/zestecore/mealtype/update",
+    MEAL_TYPE_LIST = "/zestecore/mealtype/list",
+    MEAL_TYPE_INQUIRY = "/zestecore/mealtype/inquiry",
+
+    // MENU ITEM
+    MENU_ITEM_SAVE = "/zestecore/menuitem/save",
+    MENU_ITEM_UPDATE = "/zestecore/menuitem/update",
+    MENU_ITEM_LIST = "/zestecore/menuitem/list",
+    MENU_ITEM_INQUIRY = "/zestecore/menuitem/inquiry",
+
+    // HOSTEL MENU (Weekly/Date)
+    HOSTEL_MENU_SAVE = "/zestecore/hostelmenu/save",
+    HOSTEL_MENU_LIST = "/zestecore/hostelmenu/list",
+    HOSTEL_MENU_INQUIRY = "/zestecore/hostelmenu/inquiry",
+    HOSTEL_MENU_SEARCH = "/zestecore/hostelmenu/search",
+    HOSTEL_MENU_UPDATE = "/zestecore/hostelmenu/update",
 }

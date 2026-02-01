@@ -1,6 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatCheckboxChange } from '@angular/material/checkbox';
+import { HostelMenuService, HostelMenuRequest, MenuType, DayOfWeek } from '../menu/services/hostel-menu.service';
+import { MenuItemService } from '../menu/services/menu-item.service';
+import { MealTypeService, MealType } from '../menu/services/meal-type.service';
+import { ApiService } from '../../common-library/services/api.service';
+import { finalize } from 'rxjs/operators';
+import { DatePipe } from '@angular/common';
 
 export type MenuRecurrence = 'ONE_TIME' | 'DAILY' | 'WEEKLY' | 'MONTHLY';
 export type MenuStatus = 'AVAILABLE' | 'COMPLETED';
@@ -11,32 +17,11 @@ export interface MenuItem {
   id: string;
   itemName: string;
   description?: string;
+  mealTypeId: string;
   mealType: string;
   itemType: ItemType;
   isAvailable: boolean;
   imageUrl?: string;
-}
-
-export interface MenuItemInMenu {
-  itemId: string;
-  status: MenuStatus;
-}
-
-export interface HostelMenuPayload {
-  mode: MenuMode;
-  startDate?: Date | null;
-  dayOfWeek?: number | null;
-  endDate?: Date | null;
-  mealType: string;
-  recurrence: MenuRecurrence;
-  serveFrom?: string | null;
-  serveTo?: string | null;
-  items: MenuItemInMenu[];
-}
-
-export interface PublishedMenu extends HostelMenuPayload {
-  id: number;
-  status: MenuStatus;
 }
 
 export interface DayOfWeekOption {
@@ -68,84 +53,9 @@ export class MenuListComponent implements OnInit {
     { value: 6, label: 'Saturday', short: 'Sat' }
   ];
 
-  // Mock data
-  allMenuItems: MenuItem[] = [
-    {
-      id: 'M001',
-      itemName: 'Margherita Pizza',
-      description: 'Classic pizza with fresh mozzarella and basil',
-      mealType: 'Lunch',
-      itemType: 'VEG',
-      isAvailable: true,
-      imageUrl: 'assets/images/menu/margherita.jpg'
-    },
-    {
-      id: 'M002',
-      itemName: 'Butter Chicken',
-      description: 'Creamy tomato-based curry with tender chicken',
-      mealType: 'Dinner',
-      itemType: 'NON_VEG',
-      isAvailable: true,
-      imageUrl: 'assets/images/menu/butter-chicken.jpg'
-    },
-    {
-      id: 'M003',
-      itemName: 'Masala Dosa',
-      description: 'Crispy crepe with spicy potato filling',
-      mealType: 'Breakfast',
-      itemType: 'VEG',
-      isAvailable: true,
-      imageUrl: 'assets/images/menu/masala-dosa.jpg'
-    },
-    {
-      id: 'M004',
-      itemName: 'Egg Bhurji',
-      description: 'Spicy scrambled eggs with onions and spices',
-      mealType: 'Breakfast',
-      itemType: 'EGG',
-      isAvailable: true,
-      imageUrl: 'assets/images/menu/egg-bhurji.jpg'
-    },
-    {
-      id: 'M005',
-      itemName: 'Paneer Tikka',
-      description: 'Grilled cottage cheese with spices',
-      mealType: 'Dinner',
-      itemType: 'VEG',
-      isAvailable: true,
-      imageUrl: 'assets/images/menu/paneer-tikka.jpg'
-    },
-    {
-      id: 'M006',
-      itemName: 'Idli Sambar',
-      description: 'Steamed rice cakes with lentil soup',
-      mealType: 'Breakfast',
-      itemType: 'VEG',
-      isAvailable: true,
-      imageUrl: 'assets/images/menu/idli.jpg'
-    },
-    {
-      id: 'M007',
-      itemName: 'Chicken Biryani',
-      description: 'Fragrant basmati rice with spiced chicken',
-      mealType: 'Lunch',
-      itemType: 'NON_VEG',
-      isAvailable: true,
-      imageUrl: 'assets/images/menu/biryani.jpg'
-    },
-    {
-      id: 'M008',
-      itemName: 'Samosa',
-      description: 'Crispy pastry with spiced potato filling',
-      mealType: 'Snacks',
-      itemType: 'VEG',
-      isAvailable: true,
-      imageUrl: 'assets/images/menu/samosa.jpg'
-    }
-  ];
-
-  availableMealTypes: string[] = ['Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Beverages'];
-
+  // Data state
+  allMenuItems: MenuItem[] = [];
+  mealTypeFilterOptions: string[] = ['All'];
   filteredItems: MenuItem[] = [];
   searchText = '';
   selectedItemIds = new Set<string>();
@@ -160,44 +70,56 @@ export class MenuListComponent implements OnInit {
   defaultImage = 'assets/images/menu/placeholder-food.jpg';
 
   // Right panel data
-  publishedMenus: PublishedMenu[] = [];
-  menusForSelectedDate: PublishedMenu[] = [];
-  menusForSelectedDay: PublishedMenu[] = [];
-  menuItemsCache: Record<number, { menuItem: MenuItem; status: MenuStatus }[]> = {};
+  publishedMenus: any[] = [];
+  menusForSelectedDate: any[] = [];
+  menusForSelectedDay: any[] = [];
+  menuItemsCache: Record<string, { menuItem: MenuItem; status: MenuStatus }[]> = {};
 
   // For day view - selected day in right panel
   selectedViewDay = 1;
 
-  private nextMenuId = 1;
-  editingMenuId: number | null = null;
+  isLoading = false;
+  editingMenuId: string | null = null;
 
-  // ========================================
-  // PAGINATION & LIST VIEW PROPERTIES
-  // ========================================
-  
   // Pagination
   currentPage = 1;
   pageSize = 10;
   pageSizeOptions: number[] = [5, 10, 25, 50];
-  
+
   // Filter
   selectedMealTypeFilter = 'All';
-  mealTypeFilterOptions: string[] = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Beverages'];
 
-  constructor(private fb: FormBuilder) {}
+  private dayMap: Record<number, DayOfWeek> = {
+    0: 'SUNDAY', 1: 'MONDAY', 2: 'TUESDAY', 3: 'WEDNESDAY', 4: 'THURSDAY', 5: 'FRIDAY', 6: 'SATURDAY'
+  };
+
+  private reverseDayMap: Record<string, number> = {
+    'SUNDAY': 0, 'MONDAY': 1, 'TUESDAY': 2, 'WEDNESDAY': 3, 'THURSDAY': 4, 'FRIDAY': 5, 'SATURDAY': 6
+  };
+
+  constructor(
+    private fb: FormBuilder,
+    private hostelMenuService: HostelMenuService,
+    private menuItemService: MenuItemService,
+    private mealTypeService: MealTypeService,
+    private apiService: ApiService,
+    private datePipe: DatePipe
+  ) { }
 
   ngOnInit(): void {
     this.menuForm = this.fb.group({
       date: [new Date(), Validators.required],
       dayOfWeek: [1],
-      mealType: ['Breakfast', Validators.required],
+      mealTypeId: ['', Validators.required],
       recurrence: ['ONE_TIME' as MenuRecurrence, Validators.required],
       validTill: [null],
       serveFrom: ['08:00'],
       serveTo: ['09:30']
     });
 
-    this.menuForm.get('mealType')!.valueChanges.subscribe(() => {
+    this.loadInitialData();
+
+    this.menuForm.get('mealTypeId')!.valueChanges.subscribe(() => {
       this.selectedItemIds.clear();
       this.applyFilters();
     });
@@ -216,9 +138,62 @@ export class MenuListComponent implements OnInit {
     });
 
     this.applyFilters();
-    this.refreshMenusForSelectedDate();
-    this.refreshMenusForSelectedDay();
   }
+
+  async loadInitialData() {
+    this.isLoading = true;
+    try {
+      // 1. Load Meal Types
+      const mealTypesRes: any = await this.mealTypeService.listMealType(0, 100).toPromise();
+      if (mealTypesRes.success) {
+        this.availableMealTypesData = mealTypesRes.data.records || [];
+        if (this.availableMealTypesData.length > 0) {
+          this.menuForm.patchValue({ mealTypeId: this.availableMealTypesData[0].id });
+        }
+      }
+
+      // 2. Load Menu Items
+      const itemsRes: any = await this.menuItemService.listMenuItem(0, 1000).toPromise();
+      if (itemsRes.success) {
+        const records = itemsRes.data.records || [];
+        this.allMenuItems = records.map((rec: any) => ({
+          id: rec.id,
+          itemName: rec.itemNameEn,
+          description: rec.descriptionEn,
+          mealTypeId: rec.mealTypeId,
+          mealType: this.availableMealTypesData.find(t => t.id === rec.mealTypeId)?.name || 'Unknown',
+          itemType: rec.itemType,
+          isAvailable: rec.active,
+          imageUrl: rec.imageUrl
+        }));
+      }
+
+      // 3. Load Published Menus
+      this.loadPublishedMenus();
+
+    } catch (error) {
+      console.error('Error loading initial data:', error);
+      this.apiService.openSnackBar('Failed to load menu configuration', 'ERROR');
+    } finally {
+      this.isLoading = false;
+      this.applyFilters();
+    }
+  }
+
+  loadPublishedMenus() {
+    this.hostelMenuService.listMenu(0, 100).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.publishedMenus = res.data.records || [];
+          this.refreshMenusForSelectedDate();
+          this.refreshMenusForSelectedDay();
+        }
+      }
+    });
+  }
+
+  availableMealTypesData: MealType[] = [];
+  get availableMealTypes() { return this.availableMealTypesData.map(t => t.name); }
 
   // ========================================
   // PAGINATION COMPUTED PROPERTIES
@@ -226,10 +201,8 @@ export class MenuListComponent implements OnInit {
 
   /** Get filtered menu items based on meal type filter */
   get filteredMenuItems(): MenuItem[] {
-    if (this.selectedMealTypeFilter === 'All') {
-      return this.allMenuItems;
-    }
-    return this.allMenuItems.filter(item => item.mealType === this.selectedMealTypeFilter);
+    const mealTypeId = this.menuForm.get('mealTypeId')?.value;
+    return this.allMenuItems.filter(item => !mealTypeId || item.mealTypeId === mealTypeId);
   }
 
   /** Get paginated menu items for current page */
@@ -265,7 +238,7 @@ export class MenuListComponent implements OnInit {
   get pageNumbers(): number[] {
     const pages: number[] = [];
     const maxVisiblePages = 5;
-    
+
     if (this.totalPages <= maxVisiblePages) {
       for (let i = 1; i <= this.totalPages; i++) {
         pages.push(i);
@@ -273,16 +246,16 @@ export class MenuListComponent implements OnInit {
     } else {
       let startPage = Math.max(1, this.currentPage - 2);
       let endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
-      
+
       if (endPage - startPage < maxVisiblePages - 1) {
         startPage = Math.max(1, endPage - maxVisiblePages + 1);
       }
-      
+
       for (let i = startPage; i <= endPage; i++) {
         pages.push(i);
       }
     }
-    
+
     return pages;
   }
 
@@ -323,11 +296,11 @@ export class MenuListComponent implements OnInit {
 
   /** Open filter dropdown/modal */
   onFilter(): void {
-    // Cycle through filter options or open a dropdown
-    const currentIndex = this.mealTypeFilterOptions.indexOf(this.selectedMealTypeFilter);
-    const nextIndex = (currentIndex + 1) % this.mealTypeFilterOptions.length;
-    this.selectedMealTypeFilter = this.mealTypeFilterOptions[nextIndex];
-    this.currentPage = 1; // Reset to first page when filter changes
+    const currentIndex = this.availableMealTypesData.findIndex(t => t.id === this.selectedMealTypeFilter);
+    const options = ['All', ...this.availableMealTypesData.map(t => t.id)];
+    const optIdx = options.indexOf(this.selectedMealTypeFilter);
+    this.selectedMealTypeFilter = options[(optIdx + 1) % options.length] as string;
+    this.currentPage = 1;
   }
 
   /** Reset all filters */
@@ -360,12 +333,12 @@ export class MenuListComponent implements OnInit {
   onDeleteMenu(id: string): void {
     if (confirm('Are you sure you want to delete this menu item?')) {
       this.allMenuItems = this.allMenuItems.filter(item => item.id !== id);
-      
+
       // Adjust current page if necessary
       if (this.pagedMenuItems.length === 0 && this.currentPage > 1) {
         this.currentPage--;
       }
-      
+
       console.log('Deleted menu item with id:', id);
     }
   }
@@ -376,7 +349,7 @@ export class MenuListComponent implements OnInit {
     this.menuMode = mode;
     this.editingMenuId = null;
     this.selectedItemIds.clear();
-    
+
     if (mode === 'DAY_OF_WEEK') {
       this.menuForm.patchValue({ recurrence: 'WEEKLY' });
       this.selectedViewDay = this.menuForm.get('dayOfWeek')!.value;
@@ -395,12 +368,12 @@ export class MenuListComponent implements OnInit {
   // ---------- LEFT PANEL: filtering & card selection ----------
 
   applyFilters(): void {
-    const mealType = this.menuForm.get('mealType')!.value;
+    const mealTypeId = this.menuForm.get('mealTypeId')!.value;
     const text = this.searchText.trim().toLowerCase();
 
     this.filteredItems = this.allMenuItems
       .filter(i => i.isAvailable)
-      .filter(i => !mealType || i.mealType === mealType)
+      .filter(i => !mealTypeId || i.mealTypeId === mealTypeId)
       .filter(i => {
         if (!text) return true;
         return (
@@ -450,7 +423,7 @@ export class MenuListComponent implements OnInit {
     this.menuForm.reset({
       date: today,
       dayOfWeek: 1,
-      mealType: 'Breakfast',
+      mealTypeId: this.availableMealTypesData[0]?.id || '',
       recurrence: 'ONE_TIME',
       validTill: null,
       serveFrom: '08:00',
@@ -473,56 +446,43 @@ export class MenuListComponent implements OnInit {
 
     const formValue = this.menuForm.value;
 
-    if (this.menuMode === 'DATE' && formValue.recurrence !== 'ONE_TIME' && !formValue.validTill) {
-      this.menuForm.get('validTill')?.setErrors({ required: true });
-      this.menuForm.get('validTill')?.markAsTouched();
-      return;
-    }
-
     if (!this.selectedItemIds.size) {
-      alert('Please select at least one item for this menu.');
+      this.apiService.openSnackBar('Please select at least one item for this menu.', 'WARN');
       return;
     }
 
-    const items: MenuItemInMenu[] = Array.from(this.selectedItemIds).map(id => ({
-      itemId: id,
-      status: 'AVAILABLE' as MenuStatus
-    }));
-
-    const payload: HostelMenuPayload = {
-      mode: this.menuMode,
-      startDate: this.menuMode === 'DATE' ? formValue.date : null,
-      dayOfWeek: this.menuMode === 'DAY_OF_WEEK' ? formValue.dayOfWeek : null,
-      endDate: this.menuMode === 'DATE' && formValue.recurrence !== 'ONE_TIME' ? formValue.validTill : null,
-      mealType: formValue.mealType,
-      recurrence: this.menuMode === 'DAY_OF_WEEK' ? 'WEEKLY' : formValue.recurrence,
-      serveFrom: formValue.serveFrom,
-      serveTo: formValue.serveTo,
-      items
+    const payload: HostelMenuRequest = {
+      menuType: this.menuMode as MenuType,
+      mealTypeId: formValue.mealTypeId,
+      fromTime: formValue.serveFrom,
+      tillTime: formValue.serveTo,
+      itemIds: Array.from(this.selectedItemIds),
+      active: true
     };
 
-    if (this.editingMenuId != null) {
-      const idx = this.publishedMenus.findIndex(m => m.id === this.editingMenuId);
-      if (idx > -1) {
-        const currentStatus = this.publishedMenus[idx].status;
-        this.publishedMenus[idx] = { ...payload, id: this.editingMenuId, status: currentStatus };
-        delete this.menuItemsCache[this.editingMenuId];
-      }
+    if (this.menuMode === 'DATE') {
+      payload.menuDate = this.datePipe.transform(formValue.date, 'yyyy-MM-dd')!;
     } else {
-      const newMenu: PublishedMenu = {
-        id: this.nextMenuId++,
-        status: 'AVAILABLE',
-        ...payload
-      };
-      this.publishedMenus.push(newMenu);
+      payload.dayOfWeek = this.dayMap[formValue.dayOfWeek];
     }
 
-    this.editingMenuId = null;
-    this.clearSelection();
-    this.searchText = '';
-    this.applyFilters();
-    this.refreshMenusForSelectedDate();
-    this.refreshMenusForSelectedDay();
+    this.isLoading = true;
+    const obs = this.editingMenuId
+      ? this.hostelMenuService.updateMenu({ ...payload, id: this.editingMenuId })
+      : this.hostelMenuService.saveMenu(payload);
+
+    obs.pipe(finalize(() => this.isLoading = false)).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.apiService.openSnackBar(`Menu ${this.editingMenuId ? 'updated' : 'created'} successfully`, 'SUCCESS');
+          this.clearAll();
+          this.loadPublishedMenus();
+        }
+      },
+      error: (err) => {
+        this.apiService.openSnackBar('Error saving menu schedule', 'ERROR');
+      }
+    });
   }
 
   // ---------- RIGHT PANEL: DATE MODE ----------
@@ -534,9 +494,15 @@ export class MenuListComponent implements OnInit {
       return;
     }
 
+    const dateStr = this.datePipe.transform(selectedDate, 'yyyy-MM-dd');
+
     const list = this.publishedMenus
-      .filter(m => m.mode === 'DATE' && this.isMenuEffectiveOnDate(m, selectedDate))
-      .sort((a, b) => this.mealOrder(a.mealType) - this.mealOrder(b.mealType));
+      .filter(m => m.menuType === 'DATE' && m.menuDate === dateStr && m.active !== false)
+      .map(m => ({
+        ...m,
+        mealTypeName: this.availableMealTypesData.find(t => t.id === m.mealTypeId)?.name || 'Unknown'
+      }))
+      .sort((a, b) => this.mealOrder(a.mealTypeId) - this.mealOrder(b.mealTypeId));
 
     this.menusForSelectedDate = list;
     this.buildMenuItemsCache(list);
@@ -545,22 +511,27 @@ export class MenuListComponent implements OnInit {
   // ---------- RIGHT PANEL: DAY OF WEEK MODE ----------
 
   private refreshMenusForSelectedDay(): void {
+    const dayStr = this.dayMap[this.selectedViewDay];
     const list = this.publishedMenus
-      .filter(m => m.mode === 'DAY_OF_WEEK' && m.dayOfWeek === this.selectedViewDay)
-      .sort((a, b) => this.mealOrder(a.mealType) - this.mealOrder(b.mealType));
+      .filter(m => m.menuType === 'WEEKLY' && m.dayOfWeek === dayStr && m.active !== false)
+      .map(m => ({
+        ...m,
+        mealTypeName: this.availableMealTypesData.find(t => t.id === m.mealTypeId)?.name || 'Unknown'
+      }))
+      .sort((a, b) => this.mealOrder(a.mealTypeId) - this.mealOrder(b.mealTypeId));
 
     this.menusForSelectedDay = list;
     this.buildMenuItemsCache(list);
   }
 
-  private buildMenuItemsCache(menus: PublishedMenu[]): void {
+  private buildMenuItemsCache(menus: any[]): void {
     for (const m of menus) {
       if (!this.menuItemsCache[m.id]) {
         const arr: { menuItem: MenuItem; status: MenuStatus }[] = [];
-        for (const mi of m.items) {
-          const item = this.allMenuItems.find(i => i.id === mi.itemId);
+        for (const itemId of m.itemIds) {
+          const item = this.allMenuItems.find(i => i.id === itemId);
           if (item) {
-            arr.push({ menuItem: item, status: mi.status });
+            arr.push({ menuItem: item, status: m.active ? 'AVAILABLE' : 'COMPLETED' });
           }
         }
         this.menuItemsCache[m.id] = arr;
@@ -570,15 +541,12 @@ export class MenuListComponent implements OnInit {
 
   // ---------- STATUS CHANGES ----------
 
-  onStatusChange(menu: PublishedMenu, status: MenuStatus): void {
+  onStatusChange(menu: any, status: MenuStatus): void {
+    // This could call an API to update status if needed
     menu.status = status;
   }
 
-  onItemStatusChange(menu: PublishedMenu, itemId: string, status: MenuStatus): void {
-    const item = menu.items.find(i => i.itemId === itemId);
-    if (item) {
-      item.status = status;
-    }
+  onItemStatusChange(menu: any, itemId: string, status: MenuStatus): void {
     const cachedArr = this.menuItemsCache[menu.id];
     if (cachedArr) {
       const found = cachedArr.find(x => x.menuItem.id === itemId);
@@ -590,49 +558,52 @@ export class MenuListComponent implements OnInit {
 
   // ---------- EDIT / DELETE ----------
 
-  onEditPublished(menu: PublishedMenu): void {
+  onEditPublished(menu: any): void {
     this.editingMenuId = menu.id;
-    this.menuMode = menu.mode;
+    this.menuMode = menu.menuType;
 
-    if (menu.mode === 'DATE') {
+    if (menu.menuType === 'DATE') {
       this.menuForm.patchValue(
         {
-          date: menu.startDate ? new Date(menu.startDate) : new Date(),
-          mealType: menu.mealType,
-          recurrence: menu.recurrence,
-          validTill: menu.endDate ? new Date(menu.endDate) : null,
-          serveFrom: menu.serveFrom || '',
-          serveTo: menu.serveTo || ''
+          date: menu.menuDate ? new Date(menu.menuDate) : new Date(),
+          mealTypeId: menu.mealTypeId,
+          serveFrom: menu.fromTime?.substring(0, 5) || '',
+          serveTo: menu.tillTime?.substring(0, 5) || ''
         },
         { emitEvent: false }
       );
     } else {
       this.menuForm.patchValue(
         {
-          dayOfWeek: menu.dayOfWeek,
-          mealType: menu.mealType,
-          recurrence: 'WEEKLY',
-          serveFrom: menu.serveFrom || '',
-          serveTo: menu.serveTo || ''
+          dayOfWeek: this.reverseDayMap[menu.dayOfWeek],
+          mealTypeId: menu.mealTypeId,
+          serveFrom: menu.fromTime?.substring(0, 5) || '',
+          serveTo: menu.tillTime?.substring(0, 5) || ''
         },
         { emitEvent: false }
       );
+      this.selectedViewDay = this.reverseDayMap[menu.dayOfWeek];
     }
 
     this.applyFilters();
-    this.selectedItemIds = new Set(menu.items.map(i => i.itemId));
+    this.selectedItemIds = new Set(menu.itemIds);
   }
 
-  onDeletePublished(id: number): void {
+  onDeletePublished(id: string): void {
     if (!confirm('Remove this menu from the schedule?')) return;
-    this.publishedMenus = this.publishedMenus.filter(m => m.id !== id);
-    delete this.menuItemsCache[id];
-    if (this.editingMenuId === id) {
-      this.editingMenuId = null;
-      this.clearSelection();
-    }
-    this.refreshMenusForSelectedDate();
-    this.refreshMenusForSelectedDay();
+    this.isLoading = true;
+    this.hostelMenuService.updateMenu({ id, active: false }).subscribe({
+      next: (res) => {
+        this.apiService.openSnackBar('Menu removed from schedule', 'SUCCESS');
+        delete this.menuItemsCache[id];
+        if (this.editingMenuId === id) {
+          this.editingMenuId = null;
+          this.clearSelection();
+        }
+        this.loadPublishedMenus();
+      },
+      error: () => this.isLoading = false
+    });
   }
 
   // ---------- HELPERS ----------
@@ -648,39 +619,19 @@ export class MenuListComponent implements OnInit {
     return option ? option.label : rec;
   }
 
-  getMenuItemsCount(menuId: number): number {
+  getMenuItemsCount(menuId: string): number {
     const items = this.menuItemsCache[menuId];
     return items ? items.length : 0;
   }
 
-  getMenuItems(menuId: number): { menuItem: MenuItem; status: MenuStatus }[] {
+  getMenuItems(menuId: string): { menuItem: MenuItem; status: MenuStatus }[] {
     return this.menuItemsCache[menuId] || [];
   }
 
-  private normalizeDate(d: Date): Date {
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  }
 
-  private isMenuEffectiveOnDate(menu: PublishedMenu, day: Date): boolean {
-    if (!menu.startDate) return false;
-    
-    const target = this.normalizeDate(day);
-    const start = this.normalizeDate(new Date(menu.startDate));
-    const end = menu.endDate ? this.normalizeDate(new Date(menu.endDate)) : null;
 
-    if (target < start) return false;
-    if (end && target > end) return false;
-
-    switch (menu.recurrence) {
-      case 'ONE_TIME': return target.getTime() === start.getTime();
-      case 'DAILY': return true;
-      case 'WEEKLY': return target.getDay() === start.getDay();
-      case 'MONTHLY': return target.getDate() === start.getDate();
-      default: return false;
-    }
-  }
-
-  private mealOrder(meal: string): number {
+  private mealOrder(mealTypeId: string): number {
+    const meal = this.availableMealTypesData.find(t => t.id === mealTypeId)?.name || '';
     const order: Record<string, number> = {
       Breakfast: 1,
       Lunch: 2,
@@ -695,7 +646,7 @@ export class MenuListComponent implements OnInit {
     return item.id;
   }
 
-  trackByPublishedId(_: number, m: PublishedMenu): number {
+  trackByPublishedId(_: number, m: any): string {
     return m.id;
   }
 
@@ -708,7 +659,8 @@ export class MenuListComponent implements OnInit {
   }
 
   getMenuCountForDay(day: number): number {
-    return this.publishedMenus.filter(m => m.mode === 'DAY_OF_WEEK' && m.dayOfWeek === day).length;
+    const dayStr = this.dayMap[day];
+    return this.publishedMenus.filter(m => m.menuType === 'WEEKLY' && m.dayOfWeek === dayStr && m.active !== false).length;
   }
 
   /** Get selected date for display */

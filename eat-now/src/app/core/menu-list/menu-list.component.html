@@ -103,8 +103,9 @@
                 <div class="filter-field">
                     <label class="field-label">Meal Type</label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <mat-select formControlName="mealType">
-                            <mat-option *ngFor="let type of availableMealTypes" [value]="type">{{ type }}</mat-option>
+                        <mat-select formControlName="mealTypeId">
+                            <mat-option *ngFor="let type of availableMealTypesData" [value]="type.id">{{ type.name
+                                }}</mat-option>
                         </mat-select>
                     </mat-form-field>
                 </div>
@@ -197,7 +198,7 @@
                         <div class="summary-info">
                             <div class="meal-title">
                                 <mat-icon>restaurant</mat-icon>
-                                <span>{{ m.mealType }}</span>
+                                <span>{{ m.mealTypeName }}</span>
                             </div>
                             <div class="time-range">
                                 <mat-icon>schedule</mat-icon>
@@ -271,7 +272,7 @@
                         <div class="summary-info">
                             <div class="meal-title">
                                 <mat-icon>restaurant</mat-icon>
-                                <span>{{ m.mealType }}</span>
+                                <span>{{ m.mealTypeName }}</span>
                             </div>
                             <div class="time-range">
                                 <mat-icon>schedule</mat-icon>

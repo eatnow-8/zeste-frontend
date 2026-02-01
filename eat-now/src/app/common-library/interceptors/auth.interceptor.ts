@@ -38,7 +38,11 @@ export class AuthInterceptor implements HttpInterceptor {
         '/room-types',
         '/amenities',
         '/rooms',
-        '/zestecore/beds'
+        '/zestecore/beds',
+        '/mealtype',
+        '/menuitem',
+        '/hostelmenu',
+        '/menu'
     ];
 
     constructor(

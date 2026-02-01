@@ -1,13 +1,16 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
+import { Component, ElementRef, ViewChild, OnInit, Inject } from '@angular/core';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { MealTypeService, MealType } from '../menu/services/meal-type.service';
+import { ApiService } from '../../common-library/services/api.service';
 
 export type ItemType = 'VEG' | 'NON_VEG' | 'EGG';
 
 export interface MenuItem {
+  id?: string;
   itemName: string;
   description: string;
-  mealType: string;
+  mealTypeId: string;
   itemType: ItemType;
   isAvailable: boolean;
   imageFile?: File;
@@ -19,7 +22,7 @@ export interface MenuItem {
   templateUrl: './menu-modal.component.html',
   styleUrls: ['./menu-modal.component.scss']
 })
-export class MenuModalComponent {
+export class MenuModalComponent implements OnInit {
   @ViewChild('itemImageInput') itemImageInput!: ElementRef<HTMLInputElement>;
 
   // Item type options for template
@@ -30,11 +33,12 @@ export class MenuModalComponent {
   ];
 
   newMealType = '';
+  newMealDescription = '';
 
   menu: MenuItem = {
     itemName: '',
     description: '',
-    mealType: '',
+    mealTypeId: '',
     itemType: 'VEG',
     isAvailable: true
   };
@@ -42,17 +46,50 @@ export class MenuModalComponent {
   imagePreviewUrl: SafeUrl | null = null;
 
   // Meal Type Configuration
-  availableMealTypes: string[] = ['Breakfast', 'Lunch', 'Dinner'];
+  availableMealTypes: MealType[] = [];
   showMealConfig = false;
+  isLoadingMealTypes = false;
 
   constructor(
     public dialogRef: MatDialogRef<MenuModalComponent>,
-    private sanitizer: DomSanitizer
-  ) {}
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    private sanitizer: DomSanitizer,
+    private mealTypeService: MealTypeService,
+    private apiService: ApiService
+  ) {
+    if (data && data.menu) {
+      this.menu = { ...data.menu };
+      if (this.menu.imageUrl) {
+        this.imagePreviewUrl = this.menu.imageUrl;
+      }
+    }
+  }
 
-  // ✅ ADD THIS METHOD
-  trackByMealType(index: number, type: string): string {
-    return type;
+  ngOnInit(): void {
+    this.loadMealTypes();
+  }
+
+  /**
+   * Fetch all meal types from the API
+   */
+  loadMealTypes(): void {
+    this.isLoadingMealTypes = true;
+    this.mealTypeService.listMealType(0, 100).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.availableMealTypes = res.data.records || [];
+        }
+        this.isLoadingMealTypes = false;
+      },
+      error: (err) => {
+        this.isLoadingMealTypes = false;
+        this.apiService.openSnackBar('Failed to load meal types', 'ERROR');
+      }
+    });
+  }
+
+  trackByMealType(index: number, type: MealType): string {
+    return type.id || index.toString();
   }
 
   openMealTypeConfig(): void {
@@ -66,7 +103,7 @@ export class MenuModalComponent {
   onImageSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
-    
+
     if (file && file.type.startsWith('image/') && file.size <= 2 * 1024 * 1024) {
       this.menu.imageFile = file;
       const reader = new FileReader();
@@ -77,26 +114,48 @@ export class MenuModalComponent {
       };
       reader.readAsDataURL(file);
     } else if (file) {
-      alert('Please select a valid image under 2MB');
+      this.apiService.openSnackBar('Please select a valid image under 2MB', 'ERROR');
     }
   }
 
+  /**
+   * Save a new meal type through the API
+   */
   addMealType(): void {
     const trimmed = this.newMealType.trim();
-    if (trimmed && !this.availableMealTypes.includes(trimmed)) {
-      this.availableMealTypes.push(trimmed);
-      this.newMealType = '';
+    if (!trimmed) return;
+
+    const exists = this.availableMealTypes.some(t => t.name.toLowerCase() === trimmed.toLowerCase());
+    if (exists) {
+      this.apiService.openSnackBar('Meal type already exists', 'WARN');
+      return;
     }
+
+    const payload: Partial<MealType> = {
+      name: trimmed,
+      description: this.newMealDescription || `${trimmed} meal`
+    };
+
+    this.mealTypeService.saveMealType(payload).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.availableMealTypes.push(res.data);
+          this.newMealType = '';
+          this.newMealDescription = '';
+          this.apiService.openSnackBar('Meal type added successfully', 'SUCCESS');
+        }
+      },
+      error: (err) => {
+        this.apiService.openSnackBar('Failed to save meal type', 'ERROR');
+      }
+    });
   }
 
-  removeMealType(type: string): void {
-    if (this.availableMealTypes.length === 1) return;
-
-    this.availableMealTypes = this.availableMealTypes.filter(t => t !== type);
-
-    // If deleted type was selected, clear selection
-    if (this.menu.mealType === type) {
-      this.menu.mealType = '';
+  removeMealType(type: MealType): void {
+    // Soft remove from local list for now if delete API not available
+    this.availableMealTypes = this.availableMealTypes.filter(t => t.id !== type.id);
+    if (this.menu.mealTypeId === type.id) {
+      this.menu.mealTypeId = '';
     }
   }
 
@@ -113,15 +172,17 @@ export class MenuModalComponent {
   }
 
   onSave(): void {
+    // Return the selected meal type object along with menu
+    const selectedType = this.availableMealTypes.find(t => t.id === this.menu.mealTypeId);
     const payload = {
       ...this.menu,
-      availableMealTypes: this.availableMealTypes
+      mealTypeName: selectedType?.name || ''
     };
     this.dialogRef.close(payload);
   }
 
   /** Check if form is valid */
   get isFormValid(): boolean {
-    return !!(this.menu.itemName?.trim() && this.menu.mealType);
+    return !!(this.menu.itemName?.trim() && this.menu.mealTypeId);
   }
 }

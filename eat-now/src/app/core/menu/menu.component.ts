@@ -1,12 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MenuModalComponent } from '../menu-modal/menu-modal.component';
+import { MenuItemService, MenuItemRequest } from './services/menu-item.service';
+import { MealTypeService, MealType } from './services/meal-type.service';
+import { ApiService } from '../../common-library/services/api.service';
 
 export interface MenuItem {
   id: string;
   itemName: string;
   description?: string;
-  mealType: string;        // e.g., Breakfast, Lunch, Snacks
+  mealTypeId: string;
+  mealTypeName?: string;
   itemType: 'VEG' | 'NON_VEG' | 'EGG';
   isAvailable: boolean;
   imageUrl?: string;
@@ -17,114 +21,114 @@ export interface MenuItem {
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.scss'
 })
-export class MenuComponent {
-  // Real menu data – in real app this will come from API.
-  public allMenuItems: MenuItem[] = [
-    {
-      id: 'M001',
-      itemName: 'Margherita Pizza',
-      description: 'Classic pizza with fresh mozzarella and basil',
-      mealType: 'Lunch',
-      itemType: 'VEG',
-      isAvailable: true,
-      imageUrl: 'assets/images/menu/margherita.jpg'
-    },
-    {
-      id: 'M002',
-      itemName: 'Butter Chicken',
-      description: 'Creamy tomato-based curry with tender chicken',
-      mealType: 'Dinner',
-      itemType: 'NON_VEG',
-      isAvailable: true,
-      imageUrl: 'assets/images/menu/butter-chicken.jpg'
-    },
-    {
-      id: 'M003',
-      itemName: 'Masala Dosa',
-      description: 'Crispy crepe with spicy potato filling',
-      mealType: 'Breakfast',
-      itemType: 'VEG',
-      isAvailable: true,
-      imageUrl: 'assets/images/menu/masala-dosa.jpg'
-    },
-    {
-      id: 'M004',
-      itemName: 'Egg Bhurji',
-      description: 'Spicy scrambled eggs with onions and spices',
-      mealType: 'Breakfast',
-      itemType: 'EGG',
-      isAvailable: false,
-      imageUrl: 'assets/images/menu/egg-bhurji.jpg'
-    }
-  ];
+export class MenuComponent implements OnInit {
+  public allMenuItems: MenuItem[] = [];
+  public availableMealTypes: MealType[] = [];
 
   public selectedMealTypeFilter: string = 'All';
-  public availableMealTypes: string[] = ['Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Beverages'];
 
   public pageSizeOptions = [5, 10, 25];
   public pageSize = 5;
   public currentPage = 1;
+  public totalItems = 0;
+  public isLoading = false;
 
-  public filteredMenuItems: MenuItem[] = [];
   public pagedMenuItems: MenuItem[] = [];
   public displayedColumns: string[] = ['itemName', 'mealType', 'itemType', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog) { }
+  constructor(
+    private dialog: MatDialog,
+    private menuItemService: MenuItemService,
+    private mealTypeService: MealTypeService,
+    private apiService: ApiService
+  ) { }
 
   ngOnInit(): void {
-    this.applyFilters();
+    this.loadInitialData();
   }
 
-  // --- Pagination Getters ---
-  get totalItems() { return this.filteredMenuItems.length; }
+  /**
+   * Load Meal Types first, then Menu Items to ensure mapping works
+   */
+  async loadInitialData() {
+    this.isLoading = true;
+    try {
+      // First fetch meal types
+      const mealTypesRes: any = await this.mealTypeService.listMealType(0, 100).toPromise();
+      if (mealTypesRes && mealTypesRes.success) {
+        this.availableMealTypes = mealTypesRes.data.records || [];
+      }
+
+      this.loadMenuItems();
+    } catch (error) {
+      console.error('Error loading initial data:', error);
+      this.apiService.openSnackBar('Failed to load menu data', 'ERROR');
+      this.isLoading = false;
+    }
+  }
+
+  loadMenuItems() {
+    this.isLoading = true;
+    this.menuItemService.listMenuItem(this.currentPage - 1, this.pageSize).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          const records = res.data.records || [];
+          this.allMenuItems = records.map((rec: any) => ({
+            id: rec.id,
+            itemName: rec.itemNameEn,
+            description: rec.descriptionEn,
+            mealTypeId: rec.mealTypeId,
+            mealTypeName: this.availableMealTypes.find(t => t.id === rec.mealTypeId)?.name || 'Unknown',
+            itemType: rec.itemType,
+            isAvailable: rec.available,
+            imageUrl: rec.imageUrl
+          }));
+          this.totalItems = res.data.totalCount || 0;
+          this.pagedMenuItems = [...this.allMenuItems]; // In API mode, paged items are what we get from API
+        }
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.apiService.openSnackBar('Failed to fetch menu items', 'ERROR');
+      }
+    });
+  }
+
+  // --- Pagination ---
   get totalPages() { return Math.max(1, Math.ceil(this.totalItems / this.pageSize)); }
   get showingFrom() { return this.totalItems === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1; }
   get showingTo() { return Math.min(this.currentPage * this.pageSize, this.totalItems); }
-  get pageNumbers() { return Array.from({ length: this.totalPages }, (_, i) => i + 1); }
-
-  // --- Filter & Pagination
-  applyFilters() {
-    let filtered = this.allMenuItems;
-
-    if (this.selectedMealTypeFilter !== 'All') {
-      filtered = filtered.filter(item => item.mealType === this.selectedMealTypeFilter);
-    }
-
-    this.filteredMenuItems = filtered;
-    this.currentPage = 1;
-    this.updatePagedItems();
-  }
-
-  updatePagedItems() {
-    const start = (this.currentPage - 1) * this.pageSize;
-    const end = start + this.pageSize;
-    this.pagedMenuItems = this.filteredMenuItems.slice(start, end);
+  get pageNumbers() {
+    const pages = [];
+    for (let i = 1; i <= this.totalPages; i++) pages.push(i);
+    return pages;
   }
 
   onPageSizeChange(size: number) {
     this.pageSize = size;
     this.currentPage = 1;
-    this.updatePagedItems();
+    this.loadMenuItems();
   }
 
   goToPage(page: number) {
     if (page >= 1 && page <= this.totalPages) {
       this.currentPage = page;
-      this.updatePagedItems();
+      this.loadMenuItems();
     }
   }
 
   prevPage() {
     if (this.currentPage > 1) {
       this.currentPage--;
-      this.updatePagedItems();
+      this.loadMenuItems();
     }
   }
 
   nextPage() {
     if (this.currentPage < this.totalPages) {
       this.currentPage++;
-      this.updatePagedItems();
+      this.loadMenuItems();
     }
   }
 
@@ -137,8 +141,7 @@ export class MenuComponent {
       position: { right: '0', top: '0' },
       panelClass: 'custom-dialog-container',
       data: {
-        menu: null,
-        availableMealTypes: this.availableMealTypes
+        menu: null
       },
       hasBackdrop: true,
       backdropClass: 'cdk-overlay-dark-backdrop',
@@ -146,17 +149,35 @@ export class MenuComponent {
       autoFocus: false
     });
 
-    dialogRef.afterClosed().subscribe((result: MenuItem) => {
+    dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
-        result.id = 'M' + String(this.allMenuItems.length + 1).padStart(3, '0');
-        this.allMenuItems.push(result);
+        this.saveMenuItem(result);
+      }
+    });
+  }
 
-        if (!this.availableMealTypes.includes(result.mealType)) {
-          this.availableMealTypes.push(result.mealType);
-          this.availableMealTypes.sort();
+  private saveMenuItem(data: any) {
+    const request: MenuItemRequest = {
+      itemNameEn: data.itemName,
+      descriptionEn: data.description,
+      mealTypeId: data.mealTypeId,
+      itemType: data.itemType,
+      imageUrl: data.imageUrl || ''
+    };
+
+    this.isLoading = true;
+    this.menuItemService.saveMenuItem(request).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.apiService.openSnackBar('Menu item saved successfully', 'SUCCESS');
+          this.loadMenuItems();
+        } else {
+          this.isLoading = false;
         }
-
-        this.applyFilters();
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.apiService.openSnackBar('Error saving menu item', 'ERROR');
       }
     });
   }
@@ -169,43 +190,73 @@ export class MenuComponent {
       position: { right: '0', top: '0' },
       panelClass: 'custom-dialog-container',
       data: {
-        menu: { ...item },
-        availableMealTypes: this.availableMealTypes
+        menu: { ...item }
       },
       hasBackdrop: true,
       backdropClass: 'cdk-overlay-dark-backdrop'
     });
 
-    dialogRef.afterClosed().subscribe((result: MenuItem) => {
+    dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
-        const index = this.allMenuItems.findIndex(m => m.id === item.id);
-        if (index > -1) {
-          this.allMenuItems[index] = result;
-          this.applyFilters();
+        this.updateMenuItem(result);
+      }
+    });
+  }
+
+  private updateMenuItem(data: any) {
+    const request: Partial<MenuItemRequest> = {
+      id: data.id,
+      itemNameEn: data.itemName,
+      descriptionEn: data.description,
+      mealTypeId: data.mealTypeId,
+      itemType: data.itemType,
+      imageUrl: data.imageUrl,
+      available: data.isAvailable
+    };
+
+    this.isLoading = true;
+    this.menuItemService.updateMenuItem(request).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.apiService.openSnackBar('Menu item updated successfully', 'SUCCESS');
+          this.loadMenuItems();
+        } else {
+          this.isLoading = false;
         }
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.apiService.openSnackBar('Error updating menu item', 'ERROR');
       }
     });
   }
 
   onDeleteMenu(id: string) {
-    if (confirm('Delete this menu item permanently?')) {
-      this.allMenuItems = this.allMenuItems.filter(m => m.id !== id);
-      this.applyFilters();
+    if (confirm('Are you sure you want to disable this menu item?')) {
+      // Assuming a soft delete or deactivation via update
+      this.isLoading = true;
+      this.menuItemService.updateMenuItem({ id, active: false }).subscribe({
+        next: (res) => {
+          this.apiService.openSnackBar('Menu item deactivated', 'SUCCESS');
+          this.loadMenuItems();
+        },
+        error: (err) => {
+          this.isLoading = false;
+          this.apiService.openSnackBar('Error deleting menu item', 'ERROR');
+        }
+      });
     }
   }
 
   onFilter() {
-    const order = ['All', ...this.availableMealTypes];
-    const idx = order.indexOf(this.selectedMealTypeFilter);
-    this.selectedMealTypeFilter = order[(idx + 1) % order.length];
-    this.applyFilters();
+    // This could be updated to call the API with mealTypeId filter
+    this.apiService.openSnackBar('Filter by meal type is coming soon through API', 'INFO');
   }
 
   onReset() {
     this.selectedMealTypeFilter = 'All';
-    this.pageSize = this.pageSizeOptions[0];
     this.currentPage = 1;
-    this.applyFilters();
+    this.loadMenuItems();
   }
 
   trackById(_: number, item: MenuItem) {

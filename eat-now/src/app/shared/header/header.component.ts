@@ -92,13 +92,31 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
       this.uamService.inquiryUser(username).subscribe({
         next: (res) => {
           if (res.success && res.data && res.data.content && res.data.content.length > 0) {
-            const userData = res.data.content[0];
-            // Update UI with real data from inquiry API
-            this.userName = this.formatUserName(userData.username);
-            this.userEmail = userData.email;
-            this.userRole = userData.roleNames && userData.roleNames.length > 0
-              ? userData.roleNames[0]
-              : 'User';
+            // Robustly find the user that matches the current username
+            const matchingUser = res.data.content.find(u =>
+              u.username.toLowerCase() === username.toLowerCase() ||
+              u.email?.toLowerCase() === username.toLowerCase()
+            );
+
+            if (matchingUser) {
+              const rawData = matchingUser as any;
+              // Prioritize Full Name or First + Last Name if they exist in the response
+              if (rawData.fullName) {
+                this.userName = rawData.fullName;
+              } else if (rawData.firstName || rawData.lastName) {
+                this.userName = `${rawData.firstName || ''} ${rawData.lastName || ''}`.trim();
+              } else {
+                // Fallback to formatted username
+                this.userName = this.formatUserName(matchingUser.username);
+              }
+
+              this.userEmail = matchingUser.email;
+              this.userRole = matchingUser.roleNames && matchingUser.roleNames.length > 0
+                ? matchingUser.roleNames[0]
+                : this.userRole;
+            } else {
+              console.warn(`User ${username} not found in inquiry results. Falling back to session data.`);
+            }
           }
         },
         error: (err) => {

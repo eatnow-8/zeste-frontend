@@ -71,21 +71,29 @@ export class UserProfileComponent implements OnInit {
                 next: (res) => {
                     this.isLoading = false;
                     if (res.success && res.data && res.data.content && res.data.content.length > 0) {
-                        const userData = res.data.content[0];
-                        this.user = {
-                            name: userData.username,
-                            email: userData.email,
-                            mobile: this.user.mobile, // Mobile not in UamUser model for now
-                            role: userData.roleNames && userData.roleNames.length > 0 ? userData.roleNames[0] : 'User',
-                            status: userData.active ? 'Active' : 'Inactive',
-                            avatar: ''
-                        };
+                        // Find the exact user in the response
+                        const matchingUser = res.data.content.find(u =>
+                            u.username.toLowerCase() === username.toLowerCase() ||
+                            u.email?.toLowerCase() === username.toLowerCase()
+                        );
 
-                        this.profileForm.patchValue({
-                            name: this.user.name,
-                            email: this.user.email,
-                            role: this.user.role
-                        });
+                        if (matchingUser) {
+                            const rawData = matchingUser as any;
+                            this.user = {
+                                name: rawData.fullName || (rawData.firstName ? `${rawData.firstName} ${rawData.lastName || ''}`.trim() : matchingUser.username),
+                                email: matchingUser.email,
+                                mobile: rawData.mobile || this.user.mobile,
+                                role: matchingUser.roleNames && matchingUser.roleNames.length > 0 ? matchingUser.roleNames[0] : 'User',
+                                status: matchingUser.active ? 'Active' : 'Inactive',
+                                avatar: ''
+                            };
+
+                            this.profileForm.patchValue({
+                                name: this.user.name,
+                                email: this.user.email,
+                                role: this.user.role
+                            });
+                        }
                     }
                 },
                 error: (err) => {

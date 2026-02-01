@@ -1,0 +1,60 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiService } from '../../../common-library/services/api.service';
+import { APIPath } from '../../../common-library/api-enum';
+
+export interface MenuItemRequest {
+    id?: string;
+    mealTypeId?: string;
+    itemNameEn?: string;
+    descriptionEn?: string;
+    itemType?: 'VEG' | 'NON_VEG' | 'EGG';
+    imageUrl?: string;
+    active?: boolean;
+    available?: boolean;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class MenuItemService {
+
+    constructor(private apiService: ApiService) { }
+
+    /**
+     * Save a new menu item
+     * @param menuItem MenuItem data
+     */
+    saveMenuItem(menuItem: MenuItemRequest): Observable<any> {
+        const request = { requestObject: menuItem };
+        return this.apiService.doPost(APIPath.MENU_ITEM_SAVE, request);
+    }
+
+    /**
+     * Update an existing menu item
+     * @param menuItem MenuItem data with ID
+     */
+    updateMenuItem(menuItem: Partial<MenuItemRequest>): Observable<any> {
+        const request = { requestObject: menuItem };
+        return this.apiService.doPost(APIPath.MENU_ITEM_UPDATE, request);
+    }
+
+    /**
+     * List all menu items with pagination
+     * @param page Page number
+     * @param size Page size
+     */
+    listMenuItem(page: number, size: number): Observable<any> {
+        const request = { requestObject: { page, size } };
+        return this.apiService.doPost(APIPath.MENU_ITEM_LIST, request);
+    }
+
+    /**
+     * Inquire details of a specific menu item
+     * @param id Menu item ID
+     */
+    inquiryMenuItem(id: string): Observable<any> {
+        const request = { requestObject: { id } };
+        return this.apiService.doPost(APIPath.MENU_ITEM_INQUIRY, request);
+    }
+}
