@@ -14,6 +14,8 @@ import { takeUntil } from 'rxjs/operators';
 import { ThemeService } from '../services/theme.service';
 import { LayoutService } from '../services/layout.service';
 import { TranslateService } from '@ngx-translate/core';
+import { UamService } from '../../uam/services/uam.service';
+import { finalize } from 'rxjs/operators';
 
 type NotificationType = 'info' | 'success' | 'warning' | 'error';
 
@@ -56,7 +58,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     private readonly router: Router,
     private readonly theme: ThemeService,
     public layout: LayoutService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private uamService: UamService
   ) {
     this.currentLang = this.translate.currentLang || this.translate.defaultLang || 'en';
   }
@@ -228,8 +231,21 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   logout(): void {
-    sessionStorage.clear();
-    localStorage.removeItem('authToken');
-    this.router.navigate(['/login']);
+    const username = sessionStorage.getItem('loggedInUser') || 'admin';
+
+    this.uamService.logout(username).pipe(
+      finalize(() => {
+        sessionStorage.clear();
+        localStorage.removeItem('authToken');
+        this.router.navigate(['/login']);
+      })
+    ).subscribe({
+      next: (res) => {
+        console.log('Logout successful:', res.message);
+      },
+      error: (err) => {
+        console.error('Logout error:', err);
+      }
+    });
   }
 }

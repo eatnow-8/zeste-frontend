@@ -14,7 +14,9 @@ import {
     UamPrivilegeResponse,
     UamUser,
     UamSingleUserResponse,
-    UamUserInquiryRequest
+    UamUserInquiryRequest,
+    UamLogoutRequest,
+    UamLogoutResponse
 } from '../models/uam.models';
 
 /**
@@ -138,6 +140,25 @@ export class UamService {
 
         this.loadingSubject.next(true);
         return this.http.post<GetAllUsersResponse>(apiUrl, requestBody, {
+            headers: this.createHttpHeaders()
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
+     * Logout the current user
+     * @param username The username of the user to logout
+     */
+    logout(username: string): Observable<UamLogoutResponse> {
+        const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.AUTH_LOGOUT}`;
+        const requestBody: UamLogoutRequest = {
+            requestObject: { username }
+        };
+
+        this.loadingSubject.next(true);
+        return this.http.post<UamLogoutResponse>(apiUrl, requestBody, {
             headers: this.createHttpHeaders()
         }).pipe(
             catchError(error => this.handleError(error)),

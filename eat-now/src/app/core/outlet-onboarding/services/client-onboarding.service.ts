@@ -10,7 +10,10 @@ import {
     ClientOnboardingResponse,
     FileUploadResponse,
     GetAllOnboardingRequest,
-    GetAllOnboardingResponse
+    GetAllOnboardingResponse,
+    ClientOnboardingUpdateRequest,
+    ClientOnboardingInquiryRequest,
+    ClientOnboardingSingleResponse
 } from '../models/onboarding.models';
 
 /**
@@ -142,6 +145,48 @@ export class ClientOnboardingService {
                     }
                 }
             }),
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
+     * Update client onboarding record
+     * 
+     * @param updateData - Update request data containing clientId and changed fields
+     * @returns Observable with updated onboarding response
+     */
+    updateOnboarding(updateData: ClientOnboardingUpdateRequest): Observable<ClientOnboardingSingleResponse> {
+        const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_UPDATE}`;
+
+        this.loadingSubject.next(true);
+
+        return this.http.post<ClientOnboardingSingleResponse>(apiUrl, updateData, {
+            headers: this.createHttpHeaders(false)
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
+     * Inquiry client onboarding by client ID
+     * 
+     * @param clientId - The client ID to fetch
+     * @returns Observable with single onboarding record
+     */
+    inquiryOnboarding(clientId: string): Observable<ClientOnboardingSingleResponse> {
+        const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_INQUIRY}`;
+
+        const request: ClientOnboardingInquiryRequest = {
+            requestObject: clientId
+        };
+
+        this.loadingSubject.next(true);
+
+        return this.http.post<ClientOnboardingSingleResponse>(apiUrl, request, {
+            headers: this.createHttpHeaders(false)
+        }).pipe(
             catchError(error => this.handleError(error)),
             finalize(() => this.loadingSubject.next(false))
         );

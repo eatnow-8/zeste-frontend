@@ -94,3 +94,15 @@ export interface UamSingleRoleResponse {
     status: number;
     success: boolean;
 }
+
+export interface UamLogoutRequest {
+    requestObject: {
+        username: string;
+    };
+}
+
+export interface UamLogoutResponse {
+    message: string;
+    status: number;
+    success: boolean;
+}

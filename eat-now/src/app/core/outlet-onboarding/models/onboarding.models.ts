@@ -112,10 +112,6 @@ export interface ApiBaseResponse<T> {
     success: boolean;
 }
 
-/**
- * File Upload Response
- * Response for file/photo upload endpoints
- */
 export interface FileUploadResponse {
     data: {
         fileUrl: string;
@@ -125,4 +121,29 @@ export interface FileUploadResponse {
     status: number;
     success: boolean;
 }
+
+/**
+ * Client Onboarding Update Request
+ */
+export interface ClientOnboardingUpdateRequest {
+    requestObject: {
+        clientId: string;
+        hostelName: string;
+        city: string;
+        state: string;
+        pincode: string;
+        ownerFullName: string;
+        ownerPhone: string;
+        addressLine1: string;
+    };
+}
+
+/**
+ * Client Onboarding Inquiry Request
+ */
+export interface ClientOnboardingInquiryRequest {
+    requestObject: string; // The clientId
+}
+
+export type ClientOnboardingSingleResponse = ApiBaseResponse<ClientOnboardingResponseData>;
 

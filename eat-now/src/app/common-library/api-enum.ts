@@ -6,6 +6,7 @@ export enum APIPath {
 
     // Authentication - UAM
     AUTH_LOGIN = "/auth/login",
+    AUTH_LOGOUT = "/auth/logout",
     AUTH_CHANGE_PASSWORD = "/auth/change-password",
     UAM_USERS_GET_ALL = "/users/get-all",
     UAM_USERS_CREATE = "/users/create",
@@ -19,6 +20,8 @@ export enum APIPath {
 
     // Client Onboarding - Zeste Core
     CLIENT_ONBOARDING_CREATE = "/onboarding/create",
+    CLIENT_ONBOARDING_UPDATE = "/onboarding/update",
+    CLIENT_ONBOARDING_INQUIRY = "/onboarding/get",
     CLIENT_ONBOARDING_UPLOAD_PHOTOS = "/onboarding/upload-photos",
     CLIENT_ONBOARDING_UPLOAD_DOCUMENT = "/onboarding/upload-document",
     CLIENT_ONBOARDING_GET_ALL = "/onboarding/all",
