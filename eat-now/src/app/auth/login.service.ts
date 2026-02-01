@@ -37,6 +37,7 @@ export class LoginService {
   private readonly USER_SESSION_KEY = 'zeste_user_session';
   private readonly FORCE_PASSWORD_CHANGE_KEY = 'zeste_force_pwd_change';
   private readonly LOGIN_PWD_KEY = 'zeste_login_pwd';
+  private readonly CLIENT_ID_KEY = 'zeste_client_id';
 
   constructor(
     private http: HttpClient,
@@ -112,6 +113,11 @@ export class LoginService {
       // Prioritize roles from API response data if available, otherwise use from token
       const userRoles = (data.roles && data.roles.length > 0) ? data.roles : (decodedToken.roles || []);
 
+      // Store client ID from token
+      if (decodedToken.clientId) {
+        sessionStorage.setItem(this.CLIENT_ID_KEY, decodedToken.clientId);
+      }
+
       const userSession: UserSession = {
         username: decodedToken.sub,
         token: data.token,
@@ -161,8 +167,14 @@ export class LoginService {
    */
   private decodeToken(token: string): DecodedToken | null {
     try {
-      const payload = token.split('.')[1];
-      const decodedPayload = atob(payload);
+      if (!token) return null;
+      const parts = token.split('.');
+      if (parts.length < 2) return null;
+
+      const base64Url = parts[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const padding = '='.repeat((4 - base64.length % 4) % 4);
+      const decodedPayload = atob(base64 + padding);
       return JSON.parse(decodedPayload);
     } catch (error) {
       console.error('Error decoding token:', error);

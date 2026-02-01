@@ -93,8 +93,14 @@ export class TokenService {
      */
     decodeTokenPayload(token: string): any | null {
         try {
-            const base64Payload = token.split('.')[1];
-            const decodedPayload = atob(base64Payload);
+            if (!token) return null;
+            const parts = token.split('.');
+            if (parts.length < 2) return null;
+
+            const base64Url = parts[1];
+            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            const padding = '='.repeat((4 - base64.length % 4) % 4);
+            const decodedPayload = atob(base64 + padding);
             return JSON.parse(decodedPayload);
         } catch (error) {
             console.error('Error decoding token:', error);

@@ -32,6 +32,15 @@ export class AuthInterceptor implements HttpInterceptor {
         '/auth/reset-password'
     ];
 
+    // Endpoints that require X-CLIENT-ID header (Product Config APIs)
+    private readonly PRODUCT_CONFIG_ENDPOINTS = [
+        '/zestecore/floors',
+        '/room-types',
+        '/amenities',
+        '/rooms',
+        '/zestecore/beds'
+    ];
+
     constructor(
         private tokenService: TokenService,
         private router: Router
@@ -67,11 +76,30 @@ export class AuthInterceptor implements HttpInterceptor {
      * @returns Cloned request with auth headers
      */
     private addAuthHeaders(request: HttpRequest<any>, token: string): HttpRequest<any> {
-        return request.clone({
-            setHeaders: {
-                Authorization: `Bearer ${token}`
+        const headers: { [key: string]: string } = {
+            Authorization: `Bearer ${token}`
+        };
+
+        // Add X-CLIENT-ID for product configuration endpoints
+        if (this.isProductConfigEndpoint(request.url)) {
+            const clientId = this.tokenService.getClientId();
+            if (clientId) {
+                headers['X-CLIENT-ID'] = clientId;
             }
+        }
+
+        return request.clone({
+            setHeaders: headers
         });
+    }
+
+    /**
+     * Check if the endpoint is product config related
+     * @param url - Request URL
+     * @returns boolean
+     */
+    private isProductConfigEndpoint(url: string): boolean {
+        return this.PRODUCT_CONFIG_ENDPOINTS.some(endpoint => url.includes(endpoint));
     }
 
     /**
