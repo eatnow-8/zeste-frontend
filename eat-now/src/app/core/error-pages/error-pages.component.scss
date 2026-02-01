@@ -1,0 +1,215 @@
+@import '../../../styles-variables.scss';
+
+.error-container {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    background: transparent;
+
+    .error-content {
+        max-width: 800px;
+        width: 100%;
+        padding: 4rem;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(45, 212, 191, 0.2);
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .illustration-wrapper {
+        margin-bottom: 3rem;
+        position: relative;
+
+        &::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 20px;
+            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+            border-radius: 50%;
+        }
+
+        .error-illustration {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.15));
+            animation: float 4s ease-in-out infinite;
+        }
+    }
+
+    .display-error {
+        font-size: 3.5rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        font-family: 'Outfit', sans-serif;
+        margin: 0;
+
+        .separator {
+            opacity: 0.3;
+            font-weight: 300;
+        }
+
+        .code-text {
+            letter-spacing: -2px;
+        }
+
+        .title-text {
+            font-size: 2.5rem;
+            font-weight: 600;
+        }
+    }
+
+    .gradient-text {
+        background: linear-gradient(135deg, #1A365D 0%, #2DD4BF 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .error-title {
+        color: #1A365D;
+    }
+
+    .error-message {
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.6;
+    }
+
+    .btn-home,
+    .btn-back {
+        padding: 0.8rem 2rem;
+        font-weight: 600;
+        border-radius: 12px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+        mat-icon {
+            margin-right: 8px;
+        }
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(45, 212, 191, 0.2);
+        }
+    }
+
+    // Decorative backgrounds
+    .decorative-elements {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 1;
+        }
+
+        .circle-1 {
+            width: 300px;
+            height: 300px;
+            background: rgba(45, 212, 191, 0.1);
+            top: 10%;
+            left: 5%;
+        }
+
+        .circle-2 {
+            width: 400px;
+            height: 400px;
+            background: rgba(26, 54, 93, 0.05);
+            bottom: 5%;
+            right: 10%;
+        }
+
+        .circle-3 {
+            width: 200px;
+            height: 200px;
+            background: rgba(244, 63, 94, 0.05);
+            top: 40%;
+            right: 20%;
+        }
+    }
+}
+
+// Animations
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.8s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// Responsive
+@include mobile {
+    .error-container {
+        padding: 1rem;
+
+        .error-content {
+            padding: 2rem;
+        }
+
+        .display-error {
+            font-size: 2rem;
+            flex-direction: column;
+            gap: 0.5rem;
+
+            .separator {
+                display: none;
+            }
+
+            .title-text {
+                font-size: 1.5rem;
+            }
+        }
+
+        .actions {
+            flex-direction: column;
+            width: 100%;
+
+            button {
+                width: 100%;
+            }
+        }
+    }
+}

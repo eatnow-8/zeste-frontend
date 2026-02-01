@@ -8,7 +8,13 @@ import { APIPath } from '../../common-library/api-enum';
 import {
     UamRequest,
     GetAllUsersResponse,
-    GetAllRolesResponse
+    GetAllRolesResponse,
+    UamRole,
+    UamSingleRoleResponse,
+    UamPrivilegeResponse,
+    UamUser,
+    UamSingleUserResponse,
+    UamUserInquiryRequest
 } from '../models/uam.models';
 
 /**
@@ -81,6 +87,65 @@ export class UamService {
     }
 
     /**
+     * Create a new user
+     * @param user User data
+     */
+    createUser(user: UamUser): Observable<UamSingleUserResponse> {
+        const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_USERS_CREATE}`;
+        const requestBody = { requestObject: user };
+
+        this.loadingSubject.next(true);
+        return this.http.post<UamSingleUserResponse>(apiUrl, requestBody, {
+            headers: this.createHttpHeaders()
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
+     * Update an existing user
+     * @param user User data to update
+     */
+    updateUser(user: UamUser): Observable<UamSingleUserResponse> {
+        const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_USERS_UPDATE}`;
+        const requestBody = { requestObject: user };
+
+        this.loadingSubject.next(true);
+        return this.http.post<UamSingleUserResponse>(apiUrl, requestBody, {
+            headers: this.createHttpHeaders()
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
+     * Inquiry users by filter
+     * @param username Username to search for
+     * @param page Page index
+     * @param size Page size
+     */
+    inquiryUser(username: string, page: number = 0, size: number = 10): Observable<GetAllUsersResponse> {
+        const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_USERS_INQUIRY}`;
+        const requestBody: UamUserInquiryRequest = {
+            requestObject: {
+                filters: { username },
+                page,
+                size
+            }
+        };
+
+        this.loadingSubject.next(true);
+        return this.http.post<GetAllUsersResponse>(apiUrl, requestBody, {
+            headers: this.createHttpHeaders()
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
      * Fetch all roles with pagination
      * 
      * @param page - Page number (0-indexed)
@@ -96,6 +161,75 @@ export class UamService {
         this.loadingSubject.next(true);
 
         return this.http.post<GetAllRolesResponse>(apiUrl, requestBody, {
+            headers: this.createHttpHeaders()
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
+     * Create a new role
+     * @param role Role data
+     */
+    createRole(role: UamRole): Observable<UamSingleRoleResponse> {
+        const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_ROLES_CREATE}`;
+        const requestBody = { requestObject: role };
+
+        this.loadingSubject.next(true);
+        return this.http.post<UamSingleRoleResponse>(apiUrl, requestBody, {
+            headers: this.createHttpHeaders()
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
+     * Update an existing role
+     * @param role Role data with ID
+     */
+    updateRole(role: UamRole): Observable<UamSingleRoleResponse> {
+        const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_ROLES_UPDATE}`;
+        const requestBody = { requestObject: role };
+
+        this.loadingSubject.next(true);
+        return this.http.post<UamSingleRoleResponse>(apiUrl, requestBody, {
+            headers: this.createHttpHeaders()
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
+     * Fetch role details by name
+     * @param roleName Name of the role to inquire
+     */
+    inquiryRole(roleName: string): Observable<UamSingleRoleResponse> {
+        const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_ROLES_INQUIRY}`;
+        const requestBody = { requestObject: { roleName } };
+
+        this.loadingSubject.next(true);
+        return this.http.post<UamSingleRoleResponse>(apiUrl, requestBody, {
+            headers: this.createHttpHeaders()
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
+     * Fetch all privileges with pagination
+     * @param page Page number
+     * @param size Page size
+     */
+    getAllPrivileges(page: number, size: number): Observable<UamPrivilegeResponse> {
+        const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_PRIVILEGES_GET_ALL}`;
+        const requestBody = { requestObject: { page, size } };
+
+        this.loadingSubject.next(true);
+        return this.http.post<UamPrivilegeResponse>(apiUrl, requestBody, {
             headers: this.createHttpHeaders()
         }).pipe(
             catchError(error => this.handleError(error)),

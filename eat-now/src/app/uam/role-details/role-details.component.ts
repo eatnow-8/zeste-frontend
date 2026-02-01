@@ -1,25 +1,15 @@
-import { Component, OnInit, ViewChildren, QueryList, ElementRef } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { OPSMenu } from '../../shared/en-common-table/en-common-table.component';
-import { ApiService } from '../../common-library/services/api.service';
-import { HttpClient } from '@angular/common/http';
-import { roelDetails } from '../../common-library/model';
+import { UamService } from '../services/uam.service';
+import { UamRole, UamPrivilege } from '../models/uam.models';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { finalize } from 'rxjs/operators';
 
-interface Permission {
-  id: string;
-  label: string;
-}
-interface Resource {
-  key: string;
-  title: string;
-  permissions: Permission[];
-}
-interface FeatureModule {
-  key: string;
-  title: string;
-  defaultExpanded?: boolean;
-  resources: Resource[];
+interface GroupedPrivilege {
+  module: string;
+  privileges: UamPrivilege[];
 }
 
 @Component({
@@ -31,87 +21,105 @@ export class RoleDetailsComponent implements OnInit {
   breadCrumb: OPSMenu[] = [];
   form!: FormGroup;
   submitted = false;
-  expanded = false;
-
-  @ViewChildren('expandIcon') expandIcons!: QueryList<ElementRef>;
-
-  permissionsSelection = new Set<string>();
-
-  modules: FeatureModule[] = [
-    {
-      key: 'user_mgmt',
-      title: 'User Management',
-      defaultExpanded: true,
-      resources: [
-        {
-          key: 'role',
-          title: 'Role',
-          permissions: [
-            { id: 'CREATE_ROLE', label: 'Create' },
-            { id: 'UPDATE_ROLE', label: 'Update' },
-            { id: 'VIEW_ROLE', label: 'View' },
-            { id: 'DELETE_ROLE', label: 'Delete' }
-          ]
-        }
-      ]
-    },
-    {
-      key: 'resident_mgmt',
-      title: 'Resident Management',
-      resources: [
-        {
-          key: 'resident_role',
-          title: 'Role',
-          permissions: [
-            { id: 'CREATE_RESIDENT_ROLE', label: 'Create' },
-            { id: 'UPDATE_RESIDENT_ROLE', label: 'Update' },
-            { id: 'VIEW_RESIDENT_ROLE', label: 'View' },
-            { id: 'DELETE_RESIDENT_ROLE', label: 'Delete' }
-          ]
-        }
-      ]
-    },
-    {
-      key: 'community_core_mgmt',
-      title: 'Community Core Management',
-      resources: [
-        {
-          key: 'community_role',
-          title: 'Role',
-          permissions: [
-            { id: 'CREATE_COMMUNITY_ROLE', label: 'Create' },
-            { id: 'UPDATE_COMMUNITY_ROLE', label: 'Update' },
-            { id: 'VIEW_COMMUNITY_ROLE', label: 'View' },
-            { id: 'DELETE_COMMUNITY_ROLE', label: 'Delete' }
-          ]
-        }
-      ]
-    }
-  ];
+  loading = false;
+  isEditMode = false;
+  currentRoleName: string | null = null;
+  allPrivileges: UamPrivilege[] = [];
+  groupedPrivileges: GroupedPrivilege[] = [];
+  permissionsSelection = new Set<string>(); // Stores privilegeId (e.g. P001)
 
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private postService: ApiService,
-    public http: HttpClient
+    private route: ActivatedRoute,
+    private uamService: UamService,
+    private snackBar: MatSnackBar
   ) { }
 
   ngOnInit(): void {
+    this.initForm();
+    this.checkEditMode();
+    this.loadPrivileges();
+  }
+
+  private initForm(): void {
     this.form = this.fb.group({
-      roleTitle: ['', [Validators.required, Validators.maxLength(60)]],
-      roleDescription: ['', [Validators.maxLength(160)]]
+      roleName: ['', [Validators.required, Validators.maxLength(60)]],
+      description: ['', [Validators.maxLength(160)]]
+    });
+  }
+
+  private checkEditMode(): void {
+    this.route.queryParams.subscribe(params => {
+      if (params['roleName']) {
+        this.isEditMode = true;
+        this.currentRoleName = params['roleName'];
+        this.loadRoleDetails(this.currentRoleName as string);
+      }
     });
 
-    // Breadcrumbs: IAM / Roles / Create New Role
     this.breadCrumb = [
       { name: 'IAM', link: '/uam/dashboard' } as any,
       { name: 'Roles', link: '/uam/roles' } as any,
-      { name: 'Create New Role' } as any
+      { name: this.isEditMode ? 'Edit Role' : 'Create New Role' } as any
     ];
+  }
 
-    // Example: match screenshot default selection
-    this.permissionsSelection.add('UPDATE_ROLE');
-    this.permissionsSelection.add('VIEW_ROLE');
+  private loadRoleDetails(roleName: string): void {
+    this.loading = true;
+    this.uamService.inquiryRole(roleName).pipe(
+      finalize(() => this.loading = false)
+    ).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.form.patchValue({
+            roleName: res.data.roleName,
+            description: res.data.description
+          });
+          if (res.data.privilegeIds) {
+            res.data.privilegeIds.forEach(id => this.permissionsSelection.add(id));
+          }
+        }
+      },
+      error: (err) => {
+        this.snackBar.open(err.message || 'Failed to load role details', 'Close', { duration: 3000 });
+      }
+    });
+  }
+
+  private loadPrivileges(): void {
+    this.uamService.getAllPrivileges(0, 100).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.allPrivileges = res.data.content;
+          this.groupPrivileges();
+        }
+      }
+    });
+  }
+
+  private groupPrivileges(): void {
+    const groups: { [key: string]: UamPrivilege[] } = {};
+
+    this.allPrivileges.forEach(p => {
+      // Logic to group privileges: Extract module name from code like PRIV_POST_ZESTECORE_ROOMS_SEARCH
+      // Module = ZESTECORE_ROOMS
+      const parts = p.code.split('_');
+      let moduleName = 'General';
+
+      if (parts.length >= 4) {
+        // e.g. PRIV, POST, MODA, MODB, ACTION
+        moduleName = parts.slice(2, -1).join(' ').replace(/_/g, ' ');
+      }
+
+      if (!groups[moduleName]) groups[moduleName] = [];
+      groups[moduleName].push(p);
+    });
+
+    this.groupedPrivileges = Object.keys(groups).map(key => ({
+      module: key,
+      privileges: groups[key]
+    }));
   }
 
   // Accessors
@@ -131,16 +139,37 @@ export class RoleDetailsComponent implements OnInit {
   // Actions
   onSave(): void {
     this.submitted = true;
-    if (this.form.invalid || this.permissionsSelection.size === 0) return;
+    if (this.form.invalid || this.permissionsSelection.size === 0) {
+      if (this.permissionsSelection.size === 0) {
+        this.snackBar.open('Please select at least one privilege', 'Close', { duration: 3000 });
+      }
+      return;
+    }
 
-    const payload: roelDetails = {
-      roleTitle: this.form.value.roleTitle?.trim(),
-      roleDescription: this.form.value.roleDescription?.trim(),
-      privilegeId: Array.from(this.permissionsSelection)
+    const payload: UamRole = {
+      roleName: this.form.value.roleName?.trim(),
+      description: this.form.value.description?.trim(),
+      privilegeIds: Array.from(this.permissionsSelection)
     };
 
-    console.log('Create Role payload:', payload);
-    // TODO: call API and navigate
+    this.loading = true;
+    const request = this.isEditMode ? this.uamService.updateRole(payload) : this.uamService.createRole(payload);
+
+    request.pipe(
+      finalize(() => this.loading = false)
+    ).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.snackBar.open(res.message || 'Role saved successfully', 'Close', { duration: 3000 });
+          this.router.navigate(['/uam/roles']);
+        } else {
+          this.snackBar.open(res.message || 'Failed to save role', 'Close', { duration: 3000 });
+        }
+      },
+      error: (err) => {
+        this.snackBar.open(err.message || 'An error occurred', 'Close', { duration: 3000 });
+      }
+    });
   }
 
   onCancel(): void {
@@ -148,8 +177,7 @@ export class RoleDetailsComponent implements OnInit {
   }
 
   // trackBys
-  trackByModule = (_: number, item: FeatureModule) => item.key;
-  trackByResource = (_: number, item: Resource) => item.key;
-  trackByPermission = (_: number, item: Permission) => item.id;
+  trackByModule = (_: number, item: GroupedPrivilege) => item.module;
+  trackByPrivilege = (_: number, item: UamPrivilege) => item.privilegeId;
   trackByCrumb = (_: number, item: OPSMenu) => (item as any)?.name;
 }

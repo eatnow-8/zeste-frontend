@@ -24,26 +24,73 @@ export interface UamResponse<T> {
 }
 
 export interface UamUser {
-    id: string;
+    id?: string;
     username: string;
     email: string;
-    active: boolean;
+    active?: boolean;
     clientId: string;
     roleNames: string[];
-    firstTimeLogin: boolean;
-    forcePasswordChange: boolean;
-    createdAt: string;
+    firstTimeLogin?: boolean;
+    forcePasswordChange?: boolean;
+    createdAt?: string;
     updatedAt?: string | null;
     lastSuccessLogin?: string | null;
     password?: string;
 }
 
+export interface UamUserInquiryRequest {
+    requestObject: {
+        filters: {
+            username?: string;
+            email?: string;
+        };
+        page: number;
+        size: number;
+    };
+}
+
+export interface UamSingleUserResponse {
+    data: UamUser;
+    message: string;
+    status: number;
+    success: boolean;
+}
+
 export interface UamRole {
-    id: string;
+    id?: string;
     roleName: string;
     description: string;
     privilegeIds: string[];
 }
 
+export interface UamPrivilege {
+    id: string;
+    privilegeId: string;
+    code: string;
+    description: string;
+    method: string;
+    api: string;
+}
+
 export type GetAllUsersResponse = UamResponse<UamUser>;
 export type GetAllRolesResponse = UamResponse<UamRole>;
+
+export interface UamPrivilegeResponse {
+    data: {
+        content: UamPrivilege[];
+        page: number;
+        size: number;
+        totalElements: number;
+        totalPages: number;
+    };
+    message: string;
+    status: number;
+    success: boolean;
+}
+
+export interface UamSingleRoleResponse {
+    data: UamRole;
+    message: string;
+    status: number;
+    success: boolean;
+}

@@ -78,6 +78,7 @@ import { TenantComplaintsComponent } from './tenant-complaints/tenant-complaints
 import { TenantAnnouncementsComponent } from './tenant-announcements/tenant-announcements.component';
 import { TenantPayRentComponent } from './tenant-pay-rent/tenant-pay-rent.component';
 import { UserProfileComponent } from './user-profile/user-profile.component';
+import { ErrorPagesComponent } from './error-pages/error-pages.component';
 
 @NgModule({
   declarations: [
@@ -134,7 +135,8 @@ import { UserProfileComponent } from './user-profile/user-profile.component';
     TenantComplaintsComponent,
     TenantAnnouncementsComponent,
     TenantPayRentComponent,
-    UserProfileComponent
+    UserProfileComponent,
+    ErrorPagesComponent
   ],
   imports: [
     CommonModule,

@@ -8,6 +8,16 @@
       </p>
 
       <div class="d-flex align-items-center gap-2 page-header-actions">
+        <!-- Search Input -->
+        <div class="search-box position-relative me-2">
+          <i class="bi bi-search position-absolute start-0 ms-2 top-50 translate-middle-y text-muted"></i>
+          <input type="text" class="form-control form-control-sm ps-5" placeholder="Search username..."
+            [(ngModel)]="searchText" (keyup.enter)="onSearch()">
+          <i *ngIf="searchText"
+            class="bi bi-x-circle position-absolute end-0 me-2 top-50 translate-middle-y cursor-pointer text-muted"
+            (click)="searchText=''; onSearch()"></i>
+        </div>
+
         <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>

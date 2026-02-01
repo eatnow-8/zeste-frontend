@@ -3,34 +3,27 @@
     <mat-card class="case-card create-user-card mt-3">
         <!-- User Details -->
         <div class="section user-details">
-            <div class="section-header">
-                <h2 class="f-24-b mb-1">User Details</h2>
-                <p class="text-muted f-14-r">Enter user's personal and account information.</p>
+            <div class="section-header d-flex align-items-center gap-3 mb-4">
+                <button type="button" class="btn-back-header d-flex align-items-center justify-content-center"
+                    (click)="onCancel()" matTooltip="Back to Users">
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+                <div class="header-text-wrapper">
+                    <h2 class="f-24-b mb-1">User Details</h2>
+                    <p class="text-muted f-14-r mb-0">Enter user's account information.</p>
+                </div>
             </div>
 
             <form [formGroup]="userForm" class="form-grid">
-                <!-- First Name -->
+                <!-- Username -->
                 <div class="form-field-wrapper">
                     <label class="field-label">
-                        First Name <span class="required">*</span>
+                        Username <span class="required">*</span>
                     </label>
                     <mat-form-field appearance="outline" class="form-field">
-                        <input matInput formControlName="firstName" placeholder="Enter first name" />
-                        <mat-error *ngIf="userForm.get('firstName')?.hasError('required')">
-                            First name is required
-                        </mat-error>
-                    </mat-form-field>
-                </div>
-
-                <!-- Last Name -->
-                <div class="form-field-wrapper">
-                    <label class="field-label">
-                        Last Name <span class="required">*</span>
-                    </label>
-                    <mat-form-field appearance="outline" class="form-field">
-                        <input matInput formControlName="lastName" placeholder="Enter last name" />
-                        <mat-error *ngIf="userForm.get('lastName')?.hasError('required')">
-                            Last name is required
+                        <input matInput formControlName="username" placeholder="Enter username" />
+                        <mat-error *ngIf="submitted && userForm.get('username')?.hasError('required')">
+                            Username is required
                         </mat-error>
                     </mat-form-field>
                 </div>
@@ -43,47 +36,33 @@
                     <mat-form-field appearance="outline" class="form-field">
                         <input matInput type="email" formControlName="email" placeholder="Enter email address" />
                         <mat-icon matSuffix>email</mat-icon>
-                        <mat-error *ngIf="userForm.get('email')?.hasError('required')">
+                        <mat-error *ngIf="submitted && userForm.get('email')?.hasError('required')">
                             Email is required
                         </mat-error>
-                        <mat-error *ngIf="userForm.get('email')?.hasError('email')">
+                        <mat-error *ngIf="submitted && userForm.get('email')?.hasError('email')">
                             Please enter a valid email
                         </mat-error>
                     </mat-form-field>
                 </div>
 
-                <!-- Mobile -->
+                <!-- Client ID -->
                 <div class="form-field-wrapper">
                     <label class="field-label">
-                        Mobile Number <span class="required">*</span>
+                        Client ID <span class="required">*</span>
                     </label>
                     <mat-form-field appearance="outline" class="form-field">
-                        <input matInput formControlName="mobile" placeholder="Enter mobile number" />
-                        <mat-icon matSuffix>phone</mat-icon>
-                        <mat-error *ngIf="userForm.get('mobile')?.hasError('required')">
-                            Mobile number is required
-                        </mat-error>
-                        <mat-error *ngIf="userForm.get('mobile')?.hasError('pattern')">
-                            Please enter a valid mobile number
+                        <input matInput formControlName="clientId" placeholder="Enter client ID" />
+                        <mat-error *ngIf="submitted && userForm.get('clientId')?.hasError('required')">
+                            Client ID is required
                         </mat-error>
                     </mat-form-field>
                 </div>
 
-                <!-- Business Type -->
-                <div class="form-field-wrapper">
-                    <label class="field-label">
-                        Business Type <span class="required">*</span>
-                    </label>
-                    <mat-form-field appearance="outline" class="form-field">
-                        <mat-select formControlName="businessType" placeholder="Select business type">
-                            <mat-option *ngFor="let type of businessTypes" [value]="type">
-                                {{ type }}
-                            </mat-option>
-                        </mat-select>
-                        <mat-error *ngIf="userForm.get('businessType')?.hasError('required')">
-                            Business type is required
-                        </mat-error>
-                    </mat-form-field>
+                <!-- Active Status -->
+                <div class="form-field-wrapper d-flex align-items-end mb-3">
+                    <mat-slide-toggle formControlName="active" color="primary">
+                        Active Account
+                    </mat-slide-toggle>
                 </div>
             </form>
         </div>
@@ -95,6 +74,7 @@
             <!-- Assign Role -->
             <div class="roles-column">
                 <h2 class="section-title">Assign Role</h2>
+                <p class="subtitle mb-3">Select one or more roles to assign to this user.</p>
 
                 <div class="role-table-container">
                     <table mat-table [dataSource]="roles" class="role-table">
@@ -109,17 +89,18 @@
                         </ng-container>
 
                         <!-- Role Name Column -->
-                        <ng-container matColumnDef="name">
+                        <ng-container matColumnDef="roleName">
                             <th mat-header-cell *matHeaderCellDef>Role</th>
                             <td mat-cell *matCellDef="let role" class="role-name">
-                                {{ role.name }}
+                                {{ role.roleName }}
                             </td>
                         </ng-container>
 
                         <!-- Description Column -->
                         <ng-container matColumnDef="description">
                             <th mat-header-cell *matHeaderCellDef>Functions</th>
-                            <td mat-cell *matCellDef="let role" class="role-desc">
+                            <td mat-cell *matCellDef="let role" class="role-desc text-truncate"
+                                style="max-width: 200px;">
                                 {{ role.description }}
                             </td>
                         </ng-container>
@@ -128,12 +109,16 @@
                         <tr mat-row *matRowDef="let row; columns: roleDisplayedColumns" (click)="onRowClick(row)"
                             [class.selected-row]="row.selected" class="clickable-row"></tr>
                     </table>
+
+                    <div class="no-data-msg p-5 text-center" *ngIf="roles.length === 0 && !loading">
+                        <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                        <p class="text-muted mb-0 f-14-r">No roles available.</p>
+                    </div>
                 </div>
 
                 <div class="create-role-text">
                     <span>Didn't find a relevant role?</span>
-                    <a mat-button color="primary" (click)="onAddNewRole()">
-                        <mat-icon>add</mat-icon>
+                    <a href="javascript:void(0)" class="text-accent" (click)="onAddNewRole()">
                         Create New Role
                     </a>
                 </div>
@@ -142,48 +127,68 @@
             <!-- Permissions -->
             <div class="permissions-column">
                 <h2 class="section-title">Permissions</h2>
-                <p class="subtitle">
+                <p class="subtitle" *ngIf="hasSelectedRoles">
                     Below shows combined permission with multiple roles selected
                 </p>
 
-                <div class="permission-table-container">
+                <!-- Table View -->
+                <div class="permission-table-container" *ngIf="hasSelectedRoles">
                     <table mat-table [dataSource]="permissions" class="permission-table">
-                        <!-- Function Column -->
                         <ng-container matColumnDef="function">
                             <th mat-header-cell *matHeaderCellDef>Function</th>
-                            <td mat-cell *matCellDef="let permission" class="perm-name">
-                                {{ permission.function }}
-                            </td>
+                            <td mat-cell *matCellDef="let perm" class="f-14-m">{{ perm.function }}</td>
                         </ng-container>
-
-                        <!-- Create Column -->
                         <ng-container matColumnDef="create">
                             <th mat-header-cell *matHeaderCellDef>Create</th>
-                            <td mat-cell *matCellDef="let permission">
-                                <mat-slide-toggle [checked]="permission.create"
-                                    (change)="togglePermission(permission, 'create', $event)" color="primary">
-                                </mat-slide-toggle>
+                            <td mat-cell *matCellDef="let perm">
+                                <mat-slide-toggle [checked]="perm.create" color="primary" disabled></mat-slide-toggle>
                             </td>
                         </ng-container>
-
-                        <!-- Edit Column -->
                         <ng-container matColumnDef="edit">
                             <th mat-header-cell *matHeaderCellDef>Edit</th>
-                            <td mat-cell *matCellDef="let permission">
-                                <div class="edit-cell">
-                                    <mat-slide-toggle [checked]="permission.edit"
-                                        (change)="togglePermission(permission, 'edit', $event)" color="primary">
-                                    </mat-slide-toggle>
-                                    <mat-chip *ngIf="permission.edit && permission.editLabel" class="edit-label-chip">
-                                        {{ permission.editLabel }}
-                                    </mat-chip>
-                                </div>
+                            <td mat-cell *matCellDef="let perm">
+                                <mat-slide-toggle [checked]="perm.edit" color="primary" disabled></mat-slide-toggle>
                             </td>
                         </ng-container>
 
                         <tr mat-header-row *matHeaderRowDef="permissionDisplayedColumns"></tr>
                         <tr mat-row *matRowDef="let row; columns: permissionDisplayedColumns"></tr>
                     </table>
+                </div>
+
+                <!-- Empty State -->
+                <div class="permission-empty-state d-flex flex-column align-items-center justify-content-center py-5"
+                    *ngIf="!hasSelectedRoles">
+                    <div class="empty-icon-wrapper mb-4">
+                        <svg width="120" height="120" viewBox="0 0 100 100" fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <!-- Person Icon -->
+                            <circle cx="50" cy="35" r="8" fill="#FF9F43" />
+                            <path d="M38 55C38 50.5817 41.5817 47 46 47H54C58.4183 47 62 50.5817 62 55V58H38V55Z"
+                                fill="#FF9F43" />
+
+                            <!-- Branching Tree -->
+                            <path d="M50 58V68" stroke="#FF9F43" stroke-width="3" stroke-linecap="round" />
+                            <path d="M35 68H65" stroke="#FF9F43" stroke-width="3" stroke-linecap="round" />
+                            <path d="M35 68V78" stroke="#FF9F43" stroke-width="3" stroke-linecap="round" />
+                            <path d="M50 68V78" stroke="#FF9F43" stroke-width="3" stroke-linecap="round" />
+                            <path d="M65 68V78" stroke="#FF9F43" stroke-width="3" stroke-linecap="round" />
+
+                            <!-- Symbols -->
+                            <!-- Left Check -->
+                            <path d="M31 82L34 85L39 80" stroke="#FF9F43" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <!-- Middle X -->
+                            <path d="M47 80L53 86M53 80L47 86" stroke="#FF9F43" stroke-width="2"
+                                stroke-linecap="round" />
+                            <!-- Right Check -->
+                            <path d="M61 82L64 85L69 80" stroke="#FF9F43" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <p class="empty-text text-muted text-center f-14-r px-4">
+                        Select any one role atleast to show relevent permissions
+                    </p>
                 </div>
             </div>
         </div>

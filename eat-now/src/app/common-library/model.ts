@@ -1,154 +1,163 @@
-export class Login{
+export class Login {
   emailId!: string;
   password!: string;
 }
 export class ENbreadcrumb {
-    name!: string;
-    link!: string;
+  name!: string;
+  link!: string;
 }
 export class Outlet {
-    outletName!: string;
-    outletType!: string;
-    gstNumber!: string;
-    fssaiNumber!: string;
-    outletRegistrationType!: string;
-    ownersList!: Array<Owners>;
-    baseAddress!: Address;
-    constructor() {
-        this.ownersList = new Array<Owners>;
-        this.baseAddress = new Address()
-    }
+  outletName!: string;
+  outletType!: string;
+  gstNumber!: string;
+  fssaiNumber!: string;
+  outletRegistrationType!: string;
+  ownersList!: Array<Owners>;
+  baseAddress!: Address;
+  constructor() {
+    this.ownersList = new Array<Owners>;
+    this.baseAddress = new Address()
+  }
 
 }
 export class Owners {
-    firstName!: string;
-    lastName!: string;
-    dateOfBirth!: string;
-    gender!: string;
-    email!: string;
-    mobileNumber!: string;
-    aadhar!: string;
-    panNumber!: string;
+  firstName!: string;
+  lastName!: string;
+  dateOfBirth!: string;
+  gender!: string;
+  email!: string;
+  mobileNumber!: string;
+  aadhar!: string;
+  panNumber!: string;
 }
 export class Address {
-    addressLine1!: string;
-    addressLine2!: string;
-    city!: string;
-    state!: string;
-    pinCode!: string;
-    country!: string;
+  addressLine1!: string;
+  addressLine2!: string;
+  city!: string;
+  state!: string;
+  pinCode!: string;
+  country!: string;
 }
 export class Staff {
-    employeeId!: string;
-    firstName!: string;
-    lastName!: string;
-    primaryMobileNumber!: string;
-    dateOfBirth!: string;
-    gender!: string;
-    aadhar!: string;
-    emailId!: string;
-    emergencyContact: EmergencyContactInfo;
-    presentAddress: Address;
-    permanentAddress: Address;
-    additionalStaffInfo: AdditionalStaffInfo;
-    bankDetails: BankDetails;
-    constructor() {
-        this.emergencyContact = new EmergencyContactInfo();
-        this.presentAddress = new Address();
-        this.permanentAddress = new Address();
-        this.additionalStaffInfo = new AdditionalStaffInfo();
-        this.bankDetails = new BankDetails();
-    }
+  employeeId!: string;
+  firstName!: string;
+  lastName!: string;
+  primaryMobileNumber!: string;
+  dateOfBirth!: string;
+  gender!: string;
+  aadhar!: string;
+  emailId!: string;
+  emergencyContact: EmergencyContactInfo;
+  presentAddress: Address;
+  permanentAddress: Address;
+  additionalStaffInfo: AdditionalStaffInfo;
+  bankDetails: BankDetails;
+  constructor() {
+    this.emergencyContact = new EmergencyContactInfo();
+    this.presentAddress = new Address();
+    this.permanentAddress = new Address();
+    this.additionalStaffInfo = new AdditionalStaffInfo();
+    this.bankDetails = new BankDetails();
+  }
 
 }
 export class EmergencyContactInfo {
-    firstName!: string;
-    lastName!: string;
-    emergencyMobileNumber!: string;
-    relation!: string;
+  firstName!: string;
+  lastName!: string;
+  emergencyMobileNumber!: string;
+  relation!: string;
 }
 export class AdditionalStaffInfo {
-    role!: string;
-    employmentStartDate!: string;
-    employmentType!: string;
-    shiftType!: string;
-    shiftStartDate!: string;
-    shiftEndDate!: string;
-    languages!: string;
+  role!: string;
+  employmentStartDate!: string;
+  employmentType!: string;
+  shiftType!: string;
+  shiftStartDate!: string;
+  shiftEndDate!: string;
+  languages!: string;
 }
 export class BankDetails {
-    bankHolderName!: string;
-    bankName!: string;
-    IFSCCode!: string;
-    accountType!: string;
-    AccountNumber!: string;
-    branch!: string;
-    reAccountNumber!: string;
+  bankHolderName!: string;
+  bankName!: string;
+  IFSCCode!: string;
+  accountType!: string;
+  AccountNumber!: string;
+  branch!: string;
+  reAccountNumber!: string;
 }
 export class roelDetails {
-    roleTitle!: string;
-    roleDescription!: string;
-    privilegeId!: Array<string>;
+  roleTitle!: string;
+  roleDescription!: string;
+  privilegeId!: Array<string>;
 }
 export class Table {
-    area!: string;
-    tableCapacity!: string;
-    tableCode!: string;
-    status!: string;
+  area!: string;
+  tableCapacity!: string;
+  tableCode!: string;
+  status!: string;
 }
 
 export class Variation {
-    variationName!: string;
-    price!: number;
-  }
+  variationName!: string;
+  price!: number;
+}
 
-  export class Category {
-    categoryName!: string;
-    menuItems!: Menu[];
-  }
+export class Category {
+  categoryName!: string;
+  menuItems!: Menu[];
+}
 
-  export class Menu {
-    id!:string;
-    itemName!: string;
-    itemType!: string;
-    availability!: string;
-    preparationTime!: number;
-    description!: string;
-    price!: number;
-    hasVariation!: boolean;
-    variations!: Variation[];
-    spiceLevel!: string;
-    isRecommended!: boolean;
-    isCustomizable!: boolean;
-    image!: string;
-    category: Category;
-    variation: Variation;
-    status!:string;
-    constructor() {
-        this.category = new Category();
-        this.variation = new Variation();
-    }
+export class Menu {
+  id!: string;
+  itemName!: string;
+  itemType!: string;
+  availability!: string;
+  preparationTime!: number;
+  description!: string;
+  price!: number;
+  hasVariation!: boolean;
+  variations!: Variation[];
+  spiceLevel!: string;
+  isRecommended!: boolean;
+  isCustomizable!: boolean;
+  image!: string;
+  category: Category;
+  variation: Variation;
+  status!: string;
+  constructor() {
+    this.category = new Category();
+    this.variation = new Variation();
   }
+}
 
-   export class Categories {
-    id!:string;
-    categoryName!: string;
-    description!: string;
-    outletId!: string;
-    image!: string;
-    status!:string;
-   }
+export class Categories {
+  id!: string;
+  categoryName!: string;
+  description!: string;
+  outletId!: string;
+  image!: string;
+  status!: string;
+}
+
+export class Floor {
+  id?: string;
+  clientId?: string;
+  floorName!: string;
+  description!: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
 export class Area {
-    area_name!: string;
-    noOfTables!: string
+  area_name!: string;
+  noOfTables!: string
 }
 export class Orders {
-    itemName!: string;
-    brand!: string;
-    category!: string;
-    quantity!: string;
-    supplierName!: string;
-    prefferedSupplier!: string;
+  itemName!: string;
+  brand!: string;
+  category!: string;
+  quantity!: string;
+  supplierName!: string;
+  prefferedSupplier!: string;
 
 
 }
@@ -357,14 +366,14 @@ export interface ReportFilter {
 export interface InventorySettings {
   id: number;
   hostelId: number;
-  
+
   // Auto Purchase Order Settings
   enableAutoPurchaseOrder: boolean;
   autoPOTrigger: 'LOW_STOCK' | 'REORDER_LEVEL' | 'SCHEDULE';
   autoPOSchedule: string; // Cron expression or day of week
   autoPOApprovalRequired: boolean;
   defaultSupplierId: number | null;
-  
+
   // Stock Alert Settings
   enableLowStockAlert: boolean;
   lowStockAlertThreshold: number;
@@ -372,7 +381,7 @@ export interface InventorySettings {
   enableOverstockAlert: boolean;
   alertNotificationEmail: string;
   alertNotificationSMS: boolean;
-  
+
   // General Settings
   defaultUnitId: number | null;
   allowNegativeStock: boolean;
@@ -382,20 +391,20 @@ export interface InventorySettings {
   enableBatchTracking: boolean;
   enableExpiryTracking: boolean;
   expiryAlertDays: number;
-  
+
   // Purchase Order Settings
   poNumberPrefix: string;
   poNumberStartFrom: number;
   requirePOApproval: boolean;
   poApprovalLevels: number;
   maxPOAmountWithoutApproval: number;
-  
+
   // Display Settings
   showStockValue: boolean;
   defaultReportPeriod: 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
   itemsPerPage: number;
   enableDarkMode: boolean;
-  
+
   createdAt: Date;
   updatedAt: Date;
 }
@@ -436,7 +445,7 @@ export interface OwnerDetails {
 export interface HostelDetails {
   hostelName: string;
   hostelType: 'Boys' | 'Girls' | 'Co-ed';
-  
+
   // Address
   addressLine1: string;
   addressLine2?: string;
@@ -445,16 +454,16 @@ export interface HostelDetails {
   state: string;
   pincode: string;
   googleMapsLink?: string;
-  
+
   // Property Info
   totalFloors: number;
   totalRooms: number;
   totalBeds: number;
-  
+
   // Contact
   contactPhone: string;
   contactEmail?: string;
-  
+
   // Photos
   photos?: string[];
 }
@@ -464,7 +473,7 @@ export interface LicenseDetails {
   hasFoodLicense: boolean;
   fssaiNumber?: string;
   fssaiDocument?: string;
-  
+
   // Property
   propertyType: 'Owned' | 'Rented' | 'Leased';
 }

@@ -49,7 +49,7 @@ const routes: Routes = [
   { path: '', loadChildren: () => import('./auth/auth.module').then(m => m.AuthModule), data: { breadcrumb: false } },
   //   { path: '', redirectTo: 'auth/landing-page', pathMatch: 'full' },
   // { path: '**', redirectTo: 'auth/landing-page' }
-  { path: '**', redirectTo: '/auth/login', pathMatch: 'full' }
+  { path: '**', redirectTo: '/core/error/404' }
 
 
 ];

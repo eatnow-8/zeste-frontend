@@ -8,9 +8,29 @@
   padding: 24px !important; // Consistent padding
 
   .section-header {
-    margin: -24px -24px 24px -24px; // Cancel out card padding
+    margin: -24px -24px 24px -24px;
     padding: 24px 24px 16px 24px;
     border-bottom: 1px solid var(--card-border);
+
+    .btn-back-header {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid #edf2f7;
+      background: #fff;
+      color: var(--text-color);
+      font-size: 1.25rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+
+      &:hover {
+        background: #f7fafc;
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
+        transform: translateX(-4px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+    }
 
     h2 {
       margin-bottom: 4px;
@@ -54,6 +74,66 @@
   margin-left: -24px !important;
   margin-right: -24px !important;
   width: calc(100% + 48px) !important;
+}
+
+/* Permission card tweaks for this page (common base is in styles.scss) */
+/* Privileges grid */
+.privileges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.privilege-item {
+  padding: 12px;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  height: 100%;
+  display: flex;
+  align-items: center;
+
+  &:hover {
+    background-color: #f9f9f9;
+    border-color: var(--brand-primary-light);
+  }
+
+  mat-checkbox {
+    width: 100%;
+
+    ::ng-deep .mdc-label {
+      white-space: normal !important;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      width: 100%;
+      padding-left: 8px;
+    }
+
+    .f-14-m {
+      display: block;
+      line-height: 1.4;
+      margin-bottom: 2px;
+      color: #1a202c;
+    }
+
+    .text-muted {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+  }
+}
+
+.module-title {
+  font-weight: 600;
+  color: var(--brand-primary);
+}
+
+.loading-indicator {
+  display: flex;
+  align-items: center;
 }
 
 /* Permission card tweaks for this page (common base is in styles.scss) */

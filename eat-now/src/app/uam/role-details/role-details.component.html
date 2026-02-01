@@ -3,22 +3,25 @@
   <mat-card class="case-card role-card mt-3">
     <form [formGroup]="form" novalidate>
       <!-- Role details header -->
-      <div class="section-header">
-        <h2 class="f-24-b mb-1">Roles Details</h2>
-        <p class="text-muted f-14-r">Define role name and its description.</p>
+      <div class="section-header d-flex align-items-center gap-3 mb-4">
+        <button type="button" class="btn-back-header d-flex align-items-center justify-content-center"
+          (click)="onCancel()" matTooltip="Back to Roles">
+          <i class="bi bi-arrow-left"></i>
+        </button>
+        <div class="header-text-wrapper">
+          <h2 class="f-24-b mb-1">Roles Details</h2>
+          <p class="text-muted f-14-r mb-0">Define role name and its description.</p>
+        </div>
       </div>
 
       <!-- Role fields -->
       <div class="role-form-grid mt-3">
         <div class="form-field-wrapper">
-          <label class="field-label f-14-m">Role</label>
+          <label class="field-label f-14-m">Role Name</label>
           <mat-form-field appearance="outline" class="w-100 mt-2">
-            <input matInput formControlName="roleTitle" maxlength="60" placeholder="System Admin" />
-            <mat-error *ngIf="
-                form.get('roleTitle')?.touched &&
-                form.get('roleTitle')?.hasError('required')
-              ">
-              Role is required
+            <input matInput formControlName="roleName" maxlength="60" placeholder="System Admin" />
+            <mat-error *ngIf="submitted && f['roleName'].errors?.['required']">
+              Role name is required
             </mat-error>
           </mat-form-field>
         </div>
@@ -26,10 +29,10 @@
         <div class="form-field-wrapper">
           <label class="field-label f-14-m">Description</label>
           <mat-form-field appearance="outline" class="w-100 mt-2">
-            <textarea matInput rows="3" formControlName="roleDescription" maxlength="160"
+            <textarea matInput rows="3" formControlName="description" maxlength="160"
               placeholder="Manages entire platform, IAM..."></textarea>
             <mat-hint align="end">
-              {{ form.get('roleDescription')?.value?.length || 0 }}/160
+              {{ f['description'].value?.length || 0 }}/160
             </mat-hint>
           </mat-form-field>
         </div>
@@ -38,61 +41,32 @@
       <mat-divider class="w-100 my-3"></mat-divider>
 
       <!-- Features / permissions -->
-      <div class="mb-2">
-        <p class="f-16-m">Features</p>
+      <div class="mb-2 d-flex align-items-center justify-content-between">
+        <p class="f-16-m mb-0">Feature Privileges</p>
+        <div class="loading-indicator" *ngIf="loading">
+          <mat-spinner diameter="20"></mat-spinner>
+        </div>
       </div>
 
-      <mat-accordion class="feature-accordion">
-        <!-- User Management -->
-        <mat-expansion-panel>
+      <mat-accordion class="feature-accordion" multi>
+        <mat-expansion-panel *ngFor="let group of groupedPrivileges; trackBy: trackByModule" [expanded]="true">
           <mat-expansion-panel-header class="feature-header">
             <div class="w-100 d-flex align-items-center">
-              <span class="module-title">User Management</span>
+              <span class="module-title">{{ group.module }}</span>
             </div>
           </mat-expansion-panel-header>
-          <div class="p-3">
-            <div class="permission-card">
-              <p class="resource-title">Role</p>
-              <mat-checkbox *ngFor="let permission of modules[0].resources[0].permissions"
-                [checked]="isSelected(permission.id)" (change)="onPermissionChange(permission.id, $event.checked)">
-                {{ permission.label }}
-              </mat-checkbox>
-            </div>
-          </div>
-        </mat-expansion-panel>
 
-        <!-- Resident Management -->
-        <mat-expansion-panel>
-          <mat-expansion-panel-header class="feature-header">
-            <div class="w-100 d-flex align-items-center">
-              <span class="module-title">Resident Management</span>
-            </div>
-          </mat-expansion-panel-header>
           <div class="p-3">
-            <div class="permission-card">
-              <p class="resource-title">Role</p>
-              <mat-checkbox *ngFor="let permission of modules[1].resources[0].permissions"
-                [checked]="isSelected(permission.id)" (change)="onPermissionChange(permission.id, $event.checked)">
-                {{ permission.label }}
-              </mat-checkbox>
-            </div>
-          </div>
-        </mat-expansion-panel>
-
-        <!-- Community Core Management -->
-        <mat-expansion-panel>
-          <mat-expansion-panel-header class="feature-header">
-            <div class="w-100 d-flex align-items-center">
-              <span class="module-title">Community Core Management</span>
-            </div>
-          </mat-expansion-panel-header>
-          <div class="p-3">
-            <div class="permission-card">
-              <p class="resource-title">Role</p>
-              <mat-checkbox *ngFor="let permission of modules[2].resources[0].permissions"
-                [checked]="isSelected(permission.id)" (change)="onPermissionChange(permission.id, $event.checked)">
-                {{ permission.label }}
-              </mat-checkbox>
+            <div class="privileges-grid">
+              <div class="privilege-item" *ngFor="let p of group.privileges; trackBy: trackByPrivilege">
+                <mat-checkbox [checked]="isSelected(p.privilegeId)"
+                  (change)="onPermissionChange(p.privilegeId, $event.checked)">
+                  <div class="d-flex flex-column">
+                    <span class="f-14-m">{{ p.description }}</span>
+                    <span class="f-11-r text-muted">{{ p.code }}</span>
+                  </div>
+                </mat-checkbox>
+              </div>
             </div>
           </div>
         </mat-expansion-panel>
@@ -108,8 +82,8 @@
         Cancel
       </button>
       <button mat-raised-button color="primary" class="btn btn-primary btn-sm btn-create"
-        [disabled]="form.invalid || permissionsSelection.size === 0" (click)="onSave()">
-        Create Role
+        [disabled]="form.invalid || permissionsSelection.size === 0 || loading" (click)="onSave()">
+        {{ isEditMode ? 'Update Role' : 'Create Role' }}
       </button>
     </div>
   </mat-card>

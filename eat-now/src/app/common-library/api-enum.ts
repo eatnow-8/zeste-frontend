@@ -8,7 +8,14 @@ export enum APIPath {
     AUTH_LOGIN = "/auth/login",
     AUTH_CHANGE_PASSWORD = "/auth/change-password",
     UAM_USERS_GET_ALL = "/users/get-all",
+    UAM_USERS_CREATE = "/users/create",
+    UAM_USERS_UPDATE = "/users/update",
+    UAM_USERS_INQUIRY = "/users/inquiry",
     UAM_ROLES_GET_ALL = "/roles/get-all",
+    UAM_ROLES_CREATE = "/roles/create",
+    UAM_ROLES_UPDATE = "/roles/update",
+    UAM_ROLES_INQUIRY = "/roles/inquiry",
+    UAM_PRIVILEGES_GET_ALL = "/privileges/get-all",
 
     // Client Onboarding - Zeste Core
     CLIENT_ONBOARDING_CREATE = "/onboarding/create",
@@ -53,33 +60,8 @@ export enum APIPath {
     GETALL_STOCK_MOVEMENT = "/stock/getAllByOutlet",
     INQ_STOCK_MOVEMENT = "/stock/findById",
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // FLOOR
+    CREATE_FLOOR = "/zestecore/floors/create",
+    UPDATE_FLOOR = "/zestecore/floors/update",
+    GETALL_FLOOR = "/zestecore/floors/all",
 }

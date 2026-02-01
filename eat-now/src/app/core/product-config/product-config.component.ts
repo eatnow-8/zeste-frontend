@@ -2,6 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RoomConfigService, RoomType } from '../../shared/services/room-config.service';
 import { ActivatedRoute } from '@angular/router';
+import { FloorService } from '../../shared/services/floor.service';
+import { Floor } from '../../common-library/model';
+import { ApiService } from '../../common-library/services/api.service';
 
 interface ConfigItem {
     id: string;
@@ -23,6 +26,7 @@ export class ProductConfigComponent implements OnInit {
     quickAddForm: FormGroup;
     isEditMode: boolean = false;
     editingId: string | null = null;
+    isLoading: boolean = false;
 
     // Pagination
     public pageSizeOptions: number[] = [5, 10, 25];
@@ -81,6 +85,8 @@ export class ProductConfigComponent implements OnInit {
     constructor(
         private fb: FormBuilder,
         private roomService: RoomConfigService,
+        private floorService: FloorService,
+        private apiService: ApiService,
         private route: ActivatedRoute
     ) {
         this.quickAddForm = this.fb.group({
@@ -110,34 +116,85 @@ export class ProductConfigComponent implements OnInit {
                 this.activeSection = params['section'];
             }
             if (params['item']) {
-                this.selectedSubItem = params['item'];
-                this.updatePagedData();
+                this.selectSubItem(params['item']);
             }
         });
     }
 
     loadAllData() {
-        this.masterData['floors-management'] = this.loadDetailed('floors_detailed');
-        this.masterData['room-type-management'] = this.loadDetailed('roomTypes_detailed');
-        this.masterData['beds-management'] = this.loadDetailed('bedsMaster');
-        this.masterData['amenities-management'] = this.loadDetailed('amenities_detailed_info');
-        this.masterData['maintenance-category'] = this.loadDetailed('maintenanceCategories');
-        this.masterData['expenses-category'] = this.loadDetailed('expenseCategories');
-        this.masterData['room-management'] = this.loadDetailed('rooms_detailed_list');
+        // Data loading is now deferred until the user selects a specific item (Lazy Loading)
+        // This improves initial page load and respects application performance.
+    }
 
-        // Fallback/Sync for Rooms from Service
-        if (this.masterData['floors-management'].length === 0) {
-            const floors = this.roomService.getFloors();
-            this.masterData['floors-management'] = floors.map((f, i) => ({ id: 'F' + i, name: f }));
+    private loadItemData(itemId: string) {
+        if (this.masterData[itemId] && this.masterData[itemId].length > 0) {
+            // Data already loaded for this session
+            return;
         }
-        if (this.masterData['room-type-management'].length === 0) {
-            const types = this.roomService.getRoomTypes();
-            this.masterData['room-type-management'] = types.map((t, i) => ({ id: 'RT' + i, name: t.name, extra: t.beds }));
+
+        switch (itemId) {
+            case 'floors-management':
+                this.loadFloorsFromApi();
+                break;
+
+            case 'room-type-management':
+                this.masterData[itemId] = this.loadDetailed('roomTypes_detailed');
+                if (this.masterData[itemId].length === 0) {
+                    const types = this.roomService.getRoomTypes();
+                    this.masterData[itemId] = types.map((t, i) => ({ id: 'RT' + i, name: t.name, extra: t.beds }));
+                }
+                break;
+
+            case 'beds-management':
+                this.masterData[itemId] = this.loadDetailed('bedsMaster');
+                break;
+
+            case 'amenities-management':
+                this.masterData[itemId] = this.loadDetailed('amenities_detailed_info');
+                if (this.masterData[itemId].length === 0) {
+                    const amenities = this.roomService.getAmenities();
+                    this.masterData[itemId] = amenities.map((a, i) => ({ id: 'AM' + i, name: a }));
+                }
+                break;
+
+            case 'maintenance-category':
+                this.masterData[itemId] = this.loadDetailed('maintenanceCategories');
+                break;
+
+            case 'expenses-category':
+                this.masterData[itemId] = this.loadDetailed('expenseCategories');
+                break;
+
+            case 'room-management':
+                this.masterData[itemId] = this.loadDetailed('rooms_detailed_list');
+                this.levels_onInit();
+                break;
         }
-        if (this.masterData['amenities-management'].length === 0) {
-            const amenities = this.roomService.getAmenities();
-            this.masterData['amenities-management'] = amenities.map((a, i) => ({ id: 'AM' + i, name: a }));
-        }
+    }
+
+    private loadFloorsFromApi() {
+        this.isLoading = true;
+        this.floorService.getFloors(this.currentPage - 1, this.pageSize).subscribe({
+            next: (res) => {
+                this.isLoading = false;
+                if (res.success) {
+                    this.masterData['floors-management'] = res.data.records.map((r: any) => ({
+                        id: r.id,
+                        name: r.floorName,
+                        description: r.description,
+                        ...r
+                    }));
+                    if (this.selectedSubItem === 'floors-management') {
+                        this.updatePagedData();
+                    }
+                }
+            },
+            error: (err) => {
+                this.isLoading = false;
+                console.error('Error fetching floors:', err);
+                this.apiService.openSnackBar('Failed to load floors', 'ERROR');
+            }
+        });
     }
 
     private loadDetailed(key: string): ConfigItem[] {
@@ -160,10 +217,8 @@ export class ProductConfigComponent implements OnInit {
         this.selectedSubItem = itemId;
         this.currentPage = 1;
 
-        // Load specific options for room management
-        if (itemId === 'room-management') {
-            this.levels_onInit();
-        }
+        // Fetch data only when needed (On-Demand)
+        this.loadItemData(itemId);
 
         this.resetForm();
         this.updatePagedData();
@@ -225,7 +280,36 @@ export class ProductConfigComponent implements OnInit {
 
     onSave() {
         if (this.quickAddForm.valid && this.selectedSubItem) {
-            const formVal = this.quickAddForm.getRawValue(); // raw to get disabled 'beds'
+            const formVal = this.quickAddForm.getRawValue();
+
+            if (this.selectedSubItem === 'floors-management') {
+                const floorData: Floor = {
+                    id: this.isEditMode && this.editingId ? this.editingId : undefined,
+                    floorName: formVal.name,
+                    description: formVal.description
+                };
+
+                const floorObs = this.isEditMode
+                    ? this.floorService.updateFloor(floorData)
+                    : this.floorService.createFloor(floorData);
+
+                floorObs.subscribe({
+                    next: (res) => {
+                        if (res.success) {
+                            this.apiService.openSnackBar(res.message || 'Floor saved successfully', 'SUCCESS');
+                            this.loadFloorsFromApi();
+                            this.resetForm();
+                        } else {
+                            this.apiService.openSnackBar(res.message || 'Failed to save floor', 'ERROR');
+                        }
+                    },
+                    error: (err) => {
+                        console.error('Error saving floor:', err);
+                        this.apiService.openSnackBar('An error occurred while saving floor', 'ERROR');
+                    }
+                });
+                return;
+            }
 
             const itemData: any = {
                 id: this.isEditMode && this.editingId ? this.editingId : 'ITEM_' + Date.now(),
@@ -323,13 +407,23 @@ export class ProductConfigComponent implements OnInit {
     onPageSizeChange(size: number): void {
         this.pageSize = +size;
         this.currentPage = 1;
-        this.updatePagedData();
+
+        if (this.selectedSubItem === 'floors-management') {
+            this.loadFloorsFromApi();
+        } else {
+            this.updatePagedData();
+        }
     }
 
     goToPage(page: number): void {
         if (page < 1 || page > this.totalPages) return;
         this.currentPage = page;
-        this.updatePagedData();
+
+        if (this.selectedSubItem === 'floors-management') {
+            this.loadFloorsFromApi();
+        } else {
+            this.updatePagedData();
+        }
     }
 
     prevPage(): void {
@@ -351,9 +445,16 @@ export class ProductConfigComponent implements OnInit {
             this.pagedData = [];
             return;
         }
-        const start = (this.currentPage - 1) * this.pageSize;
-        const end = start + this.pageSize;
-        this.pagedData = this.masterData[this.selectedSubItem].slice(start, end);
+
+        if (this.selectedSubItem === 'floors-management') {
+            // Data is already paginated by API mapping, but we slice for safety 
+            // and because updatePagedData is called from different places.
+            this.pagedData = this.masterData[this.selectedSubItem];
+        } else {
+            const start = (this.currentPage - 1) * this.pageSize;
+            const end = start + this.pageSize;
+            this.pagedData = this.masterData[this.selectedSubItem].slice(start, end);
+        }
     }
 
     get currentSubItemIcon() {

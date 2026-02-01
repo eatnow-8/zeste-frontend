@@ -4,6 +4,7 @@ import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { catchError, Observable, of, switchMap, throwError } from 'rxjs';
 import { APIPath } from '../api-enum';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -69,32 +70,7 @@ export class ApiService {
 
 
   public getBaseURL(): string {
-    const baseUrl = window.location.href.split('/#/')[0];
-
-    // ✅ Use 192.168.29.102:8082 instead of localhost:8082
-    if (
-      baseUrl.includes('localhost') ||
-      baseUrl.includes('192.168.29.102:4200')
-    ) {
-      return 'http://192.168.29.102:8082';
-    }
-
-    // Other environments if needed (QA, DEV, etc.)
-    if (
-      baseUrl.startsWith('https://cards-qa.toucanint.com') ||
-      baseUrl.startsWith('https://cust-onb-qa.toucanint.com')
-    ) {
-      return 'https://cards-qa.toucanint.com/toucan';
-    }
-
-    if (
-      baseUrl.startsWith('http://192.168.1.5:8085') ||
-      baseUrl.startsWith('https://cust-onb-dev.toucanint.com')
-    ) {
-      return 'https://cards-dev.toucanint.com/toucan';
-    }
-
-    return baseUrl; // fallback
+    return environment.apiBaseUrl;
   }
 
 
@@ -171,7 +147,7 @@ export class ApiService {
         })
       );
     } else {
-      this.router.navigate(['/error/' + httpErrorResponse.status]);
+      this.router.navigate(['/core/error/' + httpErrorResponse.status]);
     }
     return throwError(() => new Error(httpErrorResponse.message));
   }

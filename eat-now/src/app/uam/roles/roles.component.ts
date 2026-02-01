@@ -133,7 +133,7 @@ export class RolesComponent implements OnInit, OnDestroy {
   }
 
   trackByRoleId(_: number, role: UamRole): string {
-    return role.id;
+    return role.id || role.roleName;
   }
 
   /* -------------------  CRUD / Modal handling  ------------------- */
@@ -142,7 +142,7 @@ export class RolesComponent implements OnInit, OnDestroy {
   }
 
   onEditRole(role: UamRole): void {
-    this.router.navigate(['/uam/role-details'], { queryParams: { id: role.id } });
+    this.router.navigate(['/uam/role-details'], { queryParams: { roleName: role.roleName } });
   }
 
   onDeleteRole(role: UamRole): void {

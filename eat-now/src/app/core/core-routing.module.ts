@@ -37,6 +37,7 @@ import { TenantComplaintsComponent } from './tenant-complaints/tenant-complaints
 import { TenantMenuComponent } from './tenant-menu/tenant-menu.component';
 import { TenantPayRentComponent } from './tenant-pay-rent/tenant-pay-rent.component';
 import { UserProfileComponent } from './user-profile/user-profile.component';
+import { ErrorPagesComponent } from './error-pages/error-pages.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: DashboardComponent },
@@ -74,6 +75,7 @@ const routes: Routes = [
   { path: 'tenant-menu', component: TenantMenuComponent },
   { path: 'tenant-pay-rent', component: TenantPayRentComponent },
   { path: 'user-profile', component: UserProfileComponent },
+  { path: 'error/:code', component: ErrorPagesComponent },
 ];
 
 @NgModule({

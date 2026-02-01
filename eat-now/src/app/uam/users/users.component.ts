@@ -25,6 +25,7 @@ export class UsersComponent implements OnInit, OnDestroy {
   // Data
   public users: UamUser[] = [];
   public loading = false;
+  public searchText = '';
 
   // Table Columns
   public displayedColumns: string[] = ['username', 'email', 'roleNames', 'createdAt', 'active', 'actions'];
@@ -51,11 +52,14 @@ export class UsersComponent implements OnInit, OnDestroy {
   loadUsers(): void {
     this.loading = true;
 
-    this.uamService.getAllUsers(this.currentPage - 1, this.pageSize)
-      .pipe(
-        takeUntil(this.destroy$),
-        finalize(() => this.loading = false)
-      )
+    const request = this.searchText.trim()
+      ? this.uamService.inquiryUser(this.searchText.trim(), this.currentPage - 1, this.pageSize)
+      : this.uamService.getAllUsers(this.currentPage - 1, this.pageSize);
+
+    request.pipe(
+      takeUntil(this.destroy$),
+      finalize(() => this.loading = false)
+    )
       .subscribe({
         next: (response) => {
           if (response.success && response.data) {
@@ -98,6 +102,11 @@ export class UsersComponent implements OnInit, OnDestroy {
   }
 
   /* -------------------  UI Actions  ------------------- */
+  onSearch(): void {
+    this.currentPage = 1;
+    this.loadUsers();
+  }
+
   onFilter(): void {
     // Add filtering logic if needed
   }
@@ -135,7 +144,7 @@ export class UsersComponent implements OnInit, OnDestroy {
   }
 
   trackByUserId(_: number, user: UamUser): string {
-    return user.id;
+    return user.id || user.username;
   }
 
   /** Whether the number of selected elements matches the total number of rows. */
@@ -166,7 +175,7 @@ export class UsersComponent implements OnInit, OnDestroy {
   }
 
   onEditUser(user: UamUser): void {
-    this.router.navigate(['/uam/user-details'], { queryParams: { id: user.id } });
+    this.router.navigate(['/uam/user-details'], { queryParams: { username: user.username } });
   }
 
   onDeleteUser(user: UamUser): void {

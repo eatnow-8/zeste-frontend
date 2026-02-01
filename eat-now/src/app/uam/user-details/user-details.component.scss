@@ -11,6 +11,26 @@
     padding: 24px 24px 16px 24px;
     border-bottom: 1px solid var(--card-border);
 
+    .btn-back-header {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid #edf2f7;
+      background: #fff;
+      color: var(--text-color);
+      font-size: 1.25rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+
+      &:hover {
+        background: #f7fafc;
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
+        transform: translateX(-4px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+    }
+
     h2 {
       margin-bottom: 4px;
     }
@@ -160,7 +180,23 @@
 .roles-permissions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 48px;
+  gap: 60px;
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background-color: var(--card-border);
+    transform: translateX(-50%);
+
+    @media (max-width: 1024px) {
+      display: none;
+    }
+  }
 
   @media (max-width: 1024px) {
     grid-template-columns: 1fr;
@@ -245,9 +281,9 @@
 /* Permissions column */
 .permissions-column {
   .subtitle {
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text-muted);
-    margin: -16px 0 24px 0;
+    margin-bottom: 24px;
   }
 
   .permission-table-container {
@@ -260,7 +296,7 @@
     width: 100%;
 
     .mat-mdc-header-row {
-      background-color: var(--input-background);
+      background-color: #f8fafc; // Light gray header as in image
     }
 
     .mat-mdc-header-cell {
@@ -284,6 +320,28 @@
         min-height: 24px;
         padding: 0 8px;
       }
+    }
+  }
+
+  .permission-empty-state {
+    height: 100%;
+    min-height: 300px;
+
+    .empty-icon-wrapper {
+      svg {
+        max-width: 120px;
+        height: auto;
+      }
+    }
+
+    .empty-text {
+      max-width: 320px;
+      line-height: 1.6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
   }
 }

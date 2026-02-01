@@ -1,33 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatCheckboxChange } from '@angular/material/checkbox';
-import { MatSlideToggleChange } from '@angular/material/slide-toggle';
-import { Router } from '@angular/router';
-
-
-interface Role {
-  id: number;
-  name: string;
-  description: string;
-  selected: boolean;
-}
-
-interface Permission {
-  id: number;
-  function: string;
-  create: boolean;
-  edit: boolean;
-  editLabel?: string;
-}
-
-interface UserDetails {
-  firstName: string;
-  lastName: string;
-  email: string;
-  mobile: string;
-  businessType: string;
-  countryCode: string;
-}
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Router, ActivatedRoute } from '@angular/router';
+import { finalize } from 'rxjs/operators';
+import { UamService } from '../services/uam.service';
+import { UamUser, UamRole } from '../models/uam.models';
 
 
 
@@ -39,178 +17,184 @@ interface UserDetails {
 })
 export class UserDetailsComponent implements OnInit {
   userForm!: FormGroup;
+  loading = false;
+  submitted = false;
+  isEditMode = false;
+  currentUsername: string | null = null;
 
-  businessTypes: string[] = [
-    'Retail',
-    'Wholesale',
-    'Manufacturing',
-    'Services',
-    'Technology',
-    'Healthcare',
-    'Education',
-    'Other'
+  roles: (UamRole & { selected?: boolean })[] = [];
+  roleDisplayedColumns: string[] = ['select', 'roleName', 'description'];
+  private userRoleNames: string[] = [];
+
+  permissions: any[] = [
+    { function: 'User', create: false, edit: false },
+    { function: 'Role', create: false, edit: false },
+    { function: 'Operator', create: false, edit: false },
+    { function: 'Connector', create: false, edit: false },
+    { function: 'Workflow', create: false, edit: false },
+    { function: 'Analytics', create: false, edit: false }
   ];
-
-  roles: Role[] = [
-    { id: 1, name: 'Admin', description: 'Full system access', selected: false },
-    { id: 2, name: 'Manager', description: 'Team management, reports', selected: false },
-    { id: 3, name: 'Editor', description: 'Content editing, publishing', selected: false },
-    { id: 4, name: 'Viewer', description: 'Read-only access', selected: false },
-    { id: 5, name: 'Support', description: 'Customer support access', selected: false }
-  ];
-
-  permissions: Permission[] = [
-    { id: 1, function: 'User Management', create: false, edit: false, editLabel: '' },
-    { id: 2, function: 'Content Management', create: false, edit: false, editLabel: '' },
-    { id: 3, function: 'Reports', create: false, edit: false, editLabel: '' },
-    { id: 4, function: 'Settings', create: false, edit: false, editLabel: '' },
-    { id: 5, function: 'Analytics', create: false, edit: false, editLabel: '' }
-  ];
-
-  roleDisplayedColumns: string[] = ['select', 'name', 'description'];
   permissionDisplayedColumns: string[] = ['function', 'create', 'edit'];
 
-  constructor(private fb: FormBuilder, private router: Router) { }
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private route: ActivatedRoute,
+    private uamService: UamService,
+    private snackBar: MatSnackBar
+  ) { }
 
   ngOnInit(): void {
     this.initForm();
+    this.checkEditMode();
+    this.loadRoles();
   }
 
   initForm(): void {
     this.userForm = this.fb.group({
-      firstName: ['', [Validators.required]],
-      lastName: ['', [Validators.required]],
+      username: ['', [Validators.required, Validators.maxLength(50)]],
       email: ['', [Validators.required, Validators.email]],
-      countryCode: ['+91', [Validators.required]],
-      mobile: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
-      businessType: ['', [Validators.required]]
+      active: [true],
+      clientId: ['CLI-ac8eded9-3173-4427-9165-8ea59b63387d'] // Default as per user request
     });
   }
 
-  // Toggle role selection via checkbox
-  toggleRole(role: Role, event: MatCheckboxChange): void {
+  private checkEditMode(): void {
+    this.route.queryParams.subscribe(params => {
+      if (params['username']) {
+        this.isEditMode = true;
+        this.currentUsername = params['username'];
+        this.loadUserDetails(this.currentUsername as string);
+      }
+    });
+  }
+
+  private loadUserDetails(username: string): void {
+    this.loading = true;
+    this.uamService.inquiryUser(username).pipe(
+      finalize(() => this.loading = false)
+    ).subscribe({
+      next: (res) => {
+        if (res.success && res.data && res.data.content && res.data.content.length > 0) {
+          const user = res.data.content[0];
+          this.userForm.patchValue({
+            username: user.username,
+            email: user.email,
+            active: user.active,
+            clientId: user.clientId
+          });
+
+          // Pre-select roles
+          this.userRoleNames = user.roleNames; // Store the user's role names
+          this.syncSelectedRoles(this.userRoleNames); // Attempt to sync (roles might not be loaded yet)
+        }
+      },
+      error: (err) => {
+        this.snackBar.open(err.message || 'Failed to load user details', 'Close', { duration: 3000 });
+      }
+    });
+  }
+
+  private loadRoles(): void {
+    this.uamService.getAllRoles(0, 100).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.roles = res.data.content.map(r => ({ ...r, selected: false }));
+
+          // If user details were already loaded, sync the roles now that roles are available
+          if (this.isEditMode && this.userRoleNames.length > 0) {
+            this.syncSelectedRoles(this.userRoleNames);
+          }
+        }
+      }
+    });
+  }
+
+  private syncSelectedRoles(roleNames: string[]): void {
+    if (!roleNames) return;
+    this.roles.forEach(role => {
+      role.selected = roleNames.includes(role.roleName);
+    });
+  }
+
+  toggleRole(role: any, event: MatCheckboxChange): void {
     role.selected = event.checked;
-    this.updatePermissionsBasedOnRoles();
-    console.log('Role toggled:', role.name, 'Selected:', role.selected);
+    this.updatePermissions();
   }
 
-  // Handle row click (toggle the role)
-  onRowClick(role: Role): void {
+  onRowClick(role: any): void {
     role.selected = !role.selected;
-    this.updatePermissionsBasedOnRoles();
-    console.log('Row clicked:', role.name, 'Selected:', role.selected);
+    this.updatePermissions();
   }
 
-  // Update permissions based on selected roles
-  updatePermissionsBasedOnRoles(): void {
+  private updatePermissions(): void {
     const selectedRoles = this.roles.filter(r => r.selected);
 
-    // Reset permissions
+    // reset
     this.permissions.forEach(p => {
       p.create = false;
       p.edit = false;
-      p.editLabel = '';
     });
 
-    // Apply permissions based on selected roles
-    selectedRoles.forEach(role => {
-      switch (role.name) {
-        case 'Admin':
-          this.permissions.forEach(p => {
-            p.create = true;
-            p.edit = true;
-            p.editLabel = 'Full Access';
-          });
-          break;
-        case 'Manager':
-          this.permissions.forEach(p => {
-            p.create = true;
-            p.edit = true;
-            p.editLabel = 'Team Level';
-          });
-          break;
-        case 'Editor':
-          const contentPerm = this.permissions.find(p => p.function === 'Content Management');
-          if (contentPerm) {
-            contentPerm.create = true;
-            contentPerm.edit = true;
-            contentPerm.editLabel = 'Content Only';
-          }
-          break;
-        case 'Viewer':
-          // Viewer has no create/edit permissions
-          break;
-        case 'Support':
-          const userPerm = this.permissions.find(p => p.function === 'User Management');
-          if (userPerm) {
-            userPerm.edit = true;
-            userPerm.editLabel = 'Support Level';
-          }
-          break;
-      }
-    });
-
-    // Force table to refresh
-    this.permissions = [...this.permissions];
-  }
-
-  // Toggle individual permission
-  togglePermission(permission: Permission, type: 'create' | 'edit', event: MatSlideToggleChange): void {
-    permission[type] = event.checked;
-
-    if (type === 'edit') {
-      permission.editLabel = event.checked ? 'Custom' : '';
+    if (selectedRoles.length > 0) {
+      // Logic to simulate aggregated permissions based on selected roles
+      // In a real app, this would be based on the privilegeIds of the roles
+      selectedRoles.forEach(role => {
+        if (role.roleName.toLowerCase().includes('admin')) {
+          this.permissions.forEach(p => { p.create = true; p.edit = true; });
+        } else if (role.roleName.toLowerCase().includes('operator')) {
+          const p = this.permissions.find(perm => perm.function === 'Operator');
+          if (p) { p.create = true; p.edit = true; }
+        }
+        // ... more mapping logic as needed
+      });
     }
-
-    console.log('Permission toggled:', permission.function, type, event.checked);
   }
 
-  onCreateNewRole(): void {
-    console.log('Create new role clicked');
-    // Implement navigation or dialog for creating new role
+  get hasSelectedRoles(): boolean {
+    return this.roles.some(r => r.selected);
   }
 
   onCancel(): void {
-    console.log('Cancel clicked');
-    this.userForm.reset();
-    this.roles.forEach(r => r.selected = false);
-    this.permissions.forEach(p => {
-      p.create = false;
-      p.edit = false;
-      p.editLabel = '';
-    });
+    this.router.navigate(['/uam/users']);
   }
 
   onCreateUser(): void {
-    if (this.userForm.valid) {
-      const selectedRoles = this.roles.filter(r => r.selected);
+    this.submitted = true;
+    if (this.userForm.invalid) return;
 
-      if (selectedRoles.length === 0) {
-        console.warn('Please select at least one role');
-        return;
-      }
-
-      const userData = {
-        ...this.userForm.value,
-        roles: selectedRoles,
-        permissions: this.permissions
-      };
-
-      console.log('Creating user:', userData);
-      // Implement API call to create user
-    } else {
-      // Mark all fields as touched to show validation errors
-      Object.keys(this.userForm.controls).forEach(key => {
-        this.userForm.get(key)?.markAsTouched();
-      });
-      console.warn('Form is invalid');
+    const selectedRoles = this.roles.filter(r => r.selected).map(r => r.roleName);
+    if (selectedRoles.length === 0) {
+      this.snackBar.open('Please select at least one role', 'Close', { duration: 3000 });
+      return;
     }
-  }
 
+    const payload: UamUser = {
+      ...this.userForm.value,
+      roleNames: selectedRoles
+    };
+
+    this.loading = true;
+    const request = this.isEditMode ? this.uamService.updateUser(payload) : this.uamService.createUser(payload);
+
+    request.pipe(
+      finalize(() => this.loading = false)
+    ).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.snackBar.open(res.message || 'User saved successfully', 'Close', { duration: 3000 });
+          this.router.navigate(['/uam/users']);
+        } else {
+          this.snackBar.open(res.message || 'Failed to save user', 'Close', { duration: 3000 });
+        }
+      },
+      error: (err) => {
+        this.snackBar.open(err.message || 'An error occurred', 'Close', { duration: 3000 });
+      }
+    });
+  }
 
   onAddNewRole(): void {
     this.router.navigate(['/uam/role-details']);
   }
-
-
 }
