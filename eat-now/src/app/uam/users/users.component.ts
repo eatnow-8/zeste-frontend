@@ -147,6 +147,32 @@ export class UsersComponent implements OnInit, OnDestroy {
     return user.id || user.username;
   }
 
+  /**
+   * Returns a specific CSS class for role badges to give them a "lit" themed color
+   */
+  getRoleBadgeClass(role: string): string {
+    if (!role) return 'badge-role-default';
+
+    const normalizedRole = role.toUpperCase().replace(/\s+/g, '_');
+
+    switch (normalizedRole) {
+      case 'CEO':
+        return 'badge-role-ceo';
+      case 'SUPER_ADMIN':
+        return 'badge-role-super-admin';
+      case 'ADMIN':
+        return 'badge-role-admin';
+      case 'MANAGER':
+        return 'badge-role-manager';
+      case 'USER':
+        return 'badge-role-user';
+      case 'STAFF':
+        return 'badge-role-staff';
+      default:
+        return 'badge-role-default';
+    }
+  }
+
   /** Whether the number of selected elements matches the total number of rows. */
   isAllSelected() {
     const numSelected = this.selection.selected.length;
