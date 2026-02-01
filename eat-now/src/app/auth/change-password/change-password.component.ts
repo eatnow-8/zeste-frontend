@@ -59,10 +59,18 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
                 this.isLoading = loading;
             });
 
-        // Redirect if not authenticated or password change not required
+        // Redirect if not authenticated
         if (!this.loginService.isUserLoggedIn()) {
             this.router.navigate(['/auth/login']);
             return;
+        }
+
+        // Auto-patch temporary password from login attempt
+        const loginPwd = this.loginService.getLoginPassword();
+        if (loginPwd) {
+            this.changePasswordForm.patchValue({
+                tempPassword: loginPwd
+            });
         }
     }
 
@@ -146,6 +154,9 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
      */
     private handleSuccess(response: ChangePasswordResponse): void {
         this.successMessage = response.message || 'Password changed successfully!';
+
+        // Clear the patched login password from storage now that it's consumed
+        this.loginService.clearLoginPassword();
 
         // Reset form
         this.changePasswordForm.reset();

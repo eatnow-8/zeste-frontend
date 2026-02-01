@@ -14,7 +14,7 @@
 </div>
 
 <!-- Auth Layout (No sidenav/header) -->
-<ng-container *ngIf="!isAuthenticated">
+<ng-container *ngIf="isAuthPage || !isAuthenticated">
   <router-outlet></router-outlet>
 </ng-container>
 

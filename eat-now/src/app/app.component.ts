@@ -84,7 +84,14 @@ export class AppComponent implements OnInit, OnDestroy {
     this.checkScreenSize();          // sets initial sidebarCollapsed
     this.subscribeToLayoutChanges(); // sync from LayoutService
     this.subscribeToRouteChanges();  // mobile auto-close
+    this.checkInitialRoute();        // initial auth page check
     this.updateLayoutClasses();      // ensure body classes are correct
+  }
+
+  private checkInitialRoute(): void {
+    const url = this.router.url;
+    this.isAuthPage = url.includes('/auth/');
+    this.isTenantView = url.includes('/core/tenant-') && !url.includes('/core/tenant-management');
   }
 
   ngOnDestroy(): void {

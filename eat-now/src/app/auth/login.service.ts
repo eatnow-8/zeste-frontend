@@ -36,6 +36,7 @@ export class LoginService {
   private readonly TEMP_TOKEN_KEY = 'zeste_temp_token';
   private readonly USER_SESSION_KEY = 'zeste_user_session';
   private readonly FORCE_PASSWORD_CHANGE_KEY = 'zeste_force_pwd_change';
+  private readonly LOGIN_PWD_KEY = 'zeste_login_pwd';
 
   constructor(
     private http: HttpClient,
@@ -82,6 +83,8 @@ export class LoginService {
       tap(response => {
         this.loadingSubject.next(false);
         if (response.success && response.data) {
+          // Store the password used for login to auto-patch in change password screen if needed
+          sessionStorage.setItem(this.LOGIN_PWD_KEY, password);
           this.handleSuccessfulLogin(response.data);
         }
       }),
@@ -270,6 +273,28 @@ export class LoginService {
   hasAnyRole(roles: string[]): boolean {
     const userRoles = this.getUserRoles();
     return roles.some(role => userRoles.includes(role));
+  }
+
+  /**
+   * Get the password used during login
+   */
+  getLoginPassword(): string | null {
+    return sessionStorage.getItem(this.LOGIN_PWD_KEY);
+  }
+
+  /**
+   * Clear the temporary login password from storage
+   */
+  clearLoginPassword(): void {
+    sessionStorage.removeItem(this.LOGIN_PWD_KEY);
+  }
+
+  /**
+   * Clear all password related flags
+   */
+  clearPasswordFlags(): void {
+    sessionStorage.removeItem(this.FORCE_PASSWORD_CHANGE_KEY);
+    sessionStorage.removeItem(this.LOGIN_PWD_KEY);
   }
 
   /**
