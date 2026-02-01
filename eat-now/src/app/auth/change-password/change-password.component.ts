@@ -152,7 +152,7 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
 
         // Navigate to main application after a short delay
         setTimeout(() => {
-            this.router.navigate(['/core/outlet-onboarding']);
+            this.router.navigate(['/core/dashboard']);
         }, 2000);
     }
 

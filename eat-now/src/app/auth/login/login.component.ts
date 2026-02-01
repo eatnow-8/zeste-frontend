@@ -141,7 +141,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
 
     // Navigate to main application
-    this.router.navigate(['/core/outlet-onboarding']);
+    this.router.navigate(['/core/dashboard']);
   }
 
   /**

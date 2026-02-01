@@ -52,7 +52,7 @@ export const loginGuard: CanActivateFn = (route, state) => {
     }
 
     // Otherwise redirect to main application
-    router.navigate(['/core/outlet-onboarding']);
+    router.navigate(['/core/dashboard']);
     return false;
   }
 
@@ -76,7 +76,7 @@ export const passwordChangeGuard: CanActivateFn = (route, state) => {
   // User must require password change
   if (!loginService.isPasswordChangeRequired()) {
     // Password change not required - redirect to main app
-    router.navigate(['/core/outlet-onboarding']);
+    router.navigate(['/core/dashboard']);
     return false;
   }
 
