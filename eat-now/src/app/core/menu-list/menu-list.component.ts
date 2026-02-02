@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { NgxMaterialTimepickerTheme } from 'ngx-material-timepicker';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { HostelMenuService, HostelMenuRequest, MenuType, DayOfWeek } from '../menu/services/hostel-menu.service';
@@ -36,6 +37,21 @@ export interface DayOfWeekOption {
   styleUrls: ['./menu-list.component.scss']
 })
 export class MenuListComponent implements OnInit {
+  // Clock picker brand theme
+  primaryTheme: NgxMaterialTimepickerTheme = {
+    container: {
+      bodyBackgroundColor: '#fff',
+      buttonColor: '#002B61'
+    },
+    dial: {
+      dialBackgroundColor: '#002B61',
+    },
+    clockFace: {
+      clockFaceBackgroundColor: '#F1F5F9',
+      clockHandColor: '#002B61',
+      clockFaceTimeInactiveColor: '#64748B'
+    }
+  };
 
   menuForm!: FormGroup;
 

@@ -119,7 +119,8 @@
                         <input matInput [ngxTimepicker]="fromPicker" formControlName="serveFrom" readonly
                             placeholder="Select" />
                         <mat-icon matSuffix (click)="fromPicker.open()">schedule</mat-icon>
-                        <ngx-material-timepicker #fromPicker [format]="24"></ngx-material-timepicker>
+                        <ngx-material-timepicker #fromPicker [format]="24"
+                            [theme]="primaryTheme"></ngx-material-timepicker>
                     </mat-form-field>
                 </div>
 
@@ -129,7 +130,8 @@
                         <input matInput [ngxTimepicker]="toPicker" formControlName="serveTo" readonly
                             placeholder="Select" />
                         <mat-icon matSuffix (click)="toPicker.open()">history</mat-icon>
-                        <ngx-material-timepicker #toPicker [format]="24"></ngx-material-timepicker>
+                        <ngx-material-timepicker #toPicker [format]="24"
+                            [theme]="primaryTheme"></ngx-material-timepicker>
                     </mat-form-field>
                 </div>
             </form>
