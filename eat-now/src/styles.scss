@@ -292,6 +292,10 @@ $color-neutral-900: #F2F2F2;
   @include brand-overrides(#1A365D, #14294A, #E0E7F5, #0F1E35);
 }
 
+[data-brand-color='#002B61'] {
+  @include brand-overrides(#002B61, #001F4D, #DEE9F2, #00122E);
+}
+
 /* ---------------------------------------------------------------
   GLOBAL RESET & BASE
 --------------------------------------------------------------- */
@@ -2678,6 +2682,7 @@ app-breadcrumb,
     }
   }
 
+
   &.mat-accent {
     background-color: var(--brand-secondary) !important;
     color: #ffffff !important;
@@ -3432,6 +3437,7 @@ select.form-select,
 }
 
 /* Custom Dialog Header & Footer Styles */
+
 .dialog-header {
   background-color: #ffffff;
   border-bottom: 1px solid #e5e7eb;

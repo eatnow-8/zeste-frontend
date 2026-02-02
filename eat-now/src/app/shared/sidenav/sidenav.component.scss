@@ -293,12 +293,12 @@ $desktop-breakpoint: 1280px;
   }
 
   &.active {
-    background: #E0F6F3 !important; // var(--color-secondary-100)
-    color: #0E9177 !important; // var(--color-secondary-500)
+    background: var(--brand-primary-light) !important;
+    color: var(--brand-primary) !important;
     font-weight: 600;
 
     i {
-      color: #0E9177 !important;
+      color: var(--brand-primary) !important;
     }
   }
 }

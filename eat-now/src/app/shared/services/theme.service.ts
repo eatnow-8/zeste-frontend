@@ -18,7 +18,7 @@ export class ThemeService {
 
   private state: ThemeState = {
     mode: 'light',
-    color: '#002B61',
+    color: '#002B61', // Changed default to brand Navy
     fontFamily: 'Poppins',
     _initialized: false
   };
@@ -42,8 +42,21 @@ export class ThemeService {
       const b = localStorage.getItem(this.BRAND_KEY);
       const f = localStorage.getItem(this.FONT_KEY);
       if (m === 'light' || m === 'dark') this.state.mode = m;
-      if (b) this.state.color = b;
+      if (b) {
+        // Migrate old purple users to brand Navy
+        if (b === '#8A4A9F') {
+          this.state.color = '#002B61';
+        } else {
+          this.state.color = b;
+        }
+      }
       if (f) this.state.fontFamily = f;
+    }
+
+    // Double check color migration for any variations of purple/indigo
+    const oldPurples = ['#8A4A9F', '#8B5CF6', '#7E3AF2', '#6366F1', '#4F46E5', '#7C3AED'];
+    if (this.state.color && oldPurples.includes(this.state.color.toUpperCase())) {
+      this.state.color = '#002B61';
     }
 
     // Apply on service creation so app looks correct before user toggles
