@@ -42,7 +42,8 @@ export class AuthInterceptor implements HttpInterceptor {
         '/mealtype',
         '/menuitem',
         '/hostelmenu',
-        '/menu'
+        '/menu',
+        '/zestecore/tenants'
     ];
 
     constructor(

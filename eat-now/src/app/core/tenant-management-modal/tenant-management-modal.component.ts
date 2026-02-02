@@ -13,15 +13,19 @@ export class TenantManagementModalComponent implements OnInit {
     phone: '',
     roomNumber: '',
     bedNumber: '',
-    checkinDate: null,
+    checkInDate: null,
     status: 'Active',
-    monthlyRent: null,
+    rentAmount: null,
     securityDeposit: null,
     emergencyContact: '',
     occupation: '',
     idProofType: '',
     idProofFile: null,
-    address: ''
+    address: '',
+    stayType: 'MONTHLY',
+    veg: true,
+    paymentMode: 'CASH',
+    paymentDueDate: null
   };
 
   // Screen detection
@@ -63,9 +67,19 @@ export class TenantManagementModalComponent implements OnInit {
   onSave(): void {
     const result = { ...this.tenant };
 
-    if (result.checkinDate instanceof Date) {
-      result.checkinDate = result.checkinDate.toISOString().split('T')[0];
+    // Transform date fields for API compatibility
+    if (result.checkInDate instanceof Date) {
+      result.checkInDate = result.checkInDate.toISOString().split('T')[0];
     }
+
+    if (result.paymentDueDate instanceof Date) {
+      result.paymentDueDate = result.paymentDueDate.toISOString().split('T')[0];
+    }
+
+    // Security: Remove transient UI fields before sending to API
+    delete result.showCameraPreview;
+    delete result.videoStream;
+    delete result.capturedImageUrl;
 
     this.stopCamera();
     this.dialogRef.close(result);
@@ -83,7 +97,7 @@ export class TenantManagementModalComponent implements OnInit {
     if (file && file.size <= 5 * 1024 * 1024) {
       this.tenant.idProofFile = file;
       this.capturedImageUrl = null;
-      
+
       // Create preview for images
       if (file.type.startsWith('image/')) {
         this.createImagePreview(file);

@@ -199,6 +199,38 @@ export class Bed {
   createdAt?: string;
   updatedAt?: string | null;
 }
+
+export class Tenant {
+  id?: string;
+  clientId?: string;
+  fullName!: string;
+  email!: string;
+  phone!: string;
+  occupation?: string;
+  emergencyContact?: string;
+  address?: string;
+  idProofType?: string;
+  veg?: boolean;
+  stayType?: string;
+  roomTypeId?: string;
+  roomId?: string;
+  bedId?: string;
+  paymentMode?: string;
+  paymentDueDate?: string;
+  checkInDate?: string;
+  checkOutDate?: string | null;
+  active?: boolean;
+  createdAt?: string;
+  updatedAt?: string | null;
+  roomNumber?: string;
+  bedNumber?: number;
+  floorId?: string;
+  floorName?: string;
+  roomTypeName?: string;
+  rentAmount?: number;
+  securityDeposit?: number;
+  status?: 'Active' | 'Inactive' | 'Pending';
+}
 export class Area {
   area_name!: string;
   noOfTables!: string

@@ -70,15 +70,15 @@
           </ng-container>
 
           <!-- Check-in Column -->
-          <ng-container matColumnDef="checkinDate">
+          <ng-container matColumnDef="checkInDate">
             <th mat-header-cell *matHeaderCellDef>Check-in</th>
-            <td mat-cell *matCellDef="let t" class="f-14-r">{{ t.checkinDate | date: 'MMM d, y' }}</td>
+            <td mat-cell *matCellDef="let t" class="f-14-r">{{ t.checkInDate | date: 'MMM d, y' }}</td>
           </ng-container>
 
           <!-- Rent Column -->
-          <ng-container matColumnDef="monthlyRent">
+          <ng-container matColumnDef="rentAmount">
             <th mat-header-cell *matHeaderCellDef>Rent</th>
-            <td mat-cell *matCellDef="let t" class="f-14-r">₹{{ t.monthlyRent | number }}</td>
+            <td mat-cell *matCellDef="let t" class="f-14-r">₹{{ t.rentAmount | number }}</td>
           </ng-container>
 
           <!-- Status Column (Toggle Style) -->
@@ -164,14 +164,14 @@
           <p class="f-14-r info-row">
             <span class="info-label"><strong>Check-in:</strong></span>
             <span class="info-value">
-              {{ t.checkinDate | date: 'MMM d, y' }}
+              {{ t.checkInDate | date: 'MMM d, y' }}
             </span>
           </p>
 
           <p class="f-14-r info-row">
             <span class="info-label"><strong>Rent:</strong></span>
             <span class="info-value">
-              ₹{{ t.monthlyRent | number }}
+              ₹{{ t.rentAmount | number }}
             </span>
           </p>
         </div>

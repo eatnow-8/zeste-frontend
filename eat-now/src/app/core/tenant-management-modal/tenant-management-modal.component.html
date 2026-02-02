@@ -57,8 +57,8 @@
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Check-in Date</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <input matInput [matDatepicker]="checkinPicker" [(ngModel)]="tenant.checkinDate"
-                            name="checkinDate" required />
+                        <input matInput [matDatepicker]="checkinPicker" [(ngModel)]="tenant.checkInDate"
+                            name="checkInDate" required />
                         <mat-datepicker-toggle matIconSuffix [for]="checkinPicker"></mat-datepicker-toggle>
                         <mat-datepicker #checkinPicker></mat-datepicker>
                     </mat-form-field>
@@ -81,8 +81,8 @@
                     <mat-label class="required">Monthly Rent</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
                         <span matTextPrefix>₹&nbsp;</span>
-                        <input matInput [(ngModel)]="tenant.monthlyRent" name="monthlyRent" type="number" required
-                            min="0" placeholder="8000" />
+                        <input matInput [(ngModel)]="tenant.rentAmount" name="rentAmount" type="number" required min="0"
+                            placeholder="8000" />
                     </mat-form-field>
                 </div>
 
@@ -93,6 +93,53 @@
                         <span matTextPrefix>₹&nbsp;</span>
                         <input matInput [(ngModel)]="tenant.securityDeposit" name="securityDeposit" type="number"
                             required min="0" placeholder="16000" />
+                    </mat-form-field>
+                </div>
+
+                <!-- Stay Type -->
+                <div class="col-12 col-md-6">
+                    <mat-label class="required">Stay Type</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-select [(ngModel)]="tenant.stayType" name="stayType" required>
+                            <mat-option value="MONTHLY">Monthly</mat-option>
+                            <mat-option value="DAILY">Daily</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <!-- Veg/Non-Veg Toggle -->
+                <div class="col-12 col-md-6 d-flex flex-column justify-content-center">
+                    <mat-label class="mb-2">Food Preference</mat-label>
+                    <div class="d-flex align-items-center gap-2 pt-2">
+                        <span [class.text-success]="tenant.veg" [class.text-muted]="!tenant.veg"
+                            class="fw-bold">Veg</span>
+                        <mat-slide-toggle [(ngModel)]="tenant.veg" name="veg" color="primary"></mat-slide-toggle>
+                        <span [class.text-danger]="!tenant.veg" [class.text-muted]="tenant.veg"
+                            class="fw-bold">Non-Veg</span>
+                    </div>
+                </div>
+
+                <!-- Payment Mode -->
+                <div class="col-12 col-md-6">
+                    <mat-label class="required">Payment Mode</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-select [(ngModel)]="tenant.paymentMode" name="paymentMode" required>
+                            <mat-option value="CASH">Cash</mat-option>
+                            <mat-option value="ONLINE">Online</mat-option>
+                            <mat-option value="UPI">UPI</mat-option>
+                            <mat-option value="CARD">Card</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <!-- Payment Due Date -->
+                <div class="col-12 col-md-6">
+                    <mat-label class="required">Payment Due Date</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <input matInput [matDatepicker]="duePicker" [(ngModel)]="tenant.paymentDueDate"
+                            name="paymentDueDate" required />
+                        <mat-datepicker-toggle matIconSuffix [for]="duePicker"></mat-datepicker-toggle>
+                        <mat-datepicker #duePicker></mat-datepicker>
                     </mat-form-field>
                 </div>
 
@@ -121,10 +168,10 @@
                         <mat-select [(ngModel)]="tenant.idProofType" name="idProofType" required
                             (selectionChange)="onIdProofTypeChange()">
                             <mat-option value="">-- Select --</mat-option>
-                            <mat-option value="Aadhar Card">Aadhar Card</mat-option>
-                            <mat-option value="Passport">Passport</mat-option>
-                            <mat-option value="Driving License">Driving License</mat-option>
-                            <mat-option value="Voter ID">Voter ID</mat-option>
+                            <mat-option value="AADHAR">Aadhar Card</mat-option>
+                            <mat-option value="PASSPORT">Passport</mat-option>
+                            <mat-option value="DRIVING_LICENSE">Driving License</mat-option>
+                            <mat-option value="VOTER_ID">Voter ID</mat-option>
                         </mat-select>
                     </mat-form-field>
                 </div>

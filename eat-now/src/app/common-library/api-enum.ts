@@ -110,4 +110,11 @@ export enum APIPath {
     HOSTEL_MENU_INQUIRY = "/zestecore/hostelmenu/inquiry",
     HOSTEL_MENU_SEARCH = "/zestecore/hostelmenu/search",
     HOSTEL_MENU_UPDATE = "/zestecore/hostelmenu/update",
+
+    // TENANTS
+    TENANT_CREATE = "/zestecore/tenants/create",
+    TENANT_INQUIRY = "/zestecore/tenants/inquiry",
+    TENANT_LIST = "/zestecore/tenants/list",
+    TENANT_UPDATE = "/zestecore/tenants/update",
+    TENANT_SEARCH = "/zestecore/tenants/search",
 }

@@ -2,23 +2,11 @@ import { Component } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { TenantManagementModalComponent } from '../tenant-management-modal/tenant-management-modal.component';
 import { SelectionModel } from '@angular/cdk/collections';
+import { TenantService } from '../../shared/services/tenant.service';
+import { Tenant } from '../../common-library/model';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
-export interface Tenant {
-  id?: string;
-  fullName: string;
-  email: string;
-  phone: string;
-  roomNumber: string;
-  checkinDate: Date;
-  status: 'Active' | 'Inactive' | 'Pending';
-  monthlyRent: number;
-  securityDeposit?: number;
-  emergencyContact?: string;
-  occupation?: string;
-  idProofType?: string;
-  idProofFile?: File;
-  address?: string;
-}
+// Tenant interface from model.ts is being used
 
 @Component({
   selector: 'app-tenant-management',
@@ -32,7 +20,7 @@ export class TenantManagementComponent {
   public pagedTenants: Tenant[] = [];
 
   // Table Columns
-  public displayedColumns: string[] = ['fullName', 'email', 'phone', 'roomNumber', 'checkinDate', 'monthlyRent', 'status', 'actions'];
+  public displayedColumns: string[] = ['fullName', 'email', 'phone', 'roomNumber', 'checkInDate', 'rentAmount', 'status', 'actions'];
   public selection = new SelectionModel<Tenant>(true, []);
 
   // Filter: Fixed typo — "Inactive Chine" → "Inactive"
@@ -42,79 +30,44 @@ export class TenantManagementComponent {
   public pageSizeOptions: number[] = [5, 10, 25];
   public pageSize = 5;
   public currentPage = 1;
+  public totalCount = 0;
+  public loading = false;
 
-  constructor(private dialog: MatDialog) { }
+  constructor(
+    private dialog: MatDialog,
+    private tenantService: TenantService,
+    private snackBar: MatSnackBar
+  ) { }
 
   ngOnInit(): void {
-    this.allTenants = [
-      {
-        id: 'T1',
-        fullName: 'John Doe',
-        email: 'john.doe@email.com',
-        phone: '+91 9876543210',
-        roomNumber: '101',
-        checkinDate: new Date(2025, 9, 1),
-        status: 'Active',
-        monthlyRent: 8000
-      },
-      {
-        id: 'T2',
-        fullName: 'Priya Sharma',
-        email: 'priya.sharma@email.com',
-        phone: '+91 9876543211',
-        roomNumber: '102',
-        checkinDate: new Date(2025, 9, 5),
-        status: 'Pending',
-        monthlyRent: 7500
-      },
-      {
-        id: 'T3',
-        fullName: 'Aarav Nair',
-        email: 'aarav.nair@email.com',
-        phone: '+91 9876543212',
-        roomNumber: '103',
-        checkinDate: new Date(2025, 9, 10),
-        status: 'Active',
-        monthlyRent: 8500
-      },
-      {
-        id: 'T4',
-        fullName: 'Jaya Reddy',
-        email: 'jaya.reddy@email.com',
-        phone: '+91 9876543213',
-        roomNumber: '104',
-        checkinDate: new Date(2025, 9, 12),
-        status: 'Inactive',
-        monthlyRent: 7000
-      },
-      {
-        id: 'T5',
-        fullName: 'Kiran Kumar',
-        email: 'kiran.kumar@email.com',
-        phone: '+91 9876543214',
-        roomNumber: '201',
-        checkinDate: new Date(2025, 9, 15),
-        status: 'Active',
-        monthlyRent: 9000
-      },
-      {
-        id: 'T6',
-        fullName: 'Mike Doe',
-        email: 'mike.doe@email.com',
-        phone: '+91 9876543215',
-        roomNumber: '202',
-        checkinDate: new Date(2025, 9, 18),
-        status: 'Pending',
-        monthlyRent: 8200
-      }
-    ];
+    this.loadTenants();
+  }
 
-    this.applyAllFilters();
+  loadTenants(): void {
+    this.loading = true;
+    this.tenantService.getTenants(this.currentPage - 1, this.pageSize).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.allTenants = res.data.records.map((t: any) => ({
+            ...t,
+            status: t.active ? 'Active' : 'Inactive' // Map active boolean to UI status string
+          }));
+          this.totalCount = res.data.totalCount;
+          this.applyAllFilters();
+        }
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Error fetching tenants', err);
+        this.loading = false;
+        this.snackBar.open('Failed to fetch tenants', 'Close', { duration: 3000 });
+      }
+    });
   }
 
   // Pagination Getters
   get totalItems(): number {
-    return this.filteredTenants.length;
+    return this.totalCount;
   }
 
   get totalPages(): number {
@@ -136,8 +89,10 @@ export class TenantManagementComponent {
 
   // Filter & Pagination Logic
   private applyAllFilters(): void {
+    // Basic status filtering on the fetched page for responsiveness
+    // In a real app, this would be handled by the search API
     this.filteredTenants = this.applyStatusFilter(this.allTenants, this.selectedCaseFilter);
-    this.updatePagedTenants();
+    this.pagedTenants = this.filteredTenants; // APIs are already paginated
   }
 
   private applyStatusFilter(
@@ -149,9 +104,7 @@ export class TenantManagementComponent {
   }
 
   private updatePagedTenants(): void {
-    const start = (this.currentPage - 1) * this.pageSize;
-    const end = start + this.pageSize;
-    this.pagedTenants = this.filteredTenants.slice(start, end);
+    this.loadTenants();
   }
 
   // UI Actions
@@ -179,7 +132,7 @@ export class TenantManagementComponent {
   goToPage(page: number): void {
     if (page < 1 || page > this.totalPages) return;
     this.currentPage = page;
-    this.updatePagedTenants();
+    this.loadTenants();
   }
 
   prevPage(): void {
@@ -197,7 +150,7 @@ export class TenantManagementComponent {
   }
 
   trackByTenantId(_: number, item: Tenant): string {
-    return item.id ?? item.roomNumber;
+    return item.id ?? item.fullName ?? '';
   }
 
   /** Whether the number of selected elements matches the total number of rows. */
@@ -239,12 +192,21 @@ export class TenantManagementComponent {
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        const newTenant: Tenant = {
-          ...result,
-          id: 'T' + (this.allTenants.length + 1).toString().padStart(3, '0')
-        };
-        this.allTenants.push(newTenant);
-        this.applyAllFilters();
+        this.loading = true;
+        this.tenantService.createTenant(result).subscribe({
+          next: (res) => {
+            if (res.success) {
+              this.snackBar.open('Tenant onboarded successfully', 'Close', { duration: 3000 });
+              this.loadTenants();
+            }
+            this.loading = false;
+          },
+          error: (err) => {
+            console.error('Error creating tenant', err);
+            this.loading = false;
+            this.snackBar.open('Failed to onboard tenant', 'Close', { duration: 3000 });
+          }
+        });
       }
     });
   }
@@ -263,11 +225,21 @@ export class TenantManagementComponent {
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        const idx = this.allTenants.findIndex(t => t.id === result.id);
-        if (idx > -1) {
-          this.allTenants[idx] = result;
-          this.applyAllFilters();
-        }
+        this.loading = true;
+        this.tenantService.updateTenant(result).subscribe({
+          next: (res) => {
+            if (res.success) {
+              this.snackBar.open('Tenant updated successfully', 'Close', { duration: 3000 });
+              this.loadTenants();
+            }
+            this.loading = false;
+          },
+          error: (err) => {
+            console.error('Error updating tenant', err);
+            this.loading = false;
+            this.snackBar.open('Failed to update tenant', 'Close', { duration: 3000 });
+          }
+        });
       }
     });
   }
