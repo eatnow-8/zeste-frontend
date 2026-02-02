@@ -90,11 +90,11 @@
 
                 <!-- Security Deposit -->
                 <div class="col-12 col-md-6">
-                    <mat-label class="required">Security Deposit</mat-label>
+                    <mat-label>Security Deposit</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
                         <span matTextPrefix>₹&nbsp;</span>
                         <input matInput [(ngModel)]="tenant.securityDeposit" name="securityDeposit" type="number"
-                            required min="0" placeholder="16000" />
+                            min="0" placeholder="16000" />
                     </mat-form-field>
                 </div>
 
@@ -179,11 +179,11 @@
 
                 <!-- ID Proof Type -->
                 <div class="col-12 col-md-6">
-                    <mat-label class="required">ID Proof Type</mat-label>
+                    <mat-label>ID Proof Type</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <mat-select [(ngModel)]="tenant.idProofType" name="idProofType" required
+                        <mat-select [(ngModel)]="tenant.idProofType" name="idProofType"
                             (selectionChange)="onIdProofTypeChange()">
-                            <mat-option value="">-- Select --</mat-option>
+                            <mat-option value="">-- Optional --</mat-option>
                             <mat-option value="AADHAR">Aadhar Card</mat-option>
                             <mat-option value="PASSPORT">Passport</mat-option>
                             <mat-option value="DRIVING_LICENSE">Driving License</mat-option>
@@ -194,8 +194,8 @@
 
                 <!-- ID Proof Upload Section -->
                 <div class="col-12" *ngIf="tenant.idProofType">
-                    <mat-label class="required d-block mb-2">
-                        {{ tenant.idProofType }} Upload
+                    <mat-label class="d-block mb-2">
+                        {{ tenant.idProofType }} Upload (Optional)
                     </mat-label>
 
                     <!-- Camera Preview -->
@@ -381,10 +381,7 @@
             <i class="bi bi-x-lg"></i>
             Cancel
         </button>
-        <button type="button" class="btn btn-primary btn-sm" (click)="onSave()" [disabled]="
-        !tenantForm.valid ||
-        (tenant.idProofType && !tenant.idProofFile)
-      ">
+        <button type="button" class="btn btn-primary btn-sm" (click)="onSave()" [disabled]="!tenantForm.valid">
             <i class="bi bi-check2 me-1"></i>
             {{ data?.tenant ? 'Update' : 'Onboard' }} Tenant
         </button>
