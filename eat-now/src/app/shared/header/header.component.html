@@ -115,6 +115,17 @@
     <span>Change Password</span>
   </button>
 
+  <div class="profile-item dark-mode-toggle-wrapper" (click)="toggleDarkMode($event)">
+    <div class="d-flex align-items-center justify-content-between w-100 px-3 py-2">
+      <div class="d-flex align-items-center">
+        <i class="bi" [class.bi-moon-stars]="currentMode === 'light'" [class.bi-sun]="currentMode === 'dark'"></i>
+        <span class="ms-3">{{ currentMode === 'light' ? 'Dark Mode' : 'Light Mode' }}</span>
+      </div>
+      <mat-slide-toggle [checked]="currentMode === 'dark'" (click)="$event.stopPropagation()"
+        (change)="toggleDarkMode($event)" color="primary"></mat-slide-toggle>
+    </div>
+  </div>
+
   <mat-divider class="profile-divider"></mat-divider>
 
   <button mat-menu-item class="profile-item logout-btn" (click)="logout()" type="button">

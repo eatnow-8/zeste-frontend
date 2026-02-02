@@ -95,15 +95,6 @@
                         </div>
                     </div>
                     <div class="theme-section mt-5">
-                        <h3 class="group-title">Primary Brand Color</h3>
-                        <div class="color-grid">
-                            <div *ngFor="let color of presetColors" class="color-swatch-wrapper"
-                                [class.active]="themeState.color === color" (click)="setBrandColor(color)">
-                                <div class="color-swatch" [style.background-color]="color"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="theme-section mt-5">
                         <h3 class="group-title">Typography</h3>
                         <mat-form-field appearance="outline" class="full-width">
                             <mat-select [value]="themeState.fontFamily" (selectionChange)="setFontFamily($event.value)">

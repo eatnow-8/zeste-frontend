@@ -31,9 +31,7 @@ export class SystemConfigComponent implements OnInit {
     { id: 9, title: 'Tenant Protocol', subtitle: 'Application & UI workflows', icon: 'bi bi-person-badge-fill', status: 'pending' }
   ];
 
-  presetColors = [
-    '#002B61', '#8A4A9F', '#2A69A6', '#28A745', '#F39C12', '#DC3545', '#17A2B8', '#343A40', '#FF6F61', '#6B5B95'
-  ];
+
 
   // IDENTITY SETTINGS
   identitySettings = {
@@ -179,10 +177,7 @@ export class SystemConfigComponent implements OnInit {
     this.themeState.mode = mode;
   }
 
-  setBrandColor(color: string): void {
-    this.theme.setBrandColor(color);
-    this.themeState.color = color;
-  }
+
 
   setFontFamily(font: string): void {
     this.theme.setFontFamily(font);

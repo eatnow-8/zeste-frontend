@@ -292,26 +292,6 @@ $color-neutral-900: #F2F2F2;
   @include brand-overrides(#1A365D, #14294A, #E0E7F5, #0F1E35);
 }
 
-[data-brand-color='#3B5A8C'] {
-  @include brand-overrides(#3B5A8C, #2A456F, #8BA4D0, #1F3352);
-}
-
-[data-brand-color='#2A69A6'] {
-  @include brand-overrides(#2A69A6, #1F4F7D, #A8CDE6, #163B5E);
-}
-
-[data-brand-color='#8A4A9F'] {
-  @include brand-overrides(#8A4A9F, #6A3678, #D4A8D9, #4F2859);
-}
-
-[data-brand-color='#28A745'] {
-  @include brand-overrides(#28A745, #1E7E34, #C8E6C9, #155724);
-}
-
-[data-brand-color='#F39C12'] {
-  @include brand-overrides(#F39C12, #B3730A, #FADFA6, #7D5007);
-}
-
 /* ---------------------------------------------------------------
   GLOBAL RESET & BASE
 --------------------------------------------------------------- */

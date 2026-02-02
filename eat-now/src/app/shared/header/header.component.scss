@@ -815,51 +815,70 @@ $border-color: var(--card-border);
   }
 }
 
-::ng-deep .profile-menu button.mat-mdc-menu-item {
-  padding: 10px 20px !important;
-  min-height: 44px !important;
+.profile-item {
+  padding: 12px 20px !important;
+  font-size: 14px;
+  height: auto !important;
+  min-height: 44px;
   display: flex !important;
   align-items: center !important;
-
-  @include mobile {
-    padding: 8px 16px !important;
-    min-height: 40px !important;
-  }
+  color: var(--text-color);
+  transition: all 0.2s ease;
 
   i {
-    margin-right: 12px;
-    color: $text-secondary;
     font-size: 18px;
-
-    @include mobile {
-      margin-right: 10px;
-      font-size: 16px;
-    }
-  }
-
-  span {
-    color: $text-primary;
-    font-size: 14px;
-
-    @include mobile {
-      font-size: 13px;
-    }
+    margin-right: 12px;
+    color: $text-muted;
+    transition: color 0.2s ease;
   }
 
   &:hover {
-    background: $hover-bg !important;
+    background: var(--surface-hover);
+    color: var(--brand-primary);
+
+    i {
+      color: var(--brand-primary);
+    }
+  }
+
+  &.dark-mode-toggle-wrapper {
+    padding: 0 !important;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    .bi {
+      font-size: 18px;
+      color: $text-muted;
+    }
   }
 }
 
-.logout-btn {
+.profile-divider {
+  margin: 4px 0 !important;
+  border-color: var(--card-border) !important;
+}
 
-  i,
-  span {
+.logout-btn {
+  color: var(--status-error-color) !important;
+
+  i {
     color: var(--status-error-color) !important;
   }
 
   &:hover {
     background: var(--status-error-bg) !important;
+  }
+}
+
+.profile-item {
+  &.dark-mode-toggle-wrapper {
+    ::ng-deep .mat-mdc-slide-toggle {
+      --mdc-switch-selected-handle-color: var(--brand-primary);
+      --mdc-switch-selected-track-color: var(--brand-primary-light);
+    }
   }
 }
 

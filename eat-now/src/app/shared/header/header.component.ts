@@ -67,6 +67,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   currentLang = 'en';
+  currentMode: 'light' | 'dark' = 'light';
 
   switchLanguage(lang: string): void {
     this.translate.use(lang);
@@ -186,8 +187,18 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   private initializeTheme(): void {
     const state = this.theme.getState();
     this.theme.init();
+    this.currentMode = state.mode;
     document.documentElement.setAttribute('data-brand-color', state.color);
     document.body.classList.toggle('dark-theme', state.mode === 'dark');
+  }
+
+  toggleDarkMode(event?: any): void {
+    if (event && event.stopPropagation) {
+      event.stopPropagation();
+    }
+    this.currentMode = this.currentMode === 'light' ? 'dark' : 'light';
+    this.theme.setMode(this.currentMode);
+    document.body.classList.toggle('dark-theme', this.currentMode === 'dark');
   }
 
   private subscribeToLayoutChanges(): void {
