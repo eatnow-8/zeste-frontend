@@ -19,12 +19,12 @@ export enum APIPath {
     UAM_PRIVILEGES_GET_ALL = "/privileges/get-all",
 
     // Client Onboarding - Zeste Core
-    CLIENT_ONBOARDING_CREATE = "/onboarding/create",
-    CLIENT_ONBOARDING_UPDATE = "/onboarding/update",
-    CLIENT_ONBOARDING_INQUIRY = "/onboarding/get",
-    CLIENT_ONBOARDING_UPLOAD_PHOTOS = "/onboarding/upload-photos",
-    CLIENT_ONBOARDING_UPLOAD_DOCUMENT = "/onboarding/upload-document",
-    CLIENT_ONBOARDING_GET_ALL = "/onboarding/all",
+    CLIENT_ONBOARDING_CREATE = "/zestecore/onboarding/create",
+    CLIENT_ONBOARDING_UPDATE = "/zestecore/onboarding/update",
+    CLIENT_ONBOARDING_INQUIRY = "/zestecore/onboarding/get",
+    CLIENT_ONBOARDING_UPLOAD_PHOTOS = "/zestecore/onboarding/upload-photos",
+    CLIENT_ONBOARDING_UPLOAD_DOCUMENT = "/zestecore/onboarding/upload-document",
+    CLIENT_ONBOARDING_GET_ALL = "/zestecore/onboarding/all",
 
     // CATEGORY
     CREATE_CATEGORY = "/category/save",
@@ -70,22 +70,22 @@ export enum APIPath {
     SEARCH_FLOOR = "/zestecore/floors/search",
 
     // ROOM TYPE
-    ROOM_TYPE_CREATE = "/room-types/create",
-    ROOM_TYPE_UPDATE = "/room-types/update",
-    ROOM_TYPE_GET_ALL = "/room-types/all",
-    ROOM_TYPE_SEARCH = "/room-types/search",
+    ROOM_TYPE_CREATE = "/zestecore/room-types/create",
+    ROOM_TYPE_UPDATE = "/zestecore/room-types/update",
+    ROOM_TYPE_GET_ALL = "/zestecore/room-types/all",
+    ROOM_TYPE_SEARCH = "/zestecore/room-types/search",
 
     // AMENITIES
-    AMENITY_CREATE = "/amenities/create",
-    AMENITY_UPDATE = "/amenities/update",
-    AMENITY_GET_ALL = "/amenities/all",
-    AMENITY_SEARCH = "/amenities/search",
+    AMENITY_CREATE = "/zestecore/amenities/create",
+    AMENITY_UPDATE = "/zestecore/amenities/update",
+    AMENITY_GET_ALL = "/zestecore/amenities/all",
+    AMENITY_SEARCH = "/zestecore/amenities/search",
 
     // ROOMS
-    ROOM_CREATE = "/rooms/create",
-    ROOM_UPDATE = "/rooms/update",
-    ROOM_GET_ALL = "/rooms/all",
-    ROOM_SEARCH = "/rooms/search",
+    ROOM_CREATE = "/zestecore/rooms/create",
+    ROOM_UPDATE = "/zestecore/rooms/update",
+    ROOM_GET_ALL = "/zestecore/rooms/all",
+    ROOM_SEARCH = "/zestecore/rooms/search",
 
     // BEDS
     BED_GET_ALL = "/zestecore/beds/all",
