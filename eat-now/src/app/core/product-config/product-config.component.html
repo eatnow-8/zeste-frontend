@@ -321,7 +321,7 @@
                                         <p class="f-14-m text-dark mb-0 text-uppercase tracking-wider">WiFi Zones
                                             (Master List)</p>
                                         <button mat-button color="primary" type="button" (click)="addWiFiZone()"
-                                            class="f-12-m px-3 bg-light rounded-pill">
+                                            class="f-12-m px-3 bg-light add-zone-btn">
                                             <mat-icon class="f-16 me-1">add_circle_outline</mat-icon> Add New Zone
                                         </button>
                                     </div>
@@ -508,12 +508,12 @@
 
                             <div class="d-flex gap-2">
                                 <button mat-flat-button color="primary" type="submit" [disabled]="quickAddForm.invalid"
-                                    class="flex-grow-1 py-2 f-14-m" style="height: 48px; border-radius: 8px;">
+                                    class="flex-grow-1 py-2 f-14-m" style="height: 48px; border-radius: 4px;">
                                     <mat-icon class="me-1">{{ isEditMode ? 'check' : 'add' }}</mat-icon>
                                     {{ isEditMode ? 'Update ' + currentSubItemLabel : 'Save ' + currentSubItemLabel }}
                                 </button>
                                 <button mat-stroked-button color="warn" type="button" *ngIf="isEditMode"
-                                    (click)="resetForm()" class="py-2 f-14-m" style="height: 48px; border-radius: 8px;">
+                                    (click)="resetForm()" class="py-2 f-14-m" style="height: 48px; border-radius: 4px;">
                                     Cancel
                                 </button>
                             </div>
