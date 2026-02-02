@@ -44,6 +44,9 @@ export class AppComponent implements OnInit, OnDestroy {
   // Sidebar state
   sidebarCollapsed = false;
 
+  // Auth state
+  public isAuthenticated: boolean = false;
+
   // User info
   loggedInUser = '';
   userName = '';
@@ -79,6 +82,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.initializeAuth();
     this.initializeUser();
     this.initializeTheme();
     this.checkScreenSize();          // sets initial sidebarCollapsed
@@ -86,6 +90,21 @@ export class AppComponent implements OnInit, OnDestroy {
     this.subscribeToRouteChanges();  // mobile auto-close
     this.checkInitialRoute();        // initial auth page check
     this.updateLayoutClasses();      // ensure body classes are correct
+  }
+
+  private initializeAuth(): void {
+    // Sync initial state
+    this.isAuthenticated = this.loginService.isUserLoggedIn();
+
+    // Subscribe to auth state changes for real-time reactivity (auto-logout support)
+    this.loginService.authState$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(isLoggedIn => {
+        this.isAuthenticated = isLoggedIn;
+        if (!isLoggedIn && !this.router.url.includes('/auth/')) {
+          this.router.navigate(['/auth/login']);
+        }
+      });
   }
 
   private checkInitialRoute(): void {
@@ -227,7 +246,5 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
-  get isAuthenticated(): boolean {
-    return this.loginService.isUserLoggedIn();
-  }
+  // isAuthenticated is now a property updated via subscription
 }

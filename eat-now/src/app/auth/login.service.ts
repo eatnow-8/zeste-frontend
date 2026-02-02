@@ -39,10 +39,15 @@ export class LoginService {
   private readonly LOGIN_PWD_KEY = 'zeste_login_pwd';
   private readonly CLIENT_ID_KEY = 'zeste_client_id';
 
+  private expirationTimer: any;
+
   constructor(
     private http: HttpClient,
     private router: Router
-  ) { }
+  ) {
+    // Start monitoring on service initialization if user is already logged in
+    this.startTokenMonitoring();
+  }
 
   /**
    * Get the UAM API base URL from environment configuration
@@ -132,6 +137,9 @@ export class LoginService {
 
     // Update auth state
     this.authStateSubject.next(true);
+
+    // Start proactive token monitoring
+    this.startTokenMonitoring();
   }
 
   /**
@@ -256,17 +264,57 @@ export class LoginService {
    * Logout user and clear all session data
    */
   logout(): void {
+    // Clear expiration timer
+    if (this.expirationTimer) {
+      clearTimeout(this.expirationTimer);
+      this.expirationTimer = null;
+    }
+
     // Clear all session storage
     sessionStorage.removeItem(this.TOKEN_KEY);
     sessionStorage.removeItem(this.TEMP_TOKEN_KEY);
     sessionStorage.removeItem(this.USER_SESSION_KEY);
     sessionStorage.removeItem(this.FORCE_PASSWORD_CHANGE_KEY);
+    sessionStorage.removeItem(this.CLIENT_ID_KEY);
+    sessionStorage.removeItem(this.LOGIN_PWD_KEY);
 
     // Update auth state
     this.authStateSubject.next(false);
 
     // Navigate to login
-    this.router.navigate(['/']);
+    this.router.navigate(['/auth/login']);
+  }
+
+  /**
+   * Proactive token monitoring
+   * Sets a timer to automatically log out when the token expires
+   */
+  private startTokenMonitoring(): void {
+    // Clear existing timer if any
+    if (this.expirationTimer) {
+      clearTimeout(this.expirationTimer);
+    }
+
+    const token = sessionStorage.getItem(this.TOKEN_KEY) || sessionStorage.getItem(this.TEMP_TOKEN_KEY);
+    if (!token) return;
+
+    const decodedToken = this.decodeToken(token);
+    if (!decodedToken || !decodedToken.exp) return;
+
+    const expirationTime = decodedToken.exp * 1000;
+    const currentTime = Date.now();
+    const delay = expirationTime - currentTime;
+
+    if (delay > 0) {
+      // Set timer to logout exactly when token expires
+      this.expirationTimer = setTimeout(() => {
+        console.warn('Session expired. Logging out automatically.');
+        this.logout();
+      }, delay);
+    } else {
+      // Token already expired
+      this.logout();
+    }
   }
 
   /**
