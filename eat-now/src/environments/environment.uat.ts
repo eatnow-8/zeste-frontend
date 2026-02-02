@@ -7,7 +7,7 @@ import { AppEnvironment } from './environment.model';
 export const environment: AppEnvironment = {
     production: false,
     envName: 'UAT',
-    apiBaseUrl: 'http://localhost:5002',  // Update with actual UAT server URL
-    uamApiBaseUrl: 'http://localhost:5002/uam',  // Update with actual UAT UAM URL
-    zesteApiBaseUrl: 'http://localhost:5002/zestecore'  // Update with actual UAT Zeste URL
+    apiBaseUrl: 'http://3.216.48.104:5000',
+    uamApiBaseUrl: 'http://3.216.48.104:5000/uam',
+    zesteApiBaseUrl: 'http://3.216.48.104:5000/zestecore'
 };

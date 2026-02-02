@@ -18,7 +18,7 @@
 
 /* Header Card Styling */
 .wizard-header-card {
-  padding: 16px 32px;
+  padding: 24px 32px;
   border-radius: 4px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -26,7 +26,7 @@
 
   .header-content {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
   }
 
@@ -49,9 +49,24 @@
     margin: 4px 0 0 0;
   }
 
-  .mobile-back-btn {
-    display: none;
+  .back-icon-btn {
+    background: #f8fafc;
     color: #475569;
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50% !important;
+
+    &:hover {
+      background: #f1f5f9;
+      color: #1a365d;
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
   }
 }
 
@@ -555,8 +570,8 @@
     display: block;
   }
 
-  .wizard-header-card .mobile-back-btn {
-    display: block;
+  .wizard-header-card .back-icon-btn {
+    display: flex;
   }
 
   .form-container-card {

@@ -18,7 +18,7 @@
 
 /* Header Card Styling */
 .wizard-header-card {
-  padding: 16px 32px;
+  padding: 24px 32px;
   border-radius: 4px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -26,8 +26,9 @@
 
   .header-content {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
+    gap: 8px;
   }
 
   .main-title {
@@ -43,14 +44,32 @@
     margin: 4px 0 0 0;
   }
 
-  .save-draft-btn {
-    border-color: #cbd5e1;
+  .back-icon-btn {
+    background: #f8fafc;
     color: #475569;
-    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 40px;
     height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50% !important;
 
     &:hover {
-      background: #f8fafc;
+      background: #f1f5f9;
+      color: #1a365d;
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
   }
 }

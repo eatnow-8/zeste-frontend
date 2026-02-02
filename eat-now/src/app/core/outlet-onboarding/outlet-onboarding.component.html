@@ -2,15 +2,13 @@
     <div class="wizard-container">
         <!-- Header Section -->
         <mat-card class="wizard-header-card">
-            <div class="header-content">
+            <div class="header-content d-flex align-items-center">
+                <button mat-icon-button (click)="router.navigate(['/dashboard'])" class="back-icon-btn me-3">
+                    <mat-icon>arrow_back</mat-icon>
+                </button>
                 <div class="header-info">
                     <h1 class="main-title">Hostel Onboarding</h1>
                     <p class="sub-title">Register your hostel on our platform</p>
-                </div>
-                <div class="header-actions">
-                    <button mat-stroked-button class="save-draft-btn" (click)="saveDraft()" [disabled]="saving">
-                        <mat-icon>save</mat-icon> Save Draft
-                    </button>
                 </div>
             </div>
         </mat-card>
