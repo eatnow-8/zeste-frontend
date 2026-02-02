@@ -189,6 +189,15 @@ export class ProductConfigComponent implements OnInit {
 
     searchQuery: string = '';
 
+    // Password visibility toggles
+    showWiFiPassword = false;
+    showRoomWiFiPassword = false;
+    wifiZoneVisibility: { [key: number]: boolean } = {};
+
+    toggleZonePassword(index: number) {
+        this.wifiZoneVisibility[index] = !this.wifiZoneVisibility[index];
+    }
+
     onSearch(query: string) {
         this.searchQuery = query;
         this.currentPage = 1;

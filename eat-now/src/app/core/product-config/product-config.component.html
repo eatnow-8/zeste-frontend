@@ -355,8 +355,15 @@
                                                 </div>
                                                 <div class="col-3">
                                                     <mat-form-field appearance="outline" class="w-100 no-label-field">
-                                                        <input matInput formControlName="password" type="password"
+                                                        <input matInput formControlName="password"
+                                                            [type]="wifiZoneVisibility[i] ? 'text' : 'password'"
                                                             placeholder="********">
+                                                        <button mat-icon-button matSuffix
+                                                            (click)="toggleZonePassword(i)" type="button"
+                                                            class="password-toggle-btn">
+                                                            <mat-icon>{{wifiZoneVisibility[i] ? 'visibility' :
+                                                                'visibility_off'}}</mat-icon>
+                                                        </button>
                                                     </mat-form-field>
                                                 </div>
                                                 <div class="col-1 text-end">
@@ -380,8 +387,15 @@
                                         <div class="col-6">
                                             <p class="f-14-m mb-2 text-dark">WiFi Password</p>
                                             <mat-form-field appearance="outline" class="w-100 mb-3">
-                                                <input matInput formControlName="wifiPassword" type="password"
+                                                <input matInput formControlName="wifiPassword"
+                                                    [type]="showWiFiPassword ? 'text' : 'password'"
                                                     placeholder="********">
+                                                <button mat-icon-button matSuffix
+                                                    (click)="showWiFiPassword = !showWiFiPassword" type="button"
+                                                    class="password-toggle-btn">
+                                                    <mat-icon>{{showWiFiPassword ? 'visibility' :
+                                                        'visibility_off'}}</mat-icon>
+                                                </button>
                                             </mat-form-field>
                                         </div>
                                     </div>
@@ -499,8 +513,15 @@
                                     <div class="col-6">
                                         <p class="f-14-m mb-2 text-dark">WiFi Password</p>
                                         <mat-form-field appearance="outline" class="w-100 mb-3">
-                                            <input matInput formControlName="wifiPassword" type="password"
+                                            <input matInput formControlName="wifiPassword"
+                                                [type]="showRoomWiFiPassword ? 'text' : 'password'"
                                                 placeholder="********">
+                                            <button mat-icon-button matSuffix
+                                                (click)="showRoomWiFiPassword = !showRoomWiFiPassword" type="button"
+                                                class="password-toggle-btn">
+                                                <mat-icon>{{showRoomWiFiPassword ? 'visibility' :
+                                                    'visibility_off'}}</mat-icon>
+                                            </button>
                                         </mat-form-field>
                                     </div>
                                 </div>

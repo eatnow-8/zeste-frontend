@@ -577,3 +577,26 @@
         justify-content: center;
     }
 }
+
+/* Password Toggle Icon Adjustments */
+.password-toggle-btn {
+    width: 32px !important;
+    height: 32px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #475569;
+    margin-right: 0 !important;
+    /* Fixed overflow */
+
+    &:hover {
+        color: #002B61;
+    }
+
+    mat-icon {
+        font-size: 18px !important;
+        width: 18px !important;
+        height: 18px !important;
+        line-height: 18px !important;
+    }
+}
