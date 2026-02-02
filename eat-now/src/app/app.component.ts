@@ -79,10 +79,14 @@ export class AppComponent implements OnInit, OnDestroy {
     } else {
       this.translate.use('en');
     }
+
+    // Eagerly initialize state for stable layout on refresh
+    this.isAuthenticated = this.loginService.isUserLoggedIn();
+    this.checkInitialRoute();
   }
 
   ngOnInit(): void {
-    this.initializeAuth();
+    // initializeAuth moved to constructor for eagerness
     this.initializeUser();
     this.initializeTheme();
     this.checkScreenSize();          // sets initial sidebarCollapsed
@@ -108,9 +112,11 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private checkInitialRoute(): void {
-    const url = this.router.url;
-    this.isAuthPage = url.includes('/auth/');
-    this.isTenantView = url.includes('/core/tenant-') && !url.includes('/core/tenant-management');
+    // During a refresh, this.router.url might be '/' initially.
+    // Use window.location.pathname for more robust initial state detection.
+    const path = window.location.pathname;
+    this.isAuthPage = path.includes('/auth/');
+    this.isTenantView = path.includes('/core/tenant-') && !path.includes('/core/tenant-management');
   }
 
   ngOnDestroy(): void {

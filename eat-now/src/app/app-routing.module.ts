@@ -29,10 +29,12 @@ const routes: Routes = [
   {
     path: 'core',
     loadChildren: () => import('./core/core.module').then(m => m.CoreModule),
+    canActivate: [authGuard],
     data: { breadcrumb: 'Core' }
   },
   {
     path: 'features/config',
+    canActivate: [authGuard],
     children: [
       { path: 'theme-config', component: ThemeConfigComponent, data: { breadcrumb: 'Theme Config' } },
       { path: 'system-config', component: SystemConfigComponent, data: { breadcrumb: 'System Config' } },
@@ -44,6 +46,7 @@ const routes: Routes = [
   {
     path: 'uam',
     loadChildren: () => import('./uam/uam.module').then(m => m.UamModule),
+    canActivate: [authGuard],
     data: { breadcrumb: 'IAM' } // Enable breadcrumbs with a label
   },
   { path: '', loadChildren: () => import('./auth/auth.module').then(m => m.AuthModule), data: { breadcrumb: false } },
