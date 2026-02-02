@@ -63,6 +63,8 @@ export class MenuModalComponent implements OnInit {
       if (this.menu.imageUrl) {
         this.imagePreviewUrl = this.menu.imageUrl;
       }
+      // If we are editing, we MUST load meal types immediately so the dropdown patches correctly
+      this.loadMealTypes();
     }
   }
 

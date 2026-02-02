@@ -235,7 +235,7 @@ export class MenuComponent implements OnInit {
     if (confirm('Are you sure you want to disable this menu item?')) {
       // Assuming a soft delete or deactivation via update
       this.isLoading = true;
-      this.menuItemService.updateMenuItem({ id, active: false }).subscribe({
+      this.menuItemService.updateMenuItem({ id, active: false, available: false }).subscribe({
         next: (res) => {
           this.apiService.openSnackBar('Menu item deactivated', 'SUCCESS');
           this.loadMenuItems();

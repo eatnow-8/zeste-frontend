@@ -35,15 +35,18 @@ export class AuthInterceptor implements HttpInterceptor {
     // Endpoints that require X-CLIENT-ID header (Product Config APIs)
     private readonly PRODUCT_CONFIG_ENDPOINTS = [
         '/zestecore/floors',
-        '/room-types',
-        '/amenities',
-        '/rooms',
+        '/zestecore/room-types',
+        '/zestecore/amenities',
+        '/zestecore/rooms',
         '/zestecore/beds',
+        '/zestecore/mealtype',
+        '/zestecore/menuitem',
+        '/zestecore/hostelmenu',
+        '/zestecore/tenants',
         '/mealtype',
         '/menuitem',
         '/hostelmenu',
-        '/menu',
-        '/zestecore/tenants'
+        '/menu'
     ];
 
     constructor(

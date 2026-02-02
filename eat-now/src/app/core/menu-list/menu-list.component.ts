@@ -143,16 +143,7 @@ export class MenuListComponent implements OnInit {
   async loadInitialData() {
     this.isLoading = true;
     try {
-      // 1. Load Meal Types
-      const mealTypesRes: any = await this.mealTypeService.listMealType(0, 100).toPromise();
-      if (mealTypesRes.success) {
-        this.availableMealTypesData = mealTypesRes.data.records || [];
-        if (this.availableMealTypesData.length > 0) {
-          this.menuForm.patchValue({ mealTypeId: this.availableMealTypesData[0].id });
-        }
-      }
-
-      // 2. Load Menu Items
+      // 1. Load Menu Items (Only call this as per requirement)
       const itemsRes: any = await this.menuItemService.listMenuItem(0, 1000).toPromise();
       if (itemsRes.success) {
         const records = itemsRes.data.records || [];
@@ -161,14 +152,15 @@ export class MenuListComponent implements OnInit {
           itemName: rec.itemNameEn,
           description: rec.descriptionEn,
           mealTypeId: rec.mealTypeId,
-          mealType: this.availableMealTypesData.find(t => t.id === rec.mealTypeId)?.name || 'Unknown',
+          // Since we are not loading meal types here, we use a placeholder or ID if needed
+          mealType: rec.mealTypeName || 'Not Assigned',
           itemType: rec.itemType,
           isAvailable: rec.active,
           imageUrl: rec.imageUrl
         }));
       }
 
-      // 3. Load Published Menus
+      // 2. Load Published Menus
       this.loadPublishedMenus();
 
     } catch (error) {
