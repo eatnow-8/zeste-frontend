@@ -18,7 +18,7 @@ export class ThemeService {
 
   private state: ThemeState = {
     mode: 'light',
-    color: '#8A4A9F',
+    color: '#002B61',
     fontFamily: 'Poppins',
     _initialized: false
   };

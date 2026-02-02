@@ -10,7 +10,7 @@ export class ThemeConfigComponent implements OnInit {
   state: any;
   presetColors = [
     '#002B61', // Zeste Primary
-    '#8A4A9F', // Purple
+    '#1A365D', // Brand Solid
     '#2A69A6', // blue
     '#28A745', // green
     '#F39C12', // orange
