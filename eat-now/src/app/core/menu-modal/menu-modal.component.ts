@@ -11,8 +11,8 @@ export interface MenuItem {
   itemName: string;
   description: string;
   mealTypeId: string;
-  itemType: ItemType;
-  isAvailable: boolean;
+  itemType: ItemType | '';
+  isAvailable: boolean | null;
   imageFile?: File;
   imageUrl?: string;
 }
@@ -34,13 +34,14 @@ export class MenuModalComponent implements OnInit {
 
   newMealType = '';
   newMealDescription = '';
+  editingMealId: string | null = null;
 
   menu: MenuItem = {
     itemName: '',
     description: '',
     mealTypeId: '',
-    itemType: 'VEG',
-    isAvailable: true
+    itemType: '',
+    isAvailable: null
   };
 
   imagePreviewUrl: SafeUrl | null = null;
@@ -66,7 +67,7 @@ export class MenuModalComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadMealTypes();
+    // Lazy loading meal types when needed
   }
 
   /**
@@ -94,10 +95,25 @@ export class MenuModalComponent implements OnInit {
 
   openMealTypeConfig(): void {
     this.showMealConfig = true;
+    this.loadMealTypes();
+  }
+
+  onDropdownOpened(opened: boolean): void {
+    if (opened && this.availableMealTypes.length === 0) {
+      this.loadMealTypes();
+    }
   }
 
   closeConfig(): void {
     this.showMealConfig = false;
+    this.resetMealForm();
+  }
+
+  closeConfigWithSave(): void {
+    if (this.newMealType.trim()) {
+      this.addMealType();
+    }
+    this.closeConfig();
   }
 
   onImageSelected(event: Event): void {
@@ -119,16 +135,24 @@ export class MenuModalComponent implements OnInit {
   }
 
   /**
-   * Save a new meal type through the API
+   * Save or Update a meal type through the API
    */
-  addMealType(): void {
+  addMealType(event?: Event): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
     const trimmed = this.newMealType.trim();
     if (!trimmed) return;
 
-    const exists = this.availableMealTypes.some(t => t.name.toLowerCase() === trimmed.toLowerCase());
-    if (exists) {
-      this.apiService.openSnackBar('Meal type already exists', 'WARN');
-      return;
+    // Check if adding a new meal with a name that already exists (only if not editing)
+    if (!this.editingMealId) {
+      const exists = this.availableMealTypes.some(t => t.name.toLowerCase() === trimmed.toLowerCase());
+      if (exists) {
+        this.apiService.openSnackBar('Meal type already exists', 'WARN');
+        return;
+      }
     }
 
     const payload: Partial<MealType> = {
@@ -136,19 +160,52 @@ export class MenuModalComponent implements OnInit {
       description: this.newMealDescription || `${trimmed} meal`
     };
 
-    this.mealTypeService.saveMealType(payload).subscribe({
-      next: (res) => {
-        if (res.success) {
-          this.availableMealTypes.push(res.data);
-          this.newMealType = '';
-          this.newMealDescription = '';
-          this.apiService.openSnackBar('Meal type added successfully', 'SUCCESS');
+    if (this.editingMealId) {
+      payload.id = this.editingMealId;
+      this.mealTypeService.updateMealType(payload).subscribe({
+        next: (res) => {
+          if (res.success) {
+            const index = this.availableMealTypes.findIndex(t => t.id === this.editingMealId);
+            if (index !== -1) {
+              const updatedList = [...this.availableMealTypes];
+              updatedList[index] = res.data;
+              this.availableMealTypes = updatedList;
+            }
+            this.resetMealForm();
+            this.apiService.openSnackBar('Meal type updated successfully', 'SUCCESS');
+          }
+        },
+        error: (err) => {
+          this.apiService.openSnackBar('Failed to update meal type', 'ERROR');
         }
-      },
-      error: (err) => {
-        this.apiService.openSnackBar('Failed to save meal type', 'ERROR');
-      }
-    });
+      });
+    } else {
+      this.mealTypeService.saveMealType(payload).subscribe({
+        next: (res) => {
+          if (res.success) {
+            this.availableMealTypes = [...this.availableMealTypes, res.data];
+            this.menu.mealTypeId = res.data.id; // Auto-select the newly created meal type
+            this.resetMealForm();
+            this.apiService.openSnackBar('Meal type added successfully', 'SUCCESS');
+          }
+        },
+        error: (err) => {
+          this.apiService.openSnackBar('Failed to save meal type', 'ERROR');
+        }
+      });
+    }
+  }
+
+  onEditMealType(type: MealType): void {
+    this.editingMealId = type.id || null;
+    this.newMealType = type.name;
+    this.newMealDescription = type.description;
+  }
+
+  resetMealForm(): void {
+    this.newMealType = '';
+    this.newMealDescription = '';
+    this.editingMealId = null;
   }
 
   removeMealType(type: MealType): void {
@@ -183,6 +240,6 @@ export class MenuModalComponent implements OnInit {
 
   /** Check if form is valid */
   get isFormValid(): boolean {
-    return !!(this.menu.itemName?.trim() && this.menu.mealTypeId);
+    return !!(this.menu.itemName?.trim() && this.menu.mealTypeId && this.menu.itemType && this.menu.isAvailable !== null);
   }
 }

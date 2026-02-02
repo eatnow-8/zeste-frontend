@@ -362,9 +362,41 @@ export class ProductConfigComponent implements OnInit {
         this.selectedSubItem = itemId;
         this.currentPage = 1;
         this.searchQuery = ''; // Clear search when navigating to a list
+        this.updateValidators(itemId);
         this.loadItemData(itemId, true); // Force refresh data on navigation
         this.resetForm();
         this.updatePagedData();
+    }
+
+    private updateValidators(itemId: string) {
+        const nameControl = this.quickAddForm.get('name');
+        const roomNumberControl = this.quickAddForm.get('roomNumber');
+        const floorControl = this.quickAddForm.get('floor');
+        const typeControl = this.quickAddForm.get('type');
+        const monthlyRentControl = this.quickAddForm.get('monthlyRent');
+
+        // Clear all validators first
+        nameControl?.clearValidators();
+        roomNumberControl?.clearValidators();
+        floorControl?.clearValidators();
+        typeControl?.clearValidators();
+        monthlyRentControl?.clearValidators();
+
+        if (itemId === 'room-management') {
+            roomNumberControl?.setValidators([Validators.required]);
+            floorControl?.setValidators([Validators.required]);
+            typeControl?.setValidators([Validators.required]);
+            monthlyRentControl?.setValidators([Validators.required, Validators.min(0)]);
+        } else if (itemId !== 'beds-management') {
+            nameControl?.setValidators([Validators.required]);
+        }
+
+        // Update validity
+        nameControl?.updateValueAndValidity();
+        roomNumberControl?.updateValueAndValidity();
+        floorControl?.updateValueAndValidity();
+        typeControl?.updateValueAndValidity();
+        monthlyRentControl?.updateValueAndValidity();
     }
 
     backToMain() {

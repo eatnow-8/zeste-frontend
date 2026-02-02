@@ -36,10 +36,27 @@
                 <!-- Meal Type -->
                 <div class="col-md-6">
                     <mat-label class="required">Meal Type</mat-label>
-                    <mat-form-field appearance="outline" class="w-100 mt-1 final-meal-field" floatLabel="always">
-                        <mat-select [(ngModel)]="menu.mealTypeId" name="mealTypeId" placeholder="--" required>
+                    <mat-form-field appearance="outline" class="w-100 mt-1 final-meal-field">
+                        <mat-select [(ngModel)]="menu.mealTypeId" name="mealTypeId" placeholder="--" required
+                            (openedChange)="onDropdownOpened($event)">
                             <mat-option *ngFor="let type of availableMealTypes" [value]="type.id">
                                 {{ type.name }}
+                            </mat-option>
+                            <!-- Empty State Option -->
+                            <mat-option *ngIf="availableMealTypes.length === 0" disabled>
+                                No meal types found
+                            </mat-option>
+
+                            <!-- SETUP MEAL TYPE DROPDOWN FOOTER (Hidden if meal types exist) -->
+                            <mat-divider *ngIf="availableMealTypes.length === 0"></mat-divider>
+                            <mat-option *ngIf="availableMealTypes.length === 0" class="setup-dropdown-option"
+                                (click)="openMealTypeConfig(); $event.stopPropagation()">
+                                <div class="d-flex align-items-center gap-2 py-1">
+                                    <div class="dropdown-setup-icon">
+                                        <i class="bi bi-gear-fill"></i>
+                                    </div>
+                                    <span class="f-14-m text-primary">Setup Meal Type</span>
+                                </div>
                             </mat-option>
                         </mat-select>
 
@@ -58,7 +75,7 @@
                 <div class="col-md-6">
                     <mat-label class="required">Item Type</mat-label>
                     <mat-form-field appearance="outline" class="w-100 mt-1">
-                        <mat-select [(ngModel)]="menu.itemType" name="itemType" placeholder="Select item type">
+                        <mat-select [(ngModel)]="menu.itemType" name="itemType" placeholder="Select item type" required>
                             <mat-option *ngFor="let option of itemTypeOptions" [value]="option.value">
                                 <i class="bi me-2" [ngClass]="[option.icon, option.colorClass]"></i>
                                 {{ option.label }}
@@ -71,7 +88,8 @@
                 <div class="col-md-6 mt-3">
                     <mat-label class="required">Is Available</mat-label>
                     <mat-form-field appearance="outline" class="w-100 mt-1">
-                        <mat-select [(ngModel)]="menu.isAvailable" name="isAvailable">
+                        <mat-select [(ngModel)]="menu.isAvailable" name="isAvailable" placeholder="Select availability"
+                            required>
                             <mat-option [value]="true">Yes</mat-option>
                             <mat-option [value]="false">No</mat-option>
                         </mat-select>
@@ -128,19 +146,31 @@
 
     <!-- Add New Meal Type -->
     <div class="d-flex flex-column gap-2 mb-4">
-        <mat-form-field appearance="outline" class="w-100 mb-0 add-meal-field">
-            <mat-label>Meal Type Name</mat-label>
-            <input matInput [(ngModel)]="newMealType" placeholder="e.g., Snacks, Brunch" autocomplete="off" />
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="w-100 mb-0">
-            <mat-label>Description</mat-label>
-            <input matInput [(ngModel)]="newMealDescription" placeholder="Description of the meal"
-                (keydown.enter)="addMealType()" />
-            <button matSuffix mat-icon-button type="button" class="add-btn" (click)="addMealType()"
-                [disabled]="!newMealType.trim()" matTooltip="Add new meal type">
-                <i class="bi bi-plus-lg"></i>
-            </button>
-        </mat-form-field>
+        <div>
+            <mat-label class="required f-14-m d-block mb-1">Meal Type Name</mat-label>
+            <mat-form-field appearance="outline" class="w-100 mb-0 add-meal-field">
+                <input matInput [(ngModel)]="newMealType" placeholder="e.g., Snacks, Brunch" autocomplete="off" />
+            </mat-form-field>
+        </div>
+
+        <div>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <mat-label class="f-14-m text-dark">Description</mat-label>
+                <button *ngIf="editingMealId" mat-button color="warn" class="p-0 f-12-m"
+                    style="min-width: unset; height: auto;" (click)="resetMealForm()">
+                    Cancel Edit
+                </button>
+            </div>
+            <mat-form-field appearance="outline" class="w-100 mb-0">
+                <input matInput [(ngModel)]="newMealDescription" placeholder="Description of the meal"
+                    (keydown.enter)="addMealType($event)" />
+                <button matSuffix mat-icon-button type="button" class="add-btn" (click)="addMealType($event)"
+                    [disabled]="!newMealType.trim()"
+                    [matTooltip]="editingMealId ? 'Update meal type' : 'Add new meal type'">
+                    <i class="bi" [ngClass]="editingMealId ? 'bi-check2' : 'bi-plus-lg'"></i>
+                </button>
+            </mat-form-field>
+        </div>
     </div>
 
     <!-- Meal Types List -->
@@ -149,21 +179,26 @@
             <mat-spinner diameter="30" class="mx-auto"></mat-spinner>
         </div>
         <div *ngFor="let type of availableMealTypes; trackBy: trackByMealType"
-            class="d-flex align-items-center justify-content-between py-2 px-1 border-bottom">
+            class="meal-item d-flex align-items-center justify-content-between py-2 px-2 border-bottom">
             <div class="d-flex flex-column">
                 <span class="body-text fw-bold">{{ type.name }}</span>
                 <span class="f-12-r text-muted">{{ type.description }}</span>
             </div>
-            <button mat-icon-button color="warn" class="text-danger" (click)="removeMealType(type)"
-                [disabled]="availableMealTypes.length === 1">
-                <i class="bi bi-trash"></i>
-            </button>
+            <div class="d-flex gap-1">
+                <button mat-icon-button class="text-secondary" (click)="onEditMealType(type)" matTooltip="Edit">
+                    <i class="bi bi-pencil-square"></i>
+                </button>
+                <button mat-icon-button color="warn" class="text-danger" (click)="removeMealType(type)"
+                    [disabled]="availableMealTypes.length === 1" matTooltip="Delete">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
         </div>
     </div>
 
     <div class="mt-4 text-end">
-        <button type="button" class="btn btn-primary btn-sm" (click)="closeConfig()">
-            Done
+        <button type="button" class="btn btn-primary btn-sm" (click)="addMealType($event)">
+            Save
         </button>
     </div>
 </div>

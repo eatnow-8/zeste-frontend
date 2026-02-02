@@ -38,45 +38,70 @@ mat-label.required::after {
 
 /* Meal Type Field – Gear Icon + Divider */
 .final-meal-field {
-  ::ng-deep .mat-mdc-text-field-wrapper {
-    padding-right: 0 !important;
+  ::ng-deep .mat-mdc-form-field-suffix {
+    display: flex !important;
+    align-items: center !important;
+    padding-right: 8px !important;
   }
 
-  ::ng-deep .mat-mdc-form-field-suffix {
-    position: absolute !important;
-    right: 8px;
-    top: 0;
-    height: 100%;
+  .final-suffix {
     display: flex;
     align-items: center;
-    pointer-events: none;
+    gap: 0;
+
+    .divider {
+      width: 1px;
+      height: 28px;
+      background: #dee2e6;
+      margin: 0 4px 0 8px;
+    }
+
+    .gear-btn {
+      color: var(--brand-primary);
+      opacity: 1;
+      transition: all 0.2s;
+
+      &:hover {
+        background-color: var(--brand-primary-light);
+      }
+
+      i {
+        font-size: 1.1rem;
+      }
+    }
   }
 }
 
-.final-suffix {
-  display: flex;
-  align-items: center;
-  pointer-events: none;
+/* Dropdown Setup Option Styling */
+.setup-dropdown-option {
+  height: 44px !important;
+  background-color: var(--bg-page) !important;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  border-top: 1px solid var(--card-border);
 
-  .divider {
-    width: 1px;
-    height: 26px;
-    background: #dadce0;
-    margin: 0 10px 0 8px;
+  &:hover {
+    background-color: var(--brand-primary-light) !important;
   }
 
-  .gear-btn {
-    pointer-events: all;
-    color: #5f6368;
-    border-radius: 50%;
-
-    &:hover {
-      background: rgba(0, 0, 0, 0.08);
-    }
+  .dropdown-setup-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    background: var(--brand-primary-soft);
+    color: var(--brand-primary);
 
     i {
-      font-size: 18px;
+      font-size: 14px;
     }
+  }
+
+  .text-primary {
+    color: var(--brand-primary) !important;
   }
 }
 
@@ -104,12 +129,55 @@ mat-label.required::after {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
   z-index: 1000;
   width: 90%;
-  max-width: 380px;
+  max-width: 420px;
 }
 
 .meal-list {
-  max-height: 300px;
+  max-height: 250px;
   overflow-y: auto;
+  margin-top: 10px;
+  padding-right: 4px;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #e2e8f0;
+    border-radius: 10px;
+  }
+}
+
+.meal-item {
+  transition: background-color 0.2s;
+  border-radius: 8px;
+  margin-bottom: 4px;
+
+  &:hover {
+    background-color: var(--brand-primary-light);
+  }
+
+  .text-secondary {
+    color: var(--brand-secondary, #12B393) !important;
+  }
+
+  button[mat-icon-button] {
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    ::ng-deep .mat-mdc-button-touch-target {
+      width: 32px;
+      height: 32px;
+    }
+
+    i {
+      font-size: 16px;
+    }
+  }
 }
 
 .add-meal-field {

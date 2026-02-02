@@ -147,7 +147,13 @@ export class ApiService {
         })
       );
     } else {
-      this.router.navigate(['/core/error/' + httpErrorResponse.status]);
+      let errorMessage = 'An unexpected error occurred';
+      if (httpErrorResponse.error && httpErrorResponse.error.message) {
+        errorMessage = httpErrorResponse.error.message;
+      } else if (httpErrorResponse.message) {
+        errorMessage = httpErrorResponse.message;
+      }
+      this.openSnackBar(errorMessage, 'ERROR');
     }
     return throwError(() => new Error(httpErrorResponse.message));
   }

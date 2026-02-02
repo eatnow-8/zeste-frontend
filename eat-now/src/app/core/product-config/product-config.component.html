@@ -332,7 +332,7 @@
 
                                 <p class="f-14-m mb-2 text-dark">Floor <span class="text-danger">*</span></p>
                                 <mat-form-field appearance="outline" class="w-100 mb-3">
-                                    <mat-select formControlName="floor" placeholder="Select floor">
+                                    <mat-select formControlName="floor" placeholder="Select floor" required>
                                         <mat-option *ngFor="let f of floorsList"
                                             [value]="f.id">{{f.floorName}}</mat-option>
                                     </mat-select>
@@ -341,7 +341,8 @@
                                 <p class="f-14-m mb-2 text-dark">Room Type <span class="text-danger">*</span></p>
                                 <mat-form-field appearance="outline" class="w-100 mb-3">
                                     <mat-select formControlName="type"
-                                        (selectionChange)="onRoomTypeChange($event.value)" placeholder="Select type">
+                                        (selectionChange)="onRoomTypeChange($event.value)" placeholder="Select type"
+                                        required>
                                         <mat-option *ngFor="let t of roomTypesList" [value]="t.id">
                                             {{t.roomTypeName}} ({{t.noOfBeds}} Beds)
                                         </mat-option>
@@ -358,7 +359,7 @@
                                         <p class="f-14-m mb-2 text-dark">Rent <span class="text-danger">*</span></p>
                                         <mat-form-field appearance="outline" class="w-100 mb-3">
                                             <input matInput type="number" formControlName="monthlyRent"
-                                                placeholder="8000">
+                                                placeholder="8000" required>
                                         </mat-form-field>
                                     </div>
                                     <div class="col-6">
@@ -372,7 +373,7 @@
 
                                 <p class="f-14-m mb-2 text-dark">Status <span class="text-danger">*</span></p>
                                 <mat-form-field appearance="outline" class="w-100 mb-3">
-                                    <mat-select formControlName="status">
+                                    <mat-select formControlName="status" required>
                                         <mat-option *ngFor="let s of statusOptions" [value]="s">{{s}}</mat-option>
                                     </mat-select>
                                 </mat-form-field>
