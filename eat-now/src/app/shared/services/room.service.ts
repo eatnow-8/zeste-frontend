@@ -33,7 +33,10 @@ export class RoomService {
                 monthlyRent: room.monthlyRent,
                 securityDeposit: room.securityDeposit,
                 amenityIds: room.amenityIds,
-                description: room.description
+                description: room.description,
+                wifiSSID: room.wifiSSID,
+                wifiPassword: room.wifiPassword,
+                wifiZoneId: room.wifiZoneId
             }
         };
         return this.apiService.doPost(APIPath.ROOM_CREATE, payload);

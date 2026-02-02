@@ -315,6 +315,78 @@
                                         placeholder="Enter brief details..."></textarea>
                                 </mat-form-field>
 
+                                <!-- WiFi Config for Floor (Optional) -->
+                                <div *ngIf="selectedSubItem === 'floors-management'">
+                                    <div class="d-flex justify-content-between align-items-center mb-2 mt-4">
+                                        <p class="f-14-m text-dark mb-0 text-uppercase tracking-wider">WiFi Zones
+                                            (Master List)</p>
+                                        <button mat-button color="primary" type="button" (click)="addWiFiZone()"
+                                            class="f-12-m px-3 bg-light rounded-pill">
+                                            <mat-icon class="f-16 me-1">add_circle_outline</mat-icon> Add New Zone
+                                        </button>
+                                    </div>
+
+                                    <div formArrayName="wifiZones" class="mb-4">
+                                        <!-- Header Row -->
+                                        <div class="row g-2 px-3 py-2 wifi-zone-header align-items-center"
+                                            *ngIf="wifiZonesControls.length > 0">
+                                            <div class="col-4"><span class="f-10-b text-muted opacity-75">ZONE
+                                                    NAME</span></div>
+                                            <div class="col-4"><span class="f-10-b text-muted opacity-75">SSID</span>
+                                            </div>
+                                            <div class="col-3"><span
+                                                    class="f-10-b text-muted opacity-75">PASSWORD</span></div>
+                                            <div class="col-1"></div>
+                                        </div>
+
+                                        <div *ngFor="let zone of wifiZonesControls.controls; let i=index"
+                                            [formGroupName]="i" class="zone-box p-2">
+                                            <div class="row g-2 align-items-center px-1">
+                                                <div class="col-4">
+                                                    <mat-form-field appearance="outline" class="w-100 no-label-field">
+                                                        <input matInput formControlName="zoneName"
+                                                            placeholder="e.g. North Wing">
+                                                    </mat-form-field>
+                                                </div>
+                                                <div class="col-4">
+                                                    <mat-form-field appearance="outline" class="w-100 no-label-field">
+                                                        <input matInput formControlName="ssid" placeholder="WiFi SSID">
+                                                    </mat-form-field>
+                                                </div>
+                                                <div class="col-3">
+                                                    <mat-form-field appearance="outline" class="w-100 no-label-field">
+                                                        <input matInput formControlName="password" type="password"
+                                                            placeholder="********">
+                                                    </mat-form-field>
+                                                </div>
+                                                <div class="col-1 text-end">
+                                                    <button mat-icon-button (click)="removeWiFiZone(i)"
+                                                        class="delete-zone-btn">
+                                                        <mat-icon>delete_outline</mat-icon>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <p class="f-14-m mb-2 text-dark">Default Floor WiFi (Fallback)</p>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <p class="f-14-m mb-2 text-dark">WiFi SSID</p>
+                                            <mat-form-field appearance="outline" class="w-100 mb-3">
+                                                <input matInput formControlName="wifiSSID" placeholder="Floor WiFi">
+                                            </mat-form-field>
+                                        </div>
+                                        <div class="col-6">
+                                            <p class="f-14-m mb-2 text-dark">WiFi Password</p>
+                                            <mat-form-field appearance="outline" class="w-100 mb-3">
+                                                <input matInput formControlName="wifiPassword" type="password"
+                                                    placeholder="********">
+                                            </mat-form-field>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div *ngIf="selectedSubItem === 'room-type-management'">
                                     <p class="f-14-m mb-2 text-dark">Number of Beds</p>
                                     <mat-form-field appearance="outline" class="w-100 mb-3">
@@ -394,6 +466,44 @@
                                     <textarea matInput formControlName="description" rows="3"
                                         placeholder="Spacious room..."></textarea>
                                 </mat-form-field>
+
+                                <!-- WiFi Config for Room (Optional) -->
+                                <p class="f-14-m mb-2 text-dark">WiFi Configuration (Optional)</p>
+
+                                <div class="mb-3">
+                                    <p class="f-14-m mb-2 text-dark">Assign to WiFi Zone</p>
+                                    <mat-form-field appearance="outline" class="w-100 mb-3">
+                                        <mat-select formControlName="wifiZoneId"
+                                            placeholder="Select a zone (shared router)">
+                                            <mat-option [value]="''">None (Individual/Direct)</mat-option>
+                                            <ng-container *ngIf="quickAddForm.get('floor')?.value">
+                                                <ng-container *ngFor="let f of floorsList">
+                                                    <ng-container *ngIf="f.id === quickAddForm.get('floor')?.value">
+                                                        <mat-option *ngFor="let zone of f.wifiZones" [value]="zone.id">
+                                                            {{zone.zoneName}} ({{zone.ssid}})
+                                                        </mat-option>
+                                                    </ng-container>
+                                                </ng-container>
+                                            </ng-container>
+                                        </mat-select>
+                                    </mat-form-field>
+                                </div>
+
+                                <div class="row" *ngIf="!quickAddForm.get('wifiZoneId')?.value">
+                                    <div class="col-6">
+                                        <p class="f-14-m mb-2 text-dark">Room-Specific SSID (Override)</p>
+                                        <mat-form-field appearance="outline" class="w-100 mb-3">
+                                            <input matInput formControlName="wifiSSID" placeholder="Room WiFi">
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="col-6">
+                                        <p class="f-14-m mb-2 text-dark">WiFi Password</p>
+                                        <mat-form-field appearance="outline" class="w-100 mb-3">
+                                            <input matInput formControlName="wifiPassword" type="password"
+                                                placeholder="********">
+                                        </mat-form-field>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="d-flex gap-2">

@@ -139,11 +139,21 @@ export class Categories {
   status!: string;
 }
 
+export interface WiFiZone {
+  id: string;
+  zoneName: string;
+  ssid: string;
+  password?: string;
+}
+
 export class Floor {
   id?: string;
   clientId?: string;
   floorName!: string;
   description!: string;
+  wifiSSID?: string;
+  wifiPassword?: string;
+  wifiZones?: WiFiZone[];
   createdAt?: string;
   updatedAt?: string;
 }
@@ -179,6 +189,9 @@ export class Room {
   amenityIds!: string[];
   description?: string;
   status?: string;
+  wifiSSID?: string;
+  wifiPassword?: string;
+  wifiZoneId?: string;
   floorName?: string;
   roomTypeName?: string;
   amenityNames?: string[];

@@ -19,7 +19,10 @@ export class FloorService {
         const payload = {
             requestObject: {
                 floorName: floor.floorName,
-                description: floor.description
+                description: floor.description,
+                wifiSSID: floor.wifiSSID,
+                wifiPassword: floor.wifiPassword,
+                wifiZones: floor.wifiZones
             }
         };
         return this.apiService.doPost(APIPath.CREATE_FLOOR, payload);
@@ -35,7 +38,10 @@ export class FloorService {
             requestObject: {
                 id: floor.id,
                 floorName: floor.floorName,
-                description: floor.description
+                description: floor.description,
+                wifiSSID: floor.wifiSSID,
+                wifiPassword: floor.wifiPassword,
+                wifiZones: floor.wifiZones
             }
         };
         return this.apiService.doPost(APIPath.UPDATE_FLOOR, payload);

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RoomConfigService } from '../../shared/services/room-config.service';
 import { ActivatedRoute } from '@angular/router';
 import { FloorService } from '../../shared/services/floor.service';
@@ -111,8 +111,29 @@ export class ProductConfigComponent implements OnInit {
             monthlyRent: [''],
             securityDeposit: [''],
             status: ['Available'],
-            amenities: [[]]
+            amenities: [[]],
+            wifiSSID: [''],
+            wifiPassword: [''],
+            wifiZones: this.fb.array([]),
+            wifiZoneId: ['']
         });
+    }
+
+    get wifiZonesControls(): FormArray {
+        return this.quickAddForm.get('wifiZones') as FormArray;
+    }
+
+    addWiFiZone() {
+        this.wifiZonesControls.push(this.fb.group({
+            id: ['ZONE_' + Date.now()],
+            zoneName: ['', Validators.required],
+            ssid: ['', Validators.required],
+            password: ['']
+        }));
+    }
+
+    removeWiFiZone(index: number) {
+        this.wifiZonesControls.removeAt(index);
     }
 
     ngOnInit(): void {
@@ -408,7 +429,8 @@ export class ProductConfigComponent implements OnInit {
         this.quickAddForm.reset();
         this.isEditMode = false;
         this.editingId = null;
-        this.quickAddForm.patchValue({ extra: '', status: 'Available', amenities: [] });
+        this.wifiZonesControls.clear();
+        this.quickAddForm.patchValue({ extra: '', status: 'Available', amenities: [], wifiZoneId: '' });
     }
 
     onEdit(item: any) {
@@ -425,14 +447,34 @@ export class ProductConfigComponent implements OnInit {
                 securityDeposit: item.securityDeposit,
                 status: item.status,
                 amenities: item.amenityIds || [],
-                description: item.description
+                description: item.description,
+                wifiSSID: item.wifiSSID || '',
+                wifiPassword: item.wifiPassword || '',
+                wifiZoneId: item.wifiZoneId || ''
             });
         } else {
             this.quickAddForm.patchValue({
                 name: item.name,
                 description: item.description,
-                extra: item.extra
+                extra: item.extra,
+                wifiSSID: item.wifiSSID || '',
+                wifiPassword: item.wifiPassword || '',
+                wifiZoneId: item.wifiZoneId || ''
             });
+
+            if (this.selectedSubItem === 'floors-management') {
+                this.wifiZonesControls.clear();
+                if (item.wifiZones && item.wifiZones.length > 0) {
+                    item.wifiZones.forEach((zone: any) => {
+                        this.wifiZonesControls.push(this.fb.group({
+                            id: [zone.id],
+                            zoneName: [zone.zoneName, Validators.required],
+                            ssid: [zone.ssid, Validators.required],
+                            password: [zone.password]
+                        }));
+                    });
+                }
+            }
         }
     }
 
@@ -454,7 +496,10 @@ export class ProductConfigComponent implements OnInit {
                 const floorData: Floor = {
                     id: this.isEditMode && this.editingId ? this.editingId : undefined,
                     floorName: formVal.name,
-                    description: formVal.description
+                    description: formVal.description,
+                    wifiSSID: formVal.wifiSSID,
+                    wifiPassword: formVal.wifiPassword,
+                    wifiZones: formVal.wifiZones
                 };
                 const floorObs = this.isEditMode ? this.floorService.updateFloor(floorData) : this.floorService.createFloor(floorData);
                 floorObs.subscribe({
@@ -536,7 +581,10 @@ export class ProductConfigComponent implements OnInit {
                     securityDeposit: Number(formVal.securityDeposit) || 0,
                     amenityIds: formVal.amenities || [],
                     description: formVal.description,
-                    status: formVal.status?.toUpperCase()
+                    status: formVal.status?.toUpperCase(),
+                    wifiSSID: formVal.wifiSSID,
+                    wifiPassword: formVal.wifiPassword,
+                    wifiZoneId: formVal.wifiZoneId
                 };
 
                 if (this.isEditMode && this.editingId) {
