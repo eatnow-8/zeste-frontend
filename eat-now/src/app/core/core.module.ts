@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
+import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 
 import { CoreRoutingModule } from './core-routing.module';
 import { SharedRoutingModule } from '../shared/shared-routing.module';
@@ -158,7 +159,8 @@ import { ErrorPagesComponent } from './error-pages/error-pages.component';
     MatButtonModule,
     MatIconModule,
     MatChipsModule,
-    BaseChartDirective
+    BaseChartDirective,
+    NgxMaterialTimepickerModule
   ],
   providers: [
     DatePipe

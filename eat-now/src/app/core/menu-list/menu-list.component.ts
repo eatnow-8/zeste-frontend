@@ -140,10 +140,29 @@ export class MenuListComponent implements OnInit {
     this.applyFilters();
   }
 
+  onMealTypeDropdownOpened(opened: boolean): void {
+    if (opened && this.availableMealTypesData.length === 0) {
+      this.loadMealTypes();
+    }
+  }
+
+  loadMealTypes(): void {
+    this.mealTypeService.listMealType(0, 100).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.availableMealTypesData = res.data.records || [];
+        }
+      },
+      error: (err) => {
+        this.apiService.openSnackBar('Failed to load meal types', 'ERROR');
+      }
+    });
+  }
+
   async loadInitialData() {
     this.isLoading = true;
     try {
-      // 1. Load Menu Items (Only call this as per requirement)
+      // 1. Load Menu Items
       const itemsRes: any = await this.menuItemService.listMenuItem(0, 1000).toPromise();
       if (itemsRes.success) {
         const records = itemsRes.data.records || [];
@@ -152,7 +171,6 @@ export class MenuListComponent implements OnInit {
           itemName: rec.itemNameEn,
           description: rec.descriptionEn,
           mealTypeId: rec.mealTypeId,
-          // Since we are not loading meal types here, we use a placeholder or ID if needed
           mealType: rec.mealTypeName || 'Not Assigned',
           itemType: rec.itemType,
           isAvailable: rec.active,
@@ -174,9 +192,19 @@ export class MenuListComponent implements OnInit {
 
   loadPublishedMenus() {
     this.hostelMenuService.listMenu(0, 100).subscribe({
-      next: (res) => {
+      next: async (res) => {
         if (res.success) {
           this.publishedMenus = res.data.records || [];
+
+          // Ensure meal types are loaded to show names in right panel
+          if (this.availableMealTypesData.length === 0) {
+            await this.mealTypeService.listMealType(0, 100).toPromise().then(mRes => {
+              if (mRes.success) {
+                this.availableMealTypesData = mRes.data.records || [];
+              }
+            });
+          }
+
           this.refreshMenusForSelectedDate();
           this.refreshMenusForSelectedDay();
         }
@@ -464,15 +492,16 @@ export class MenuListComponent implements OnInit {
       : this.hostelMenuService.saveMenu(payload);
 
     obs.pipe(finalize(() => this.isLoading = false)).subscribe({
-      next: (res) => {
+      next: (res: any) => {
         if (res.success) {
-          this.apiService.openSnackBar(`Menu ${this.editingMenuId ? 'updated' : 'created'} successfully`, 'SUCCESS');
+          this.apiService.openSnackBar(`Menu ${this.editingMenuId ? 'updated' : 'published'} successfully`, 'SUCCESS');
           this.clearAll();
           this.loadPublishedMenus();
         }
       },
-      error: (err) => {
-        this.apiService.openSnackBar('Error saving menu schedule', 'ERROR');
+      error: (err: any) => {
+        const msg = err.error?.message || 'Error saving menu schedule';
+        this.apiService.openSnackBar(msg, 'ERROR');
       }
     });
   }

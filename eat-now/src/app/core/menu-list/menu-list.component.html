@@ -103,9 +103,12 @@
                 <div class="filter-field">
                     <label class="field-label">Meal Type</label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <mat-select formControlName="mealTypeId">
+                        <mat-select formControlName="mealTypeId" (openedChange)="onMealTypeDropdownOpened($event)">
                             <mat-option *ngFor="let type of availableMealTypesData" [value]="type.id">{{ type.name
                                 }}</mat-option>
+                            <mat-option *ngIf="availableMealTypesData.length === 0" disabled>
+                                {{ isLoading ? 'Loading...' : 'No meal types found' }}
+                            </mat-option>
                         </mat-select>
                     </mat-form-field>
                 </div>
@@ -113,16 +116,20 @@
                 <div class="filter-field" style="max-width: 140px;">
                     <label class="field-label">From</label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <input matInput type="time" formControlName="serveFrom" />
-                        <mat-icon matSuffix>schedule</mat-icon>
+                        <input matInput [ngxTimepicker]="fromPicker" formControlName="serveFrom" readonly
+                            placeholder="Select" />
+                        <mat-icon matSuffix (click)="fromPicker.open()">schedule</mat-icon>
+                        <ngx-material-timepicker #fromPicker [format]="24"></ngx-material-timepicker>
                     </mat-form-field>
                 </div>
 
                 <div class="filter-field" style="max-width: 140px;">
                     <label class="field-label">Till</label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <input matInput type="time" formControlName="serveTo" />
-                        <mat-icon matSuffix>history</mat-icon>
+                        <input matInput [ngxTimepicker]="toPicker" formControlName="serveTo" readonly
+                            placeholder="Select" />
+                        <mat-icon matSuffix (click)="toPicker.open()">history</mat-icon>
+                        <ngx-material-timepicker #toPicker [format]="24"></ngx-material-timepicker>
                     </mat-form-field>
                 </div>
             </form>
