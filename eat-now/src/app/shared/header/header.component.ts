@@ -296,13 +296,11 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   logout(): void {
-    const username = sessionStorage.getItem('loggedInUser') || 'admin';
+    const username = this.loginService.getUsername() || 'admin';
 
     this.uamService.logout(username).pipe(
       finalize(() => {
-        sessionStorage.clear();
-        localStorage.removeItem('authToken');
-        this.router.navigate(['/login']);
+        this.loginService.logout();
       })
     ).subscribe({
       next: (res) => {

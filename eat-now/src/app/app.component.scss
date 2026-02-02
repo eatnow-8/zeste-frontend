@@ -159,9 +159,14 @@ $large-desktop-breakpoint: 1536px;
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0;
+  transition: padding-top 0.3s ease;
 
   @include mobile {
     padding-top: $header-height-mobile;
+  }
+
+  &.no-padding {
+    padding-top: 0 !important;
   }
 }
 
@@ -172,11 +177,6 @@ $large-desktop-breakpoint: 1536px;
   .main-area.full-screen {
     margin-left: 0 !important;
     width: 100%;
-  }
-
-  .page-content.no-padding {
-    padding-top: 0 !important;
-    min-height: 100vh;
   }
 }
 

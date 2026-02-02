@@ -1,7 +1,8 @@
 /* MAIN LAYOUT ---------------------------------------------------- */
 .login-screen {
   position: relative;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   align-items: stretch;
   background: var(--background);
@@ -100,6 +101,8 @@
   align-items: center;
   justify-content: center;
   padding: 40px;
+  overflow-y: auto;
+  /* Fallback for very small screens, but usually hidden by screen height */
 }
 
 .login-card {

@@ -13,39 +13,36 @@
   </div>
 </div>
 
-<!-- Auth Layout (No sidenav/header) -->
-<ng-container *ngIf="isAuthPage || !isAuthenticated">
-  <router-outlet></router-outlet>
-</ng-container>
+<!-- Conditional Layout Container -->
+<div [class.app-layout]="showMainLayout" [class.sidenav-collapsed]="sidebarCollapsed && showMainLayout"
+  [class.tenant-mode]="isTenantView && showMainLayout">
 
-<!-- Main App Layout (With sidenav/header) -->
-<div class="app-layout" *ngIf="isAuthenticated && !isAuthPage" [class.sidenav-collapsed]="sidebarCollapsed"
-  [class.tenant-mode]="isTenantView">
-  <!-- Standard Admin Sidenav -->
-  <app-sidenav *ngIf="!isTenantView" [isCollapsed]="sidebarCollapsed" (toggle)="onSidebarToggle()">
+  <!-- Admin Sidenav (Hidden on login page/tenant view) -->
+  <app-sidenav *ngIf="showMainLayout && !isTenantView" [isCollapsed]="sidebarCollapsed" (toggle)="onSidebarToggle()">
   </app-sidenav>
 
   <!-- Main Content Area -->
-  <div class="main-area" [class.full-screen]="isTenantView">
+  <div [class.main-area]="showMainLayout" [class.full-screen]="!showMainLayout || isTenantView">
     <!-- Header -->
-    <app-header *ngIf="!isTenantView" [sidebarCollapsed]="sidebarCollapsed" (sidebarToggle)="onSidebarToggle()">
+    <app-header *ngIf="showMainLayout && !isTenantView" [sidebarCollapsed]="sidebarCollapsed"
+      (sidebarToggle)="onSidebarToggle()">
     </app-header>
 
     <!-- Breadcrumb -->
-    <app-breadcrumb *ngIf="!isTenantView && !isMobile" [sidebarCollapsed]="sidebarCollapsed">
+    <app-breadcrumb *ngIf="showMainLayout && !isTenantView && !isMobile" [sidebarCollapsed]="sidebarCollapsed">
       <ng-content select="[breadcrumb-actions]" breadcrumb-actions></ng-content>
     </app-breadcrumb>
 
-    <!-- Page Content -->
-    <main class="page-content" [class.no-padding]="isTenantView">
-      <div [class.content-container]="!isTenantView">
+    <!-- Page Content (Single Router Outlet for all routes) -->
+    <main class="page-content" [class.no-padding]="!showMainLayout || isTenantView">
+      <div [class.content-container]="showMainLayout && !isTenantView">
         <router-outlet></router-outlet>
       </div>
     </main>
   </div>
 
   <!-- Mobile Bottom Nav (Show only in Tenant View) -->
-  <div class="mobile-bottom-nav" *ngIf="isTenantView">
+  <div class="mobile-bottom-nav" *ngIf="showMainLayout && isTenantView">
     <a routerLink="/core/tenant-announcements" routerLinkActive="active" class="nav-item">
       <i class="bi bi-megaphone"></i>
       <span>Updates</span>

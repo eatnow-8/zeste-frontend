@@ -41,7 +41,10 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Sidebar state
+  // Layout flags (calculated for reactivity)
+  showMainLayout = false;
+  isTenantView = false;
+  isAuthPage = false;
   sidebarCollapsed = false;
 
   // Auth state
@@ -82,42 +85,63 @@ export class AppComponent implements OnInit, OnDestroy {
 
     // Eagerly initialize state for stable layout on refresh
     this.isAuthenticated = this.loginService.isUserLoggedIn();
-    this.checkInitialRoute();
+    this.updateLayoutFlags();
   }
 
   ngOnInit(): void {
-    // initializeAuth moved to constructor for eagerness
+    this.initializeAuth();           // Setup reactive auth listener
     this.initializeUser();
     this.initializeTheme();
-    this.checkScreenSize();          // sets initial sidebarCollapsed
-    this.subscribeToLayoutChanges(); // sync from LayoutService
-    this.subscribeToRouteChanges();  // mobile auto-close
-    this.checkInitialRoute();        // initial auth page check
-    this.updateLayoutClasses();      // ensure body classes are correct
+    this.checkScreenSize();          // Sets initial sidebarCollapsed
+    this.subscribeToLayoutChanges(); // Sync from LayoutService
+    this.subscribeToRouteChanges();  // Listen for navigation
+    this.updateLayoutFlags();        // Initial calculation
+    this.updateLayoutClasses();      // Sync body classes
   }
 
   private initializeAuth(): void {
-    // Sync initial state
-    this.isAuthenticated = this.loginService.isUserLoggedIn();
-
-    // Subscribe to auth state changes for real-time reactivity (auto-logout support)
+    // Subscribe to auth state changes for real-time reactivity
     this.loginService.authState$
       .pipe(takeUntil(this.destroy$))
       .subscribe(isLoggedIn => {
         this.isAuthenticated = isLoggedIn;
+        this.updateLayoutFlags();
+
         if (!isLoggedIn && !this.router.url.includes('/auth/')) {
           this.router.navigate(['/auth/login']);
         }
       });
   }
 
-  private checkInitialRoute(): void {
-    // During a refresh, this.router.url might be '/' initially.
-    // Use window.location.pathname for more robust initial state detection.
-    const path = window.location.pathname;
-    this.isAuthPage = path.includes('/auth/');
-    this.isTenantView = path.includes('/core/tenant-') && !path.includes('/core/tenant-management');
+  private updateLayoutFlags(): void {
+    // Priority: Real router URL, then fallback to window.location.pathname for refresh cases
+    const url = this.router.url && this.router.url !== '/'
+      ? this.router.url
+      : window.location.pathname;
+
+    this.isAuthPage = url.includes('/auth/');
+    this.isTenantView = url.includes('/core/tenant-') && !url.includes('/core/tenant-management');
+
+    // Explicitly re-check session for stable flag state on refresh
+    const loggedIn = this.loginService.isUserLoggedIn();
+    this.isAuthenticated = loggedIn;
+    this.showMainLayout = loggedIn && !this.isAuthPage;
+
+    // Apply no-scroll to body for auth pages
+    this.updateBodyScrollState();
   }
+
+  private updateBodyScrollState(): void {
+    const body = document.body;
+    if (this.isAuthPage) {
+      body.style.overflow = 'hidden';
+      body.style.height = '100vh';
+    } else {
+      body.style.overflow = '';
+      body.style.height = '';
+    }
+  }
+
 
   ngOnDestroy(): void {
     this.destroy$.next();
@@ -190,9 +214,6 @@ export class AppComponent implements OnInit, OnDestroy {
       });
   }
 
-  isTenantView = false;
-  isAuthPage = false;
-
   private subscribeToRouteChanges(): void {
     this.router.events
       .pipe(
@@ -200,13 +221,7 @@ export class AppComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe((event: any) => {
-        const url = event.urlAfterRedirects || event.url;
-
-        // Check if current page is a tenant view (mobile layout)
-        this.isTenantView = url.includes('/core/tenant-') && !url.includes('/core/tenant-management');
-
-        // Check if current page is an auth page (login, change-password, etc.)
-        this.isAuthPage = url.includes('/auth/');
+        this.updateLayoutFlags();
 
         // Auto-close only on mobile after navigation
         if (this.isMobile && !this.sidebarCollapsed) {
