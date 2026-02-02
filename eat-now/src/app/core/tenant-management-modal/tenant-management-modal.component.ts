@@ -1,5 +1,8 @@
 import { Component, Inject, HostListener, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { RoomService } from '../../shared/services/room.service';
+import { BedsService } from '../../shared/services/beds.service';
+import { ApiService } from '../../common-library/services/api.service';
 
 @Component({
   selector: 'app-tenant-management-modal',
@@ -13,8 +16,10 @@ export class TenantManagementModalComponent implements OnInit {
     phone: '',
     roomNumber: '',
     bedNumber: '',
-    checkInDate: null,
-    status: 'Active',
+    roomId: '',
+    bedId: '',
+    checkInDate: new Date(),
+    status: '',
     rentAmount: null,
     securityDeposit: null,
     emergencyContact: '',
@@ -24,9 +29,14 @@ export class TenantManagementModalComponent implements OnInit {
     address: '',
     stayType: 'MONTHLY',
     veg: true,
-    paymentMode: 'CASH',
+    paymentMode: '',
     paymentDueDate: null
   };
+
+  rooms: any[] = [];
+  beds: any[] = [];
+  filteredBeds: any[] = [];
+  selectedRoom: any = null;
 
   // Screen detection
   isMobileOrTablet: boolean = false;
@@ -39,7 +49,10 @@ export class TenantManagementModalComponent implements OnInit {
 
   constructor(
     public dialogRef: MatDialogRef<TenantManagementModalComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    private roomService: RoomService,
+    private bedsService: BedsService,
+    private apiService: ApiService
   ) {
     if (data?.tenant) {
       this.tenant = { ...data.tenant };
@@ -48,6 +61,109 @@ export class TenantManagementModalComponent implements OnInit {
 
   ngOnInit(): void {
     this.checkScreenSize();
+    this.loadRoomsAndBeds();
+  }
+
+  loadRoomsAndBeds(): void {
+    // Fetch Rooms
+    this.roomService.getRooms(0, 100).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.rooms = res.data.records || [];
+          if (this.tenant.roomNumber) {
+            this.selectedRoom = this.rooms.find(r => r.roomNumber === this.tenant.roomNumber);
+          }
+        }
+      }
+    });
+
+    // Fetch Beds
+    this.bedsService.getAllBeds(0, 100).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.beds = res.data.records || [];
+          if (this.tenant.roomNumber) {
+            this.filterBedsByRoom(this.tenant.roomNumber);
+          }
+        }
+      }
+    });
+  }
+
+  onRoomChange(roomNumber: string): void {
+    this.selectedRoom = this.rooms.find(r => r.roomNumber === roomNumber);
+    if (this.selectedRoom) {
+      this.tenant.roomId = this.selectedRoom.id;
+      this.calculateRentAndDeposit();
+      this.calculateDueDate();
+      this.filterBedsByRoom(roomNumber);
+
+      // Reset bed selection when room changes
+      this.tenant.bedNumber = '';
+      this.tenant.bedId = '';
+    }
+  }
+
+  onCheckInDateChange(): void {
+    this.calculateDueDate();
+  }
+
+  onBedChange(bedId: string): void {
+    const selectedBed = this.beds.find(b => b.id === bedId);
+    if (selectedBed) {
+      this.tenant.bedNumber = selectedBed.bedNumber;
+      this.tenant.bedId = selectedBed.id;
+    }
+  }
+
+  onStayTypeChange(): void {
+    this.calculateRentAndDeposit();
+    this.calculateDueDate();
+  }
+
+  private calculateDueDate(): void {
+    if (!this.tenant.checkInDate) return;
+
+    const checkIn = new Date(this.tenant.checkInDate);
+    let dueDate = new Date(checkIn);
+
+    if (this.tenant.stayType === 'MONTHLY') {
+      // Set to same day next month
+      dueDate.setMonth(checkIn.getMonth() + 1);
+    } else {
+      // For daily, usually pay at check-in or same day
+      dueDate = new Date(checkIn);
+    }
+
+    this.tenant.paymentDueDate = dueDate;
+  }
+
+  private calculateRentAndDeposit(): void {
+    if (!this.selectedRoom) return;
+
+    // Patch Security Deposit (usually fixed)
+    this.tenant.securityDeposit = this.selectedRoom.securityDeposit;
+
+    // Calculate Rent based on Stay Type
+    if (this.tenant.stayType === 'MONTHLY') {
+      this.tenant.rentAmount = this.selectedRoom.monthlyRent;
+    } else if (this.tenant.stayType === 'DAILY') {
+      // Assuming daily rent is monthly / 30 if not specified
+      const dailyRent = this.selectedRoom.monthlyRent / 30;
+      this.tenant.rentAmount = Math.round(dailyRent);
+    }
+  }
+
+  private filterBedsByRoom(roomNumber: string): void {
+    this.filteredBeds = this.beds.filter(b => b.roomNumber === roomNumber && b.status === 'AVAILABLE');
+
+    // If we are editing, current bed might be marked as occupied but should be visible
+    if (this.data?.tenant?.bedId) {
+      const currentBed = this.beds.find(b => b.id === this.data.tenant.bedId);
+      if (currentBed && !this.filteredBeds.find(b => b.id === currentBed.id)) {
+        this.filteredBeds.push(currentBed);
+      }
+    }
   }
 
   @HostListener('window:resize', ['$event'])

@@ -29,56 +29,58 @@
                     </mat-form-field>
                 </div>
 
-                <!-- Phone Number -->
+                <!-- Mobile Number -->
                 <div class="col-12 col-md-6">
-                    <mat-label class="required">Phone Number</mat-label>
+                    <mat-label class="required">Mobile Number</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
                         <input matInput [(ngModel)]="tenant.phone" name="phone" required placeholder="+91 9876543210" />
                     </mat-form-field>
                 </div>
 
-                <!-- Room Number -->
+                <!-- Room Number (Dropdown) -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Room Number</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <input matInput [(ngModel)]="tenant.roomNumber" name="roomNumber" required placeholder="101" />
-                    </mat-form-field>
-                </div>
-
-                <!-- Bed Number -->
-                <div class="col-12 col-md-6">
-                    <mat-label class="required">Bed Number</mat-label>
-                    <mat-form-field appearance="outline" class="w-100">
-                        <input matInput [(ngModel)]="tenant.bedNumber" name="bedNumber" required placeholder="f101-1" />
-                    </mat-form-field>
-                </div>
-
-                <!-- Check-in Date -->
-                <div class="col-12 col-md-6">
-                    <mat-label class="required">Check-in Date</mat-label>
-                    <mat-form-field appearance="outline" class="w-100">
-                        <input matInput [matDatepicker]="checkinPicker" [(ngModel)]="tenant.checkInDate"
-                            name="checkInDate" required />
-                        <mat-datepicker-toggle matIconSuffix [for]="checkinPicker"></mat-datepicker-toggle>
-                        <mat-datepicker #checkinPicker></mat-datepicker>
-                    </mat-form-field>
-                </div>
-
-                <!-- Status -->
-                <div class="col-12 col-md-6">
-                    <mat-label class="required">Status</mat-label>
-                    <mat-form-field appearance="outline" class="w-100">
-                        <mat-select [(ngModel)]="tenant.status" name="status" required>
-                            <mat-option value="Active">Active</mat-option>
-                            <mat-option value="Inactive">Inactive</mat-option>
-                            <mat-option value="Pending">Pending</mat-option>
+                        <mat-select [(ngModel)]="tenant.roomNumber" name="roomNumber" required
+                            (selectionChange)="onRoomChange($event.value)" placeholder="Select Room">
+                            <mat-option *ngFor="let room of rooms" [value]="room.roomNumber">
+                                {{ room.roomNumber }} - {{ room.roomTypeName }}
+                            </mat-option>
                         </mat-select>
                     </mat-form-field>
                 </div>
 
-                <!-- Monthly Rent -->
+                <!-- Bed Number (Dropdown) -->
                 <div class="col-12 col-md-6">
-                    <mat-label class="required">Monthly Rent</mat-label>
+                    <mat-label class="required">Bed Number</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-select [(ngModel)]="tenant.bedId" name="bedId" required
+                            (selectionChange)="onBedChange($event.value)" placeholder="Select Bed">
+                            <mat-option *ngFor="let bed of filteredBeds" [value]="bed.id">
+                                Bed {{ bed.bedNumber }}
+                            </mat-option>
+                            <mat-option *ngIf="filteredBeds.length === 0" disabled>No beds available</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <!-- Stay Type -->
+                <div class="col-12 col-md-6">
+                    <mat-label class="required">Stay Type</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-select [(ngModel)]="tenant.stayType" name="stayType" required
+                            (selectionChange)="onStayTypeChange()">
+                            <mat-option value="MONTHLY">Monthly</mat-option>
+                            <mat-option value="DAILY">Daily</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <!-- Monthly/Daily Rent -->
+                <div class="col-12 col-md-6">
+                    <mat-label class="required">
+                        {{ tenant.stayType === 'MONTHLY' ? 'Monthly Rent' : 'Daily Rent' }}
+                    </mat-label>
                     <mat-form-field appearance="outline" class="w-100">
                         <span matTextPrefix>₹&nbsp;</span>
                         <input matInput [(ngModel)]="tenant.rentAmount" name="rentAmount" type="number" required min="0"
@@ -96,39 +98,14 @@
                     </mat-form-field>
                 </div>
 
-                <!-- Stay Type -->
+                <!-- Check-in Date -->
                 <div class="col-12 col-md-6">
-                    <mat-label class="required">Stay Type</mat-label>
+                    <mat-label class="required">Check-in Date</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <mat-select [(ngModel)]="tenant.stayType" name="stayType" required>
-                            <mat-option value="MONTHLY">Monthly</mat-option>
-                            <mat-option value="DAILY">Daily</mat-option>
-                        </mat-select>
-                    </mat-form-field>
-                </div>
-
-                <!-- Veg/Non-Veg Toggle -->
-                <div class="col-12 col-md-6 d-flex flex-column justify-content-center">
-                    <mat-label class="mb-2">Food Preference</mat-label>
-                    <div class="d-flex align-items-center gap-2 pt-2">
-                        <span [class.text-success]="tenant.veg" [class.text-muted]="!tenant.veg"
-                            class="fw-bold">Veg</span>
-                        <mat-slide-toggle [(ngModel)]="tenant.veg" name="veg" color="primary"></mat-slide-toggle>
-                        <span [class.text-danger]="!tenant.veg" [class.text-muted]="tenant.veg"
-                            class="fw-bold">Non-Veg</span>
-                    </div>
-                </div>
-
-                <!-- Payment Mode -->
-                <div class="col-12 col-md-6">
-                    <mat-label class="required">Payment Mode</mat-label>
-                    <mat-form-field appearance="outline" class="w-100">
-                        <mat-select [(ngModel)]="tenant.paymentMode" name="paymentMode" required>
-                            <mat-option value="CASH">Cash</mat-option>
-                            <mat-option value="ONLINE">Online</mat-option>
-                            <mat-option value="UPI">UPI</mat-option>
-                            <mat-option value="CARD">Card</mat-option>
-                        </mat-select>
+                        <input matInput [matDatepicker]="checkinPicker" [(ngModel)]="tenant.checkInDate"
+                            name="checkInDate" required (dateChange)="onCheckInDateChange()" />
+                        <mat-datepicker-toggle matIconSuffix [for]="checkinPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #checkinPicker></mat-datepicker>
                     </mat-form-field>
                 </div>
 
@@ -143,13 +120,43 @@
                     </mat-form-field>
                 </div>
 
-                <!-- Emergency Contact -->
+                <!-- Payment Mode -->
                 <div class="col-12 col-md-6">
-                    <mat-label>Emergency Contact</mat-label>
+                    <mat-label class="required">Payment Mode</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <input matInput [(ngModel)]="tenant.emergencyContact" name="emergencyContact"
-                            placeholder="+91 9876543211" />
+                        <mat-select [(ngModel)]="tenant.paymentMode" name="paymentMode" required
+                            placeholder="Select Payment Mode">
+                            <mat-option value="CASH">Cash</mat-option>
+                            <mat-option value="ONLINE">Online</mat-option>
+                            <mat-option value="UPI">UPI</mat-option>
+                            <mat-option value="CARD">Card</mat-option>
+                        </mat-select>
                     </mat-form-field>
+                </div>
+
+                <!-- Status -->
+                <div class="col-12 col-md-6">
+                    <mat-label class="required">Status</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-select [(ngModel)]="tenant.status" name="status" required placeholder="Select Status">
+                            <mat-option value="Active">Active</mat-option>
+                            <mat-option value="Inactive">Inactive</mat-option>
+                            <mat-option value="Pending">Pending</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <!-- Food Preference Checkboxes -->
+                <div class="col-12 col-md-6 d-flex flex-column justify-content-center">
+                    <mat-label class="mb-2">Food Preference</mat-label>
+                    <div class="d-flex align-items-center gap-4 pt-2">
+                        <mat-checkbox [checked]="tenant.veg" (change)="tenant.veg = true" color="primary">
+                            <span [class.text-success]="tenant.veg" class="fw-bold">Veg</span>
+                        </mat-checkbox>
+                        <mat-checkbox [checked]="!tenant.veg" (change)="tenant.veg = false" color="warn">
+                            <span [class.text-danger]="!tenant.veg" class="fw-bold">Non-Veg</span>
+                        </mat-checkbox>
+                    </div>
                 </div>
 
                 <!-- Occupation -->
@@ -158,6 +165,15 @@
                     <mat-form-field appearance="outline" class="w-100">
                         <input matInput [(ngModel)]="tenant.occupation" name="occupation"
                             placeholder="Software Engineer" />
+                    </mat-form-field>
+                </div>
+
+                <!-- Emergency Contact -->
+                <div class="col-12 col-md-6">
+                    <mat-label>Emergency Contact</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <input matInput [(ngModel)]="tenant.emergencyContact" name="emergencyContact"
+                            placeholder="+91 9876543211" />
                     </mat-form-field>
                 </div>
 
