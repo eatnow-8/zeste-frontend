@@ -8,10 +8,16 @@ interface ErrorInfo {
     illustration: string;
 }
 
+import { CommonModule } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+
 @Component({
     selector: 'app-error-pages',
     templateUrl: './error-pages.component.html',
-    styleUrls: ['./error-pages.component.scss']
+    styleUrls: ['./error-pages.component.scss'],
+    standalone: true,
+    imports: [CommonModule, MatButtonModule, MatIconModule]
 })
 export class ErrorPagesComponent implements OnInit {
     errorInfo: ErrorInfo = {

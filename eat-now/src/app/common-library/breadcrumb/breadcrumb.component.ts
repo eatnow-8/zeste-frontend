@@ -6,10 +6,20 @@ import { BreadcrumbItem } from '../../common-library/breadcrum.modal';
 import { BreadcrumbService } from '../../shared/services/breadcrum.service';
 
 
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+
 @Component({
   selector: 'app-breadcrumb',
   templateUrl: './breadcrumb.component.html',
-  styleUrls: ['./breadcrumb.component.scss']
+  styleUrls: ['./breadcrumb.component.scss'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    RouterModule,
+    MatIconModule
+  ]
 })
 export class BreadcrumbComponent implements OnInit, OnDestroy {
   @Input() sidebarCollapsed = false;

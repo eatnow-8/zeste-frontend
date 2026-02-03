@@ -6,11 +6,11 @@ import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 
 @NgModule({
   declarations: [
-    BreadcrumbComponent
   ],
   imports: [
     CommonModule,
-    CommonLibraryRoutingModule
+    CommonLibraryRoutingModule,
+    BreadcrumbComponent
   ]
 })
 export class CommonLibraryModule { }

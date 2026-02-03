@@ -7,10 +7,30 @@ import { ClientOnboardingService } from '../outlet-onboarding/services/client-on
 import { ClientOnboardingResponseData } from '../outlet-onboarding/models/onboarding.models';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
+
 @Component({
   selector: 'app-outlets',
   templateUrl: './outlets.component.html',
-  styleUrl: './outlets.component.scss'
+  styleUrl: './outlets.component.scss',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTableModule,
+    MatProgressSpinnerModule,
+    MatTooltipModule
+  ]
 })
 export class OutletsComponent implements OnInit, OnDestroy {
 

@@ -20,7 +20,7 @@
         <!-- Dashboard -->
         <div class="menu-item dashboard-item" [class.active]="selectedMenu === 'dashboard'"
           (click)="navigateTo('/core/dashboard')" role="button" tabindex="0"
-          (keydown.enter)="navigateTo('/core/outlet-onboarding')">
+          (keydown.enter)="navigateTo('/core/dashboard')">
           <i class="bi bi-speedometer2"></i>
           <span *ngIf="!isCollapsed || isMobile">{{ 'NAV.DASHBOARD' | translate }}</span>
         </div>
@@ -124,9 +124,9 @@
         <span class="section-title" *ngIf="!isCollapsed || isMobile">
           {{ 'ANNOUNCEMENTS' | translate }}
         </span>
-        <div class="menu-item" [class.active]="isRouteActive('/core/announcements')"
-          (click)="navigateTo('/core/announcements')" role="button" tabindex="0"
-          (keydown.enter)="navigateTo('/core/announcements')">
+        <div class="menu-item" [class.active]="isRouteActive('/core/operations/announcements')"
+          (click)="navigateTo('/core/operations/announcements')" role="button" tabindex="0"
+          (keydown.enter)="navigateTo('/core/operations/announcements')">
           <i class="bi bi-megaphone"></i>
           <span *ngIf="!isCollapsed || isMobile">{{ 'NAV.ANNOUNCEMENTS' | translate }}</span>
         </div>

@@ -1,0 +1,284 @@
+import { Component } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { TenantManagementModalComponent } from '../tenant-management-modal/tenant-management-modal.component';
+import { SelectionModel } from '@angular/cdk/collections';
+import { TenantService } from '../../../shared/services/tenant.service';
+import { Tenant } from '../../../common-library/model';
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+// Tenant interface from model.ts is being used
+
+import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatChipsModule } from '@angular/material/chips';
+
+@Component({
+  selector: 'app-tenant-management',
+  templateUrl: './tenant-management.component.html',
+  styleUrl: './tenant-management.component.scss',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatCardModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTooltipModule,
+    MatSnackBarModule,
+    MatSlideToggleModule,
+    MatChipsModule
+  ]
+})
+export class TenantManagementComponent {
+  // Data
+  private allTenants: Tenant[] = [];
+  public filteredTenants: Tenant[] = [];
+  public pagedTenants: Tenant[] = [];
+
+  // Table Columns
+  public displayedColumns: string[] = ['fullName', 'email', 'phone', 'roomNumber', 'checkInDate', 'rentAmount', 'status', 'actions'];
+  public selection = new SelectionModel<Tenant>(true, []);
+
+  // Filter: Fixed typo — "Inactive Chine" → "Inactive"
+  public selectedCaseFilter: 'All' | 'Active' | 'Inactive' | 'Pending' = 'All';
+
+  // Pagination
+  public pageSizeOptions: number[] = [5, 10, 25];
+  public pageSize = 5;
+  public currentPage = 1;
+  public totalCount = 0;
+  public loading = false;
+
+  constructor(
+    private dialog: MatDialog,
+    private tenantService: TenantService,
+    private snackBar: MatSnackBar
+  ) { }
+
+  ngOnInit(): void {
+    this.loadTenants();
+  }
+
+  loadTenants(): void {
+    this.loading = true;
+    this.tenantService.getTenants(this.currentPage - 1, this.pageSize).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.allTenants = res.data.records.map((t: any) => ({
+            ...t,
+            status: t.active ? 'Active' : 'Inactive' // Map active boolean to UI status string
+          }));
+          this.totalCount = res.data.totalCount;
+          this.applyAllFilters();
+        }
+        this.loading = false;
+      },
+      error: (err: any) => {
+        console.error('Error fetching tenants', err);
+        this.loading = false;
+        this.snackBar.open('Failed to fetch tenants', 'Close', { duration: 3000 });
+      }
+    });
+  }
+
+  // Pagination Getters
+  get totalItems(): number {
+    return this.totalCount;
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.totalItems / this.pageSize));
+  }
+
+  get showingFrom(): number {
+    if (this.totalItems === 0) return 0;
+    return (this.currentPage - 1) * this.pageSize + 1;
+  }
+
+  get showingTo(): number {
+    return Math.min(this.currentPage * this.pageSize, this.totalItems);
+  }
+
+  get pageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, i) => i + 1);
+  }
+
+  // Filter & Pagination Logic
+  private applyAllFilters(): void {
+    // Basic status filtering on the fetched page for responsiveness
+    // In a real app, this would be handled by the search API
+    this.filteredTenants = this.applyStatusFilter(this.allTenants, this.selectedCaseFilter);
+    this.pagedTenants = this.filteredTenants; // APIs are already paginated
+  }
+
+  private applyStatusFilter(
+    list: Tenant[],
+    selected: 'All' | 'Active' | 'Inactive' | 'Pending'
+  ): Tenant[] {
+    if (selected === 'All') return [...list];
+    return list.filter(t => t.status === selected);
+  }
+
+  private updatePagedTenants(): void {
+    this.loadTenants();
+  }
+
+  // UI Actions
+  onFilter(): void {
+    const order: Array<'All' | 'Active' | 'Inactive' | 'Pending'> = ['All', 'Active', 'Inactive', 'Pending'];
+    const idx = order.indexOf(this.selectedCaseFilter);
+    this.selectedCaseFilter = order[(idx + 1) % order.length];
+    this.currentPage = 1;
+    this.applyAllFilters();
+  }
+
+  onReset(): void {
+    this.selectedCaseFilter = 'All';
+    this.pageSize = this.pageSizeOptions[0];
+    this.currentPage = 1;
+    this.applyAllFilters();
+  }
+
+  onPageSizeChange(size: number): void {
+    this.pageSize = +size;
+    this.currentPage = 1;
+    this.updatePagedTenants();
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages) return;
+    this.currentPage = page;
+    this.loadTenants();
+  }
+
+  prevPage(): void {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+      this.updatePagedTenants();
+    }
+  }
+
+  nextPage(): void {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+      this.updatePagedTenants();
+    }
+  }
+
+  trackByTenantId(_: number, item: Tenant): string {
+    return item.id ?? item.fullName ?? '';
+  }
+
+  /** Whether the number of selected elements matches the total number of rows. */
+  isAllSelected() {
+    const numSelected = this.selection.selected.length;
+    const numRows = this.pagedTenants.length;
+    return numSelected === numRows;
+  }
+
+  /** Selects all rows if they are not all selected; otherwise clear selection. */
+  masterToggle() {
+    this.isAllSelected() ?
+      this.selection.clear() :
+      this.pagedTenants.forEach(row => this.selection.select(row));
+  }
+
+  /** The label for the checkbox on the passed row */
+  checkboxLabel(row?: Tenant): string {
+    if (!row) {
+      return `${this.isAllSelected() ? 'select' : 'deselect'} all`;
+    }
+    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.fullName}`;
+  }
+
+  // Tenant Actions
+  onAddNewTenant(): void {
+    const dialogRef = this.dialog.open(TenantManagementModalComponent, {
+      width: '720px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container',
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      disableClose: false,
+      autoFocus: false,
+      data: { tenant: null }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.loading = true;
+        this.tenantService.createTenant(result).subscribe({
+          next: (res: any) => {
+            if (res.success) {
+              this.snackBar.open('Tenant onboarded successfully', 'Close', { duration: 3000 });
+              this.loadTenants();
+            }
+            this.loading = false;
+          },
+          error: (err: any) => {
+            console.error('Error creating tenant', err);
+            this.loading = false;
+            this.snackBar.open('Failed to onboard tenant', 'Close', { duration: 3000 });
+          }
+        });
+      }
+    });
+  }
+
+  onEditTenant(tenant: Tenant): void {
+    const dialogRef = this.dialog.open(TenantManagementModalComponent, {
+      width: '720px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container',
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      data: { tenant }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.loading = true;
+        this.tenantService.updateTenant(result).subscribe({
+          next: (res: any) => {
+            if (res.success) {
+              this.snackBar.open('Tenant updated successfully', 'Close', { duration: 3000 });
+              this.loadTenants();
+            }
+            this.loading = false;
+          },
+          error: (err: any) => {
+            console.error('Error updating tenant', err);
+            this.loading = false;
+            this.snackBar.open('Failed to update tenant', 'Close', { duration: 3000 });
+          }
+        });
+      }
+    });
+  }
+
+  onDeleteTenant(tenant: Tenant): void {
+    if (confirm(`Are you sure you want to delete tenant "${tenant.fullName}"?`)) {
+      this.allTenants = this.allTenants.filter(t => t.id !== tenant.id);
+      this.applyAllFilters();
+    }
+  }
+
+
+
+}
+

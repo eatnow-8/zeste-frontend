@@ -8,23 +8,39 @@ import { Router } from '@angular/router';
 import { ApiService } from '../../common-library/services/api.service';
 import { HttpClient } from '@angular/common/http';
 
+import { CommonModule } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
+
 @Component({
   selector: 'app-category',
   templateUrl: './category.component.html',
-  styleUrl: './category.component.scss'
+  styleUrl: './category.component.scss',
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatCardModule,
+    MatButtonModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatTooltipModule
+  ]
 })
 export class CategoryComponent {
   breadCrumb = new Array<OPSMenu>();
-    displayedColumns: string[] = ['id', 'categoryName', 'description', 'status', 'actions'];
-    pageNumber = 0;
-    totalElements = 0;
-    pageSize = 5;
-    pageEvent: any;
-    dataSource!: MatTableDataSource<any>;
-    @ViewChild(MatPaginator) paginator!: MatPaginator;
-    constructor(private router: Router, private postService: ApiService, public http: HttpClient, public dialog: MatDialog) {
-  
-    }
+  displayedColumns: string[] = ['id', 'categoryName', 'description', 'status', 'actions'];
+  pageNumber = 0;
+  totalElements = 0;
+  pageSize = 5;
+  pageEvent: any;
+  dataSource!: MatTableDataSource<any>;
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  constructor(private router: Router, private postService: ApiService, public http: HttpClient, public dialog: MatDialog) {
+
+  }
   ngOnInit() {
     const bc = [
       { "name": 'Home', "link": "/uam/users" },
@@ -51,38 +67,38 @@ export class CategoryComponent {
   }
 
 
- 
-  
-    addOutlet(){
-      this.router.navigate(['/core/outlet-onboarding']);
+
+
+  addOutlet() {
+    this.router.navigate(['/core/outlet-onboarding']);
+  }
+  getAll(index: number, size: number) {
+    let obj = {
+      "page": index,
+      "size": size,
+      "sortField": "text2",
+      "sortOrder": "ASC"
     }
-    getAll(index: number, size: number) {
-      let obj = {
-        "page": index,
-        "size": size,
-        "sortField": "text2",
-        "sortOrder": "ASC"
-      }
-      let url = 'APIPATH.STUDENT_GETALL'
-  
-      // this.postService.getAll(url, obj).subscribe((res: any) => {
-      //   this.dataSource = res.responseObject;
-      //   this.totalElements = res.totalCount;
-      //   if (this.paginator) {
-      //     this.dataSource.paginator = this.paginator;
-      //   } else {
-      //     setTimeout(() => {
-      //       if (this.paginator) {
-      //         this.dataSource.paginator = this.paginator;
-  
-      //       }
-      //     });
-      //   }
-      // })
-    }
-    outletInq(element: any) {
-    }
-    getPagination(event: { pageIndex: number; pageSize: number; }) {
-      this.getAll(event.pageIndex, event.pageSize);
-    }
+    let url = 'APIPATH.STUDENT_GETALL'
+
+    // this.postService.getAll(url, obj).subscribe((res: any) => {
+    //   this.dataSource = res.responseObject;
+    //   this.totalElements = res.totalCount;
+    //   if (this.paginator) {
+    //     this.dataSource.paginator = this.paginator;
+    //   } else {
+    //     setTimeout(() => {
+    //       if (this.paginator) {
+    //         this.dataSource.paginator = this.paginator;
+
+    //       }
+    //     });
+    //   }
+    // })
+  }
+  outletInq(element: any) {
+  }
+  getPagination(event: { pageIndex: number; pageSize: number; }) {
+    this.getAll(event.pageIndex, event.pageSize);
+  }
 }

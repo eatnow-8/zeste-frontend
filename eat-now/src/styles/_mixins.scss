@@ -1,0 +1,37 @@
+@mixin brand-overrides($primary, $dark, $light, $active) {
+    --brand-primary: #{$primary};
+    --brand-primary-dark: #{$dark};
+    --brand-primary-light: #{$light};
+    --input-border: #{$primary};
+    --button-background: #{$primary};
+    --button-hover: #{$dark};
+    --button-active: #{$active};
+}
+
+/* ---------------------------------------------------------------
+   RESPONSIVE BREAKPOINTS
+--------------------------------------------------------------- */
+
+@mixin mobile {
+    @media (max-width: 768px) {
+        @content;
+    }
+}
+
+@mixin tablet {
+    @media (min-width: 769px) and (max-width: 1024px) {
+        @content;
+    }
+}
+
+@mixin desktop {
+    @media (min-width: 1025px) {
+        @content;
+    }
+}
+
+@mixin large-desktop {
+    @media (min-width: 1440px) {
+        @content;
+    }
+}

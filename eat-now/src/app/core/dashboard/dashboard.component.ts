@@ -3,10 +3,24 @@ import { Component, OnInit } from '@angular/core';
 import { LoginService } from '../../auth/login.service';
 import { ChartConfiguration, ChartData } from 'chart.js';
 
+import { CommonModule } from '@angular/common';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { BaseChartDirective } from 'ng2-charts';
+
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
-  styleUrls: ['./dashboard.component.scss']
+  styleUrls: ['./dashboard.component.scss'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    BaseChartDirective
+  ]
 })
 export class DashboardComponent implements OnInit {
   userName = '';

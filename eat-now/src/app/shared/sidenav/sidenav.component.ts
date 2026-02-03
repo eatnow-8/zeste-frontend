@@ -66,21 +66,23 @@ export class SidenavComponent implements OnInit, OnDestroy {
       key: 'tenants',
       title: 'NAV.TENANTS',
       icon: 'people',
-      items: [{ title: 'NAV.TENANTS', route: '/core/tenant-management' }]
+      items: [
+        { title: 'NAV.TENANTS', route: '/core/tenant/management' }
+      ]
     },
     {
       key: 'payments',
       title: 'NAV.PAYMENTS',
       icon: 'credit-card',
-      items: [{ title: 'NAV.PAYMENTS', route: '/core/payment-management' }]
+      items: [{ title: 'NAV.PAYMENTS', route: '/core/finance/payments' }]
     },
     {
       key: 'maintenance',
       title: 'NAV.MAINTENANCE',
       icon: 'tools',
       items: [
-        { title: 'NAV.MAINTENANCE_REQUESTS', route: '/core/maintenance-management' },
-        { title: 'NAV.CATEGORIES', route: '/core/maintenance-category' }
+        { title: 'NAV.MAINTENANCE_REQUESTS', route: '/core/operations/maintenance' },
+        { title: 'NAV.CATEGORIES', route: '/core/operations/maintenance-category' }
       ]
     },
     {
@@ -88,8 +90,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'NAV.EXPENSES',
       icon: 'receipt',
       items: [
-        { title: 'NAV.EXPENSES', route: '/core/expenses-management' },
-        { title: 'NAV.CATEGORIES', route: '/core/expenses-category' }
+        { title: 'NAV.EXPENSES', route: '/core/finance/expenses' },
+        { title: 'NAV.CATEGORIES', route: '/core/finance/expenses-category' }
       ]
     },
     {
@@ -106,16 +108,16 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'NAV.INVENTORY',
       icon: 'box-seam',
       items: [
-        { title: 'NAV.DASHBOARD', route: '/core/inventory-dashboard' },
-        { title: 'NAV.UNITS', route: '/core/inventory-unit' },
-        { title: 'NAV.ITEMS_CATEGORIES', route: '/core/inventory-items-categories' },
-        { title: 'NAV.INVENTORY_ITEMS', route: '/core/inventory-items' },
-        { title: 'NAV.INVENTORY_STOCKS', route: '/core/inventory-stocks' },
-        { title: 'NAV.INVENTORY_MOVEMENTS', route: '/core/inventory-movements' },
-        { title: 'NAV.PURCHASE_ORDERS', route: '/core/inventory-purchase-orders' },
-        { title: 'NAV.SUPPLIERS', route: '/core/inventory-suppliers' },
-        { title: 'NAV.REPORTS', route: '/core/inventory-reports' },
-        { title: 'NAV.SETTINGS', route: '/core/inventory-settings' }
+        { title: 'NAV.DASHBOARD', route: '/core/inventory/dashboard' },
+        { title: 'NAV.UNITS', route: '/core/inventory/units' },
+        { title: 'NAV.ITEMS_CATEGORIES', route: '/core/inventory/items-categories' },
+        { title: 'NAV.INVENTORY_ITEMS', route: '/core/inventory/items' },
+        { title: 'NAV.INVENTORY_STOCKS', route: '/core/inventory/stocks' },
+        { title: 'NAV.INVENTORY_MOVEMENTS', route: '/core/inventory/movements' },
+        { title: 'NAV.PURCHASE_ORDERS', route: '/core/inventory/purchase-orders' },
+        { title: 'NAV.SUPPLIERS', route: '/core/inventory/suppliers' },
+        { title: 'NAV.REPORTS', route: '/core/inventory/reports' },
+        { title: 'NAV.SETTINGS', route: '/core/inventory/settings' }
       ]
     },
     {
@@ -123,9 +125,9 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'NAV.SUBSCRIPTION',
       icon: 'calendar-check',
       items: [
-        { title: 'NAV.PLANS', route: '/core/subscription-packages' },
-        { title: 'NAV.MY_SUBSCRIPTION', route: '/core/subscription-packages' },
-        { title: 'NAV.BILLING_HISTORY', route: '/core/subscription-billing-history' }
+        { title: 'NAV.PLANS', route: '/core/finance/subscription-packages' },
+        { title: 'NAV.MY_SUBSCRIPTION', route: '/core/finance/subscription-packages' },
+        { title: 'NAV.BILLING_HISTORY', route: '/core/finance/subscription-billing-history' }
       ]
     },
     {
@@ -133,10 +135,10 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'NAV.TENANTS_PORTAL',
       icon: 'people',
       items: [
-        { title: 'NAV.ANNOUNCEMENTS', route: '/core/tenant-announcements' },
-        { title: 'NAV.COMPLAINTS', route: '/core/tenant-complaints' },
-        { title: 'NAV.MENU', route: '/core/tenant-menu' },
-        { title: 'NAV.PAY_RENT', route: '/core/tenant-pay-rent' }
+        { title: 'NAV.ANNOUNCEMENTS', route: '/core/tenant/announcements' },
+        { title: 'NAV.COMPLAINTS', route: '/core/tenant/complaints' },
+        { title: 'NAV.MENU', route: '/core/tenant/menu' },
+        { title: 'NAV.PAY_RENT', route: '/core/tenant/pay-rent' }
       ]
     }
   ];
@@ -147,7 +149,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'NAV.CONFIG',
       icon: 'gear',
       items: [
-        { title: 'NAV.PRODUCT_CONFIG', route: '/core/product-config' },
+        { title: 'NAV.PRODUCT_CONFIG', route: '/features/config/product-config' },
         { title: 'NAV.SYSTEM_CONFIG', route: '/features/config/system-config' },
         { title: 'NAV.PAYMENT_CONFIG', route: '/features/config/payment-config' },
         { title: 'NAV.THEME_CONFIG', route: '/features/config/theme-config' },
@@ -260,6 +262,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
   private isDashboardUrl(url: string): boolean {
     return (
       url.includes('/core/outlet-onboarding') ||
+      url.includes('/core/dashboard') ||
       url === '/core' ||
       url === '/' ||
       url === '/dashboard'

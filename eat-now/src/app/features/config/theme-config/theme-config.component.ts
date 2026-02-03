@@ -40,3 +40,5 @@ export class ThemeConfigComponent implements OnInit {
     this.setBrandColor(color);
   }
 }
+
+

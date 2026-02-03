@@ -17,10 +17,28 @@ export interface StaffListItem {
   status: StaffStatus;
 }
 
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
+
 @Component({
   selector: 'app-staff-onboarding-get-all',
   templateUrl: './staff-onboarding-get-all.component.html',
-  styleUrl: './staff-onboarding-get-all.component.scss'
+  styleUrl: './staff-onboarding-get-all.component.scss',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTableModule,
+    MatTooltipModule
+  ]
 })
 export class StaffOnboardingGetAllComponent implements OnInit {
 
