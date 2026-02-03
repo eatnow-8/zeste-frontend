@@ -9,6 +9,7 @@ import { PaymentConfigComponent } from './features/config/payment-config/payment
 import { DynamicInputsComponent } from './features/config/dynamic-inputs/dynamic-inputs.component';
 
 const routes: Routes = [
+  { path: '', loadChildren: () => import('./auth/auth.module').then(m => m.AuthModule), data: { breadcrumb: false } },
   {
     path: 'shared',
     loadChildren: () => import('./shared/shared.module').then(m => m.SharedModule),
@@ -49,9 +50,6 @@ const routes: Routes = [
     canActivate: [authGuard],
     data: { breadcrumb: 'IAM' } // Enable breadcrumbs with a label
   },
-  { path: '', loadChildren: () => import('./auth/auth.module').then(m => m.AuthModule), data: { breadcrumb: false } },
-  //   { path: '', redirectTo: 'auth/landing-page', pathMatch: 'full' },
-  // { path: '**', redirectTo: 'auth/landing-page' }
   { path: '**', redirectTo: '/core/error/404' }
 
 

@@ -13,12 +13,12 @@ interface HeroFeature {
 export class LandingPageComponent {
   navLinks = [
     { label: 'PARTNERS', route: '/auth/login' }, // adjust routes as needed
-    { label: 'LOGIN',    route: '/auth/login' }
+    { label: 'LOGIN', route: '/auth/login' }
   ];
 
   features: HeroFeature[] = [
-    { label: 'User Management',     colorClass: 'feature-dot--orange' },
-    { label: 'Acquirer support',    colorClass: 'feature-dot--blue' },
-    { label: 'Merchant Onboarding', colorClass: 'feature-dot--green' }
+    { label: 'Asset Management', colorClass: 'orange' },
+    { label: 'Workflow Automation', colorClass: 'blue' },
+    { label: 'Resident Experience', colorClass: 'yellow' }
   ];
 }

@@ -107,7 +107,10 @@ export class AppComponent implements OnInit, OnDestroy {
         this.isAuthenticated = isLoggedIn;
         this.updateLayoutFlags();
 
-        if (!isLoggedIn && !this.router.url.includes('/auth/')) {
+        const url = this.router.url;
+        const isLandingPage = url === '/' || url === '' || url.includes('landing-page');
+
+        if (!isLoggedIn && !this.router.url.includes('/auth/') && !isLandingPage) {
           this.router.navigate(['/auth/login']);
         }
       });
@@ -133,7 +136,11 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private updateBodyScrollState(): void {
     const body = document.body;
-    if (this.isAuthPage) {
+    const url = this.router.url;
+    // Allow scrolling on landing-page even if it's in /auth/
+    const isLandingPage = url.includes('/landing-page') || (url === '/auth' || url === '/' || url === '');
+
+    if (this.isAuthPage && !isLandingPage) {
       body.style.overflow = 'hidden';
       body.style.height = '100vh';
     } else {

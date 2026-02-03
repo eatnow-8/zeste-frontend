@@ -9,12 +9,11 @@ import { loginGuard, passwordChangeGuard } from './auth.guard';
 
 const routes: Routes = [
 
-  // { path: '', redirectTo: 'landing-page', pathMatch: 'full' },
-  // { path: 'landing-page', component: LandingPageComponent },
-  { path: '', component: LoginComponent, canActivate: [loginGuard] },
+  { path: '', component: LandingPageComponent },
   { path: 'login', component: LoginComponent, canActivate: [loginGuard] },
   { path: 'change-password', component: ChangePasswordComponent, canActivate: [passwordChangeGuard] },
   { path: 'otp-validate', component: OtpValidateComponent },
+  { path: 'landing-page', component: LandingPageComponent },
 ];
 
 @NgModule({
