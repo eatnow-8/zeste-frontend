@@ -87,6 +87,11 @@ $sphere-light: rgba(240, 247, 255, 0.8);
   padding: 24px 0;
   z-index: 100;
 
+  .container {
+    max-width: 1600px;
+    padding-right: 120px;
+  }
+
   .brand {
     display: flex;
     align-items: center;
@@ -155,6 +160,10 @@ $sphere-light: rgba(240, 247, 255, 0.8);
   padding: 60px 0;
   z-index: 10;
 
+  .container {
+    max-width: 1600px;
+  }
+
   @include mobile {
     padding: 30px 0;
   }
@@ -162,9 +171,9 @@ $sphere-light: rgba(240, 247, 255, 0.8);
 
 .grid-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1.2fr;
   align-items: center;
-  gap: 40px;
+  gap: 100px;
 
   @include mobile {
     grid-template-columns: 1fr;
@@ -181,9 +190,9 @@ $sphere-light: rgba(240, 247, 255, 0.8);
   }
 
   .hero-title {
-    font-size: 64px;
+    font-size: 78px;
     line-height: 1.1;
-    font-weight: 700;
+    font-weight: 800;
     color: $primary-color;
     margin-bottom: 24px;
 
@@ -196,7 +205,7 @@ $sphere-light: rgba(240, 247, 255, 0.8);
     font-size: 18px;
     color: $text-light;
     line-height: 1.6;
-    max-width: 480px;
+    max-width: 600px;
     margin-bottom: 40px;
 
     @include mobile {
@@ -298,8 +307,9 @@ $sphere-light: rgba(240, 247, 255, 0.8);
 /* VISUAL SECTION */
 .hero-visual {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   align-items: center;
+  padding-left: 40px;
 }
 
 .illustration-sphere {

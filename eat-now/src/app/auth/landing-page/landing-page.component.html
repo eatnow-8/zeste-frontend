@@ -20,8 +20,8 @@
 
       <nav class="nav-links d-flex align-items-center">
         <!-- <a href="javascript:void(0)" class="nav-item">PARTNERS</a> -->
-        <a [routerLink]="['/auth/login']" class="nav-item">LOGIN</a>
-        <button class="btn btn-create-outline">Create Account</button>
+        <button class="btn btn-create-outline" [routerLink]="['/auth/login']">LOGIN</button>
+        <a [routerLink]="['/auth/login']" class="nav-item">Create Account</a>
         <div class="nav-icon-accent">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
