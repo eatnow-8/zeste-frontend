@@ -1,0 +1,37 @@
+
+> eat-now@0.0.0 test
+> ng test --watch=false --include=src/app/auth/landing-page/landing-page.component.spec.ts
+
+node.exe : - Generating browser application bundles (phase: setup)...
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\lokesh.kanuboina\AppDa ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (- Generating br...hase: setup)...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+??? Browser application bundle generation complete.
+03 02 2026 16:07:44.310:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+03 02 2026 16:07:44.315:INFO [launcher]: Launching browsers Chrome with concurrency unlimited
+03 02 2026 16:07:44.332:INFO [launcher]: Starting browser Chrome
+03 02 2026 16:07:45.987:INFO [Chrome 144.0.0.0 (Windows 10)]: Connected on socket JREKbwU_a1mujTFsAAAB with id 47511001
+03 02 2026 16:07:46.849:WARN [web-server]: 404: /_karma_webpack_/assets/images/finpay-hero-dashboard.png
+[31mChrome 144.0.0.0 (Windows 10) LandingPageComponent should create FAILED[39m
+	Error: NG0303: Can't bind to 'routerLink' since it isn't a known property of 'button' (used in the 'LandingPageComponent' component template).
+	1. If 'button' is an Angular component and it has the 'routerLink' input, then verify that it is a part of an @NgModule where this component is declared.
+	2. To allow any property add 'NO_ERRORS_SCHEMA' to the '@NgModule.schemas' of this component.
+	error properties: Object({ code: 303 })
+	    at reportUnknownPropertyError (vendor.js:62679:11)
+	    at handleUnknownPropertyError (vendor.js:62675:3)
+	    at elementPropertyInternal (vendor.js:64554:9)
+	    at ????property (vendor.js:73911:5)
+	    at LandingPageComponent_Template (ng:///LandingPageComponent.js:346:9)
+	    at executeTemplate (vendor.js:64139:5)
+	    at refreshView (vendor.js:65604:7)
+	    at detectChangesInView$1 (vendor.js:65822:5)
+	    at detectChangesInViewIfAttached (vendor.js:65785:3)
+	    at detectChangesInComponent (vendor.js:65774:3)
+
+
+[31mTOTAL: 1 FAILED, 0 SUCCESS[39m
+??? Browser application bundle generation complete.
+??? Browser application bundle generation complete.

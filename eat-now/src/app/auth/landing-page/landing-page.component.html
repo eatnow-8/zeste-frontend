@@ -1,96 +1,314 @@
-<div class="landing-wrapper">
-  <!-- Top decorative background element -->
-  <div class="top-decoration"></div>
-
-  <header class="navbar">
-    <div class="container d-flex justify-content-between align-items-center">
-      <div class="brand">
-        <div class="logo-circle">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M16 0C7.16344 0 0 7.16344 0 16C0 24.8366 7.16344 32 16 32C24.8366 32 32 24.8366 32 16C32 7.16344 24.8366 0 16 0Z"
-              fill="#1A365D" />
-            <path
-              d="M16 4C9.37258 4 4 9.37258 4 16C4 22.6274 9.37258 28 16 28C22.6274 28 28 22.6274 28 16C28 13.3478 27.1522 10.8913 25.7174 8.8913L16 16V4Z"
-              fill="#10B981" />
-          </svg>
-        </div>
-        <span class="brand-name">ZESTE</span>
+<div class="landing-replica">
+  <!-- NAVIGATION -->
+  <header class="replica-header">
+    <div class="container-custom d-flex justify-content-between align-items-center">
+      <div class="logo d-flex align-items-center">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" class="me-2">
+          <rect width="32" height="32" rx="8" fill="#1A365D" />
+          <path d="M10 16L14 20L22 12" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="h4 mb-0 fw-bold">Zeste</span>
       </div>
 
-      <nav class="nav-links d-flex align-items-center">
-        <!-- <a href="javascript:void(0)" class="nav-item">PARTNERS</a> -->
-        <button class="btn btn-create-outline" [routerLink]="['/auth/login']">LOGIN</button>
-        <a [routerLink]="['/auth/login']" class="nav-item">Create Account</a>
-        <div class="nav-icon-accent">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M12.87 15.07L10.33 12.56L10.36 12.53C12.1 10.59 13.34 8.36 14.07 6H17V4H10V2H8V4H1V6H12.17C11.5 7.92 10.44 9.75 9 11.35C8.07 10.32 7.3 9.19 6.69 8H4.69C5.42 9.63 6.42 11.17 7.67 12.56L2.58 17.58L4 19L9 14L12.11 17.11L12.87 15.07ZM18.5 10H16.5L12 22H14L15.12 19H19.87L21 22H23L18.5 10ZM15.88 17L17.5 12.67L19.12 17H15.88Z"
-              fill="currentColor" />
-          </svg>
-        </div>
+      <nav class="d-none d-lg-flex">
+        <a href="#" class="nav-link">Products</a>
+        <a href="#" class="nav-link">Customers</a>
+        <a href="#" class="nav-link">Pricing</a>
+        <a href="#" class="nav-link">Learn</a>
       </nav>
+
+      <div class="actions">
+        <button class="btn-login" [routerLink]="['/auth/login']">Login</button>
+        <button class="btn-signup" [routerLink]="['/auth/login']">Sign Up</button>
+      </div>
     </div>
   </header>
 
-  <main class="hero-content">
-    <div class="container grid-layout">
-      <div class="hero-text">
-        <h3 class="hero-eyebrow">Zeste Enterprise OS</h3>
-        <h1 class="hero-title">Unified Property Management</h1>
-        <p class="hero-description">
-          Streamline your operations with our enterprise-grade platform designed for hostels, human resources, and
-          high-performance teams.
-        </p>
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero-sec">
+      <div class="container-custom">
+        <div class="row align-items-center">
+          <div class="col-lg-6">
+            <h1>Automate your hostel, save automatically every room.</h1>
+            <p class="hero-desc">Support small businesses with simple onboarding, powerful integrations, and cash flow
+              management tools for property leaders.</p>
 
-        <div class="cta-section">
-          <button class="btn btn-create-solid" [routerLink]="['/auth/login']">Create Account</button>
-          <div class="divider">
-            <span class="line"></span>
-            <span class="or">or</span>
-            <span class="line"></span>
+            <div class="input-box">
+              <input type="email" placeholder="Your business email" />
+              <button class="btn-get-started">
+                Get Started
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path d="M4.16666 10H15.8333M15.8333 10L10 4.16666M15.8333 10L10 15.8333" stroke="white"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="trusted-by">
+              <span class="brand-text">Klarna.</span>
+              <span class="brand-text">coinbase</span>
+              <span class="brand-text">instacart</span>
+            </div>
           </div>
-        </div>
-
-        <div class="features-list">
-          <div class="feature-item" *ngFor="let feature of features">
-            <span class="dot" [ngClass]="feature.colorClass"></span>
-            <span class="label">{{ feature.label }}</span>
+          <div class="col-lg-6 mt-5 mt-lg-0 hero-visual">
+            <img src="assets/images/finpay-hero-dashboard.png" alt="Zeste Dashboard" class="dashboard-img">
+            <div class="floating-card p-4 bg-white">
+              <div class="d-flex justify-content-between mb-3">
+                <span class="small text-muted">Active Residents</span>
+                <span class="badge bg-success-subtle text-success">+12%</span>
+              </div>
+              <div class="h2 fw-bold mb-1">1,876</div>
+              <div class="small text-muted">Since last month</div>
+            </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="hero-visual">
-        <div class="illustration-sphere">
-          <div class="sphere-bg"></div>
-          <img src="../../../assets/Images/zeste-hero.png" alt="Zeste Property Management" class="illustration-img">
+    <!-- EXPERIENCE SECTION -->
+    <section class="exp-sec">
+      <div class="container-custom">
+        <div class="row">
+          <div class="col-lg-6">
+            <span class="tag">FOR PROPERTY MANAGERS</span>
+            <h2>Experience that grows with your scale.</h2>
+          </div>
+          <div class="col-lg-6">
+            <p class="desc-right">Design an operational system that works for your business and streamlines monthly rent
+              collection and maintenance task management.</p>
+          </div>
+        </div>
+        <div class="row mt-5">
+          <div class="col-md-4 feature-col">
+            <div class="icon">🏠</div>
+            <h3>Smart Onboarding</h3>
+            <p>Digital document collection and automated verification for all new tenants and staff members
+              effortlessly.</p>
+          </div>
+          <div class="col-md-4 feature-col">
+            <div class="icon">💳</div>
+            <h3>Auto-Rent Collection</h3>
+            <p>Automate payments with reminders and instant receipts, reducing manual follow-ups by 90% in real-time.
+            </p>
+          </div>
+          <div class="col-md-4 feature-col">
+            <div class="icon">🛡️</div>
+            <h3>Unmatched Security</h3>
+            <p>Enterprise-grade encryption for all resident data and financial records with strict access controls and
+              audits.</p>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- WHY PREFER SECTION -->
+    <section class="prefer-sec">
+      <div class="container-custom">
+        <div class="section-title">
+          <span class="tag">WHY US</span>
+          <h2>Why they prefer Zeste</h2>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-lg-5">
+            <div class="card-p">
+              <div class="val text-primary">1.2k+</div>
+              <h3>Outlets already running on Zeste Enterprise</h3>
+              <p>Join the growing network of hospitality leaders who trust Zeste for their daily operations across the
+                globe.</p>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="card-p transfer-card">
+              <h3>Real-time Revenue Monitoring & Growth</h3>
+              <p>Track your property income across multiple locations with detailed analytics and projection tools
+                natively integrated.</p>
+              <div class="transfer-icons">
+                <div class="icon-box active">🦋</div>
+                <div class="arrow">→</div>
+                <div class="icon-box">🏦</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-12">
+            <div class="card-p wide-card">
+              <div class="text-side">
+                <h3>No inventory volatility</h3>
+                <p>Generate reports for your consumables and assets without manually tracking every shelf. Our AI
+                  predicts stock depletion accurately.</p>
+              </div>
+              <div class="graph-side text-center">
+                <div class="p-4 bg-light rounded-4">
+                  <div class="h5 fw-bold mb-1">$1,876,580</div>
+                  <div class="small text-success mb-3">↑ 14% portfolio growth</div>
+                  <div
+                    style="height: 100px; background: linear-gradient(to right, #12B393, #34D399); border-radius: 8px;">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DARK STEP SECTION -->
+    <section class="dark-step-sec">
+      <div class="container-custom">
+        <span class="tag-step">STEP</span>
+        <h2>Maximize your returns with centralized property control.</h2>
+        <div class="row g-4 mt-5">
+          <div class="col-md-4">
+            <div class="step-card">
+              <div class="num">1</div>
+              <h3>Configure your outlet</h3>
+              <p>Add floors, rooms, and beds in minutes. Set up custom amenities and pricing tiers to match your market
+                needs.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="step-card">
+              <div class="num">2</div>
+              <h3>Onboard your team</h3>
+              <p>Assign roles to managers and staff. Track their performance and task completion in real-time through
+                our mobile app.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="step-card">
+              <div class="num">3</div>
+              <h3>Watch occupancy grow</h3>
+              <p>Let our smart listing engine fill your vacancies while you focus on scaling your business with ease and
+                confidence.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INNOVATIVE SECTION -->
+    <section class="innovative-sec">
+      <div class="container-custom">
+        <span class="tag">OUR MISSION</span>
+        <h2>We've helped innovative companies</h2>
+        <p class="intro">Hundreds of all sizes and across all industries have made big improvements with us.</p>
+
+        <div class="row g-4 mt-5">
+          <div class="col-md-4">
+            <div class="stat-item">
+              <div class="val">24%</div>
+              <div class="label">Revenue business</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="stat-item">
+              <div class="val">180K</div>
+              <div class="label">In annual revenue</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="stat-item">
+              <div class="val">10+</div>
+              <div class="label">Months of runway</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBSCRIPTION CARDS -->
+    <section class="sub-sec">
+      <div class="container-custom">
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="sub-card">
+              <div>
+                <h4>Plus Subscription</h4>
+                <div class="price">£2,99/month</div>
+              </div>
+              <div class="arrow">↗</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="sub-card premium">
+              <div>
+                <h4>Premium Subscription</h4>
+                <div class="price">£5,99/month</div>
+              </div>
+              <div class="arrow">↗</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA BANNER SECTION -->
+    <section class="cta-banner-sec">
+      <div class="container-custom">
+        <div class="banner-wrap">
+          <h2>Ready to level up your property process?</h2>
+          <p>Experience the next generation of hostel management software with Zeste's intelligent OS. Powering
+            properties worldwide.</p>
+          <div class="btn-wrap">
+            <button class="btn-get">Get Started Now</button>
+            <button class="btn-learn">Learn More</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="footer">
-    <div class="container d-flex justify-content-end align-items-center gap-2">
-      <div class="powered-by">
-        <span>Powered by</span>
-        <span class="toucan-footer">ZESTE</span>
+  <!-- FOOTER -->
+  <footer class="footer-sec">
+    <div class="container-custom">
+      <div class="row">
+        <div class="col-lg-4">
+          <div class="logo-text d-flex align-items-center">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" class="me-2">
+              <rect width="32" height="32" rx="8" fill="#1A365D" />
+              <path d="M10 16L14 20L22 12" stroke="white" stroke-width="3" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+            Zeste
+          </div>
+          <div class="socials">
+            <span>𝕏</span> <span>In</span> <span>fb</span>
+          </div>
+        </div>
+        <div class="col-lg-2">
+          <h5>Solutions</h5>
+          <ul>
+            <li><a href="#">Small Outlets</a></li>
+            <li><a href="#">Portfolios</a></li>
+            <li><a href="#">Customers</a></li>
+            <li><a href="#">Staff</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-2">
+          <h5>Company</h5>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Press</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-2">
+          <h5>Learn</h5>
+          <ul>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Ebooks</a></li>
+            <li><a href="#">Guides</a></li>
+            <li><a href="#">Templates</a></li>
+          </ul>
+        </div>
       </div>
-      <div class="footer-mini-logo">
-        <svg width="14" height="14" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M16 0C7.16344 0 0 7.16344 0 16C0 24.8366 7.16344 32 16 32C24.8366 32 32 24.8366 32 16C32 7.16344 24.8366 0 16 0Z"
-            fill="#1A365D" />
-          <path
-            d="M16 4C9.37258 4 4 9.37258 4 16C4 22.6274 9.37258 28 16 28C22.6274 28 28 22.6274 28 16C28 13.3478 27.1522 10.8913 25.7174 8.8913L16 16V4Z"
-            fill="#F59E0B" />
-        </svg>
+      <div class="copyright">
+        © Zeste 2026. All Rights Reserved.
       </div>
     </div>
   </footer>
-
-  <!-- Bottom decorative leaves -->
-  <div class="decoration-leaves">
-    <img src="assets/images/confetti-doodles.svg" class="confetti" alt="">
-    <div class="leaf-blob"></div>
-  </div>
 </div>
