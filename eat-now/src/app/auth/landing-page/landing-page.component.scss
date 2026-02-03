@@ -443,23 +443,22 @@ section {
 
   .row {
     display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
+    flex-flow: row nowrap !important;
     justify-content: center;
-    gap: 40px;
+    gap: 60px; // Larger gap like in image
+    margin-top: 60px;
 
-    @media (max-width: 768px) {
-      flex-wrap: wrap !important;
+    @media (max-width: 991px) {
+      flex-flow: column wrap !important;
+      align-items: center;
+      gap: 40px;
     }
   }
 
   .col-md-4 {
-    flex: 1 !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
     max-width: none !important;
-
-    @media (max-width: 768px) {
-      flex: 0 0 100% !important;
-    }
   }
 
   .intro {
@@ -473,13 +472,14 @@ section {
 
   .stat-item {
     text-align: center;
-    flex: 1;
+    min-width: 180px;
 
     .val {
-      font-size: 56px;
+      font-size: 64px; // Larger impact font
       font-weight: 700;
-      margin-bottom: 8px;
-      color: $text-black;
+      margin-bottom: 4px;
+      color: #0F172A;
+      letter-spacing: -2px;
     }
 
     .label {
@@ -487,57 +487,136 @@ section {
       font-weight: 500;
       color: $text-gray;
       text-transform: none;
-      letter-spacing: -0.2px;
     }
   }
 }
 
 // Subscription Cards
 .sub-sec {
-  padding-bottom: 100px;
+  padding: 100px 0 120px;
+  text-align: center;
+
+  .tag-sub {
+    font-size: 11px;
+    font-weight: 800;
+    color: $text-gray;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    display: block;
+    margin-bottom: 40px;
+    opacity: 0.8;
+  }
+
+  .row {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 24px;
+    justify-content: center;
+
+    @media (max-width: 991px) {
+      flex-wrap: wrap !important;
+    }
+  }
+
+  .col-md-4 {
+    flex: 0 0 calc(33.333% - 16px) !important;
+    max-width: 400px !important;
+
+    @media (max-width: 991px) {
+      flex: 0 0 100% !important;
+    }
+  }
 
   .sub-card {
-    background: #F8FAFC;
-    border-radius: 24px;
-    padding: 40px;
+    background: #f1f5f9;
+    border-radius: 32px;
+    padding: 32px;
     display: flex;
+    flex-direction: column;
     justify-content: space-between;
-    align-items: center;
-    transition: transform 0.3s;
+    height: 240px;
+    transition: all 0.4s ease;
     cursor: pointer;
+    text-align: left;
+    border: 1px solid rgba(0, 0, 0, 0.01);
+    position: relative;
+    overflow: hidden;
 
     &:hover {
-      transform: translateY(-5px);
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
     }
 
     h4 {
-      font-size: 26px;
-      font-weight: 700;
+      font-size: 32px;
+      font-weight: 600;
       margin: 0;
+      color: $navy;
+      letter-spacing: -1px;
+    }
+
+    .card-footer-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
     }
 
     .price {
-      font-size: 18px;
-      font-weight: 700;
-      color: $text-gray;
+      font-size: 20px;
+      font-weight: 600;
+      color: $navy;
     }
 
     .arrow {
-      font-size: 24px;
-      opacity: 0.3;
+      font-size: 20px;
+      color: $navy;
     }
 
     &.premium {
-      background: linear-gradient(135deg, $teal, #34D399);
+      background: #278E9B;
       color: #fff;
+      position: relative;
+      overflow: hidden;
 
-      .price {
-        color: rgba(255, 255, 255, 0.8);
+      // Shape 1 - Elegant Left Slant
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.08);
+        clip-path: polygon(0 0, 48% 0, 18% 100%, 0 100%);
+        pointer-events: none;
       }
 
+      // Shape 2 - Sleek Kinked Bar (Perfected Replica)
+      &::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.14);
+        clip-path: polygon(62% 0, 78% 0, // Top slant start
+            63% 35%, 63% 65%, // Vertical middle (right edge)
+            85% 100%, 65% 100%, // Bottom slant end
+            48% 65%, 48% 35% // Vertical middle (left edge)
+          );
+        pointer-events: none;
+      }
+
+      h4,
+      .price,
       .arrow {
-        opacity: 1;
         color: #fff;
+        position: relative;
+        z-index: 2;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
       }
     }
   }
