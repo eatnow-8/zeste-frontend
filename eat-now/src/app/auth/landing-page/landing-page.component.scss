@@ -13,18 +13,19 @@ $sphere-light: rgba(240, 247, 255, 0.8);
   display: block;
   width: 100%;
   height: 100vh;
-  overflow-y: auto;
+  overflow: hidden;
   background-color: #ffffff;
 }
 
 .landing-wrapper {
   position: relative;
-  min-height: 100vh;
+  height: 100vh;
+  max-height: 100vh;
   display: flex;
   flex-direction: column;
   font-family: var(--font-family);
   color: $text-dark;
-  overflow-x: hidden;
+  overflow: hidden;
   animation: fadeIn 0.8s ease-out;
 }
 
@@ -157,8 +158,9 @@ $sphere-light: rgba(240, 247, 255, 0.8);
   flex: 1;
   display: flex;
   align-items: center;
-  padding: 60px 0;
+  padding: 0;
   z-index: 10;
+  overflow: hidden;
 
   .container {
     max-width: 1600px;
@@ -315,27 +317,31 @@ $sphere-light: rgba(240, 247, 255, 0.8);
 .illustration-sphere {
   position: relative;
   width: 100%;
-  max-width: 580px;
+  max-width: 680px;
   display: flex;
   justify-content: center;
   align-items: center;
+  border-radius: 50%;
+  overflow: hidden;
 }
 
 .sphere-bg {
   position: absolute;
-  width: 90%;
-  padding-top: 90%;
+  width: 100%;
+  padding-top: 100%;
   border-radius: 50%;
-  background-color: #F0F7FF;
+  background-color: #f8fafc; // Soft slate white for better contrast
   z-index: 1;
+  box-shadow: inset 0 0 40px rgba(var(--brand-primary-rgb, 26, 54, 93), 0.05);
 }
 
 .illustration-img {
   position: relative;
-  width: 85%;
+  width: 95%;
   height: auto;
   z-index: 2;
-  margin-top: -20px;
+  margin-top: -10px;
+  mix-blend-mode: multiply;
 }
 
 /* FOOTER */
