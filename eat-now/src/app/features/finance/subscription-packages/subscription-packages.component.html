@@ -121,11 +121,11 @@
                         <td mat-cell *matCellDef="let pkg">
                             <div class="d-flex gap-2">
                                 <button mat-icon-button color="primary" class="table-action-btn"
-                                    (click)="openEditModal(pkg)" matTooltip="Edit Package">
+                                    (click)="openEditModal(pkg)">
                                     <i class="bi bi-pencil-square"></i>
                                 </button>
                                 <button mat-icon-button color="warn" class="table-action-btn"
-                                    (click)="deletePackage(pkg)" [disabled]="pkg.isDefault" matTooltip="Delete Package">
+                                    (click)="deletePackage(pkg)" [disabled]="pkg.isDefault">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </div>

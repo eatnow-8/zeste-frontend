@@ -1,0 +1,1166 @@
+
+> eat-now@0.0.0 test
+> ng test --watch=false
+
+- Generating browser application bundles (phase: setup)...
+√ Browser application bundle generation complete.
+08 02 2026 01:16:17.651:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+08 02 2026 01:16:17.696:INFO [launcher]: Launching browsers Chrome with concurrency unlimited
+08 02 2026 01:16:17.713:INFO [launcher]: Starting browser Chrome
+08 02 2026 01:16:21.947:INFO [Chrome 144.0.0.0 (Windows 10)]: Connected on socket MbiqJCbxu9TQDTK7AAAB with id 17546180
+Chrome 144.0.0.0 (Windows 10): Executed 0 of 90[32m SUCCESS[39m (0 secs / 0 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) CategoryModalComponent should create FAILED[39m
+	Error: Unexpected "CategoryModalComponent" found in the "declarations" array of the "TestBed.configureTestingModule" call, "CategoryModalComponent" is marked as standalone and can't be declared in any NgModule - did you intend to import it instead (by adding it to the "imports" array)?
+	    at forEach (node_modules/@angular/core/fesm2022/testing.mjs:765:23)
+	    at Array.forEach (<anonymous>)
+	    at assertNoStandaloneComponents (node_modules/@angular/core/fesm2022/testing.mjs:761:11)
+	    at TestBedCompiler.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:836:13)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1903:23)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1730:37)
+	    at UserContext.<anonymous> (src/app/core/category-modal/category-modal.component.spec.ts:10:19)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	    at _next (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:22:1)
+Chrome 144.0.0.0 (Windows 10): Executed 1 of 90[31m (1 FAILED)[39m (0 secs / 0.386 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) BreadcrumbComponent should create FAILED[39m
+	Error: Unexpected "BreadcrumbComponent" found in the "declarations" array of the "TestBed.configureTestingModule" call, "BreadcrumbComponent" is marked as standalone and can't be declared in any NgModule - did you intend to import it instead (by adding it to the "imports" array)?
+	    at forEach (node_modules/@angular/core/fesm2022/testing.mjs:765:23)
+	    at Array.forEach (<anonymous>)
+	    at assertNoStandaloneComponents (node_modules/@angular/core/fesm2022/testing.mjs:761:11)
+	    at TestBedCompiler.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:836:13)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1903:23)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1730:37)
+	    at UserContext.<anonymous> (src/app/common-library/breadcrumb/breadcrumb.component.spec.ts:10:19)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	    at _next (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:22:1)
+Chrome 144.0.0.0 (Windows 10): Executed 2 of 90[31m (2 FAILED)[39m (0 secs / 0.388 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) ApiService should be created FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[ApiService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'ApiService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///ApiService/ɵfac.js:5:7)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 3 of 90[31m (3 FAILED)[39m (0 secs / 0.433 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LoginComponent should initialize the form with email and password controls FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LoginService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LoginService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LoginService/ɵfac.js:4:40)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 4 of 90[31m (4 FAILED)[39m (0 secs / 0.543 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LoginComponent should toggle password visibility FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LoginService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LoginService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LoginService/ɵfac.js:4:40)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 5 of 90[31m (5 FAILED)[39m (0 secs / 0.559 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LoginComponent should display error messages for invalid email FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LoginService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LoginService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LoginService/ɵfac.js:4:40)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 6 of 90[31m (6 FAILED)[39m (0 secs / 0.568 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LoginComponent should enforce minimum password length of 6 characters FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LoginService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LoginService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LoginService/ɵfac.js:4:40)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 7 of 90[31m (7 FAILED)[39m (0 secs / 0.592 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LoginComponent should call onSubmit when form is submitted with valid data FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LoginService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LoginService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LoginService/ɵfac.js:4:40)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 8 of 90[31m (8 FAILED)[39m (0 secs / 0.605 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LoginComponent should validate email format FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LoginService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LoginService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LoginService/ɵfac.js:4:40)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 9 of 90[31m (9 FAILED)[39m (0 secs / 0.612 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LoginComponent should disable login button when form is invalid FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LoginService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LoginService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LoginService/ɵfac.js:4:40)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 10 of 90[31m (10 FAILED)[39m (0 secs / 0.62 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LoginComponent should make the password field required FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LoginService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LoginService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LoginService/ɵfac.js:4:40)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 11 of 90[31m (11 FAILED)[39m (0 secs / 0.629 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LoginComponent should make the email field required FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LoginService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LoginService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LoginService/ɵfac.js:4:40)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 12 of 90[31m (12 FAILED)[39m (0 secs / 0.644 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LoginComponent should load the component with correct stylesheet classes FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LoginService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LoginService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LoginService/ɵfac.js:4:40)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 13 of 90[31m (13 FAILED)[39m (0 secs / 0.653 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LoginComponent should display error messages for invalid password FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LoginService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LoginService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LoginService/ɵfac.js:4:40)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 14 of 90[31m (14 FAILED)[39m (0 secs / 0.662 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LoginComponent should create the component FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LoginService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LoginService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LoginService/ɵfac.js:4:40)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 15 of 90[31m (15 FAILED)[39m (0 secs / 0.671 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LoginComponent should call onForgotPassword when forgot password link is clicked FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LoginService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LoginService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LoginService/ɵfac.js:4:40)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 16 of 90[31m (16 FAILED)[39m (0 secs / 0.679 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventoryUnitsPopupComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[MatDialogRef -> MatDialogRef]: 
+	  NullInjectorError: No provider for MatDialogRef!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'MatDialogRef', 'MatDialogRef' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///InventoryUnitsPopupComponent/ɵfac.js:4:56)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 17 of 90[31m (17 FAILED)[39m (0 secs / 0.727 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) MenuComponent should create FAILED[39m
+	Error: Unexpected "MenuComponent" found in the "declarations" array of the "TestBed.configureTestingModule" call, "MenuComponent" is marked as standalone and can't be declared in any NgModule - did you intend to import it instead (by adding it to the "imports" array)?
+	    at forEach (node_modules/@angular/core/fesm2022/testing.mjs:765:23)
+	    at Array.forEach (<anonymous>)
+	    at assertNoStandaloneComponents (node_modules/@angular/core/fesm2022/testing.mjs:761:11)
+	    at TestBedCompiler.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:836:13)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1903:23)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1730:37)
+	    at UserContext.<anonymous> (src/app/core/menu/menu.component.spec.ts:10:19)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	    at _next (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:22:1)
+Chrome 144.0.0.0 (Windows 10): Executed 18 of 90[31m (18 FAILED)[39m (0 secs / 0.729 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) OtpValidateComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[ApiService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'ApiService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///ApiService/ɵfac.js:5:7)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 19 of 90[31m (19 FAILED)[39m (0 secs / 0.768 secs)
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 20 of 90[31m (19 FAILED)[39m (0 secs / 0.772 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) SubscriptionPackagesComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[ApiService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'ApiService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///ApiService/ɵfac.js:5:7)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 21 of 90[31m (20 FAILED)[39m (0 secs / 0.913 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) CategoryComponent should create FAILED[39m
+	Error: NG05105: Unexpected synthetic property @transitionMessages found. Please make sure that:
+	  - Either `BrowserAnimationsModule` or `NoopAnimationsModule` are imported in your application.
+	  - There is corresponding configuration for the animation named `@transitionMessages` defined in the `animations` field of the `@Component` decorator (see https://angular.io/api/core/Component#animations).
+	error properties: Object({ code: 5105 })
+	    at checkNoSyntheticProp (node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs:690:15)
+	    at NoneEncapsulationDomRenderer.setProperty (node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs:644:13)
+	    at elementPropertyInternal (node_modules/@angular/core/fesm2022/core.mjs:11711:18)
+	    at Module.ɵɵproperty (node_modules/@angular/core/fesm2022/core.mjs:21289:9)
+	    at templateFn (node_modules/@angular/material/fesm2022/form-field.mjs:16:103)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at refreshView (node_modules/@angular/core/fesm2022/core.mjs:12791:13)
+	    at detectChangesInView$1 (node_modules/@angular/core/fesm2022/core.mjs:13015:9)
+	    at detectChangesInViewIfAttached (node_modules/@angular/core/fesm2022/core.mjs:12978:5)
+	    at detectChangesInEmbeddedViews (node_modules/@angular/core/fesm2022/core.mjs:12935:13)
+Chrome 144.0.0.0 (Windows 10): Executed 22 of 90[31m (21 FAILED)[39m (0 secs / 1.087 secs)
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 23 of 90[31m (21 FAILED)[39m (0 secs / 1.095 secs)
+[1A[2KWARN: [36m'DEPRECATED: DI is instantiating a token "AnnouncementPaginatorIntl" that inherits its @Injectable decorator but does not provide one itself.
+This will become an error in a future version of Angular. Please add @Injectable() to the "AnnouncementPaginatorIntl" class.'[39m
+Chrome 144.0.0.0 (Windows 10): Executed 23 of 90[31m (21 FAILED)[39m (0 secs / 1.095 secs)
+WARN: 'DEPRECATED: DI is instantiating a token "AnnouncementPaginatorIntl" that inherits its @Injectable decorator but does not provide one itself.
+This will become an error in a future version of Angular. Please add @Injectable() to the "AnnouncementPaginatorIntl" class.'
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) AnnouncementsComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[AnnouncementsService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'AnnouncementsService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///AnnouncementsService/ɵfac.js:4:48)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 24 of 90[31m (22 FAILED)[39m (0 secs / 1.182 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventoryMovementsModalComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[MatDialogRef -> MatDialogRef]: 
+	  NullInjectorError: No provider for MatDialogRef!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'MatDialogRef', 'MatDialogRef' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///InventoryMovementsModalComponent/ɵfac.js:4:60)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 25 of 90[31m (23 FAILED)[39m (0 secs / 1.232 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) SubscriptionBillingHistoryComponent should create FAILED[39m
+	Error: NG0304: 'mat-card' is not a known element (used in the 'SubscriptionBillingHistoryComponent' component template):
+	1. If 'mat-card' is an Angular component, then verify that it is a part of an @NgModule where this component is declared.
+	2. If 'mat-card' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@NgModule.schemas' of this component to suppress this message.
+	error properties: Object({ code: 304 })
+	    at validateElementIsKnown (node_modules/@angular/core/fesm2022/core.mjs:9662:23)
+	    at ɵɵelementStart (node_modules/@angular/core/fesm2022/core.mjs:23028:9)
+	    at templateFn (ng:///SubscriptionBillingHistoryComponent.js:394:40)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at renderView (node_modules/@angular/core/fesm2022/core.mjs:12470:13)
+	    at renderComponent (node_modules/@angular/core/fesm2022/core.mjs:12416:5)
+	    at renderChildComponents (node_modules/@angular/core/fesm2022/core.mjs:12518:9)
+	    at renderView (node_modules/@angular/core/fesm2022/core.mjs:12498:13)
+	    at ComponentFactory.create (node_modules/@angular/core/fesm2022/core.mjs:15859:17)
+	    at initComponent (node_modules/@angular/core/fesm2022/testing.mjs:1979:51)
+Chrome 144.0.0.0 (Windows 10): Executed 26 of 90[31m (24 FAILED)[39m (0 secs / 1.345 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) HostelService should be created FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[HostelService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'HostelService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///HostelService/ɵfac.js:4:41)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 27 of 90[31m (25 FAILED)[39m (0 secs / 1.352 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) MenuModalComponent should create FAILED[39m
+	Error: Unexpected "MenuModalComponent" found in the "declarations" array of the "TestBed.configureTestingModule" call, "MenuModalComponent" is marked as standalone and can't be declared in any NgModule - did you intend to import it instead (by adding it to the "imports" array)?
+	    at forEach (node_modules/@angular/core/fesm2022/testing.mjs:765:23)
+	    at Array.forEach (<anonymous>)
+	    at assertNoStandaloneComponents (node_modules/@angular/core/fesm2022/testing.mjs:761:11)
+	    at TestBedCompiler.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:836:13)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1903:23)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1730:37)
+	    at UserContext.<anonymous> (src/app/core/menu-modal/menu-modal.component.spec.ts:10:19)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	    at _next (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:22:1)
+Chrome 144.0.0.0 (Windows 10): Executed 28 of 90[31m (26 FAILED)[39m (0 secs / 1.354 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) SubscriptionPackagesModalComponent should create FAILED[39m
+	Error: NG0304: 'mat-card' is not a known element (used in the 'SubscriptionPackagesModalComponent' component template):
+	1. If 'mat-card' is an Angular component, then verify that it is a part of an @NgModule where this component is declared.
+	2. If 'mat-card' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@NgModule.schemas' of this component to suppress this message.
+	error properties: Object({ code: 304 })
+	    at validateElementIsKnown (node_modules/@angular/core/fesm2022/core.mjs:9662:23)
+	    at ɵɵelementStart (node_modules/@angular/core/fesm2022/core.mjs:23028:9)
+	    at templateFn (ng:///SubscriptionPackagesModalComponent.js:119:40)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at renderView (node_modules/@angular/core/fesm2022/core.mjs:12470:13)
+	    at renderComponent (node_modules/@angular/core/fesm2022/core.mjs:12416:5)
+	    at renderChildComponents (node_modules/@angular/core/fesm2022/core.mjs:12518:9)
+	    at renderView (node_modules/@angular/core/fesm2022/core.mjs:12498:13)
+	    at ComponentFactory.create (node_modules/@angular/core/fesm2022/core.mjs:15859:17)
+	    at initComponent (node_modules/@angular/core/fesm2022/testing.mjs:1979:51)
+Chrome 144.0.0.0 (Windows 10): Executed 29 of 90[31m (27 FAILED)[39m (0 secs / 1.396 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventoryUnitsComponent should create FAILED[39m
+	Error: NG0303: Can't bind to 'dataSource' since it isn't a known property of 'table' (used in the 'InventoryUnitsComponent' component template).
+	1. If 'table' is an Angular component and it has the 'dataSource' input, then verify that it is a part of an @NgModule where this component is declared.
+	2. To allow any property add 'NO_ERRORS_SCHEMA' to the '@NgModule.schemas' of this component.
+	error properties: Object({ code: 303 })
+	    at reportUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9754:15)
+	    at handleUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9750:5)
+	    at elementPropertyInternal (node_modules/@angular/core/fesm2022/core.mjs:11704:17)
+	    at ɵɵproperty (node_modules/@angular/core/fesm2022/core.mjs:21289:9)
+	    at templateFn (ng:///InventoryUnitsComponent.js:386:9)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at refreshView (node_modules/@angular/core/fesm2022/core.mjs:12791:13)
+	    at detectChangesInView$1 (node_modules/@angular/core/fesm2022/core.mjs:13015:9)
+	    at detectChangesInViewIfAttached (node_modules/@angular/core/fesm2022/core.mjs:12978:5)
+	    at detectChangesInComponent (node_modules/@angular/core/fesm2022/core.mjs:12967:5)
+Chrome 144.0.0.0 (Windows 10): Executed 30 of 90[31m (28 FAILED)[39m (0 secs / 1.45 secs)
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 31 of 90[31m (28 FAILED)[39m (0 secs / 1.454 secs)
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 32 of 90[31m (28 FAILED)[39m (0 secs / 1.812 secs)
+08 02 2026 01:16:31.978:WARN [web-server]: 404: /_karma_webpack_/assets/images/finpay-hero-dashboard.png
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 33 of 90[31m (28 FAILED)[39m (0 secs / 1.816 secs)
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 34 of 90[31m (28 FAILED)[39m (0 secs / 1.855 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventoryReportsComponent should create FAILED[39m
+	Error: NG0304: 'mat-card' is not a known element (used in the 'InventoryReportsComponent' component template):
+	1. If 'mat-card' is an Angular component, then verify that it is a part of an @NgModule where this component is declared.
+	2. If 'mat-card' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@NgModule.schemas' of this component to suppress this message.
+	error properties: Object({ code: 304 })
+	    at validateElementIsKnown (node_modules/@angular/core/fesm2022/core.mjs:9662:23)
+	    at ɵɵelementStart (node_modules/@angular/core/fesm2022/core.mjs:23028:9)
+	    at templateFn (ng:///InventoryReportsComponent.js:2800:40)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at renderView (node_modules/@angular/core/fesm2022/core.mjs:12470:13)
+	    at renderComponent (node_modules/@angular/core/fesm2022/core.mjs:12416:5)
+	    at renderChildComponents (node_modules/@angular/core/fesm2022/core.mjs:12518:9)
+	    at renderView (node_modules/@angular/core/fesm2022/core.mjs:12498:13)
+	    at ComponentFactory.create (node_modules/@angular/core/fesm2022/core.mjs:15859:17)
+	    at initComponent (node_modules/@angular/core/fesm2022/testing.mjs:1979:51)
+Chrome 144.0.0.0 (Windows 10): Executed 35 of 90[31m (29 FAILED)[39m (0 secs / 2.278 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) DashboardComponent should create FAILED[39m
+	Error: Unexpected "DashboardComponent" found in the "declarations" array of the "TestBed.configureTestingModule" call, "DashboardComponent" is marked as standalone and can't be declared in any NgModule - did you intend to import it instead (by adding it to the "imports" array)?
+	    at forEach (node_modules/@angular/core/fesm2022/testing.mjs:765:23)
+	    at Array.forEach (<anonymous>)
+	    at assertNoStandaloneComponents (node_modules/@angular/core/fesm2022/testing.mjs:761:11)
+	    at TestBedCompiler.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:836:13)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1903:23)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1730:37)
+	    at UserContext.<anonymous> (src/app/core/dashboard/dashboard.component.spec.ts:10:19)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	    at _next (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:22:1)
+Chrome 144.0.0.0 (Windows 10): Executed 36 of 90[31m (30 FAILED)[39m (0 secs / 2.28 secs)
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 37 of 90[31m (30 FAILED)[39m (0 secs / 2.281 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) TenantManagementModalComponent should create FAILED[39m
+	Error: Unexpected "TenantManagementModalComponent" found in the "declarations" array of the "TestBed.configureTestingModule" call, "TenantManagementModalComponent" is marked as standalone and can't be declared in any NgModule - did you intend to import it instead (by adding it to the "imports" array)?
+	    at forEach (node_modules/@angular/core/fesm2022/testing.mjs:765:23)
+	    at Array.forEach (<anonymous>)
+	    at assertNoStandaloneComponents (node_modules/@angular/core/fesm2022/testing.mjs:761:11)
+	    at TestBedCompiler.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:836:13)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1903:23)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1730:37)
+	    at UserContext.<anonymous> (src/app/features/tenant/tenant-management-modal/tenant-management-modal.component.spec.ts:10:19)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	    at _next (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:22:1)
+Chrome 144.0.0.0 (Windows 10): Executed 38 of 90[31m (31 FAILED)[39m (0 secs / 2.283 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventoryDashboardComponent should create FAILED[39m
+	Error: NG0304: 'mat-icon' is not a known element (used in the 'InventoryDashboardComponent' component template):
+	1. If 'mat-icon' is an Angular component, then verify that it is a part of an @NgModule where this component is declared.
+	2. If 'mat-icon' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@NgModule.schemas' of this component to suppress this message.
+	error properties: Object({ code: 304 })
+	    at validateElementIsKnown (node_modules/@angular/core/fesm2022/core.mjs:9662:23)
+	    at ɵɵelementStart (node_modules/@angular/core/fesm2022/core.mjs:23028:9)
+	    at templateFn (ng:///InventoryDashboardComponent.js:220:58)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at renderView (node_modules/@angular/core/fesm2022/core.mjs:12470:13)
+	    at renderComponent (node_modules/@angular/core/fesm2022/core.mjs:12416:5)
+	    at renderChildComponents (node_modules/@angular/core/fesm2022/core.mjs:12518:9)
+	    at renderView (node_modules/@angular/core/fesm2022/core.mjs:12498:13)
+	    at ComponentFactory.create (node_modules/@angular/core/fesm2022/core.mjs:15859:17)
+	    at initComponent (node_modules/@angular/core/fesm2022/testing.mjs:1979:51)
+Chrome 144.0.0.0 (Windows 10): Executed 39 of 90[31m (32 FAILED)[39m (0 secs / 2.346 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) MenuListComponent should create FAILED[39m
+	Error: Unexpected "MenuListComponent" found in the "declarations" array of the "TestBed.configureTestingModule" call, "MenuListComponent" is marked as standalone and can't be declared in any NgModule - did you intend to import it instead (by adding it to the "imports" array)?
+	    at forEach (node_modules/@angular/core/fesm2022/testing.mjs:765:23)
+	    at Array.forEach (<anonymous>)
+	    at assertNoStandaloneComponents (node_modules/@angular/core/fesm2022/testing.mjs:761:11)
+	    at TestBedCompiler.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:836:13)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1903:23)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1730:37)
+	    at UserContext.<anonymous> (src/app/core/menu-list/menu-list.component.spec.ts:10:19)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	    at _next (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:22:1)
+Chrome 144.0.0.0 (Windows 10): Executed 40 of 90[31m (33 FAILED)[39m (0 secs / 2.348 secs)
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 41 of 90[31m (33 FAILED)[39m (0 secs / 2.389 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) AppComponent should render title FAILED[39m
+	TypeError: this.layout.setCollapsed is not a function
+	    at AppComponent.checkScreenSize (src/app/app.component.ts:202:19)
+	    at AppComponent.call [as ngOnInit] (src/app/app.component.ts:95:10)
+	    at callHookInternal (node_modules/@angular/core/fesm2022/core.mjs:5136:14)
+	    at callHook (node_modules/@angular/core/fesm2022/core.mjs:5163:13)
+	    at callHooks (node_modules/@angular/core/fesm2022/core.mjs:5118:17)
+	    at executeInitAndCheckHooks (node_modules/@angular/core/fesm2022/core.mjs:5068:9)
+	    at refreshView (node_modules/@angular/core/fesm2022/core.mjs:12806:21)
+	    at detectChangesInView$1 (node_modules/@angular/core/fesm2022/core.mjs:13015:9)
+	    at detectChangesInViewWhileDirty (node_modules/@angular/core/fesm2022/core.mjs:12732:5)
+	    at detectChangesInternal (node_modules/@angular/core/fesm2022/core.mjs:12714:9)
+Chrome 144.0.0.0 (Windows 10): Executed 42 of 90[31m (34 FAILED)[39m (0 secs / 2.411 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) AppComponent should have as title 'eat-now' FAILED[39m
+	Expected 'zeste' to equal 'eat-now'.
+	    at <Jasmine>
+	    at UserContext.apply (src/app/app.component.spec.ts:34:23)
+	    at _ZoneDelegate.invoke (node_modules/zone.js/fesm2015/zone.js:369:28)
+	    at ProxyZoneSpec.onInvoke (node_modules/zone.js/fesm2015/zone-testing.js:2081:39)
+	    at _ZoneDelegate.invoke (node_modules/zone.js/fesm2015/zone.js:368:34)
+Chrome 144.0.0.0 (Windows 10): Executed 43 of 90[31m (35 FAILED)[39m (0 secs / 2.426 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventoryPurchaseOrdersComponent should create FAILED[39m
+	Error: NG0303: Can't bind to 'dataSource' since it isn't a known property of 'table' (used in the 'InventoryPurchaseOrdersComponent' component template).
+	1. If 'table' is an Angular component and it has the 'dataSource' input, then verify that it is a part of an @NgModule where this component is declared.
+	2. To allow any property add 'NO_ERRORS_SCHEMA' to the '@NgModule.schemas' of this component.
+	error properties: Object({ code: 303 })
+	    at reportUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9754:15)
+	    at handleUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9750:5)
+	    at elementPropertyInternal (node_modules/@angular/core/fesm2022/core.mjs:11704:17)
+	    at ɵɵproperty (node_modules/@angular/core/fesm2022/core.mjs:21289:9)
+	    at templateFn (ng:///InventoryPurchaseOrdersComponent.js:479:9)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at refreshView (node_modules/@angular/core/fesm2022/core.mjs:12791:13)
+	    at detectChangesInView$1 (node_modules/@angular/core/fesm2022/core.mjs:13015:9)
+	    at detectChangesInViewIfAttached (node_modules/@angular/core/fesm2022/core.mjs:12978:5)
+	    at detectChangesInComponent (node_modules/@angular/core/fesm2022/core.mjs:12967:5)
+Chrome 144.0.0.0 (Windows 10): Executed 44 of 90[31m (36 FAILED)[39m (0 secs / 2.476 secs)
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 45 of 90[31m (36 FAILED)[39m (0 secs / 2.48 secs)
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 46 of 90[31m (36 FAILED)[39m (0 secs / 2.563 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LoginService should be created FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LoginService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LoginService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LoginService/ɵfac.js:4:40)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 47 of 90[31m (37 FAILED)[39m (0 secs / 2.569 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventorySettingsComponent should create FAILED[39m
+	Error: NG0304: 'mat-card' is not a known element (used in the 'InventorySettingsComponent' component template):
+	1. If 'mat-card' is an Angular component, then verify that it is a part of an @NgModule where this component is declared.
+	2. If 'mat-card' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@NgModule.schemas' of this component to suppress this message.
+	error properties: Object({ code: 304 })
+	    at validateElementIsKnown (node_modules/@angular/core/fesm2022/core.mjs:9662:23)
+	    at ɵɵelementStart (node_modules/@angular/core/fesm2022/core.mjs:23028:9)
+	    at templateFn (ng:///InventorySettingsComponent.js:859:51)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at renderView (node_modules/@angular/core/fesm2022/core.mjs:12470:13)
+	    at renderComponent (node_modules/@angular/core/fesm2022/core.mjs:12416:5)
+	    at renderChildComponents (node_modules/@angular/core/fesm2022/core.mjs:12518:9)
+	    at renderView (node_modules/@angular/core/fesm2022/core.mjs:12498:13)
+	    at ComponentFactory.create (node_modules/@angular/core/fesm2022/core.mjs:15859:17)
+	    at initComponent (node_modules/@angular/core/fesm2022/testing.mjs:1979:51)
+Chrome 144.0.0.0 (Windows 10): Executed 48 of 90[31m (38 FAILED)[39m (0 secs / 2.654 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventorySuppliersComponent should create FAILED[39m
+	Error: NG0303: Can't bind to 'dataSource' since it isn't a known property of 'table' (used in the 'InventorySuppliersComponent' component template).
+	1. If 'table' is an Angular component and it has the 'dataSource' input, then verify that it is a part of an @NgModule where this component is declared.
+	2. To allow any property add 'NO_ERRORS_SCHEMA' to the '@NgModule.schemas' of this component.
+	error properties: Object({ code: 303 })
+	    at reportUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9754:15)
+	    at handleUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9750:5)
+	    at elementPropertyInternal (node_modules/@angular/core/fesm2022/core.mjs:11704:17)
+	    at ɵɵproperty (node_modules/@angular/core/fesm2022/core.mjs:21289:9)
+	    at templateFn (ng:///InventorySuppliersComponent.js:465:9)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at refreshView (node_modules/@angular/core/fesm2022/core.mjs:12791:13)
+	    at detectChangesInView$1 (node_modules/@angular/core/fesm2022/core.mjs:13015:9)
+	    at detectChangesInViewIfAttached (node_modules/@angular/core/fesm2022/core.mjs:12978:5)
+	    at detectChangesInComponent (node_modules/@angular/core/fesm2022/core.mjs:12967:5)
+Chrome 144.0.0.0 (Windows 10): Executed 49 of 90[31m (39 FAILED)[39m (0 secs / 2.7 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventorySuppliersModalComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[MatDialogRef -> MatDialogRef]: 
+	  NullInjectorError: No provider for MatDialogRef!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'MatDialogRef', 'MatDialogRef' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///InventorySuppliersModalComponent/ɵfac.js:4:60)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 50 of 90[31m (40 FAILED)[39m (0 secs / 2.73 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) LocaldataService should be created FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[LocaldataService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'LocaldataService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///LocaldataService/ɵfac.js:4:44)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 51 of 90[31m (41 FAILED)[39m (0 secs / 2.739 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventoryPurchaseOrdersModalComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[MatDialogRef -> MatDialogRef]: 
+	  NullInjectorError: No provider for MatDialogRef!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'MatDialogRef', 'MatDialogRef' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///InventoryPurchaseOrdersModalComponent/ɵfac.js:4:65)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 52 of 90[31m (42 FAILED)[39m (0 secs / 2.793 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) OutletOnboardingComponent should create FAILED[39m
+	Error: Unexpected "OutletOnboardingComponent" found in the "declarations" array of the "TestBed.configureTestingModule" call, "OutletOnboardingComponent" is marked as standalone and can't be declared in any NgModule - did you intend to import it instead (by adding it to the "imports" array)?
+	    at forEach (node_modules/@angular/core/fesm2022/testing.mjs:765:23)
+	    at Array.forEach (<anonymous>)
+	    at assertNoStandaloneComponents (node_modules/@angular/core/fesm2022/testing.mjs:761:11)
+	    at TestBedCompiler.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:836:13)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1903:23)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1730:37)
+	    at UserContext.<anonymous> (src/app/core/outlet-onboarding/outlet-onboarding.component.spec.ts:10:19)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	    at _next (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:22:1)
+Chrome 144.0.0.0 (Windows 10): Executed 53 of 90[31m (43 FAILED)[39m (0 secs / 2.794 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventoryStocksComponent should create FAILED[39m
+	Error: NG0304: 'mat-form-field' is not a known element (used in the 'InventoryStocksComponent' component template):
+	1. If 'mat-form-field' is an Angular component, then verify that it is a part of an @NgModule where this component is declared.
+	2. If 'mat-form-field' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@NgModule.schemas' of this component to suppress this message.
+	error properties: Object({ code: 304 })
+	    at validateElementIsKnown (node_modules/@angular/core/fesm2022/core.mjs:9662:23)
+	    at ɵɵelementStart (node_modules/@angular/core/fesm2022/core.mjs:23028:9)
+	    at templateFn (ng:///InventoryStocksComponent.js:188:59)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at renderView (node_modules/@angular/core/fesm2022/core.mjs:12470:13)
+	    at renderComponent (node_modules/@angular/core/fesm2022/core.mjs:12416:5)
+	    at renderChildComponents (node_modules/@angular/core/fesm2022/core.mjs:12518:9)
+	    at renderView (node_modules/@angular/core/fesm2022/core.mjs:12498:13)
+	    at ComponentFactory.create (node_modules/@angular/core/fesm2022/core.mjs:15859:17)
+	    at initComponent (node_modules/@angular/core/fesm2022/testing.mjs:1979:51)
+Chrome 144.0.0.0 (Windows 10): Executed 54 of 90[31m (44 FAILED)[39m (0 secs / 2.831 secs)
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 55 of 90[31m (44 FAILED)[39m (0 secs / 2.914 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) MaintenanceManagementModalComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[MatDialogRef -> MatDialogRef]: 
+	  NullInjectorError: No provider for MatDialogRef!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'MatDialogRef', 'MatDialogRef' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///MaintenanceManagementModalComponent/ɵfac.js:4:63)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 56 of 90[31m (45 FAILED)[39m (0 secs / 2.964 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventoryStocksModalComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[MatDialogRef -> MatDialogRef]: 
+	  NullInjectorError: No provider for MatDialogRef!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'MatDialogRef', 'MatDialogRef' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///InventoryStocksModalComponent/ɵfac.js:4:57)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 57 of 90[31m (46 FAILED)[39m (0 secs / 2.999 secs)
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 58 of 90[31m (46 FAILED)[39m (0 secs / 3.058 secs)
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 59 of 90[31m (46 FAILED)[39m (0 secs / 3.062 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) StaffOnboardingComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(Standalone[StaffOnboardingComponent])[ActivatedRoute -> ActivatedRoute -> ActivatedRoute]: 
+	  NullInjectorError: No provider for ActivatedRoute!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'ActivatedRoute', 'ActivatedRoute', 'ActivatedRoute' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///StaffOnboardingComponent/ɵfac.js:6:7)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+Chrome 144.0.0.0 (Windows 10): Executed 60 of 90[31m (47 FAILED)[39m (0 secs / 3.133 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) BreadcrumbComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[BreadcrumbService -> ActivatedRoute -> ActivatedRoute]: 
+	  NullInjectorError: No provider for ActivatedRoute!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'BreadcrumbService', 'ActivatedRoute', 'ActivatedRoute' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///BreadcrumbService/ɵfac.js:4:74)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 61 of 90[31m (48 FAILED)[39m (0 secs / 3.146 secs)
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 62 of 90[31m (48 FAILED)[39m (0 secs / 3.15 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) ExpensesCategoryComponent should create FAILED[39m
+	Error: NG0303: Can't bind to 'dataSource' since it isn't a known property of 'table' (used in the 'ExpensesCategoryComponent' component template).
+	1. If 'table' is an Angular component and it has the 'dataSource' input, then verify that it is a part of an @NgModule where this component is declared.
+	2. To allow any property add 'NO_ERRORS_SCHEMA' to the '@NgModule.schemas' of this component.
+	error properties: Object({ code: 303 })
+	    at reportUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9754:15)
+	    at handleUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9750:5)
+	    at elementPropertyInternal (node_modules/@angular/core/fesm2022/core.mjs:11704:17)
+	    at ɵɵproperty (node_modules/@angular/core/fesm2022/core.mjs:21289:9)
+	    at templateFn (ng:///ExpensesCategoryComponent.js:369:9)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at refreshView (node_modules/@angular/core/fesm2022/core.mjs:12791:13)
+	    at detectChangesInView$1 (node_modules/@angular/core/fesm2022/core.mjs:13015:9)
+	    at detectChangesInViewIfAttached (node_modules/@angular/core/fesm2022/core.mjs:12978:5)
+	    at detectChangesInComponent (node_modules/@angular/core/fesm2022/core.mjs:12967:5)
+Chrome 144.0.0.0 (Windows 10): Executed 63 of 90[31m (49 FAILED)[39m (0 secs / 3.186 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) TenantAnnouncementsComponent should create FAILED[39m
+	Error: NG0303: Can't bind to 'ngModel' since it isn't a known property of 'input' (used in the 'TenantAnnouncementsComponent' component template).
+	1. If 'input' is an Angular component and it has the 'ngModel' input, then verify that it is a part of an @NgModule where this component is declared.
+	2. To allow any property add 'NO_ERRORS_SCHEMA' to the '@NgModule.schemas' of this component.
+	error properties: Object({ code: 303 })
+	    at reportUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9754:15)
+	    at handleUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9750:5)
+	    at elementPropertyInternal (node_modules/@angular/core/fesm2022/core.mjs:11704:17)
+	    at ɵɵtwoWayProperty (node_modules/@angular/core/fesm2022/core.mjs:27441:9)
+	    at templateFn (ng:///TenantAnnouncementsComponent.js:270:9)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at refreshView (node_modules/@angular/core/fesm2022/core.mjs:12791:13)
+	    at detectChangesInView$1 (node_modules/@angular/core/fesm2022/core.mjs:13015:9)
+	    at detectChangesInViewIfAttached (node_modules/@angular/core/fesm2022/core.mjs:12978:5)
+	    at detectChangesInComponent (node_modules/@angular/core/fesm2022/core.mjs:12967:5)
+Chrome 144.0.0.0 (Windows 10): Executed 64 of 90[31m (50 FAILED)[39m (0 secs / 3.223 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) StaffOnboardingGetAllComponent should create FAILED[39m
+	Error: Unexpected "StaffOnboardingGetAllComponent" found in the "declarations" array of the "TestBed.configureTestingModule" call, "StaffOnboardingGetAllComponent" is marked as standalone and can't be declared in any NgModule - did you intend to import it instead (by adding it to the "imports" array)?
+	    at forEach (node_modules/@angular/core/fesm2022/testing.mjs:765:23)
+	    at Array.forEach (<anonymous>)
+	    at assertNoStandaloneComponents (node_modules/@angular/core/fesm2022/testing.mjs:761:11)
+	    at TestBedCompiler.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:836:13)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1903:23)
+	    at TestBedImpl.configureTestingModule (node_modules/@angular/core/fesm2022/testing.mjs:1730:37)
+	    at UserContext.<anonymous> (src/app/core/staff-onboarding-get-all/staff-onboarding-get-all.component.spec.ts:10:19)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	    at _next (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:22:1)
+Chrome 144.0.0.0 (Windows 10): Executed 65 of 90[31m (51 FAILED)[39m (0 secs / 3.226 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) RoleDetailsComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[ActivatedRoute -> ActivatedRoute]: 
+	  NullInjectorError: No provider for ActivatedRoute!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'ActivatedRoute', 'ActivatedRoute' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///RoleDetailsComponent/ɵfac.js:5:45)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 66 of 90[31m (52 FAILED)[39m (0 secs / 3.255 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) MaintenanceManagementComponent should create FAILED[39m
+	Error: NG0303: Can't bind to 'dataSource' since it isn't a known property of 'table' (used in the 'MaintenanceManagementComponent' component template).
+	1. If 'table' is an Angular component and it has the 'dataSource' input, then verify that it is a part of an @NgModule where this component is declared.
+	2. To allow any property add 'NO_ERRORS_SCHEMA' to the '@NgModule.schemas' of this component.
+	error properties: Object({ code: 303 })
+	    at reportUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9754:15)
+	    at handleUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9750:5)
+	    at elementPropertyInternal (node_modules/@angular/core/fesm2022/core.mjs:11704:17)
+	    at ɵɵproperty (node_modules/@angular/core/fesm2022/core.mjs:21289:9)
+	    at templateFn (ng:///MaintenanceManagementComponent.js:443:9)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at refreshView (node_modules/@angular/core/fesm2022/core.mjs:12791:13)
+	    at detectChangesInView$1 (node_modules/@angular/core/fesm2022/core.mjs:13015:9)
+	    at detectChangesInViewIfAttached (node_modules/@angular/core/fesm2022/core.mjs:12978:5)
+	    at detectChangesInComponent (node_modules/@angular/core/fesm2022/core.mjs:12967:5)
+Chrome 144.0.0.0 (Windows 10): Executed 67 of 90[31m (53 FAILED)[39m (0 secs / 3.292 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) EnCommonTableComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[EnTableSearchviewService -> ApiService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'EnTableSearchviewService', 'ApiService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///ApiService/ɵfac.js:5:7)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 68 of 90[31m (54 FAILED)[39m (0 secs / 3.298 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) ExpensesManagementComponent should create FAILED[39m
+	Error: NG0303: Can't bind to 'dataSource' since it isn't a known property of 'table' (used in the 'ExpensesManagementComponent' component template).
+	1. If 'table' is an Angular component and it has the 'dataSource' input, then verify that it is a part of an @NgModule where this component is declared.
+	2. To allow any property add 'NO_ERRORS_SCHEMA' to the '@NgModule.schemas' of this component.
+	error properties: Object({ code: 303 })
+	    at reportUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9754:15)
+	    at handleUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9750:5)
+	    at elementPropertyInternal (node_modules/@angular/core/fesm2022/core.mjs:11704:17)
+	    at ɵɵproperty (node_modules/@angular/core/fesm2022/core.mjs:21289:9)
+	    at templateFn (ng:///ExpensesManagementComponent.js:431:9)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at refreshView (node_modules/@angular/core/fesm2022/core.mjs:12791:13)
+	    at detectChangesInView$1 (node_modules/@angular/core/fesm2022/core.mjs:13015:9)
+	    at detectChangesInViewIfAttached (node_modules/@angular/core/fesm2022/core.mjs:12978:5)
+	    at detectChangesInComponent (node_modules/@angular/core/fesm2022/core.mjs:12967:5)
+Chrome 144.0.0.0 (Windows 10): Executed 69 of 90[31m (55 FAILED)[39m (0 secs / 3.341 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) SidenavComponent should create FAILED[39m
+	Error: NG0302: The pipe 'translate' could not be found in the 'SidenavComponent' component. Verify that it is declared or imported in this module. Find more at https://angular.io/errors/NG0302
+	error properties: Object({ code: -302 })
+	    at getPipeDef (node_modules/@angular/core/fesm2022/core.mjs:28311:15)
+	    at ɵɵpipe (node_modules/@angular/core/fesm2022/core.mjs:28252:19)
+	    at templateFn (ng:///SidenavComponent.js:27:5)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at renderView (node_modules/@angular/core/fesm2022/core.mjs:12470:13)
+	    at createAndRenderEmbeddedLView (node_modules/@angular/core/fesm2022/core.mjs:12540:9)
+	    at TemplateRef.createEmbeddedViewImpl (node_modules/@angular/core/fesm2022/core.mjs:13393:31)
+	    at ViewContainerRef.createEmbeddedView (node_modules/@angular/core/fesm2022/core.mjs:16191:37)
+	    at NgIf._updateView (node_modules/@angular/common/fesm2022/common.mjs:3408:61)
+	    at NgIf.set ngIf [as ngIf] (node_modules/@angular/common/fesm2022/common.mjs:3382:14)
+Chrome 144.0.0.0 (Windows 10): Executed 70 of 90[31m (56 FAILED)[39m (0 secs / 3.364 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) HeaderComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[TranslateService -> TranslateService]: 
+	  NullInjectorError: No provider for TranslateService!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'TranslateService', 'TranslateService' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///HeaderComponent/ɵfac.js:5:52)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 71 of 90[31m (57 FAILED)[39m (0 secs / 3.377 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventoryItemsComponent should create FAILED[39m
+	Error: NG0303: Can't bind to 'dataSource' since it isn't a known property of 'table' (used in the 'InventoryItemsComponent' component template).
+	1. If 'table' is an Angular component and it has the 'dataSource' input, then verify that it is a part of an @NgModule where this component is declared.
+	2. To allow any property add 'NO_ERRORS_SCHEMA' to the '@NgModule.schemas' of this component.
+	error properties: Object({ code: 303 })
+	    at reportUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9754:15)
+	    at handleUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9750:5)
+	    at elementPropertyInternal (node_modules/@angular/core/fesm2022/core.mjs:11704:17)
+	    at ɵɵproperty (node_modules/@angular/core/fesm2022/core.mjs:21289:9)
+	    at templateFn (ng:///InventoryItemsComponent.js:509:9)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at refreshView (node_modules/@angular/core/fesm2022/core.mjs:12791:13)
+	    at detectChangesInView$1 (node_modules/@angular/core/fesm2022/core.mjs:13015:9)
+	    at detectChangesInViewIfAttached (node_modules/@angular/core/fesm2022/core.mjs:12978:5)
+	    at detectChangesInComponent (node_modules/@angular/core/fesm2022/core.mjs:12967:5)
+Chrome 144.0.0.0 (Windows 10): Executed 72 of 90[31m (58 FAILED)[39m (0 secs / 3.429 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) ExpensesCategoryModalComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[MatDialogRef -> MatDialogRef]: 
+	  NullInjectorError: No provider for MatDialogRef!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'MatDialogRef', 'MatDialogRef' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///ExpensesCategoryModalComponent/ɵfac.js:4:58)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 73 of 90[31m (59 FAILED)[39m (0 secs / 3.455 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) UserDetailsComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[ActivatedRoute -> ActivatedRoute]: 
+	  NullInjectorError: No provider for ActivatedRoute!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'ActivatedRoute', 'ActivatedRoute' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///UserDetailsComponent/ɵfac.js:5:45)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 74 of 90[31m (60 FAILED)[39m (0 secs / 3.529 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) MaintenanceCategoryModalComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[MatDialogRef -> MatDialogRef]: 
+	  NullInjectorError: No provider for MatDialogRef!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'MatDialogRef', 'MatDialogRef' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///MaintenanceCategoryModalComponent/ɵfac.js:4:61)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 75 of 90[31m (61 FAILED)[39m (0 secs / 3.562 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) RolesComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[UamService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'UamService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///UamService/ɵfac.js:4:38)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 76 of 90[31m (62 FAILED)[39m (0 secs / 3.64 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) AnnouncementsService should be created FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[AnnouncementsService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'AnnouncementsService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///AnnouncementsService/ɵfac.js:4:48)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 77 of 90[31m (63 FAILED)[39m (0 secs / 3.644 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventoryItemsCategoriesModalComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[MatDialogRef -> MatDialogRef]: 
+	  NullInjectorError: No provider for MatDialogRef!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'MatDialogRef', 'MatDialogRef' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///InventoryItemsCategoriesModalComponent/ɵfac.js:4:66)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 78 of 90[31m (64 FAILED)[39m (0 secs / 3.676 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) PaymentManagementComponent should create FAILED[39m
+	Error: NG0303: Can't bind to 'dataSource' since it isn't a known property of 'table' (used in the 'PaymentManagementComponent' component template).
+	1. If 'table' is an Angular component and it has the 'dataSource' input, then verify that it is a part of an @NgModule where this component is declared.
+	2. To allow any property add 'NO_ERRORS_SCHEMA' to the '@NgModule.schemas' of this component.
+	error properties: Object({ code: 303 })
+	    at reportUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9754:15)
+	    at handleUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9750:5)
+	    at elementPropertyInternal (node_modules/@angular/core/fesm2022/core.mjs:11704:17)
+	    at ɵɵproperty (node_modules/@angular/core/fesm2022/core.mjs:21289:9)
+	    at templateFn (ng:///PaymentManagementComponent.js:471:9)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at refreshView (node_modules/@angular/core/fesm2022/core.mjs:12791:13)
+	    at detectChangesInView$1 (node_modules/@angular/core/fesm2022/core.mjs:13015:9)
+	    at detectChangesInViewIfAttached (node_modules/@angular/core/fesm2022/core.mjs:12978:5)
+	    at detectChangesInComponent (node_modules/@angular/core/fesm2022/core.mjs:12967:5)
+Chrome 144.0.0.0 (Windows 10): Executed 79 of 90[31m (65 FAILED)[39m (0 secs / 3.72 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) BedsService should be created FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[BedsService -> ApiService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'BedsService', 'ApiService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///ApiService/ɵfac.js:5:7)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 80 of 90[31m (66 FAILED)[39m (0 secs / 3.726 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventoryItemsCategoriesComponent should create FAILED[39m
+	Error: NG0303: Can't bind to 'dataSource' since it isn't a known property of 'table' (used in the 'InventoryItemsCategoriesComponent' component template).
+	1. If 'table' is an Angular component and it has the 'dataSource' input, then verify that it is a part of an @NgModule where this component is declared.
+	2. To allow any property add 'NO_ERRORS_SCHEMA' to the '@NgModule.schemas' of this component.
+	error properties: Object({ code: 303 })
+	    at reportUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9754:15)
+	    at handleUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9750:5)
+	    at elementPropertyInternal (node_modules/@angular/core/fesm2022/core.mjs:11704:17)
+	    at ɵɵproperty (node_modules/@angular/core/fesm2022/core.mjs:21289:9)
+	    at templateFn (ng:///InventoryItemsCategoriesComponent.js:386:9)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at refreshView (node_modules/@angular/core/fesm2022/core.mjs:12791:13)
+	    at detectChangesInView$1 (node_modules/@angular/core/fesm2022/core.mjs:13015:9)
+	    at detectChangesInViewIfAttached (node_modules/@angular/core/fesm2022/core.mjs:12978:5)
+	    at detectChangesInComponent (node_modules/@angular/core/fesm2022/core.mjs:12967:5)
+Chrome 144.0.0.0 (Windows 10): Executed 81 of 90[31m (67 FAILED)[39m (0 secs / 3.771 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) AnnouncementsModalComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[MatDialogRef -> MatDialogRef]: 
+	  NullInjectorError: No provider for MatDialogRef!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'MatDialogRef', 'MatDialogRef' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///AnnouncementsModalComponent/ɵfac.js:5:7)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 82 of 90[31m (68 FAILED)[39m (0 secs / 3.806 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) ExpensesManagementModalComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[MatDialogRef -> MatDialogRef]: 
+	  NullInjectorError: No provider for MatDialogRef!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'MatDialogRef', 'MatDialogRef' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///ExpensesManagementModalComponent/ɵfac.js:4:60)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 83 of 90[31m (69 FAILED)[39m (0 secs / 3.856 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) BreadcrumbService should be created FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[BreadcrumbService -> ActivatedRoute -> ActivatedRoute]: 
+	  NullInjectorError: No provider for ActivatedRoute!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'BreadcrumbService', 'ActivatedRoute', 'ActivatedRoute' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///BreadcrumbService/ɵfac.js:4:74)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 84 of 90[31m (70 FAILED)[39m (0 secs / 3.859 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventoryMovementsComponent should create FAILED[39m
+	Error: NG0303: Can't bind to 'dataSource' since it isn't a known property of 'table' (used in the 'InventoryMovementsComponent' component template).
+	1. If 'table' is an Angular component and it has the 'dataSource' input, then verify that it is a part of an @NgModule where this component is declared.
+	2. To allow any property add 'NO_ERRORS_SCHEMA' to the '@NgModule.schemas' of this component.
+	error properties: Object({ code: 303 })
+	    at reportUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9754:15)
+	    at handleUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9750:5)
+	    at elementPropertyInternal (node_modules/@angular/core/fesm2022/core.mjs:11704:17)
+	    at ɵɵproperty (node_modules/@angular/core/fesm2022/core.mjs:21289:9)
+	    at templateFn (ng:///InventoryMovementsComponent.js:492:9)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at refreshView (node_modules/@angular/core/fesm2022/core.mjs:12791:13)
+	    at detectChangesInView$1 (node_modules/@angular/core/fesm2022/core.mjs:13015:9)
+	    at detectChangesInViewIfAttached (node_modules/@angular/core/fesm2022/core.mjs:12978:5)
+	    at detectChangesInComponent (node_modules/@angular/core/fesm2022/core.mjs:12967:5)
+Chrome 144.0.0.0 (Windows 10): Executed 85 of 90[31m (71 FAILED)[39m (0 secs / 3.897 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) MaintenanceCategoryComponent should create FAILED[39m
+	Error: NG0303: Can't bind to 'dataSource' since it isn't a known property of 'table' (used in the 'MaintenanceCategoryComponent' component template).
+	1. If 'table' is an Angular component and it has the 'dataSource' input, then verify that it is a part of an @NgModule where this component is declared.
+	2. To allow any property add 'NO_ERRORS_SCHEMA' to the '@NgModule.schemas' of this component.
+	error properties: Object({ code: 303 })
+	    at reportUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9754:15)
+	    at handleUnknownPropertyError (node_modules/@angular/core/fesm2022/core.mjs:9750:5)
+	    at elementPropertyInternal (node_modules/@angular/core/fesm2022/core.mjs:11704:17)
+	    at ɵɵproperty (node_modules/@angular/core/fesm2022/core.mjs:21289:9)
+	    at templateFn (ng:///MaintenanceCategoryComponent.js:370:9)
+	    at executeTemplate (node_modules/@angular/core/fesm2022/core.mjs:11268:9)
+	    at refreshView (node_modules/@angular/core/fesm2022/core.mjs:12791:13)
+	    at detectChangesInView$1 (node_modules/@angular/core/fesm2022/core.mjs:13015:9)
+	    at detectChangesInViewIfAttached (node_modules/@angular/core/fesm2022/core.mjs:12978:5)
+	    at detectChangesInComponent (node_modules/@angular/core/fesm2022/core.mjs:12967:5)
+Chrome 144.0.0.0 (Windows 10): Executed 86 of 90[31m (72 FAILED)[39m (0 secs / 3.945 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) EnTableSearchviewService should be created FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[EnTableSearchviewService -> ApiService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'EnTableSearchviewService', 'ApiService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///ApiService/ɵfac.js:5:7)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 87 of 90[31m (73 FAILED)[39m (0 secs / 3.949 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) InventoryItemsModalComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[MatDialogRef -> MatDialogRef]: 
+	  NullInjectorError: No provider for MatDialogRef!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'MatDialogRef', 'MatDialogRef' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///InventoryItemsModalComponent/ɵfac.js:4:56)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 88 of 90[31m (74 FAILED)[39m (0 secs / 3.986 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) PaymentManagementModalComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[MatDialogRef -> MatDialogRef]: 
+	  NullInjectorError: No provider for MatDialogRef!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'MatDialogRef', 'MatDialogRef' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at ChainedInjector.get (node_modules/@angular/core/fesm2022/core.mjs:15723:36)
+	    at lookupTokenUsingModuleInjector (node_modules/@angular/core/fesm2022/core.mjs:5730:39)
+	    at getOrCreateInjectable (node_modules/@angular/core/fesm2022/core.mjs:5778:12)
+	    at ɵɵdirectiveInject (node_modules/@angular/core/fesm2022/core.mjs:11050:19)
+	    at NodeInjectorFactory.factory (ng:///PaymentManagementModalComponent/ɵfac.js:4:59)
+	    at getNodeInjectable (node_modules/@angular/core/fesm2022/core.mjs:5984:44)
+	    at createRootComponent (node_modules/@angular/core/fesm2022/core.mjs:15998:35)
+Chrome 144.0.0.0 (Windows 10): Executed 89 of 90[31m (75 FAILED)[39m (0 secs / 4.008 secs)
+[1A[2K[31mChrome 144.0.0.0 (Windows 10) UsersComponent should create FAILED[39m
+	NullInjectorError: R3InjectorError(DynamicTestModule)[UamService -> HttpClient -> HttpClient]: 
+	  NullInjectorError: No provider for HttpClient!
+	error properties: Object({ ngTempTokenPath: null, ngTokenPath: [ 'UamService', 'HttpClient', 'HttpClient' ] })
+	    at NullInjector.get (node_modules/@angular/core/fesm2022/core.mjs:1654:27)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3093:33)
+	    at injectInjectorOnly (node_modules/@angular/core/fesm2022/core.mjs:1100:40)
+	    at ɵɵinject (node_modules/@angular/core/fesm2022/core.mjs:1106:60)
+	    at Object.factory (ng:///UamService/ɵfac.js:4:38)
+	    at callback (node_modules/@angular/core/fesm2022/core.mjs:3219:47)
+	    at runInInjectorProfilerContext (node_modules/@angular/core/fesm2022/core.mjs:866:9)
+	    at R3Injector.hydrate (node_modules/@angular/core/fesm2022/core.mjs:3218:21)
+	    at R3Injector.get (node_modules/@angular/core/fesm2022/core.mjs:3082:33)
+Chrome 144.0.0.0 (Windows 10): Executed 90 of 90[31m (76 FAILED)[39m (0 secs / 4.049 secs)
+[1A[2KChrome 144.0.0.0 (Windows 10): Executed 90 of 90[31m (76 FAILED)[39m (4.36 secs / 4.049 secs)
+[31mTOTAL: 76 FAILED, 14 SUCCESS[39m
+√ Browser application bundle generation complete.
+√ Browser application bundle generation complete.

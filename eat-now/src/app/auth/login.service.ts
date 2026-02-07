@@ -437,4 +437,42 @@ export class LoginService {
 
     return throwError(() => new Error(errorMessage));
   }
+
+  /**
+   * Request a password reset link/temporary password
+   * @param email - User's email address
+   */
+  forgotPassword(email: string): Observable<any> {
+    const apiUrl = `${this.getUamBaseUrl()}/auth/forgot-password`;
+    this.loadingSubject.next(true);
+
+    return this.http.post(apiUrl, { email }, {
+      headers: this.createHttpOptions()
+    }).pipe(
+      tap(() => this.loadingSubject.next(false)),
+      catchError(error => {
+        this.loadingSubject.next(false);
+        return throwError(() => new Error(error.error?.message || 'Failed to send reset request'));
+      })
+    );
+  }
+
+  /**
+   * Reset password using temporary password
+   * @param data - Reset password data
+   */
+  resetPassword(data: any): Observable<any> {
+    const apiUrl = `${this.getUamBaseUrl()}/auth/reset-password`;
+    this.loadingSubject.next(true);
+
+    return this.http.post(apiUrl, data, {
+      headers: this.createHttpOptions()
+    }).pipe(
+      tap(() => this.loadingSubject.next(false)),
+      catchError(error => {
+        this.loadingSubject.next(false);
+        return throwError(() => new Error(error.error?.message || 'Failed to reset password'));
+      })
+    );
+  }
 }

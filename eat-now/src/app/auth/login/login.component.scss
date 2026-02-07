@@ -145,7 +145,7 @@
 
 .login-subtitle {
   font-size: 0.875rem;
-  color: #64748B;
+  color: var(--text-secondary);
   /* Professional muted gray */
   font-weight: 500;
 }
@@ -157,7 +157,7 @@
   font-size: 0.85rem;
   font-weight: 600;
   /* Bold as per image */
-  color: #334155;
+  color: var(--text-color);
   margin-bottom: 8px;
 }
 
@@ -176,7 +176,7 @@
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
-      border-color: #CBD5E1 !important;
+      border-color: var(--input-border) !important;
       /* Lighter border per image */
       border-width: 1px !important;
     }
@@ -193,7 +193,7 @@
 
     input.mat-mdc-input-element {
       font-size: 0.95rem !important;
-      color: #1e293b !important;
+      color: var(--text-color) !important;
       padding: 8px !important;
     }
 

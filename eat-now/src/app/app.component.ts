@@ -105,7 +105,9 @@ export class AppComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(isLoggedIn => {
         this.isAuthenticated = isLoggedIn;
-        this.updateLayoutFlags();
+
+        // Add small delay to ensure router has started navigation before calculating flags
+        setTimeout(() => this.updateLayoutFlags(), 50);
 
         const url = this.router.url;
         const isLandingPage = url === '/' || url === '' || url.includes('landing-page');
@@ -125,10 +127,12 @@ export class AppComponent implements OnInit, OnDestroy {
     this.isAuthPage = url.includes('/auth/');
     this.isTenantView = url.includes('/core/tenant-') && !url.includes('/core/tenant-management');
 
+    const isLandingPage = url === '/' || url === '/auth' || url === '' || url.includes('/landing-page');
+
     // Explicitly re-check session for stable flag state on refresh
     const loggedIn = this.loginService.isUserLoggedIn();
     this.isAuthenticated = loggedIn;
-    this.showMainLayout = loggedIn && !this.isAuthPage;
+    this.showMainLayout = loggedIn && !this.isAuthPage && !isLandingPage;
 
     // Apply no-scroll to body for auth pages
     this.updateBodyScrollState();

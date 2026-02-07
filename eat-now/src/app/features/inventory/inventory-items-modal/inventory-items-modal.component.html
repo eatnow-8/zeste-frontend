@@ -65,7 +65,7 @@
           <mat-label>Item Code (SKU)</mat-label>
           <mat-form-field appearance="outline" class="w-100">
             <input matInput [(ngModel)]="item.sku" name="sku" placeholder="Auto-generated" readonly />
-            <button type="button" mat-icon-button matSuffix (click)="regenerateSKU()" matTooltip="Regenerate">
+            <button type="button" mat-icon-button matSuffix (click)="regenerateSKU()">
               <i class="bi bi-arrow-clockwise"></i>
             </button>
           </mat-form-field>

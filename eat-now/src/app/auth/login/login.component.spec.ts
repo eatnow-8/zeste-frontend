@@ -8,6 +8,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { LoginComponent } from './login.component';
 import { By } from '@angular/platform-browser';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TranslateModule } from '@ngx-translate/core';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;
@@ -22,7 +24,9 @@ describe('LoginComponent', () => {
         MatInputModule,
         MatButtonModule,
         MatIconModule,
-        NoopAnimationsModule
+        NoopAnimationsModule,
+        HttpClientTestingModule,
+        TranslateModule.forRoot()
       ],
       declarations: [LoginComponent]
     }).compileComponents();

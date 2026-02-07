@@ -1,5 +1,4 @@
-// dashboard.component.ts
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { LoginService } from '../../auth/login.service';
 import { ChartConfiguration, ChartData } from 'chart.js';
 
@@ -14,6 +13,7 @@ import { BaseChartDirective } from 'ng2-charts';
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     MatCardModule,
@@ -22,10 +22,11 @@ import { BaseChartDirective } from 'ng2-charts';
     BaseChartDirective
   ]
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
   userName = '';
   currentDate = new Date();
   occupancyFilter = 'Last 6 Months';
+  private intervalId: any;
 
   // Status Cards (Hostel Context)
   applicationStatus = [
@@ -213,11 +214,17 @@ export class DashboardComponent implements OnInit {
     this.initializeUser();
     this.setGreeting();
     // Update every minute for time and greeting consistency
-    setInterval(() => {
+    this.intervalId = setInterval(() => {
       this.currentDate = new Date();
       this.initializeUser();
       this.setGreeting();
     }, 60000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
+    }
   }
 
   private initializeUser(): void {

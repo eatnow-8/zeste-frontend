@@ -374,17 +374,15 @@
                       </div>
                     </div>
                     <div class="rule-actions">
-                      <button mat-icon-button (click)="toggleRuleStatus(rule)" [matTooltip]="
-                          rule.isActive ? 'Deactivate' : 'Activate'
-                        ">
+                      <button mat-icon-button (click)="toggleRuleStatus(rule)">
                         <mat-icon>
                           {{ rule.isActive ? 'pause_circle' : 'play_circle' }}
                         </mat-icon>
                       </button>
-                      <button mat-icon-button (click)="openEditRuleDialog(rule)" matTooltip="Edit">
+                      <button mat-icon-button (click)="openEditRuleDialog(rule)">
                         <mat-icon>edit</mat-icon>
                       </button>
-                      <button mat-icon-button color="warn" (click)="deleteRule(rule)" matTooltip="Delete">
+                      <button mat-icon-button color="warn" (click)="deleteRule(rule)">
                         <mat-icon>delete</mat-icon>
                       </button>
                     </div>

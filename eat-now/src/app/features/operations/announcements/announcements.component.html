@@ -260,20 +260,17 @@
                   ACTION
                 </th>
                 <td mat-cell *matCellDef="let row">
-                  <button mat-icon-button class="icon-btn edit" matTooltip="Edit" (click)="openEditDialog(row)">
+                  <button mat-icon-button class="icon-btn edit" (click)="openEditDialog(row)">
                     <i class="bi bi-pencil-square"></i>
                   </button>
-                  <button mat-icon-button class="icon-btn status" [matTooltip]="
-                      row.isActive ? 'Deactivate' : 'Activate'
-                    " (click)="toggleStatus(row)">
+                  <button mat-icon-button class="icon-btn status" (click)="toggleStatus(row)">
                     <i class="bi" [ngClass]="
                         row.isActive
                           ? 'bi-pause-circle'
                           : 'bi-play-circle'
                       "></i>
                   </button>
-                  <button mat-icon-button class="icon-btn delete" color="warn" matTooltip="Delete"
-                    (click)="deleteAnnouncement(row)">
+                  <button mat-icon-button class="icon-btn delete" color="warn" (click)="deleteAnnouncement(row)">
                     <i class="bi bi-trash"></i>
                   </button>
                 </td>
@@ -388,16 +385,15 @@
 
         <div class="table-card-footer">
           <!-- light-weight action icons for mobile -->
-          <button mat-icon-button color="primary" matTooltip="Edit" (click)="openEditDialog(row)">
+          <button mat-icon-button color="primary" (click)="openEditDialog(row)">
             <i class="bi bi-pencil"></i>
           </button>
-          <button mat-icon-button [color]="row.isActive ? 'warn' : 'primary'"
-            [matTooltip]="row.isActive ? 'Deactivate' : 'Activate'" (click)="toggleStatus(row)">
+          <button mat-icon-button [color]="row.isActive ? 'warn' : 'primary'" (click)="toggleStatus(row)">
             <i class="bi" [ngClass]="
                 row.isActive ? 'bi-pause' : 'bi-play'
               "></i>
           </button>
-          <button mat-icon-button color="warn" matTooltip="Delete" (click)="deleteAnnouncement(row)">
+          <button mat-icon-button color="warn" (click)="deleteAnnouncement(row)">
             <i class="bi bi-trash3"></i>
           </button>
         </div>

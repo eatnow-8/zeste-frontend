@@ -246,10 +246,18 @@ export class ProductConfigComponent implements OnInit {
 
     private loadRoomTypesFromApi() {
         this.isLoading = true;
-        this.roomTypeService.getAllRoomTypes(this.currentPage - 1, this.pageSize).subscribe({
+        const page = this.currentPage - 1;
+        const size = this.pageSize;
+
+        const obs = this.searchQuery.trim()
+            ? this.roomTypeService.searchRoomTypes({ roomTypeName: this.searchQuery, page, size })
+            : this.roomTypeService.getAllRoomTypes(page, size);
+
+        obs.subscribe({
             next: (res) => {
                 this.isLoading = false;
                 if (res.success) {
+                    this.serverSideTotal = res.data.totalCount || res.data.totalElements || 0;
                     this.masterData['room-type-management'] = res.data.records.map((r: any) => ({
                         id: r.id,
                         name: r.roomTypeName,
@@ -273,10 +281,18 @@ export class ProductConfigComponent implements OnInit {
 
     private loadAmenitiesFromApi() {
         this.isLoading = true;
-        this.amenityService.getAllAmenities(this.currentPage - 1, this.pageSize).subscribe({
+        const page = this.currentPage - 1;
+        const size = this.pageSize;
+
+        const obs = this.searchQuery.trim()
+            ? this.amenityService.searchAmenities({ amenityName: this.searchQuery, page, size })
+            : this.amenityService.getAllAmenities(page, size);
+
+        obs.subscribe({
             next: (res) => {
                 this.isLoading = false;
                 if (res.success) {
+                    this.serverSideTotal = res.data.totalCount || res.data.totalElements || 0;
                     this.masterData['amenities-management'] = res.data.records.map((r: any) => ({
                         id: r.id,
                         name: r.amenityName,
@@ -299,10 +315,18 @@ export class ProductConfigComponent implements OnInit {
 
     private loadRoomsFromApi() {
         this.isLoading = true;
-        this.roomApiService.getRooms(this.currentPage - 1, this.pageSize).subscribe({
+        const page = this.currentPage - 1;
+        const size = this.pageSize;
+
+        const obs = this.searchQuery.trim()
+            ? this.roomApiService.searchRooms({ roomTypeName: this.searchQuery, page, size })
+            : this.roomApiService.getRooms(page, size);
+
+        obs.subscribe({
             next: (res) => {
                 this.isLoading = false;
                 if (res.success) {
+                    this.serverSideTotal = res.data.totalCount || res.data.totalElements || 0;
                     this.masterData['room-management'] = res.data.records.map((r: any) => ({
                         id: r.id,
                         name: r.roomNumber,

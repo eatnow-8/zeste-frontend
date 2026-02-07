@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { StaffOnboardingComponent } from './staff-onboarding.component';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 describe('StaffOnboardingComponent', () => {
   let component: StaffOnboardingComponent;
@@ -8,10 +10,14 @@ describe('StaffOnboardingComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [StaffOnboardingComponent]
+      imports: [
+        StaffOnboardingComponent,
+        HttpClientTestingModule,
+        MatSnackBarModule
+      ]
     })
-    .compileComponents();
-    
+      .compileComponents();
+
     fixture = TestBed.createComponent(StaffOnboardingComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

@@ -217,10 +217,10 @@
                             </div>
                         </div>
                         <div class="summary-right">
-                            <button mat-icon-button (click)="onEditPublished(m)"
-                                matTooltip="Edit"><mat-icon>edit_note</mat-icon></button>
-                            <button mat-icon-button color="warn" (click)="onDeletePublished(m.id)"
-                                matTooltip="Delete"><mat-icon>delete_outline</mat-icon></button>
+                            <button mat-icon-button (click)="onEditPublished(m)">
+                                <mat-icon>edit_note</mat-icon></button>
+                            <button mat-icon-button color="warn" (click)="onDeletePublished(m.id)">
+                                <mat-icon>delete_outline</mat-icon></button>
                             <mat-form-field appearance="outline" class="status-field">
                                 <mat-select [value]="m.status" (selectionChange)="onStatusChange(m, $event.value)">
                                     <mat-option value="AVAILABLE">Available</mat-option>
@@ -290,10 +290,10 @@
                             </div>
                         </div>
                         <div class="summary-right">
-                            <button mat-icon-button (click)="onEditPublished(m)"
-                                matTooltip="Edit"><mat-icon>edit_note</mat-icon></button>
-                            <button mat-icon-button color="warn" (click)="onDeletePublished(m.id)"
-                                matTooltip="Delete"><mat-icon>delete_outline</mat-icon></button>
+                            <button mat-icon-button (click)="onEditPublished(m)">
+                                <mat-icon>edit_note</mat-icon></button>
+                            <button mat-icon-button color="warn" (click)="onDeletePublished(m.id)">
+                                <mat-icon>delete_outline</mat-icon></button>
                             <mat-form-field appearance="outline" class="status-field">
                                 <mat-select [value]="m.status" (selectionChange)="onStatusChange(m, $event.value)">
                                     <mat-option value="AVAILABLE">Available</mat-option>

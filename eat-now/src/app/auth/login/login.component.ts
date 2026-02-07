@@ -155,13 +155,21 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.clearMessages();
 
-    // TODO: Implement forgot password API call
-    console.log('Sending temporary password to:', this.forgotForm.value.email);
+    const { email } = this.forgotForm.value;
 
-    // Simulate sending email
-    this.currentMode = 'reset';
-    this.successMessage = 'A temporary password has been sent to your email.';
-    this.autoClearSuccess();
+    this.loginService.forgotPassword(email)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.currentMode = 'reset';
+          this.successMessage = 'A temporary password has been sent to your email.';
+          this.autoClearSuccess();
+        },
+        error: (error: Error) => {
+          this.errorMessage = error.message;
+          this.autoClearError();
+        }
+      });
   }
 
   /**
@@ -175,18 +183,25 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.clearMessages();
 
-    // TODO: Implement password reset API call
-    console.log('Password updated successfully');
+    const data = this.resetForm.value;
 
-    // Clear password change flag
-    this.loginService.clearPasswordChangeFlag();
-
-    this.currentMode = 'login';
-    this.successMessage = 'Password updated successfully. Please login with your new password.';
-    this.loginForm.reset();
-    this.forgotForm.reset();
-    this.resetForm.reset();
-    this.autoClearSuccess();
+    this.loginService.resetPassword(data)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.loginService.clearPasswordChangeFlag();
+          this.currentMode = 'login';
+          this.successMessage = 'Password updated successfully. Please login with your new password.';
+          this.loginForm.reset();
+          this.forgotForm.reset();
+          this.resetForm.reset();
+          this.autoClearSuccess();
+        },
+        error: (error: Error) => {
+          this.errorMessage = error.message;
+          this.autoClearError();
+        }
+      });
   }
 
   /**

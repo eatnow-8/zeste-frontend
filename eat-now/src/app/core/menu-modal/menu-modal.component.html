@@ -64,7 +64,7 @@
                         <div matSuffix class="final-suffix">
                             <div class="divider"></div>
                             <button mat-icon-button type="button" class="gear-btn"
-                                (click)="openMealTypeConfig(); $event.stopPropagation()" matTooltip="Manage meal types">
+                                (click)="openMealTypeConfig(); $event.stopPropagation()">
                                 <i class="bi bi-gear"></i>
                             </button>
                         </div>
@@ -165,8 +165,7 @@
                 <input matInput [(ngModel)]="newMealDescription" placeholder="Description of the meal"
                     (keydown.enter)="addMealType($event)" />
                 <button matSuffix mat-icon-button type="button" class="add-btn" (click)="addMealType($event)"
-                    [disabled]="!newMealType.trim()"
-                    [matTooltip]="editingMealId ? 'Update meal type' : 'Add new meal type'">
+                    [disabled]="!newMealType.trim()">
                     <i class="bi" [ngClass]="editingMealId ? 'bi-check2' : 'bi-plus-lg'"></i>
                 </button>
             </mat-form-field>
@@ -185,11 +184,11 @@
                 <span class="f-12-r text-muted">{{ type.description }}</span>
             </div>
             <div class="d-flex gap-1">
-                <button mat-icon-button class="text-secondary" (click)="onEditMealType(type)" matTooltip="Edit">
+                <button mat-icon-button class="text-secondary" (click)="onEditMealType(type)">
                     <i class="bi bi-pencil-square"></i>
                 </button>
                 <button mat-icon-button color="warn" class="text-danger" (click)="removeMealType(type)"
-                    [disabled]="availableMealTypes.length === 1" matTooltip="Delete">
+                    [disabled]="availableMealTypes.length === 1">
                     <i class="bi bi-trash"></i>
                 </button>
             </div>

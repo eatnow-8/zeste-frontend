@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TenantManagementComponent } from './tenant-management.component';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 describe('TenantManagementComponent', () => {
   let component: TenantManagementComponent;
@@ -8,10 +10,14 @@ describe('TenantManagementComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [TenantManagementComponent]
+      imports: [
+        TenantManagementComponent,
+        HttpClientTestingModule,
+        MatSnackBarModule
+      ]
     })
-    .compileComponents();
-    
+      .compileComponents();
+
     fixture = TestBed.createComponent(TenantManagementComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
