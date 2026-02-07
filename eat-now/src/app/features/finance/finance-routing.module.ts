@@ -5,6 +5,7 @@ import { PaymentManagementComponent } from './payment-management/payment-managem
 import { ExpensesManagementComponent } from './expenses-management/expenses-management.component';
 import { ExpensesCategoryComponent } from './expenses-category/expenses-category.component';
 import { SubscriptionPackagesComponent } from './subscription-packages/subscription-packages.component';
+import { SubscriptionPackagesModalComponent } from './subscription-packages-modal/subscription-packages-modal.component';
 import { SubscriptionBillingHistoryComponent } from './subscription-billing-history/subscription-billing-history.component';
 import { roleGuard } from '../../auth/role.guard';
 
@@ -37,6 +38,10 @@ const routes: Routes = [
     {
         path: 'subscription-billing-history',
         component: SubscriptionBillingHistoryComponent
+    },
+    {
+        path: 'subscription-packages-modal',
+        component: SubscriptionPackagesModalComponent
     },
     { path: '', redirectTo: 'payments', pathMatch: 'full' }
 ];

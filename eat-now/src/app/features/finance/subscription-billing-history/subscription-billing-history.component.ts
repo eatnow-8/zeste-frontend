@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 
 type BillingStatus = 'paid' | 'pending' | 'failed' | 'refunded';
 type PaymentMethod = 'card' | 'upi' | 'netbanking' | 'cash';
@@ -27,6 +28,7 @@ interface BillingRecord {
   styleUrls: ['./subscription-billing-history.component.scss'],
 })
 export class SubscriptionBillingHistoryComponent {
+  constructor(private router: Router) { }
   searchTerm = '';
   statusFilter: BillingStatus | 'all' = 'all';
   pageIndex = 0;
@@ -163,6 +165,20 @@ export class SubscriptionBillingHistoryComponent {
     this.pageIndex = 0;
   }
 
+  onFilter(): void {
+    const statuses: Array<BillingStatus | 'all'> = ['all', 'paid', 'pending', 'failed', 'refunded'];
+    const currentIdx = statuses.indexOf(this.statusFilter);
+    this.statusFilter = statuses[(currentIdx + 1) % statuses.length];
+    this.pageIndex = 0;
+  }
+
+  onReset(): void {
+    this.searchTerm = '';
+    this.statusFilter = 'all';
+    this.pageIndex = 0;
+    this.pageSize = 5;
+  }
+
   getPageNumbers(): number[] {
     const total = this.filteredRecords.length;
     const pages = Math.ceil(total / this.pageSize);
@@ -222,7 +238,7 @@ export class SubscriptionBillingHistoryComponent {
   }
 
   viewInvoice(record: BillingRecord): void {
-    console.log('View invoice', record.invoiceNumber);
+    console.log('Viewing invoice:', record.invoiceNumber);
     if (record.invoiceUrl && record.invoiceUrl !== '#') {
       window.open(record.invoiceUrl, '_blank');
     }

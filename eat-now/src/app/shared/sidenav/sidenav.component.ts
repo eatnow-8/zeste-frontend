@@ -125,7 +125,6 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'NAV.SUBSCRIPTION',
       icon: 'calendar-check',
       items: [
-        { title: 'NAV.PLANS', route: '/core/finance/subscription-packages' },
         { title: 'NAV.MY_SUBSCRIPTION', route: '/core/finance/subscription-packages' },
         { title: 'NAV.BILLING_HISTORY', route: '/core/finance/subscription-billing-history' }
       ]

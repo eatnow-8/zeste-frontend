@@ -3,22 +3,21 @@
     <mat-card class="top-card mb-4">
         <mat-card-content>
             <div class="page-header">
-                <div class="page-header-title title-block">
-                    <h1 class="f-20-b brand-title">
-                        <i class="bi bi-box-seam me-2"></i>
-                        {{ mode === 'create' ? 'Add Package' : 'Edit Package' }}
-                    </h1>
-                    <p class="subtitle f-12-r-07">
-                        Define pricing, visibility and modules for this subscription plan.
-                    </p>
+                <div class="d-flex align-items-center">
+                    <button mat-icon-button (click)="goBack()" class="back-icon-btn me-3">
+                        <mat-icon>arrow_back</mat-icon>
+                    </button>
+                    <div class="header-info">
+                        <h1 class="f-20-b brand-title mb-1">
+                            {{ mode === 'create' ? 'Add Package' : 'Edit Package' }}
+                        </h1>
+                        <p class="subtitle f-12-r-07">
+                            Define pricing, visibility and modules for this subscription plan.
+                        </p>
+                    </div>
                 </div>
 
                 <div class="header-actions">
-                    <button class="btn-cancel" type="button" (click)="goBack()">
-                        <i class="bi bi-x-lg"></i>
-                        Cancel
-                    </button>
-
                     <button mat-flat-button class="btn-primary" type="submit" (click)="submit()"
                         [disabled]="form.invalid">
                         <i class="bi bi-save me-1"></i>
@@ -38,12 +37,11 @@
             <div class="col-lg-8">
                 <!-- BASIC DETAILS -->
                 <mat-card class="case-card mb-4 info-card">
-                    <div class="tenant-card-header p-3">
+                    <div class="tenant-card-header p-3 border-bottom">
                         <h2 class="tenant-card-title f-16-b">
                             <i class="bi bi-info-circle me-2"></i> Basic Details
                         </h2>
                     </div>
-                    <mat-divider></mat-divider>
                     <mat-card-content class="p-4">
                         <div class="form-group mb-4">
                             <label class="field-label-outside">Package Name <span class="required">*</span></label>
@@ -100,12 +98,11 @@
 
                 <!-- PRICING -->
                 <mat-card class="case-card mb-4 pricing-card" *ngIf="form.get('planType')?.value === 'paid'">
-                    <div class="tenant-card-header p-3">
+                    <div class="tenant-card-header p-3 border-bottom">
                         <h2 class="tenant-card-title f-16-b">
                             <i class="bi bi-currency-rupee me-2"></i> Pricing Configuration
                         </h2>
                     </div>
-                    <mat-divider></mat-divider>
                     <mat-card-content class="p-4">
                         <div class="row">
                             <div class="col-md-4">
@@ -146,7 +143,7 @@
 
                 <!-- MODULES -->
                 <mat-card class="case-card mb-4 modules-card">
-                    <div class="tenant-card-header d-flex justify-content-between align-items-center p-3">
+                    <div class="tenant-card-header d-flex justify-content-between align-items-center p-3 border-bottom">
                         <h2 class="tenant-card-title f-16-b">
                             <i class="bi bi-cpu me-2"></i> Modules Included
                         </h2>
@@ -159,7 +156,6 @@
                             </button>
                         </div>
                     </div>
-                    <mat-divider></mat-divider>
                     <mat-card-content class="p-4">
                         <div class="modules-container" formArrayName="modules">
                             <div class="row g-3">
@@ -182,19 +178,19 @@
             <div class="col-lg-4">
                 <!-- PLAN TYPE SELECTION -->
                 <mat-card class="case-card mb-4 sticky-top-offset">
-                    <div class="tenant-card-header p-3">
+                    <div class="tenant-card-header p-3 border-bottom">
                         <h2 class="tenant-card-title f-16-b">
                             <i class="bi bi-layers me-2"></i> Plan Type
                         </h2>
                     </div>
-                    <mat-divider></mat-divider>
                     <mat-card-content class="p-4">
                         <mat-radio-group class="plan-type-vertical" formControlName="planType">
                             <div class="plan-type-option" [class.active]="form.get('planType')?.value === 'paid'">
                                 <mat-radio-button value="paid">
                                     <div class="plan-info">
                                         <div class="plan-name f-14-b">Paid Plan</div>
-                                        <div class="plan-desc f-12-r-07">Full access with configurable pricing.</div>
+                                        <div class="plan-desc f-12-r-07">Full access with configurable pricing.
+                                        </div>
                                     </div>
                                 </mat-radio-button>
                                 <i class="bi bi-credit-card plan-icon ms-auto"></i>
@@ -215,12 +211,11 @@
 
                 <!-- VISIBILITY & STATUS -->
                 <mat-card class="case-card mb-4">
-                    <div class="tenant-card-header p-3">
+                    <div class="tenant-card-header p-3 border-bottom">
                         <h2 class="tenant-card-title f-16-b">
                             <i class="bi bi-toggles me-2"></i> Settings & Visibility
                         </h2>
                     </div>
-                    <mat-divider></mat-divider>
                     <mat-card-content class="p-4">
                         <div class="setting-item mb-4">
                             <div class="d-flex justify-content-between align-items-center">

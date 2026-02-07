@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   ChartConfiguration,
   ChartOptions,
@@ -49,6 +50,7 @@ interface StockMovement {
   styleUrls: ['./inventory-dashboard.component.scss'],
 })
 export class InventoryDashboardComponent implements OnInit {
+  constructor(private router: Router) { }
   categories: Category[] = [
     { id: 1, name: 'Food & Groceries' },
     { id: 2, name: 'Cleaning Supplies' },

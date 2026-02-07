@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ExpensesCategoryModalComponent } from '../expenses-category-modal/expenses-category-modal.component';
 import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
 import { MaintenanceCategoryModalComponent } from '../../operations/maintenance-category-modal/maintenance-category-modal.component';
 import { MaintenanceCategory } from '../../operations/maintenance-category/maintenance-category.component';
 
@@ -25,7 +26,10 @@ export class ExpensesCategoryComponent {
   public pagedCategories: MaintenanceCategory[] = [];
   public displayedColumns: string[] = ['id', 'name', 'description', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog) { }
+  constructor(
+    private dialog: MatDialog,
+    private router: Router
+  ) { }
 
   ngOnInit(): void {
     // Seed sample data
@@ -173,6 +177,6 @@ export class ExpensesCategoryComponent {
 
   // ─────────────────────────────────── UTILS ───────────────────────────────────
   private generateId(): string {
-    return 'CAT' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5).toUpperCase();
+    return 'EX-' + Math.random().toString(36).substr(2, 6).toUpperCase();
   }
 }

@@ -22,7 +22,10 @@ export class SubscriptionPackagesModalComponent implements OnInit {
   mode: 'create' | 'edit' = 'create';
   private pkgToEdit?: SubscriptionPackage;
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(
+    private fb: FormBuilder,
+    private router: Router
+  ) {
     // Read data from router navigation state (set in list component)
     const nav = this.router.getCurrentNavigation();
     const state = (nav?.extras?.state || {}) as SubscriptionPackagesModalData;
@@ -105,7 +108,7 @@ export class SubscriptionPackagesModalComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/core/subscription-packages']);
+    this.router.navigate(['/core/finance/subscription-packages']);
   }
 
   submit(): void {
@@ -119,7 +122,7 @@ export class SubscriptionPackagesModalComponent implements OnInit {
     // TODO: call your API here (create or update), then navigate back.
     console.log('Saving package:', data);
 
-    this.router.navigate(['/core/subscription-packages'], {
+    this.router.navigate(['/core/finance/subscription-packages'], {
       state: { savedPackage: data, mode: this.mode },
     });
   }

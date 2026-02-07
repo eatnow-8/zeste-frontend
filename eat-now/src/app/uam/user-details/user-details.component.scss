@@ -8,28 +8,8 @@
 
   .section-header {
     margin: -24px -24px 24px -24px;
-    padding: 24px 24px 16px 24px;
+    padding: 32px 24px; // Increased padding for taller header
     border-bottom: 1px solid var(--card-border);
-
-    .btn-back-header {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid #edf2f7;
-      background: #fff;
-      color: var(--text-color);
-      font-size: 1.25rem;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      cursor: pointer;
-
-      &:hover {
-        background: #f7fafc;
-        border-color: var(--brand-primary);
-        color: var(--brand-primary);
-        transform: translateX(-4px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      }
-    }
 
     h2 {
       margin-bottom: 4px;

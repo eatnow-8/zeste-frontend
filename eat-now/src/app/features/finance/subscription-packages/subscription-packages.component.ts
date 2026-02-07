@@ -38,6 +38,12 @@ export class SubscriptionPackagesComponent implements OnInit {
   pageIndex = 0;
   pageSize = 5;
   pageSizeOptions = [5, 10, 25, 50, 100];
+  stats = {
+    total: 0,
+    active: 0,
+    premium: 0,
+    free: 0
+  };
 
   packages: SubscriptionPackage[] = [
     {
@@ -118,28 +124,20 @@ export class SubscriptionPackagesComponent implements OnInit {
     },
   ];
 
-  constructor(public router: Router, private api: ApiService) { }
+  constructor(
+    public router: Router,
+    private api: ApiService
+  ) { }
 
   ngOnInit(): void {
-    // Optional: handle data when you navigate back from the edit screen
-    const nav = this.router.getCurrentNavigation();
-    const state = (nav?.extras?.state || {}) as {
-      savedPackage?: SubscriptionPackage;
-      mode?: 'create' | 'edit';
-    };
+    this.calculateStats();
+  }
 
-    if (state.savedPackage) {
-      const p = state.savedPackage;
-      if (state.mode === 'edit') {
-        const idx = this.packages.findIndex((x) => x.id === p.id);
-        if (idx > -1) this.packages[idx] = p;
-      } else if (state.mode === 'create') {
-        const nextId = this.packages.length
-          ? Math.max(...this.packages.map((x) => x.id)) + 1
-          : 1;
-        this.packages.push({ ...p, id: nextId });
-      }
-    }
+  calculateStats(): void {
+    this.stats.total = this.packages.length;
+    this.stats.active = this.packages.filter(p => p.isActive).length;
+    this.stats.premium = this.packages.filter(p => p.planType === 'paid').length;
+    this.stats.free = this.packages.filter(p => p.planType === 'free').length;
   }
 
   get filteredPackages(): SubscriptionPackage[] {
@@ -165,6 +163,22 @@ export class SubscriptionPackagesComponent implements OnInit {
     this.pageIndex = 0;
   }
 
+  onFilter(): void {
+    // Basic cycling for 'status' filter conceptually if it existed, 
+    // or just a placeholder if no specific filter is selected yet.
+    // Let's implement active/inactive toggle for now.
+    const activeOnly = this.packages.every(p => p.isActive);
+    // This is just a conceptual placeholder matching the reference's "cycle" pattern
+    console.log('Filter clicked');
+  }
+
+  onReset(): void {
+    this.searchTerm = '';
+    this.pageIndex = 0;
+    this.pageSize = 5;
+    this.calculateStats();
+  }
+
   getPageNumbers(): number[] {
     const total = this.filteredPackages.length;
     const pages = Math.ceil(total / this.pageSize);
@@ -184,13 +198,13 @@ export class SubscriptionPackagesComponent implements OnInit {
   }
 
   openCreateModal(): void {
-    this.router.navigate(['/core/subscription-packages-modal'], {
+    this.router.navigate(['/core/finance/subscription-packages-modal'], {
       state: { mode: 'create' },
     });
   }
 
   openEditModal(pkg: SubscriptionPackage): void {
-    this.router.navigate(['/core/subscription-packages-modal'], {
+    this.router.navigate(['/core/finance/subscription-packages-modal'], {
       state: { mode: 'edit', value: pkg },
     });
   }

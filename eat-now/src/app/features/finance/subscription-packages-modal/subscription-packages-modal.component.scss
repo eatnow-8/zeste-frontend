@@ -4,9 +4,7 @@
   // Header Typography
   .brand-title {
     color: var(--brand-primary);
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    margin: 0;
   }
 
   // Outside Labels
@@ -31,6 +29,11 @@
     background: var(--card-background);
     transition: all 0.3s ease;
     overflow: hidden;
+    padding: 0 !important; // Ensure header touches edges
+
+    mat-card-content {
+      padding: 24px !important;
+    }
 
     &:hover {
       box-shadow: var(--shadow-md);
@@ -41,6 +44,10 @@
     border-radius: 12px;
     background: var(--card-background);
     border: 1px solid var(--card-border);
+
+    mat-card-content {
+      padding: 32px 24px !important; // Increased padding for taller header
+    }
   }
 
   .tenant-card-header {
@@ -161,15 +168,21 @@
 
     &.active {
       border-color: var(--brand-primary);
-      background: var(--brand-primary-light);
-      box-shadow: 0 0 0 1px var(--brand-primary);
+      background: rgba(0, 86, 193, 0.04);
+      box-shadow: 0 0 0 1px var(--brand-primary), 0 4px 12px rgba(0, 86, 193, 0.08);
 
       .plan-name {
         color: var(--brand-primary);
+        font-weight: 700;
       }
 
       .plan-icon {
         color: var(--brand-primary);
+        opacity: 1;
+      }
+
+      ::ng-deep .mat-mdc-radio-button .mdc-radio__outer-circle {
+        border-color: var(--brand-primary) !important;
       }
     }
 
@@ -187,28 +200,90 @@
   // Module Selection
   .module-selection-card {
     border: 1px solid var(--card-border);
-    border-radius: 8px;
-    background: var(--input-background);
-    padding: 8px 12px;
-    transition: all 0.2s;
+    border-radius: 10px;
+    background: #fff;
+    padding: 12px 16px;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
 
     &:hover {
       border-color: var(--brand-primary);
+      background: rgba(var(--brand-primary-rgb), 0.02);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     }
 
     &.selected {
-      background: var(--brand-primary-light);
-      border-color: var(--brand-primary);
+      background: #E6F4F1; // Very light teal
+      border-color: #12B393; // Secondary color
+      box-shadow: 0 4px 10px rgba(18, 179, 147, 0.15);
 
       .module-label {
-        color: var(--brand-primary);
+        color: #0A6F5B; // Darker teal for readability
         font-weight: 600;
+      }
+
+      ::ng-deep .mat-mdc-checkbox .mdc-checkbox__native-control:enabled:checked~.mdc-checkbox__background {
+        background-color: #12B393 !important;
+        border-color: #12B393 !important;
       }
     }
 
     .module-label {
-      font-size: 0.85rem;
+      font-size: 0.95rem;
       color: var(--text-color);
+      transition: all 0.2s;
+      margin: 0 !important;
+      line-height: 1 !important;
+      font-weight: 500;
+    }
+
+    ::ng-deep {
+      .mat-mdc-checkbox {
+        --mdc-checkbox-selected-icon-color: #fff;
+        display: flex !important;
+        align-items: center !important;
+        height: 24px !important;
+
+        .mdc-checkbox {
+          padding: 0 !important;
+          margin: 0 !important;
+          flex-shrink: 0;
+          width: 18px !important;
+          height: 18px !important;
+
+          .mdc-checkbox__native-control {
+            width: 18px !important;
+            height: 18px !important;
+            top: 0 !important;
+            left: 0 !important;
+          }
+
+          .mdc-checkbox__background {
+            top: 0 !important;
+            left: 0 !important;
+          }
+        }
+
+        .mdc-form-field {
+          display: flex !important;
+          align-items: center !important;
+          height: 100% !important;
+          line-height: 1 !important;
+        }
+
+        .mdc-label {
+          padding-left: 12px !important;
+          display: flex !important;
+          align-items: center !important;
+          height: 100% !important;
+          line-height: 1 !important;
+          margin: 0 !important;
+        }
+      }
     }
   }
 
