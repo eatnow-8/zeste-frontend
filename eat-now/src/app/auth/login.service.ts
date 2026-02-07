@@ -38,6 +38,7 @@ export class LoginService {
   private readonly FORCE_PASSWORD_CHANGE_KEY = 'zeste_force_pwd_change';
   private readonly LOGIN_PWD_KEY = 'zeste_login_pwd';
   private readonly CLIENT_ID_KEY = 'zeste_client_id';
+  private readonly CHILD_ID_KEY = 'zeste_child_id';
 
   private expirationTimer: any;
 
@@ -123,11 +124,17 @@ export class LoginService {
         sessionStorage.setItem(this.CLIENT_ID_KEY, decodedToken.clientId);
       }
 
+      // Store child ID from token if present (for branch/child hostel)
+      if (decodedToken.childId) {
+        sessionStorage.setItem(this.CHILD_ID_KEY, decodedToken.childId);
+      }
+
       const userSession: UserSession = {
         username: decodedToken.sub,
         token: data.token,
         roles: userRoles,
         clientId: decodedToken.clientId,
+        childId: decodedToken.childId,
         issuedAt: new Date(decodedToken.iat * 1000),
         expiresAt: new Date(decodedToken.exp * 1000),
         forcePasswordChange: data.forcePasswordChange
@@ -276,6 +283,7 @@ export class LoginService {
     sessionStorage.removeItem(this.USER_SESSION_KEY);
     sessionStorage.removeItem(this.FORCE_PASSWORD_CHANGE_KEY);
     sessionStorage.removeItem(this.CLIENT_ID_KEY);
+    sessionStorage.removeItem(this.CHILD_ID_KEY);
     sessionStorage.removeItem(this.LOGIN_PWD_KEY);
 
     // Update auth state

@@ -220,7 +220,8 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       state: ['', Validators.required],
       pincode: ['', [Validators.required, Validators.pattern(this.validationPatterns.ADDRESS.PINCODE)]],
       googleMapsLink: ['', [Validators.pattern(this.validationPatterns.URL.GOOGLE_MAPS)]],
-      contactEmail: ['', Validators.email]
+      contactEmail: ['', Validators.email],
+      hasBranches: [false] // Does this client have multiple hostel locations
     });
 
     // License Form - Using common validation patterns
@@ -377,6 +378,12 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
         next: (response: ClientOnboardingResponse) => {
           this.saving = false;
           if (response.success) {
+            // Store hasBranches preference for future use (when backend supports it)
+            const hasBranches = this.hostelForm.get('hasBranches')?.value;
+            if (hasBranches) {
+              sessionStorage.setItem('zeste_has_branches', 'true');
+            }
+
             this.snackBar.open(this.errorMessages.SUCCESS.SUBMIT, 'Close', {
               duration: 3000,
               panelClass: ['success-snackbar']

@@ -49,6 +49,7 @@ export interface DecodedToken {
     sub: string;                // Username/Subject
     roles: string[];            // User roles
     clientId: string;           // Client identifier
+    childId?: string;           // Child hostel identifier (for branch management)
     iat: number;                // Issued at timestamp
     exp: number;                // Expiration timestamp
 }
@@ -62,6 +63,7 @@ export interface UserSession {
     token: string;
     roles: string[];
     clientId: string;
+    childId?: string;           // Child hostel identifier (for branch management)
     issuedAt: Date;
     expiresAt: Date;
     forcePasswordChange: boolean;

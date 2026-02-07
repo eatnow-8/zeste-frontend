@@ -207,6 +207,18 @@
                                 </div>
                             </div>
 
+                            <!-- Multiple Branches Question -->
+                            <div class="branches-toggle-box mt-4">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <h4 class="mb-0">Do you have multiple hostel locations/branches?</h4>
+                                        <p class="text-muted small mb-0">Enable this if you operate more than one hostel
+                                            location</p>
+                                    </div>
+                                    <mat-slide-toggle formControlName="hasBranches" color="primary"></mat-slide-toggle>
+                                </div>
+                            </div>
+
                             <div class="photo-upload-section">
                                 <label class="field-label">Hostel Photos</label>
                                 <div class="upload-area" (click)="photoInput.click()" matRipple>

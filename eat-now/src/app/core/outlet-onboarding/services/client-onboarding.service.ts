@@ -298,6 +298,11 @@ export class ClientOnboardingService {
                 pincode: hostelData.pincode,
                 hostelPhotos: photoUrls,
 
+                // Branch Configuration - TODO: Add when backend supports it
+                // hasBranches: hostelData.hasBranches || false,
+                // NOTE: The UI toggle is kept for future use, but value is stored in sessionStorage
+                // and will be sent to backend once the API is updated to accept this field
+
                 // Property & License
                 propertyOwnership: licenseData.propertyType,
                 foodLicenseFssai: licenseData.hasFoodLicense ? licenseData.fssaiNumber : undefined,

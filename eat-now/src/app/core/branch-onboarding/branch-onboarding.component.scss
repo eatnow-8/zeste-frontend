@@ -1,0 +1,129 @@
+.branch-onboarding-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+
+    .onboarding-card {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+        mat-card-header {
+            margin-bottom: 24px;
+
+            mat-card-title {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                font-size: 24px;
+                font-weight: 600;
+
+                mat-icon {
+                    font-size: 32px;
+                    width: 32px;
+                    height: 32px;
+                }
+            }
+
+            mat-card-subtitle {
+                margin-top: 8px;
+                margin-left: 44px;
+                color: rgba(0, 0, 0, 0.6);
+            }
+        }
+
+        mat-card-content {
+            padding: 0 20px;
+        }
+
+        mat-card-actions {
+            padding: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid rgba(0, 0, 0, 0.12);
+            margin-top: 24px;
+
+            button {
+                min-width: 120px;
+
+                .spinner {
+                    display: inline-block;
+                    margin-right: 8px;
+                }
+            }
+        }
+    }
+
+    .branch-form {
+        .form-section {
+            margin-bottom: 32px;
+
+            .section-title {
+                font-size: 18px;
+                font-weight: 600;
+                margin-bottom: 16px;
+                color: rgba(0, 0, 0, 0.87);
+                padding-bottom: 8px;
+                border-bottom: 2px solid #3f51b5;
+            }
+
+            .form-row {
+                margin-bottom: 16px;
+
+                &.two-columns {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 16px;
+                }
+
+                .full-width {
+                    width: 100%;
+                }
+            }
+        }
+    }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+    .branch-onboarding-container {
+        margin: 20px auto;
+        padding: 10px;
+
+        .onboarding-card {
+            mat-card-header {
+                mat-card-title {
+                    font-size: 20px;
+
+                    mat-icon {
+                        font-size: 28px;
+                        width: 28px;
+                        height: 28px;
+                    }
+                }
+            }
+
+            mat-card-content {
+                padding: 0 10px;
+            }
+
+            mat-card-actions {
+                flex-wrap: wrap;
+
+                button {
+                    flex: 1;
+                    min-width: 100px;
+                }
+            }
+        }
+
+        .branch-form {
+            .form-section {
+                .form-row {
+                    &.two-columns {
+                        grid-template-columns: 1fr;
+                    }
+                }
+            }
+        }
+    }
+}

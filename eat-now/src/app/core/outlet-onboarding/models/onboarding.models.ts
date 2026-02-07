@@ -36,6 +36,9 @@ export interface ClientOnboardingRequest {
         pincode: string;
         hostelPhotos?: string[];
 
+        // Branch Configuration
+        hasBranches?: boolean; // Does this client have multiple hostel locations/branches
+
         // Property & License
         propertyOwnership: PropertyOwnership;
         foodLicenseFssai?: string;

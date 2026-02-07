@@ -1,0 +1,10 @@
+<div class="preference-dropdown-container" *ngIf="showDropdown">
+    <mat-form-field appearance="outline" class="preference-field">
+        <mat-label>View Preference</mat-label>
+        <mat-select [(ngModel)]="selectedPreference" (selectionChange)="onPreferenceChange()" class="preference-select">
+            <mat-option *ngFor="let option of preferenceOptions" [value]="option.value">
+                {{ option.label }}
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+</div>
