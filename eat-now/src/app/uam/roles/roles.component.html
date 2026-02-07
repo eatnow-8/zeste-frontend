@@ -2,7 +2,7 @@
 <div class="page-container">
   <section class="case-card">
     <!-- Header & Toolbar -->
-    <div class="d-flex align-items-center justify-content-between mb-3 page-header">
+    <div class="page-header d-flex align-items-center justify-content-between">
       <p class="mb-0 f-18-m text-high-contrast page-header-title">
         Roles Details
       </p>
@@ -28,8 +28,6 @@
       </div>
     </div>
 
-    <div class="toolbar-divider"></div>
-
     <!-- Table -->
     <div class="table-container mat-elevation-z0" [class.loading-shade]="loading"
       style="position: relative; min-height: 200px;">
@@ -51,7 +49,7 @@
         <ng-container matColumnDef="privilegesCount">
           <th mat-header-cell *matHeaderCellDef>Privileges</th>
           <td mat-cell *matCellDef="let role" class="f-14-r">
-            <span class="badge bg-soft-primary text-primary px-2 py-1">
+            <span class="bg-soft-brand-secondary text-brand-secondary px-3 py-1 rounded-pill f-14-r">
               {{ role.privilegeIds?.length || 0 }} Privileges
             </span>
           </td>

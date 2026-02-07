@@ -3091,6 +3091,15 @@ select.form-select,
   }
 }
 
+/* Secondary Text & Background Utilities */
+.text-brand-secondary {
+  color: var(--brand-secondary) !important;
+}
+
+.bg-soft-brand-secondary {
+  background-color: var(--brand-secondary-light) !important;
+}
+
 /* Global Back Button Styling (Matches Onboarding) */
 .back-icon-btn {
   background: #f8fafc !important; // Exact standard from Hostel Onboarding
