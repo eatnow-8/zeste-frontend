@@ -2,7 +2,7 @@ import { Component, Input, OnInit, OnDestroy, HostListener } from '@angular/core
 import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
 import { filter, takeUntil, map, startWith } from 'rxjs/operators';
-import { BreadcrumbItem } from '../../common-library/breadcrumb.modal';
+import { BreadcrumbItem } from '../../common-library/breadcrumb.model';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 
 

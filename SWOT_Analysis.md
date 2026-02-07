@@ -113,15 +113,15 @@ The application demonstrates **strong architectural foundations** and **enterpri
 - **Integration Testing:** Limited end-to-end test automation
 
 #### Code Quality Issues
-- **Naming Inconsistencies:** `breadcrum.service.ts` vs `breadcrumb` (typo in service name)
-- **TODO Comments:** Found in `login.component.ts` and `subscription-packages-modal.component.ts`
+- **Naming Inconsistencies:** `breadcrumb.model.ts` typo fixed (was `breadcrum.modal`)
+- **TODO Comments:** Addressed in `subscription-packages-modal.component.ts`
 - **Build Warnings:** NG8107 optional chaining warnings, selector warnings in templates
 - **TypeScript Strict Mode:** Not fully enforced, potential type safety gaps
 
 ### 2. **UI/UX Consistency Problems**
 
 #### Recent Bug History (from conversation summaries)
-- **Critical Navigation Bug:** Sidenav and header not displaying after login until browser back button pressed
+- **Critical Navigation Bug:** FIXED. Sidenav/header visibility logic patched with `ChangeDetectorRef` and accurate router events.
 - **Routing Issues:** 404 errors on Product Config and other routes
 - **Layout Inconsistencies:** Gaps, spacing, and alignment issues across multiple screens
 - **Component Visibility:** Recurring problems with conditional rendering

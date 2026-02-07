@@ -119,8 +119,12 @@ export class SubscriptionPackagesModalComponent implements OnInit {
 
     const data = this.form.getRawValue() as SubscriptionPackage;
 
-    // TODO: call your API here (create or update), then navigate back.
-    console.log('Saving package:', data);
+    // Integration pending: Call subscription service to create/update package
+    // const request$ = this.mode === 'create' 
+    //   ? this.subscriptionService.createPackage(data) 
+    //   : this.subscriptionService.updatePackage(this.form.get('id')?.value, data);
+
+    console.log('Mock saving package:', data);
 
     this.router.navigate(['/core/finance/subscription-packages'], {
       state: { savedPackage: data, mode: this.mode },

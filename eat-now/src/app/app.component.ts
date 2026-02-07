@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, ChangeDetectorRef } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Subject } from 'rxjs';
@@ -70,7 +70,8 @@ export class AppComponent implements OnInit, OnDestroy {
     public postService: ApiService,
     private theme: ThemeService,
     public layout: LayoutService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private cdr: ChangeDetectorRef
   ) {
     // Internationalization Init
     this.translate.addLangs(['en', 'hi']);
@@ -107,7 +108,10 @@ export class AppComponent implements OnInit, OnDestroy {
         this.isAuthenticated = isLoggedIn;
 
         // Add small delay to ensure router has started navigation before calculating flags
-        setTimeout(() => this.updateLayoutFlags(), 50);
+        setTimeout(() => {
+          this.updateLayoutFlags();
+          this.cdr.detectChanges(); // Force update after delay
+        }, 50);
 
         const url = this.router.url;
         const isLandingPage = url === '/' || url === '' || url.includes('landing-page');
@@ -118,11 +122,11 @@ export class AppComponent implements OnInit, OnDestroy {
       });
   }
 
-  private updateLayoutFlags(): void {
-    // Priority: Real router URL, then fallback to window.location.pathname for refresh cases
-    const url = this.router.url && this.router.url !== '/'
+  private updateLayoutFlags(currentUrl?: string): void {
+    // Priority: Explicit URL argument, Real router URL, then fallback to window.location.pathname
+    const url = currentUrl || (this.router.url && this.router.url !== '/'
       ? this.router.url
-      : window.location.pathname;
+      : window.location.pathname);
 
     this.isAuthPage = url.includes('/auth/');
     this.isTenantView = url.includes('/core/tenant-') && !url.includes('/core/tenant-management');
@@ -228,11 +232,13 @@ export class AppComponent implements OnInit, OnDestroy {
   private subscribeToRouteChanges(): void {
     this.router.events
       .pipe(
-        filter(event => event instanceof NavigationEnd),
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
         takeUntil(this.destroy$)
       )
-      .subscribe((event: any) => {
-        this.updateLayoutFlags();
+      .subscribe((event) => {
+        // Use the actual post-redirect URL for accurate layout flags
+        this.updateLayoutFlags(event.urlAfterRedirects);
+        this.cdr.detectChanges(); // Safe to update view here after navigation
 
         // Auto-close only on mobile after navigation
         if (this.isMobile && !this.sidebarCollapsed) {

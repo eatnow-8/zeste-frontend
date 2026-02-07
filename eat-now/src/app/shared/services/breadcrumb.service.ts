@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { filter, distinctUntilChanged } from 'rxjs/operators';
-import { BreadcrumbItem } from '../../common-library/breadcrumb.modal';
+import { BreadcrumbItem } from '../../common-library/breadcrumb.model';
 
 @Injectable({
   providedIn: 'root'
