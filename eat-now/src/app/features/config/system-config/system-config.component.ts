@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { DynamicFieldService, DynamicField } from '../../../shared/services/dynamic-field.service';
 import { ThemeService } from '../../../shared/services/theme.service';
+import { Router } from '@angular/router';
 
 interface ConfigStep {
   id: number;
@@ -28,10 +29,9 @@ export class SystemConfigComponent implements OnInit {
     { id: 6, title: 'Security & Backup', subtitle: 'Keys & DB Maintenance', icon: 'bi bi-shield-lock-fill', status: 'pending' },
     { id: 7, title: 'Distribution', subtitle: 'PWA & Desktop Apps', icon: 'bi bi-cloud-download-fill', status: 'pending' },
     { id: 8, title: 'Hostel Settings', subtitle: 'Hostel profile & rules', icon: 'bi bi-building-fill', status: 'pending' },
-    { id: 9, title: 'Tenant Protocol', subtitle: 'Application & UI workflows', icon: 'bi bi-person-badge-fill', status: 'pending' }
+    { id: 9, title: 'Tenant Protocol', subtitle: 'Application & UI workflows', icon: 'bi bi-person-badge-fill', status: 'pending' },
+    { id: 10, title: 'Languages', subtitle: 'Translation & Multi-lingual', icon: 'bi bi-translate', status: 'pending' }
   ];
-
-
 
   // IDENTITY SETTINGS
   identitySettings = {
@@ -128,12 +128,67 @@ export class SystemConfigComponent implements OnInit {
     guestChargePerNight: 500
   };
 
+  // LANGUAGES
+  languageSettings = {
+    defaultLanguage: 'English (US)',
+    supportedLanguages: [
+      { code: 'en', name: 'English (US)', status: 'active', isDefault: true },
+      { code: 'hi', name: 'Hindi', status: 'active', isDefault: false },
+      { code: 'te', name: 'Telugu', status: 'active', isDefault: false },
+      { code: 'fr', name: 'French', status: 'pending', isDefault: false }
+    ],
+    autoTranslate: false,
+    googleApiKey: ''
+  };
+
+  availableLanguages = [
+    { code: 'en', name: 'English (US)' },
+    { code: 'en-IN', name: 'English (India)' },
+    { code: 'te', name: 'Telugu' },
+    { code: 'hi', name: 'Hindi' },
+    { code: 'es', name: 'Spanish' },
+    { code: 'fr', name: 'French' },
+    { code: 'de', name: 'German' },
+    { code: 'ar', name: 'Arabic' }
+  ];
+
   dynamicFields: DynamicField[] = [];
+  showAddLangForm = false;
+  newLangCode = '';
+  saving = false;
 
   constructor(
     private fieldService: DynamicFieldService,
-    private theme: ThemeService
+    private theme: ThemeService,
+    private router: Router
   ) { }
+
+  removeLanguage(code: string) {
+    this.languageSettings.supportedLanguages =
+      this.languageSettings.supportedLanguages.filter(l => l.code !== code);
+  }
+
+  toggleAddLangForm() {
+    this.showAddLangForm = !this.showAddLangForm;
+    this.newLangCode = '';
+  }
+
+  addLanguage() {
+    const lang = this.availableLanguages.find(l => l.code === this.newLangCode);
+    if (lang && !this.languageSettings.supportedLanguages.find(l => l.code === lang.code)) {
+      this.languageSettings.supportedLanguages.push({
+        code: lang.code,
+        name: lang.name,
+        status: 'pending',
+        isDefault: false
+      });
+      this.toggleAddLangForm();
+    }
+  }
+
+  navigateToDashboard() {
+    this.router.navigate(['/dashboard']);
+  }
 
   ngOnInit(): void {
     this.themeState = this.theme.getState();
@@ -177,8 +232,6 @@ export class SystemConfigComponent implements OnInit {
     this.themeState.mode = mode;
   }
 
-
-
   setFontFamily(font: string): void {
     this.theme.setFontFamily(font);
     this.themeState.fontFamily = font;
@@ -193,9 +246,8 @@ export class SystemConfigComponent implements OnInit {
       security: this.securitySettings,
       dist: this.distSettings,
       hostel: this.hostelSettings,
-      tenant: this.tenantSettings
+      tenant: this.tenantSettings,
+      language: this.languageSettings
     });
   }
 }
-
-
