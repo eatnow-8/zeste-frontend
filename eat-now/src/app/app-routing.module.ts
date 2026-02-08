@@ -2,11 +2,9 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { authGuard } from './auth/auth.guard';
 import { HomeComponent } from './home/home.component';
-import { ThemeConfigComponent } from './features/config/theme-config/theme-config.component';
 import { SystemConfigComponent } from './features/config/system-config/system-config.component';
 import { ProductConfigComponent } from './features/config/product-config/product-config.component';
 import { PaymentConfigComponent } from './features/config/payment-config/payment-config.component';
-import { DynamicInputsComponent } from './features/config/dynamic-inputs/dynamic-inputs.component';
 
 const routes: Routes = [
   { path: '', loadChildren: () => import('./auth/auth.module').then(m => m.AuthModule), data: { breadcrumb: false } },
@@ -37,11 +35,9 @@ const routes: Routes = [
     path: 'features/config',
     canActivate: [authGuard],
     children: [
-      { path: 'theme-config', component: ThemeConfigComponent, data: { breadcrumb: 'Theme Config' } },
-      { path: 'system-config', component: SystemConfigComponent, data: { breadcrumb: 'System Config' } },
-      { path: 'product-config', component: ProductConfigComponent, data: { breadcrumb: 'Product Config' } },
-      { path: 'payment-config', component: PaymentConfigComponent, data: { breadcrumb: 'Payment Integration' } },
-      { path: 'dynamic-inputs', component: DynamicInputsComponent, data: { breadcrumb: 'Dynamic Inputs' } },
+      { path: 'system-config', component: SystemConfigComponent, data: { breadcrumb: 'System' } },
+      { path: 'product-config', component: ProductConfigComponent, data: { breadcrumb: 'Product' } },
+      { path: 'payment-config', component: PaymentConfigComponent, data: { breadcrumb: 'Payments' } },
     ]
   },
   {

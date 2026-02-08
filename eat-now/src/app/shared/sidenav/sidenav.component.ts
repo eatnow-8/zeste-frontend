@@ -148,9 +148,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       items: [
         { title: 'NAV.PRODUCT_CONFIG', route: '/features/config/product-config' },
         { title: 'NAV.SYSTEM_CONFIG', route: '/features/config/system-config' },
-        { title: 'NAV.PAYMENT_CONFIG', route: '/features/config/payment-config' },
-        { title: 'NAV.THEME_CONFIG', route: '/features/config/theme-config' },
-        { title: 'NAV.DYNAMIC_INPUTS', route: '/features/config/dynamic-inputs' }
+        { title: 'NAV.PAYMENT_CONFIG', route: '/features/config/payment-config' }
       ]
     }
   ];

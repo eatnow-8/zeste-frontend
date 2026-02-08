@@ -51,11 +51,9 @@
         "BILLING_HISTORY": "Billing History",
         "TENANTS_PORTAL": "Tenants Portal",
         "CONFIG": "Configuration",
-        "PRODUCT_CONFIG": "Product Config",
-        "SYSTEM_CONFIG": "System Config",
-        "PAYMENT_CONFIG": "Payment Integration",
-        "THEME_CONFIG": "Theme Config",
-        "DYNAMIC_INPUTS": "Dynamic Inputs",
+        "PRODUCT_CONFIG": "Product",
+        "SYSTEM_CONFIG": "System",
+        "PAYMENT_CONFIG": "Payments",
         "AUDIT_LOGS": "Audit Logs",
         "ANNOUNCEMENTS": "Announcements",
         "COMPLAINTS": "My Complaints",
@@ -63,7 +61,7 @@
         "SETTINGS": "Settings"
     },
     "PRODUCT_CONFIG": {
-        "TITLE": "Product Configuration",
+        "TITLE": "Product",
         "DESCRIPTION": "Manage your product settings and variants",
         "ADD_NEW": "Add New Product",
         "PRODUCT_NAME": "Product Name",
@@ -72,27 +70,20 @@
         "AVAILABILITY": "Availability"
     },
     "SYSTEM_CONFIG": {
-        "TITLE": "System Configuration",
-        "DESCRIPTION": "Configure core system parameters",
+        "TITLE": "System",
+        "DESCRIPTION": "Manage core system parameters",
         "LANGUAGE": "Language",
         "TIMEZONE": "Timezone",
         "CURRENCY": "Currency"
     },
     "PAYMENT_CONFIG": {
-        "TITLE": "Payment Integration",
-        "DESCRIPTION": "Configure third-party payment gateways",
+        "TITLE": "Payments",
+        "DESCRIPTION": "Manage third-party payment gateways",
         "GATEWAY": "Payment Gateway",
         "API_KEY": "API Key",
         "SECRET_KEY": "Secret Key",
         "MODE": "Mode",
         "SANDBOX": "Sandbox",
         "PRODUCTION": "Production"
-    },
-    "THEME_CONFIG": {
-        "TITLE": "Theme Configuration",
-        "DESCRIPTION": "Personalize your application appearance",
-        "PRIMARY_COLOR": "Primary Color",
-        "DARK_MODE": "Dark Mode",
-        "FONT_FAMILY": "Font Family"
     }
 }

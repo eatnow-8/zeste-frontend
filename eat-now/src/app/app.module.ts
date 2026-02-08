@@ -17,11 +17,9 @@ import { ServiceWorkerModule } from '@angular/service-worker';
 // i18n
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { provideTranslateHttpLoader, TranslateHttpLoader } from '@ngx-translate/http-loader';
-import { ThemeConfigComponent } from './features/config/theme-config/theme-config.component';
 import { SystemConfigComponent } from './features/config/system-config/system-config.component';
 import { ProductConfigComponent } from './features/config/product-config/product-config.component';
 import { PaymentConfigComponent } from './features/config/payment-config/payment-config.component';
-import { DynamicInputsComponent } from './features/config/dynamic-inputs/dynamic-inputs.component';
 
 Chart.register(...registerables);
 
@@ -29,11 +27,9 @@ Chart.register(...registerables);
   declarations: [
     AppComponent,
     HomeComponent,
-    ThemeConfigComponent,
     SystemConfigComponent,
     ProductConfigComponent,
-    PaymentConfigComponent,
-    DynamicInputsComponent
+    PaymentConfigComponent
   ],
   imports: [
     BrowserModule,
