@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../common-library/services/api.service';
 import { APIPath } from '../../../common-library/api-enum';
+import { PreferenceService } from '../../../common-library/services/preference.service';
 
 export type MenuType = 'WEEKLY' | 'DATE';
 export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
@@ -23,7 +24,10 @@ export interface HostelMenuRequest {
 })
 export class HostelMenuService {
 
-    constructor(private apiService: ApiService) { }
+    constructor(
+        private apiService: ApiService,
+        private preferenceService: PreferenceService
+    ) { }
 
     /**
      * Save a new hostel menu (Weekly or Date based)
@@ -40,7 +44,13 @@ export class HostelMenuService {
      * @param size Page size
      */
     listMenu(page: number, size: number): Observable<any> {
-        const request = { requestObject: { page, size } };
+        const request = {
+            preference: this.preferenceService.getPreferenceValue(),
+            requestObject: {
+                page,
+                size
+            }
+        };
         return this.apiService.doPost(APIPath.HOSTEL_MENU_LIST, request);
     }
 

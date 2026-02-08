@@ -19,12 +19,12 @@ export enum APIPath {
     UAM_PRIVILEGES_GET_ALL = "/privileges/get-all",
 
     // Client Onboarding - Zeste Core
-    CLIENT_ONBOARDING_CREATE = "/zestecore/onboarding/create",
-    CLIENT_ONBOARDING_UPDATE = "/zestecore/onboarding/update",
-    CLIENT_ONBOARDING_INQUIRY = "/zestecore/onboarding/get",
-    CLIENT_ONBOARDING_UPLOAD_PHOTOS = "/zestecore/onboarding/upload-photos",
-    CLIENT_ONBOARDING_UPLOAD_DOCUMENT = "/zestecore/onboarding/upload-document",
-    CLIENT_ONBOARDING_GET_ALL = "/zestecore/onboarding/all",
+    CLIENT_ONBOARDING_CREATE = "/onboarding/create",
+    CLIENT_ONBOARDING_UPDATE = "/onboarding/update",
+    CLIENT_ONBOARDING_INQUIRY = "/onboarding/get",
+    CLIENT_ONBOARDING_UPLOAD_PHOTOS = "/onboarding/upload-photos",
+    CLIENT_ONBOARDING_UPLOAD_DOCUMENT = "/onboarding/upload-document",
+    CLIENT_ONBOARDING_GET_ALL = "/onboarding/all",
 
     // CATEGORY
     CREATE_CATEGORY = "/category/save",
@@ -64,57 +64,57 @@ export enum APIPath {
     INQ_STOCK_MOVEMENT = "/stock/findById",
 
     // FLOOR
-    CREATE_FLOOR = "/zestecore/floors/create",
-    UPDATE_FLOOR = "/zestecore/floors/update",
-    GETALL_FLOOR = "/zestecore/floors/all",
-    SEARCH_FLOOR = "/zestecore/floors/search",
+    CREATE_FLOOR = "/floors/create",
+    UPDATE_FLOOR = "/floors/update",
+    GETALL_FLOOR = "/floors/all",
+    SEARCH_FLOOR = "/floors/search",
 
     // ROOM TYPE
-    ROOM_TYPE_CREATE = "/zestecore/room-types/create",
-    ROOM_TYPE_UPDATE = "/zestecore/room-types/update",
-    ROOM_TYPE_GET_ALL = "/zestecore/room-types/all",
-    ROOM_TYPE_SEARCH = "/zestecore/room-types/search",
+    ROOM_TYPE_CREATE = "/room-types/create",
+    ROOM_TYPE_UPDATE = "/room-types/update",
+    ROOM_TYPE_GET_ALL = "/room-types/all",
+    ROOM_TYPE_SEARCH = "/room-types/search",
 
     // AMENITIES
-    AMENITY_CREATE = "/zestecore/amenities/create",
-    AMENITY_UPDATE = "/zestecore/amenities/update",
-    AMENITY_GET_ALL = "/zestecore/amenities/all",
-    AMENITY_SEARCH = "/zestecore/amenities/search",
+    AMENITY_CREATE = "/amenities/create",
+    AMENITY_UPDATE = "/amenities/update",
+    AMENITY_GET_ALL = "/amenities/all",
+    AMENITY_SEARCH = "/amenities/search",
 
     // ROOMS
-    ROOM_CREATE = "/zestecore/rooms/create",
-    ROOM_UPDATE = "/zestecore/rooms/update",
-    ROOM_GET_ALL = "/zestecore/rooms/all",
-    ROOM_SEARCH = "/zestecore/rooms/search",
+    ROOM_CREATE = "/rooms/create",
+    ROOM_UPDATE = "/rooms/update",
+    ROOM_GET_ALL = "/rooms/all",
+    ROOM_SEARCH = "/rooms/search",
 
     // BEDS
-    BED_GET_ALL = "/zestecore/beds/all",
-    BED_UPDATE = "/zestecore/beds/update",
-    BED_SEARCH = "/zestecore/beds/search",
+    BED_GET_ALL = "/beds/all",
+    BED_UPDATE = "/beds/update",
+    BED_SEARCH = "/beds/search",
 
     // MEAL TYPE
-    MEAL_TYPE_SAVE = "/zestecore/mealtype/save",
-    MEAL_TYPE_UPDATE = "/zestecore/mealtype/update",
-    MEAL_TYPE_LIST = "/zestecore/mealtype/list",
-    MEAL_TYPE_INQUIRY = "/zestecore/mealtype/inquiry",
+    MEAL_TYPE_SAVE = "/mealtype/save",
+    MEAL_TYPE_UPDATE = "/mealtype/update",
+    MEAL_TYPE_LIST = "/mealtype/list",
+    MEAL_TYPE_INQUIRY = "/mealtype/inquiry",
 
     // MENU ITEM
-    MENU_ITEM_SAVE = "/zestecore/menuitem/save",
-    MENU_ITEM_UPDATE = "/zestecore/menuitem/update",
-    MENU_ITEM_LIST = "/zestecore/menuitem/list",
-    MENU_ITEM_INQUIRY = "/zestecore/menuitem/inquiry",
+    MENU_ITEM_SAVE = "/menuitem/save",
+    MENU_ITEM_UPDATE = "/menuitem/update",
+    MENU_ITEM_LIST = "/menuitem/list",
+    MENU_ITEM_INQUIRY = "/menuitem/inquiry",
 
     // HOSTEL MENU (Weekly/Date)
-    HOSTEL_MENU_SAVE = "/zestecore/hostelmenu/save",
-    HOSTEL_MENU_LIST = "/zestecore/hostelmenu/list",
-    HOSTEL_MENU_INQUIRY = "/zestecore/hostelmenu/inquiry",
-    HOSTEL_MENU_SEARCH = "/zestecore/hostelmenu/search",
-    HOSTEL_MENU_UPDATE = "/zestecore/hostelmenu/update",
+    HOSTEL_MENU_SAVE = "/hostelmenu/save",
+    HOSTEL_MENU_LIST = "/hostelmenu/list",
+    HOSTEL_MENU_INQUIRY = "/hostelmenu/inquiry",
+    HOSTEL_MENU_SEARCH = "/hostelmenu/search",
+    HOSTEL_MENU_UPDATE = "/hostelmenu/update",
 
     // TENANTS
-    TENANT_CREATE = "/zestecore/tenants/create",
-    TENANT_INQUIRY = "/zestecore/tenants/inquiry",
-    TENANT_LIST = "/zestecore/tenants/list",
-    TENANT_UPDATE = "/zestecore/tenants/update",
-    TENANT_SEARCH = "/zestecore/tenants/search",
+    TENANT_CREATE = "/tenants/create",
+    TENANT_INQUIRY = "/tenants/inquiry",
+    TENANT_LIST = "/tenants/list",
+    TENANT_UPDATE = "/tenants/update",
+    TENANT_SEARCH = "/tenants/search",
 }

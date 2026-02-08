@@ -4,6 +4,7 @@
  */
 
 export interface UamRequest {
+    preference?: string;
     requestObject: {
         page: number;
         size: number;
@@ -29,6 +30,7 @@ export interface UamUser {
     email: string;
     active?: boolean;
     clientId: string;
+    childClientId?: string;
     roleNames: string[];
     firstTimeLogin?: boolean;
     forcePasswordChange?: boolean;
@@ -49,6 +51,12 @@ export interface UamUserInquiryRequest {
     };
 }
 
+export interface UamUserInquiryByIdRequest {
+    requestObject: {
+        id: string;
+    };
+}
+
 export interface UamSingleUserResponse {
     data: UamUser;
     message: string;
@@ -61,6 +69,14 @@ export interface UamRole {
     roleName: string;
     description: string;
     privilegeIds: string[];
+    clientId?: string;
+    childClientId?: string | null;
+}
+
+export interface UamRoleInquiryByIdRequest {
+    requestObject: {
+        id: string;
+    };
 }
 
 export interface UamPrivilege {

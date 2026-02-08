@@ -4,6 +4,7 @@ import { Observable, throwError, BehaviorSubject } from 'rxjs';
 import { catchError, tap, finalize } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import { TokenService } from '../../../common-library/services/token.service';
+import { PreferenceService } from '../../../common-library/services/preference.service';
 import { APIPath } from '../../../common-library/api-enum';
 import {
     ClientOnboardingRequest,
@@ -40,7 +41,8 @@ export class ClientOnboardingService {
 
     constructor(
         private http: HttpClient,
-        private tokenService: TokenService
+        private tokenService: TokenService,
+        private preferenceService: PreferenceService
     ) { }
 
     /**
@@ -55,7 +57,7 @@ export class ClientOnboardingService {
      * Includes Bearer token and X-CLIENT-ID header
      * @param useOnboardingClientId - If true, uses fixed onboarding client ID
      */
-    private createHttpHeaders(useOnboardingClientId: boolean = true): HttpHeaders {
+    private createHttpHeaders(useOnboardingClientId: boolean = true, skipClientId: boolean = false): HttpHeaders {
         let headers = new HttpHeaders({
             'Content-Type': 'application/json; charset=utf-8'
         });
@@ -67,14 +69,16 @@ export class ClientOnboardingService {
         }
 
         // Add X-CLIENT-ID header for onboarding
-        // During onboarding, we use a fixed client ID since user doesn't have their own yet
-        if (useOnboardingClientId) {
-            headers = headers.set('X-CLIENT-ID', this.ONBOARDING_CLIENT_ID);
-        } else {
-            // For other requests, get client ID from token
-            const clientId = this.tokenService.getClientId();
-            if (clientId) {
-                headers = headers.set('X-CLIENT-ID', clientId);
+        if (!skipClientId) {
+            // During onboarding, we use a fixed client ID since user doesn't have their own yet
+            if (useOnboardingClientId) {
+                headers = headers.set('X-CLIENT-ID', this.ONBOARDING_CLIENT_ID);
+            } else {
+                // For other requests, get client ID from token
+                const clientId = this.tokenService.getClientId();
+                if (clientId) {
+                    headers = headers.set('X-CLIENT-ID', clientId);
+                }
             }
         }
 
@@ -106,7 +110,7 @@ export class ClientOnboardingService {
      * @returns Observable with onboarding response
      */
     submitOnboarding(onboardingData: ClientOnboardingRequest): Observable<ClientOnboardingResponse> {
-        const apiUrl = `${this.getZesteApiBaseUrl()}/onboarding/create`;
+        const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_CREATE}`;
 
         this.loadingSubject.next(true);
 
@@ -202,6 +206,7 @@ export class ClientOnboardingService {
         const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_GET_ALL}`;
 
         const requestBody: GetAllOnboardingRequest = {
+            preference: this.preferenceService.getPreferenceValue(),
             requestObject: {
                 page: request.page,
                 size: request.size
@@ -211,7 +216,7 @@ export class ClientOnboardingService {
         this.loadingSubject.next(true);
 
         return this.http.post<GetAllOnboardingResponse>(apiUrl, requestBody, {
-            headers: this.createHttpHeaders(false) // Use token's client ID for listing
+            headers: this.createHttpHeaders(false, true) // Don't use client ID for listing
         }).pipe(
             catchError(error => this.handleError(error)),
             finalize(() => this.loadingSubject.next(false))
@@ -225,7 +230,7 @@ export class ClientOnboardingService {
      * @returns Observable with file upload response
      */
     uploadHostelPhotos(files: File[]): Observable<FileUploadResponse[]> {
-        const apiUrl = `${this.getZesteApiBaseUrl()}/onboarding/upload-photos`;
+        const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_UPLOAD_PHOTOS}`;
 
         const formData = new FormData();
         files.forEach((file, index) => {
@@ -249,7 +254,7 @@ export class ClientOnboardingService {
      * @returns Observable with file upload response
      */
     uploadFssaiDocument(file: File): Observable<FileUploadResponse> {
-        const apiUrl = `${this.getZesteApiBaseUrl()}/onboarding/upload-document`;
+        const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_UPLOAD_DOCUMENT}`;
 
         const formData = new FormData();
         formData.append('document', file, file.name);

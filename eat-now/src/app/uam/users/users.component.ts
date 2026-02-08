@@ -52,9 +52,8 @@ export class UsersComponent implements OnInit, OnDestroy {
   loadUsers(): void {
     this.loading = true;
 
-    const request = this.searchText.trim()
-      ? this.uamService.inquiryUser(this.searchText.trim(), this.currentPage - 1, this.pageSize)
-      : this.uamService.getAllUsers(this.currentPage - 1, this.pageSize);
+    // Search logic disabled as inquiry API changed to ID-only
+    const request = this.uamService.getAllUsers(this.currentPage - 1, this.pageSize);
 
     request.pipe(
       takeUntil(this.destroy$),
@@ -201,7 +200,7 @@ export class UsersComponent implements OnInit, OnDestroy {
   }
 
   onEditUser(user: UamUser): void {
-    this.router.navigate(['/uam/user-details'], { queryParams: { username: user.username } });
+    this.router.navigate(['/uam/user-details'], { queryParams: { id: user.id } });
   }
 
   onDeleteUser(user: UamUser): void {

@@ -340,7 +340,10 @@ export class LoginService {
    */
   hasAnyRole(roles: string[]): boolean {
     const userRoles = this.getUserRoles();
-    return roles.some(role => userRoles.includes(role));
+    const normalizedUserRoles = userRoles.map(r => r.replace('ROLE_', '').toUpperCase());
+    const normalizedRequiredRoles = roles.map(r => r.replace('ROLE_', '').toUpperCase());
+
+    return normalizedRequiredRoles.some(role => normalizedUserRoles.includes(role));
   }
 
   /**

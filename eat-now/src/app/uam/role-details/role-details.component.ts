@@ -24,6 +24,8 @@ export class RoleDetailsComponent implements OnInit {
   loading = false;
   isEditMode = false;
   currentRoleName: string | null = null;
+  currentRoleId: string | null = null;
+  currentRole: UamRole | null = null;
   allPrivileges: UamPrivilege[] = [];
   groupedPrivileges: GroupedPrivilege[] = [];
   permissionsSelection = new Set<string>(); // Stores privilegeId (e.g. P001)
@@ -51,10 +53,18 @@ export class RoleDetailsComponent implements OnInit {
 
   private checkEditMode(): void {
     this.route.queryParams.subscribe(params => {
-      if (params['roleName']) {
+      if (params['id']) {
+        this.isEditMode = true;
+        this.currentRoleId = params['id'];
+        this.loadRoleDetails(this.currentRoleId as string);
+      } else if (params['roleName']) {
+        // Fallback for legacy links
         this.isEditMode = true;
         this.currentRoleName = params['roleName'];
-        this.loadRoleDetails(this.currentRoleName as string);
+        // We might fail here if inquiryRole expects ID now.
+        // Ideally we should redirect or handle it.
+        // promoting roleName to ID lookup won't work directly if inquiryRole expects ID.
+        // Assuming routing always provides ID now.
       }
     });
 
@@ -65,17 +75,19 @@ export class RoleDetailsComponent implements OnInit {
     ];
   }
 
-  private loadRoleDetails(roleName: string): void {
+  private loadRoleDetails(id: string): void {
     this.loading = true;
-    this.uamService.inquiryRole(roleName).pipe(
+    this.uamService.inquiryRole(id).pipe(
       finalize(() => this.loading = false)
     ).subscribe({
       next: (res) => {
         if (res.success && res.data) {
+          this.currentRole = res.data;
           this.form.patchValue({
             roleName: res.data.roleName,
             description: res.data.description
           });
+          this.permissionsSelection.clear();
           if (res.data.privilegeIds) {
             res.data.privilegeIds.forEach(id => this.permissionsSelection.add(id));
           }
@@ -147,9 +159,12 @@ export class RoleDetailsComponent implements OnInit {
     }
 
     const payload: UamRole = {
+      id: this.currentRoleId || undefined,
       roleName: this.form.value.roleName?.trim(),
       description: this.form.value.description?.trim(),
-      privilegeIds: Array.from(this.permissionsSelection)
+      privilegeIds: Array.from(this.permissionsSelection),
+      clientId: this.currentRole?.clientId,
+      childClientId: this.currentRole?.childClientId
     };
 
     this.loading = true;

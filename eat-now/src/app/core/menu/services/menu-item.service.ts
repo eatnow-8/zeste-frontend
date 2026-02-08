@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../common-library/services/api.service';
 import { APIPath } from '../../../common-library/api-enum';
+import { PreferenceService } from '../../../common-library/services/preference.service';
 
 export interface MenuItemRequest {
     id?: string;
@@ -19,7 +20,10 @@ export interface MenuItemRequest {
 })
 export class MenuItemService {
 
-    constructor(private apiService: ApiService) { }
+    constructor(
+        private apiService: ApiService,
+        private preferenceService: PreferenceService
+    ) { }
 
     /**
      * Save a new menu item
@@ -45,7 +49,13 @@ export class MenuItemService {
      * @param size Page size
      */
     listMenuItem(page: number, size: number): Observable<any> {
-        const request = { requestObject: { page, size } };
+        const request = {
+            preference: this.preferenceService.getPreferenceValue(),
+            requestObject: {
+                page,
+                size
+            }
+        };
         return this.apiService.doPost(APIPath.MENU_ITEM_LIST, request);
     }
 

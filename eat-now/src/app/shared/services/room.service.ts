@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
 import { Room } from '../../common-library/model';
+import { PreferenceService } from '../../common-library/services/preference.service';
 
 /**
  * Room Service
@@ -16,7 +17,10 @@ import { Room } from '../../common-library/model';
     providedIn: 'root'
 })
 export class RoomService {
-    constructor(private apiService: ApiService) { }
+    constructor(
+        private apiService: ApiService,
+        private preferenceService: PreferenceService
+    ) { }
 
     /**
      * Create a new room
@@ -62,6 +66,7 @@ export class RoomService {
      */
     getRooms(page: number, size: number): Observable<any> {
         const payload = {
+            preference: this.preferenceService.getPreferenceValue(),
             requestObject: {
                 page,
                 size

@@ -32,12 +32,12 @@ export const roleGuard: CanActivateFn = (route, state) => {
         return true;
     }
 
-    // 5. Access denied
     console.warn(`Access denied to ${state.url}. Required roles: ${requiredRoles.join(', ')}`);
+    console.warn(`User roles: ${loginService.getUserRoles().join(', ')}`);
 
     snackBar.open('Access Denied: You do not have permission to view this page.', 'Close', {
         duration: 5000,
-        panelClass: ['error-snackbar'] // Ensure you have this class or use default
+        panelClass: ['error-snackbar']
     });
 
     // Redirect to dashboard or error page

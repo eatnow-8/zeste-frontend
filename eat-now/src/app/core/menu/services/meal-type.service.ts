@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { ApiService } from '../../../common-library/services/api.service';
 import { APIPath } from '../../../common-library/api-enum';
 import { EncryptionService } from '../../../shared/services/encryption.service';
+import { PreferenceService } from '../../../common-library/services/preference.service';
 
 export interface MealType {
     id?: string;
@@ -21,7 +22,8 @@ export class MealTypeService {
 
     constructor(
         private apiService: ApiService,
-        private encryptionService: EncryptionService
+        private encryptionService: EncryptionService,
+        private preferenceService: PreferenceService
     ) { }
 
     /**
@@ -48,7 +50,13 @@ export class MealTypeService {
      * @param size Page size
      */
     listMealType(page: number, size: number): Observable<any> {
-        const request = { requestObject: { page, size } };
+        const request = {
+            preference: this.preferenceService.getPreferenceValue(),
+            requestObject: {
+                page,
+                size
+            }
+        };
         return this.apiService.doPost(APIPath.MEAL_TYPE_LIST, request);
     }
 

@@ -21,7 +21,6 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   templateUrl: './outlets.component.html',
   styleUrl: './outlets.component.scss',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     FormsModule,
@@ -85,9 +84,15 @@ export class OutletsComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response) => {
           if (response.success && response.data) {
-            this.onboardings = response.data.records || [];
+            console.log('Outlets loaded:', response.data);
+            // Assign a new array reference to trigger OnPush change detection
+            this.onboardings = [...(response.data.records || [])];
             this.totalItems = response.data.totalCount || 0;
-            this.totalPages = response.data.totalPages || Math.ceil(this.totalItems / this.pageSize);
+            // Calculate total pages manually if not provided by backend
+            this.totalPages = Math.ceil(this.totalItems / this.pageSize) || 1;
+
+            // Force change detection (optional, but good if OnPush is behaving oddly)
+            // this.cdr.markForCheck(); // requires ChangeDetectorRef injection
           } else {
             this.snackBar.open(response.message || 'Failed to load hostels', 'Close', { duration: 3000 });
           }

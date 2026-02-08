@@ -423,12 +423,9 @@
 
     mat-icon {
       color: var(--brand-primary);
-      background: var(--brand-primary-light);
-      padding: 10px;
-      border-radius: 12px;
-      font-size: 20px;
-      width: 20px;
-      height: 20px;
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -556,6 +553,11 @@
         &:hover {
           background: var(--brand-primary-light);
           color: var(--brand-primary);
+        }
+
+        &[color="warn"]:hover {
+          background: var(--status-error-bg);
+          color: var(--status-error-color);
         }
       }
     }

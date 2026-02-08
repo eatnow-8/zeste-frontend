@@ -84,6 +84,7 @@ export interface ClientOnboardingResponseData {
  * Get All Onboardings Request
  */
 export interface GetAllOnboardingRequest {
+    preference: string;
     requestObject: {
         page: number;
         size: number;

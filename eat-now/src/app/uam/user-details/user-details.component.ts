@@ -21,6 +21,7 @@ export class UserDetailsComponent implements OnInit {
   submitted = false;
   isEditMode = false;
   currentUsername: string | null = null;
+  currentUserId: string | null = null;
 
   roles: (UamRole & { selected?: boolean })[] = [];
   roleDisplayedColumns: string[] = ['select', 'roleName', 'description'];
@@ -61,22 +62,25 @@ export class UserDetailsComponent implements OnInit {
 
   private checkEditMode(): void {
     this.route.queryParams.subscribe(params => {
-      if (params['username']) {
+      if (params['id']) {
         this.isEditMode = true;
-        this.currentUsername = params['username'];
-        this.loadUserDetails(this.currentUsername as string);
+        this.currentUserId = params['id'];
+        this.loadUserDetails(this.currentUserId as string);
+      } else if (params['username']) {
+        // Fallback or legacy support if needed, but inquiryUser now requires ID
+        // Assuming we navigate with ID now
       }
     });
   }
 
-  private loadUserDetails(username: string): void {
+  private loadUserDetails(id: string): void {
     this.loading = true;
-    this.uamService.inquiryUser(username).pipe(
+    this.uamService.inquiryUser(id).pipe(
       finalize(() => this.loading = false)
     ).subscribe({
       next: (res) => {
-        if (res.success && res.data && res.data.content && res.data.content.length > 0) {
-          const user = res.data.content[0];
+        if (res.success && res.data) {
+          const user = res.data;
           this.userForm.patchValue({
             username: user.username,
             email: user.email,

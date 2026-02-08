@@ -123,23 +123,17 @@ export class UamService {
     }
 
     /**
-     * Inquiry users by filter
-     * @param username Username to search for
-     * @param page Page index
-     * @param size Page size
+     * Inquiry user by ID
+     * @param id User ID to inquire
      */
-    inquiryUser(username: string, page: number = 0, size: number = 10): Observable<GetAllUsersResponse> {
+    inquiryUser(id: string): Observable<UamSingleUserResponse> {
         const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_USERS_INQUIRY}`;
-        const requestBody: UamUserInquiryRequest = {
-            requestObject: {
-                filters: { username },
-                page,
-                size
-            }
+        const requestBody = {
+            requestObject: { id }
         };
 
         this.loadingSubject.next(true);
-        return this.http.post<GetAllUsersResponse>(apiUrl, requestBody, {
+        return this.http.post<UamSingleUserResponse>(apiUrl, requestBody, {
             headers: this.createHttpHeaders()
         }).pipe(
             catchError(error => this.handleError(error)),
@@ -176,6 +170,7 @@ export class UamService {
         const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_ROLES_GET_ALL}`;
 
         const requestBody: UamRequest = {
+            preference: 'ALL',
             requestObject: { page, size }
         };
 
@@ -224,12 +219,12 @@ export class UamService {
     }
 
     /**
-     * Fetch role details by name
-     * @param roleName Name of the role to inquire
+     * Fetch role details by ID
+     * @param id ID of the role to inquire
      */
-    inquiryRole(roleName: string): Observable<UamSingleRoleResponse> {
+    inquiryRole(id: string): Observable<UamSingleRoleResponse> {
         const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_ROLES_INQUIRY}`;
-        const requestBody = { requestObject: { roleName } };
+        const requestBody = { requestObject: { id } };
 
         this.loadingSubject.next(true);
         return this.http.post<UamSingleRoleResponse>(apiUrl, requestBody, {

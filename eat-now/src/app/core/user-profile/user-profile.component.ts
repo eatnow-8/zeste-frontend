@@ -82,6 +82,7 @@ export class UserProfileComponent implements OnInit {
      * Fetch user details from UAM Inquiry API
      */
     loadUserDetails(): void {
+        /*
         const username = this.loginService.getUsername();
         if (username) {
             this.isLoading = true;
@@ -121,6 +122,8 @@ export class UserProfileComponent implements OnInit {
                 }
             });
         }
+        */
+        console.warn('User profile loading disabled pending API update to use ID instead of username');
     }
 
     setActiveTab(tab: 'general' | 'security' | 'notifications'): void {

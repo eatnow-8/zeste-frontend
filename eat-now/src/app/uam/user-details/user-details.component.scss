@@ -217,10 +217,10 @@
       }
 
       &.selected-row {
-        background-color: var(--brand-primary-light);
+        background-color: #EBF5FF !important;
 
         &:hover {
-          background-color: var(--surface-active);
+          background-color: #E1EFFE !important;
         }
       }
     }

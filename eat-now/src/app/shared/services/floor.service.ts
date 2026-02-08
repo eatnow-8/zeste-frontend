@@ -3,12 +3,16 @@ import { Observable } from 'rxjs';
 import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
 import { Floor } from '../../common-library/model';
+import { PreferenceService } from '../../common-library/services/preference.service';
 
 @Injectable({
     providedIn: 'root'
 })
 export class FloorService {
-    constructor(private apiService: ApiService) { }
+    constructor(
+        private apiService: ApiService,
+        private preferenceService: PreferenceService
+    ) { }
 
     /**
      * Create a new floor
@@ -55,6 +59,7 @@ export class FloorService {
      */
     getFloors(page: number, size: number): Observable<any> {
         const payload = {
+            preference: this.preferenceService.getPreferenceValue(),
             requestObject: {
                 page,
                 size

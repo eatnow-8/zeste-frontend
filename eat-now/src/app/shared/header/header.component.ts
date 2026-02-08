@@ -78,7 +78,6 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     this.checkScreenSize();
     this.initializeUser();
-    this.fetchUserDetails();
     this.initializeTheme();
     this.loadNotifications();
     this.subscribeToLayoutChanges();
@@ -88,6 +87,9 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
    * Fetch full user details from the UAM inquiry API
    */
   private fetchUserDetails(): void {
+    // API changed to require ID for inquiry, but we only have username here.
+    // Disabling comprehensive user details fetch for now.
+    /*
     const username = this.loginService.getUsername();
     if (username) {
       this.uamService.inquiryUser(username).subscribe({
@@ -125,6 +127,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       });
     }
+    */
   }
 
   ngAfterViewInit(): void {

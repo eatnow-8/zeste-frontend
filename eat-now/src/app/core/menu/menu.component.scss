@@ -23,27 +23,37 @@
 .case-table.table-menu th:nth-child(1),
 .case-table.table-menu td:nth-child(1) {
   width: 30%;
-} /* Item Name */
+}
+
+/* Item Name */
 
 .case-table.table-menu th:nth-child(2),
 .case-table.table-menu td:nth-child(2) {
   width: 20%;
-} /* Meal Type */
+}
+
+/* Meal Type */
 
 .case-table.table-menu th:nth-child(3),
 .case-table.table-menu td:nth-child(3) {
   width: 18%;
-} /* Type */
+}
+
+/* Type */
 
 .case-table.table-menu th:nth-child(4),
 .case-table.table-menu td:nth-child(4) {
   width: 17%;
-} /* Status */
+}
+
+/* Status */
 
 .case-table.table-menu th:nth-child(5),
 .case-table.table-menu td:nth-child(5) {
   width: 15%;
-} /* Actions */
+}
+
+/* Actions */
 
 /* ========================================
    TYPE BADGES (VEG / NON-VEG / EGG)
@@ -164,4 +174,17 @@
   display: flex;
   justify-content: flex-end;
   gap: 12px;
+
+  /* Target the delete button (usually the last child) */
+  .icon-btn:last-child {
+    &:hover {
+      background-color: var(--status-error-bg) !important;
+      color: var(--status-error-color) !important;
+      /* Override global .icon-btn:hover !important */
+    }
+
+    .bi-trash {
+      color: inherit;
+    }
+  }
 }

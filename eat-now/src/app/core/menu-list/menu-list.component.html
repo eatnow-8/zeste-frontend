@@ -221,12 +221,7 @@
                                 <mat-icon>edit_note</mat-icon></button>
                             <button mat-icon-button color="warn" (click)="onDeletePublished(m.id)">
                                 <mat-icon>delete_outline</mat-icon></button>
-                            <mat-form-field appearance="outline" class="status-field">
-                                <mat-select [value]="m.status" (selectionChange)="onStatusChange(m, $event.value)">
-                                    <mat-option value="AVAILABLE">Available</mat-option>
-                                    <mat-option value="COMPLETED">Completed</mat-option>
-                                </mat-select>
-                            </mat-form-field>
+
                         </div>
                     </div>
 
@@ -238,13 +233,7 @@
                                 <span class="item-type-dot" [ngClass]="it.menuItem.itemType.toLowerCase()"></span>
                                 {{ it.menuItem.itemName }}
                             </div>
-                            <mat-form-field appearance="outline" class="item-status-field">
-                                <mat-select [value]="it.status"
-                                    (selectionChange)="onItemStatusChange(m, it.menuItem.id, $event.value)">
-                                    <mat-option value="AVAILABLE">Available</mat-option>
-                                    <mat-option value="COMPLETED">Completed</mat-option>
-                                </mat-select>
-                            </mat-form-field>
+
                         </div>
                     </div>
                 </div>
@@ -294,12 +283,7 @@
                                 <mat-icon>edit_note</mat-icon></button>
                             <button mat-icon-button color="warn" (click)="onDeletePublished(m.id)">
                                 <mat-icon>delete_outline</mat-icon></button>
-                            <mat-form-field appearance="outline" class="status-field">
-                                <mat-select [value]="m.status" (selectionChange)="onStatusChange(m, $event.value)">
-                                    <mat-option value="AVAILABLE">Available</mat-option>
-                                    <mat-option value="COMPLETED">Completed</mat-option>
-                                </mat-select>
-                            </mat-form-field>
+
                         </div>
                     </div>
 
@@ -311,13 +295,7 @@
                                 <span class="item-type-dot" [ngClass]="it.menuItem.itemType.toLowerCase()"></span>
                                 {{ it.menuItem.itemName }}
                             </div>
-                            <mat-form-field appearance="outline" class="item-status-field">
-                                <mat-select [value]="it.status"
-                                    (selectionChange)="onItemStatusChange(m, it.menuItem.id, $event.value)">
-                                    <mat-option value="AVAILABLE">Available</mat-option>
-                                    <mat-option value="COMPLETED">Completed</mat-option>
-                                </mat-select>
-                            </mat-form-field>
+
                         </div>
                     </div>
                 </div>

@@ -142,7 +142,8 @@ export class RolesComponent implements OnInit, OnDestroy {
   }
 
   onEditRole(role: UamRole): void {
-    this.router.navigate(['/uam/role-details'], { queryParams: { roleName: role.roleName } });
+    const roleId = role.id;
+    this.router.navigate(['/uam/role-details'], { queryParams: { id: roleId } });
   }
 
   onDeleteRole(role: UamRole): void {
