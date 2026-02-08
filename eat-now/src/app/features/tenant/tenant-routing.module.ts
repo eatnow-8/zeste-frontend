@@ -13,7 +13,7 @@ const routes: Routes = [
         path: 'management',
         component: TenantManagementComponent,
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'PROPERTY_MANAGER'] }
+        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'PROPERTY_MANAGER', 'CEO'] }
     },
     {
         path: 'announcements',

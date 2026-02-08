@@ -50,6 +50,7 @@ export class TenantService {
      */
     getTenants(page: number, size: number): Observable<any> {
         const payload = {
+            preference: 'ALL',
             requestObject: {
                 page,
                 size

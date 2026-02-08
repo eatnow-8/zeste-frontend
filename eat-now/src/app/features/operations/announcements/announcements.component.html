@@ -1,403 +1,247 @@
 <div class="page-container announcements-page">
   <!-- Header Section -->
-  <mat-card class="case-card">
-    <mat-card-content>
-      <div class="page-header announcements-header">
-        <div class="page-header-title">
-          <h1 class="page-title f-20-b">Announcements</h1>
-          <p class="subtitle f-12-r-07">
-            Manage and send announcements to tenants
-          </p>
-        </div>
-
-        <div class="page-header-actions">
-          <button mat-raised-button color="primary" (click)="openCreateDialog()" class="btn-create">
-            <i class="bi bi-plus-lg me-2"></i>
-            <span class="btn-text-primary">Create Announcement</span>
-          </button>
-        </div>
+  <section class="case-card mb-4">
+    <div class="page-header no-border d-flex align-items-center justify-content-between">
+      <div class="page-header-title">
+        <h1 class="page-title mb-0 f-18-m text-high-contrast">Announcements</h1>
+        <p class="subtitle f-12-r-07 text-muted mb-0">Manage and send announcements to tenants</p>
       </div>
-    </mat-card-content>
-  </mat-card>
 
-  <!-- Stats Cards -->
-  <div class="row mt-3 stats-row">
-    <div class="col-6 col-md-3 mb-3">
-      <mat-card class="stat-card stat-total">
-        <mat-card-content>
-          <div class="stat-icon">
-            <i class="bi bi-collection"></i>
-          </div>
-          <div class="stat-info">
-            <h3>{{ stats.total }}</h3>
-            <p>Total Announcements</p>
-          </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
-    <div class="col-6 col-md-3 mb-3">
-      <mat-card class="stat-card stat-active">
-        <mat-card-content>
-          <div class="stat-icon">
-            <i class="bi bi-broadcast"></i>
-          </div>
-          <div class="stat-info">
-            <h3>{{ stats.active }}</h3>
-            <p>Active</p>
-          </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
-    <div class="col-6 col-md-3 mb-3">
-      <mat-card class="stat-card stat-urgent">
-        <mat-card-content>
-          <div class="stat-icon">
-            <i class="bi bi-exclamation-circle"></i>
-          </div>
-          <div class="stat-info">
-            <h3>{{ stats.urgent }}</h3>
-            <p>Urgent</p>
-          </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
-    <div class="col-6 col-md-3 mb-3">
-      <mat-card class="stat-card stat-expiring">
-        <mat-card-content>
-          <div class="stat-icon">
-            <i class="bi bi-clock-history"></i>
-          </div>
-          <div class="stat-info">
-            <h3>{{ stats.expiringSoon }}</h3>
-            <p>Expiring Soon</p>
-          </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
-  </div>
+      <div class="page-header-actions d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="onFilter()">
+          <i class="bi bi-funnel"></i>
+          <span class="btn-text f-12-m">Filter</span>
+        </button>
 
-  <!-- Filters Section -->
-  <mat-card class="filter-card mb-4 case-card">
-    <mat-card-content>
-      <div class="row g-3 filter-row">
-        <div class="col-md-3">
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-label>
-              <i class="bi bi-search me-1"></i> Search
-            </mat-label>
-            <input matInput [(ngModel)]="searchTerm" placeholder="Search announcements..."
-              (keyup.enter)="applyFilter()" />
-            <button *ngIf="searchTerm" matSuffix mat-icon-button (click)="searchTerm = ''; applyFilter()">
-              <i class="bi bi-x"></i>
-            </button>
-          </mat-form-field>
-        </div>
+        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-12-m">Reset</span>
+        </button>
 
-        <div class="col-md-2">
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-label>Type</mat-label>
-            <mat-select [(ngModel)]="selectedType" (selectionChange)="applyFilter()">
-              <mat-option value="">All Types</mat-option>
-              <mat-option *ngFor="let type of announcementTypes" [value]="type.value">
-                <i class="bi {{ type.icon }} me-2"></i>
-                {{ type.label }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-
-        <div class="col-md-2">
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-label>Priority</mat-label>
-            <mat-select [(ngModel)]="selectedPriority" (selectionChange)="applyFilter()">
-              <mat-option value="">All Priorities</mat-option>
-              <mat-option *ngFor="let priority of priorities" [value]="priority.value">
-                {{ priority.label }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-
-        <div class="col-md-2">
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-label>Status</mat-label>
-            <mat-select [(ngModel)]="selectedStatus" (selectionChange)="applyFilter()">
-              <mat-option value="">All Status</mat-option>
-              <mat-option [value]="true">Active</mat-option>
-              <mat-option [value]="false">Inactive</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-
-        <!-- Clear button column -->
-        <div class="col-md-3">
-          <div class="clear-col-wrapper">
-            <button mat-stroked-button color="warn" (click)="clearFilters()" class="w-100 clear-btn">
-              <i class="bi bi-x-circle me-1"></i> Clear
-            </button>
-          </div>
-        </div>
+        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 ms-2"
+          (click)="openCreateDialog()">
+          <i class="bi bi-plus-circle"></i>
+          <span class="btn-text-primary f-14-m ms-1">Create Announcement</span>
+        </button>
       </div>
-    </mat-card-content>
-  </mat-card>
+    </div>
+  </section>
 
-  <!-- Loading Spinner -->
-  <div *ngIf="isLoading" class="loading-container">
-    <mat-spinner diameter="50"></mat-spinner>
-    <p class="mt-3">Loading announcements...</p>
-  </div>
-
-  <!-- Empty State -->
-  <div *ngIf="!isLoading && announcements.length === 0" class="no-records-container text-center py-5">
-    <mat-card class="case-card py-5">
-      <i class="bi bi-megaphone-fill d-block mb-3" style="font-size: 3.5rem; opacity: 0.3;"></i>
-      <h3 class="f-18-m text-high-contrast mb-1">No Announcements Found</h3>
-      <p class="f-12-r text-muted mb-4">
-        Create your first announcement to notify tenants and keep everyone updated.
-      </p>
-      <button class="btn btn-primary d-inline-flex align-items-center gap-2 mx-auto" (click)="openCreateDialog()">
-        <i class="bi bi-plus-circle"></i>
-        <span class="btn-text-primary">Create Announcement</span>
-      </button>
-    </mat-card>
-  </div>
-
-  <!-- TABLE VIEW (desktop + mobile card list) -->
-  <div class="table-view-wrapper">
-    <!-- Desktop table -->
-    <div class="table-view-desktop">
-      <mat-card class="tenant-card">
-        <div class="tenant-card-header">
-          <div class="tenant-card-title-wrapper">
-            <h2 class="tenant-card-title">Announcement Details</h2>
-            <p class="tenant-card-subtitle">
-              List of all announcements with status and priority
-            </p>
-          </div>
-        </div>
-
-        <mat-divider></mat-divider>
-
-        <mat-card-content class="tenant-card-content">
-          <div class="table-responsive">
-            <table mat-table [dataSource]="dataSource" matSort class="tenant-table">
-              <!-- Type Column -->
-              <ng-container matColumnDef="type">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>
-                  TYPE
-                </th>
-                <td mat-cell *matCellDef="let row">
-                  <span class="type-badge" [ngClass]="'type-' + row.type">
-                    <i class="bi {{ getTypeInfo(row.type)?.icon }} me-1"></i>
-                    {{ getTypeInfo(row.type)?.label }}
-                  </span>
-                </td>
-              </ng-container>
-
-              <!-- Title Column -->
-              <ng-container matColumnDef="title">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>
-                  TITLE
-                </th>
-                <td mat-cell *matCellDef="let row">
-                  <span class="tenant-name">{{ row.title }}</span>
-                  <p class="tenant-subtext">{{ row.message }}</p>
-                </td>
-              </ng-container>
-
-              <!-- Priority Column -->
-              <ng-container matColumnDef="priority">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>
-                  PRIORITY
-                </th>
-                <td mat-cell *matCellDef="let row">
-                  <span class="priority-pill" [ngClass]="
-                      'priority-' + getPriorityInfo(row.priority)?.color
-                    ">
-                    {{ getPriorityInfo(row.priority)?.label }}
-                  </span>
-                </td>
-              </ng-container>
-
-              <!-- Target Audience Column -->
-              <ng-container matColumnDef="targetAudience">
-                <th mat-header-cell *matHeaderCellDef>
-                  TARGET
-                </th>
-                <td mat-cell *matCellDef="let row">
-                  {{ getTargetAudienceLabel(row.targetAudience) }}
-                </td>
-              </ng-container>
-
-              <!-- Created Date Column -->
-              <ng-container matColumnDef="createdAt">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>
-                  CREATED
-                </th>
-                <td mat-cell *matCellDef="let row">
-                  {{ row.createdAt | date : 'MMM d, y' }}
-                </td>
-              </ng-container>
-
-              <!-- Status Column -->
-              <ng-container matColumnDef="status">
-                <th mat-header-cell *matHeaderCellDef>
-                  STATUS
-                </th>
-                <td mat-cell *matCellDef="let row">
-                  <span class="status-pill" [ngClass]="
-                      row.isActive ? 'status-active' : 'status-inactive'
-                    ">
-                    <span class="status-dot"></span>
-                    {{ row.isActive ? 'Active' : 'Inactive' }}
-                  </span>
-                </td>
-              </ng-container>
-
-              <!-- Actions Column -->
-              <ng-container matColumnDef="actions">
-                <th mat-header-cell *matHeaderCellDef>
-                  ACTION
-                </th>
-                <td mat-cell *matCellDef="let row">
-                  <button mat-icon-button class="icon-btn edit" (click)="openEditDialog(row)">
-                    <i class="bi bi-pencil-square"></i>
-                  </button>
-                  <button mat-icon-button class="icon-btn status" (click)="toggleStatus(row)">
-                    <i class="bi" [ngClass]="
-                        row.isActive
-                          ? 'bi-pause-circle'
-                          : 'bi-play-circle'
-                      "></i>
-                  </button>
-                  <button mat-icon-button class="icon-btn delete" color="warn" (click)="deleteAnnouncement(row)">
-                    <i class="bi bi-trash"></i>
-                  </button>
-                </td>
-              </ng-container>
-
-              <tr mat-header-row *matHeaderRowDef="displayedColumns" class="tenant-header-row"></tr>
-              <tr mat-row *matRowDef="
-                  let row;
-                  columns: displayedColumns
-                " class="tenant-data-row" [class.inactive-row]="!row.isActive"></tr>
-            </table>
-          </div>
-
-          <!-- Pagination bar -->
-          <div class="tenant-pagination-bar">
-            <!-- Hidden real paginator for state management -->
-            <mat-paginator #paginator [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions"
-              (page)="onMatPageChange($event)" style="display: none;">
-            </mat-paginator>
-
-            <!-- Custom Paginator Matching Image -->
-            <div class="custom-pagination-container">
-              <div class="pagination-info">
-                <span class="range-label">{{ getCustomRangeLabel(paginator) }}</span>
-                <span class="rows-per-page-label">Rows per page:</span>
-                <div class="custom-select-wrapper">
-                  <select [value]="paginator?.pageSize"
-                    (change)="onCustomPageSizeChange(paginator, $any($event.target).value)" class="custom-page-select">
-                    <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="pagination-actions">
-                <button class="paginator-btn prev-btn" [disabled]="!hasPreviousPage(paginator)"
-                  (click)="goToPreviousPage(paginator)">
-                  <i class="bi bi-chevron-left"></i> Previous
-                </button>
-
-                <div class="page-numbers-container">
-                  <button *ngFor="let page of getPageNumbers(paginator)" class="page-number-btn"
-                    [class.active]="page === paginator?.pageIndex" (click)="goToPage(paginator, page)">
-                    {{ page + 1 }}
-                  </button>
-                </div>
-
-                <button class="paginator-btn next-btn" [disabled]="!hasNextPage(paginator)"
-                  (click)="goToNextPage(paginator)">
-                  Next <i class="bi bi-chevron-right"></i>
-                </button>
-              </div>
+  <!-- Stats Section (Individual Cards) -->
+  <div class="row mb-4 stats-row">
+    <div class="col-6 col-md-3 mb-3">
+      <mat-card class="stat-card-modern">
+        <mat-card-content>
+          <div class="d-flex align-items-center gap-3">
+            <div class="stat-icon-wrapper bg-primary-light">
+              <i class="bi bi-collection text-primary"></i>
+            </div>
+            <div class="stat-info">
+              <h3 class="f-18-b mb-1">{{ stats.total }}</h3>
+              <p class="f-12-r text-muted mb-0">Total</p>
             </div>
           </div>
         </mat-card-content>
       </mat-card>
     </div>
+    <div class="col-6 col-md-3 mb-3">
+      <mat-card class="stat-card-modern">
+        <mat-card-content>
+          <div class="d-flex align-items-center gap-3">
+            <div class="stat-icon-wrapper bg-success-light">
+              <i class="bi bi-broadcast text-success"></i>
+            </div>
+            <div class="stat-info">
+              <h3 class="f-18-b mb-1">{{ stats.active }}</h3>
+              <p class="f-12-r text-muted mb-0">Active</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+      <mat-card class="stat-card-modern">
+        <mat-card-content>
+          <div class="d-flex align-items-center gap-3">
+            <div class="stat-icon-wrapper bg-danger-light">
+              <i class="bi bi-exclamation-circle text-danger"></i>
+            </div>
+            <div class="stat-info">
+              <h3 class="f-18-b mb-1">{{ stats.urgent }}</h3>
+              <p class="f-12-r text-muted mb-0">Urgent</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+      <mat-card class="stat-card-modern">
+        <mat-card-content>
+          <div class="d-flex align-items-center gap-3">
+            <div class="stat-icon-wrapper bg-warning-light">
+              <i class="bi bi-clock-history text-warning"></i>
+            </div>
+            <div class="stat-info">
+              <h3 class="f-18-b mb-1">{{ stats.expiringSoon }}</h3>
+              <p class="f-12-r text-muted mb-0">Expiring</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
 
-    <!-- Mobile table-like cards -->
-    <div class="table-view-mobile">
-      <h5 class="mobile-table-title mb-2">Announcement Details</h5>
-      <p class="mobile-table-subtitle mb-3">
-        List of all announcements with status and priority
-      </p>
+  <!-- Table Section -->
+  <section class="case-card p-0 overflow-hidden">
+    <div class="desktop-view">
+      <div class="table-container mat-elevation-z0">
+        <table mat-table [dataSource]="dataSource" matSort class="mat-mdc-table w-100">
+          <!-- Type Column -->
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> TYPE </th>
+            <td mat-cell *matCellDef="let row">
+              <span class="type-badge" [ngClass]="'type-' + (getTypeInfo(row.type)?.label | uppercase)">
+                <i class="bi {{ getTypeInfo(row.type)?.icon }}"></i>
+                {{ getTypeInfo(row.type)?.label }}
+              </span>
+            </td>
+          </ng-container>
 
-      <div class="table-card" *ngFor="let row of announcements; trackBy: trackByFn">
-        <div class="table-card-header">
-          <span class="type-badge" [ngClass]="'type-' + row.type">
-            <!-- lighter Bootstrap icons for mobile -->
-            <i class="bi {{ getTypeInfo(row.type)?.icon }} me-1"></i>
-            {{ getTypeInfo(row.type)?.label }}
-          </span>
+          <!-- Title Column -->
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> TITLE </th>
+            <td mat-cell *matCellDef="let row">
+              <div class="d-flex flex-column py-2">
+                <div class="f-14-b text-high-contrast">{{ row.title }}</div>
+                <div class="f-12-r-07 text-muted text-truncate" style="max-width: 300px;">
+                  {{ row.message }}
+                </div>
+              </div>
+            </td>
+          </ng-container>
 
-          <span class="priority-pill" [ngClass]="
-              'priority-' + getPriorityInfo(row.priority)?.color
-            ">
-            {{ getPriorityInfo(row.priority)?.label }}
-          </span>
+          <!-- Priority Column -->
+          <ng-container matColumnDef="priority">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> PRIORITY </th>
+            <td mat-cell *matCellDef="let row">
+              <span class="priority-pill" [ngClass]="'priority-' + getPriorityInfo(row.priority)?.color">
+                {{ getPriorityInfo(row.priority)?.label }}
+              </span>
+            </td>
+          </ng-container>
 
-          <span class="status-pill" [ngClass]="
-              row.isActive ? 'status-active' : 'status-inactive'
-            ">
+          <!-- Target Audience Column -->
+          <ng-container matColumnDef="targetAudience">
+            <th mat-header-cell *matHeaderCellDef> TARGET </th>
+            <td mat-cell *matCellDef="let row">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-people text-muted"></i>
+                {{ getTargetAudienceLabel(row.targetAudience) }}
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Created Date Column -->
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> CREATED </th>
+            <td mat-cell *matCellDef="let row">
+              {{ row.createdAt | date : 'MMM d, y' }}
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef> STATUS </th>
+            <td mat-cell *matCellDef="let row">
+              <span class="status-pill" [class.status-active]="row.isActive" [class.status-inactive]="!row.isActive">
+                <span class="status-dot"></span>
+                {{ row.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-center"> ACTION </th>
+            <td mat-cell *matCellDef="let row" class="text-center">
+              <div class="table-action-icons">
+                <button class="table-action-btn edit-btn" (click)="openEditDialog(row)">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+                <button class="table-action-btn delete-btn" (click)="deleteAnnouncement(row)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns" class="tenant-data-row"></tr>
+        </table>
+      </div>
+
+      <!-- Hidden Paginator for integration -->
+      <mat-paginator #paginator [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions"
+        (page)="onMatPageChange($event)" style="display: none;">
+      </mat-paginator>
+
+      <!-- Custom Table Footer -->
+      <div class="table-footer px-3 py-2 d-flex align-items-center justify-content-between">
+        <div class="footer-left d-flex align-items-center gap-3">
+          <div class="f-12-r text-muted">
+            {{ getCustomRangeLabel(paginator) }}
+          </div>
+
+          <div class="d-inline-flex align-items-center gap-2">
+            <span class="f-12-r text-muted">Rows per page:</span>
+            <select class="rows-per-page" [value]="paginator?.pageSize"
+              (change)="onCustomPageSizeChange(paginator, $any($event.target).value)">
+              <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+            </select>
+          </div>
+        </div>
+
+        <nav aria-label="Table pagination">
+          <ul class="pagination pagination-sm mb-0 d-flex gap-1" style="list-style: none; padding: 0;">
+            <li class="page-item" [class.disabled]="!hasPreviousPage(paginator)">
+              <button type="button" class="page-link" (click)="goToPreviousPage(paginator)"
+                [disabled]="!hasPreviousPage(paginator)">
+                <i class="bi bi-chevron-left"></i>
+              </button>
+            </li>
+            <li class="page-item" *ngFor="let page of getPageNumbers(paginator)"
+              [class.active]="page === paginator?.pageIndex">
+              <button type="button" class="page-link" (click)="goToPage(paginator, page)">{{ page + 1 }}</button>
+            </li>
+            <li class="page-item" [class.disabled]="!hasNextPage(paginator)">
+              <button type="button" class="page-link" (click)="goToNextPage(paginator)"
+                [disabled]="!hasNextPage(paginator)">
+                <i class="bi bi-chevron-right"></i>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Mobile View -->
+    <div class="mobile-cards px-3 py-2 d-md-none">
+      <div *ngFor="let row of announcements" class="mobile-card mb-3 p-3 border rounded">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="f-14-b">{{ row.title }}</span>
+          <span class="status-pill" [class.status-active]="row.isActive" [class.status-inactive]="!row.isActive">
             <span class="status-dot"></span>
             {{ row.isActive ? 'Active' : 'Inactive' }}
           </span>
         </div>
-
-        <div class="table-card-body">
-          <div class="table-card-title">{{ row.title }}</div>
-          <p class="table-card-message">
-            {{ row.message }}
-          </p>
-
-          <div class="table-card-meta">
-            <div class="meta-line">
-              <i class="bi bi-people me-1"></i>
-              {{ getTargetAudienceLabel(row.targetAudience) }}
-            </div>
-            <div class="meta-line">
-              <i class="bi bi-calendar me-1"></i>
-              {{ row.createdAt | date : 'MMM d, y' }}
-            </div>
-            <div class="meta-line" *ngIf="row.expiryDate">
-              <i class="bi bi-clock-history me-1" [class.text-warning]="isExpiringSoon(row.expiryDate)"
-                [class.text-danger]="isExpired(row.expiryDate)"></i>
-              <span [class.text-warning]="isExpiringSoon(row.expiryDate)"
-                [class.text-danger]="isExpired(row.expiryDate)">
-                Expires: {{ row.expiryDate | date : 'MMM d, y' }}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div class="table-card-footer">
-          <!-- light-weight action icons for mobile -->
-          <button mat-icon-button color="primary" (click)="openEditDialog(row)">
-            <i class="bi bi-pencil"></i>
-          </button>
-          <button mat-icon-button [color]="row.isActive ? 'warn' : 'primary'" (click)="toggleStatus(row)">
-            <i class="bi" [ngClass]="
-                row.isActive ? 'bi-pause' : 'bi-play'
-              "></i>
-          </button>
-          <button mat-icon-button color="warn" (click)="deleteAnnouncement(row)">
-            <i class="bi bi-trash3"></i>
-          </button>
+        <p class="f-12-r text-muted mb-2">{{ row.message }}</p>
+        <div class="d-flex justify-content-end gap-2 border-top pt-2 mt-2">
+          <button class="btn btn-sm btn-outline-primary" (click)="openEditDialog(row)">Edit</button>
+          <button class="btn btn-sm btn-outline-danger" (click)="deleteAnnouncement(row)">Delete</button>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 </div>

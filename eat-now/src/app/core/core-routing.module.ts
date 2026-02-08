@@ -30,7 +30,7 @@ const routes: Routes = [
     path: 'inventory',
     loadChildren: () => import('../features/inventory/inventory.module').then(m => m.InventoryModule),
     canActivate: [roleGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'INVENTORY_MANAGER'] }
+    data: { roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'INVENTORY_MANAGER', 'CEO'] }
   },
   {
     path: 'tenant',
@@ -41,7 +41,7 @@ const routes: Routes = [
     path: 'operations',
     loadChildren: () => import('../features/operations/operations.module').then(m => m.OperationsModule),
     canActivate: [roleGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'OPERATIONS_MANAGER'] }
+    data: { roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'OPERATIONS_MANAGER', 'CEO'] }
   },
   {
     path: 'finance',

@@ -95,8 +95,10 @@
   align-items: center;
 
   &:hover {
-    background-color: #f9f9f9;
-    border-color: var(--brand-primary-light);
+    background-color: #F0FDFA;
+    /* Teal 50 */
+    border-color: #12B393;
+    /* Secondary 300 - Teal/Green */
   }
 
   mat-checkbox {
@@ -143,7 +145,54 @@
 }
 
 /* Optional: stack checkboxes vertically with spacing */
+/* Optional: stack checkboxes vertically with spacing */
 .permission-card mat-checkbox {
   display: block;
   margin-bottom: 4px;
+}
+
+/* Accordion overrides - Clean look */
+.feature-accordion {
+  .mat-expansion-panel {
+    box-shadow: none !important;
+    border: 1px solid var(--card-border);
+    border-radius: 8px !important;
+    margin-bottom: 16px;
+    background: #fff;
+
+    &.mat-expanded {
+      margin-bottom: 16px; // prevent jump
+    }
+  }
+
+  .mat-expansion-panel-header {
+    background: #EBF5FF !important; // Light blue matching user image
+    border-bottom: 1px solid transparent; // Hidden by default
+    height: 54px !important;
+    padding: 0 24px;
+    border-radius: 8px !important;
+
+    &.mat-expanded {
+      border-bottom-color: var(--card-border); // Show border when expanded
+      border-bottom-right-radius: 0 !important;
+      border-bottom-left-radius: 0 !important;
+    }
+
+    &:hover {
+      background: #E1EFFE !important; // Slightly darker on hover
+    }
+  }
+
+  .module-title {
+    color: var(--text-color) !important;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  // Ensure panel body has padding match
+  ::ng-deep .mat-expansion-panel-body {
+    padding: 24px !important;
+  }
 }

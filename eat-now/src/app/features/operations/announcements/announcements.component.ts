@@ -400,4 +400,15 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
     const endIndex = Math.min(startIndex + paginator.pageSize, paginator.length);
     return `Showing ${startIndex + 1} to ${endIndex} of ${paginator.length} entries`;
   }
+
+  onFilter(): void {
+    // Placeholder for filter logic or modal
+    console.log('Filter clicked');
+    // For now, we can just reload or maybe toggle a simple filter if needed
+    // logic similar to applyFilter but maybe triggered differently
+  }
+
+  onReset(): void {
+    this.clearFilters();
+  }
 }

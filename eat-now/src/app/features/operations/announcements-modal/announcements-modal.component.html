@@ -17,10 +17,10 @@
       <div class="row">
         <!-- Title -->
         <div class="col-12 mb-3">
+          <label class="form-label">
+            <i class="bi bi-type-h1"></i> Title
+          </label>
           <mat-form-field appearance="outline" class="w-100">
-            <mat-label>
-              <i class="bi bi-type-h1 me-1"></i> Title
-            </mat-label>
             <input matInput formControlName="title" placeholder="Enter announcement title" />
             <mat-hint>
               {{ f['title'].value?.length || 0 }}/100 characters
@@ -39,11 +39,11 @@
 
         <!-- Type -->
         <div class="col-md-6 mb-3">
+          <label class="form-label">
+            <i class="bi bi-tag"></i> Type
+          </label>
           <mat-form-field appearance="outline" class="w-100">
-            <mat-label>
-              <i class="bi bi-tag me-1"></i> Type
-            </mat-label>
-            <mat-select formControlName="type">
+            <mat-select formControlName="type" placeholder="Select Type">
               <mat-option *ngFor="let type of announcementTypes" [value]="type.value">
                 <i class="bi {{ type.icon }} me-2"></i>
                 {{ type.label }}
@@ -54,11 +54,11 @@
 
         <!-- Priority -->
         <div class="col-md-6 mb-3">
+          <label class="form-label">
+            <i class="bi bi-flag"></i> Priority
+          </label>
           <mat-form-field appearance="outline" class="w-100">
-            <mat-label>
-              <i class="bi bi-flag me-1"></i> Priority
-            </mat-label>
-            <mat-select formControlName="priority">
+            <mat-select formControlName="priority" placeholder="Select Priority">
               <mat-option *ngFor="let priority of priorities" [value]="priority.value">
                 <span class="badge me-2">●</span>
                 {{ priority.label }}
@@ -69,10 +69,10 @@
 
         <!-- Message -->
         <div class="col-12 mb-3">
+          <label class="form-label">
+            <i class="bi bi-chat-text"></i> Message
+          </label>
           <mat-form-field appearance="outline" class="w-100">
-            <mat-label>
-              <i class="bi bi-chat-text me-1"></i> Message
-            </mat-label>
             <textarea matInput formControlName="message" placeholder="Enter announcement message" rows="5"></textarea>
             <mat-hint>
               {{ f['message'].value?.length || 0 }}/1000 characters
@@ -88,11 +88,11 @@
 
         <!-- Target Audience -->
         <div class="col-md-6 mb-3">
+          <label class="form-label">
+            <i class="bi bi-people"></i> Target Audience
+          </label>
           <mat-form-field appearance="outline" class="w-100">
-            <mat-label>
-              <i class="bi bi-people me-1"></i> Target Audience
-            </mat-label>
-            <mat-select formControlName="targetAudience">
+            <mat-select formControlName="targetAudience" placeholder="Select Audience">
               <mat-option *ngFor="let audience of targetAudiences" [value]="audience.value">
                 <i class="bi {{ audience.icon }} me-2"></i>
                 {{ audience.label }}
@@ -103,11 +103,11 @@
 
         <!-- Expiry Date -->
         <div class="col-md-6 mb-3">
+          <label class="form-label">
+            <i class="bi bi-calendar-x"></i> Expiry Date (Optional)
+          </label>
           <mat-form-field appearance="outline" class="w-100">
-            <mat-label>
-              <i class="bi bi-calendar-x me-1"></i> Expiry Date (Optional)
-            </mat-label>
-            <input matInput [matDatepicker]="picker" formControlName="expiryDate" />
+            <input matInput [matDatepicker]="picker" formControlName="expiryDate" placeholder="Select Date" />
             <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
             <mat-datepicker #picker></mat-datepicker>
             <mat-hint>Leave empty for no expiry</mat-hint>
@@ -116,11 +116,11 @@
 
         <!-- Specific Rooms -->
         <div class="col-md-6 mb-3" *ngIf="f['targetAudience'].value === 'specific_rooms'">
+          <label class="form-label">
+            <i class="bi bi-door-open"></i> Select Rooms
+          </label>
           <mat-form-field appearance="outline" class="w-100">
-            <mat-label>
-              <i class="bi bi-door-open me-1"></i> Select Rooms
-            </mat-label>
-            <mat-select formControlName="targetRooms" multiple>
+            <mat-select formControlName="targetRooms" multiple placeholder="Select Rooms">
               <mat-option *ngFor="let room of rooms" [value]="room">
                 Room {{ room }}
               </mat-option>
@@ -130,11 +130,11 @@
 
         <!-- Specific Floors -->
         <div class="col-md-6 mb-3" *ngIf="f['targetAudience'].value === 'specific_floors'">
+          <label class="form-label">
+            <i class="bi bi-building"></i> Select Floors
+          </label>
           <mat-form-field appearance="outline" class="w-100">
-            <mat-label>
-              <i class="bi bi-building me-1"></i> Select Floors
-            </mat-label>
-            <mat-select formControlName="targetFloors" multiple>
+            <mat-select formControlName="targetFloors" multiple placeholder="Select Floors">
               <mat-option *ngFor="let floor of floors" [value]="floor">
                 {{ floor }}
               </mat-option>
@@ -143,7 +143,7 @@
         </div>
 
         <!-- Active Status -->
-        <div class="col-12 mb-3">
+        <div class="col-12 mb-3 mt-2">
           <mat-slide-toggle formControlName="isActive" color="primary">
             <span class="ms-2">
               <i class="bi bi-broadcast me-1"></i>
@@ -157,8 +157,8 @@
 
   <!-- FOOTER -->
   <div class="modal-footer d-flex justify-content-end gap-2">
-    <button type="button" class="btn btn-secondary btn-sm" (click)="onCancel()" [disabled]="isLoading">
-      <i class="bi bi-x-lg me-1"></i>
+    <button type="button" class="btn btn-cancel btn-sm" (click)="onCancel()" [disabled]="isLoading">
+      <i class="bi bi-x-lg"></i>
       Cancel
     </button>
 

@@ -14,19 +14,19 @@ const routes: Routes = [
         path: 'payments',
         component: PaymentManagementComponent,
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'] }
+        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'] }
     },
     {
         path: 'expenses',
         component: ExpensesManagementComponent,
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'] }
+        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'] }
     },
     {
         path: 'expenses-category',
         component: ExpensesCategoryComponent,
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'] }
+        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'] }
     },
     {
         path: 'subscription-packages',

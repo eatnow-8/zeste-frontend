@@ -163,7 +163,7 @@ export class UserDetailsComponent implements OnInit {
     this.router.navigate(['/uam/users']);
   }
 
-  onCreateUser(): void {
+  onSaveUser(): void {
     this.submitted = true;
     if (this.userForm.invalid) return;
 
@@ -175,6 +175,7 @@ export class UserDetailsComponent implements OnInit {
 
     const payload: UamUser = {
       ...this.userForm.value,
+      id: this.currentUserId || undefined,
       roleNames: selectedRoles
     };
 
