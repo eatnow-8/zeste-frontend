@@ -25,9 +25,18 @@
           <span *ngIf="!isCollapsed || isMobile">{{ 'NAV.DASHBOARD' | translate }}</span>
         </div>
         <div class="menu-divider"></div>
-        <!-- Collapsible Groups -->
+        <!-- Collapsible Groups / Single Items -->
         <ng-container *ngFor="let group of collapsibleGroups; trackBy: trackByGroupKey">
-          <div class="collapsible-group" [class.has-active]="isGroupActive(group)">
+          <!-- SINGLE ITEM GROUP -> Render as direct link -->
+          <div *ngIf="group.items.length === 1" class="menu-item" [class.active]="isRouteActive(group.items[0].route)"
+            (click)="navigateTo(group.items[0].route)" role="button" tabindex="0"
+            (keydown.enter)="navigateTo(group.items[0].route)">
+            <i class="bi" [ngClass]="'bi-' + group.icon"></i>
+            <span *ngIf="!isCollapsed || isMobile">{{ group.title | translate }}</span>
+          </div>
+
+          <!-- MULTI ITEM GROUP -> Render as collapsible dropdown -->
+          <div *ngIf="group.items.length > 1" class="collapsible-group" [class.has-active]="isGroupActive(group)">
             <!-- Group Header -->
             <div class="group-header" (click)="onGroupHeaderClick($event, group.key)"
               [class.open]="openedGroup === group.key" [class.group-active]="isGroupActive(group)" role="button"
@@ -76,7 +85,16 @@
           {{ 'NAV.SETTINGS' | translate }}
         </span>
         <ng-container *ngFor="let group of settingsGroups; trackBy: trackByGroupKey">
-          <div class="collapsible-group" [class.has-active]="isGroupActive(group)">
+          <!-- SINGLE ITEM GROUP -> Render as direct link -->
+          <div *ngIf="group.items.length === 1" class="menu-item" [class.active]="isRouteActive(group.items[0].route)"
+            (click)="navigateTo(group.items[0].route)" role="button" tabindex="0"
+            (keydown.enter)="navigateTo(group.items[0].route)">
+            <i class="bi" [ngClass]="'bi-' + group.icon"></i>
+            <span *ngIf="!isCollapsed || isMobile">{{ group.title | translate }}</span>
+          </div>
+
+          <!-- MULTI ITEM GROUP -> Render as collapsible dropdown -->
+          <div *ngIf="group.items.length > 1" class="collapsible-group" [class.has-active]="isGroupActive(group)">
             <!-- Group Header -->
             <div class="group-header" (click)="onGroupHeaderClick($event, group.key)"
               [class.open]="openedGroup === group.key" [class.group-active]="isGroupActive(group)" role="button"

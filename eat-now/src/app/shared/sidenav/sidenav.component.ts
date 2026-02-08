@@ -45,24 +45,6 @@ export class SidenavComponent implements OnInit, OnDestroy {
 
   collapsibleGroups: MenuGroup[] = [
     {
-      key: 'onboarding',
-      title: 'NAV.ONBOARDING',
-      icon: 'shield-lock',
-      items: [
-        { title: 'NAV.CLIENTS', route: '/core/outlet-getAll' },
-        { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll' }
-      ]
-    },
-    {
-      key: 'iam',
-      title: 'NAV.IAM',
-      icon: 'person-badge',
-      items: [
-        { title: 'NAV.USERS', route: '/uam/users' },
-        { title: 'NAV.ROLES', route: '/uam/roles' },
-      ]
-    },
-    {
       key: 'tenants',
       title: 'NAV.TENANTS',
       icon: 'people',
@@ -119,12 +101,30 @@ export class SidenavComponent implements OnInit, OnDestroy {
       ]
     },
     {
+      key: 'onboarding',
+      title: 'NAV.ONBOARDING',
+      icon: 'shield-lock',
+      items: [
+        { title: 'NAV.CLIENTS', route: '/core/outlet-getAll' },
+        { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll' }
+      ]
+    },
+    {
       key: 'subscription',
       title: 'NAV.SUBSCRIPTION',
       icon: 'calendar-check',
       items: [
         { title: 'NAV.MY_SUBSCRIPTION', route: '/core/finance/subscription-packages' },
         { title: 'NAV.BILLING_HISTORY', route: '/core/finance/subscription-billing-history' }
+      ]
+    },
+    {
+      key: 'iam',
+      title: 'NAV.IAM',
+      icon: 'person-badge',
+      items: [
+        { title: 'NAV.USERS', route: '/uam/users' },
+        { title: 'NAV.ROLES', route: '/uam/roles' },
       ]
     },
     {
@@ -317,7 +317,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
   }
 
   isRouteActive(route: string): boolean {
-    return this.router.url.includes(route);
+    return this.router.isActive(route, true);
   }
 
   isGroupActive(group: MenuGroup): boolean {
