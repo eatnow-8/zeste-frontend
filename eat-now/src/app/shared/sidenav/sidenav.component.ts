@@ -81,8 +81,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'NAV.MAINTENANCE',
       icon: 'tools',
       items: [
-        { title: 'NAV.MAINTENANCE_REQUESTS', route: '/core/operations/maintenance' },
-        { title: 'NAV.CATEGORIES', route: '/core/operations/maintenance-category' }
+        { title: 'NAV.MAINTENANCE_REQUESTS', route: '/core/operations/maintenance' }
       ]
     },
     {
@@ -90,8 +89,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'NAV.EXPENSES',
       icon: 'receipt',
       items: [
-        { title: 'NAV.EXPENSES', route: '/core/finance/expenses' },
-        { title: 'NAV.CATEGORIES', route: '/core/finance/expenses-category' }
+        { title: 'NAV.EXPENSES', route: '/core/finance/expenses' }
       ]
     },
     {

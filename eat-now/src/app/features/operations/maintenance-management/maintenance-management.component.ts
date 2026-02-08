@@ -183,7 +183,6 @@ export class MaintenanceManagementComponent {
       hasBackdrop: true,
       backdropClass: 'cdk-overlay-dark-backdrop',
       disableClose: false,
-      autoFocus: false,
     });
 
     dialogRef.afterClosed().subscribe((result: MaintenanceIssue) => {

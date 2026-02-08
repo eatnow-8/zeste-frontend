@@ -2,7 +2,7 @@
 <div class="modal-slide-in">
   <div class="modal-header d-flex align-items-center justify-content-between">
     <p class="f-18-m mb-0">
-      {{ data.issue ? 'Edit' : 'Report New' }} Complaint
+      {{ data?.issue ? 'Edit' : 'Report New' }} Complaint
     </p>
     <button mat-icon-button type="button" (click)="onCancel()" class="text-muted">
       <i class="bi bi-x-lg"></i>
@@ -12,25 +12,24 @@
   <div class="modal-body">
     <form #f="ngForm">
       <div class="row">
-        <!-- Tenant Name -->
-        <div class="col-12 col-md-6">
-          <mat-label class="required">Tenant Name</mat-label>
+        <div class="col-12 col-md-6 mb-3">
+          <label class="form-label required">Tenant Name</label>
           <mat-form-field appearance="outline" class="w-100">
             <input matInput [(ngModel)]="issue.tenantName" name="tenantName" required placeholder="John Doe" />
           </mat-form-field>
         </div>
 
         <!-- Room Number -->
-        <div class="col-12 col-md-6">
-          <mat-label class="required">Room Number</mat-label>
+        <div class="col-12 col-md-6 mb-3">
+          <label class="form-label required">Room Number</label>
           <mat-form-field appearance="outline" class="w-100">
             <input matInput [(ngModel)]="issue.roomNumber" name="roomNumber" required placeholder="101" />
           </mat-form-field>
         </div>
 
         <!-- Category -->
-        <div class="col-12 col-md-6">
-          <mat-label class="required">Category</mat-label>
+        <div class="col-12 col-md-6 mb-3">
+          <label class="form-label required">Category</label>
           <mat-form-field appearance="outline" class="w-100">
             <mat-select [(ngModel)]="issue.category" name="category" required>
               <mat-option *ngFor="let c of categories" [value]="c">
@@ -41,8 +40,8 @@
         </div>
 
         <!-- Priority -->
-        <div class="col-12 col-md-6">
-          <mat-label class="required">Priority</mat-label>
+        <div class="col-12 col-md-6 mb-3">
+          <label class="form-label required">Priority</label>
           <mat-form-field appearance="outline" class="w-100">
             <mat-select [(ngModel)]="issue.priority" name="priority" required>
               <mat-option *ngFor="let p of priorities" [value]="p">
@@ -52,9 +51,8 @@
           </mat-form-field>
         </div>
 
-        <!-- Issue Title -->
-        <div class="col-12">
-          <mat-label class="required">Issue Title</mat-label>
+        <div class="col-12 mb-3">
+          <label class="form-label required">Issue Title</label>
           <mat-form-field appearance="outline" class="w-100">
             <input matInput [(ngModel)]="issue.title" name="title" required
               placeholder="e.g., AC not cooling properly" />
@@ -62,8 +60,8 @@
         </div>
 
         <!-- Damage Image Upload Section -->
-        <div class="col-12">
-          <mat-label class="required">Damage Image</mat-label>
+        <div class="col-12 mb-3">
+          <label class="form-label required">Damage Image</label>
 
           <!-- Camera Preview -->
           <div class="camera-preview-container" *ngIf="showCameraPreview">
@@ -231,9 +229,8 @@
           </div>
         </div>
 
-        <!-- Description -->
-        <div class="col-12">
-          <mat-label class="required">Description</mat-label>
+        <div class="col-12 mb-3">
+          <label class="form-label required">Description</label>
           <mat-form-field appearance="outline" class="w-100">
             <textarea matInput rows="6" [(ngModel)]="issue.description" name="description" required
               placeholder="Describe the issue in detail..."></textarea>
@@ -249,10 +246,10 @@
       Cancel
     </button>
     <button type="button" class="btn btn-primary btn-sm" (click)="onSave()"
-      [disabled]="!f.valid || !issue.imageFile || isSubmitting">
+      [disabled]="!f.valid || (!issue.imageFile && !issue.imagePreview) || isSubmitting">
       <i class="bi bi-check2 me-1"></i>
       <span *ngIf="!isSubmitting">
-        {{ data.issue ? 'Update' : 'Submit' }} Complaint
+        {{ data?.issue ? 'Update' : 'Submit' }} Complaint
       </span>
       <span *ngIf="isSubmitting">Submitting...</span>
     </button>

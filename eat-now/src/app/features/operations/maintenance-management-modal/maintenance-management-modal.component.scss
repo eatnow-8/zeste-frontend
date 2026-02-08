@@ -1,4 +1,81 @@
-/* Required asterisk - Handled globally in styles.scss now */
+/* Custom form label style */
+.form-label {
+  display: flex;
+  align-items: center;
+  /* Matching .f-14-m from styles.scss */
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  font-family: var(--font-family);
+  color: var(--text-color);
+  margin-bottom: 8px;
+  /* Little bit space */
+
+  &.required::after {
+    content: ' *';
+    color: var(--status-error-color, #ef4444);
+    margin-left: 2px;
+  }
+}
+
+.modal-slide-in {
+  width: 720px;
+  max-width: 100%;
+  height: 100%;
+  background: var(--card-background);
+  border-left: 1px solid var(--card-border);
+  display: flex;
+  flex-direction: column;
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--card-border);
+  background: var(--card-background);
+  flex-shrink: 0;
+}
+
+.modal-body {
+  flex: 1 1 auto;
+  padding: 16px 24px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--card-border);
+  background: var(--card-background);
+  flex-shrink: 0;
+
+  .btn-cancel {
+    /* Cancel button style matching tenant onboarding (Teal style) */
+    background-color: #F0FDFA;
+    border: 1px solid transparent;
+    color: #0F766E;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 16px;
+    min-width: 120px;
+    height: 32px; // btn-sm approx
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #CCFBF1;
+      color: #0F766E;
+    }
+
+    i {
+      font-size: 0.9rem;
+    }
+  }
+}
 
 
 /* ===== Upload Container ===== */

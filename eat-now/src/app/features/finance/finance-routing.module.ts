@@ -3,7 +3,6 @@ import { RouterModule, Routes } from '@angular/router';
 
 import { PaymentManagementComponent } from './payment-management/payment-management.component';
 import { ExpensesManagementComponent } from './expenses-management/expenses-management.component';
-import { ExpensesCategoryComponent } from './expenses-category/expenses-category.component';
 import { SubscriptionPackagesComponent } from './subscription-packages/subscription-packages.component';
 import { SubscriptionPackagesModalComponent } from './subscription-packages-modal/subscription-packages-modal.component';
 import { SubscriptionBillingHistoryComponent } from './subscription-billing-history/subscription-billing-history.component';
@@ -22,12 +21,7 @@ const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'] }
     },
-    {
-        path: 'expenses-category',
-        component: ExpensesCategoryComponent,
-        canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'] }
-    },
+
     {
         path: 'subscription-packages',
         component: SubscriptionPackagesComponent,

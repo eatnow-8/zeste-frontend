@@ -25,8 +25,6 @@ import { PaymentManagementComponent } from './payment-management/payment-managem
 import { PaymentManagementModalComponent } from './payment-management-modal/payment-management-modal.component';
 import { ExpensesManagementComponent } from './expenses-management/expenses-management.component';
 import { ExpensesManagementModalComponent } from './expenses-management-modal/expenses-management-modal.component';
-import { ExpensesCategoryComponent } from './expenses-category/expenses-category.component';
-import { ExpensesCategoryModalComponent } from './expenses-category-modal/expenses-category-modal.component';
 import { SubscriptionPackagesComponent } from './subscription-packages/subscription-packages.component';
 import { SubscriptionPackagesModalComponent } from './subscription-packages-modal/subscription-packages-modal.component';
 import { SubscriptionBillingHistoryComponent } from './subscription-billing-history/subscription-billing-history.component';
@@ -37,8 +35,6 @@ import { SubscriptionBillingHistoryComponent } from './subscription-billing-hist
         PaymentManagementModalComponent,
         ExpensesManagementComponent,
         ExpensesManagementModalComponent,
-        ExpensesCategoryComponent,
-        ExpensesCategoryModalComponent,
         SubscriptionPackagesComponent,
         SubscriptionPackagesModalComponent,
         SubscriptionBillingHistoryComponent

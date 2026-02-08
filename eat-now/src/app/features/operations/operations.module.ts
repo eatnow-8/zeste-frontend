@@ -23,8 +23,6 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 // Components
 import { MaintenanceManagementComponent } from './maintenance-management/maintenance-management.component';
 import { MaintenanceManagementModalComponent } from './maintenance-management-modal/maintenance-management-modal.component';
-import { MaintenanceCategoryComponent } from './maintenance-category/maintenance-category.component';
-import { MaintenanceCategoryModalComponent } from './maintenance-category-modal/maintenance-category-modal.component';
 import { AnnouncementsComponent } from './announcements/announcements.component';
 import { AnnouncementsModalComponent } from './announcements-modal/announcements-modal.component';
 
@@ -32,8 +30,6 @@ import { AnnouncementsModalComponent } from './announcements-modal/announcements
     declarations: [
         MaintenanceManagementComponent,
         MaintenanceManagementModalComponent,
-        MaintenanceCategoryComponent,
-        MaintenanceCategoryModalComponent,
         AnnouncementsComponent,
         AnnouncementsModalComponent
     ],
