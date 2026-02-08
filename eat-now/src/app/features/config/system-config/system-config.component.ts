@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { DynamicFieldService, DynamicField } from '../../../shared/services/dynamic-field.service';
 import { ThemeService } from '../../../shared/services/theme.service';
 import { Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 
 interface ConfigStep {
   id: number;
@@ -130,7 +131,7 @@ export class SystemConfigComponent implements OnInit {
 
   // LANGUAGES
   languageSettings = {
-    defaultLanguage: 'English (US)',
+    defaultLanguage: 'en',
     supportedLanguages: [
       { code: 'en', name: 'English (US)', status: 'active', isDefault: true },
       { code: 'hi', name: 'Hindi', status: 'active', isDefault: false },
@@ -160,8 +161,14 @@ export class SystemConfigComponent implements OnInit {
   constructor(
     private fieldService: DynamicFieldService,
     private theme: ThemeService,
-    private router: Router
+    private router: Router,
+    private translate: TranslateService
   ) { }
+
+  onLanguageChange() {
+    this.translate.use(this.languageSettings.defaultLanguage);
+    localStorage.setItem('preferredLang', this.languageSettings.defaultLanguage);
+  }
 
   removeLanguage(code: string) {
     this.languageSettings.supportedLanguages =

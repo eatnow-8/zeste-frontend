@@ -8,6 +8,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { BaseChartDirective } from 'ng2-charts';
 
+import { TranslateModule } from '@ngx-translate/core';
+
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
@@ -19,13 +21,15 @@ import { BaseChartDirective } from 'ng2-charts';
     MatCardModule,
     MatFormFieldModule,
     MatSelectModule,
-    BaseChartDirective
+    BaseChartDirective,
+    TranslateModule
   ]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   userName = '';
   currentDate = new Date();
   occupancyFilter = 'Last 6 Months';
+  greetingKey = 'GREETING_MORNING';
   private intervalId: any;
 
   // Status Cards (Hostel Context)
@@ -205,7 +209,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   };
 
-  greeting = 'Good day';
   private readonly DEFAULT_USER = 'Guest';
 
   constructor(private loginService: LoginService) { }
@@ -250,13 +253,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private setGreeting(): void {
     const hour = this.currentDate.getHours();
     if (hour >= 5 && hour < 12) {
-      this.greeting = 'Good morning';
+      this.greetingKey = 'GREETING_MORNING';
     } else if (hour >= 12 && hour < 17) {
-      this.greeting = 'Good afternoon';
+      this.greetingKey = 'GREETING_AFTERNOON';
     } else if (hour >= 17 && hour < 21) {
-      this.greeting = 'Good evening';
+      this.greetingKey = 'GREETING_EVENING';
     } else {
-      this.greeting = 'Good night';
+      this.greetingKey = 'WELCOME_TITLE';
     }
   }
 

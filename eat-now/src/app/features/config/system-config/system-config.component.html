@@ -500,11 +500,12 @@
                             <div class="form-row">
                                 <div class="form-item flex-1">
                                     <label class="field-label">Default System Language</label>
-                                    <mat-form-field appearance="outline" class="full-width">
+                                    <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
                                         <mat-icon matPrefix>translate</mat-icon>
-                                        <mat-select [(ngModel)]="languageSettings.defaultLanguage">
-                                            <mat-option *ngFor="let lang of availableLanguages" [value]="lang.name">
-                                                {{lang.name}}
+                                        <mat-select [(ngModel)]="languageSettings.defaultLanguage"
+                                            (selectionChange)="onLanguageChange()">
+                                            <mat-option *ngFor="let lang of availableLanguages" [value]="lang.code">
+                                                {{lang.name}} ({{lang.code | uppercase}})
                                             </mat-option>
                                         </mat-select>
                                     </mat-form-field>
