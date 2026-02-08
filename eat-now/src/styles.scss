@@ -717,9 +717,9 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   .case-table thead th,
   .report-table thead th,
   th {
-    background-color: var(--brand-primary) !important;
+    background-color: var(--table-header-bg) !important;
     /* Force cell background too */
-    color: #ffffff !important;
+    color: var(--table-header-color) !important;
     font-weight: 600 !important;
     font-size: 14px !important;
     letter-spacing: 0.02em !important;
@@ -732,14 +732,14 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
     transition: background-color 0.2s ease;
 
     &:hover {
-      background-color: #F8FAFC !important;
+      background-color: var(--table-row-hover) !important;
     }
   }
 
   .mdc-data-table__cell {
     font-size: 14px !important;
-    color: #334155 !important;
-    border-bottom: 1px solid #E2E8F0 !important;
+    color: var(--table-text) !important;
+    border-bottom: 1px solid var(--table-border) !important;
     padding: 0 16px !important;
     vertical-align: middle !important;
   }
@@ -747,10 +747,10 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   /* Action Menu Button */
   .mat-mdc-button,
   .mat-mdc-icon-button {
-    color: #64748B !important;
+    color: var(--table-icon) !important;
 
     &:hover {
-      background-color: #F1F5F9 !important;
+      background-color: var(--table-icon-hover-bg) !important;
     }
   }
 }
@@ -781,7 +781,7 @@ mat-divider:has(+ .custom-pagination-container) {
 
 /* Checkbox Styling to match image */
 .mat-mdc-checkbox {
-  --mdc-checkbox-unselected-icon-color: #CBD5E1;
+  --mdc-checkbox-unselected-icon-color: var(--slate-300);
   --mdc-checkbox-selected-focus-icon-color: var(--brand-primary);
   --mdc-checkbox-selected-hover-icon-color: var(--brand-primary);
   --mdc-checkbox-selected-icon-color: var(--brand-primary);
@@ -791,15 +791,15 @@ mat-divider:has(+ .custom-pagination-container) {
 /* Slide Toggle (Switch) Styling to match image */
 .mat-mdc-slide-toggle {
   --mdc-switch-selected-handle-color: #FFFFFF;
-  --mdc-switch-selected-track-color: #10B981;
+  --mdc-switch-selected-track-color: var(--brand-secondary);
   /* Green from image */
   --mdc-switch-unselected-handle-color: #FFFFFF;
-  --mdc-switch-unselected-track-color: #E2E8F0;
+  --mdc-switch-unselected-track-color: var(--slate-200);
 
   &.mat-checked {
     .mdc-switch__track {
-      background-color: #10B981 !important;
-      border-color: #10B981 !important;
+      background-color: var(--brand-secondary) !important;
+      border-color: var(--brand-secondary) !important;
     }
   }
 }

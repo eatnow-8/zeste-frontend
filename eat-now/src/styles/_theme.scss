@@ -87,12 +87,45 @@
     --surface-active: rgba(15, 23, 42, 0.08);
     --overlay-bg: rgba(15, 23, 42, 0.5);
 
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-
     --avatar-bg: var(--color-primary-200);
     --avatar-color: var(--color-primary-800);
+
+    /* Table & List Variables */
+    --table-header-bg: var(--brand-primary);
+    --table-header-color: #ffffff;
+    --table-row-hover: #F8FAFC;
+    --table-border: #E2E8F0;
+    --table-text: #334155;
+    --table-icon: #64748B;
+    --table-icon-hover-bg: #F1F5F9;
+
+    /* Slate/Neutral Scale for Semantic Use */
+    --slate-50: #F8FAFC;
+    --slate-100: #F1F5F9;
+    --slate-200: #E2E8F0;
+    --slate-300: #CBD5E1;
+    --slate-400: #94A3B8;
+    --slate-500: #64748B;
+    --slate-600: #475569;
+    --slate-700: #334155;
+    --slate-800: #1E293B;
+    --slate-900: #0F172A;
+
+    /* Shadows & Elevation */
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+
+    /* Inputs & Forms */
+    --input-bg: #FFFFFF;
+    --input-border: #E2E8F0;
+    --input-focus: var(--brand-primary);
+    --input-text: var(--text-color);
+
+    /* Scrollbars */
+    --scrollbar-track: transparent;
+    --scrollbar-thumb: #E2E8F0;
+    --scrollbar-thumb-hover: #CBD5E1;
 
     /* Layout Variables - Centralized Gutters */
     --content-padding-left: 160px;
@@ -191,6 +224,43 @@
 
     --avatar-bg: rgba(150, 172, 207, 0.2);
     --avatar-color: #cbd5f5;
+
+    /* Table & List Variables Overrides */
+    --table-header-bg: var(--brand-primary); // Using primary for header even in dark mode
+    --table-header-color: #ffffff;
+    --table-row-hover: rgba(148, 163, 184, 0.08);
+    --table-border: #1E293B;
+    --table-text: #E2E8F0;
+    --table-icon: #94A3B8;
+    --table-icon-hover-bg: rgba(148, 163, 184, 0.15);
+
+    /* Slate/Neutral Scale for Dark Theme */
+    --slate-50: #0F172A;
+    --slate-100: #1E293B;
+    --slate-200: #334155;
+    --slate-300: #475569;
+    --slate-400: #64748B;
+    --slate-500: #94A3B8;
+    --slate-600: #CBD5E1;
+    --slate-700: #E2E8F0;
+    --slate-800: #F1F5F9;
+    --slate-900: #F8FAFC;
+
+    /* Shadows & Elevation Overrides */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
+
+    /* Inputs & Forms Overrides */
+    --input-bg: #0F172A;
+    --input-border: #1E293B;
+    --input-focus: var(--brand-primary);
+    --input-text: #E2E8F0;
+
+    /* Scrollbars Overrides */
+    --scrollbar-track: transparent;
+    --scrollbar-thumb: #1E293B;
+    --scrollbar-thumb-hover: #334155;
 
     --status-info-color: #7dd3fc;
     --status-info-bg: rgba(14, 165, 233, 0.18);

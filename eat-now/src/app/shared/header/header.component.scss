@@ -188,8 +188,8 @@ $border-color: var(--card-border);
 // Circular icon buttons (quick action + notification + toggle)
 // ======================================================
 .action-btn {
-  color: #1e293b !important; // Deep slate icon color
-  background: #f1f5f9 !important; // Light circular background from image
+  color: var(--slate-800) !important;
+  background: var(--slate-100) !important;
   border: none !important;
   box-shadow: none !important;
   position: relative;
@@ -219,7 +219,7 @@ $border-color: var(--card-border);
   }
 
   &:hover {
-    background: #e2e8f0 !important; // Slightly darker hover
+    background: var(--slate-200) !important;
     color: var(--brand-primary) !important;
   }
 }
@@ -264,7 +264,7 @@ $border-color: var(--card-border);
   align-items: center;
   padding-left: 12px;
   margin-left: 4px;
-  border-left: 1px solid rgba(0, 0, 0, 0.05);
+  border-left: 1px solid var(--card-border);
 
   @include mobile {
     padding-left: 8px;
@@ -287,14 +287,14 @@ $border-color: var(--card-border);
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--avatar-bg) !important; // Same color as image
-  color: var(--avatar-color) !important; // Same color as image
+  background: var(--avatar-bg) !important;
+  color: var(--avatar-color) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   font-weight: 600 !important;
   font-size: 15px !important;
-  border: none !important; // No border as per image
+  border: none !important;
 
   span {
     line-height: 1 !important;
@@ -321,17 +321,17 @@ $border-color: var(--card-border);
 .profile-name {
   font-size: 14px;
   font-weight: 600;
-  color: #1e293b; // Slate 800
+  color: var(--text-color);
 }
 
 .profile-role {
   font-size: 12px;
-  color: #64748b; // Slate 500
+  color: var(--text-secondary);
 }
 
 .profile-chevron {
   font-size: 12px;
-  color: #94a3b8; // Slate 400
+  color: var(--text-muted);
   margin-left: 4px;
 }
 

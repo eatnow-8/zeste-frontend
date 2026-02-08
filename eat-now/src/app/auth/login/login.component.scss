@@ -166,18 +166,16 @@
     width: 100%;
 
     .mat-mdc-text-field-wrapper {
-      background-color: #ffffff !important;
+      background-color: var(--input-bg) !important;
       border-radius: 6px !important;
       padding: 0 4px !important;
       height: 48px !important;
-      /* Perfect height */
     }
 
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
       border-color: var(--input-border) !important;
-      /* Lighter border per image */
       border-width: 1px !important;
     }
 
@@ -199,7 +197,6 @@
 
     .mat-mdc-form-field-subscript-wrapper {
       display: none;
-      /* Height-saving unless error */
     }
 
     &.mat-form-field-invalid {
@@ -213,7 +210,6 @@
 
 .visibility-btn {
   color: var(--brand-secondary);
-  /* Teal eye icon per image */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -249,12 +245,10 @@
 .forgot-link {
   font-size: 0.875rem;
   color: var(--brand-secondary);
-  /* #12B393 per styles.scss */
   font-weight: 600;
   text-decoration: none;
   margin-top: -8px;
   cursor: pointer;
-  /* Pull it closer to the input field */
   display: block;
 
   &:hover {
@@ -268,7 +262,6 @@
   height: 48px;
   border-radius: 6px;
   background-color: var(--brand-primary) !important;
-  /* Using brand primary variable */
   color: #ffffff;
   font-size: 1rem;
   font-weight: 700;
@@ -282,8 +275,8 @@
   }
 
   &:disabled {
-    background-color: #cbd5e1 !important;
-    color: #94a3b8 !important;
+    background-color: var(--slate-300) !important;
+    color: var(--slate-400) !important;
   }
 }
 
@@ -320,7 +313,7 @@
   }
 
   .login-wrapper {
-    background-color: #f8fafc;
+    background-color: var(--bg-page);
     padding: 24px 16px;
   }
 

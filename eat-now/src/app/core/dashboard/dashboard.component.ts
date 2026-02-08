@@ -8,6 +8,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { BaseChartDirective } from 'ng2-charts';
 
+import { ThemeService } from '../../shared/services/theme.service';
+import { Subscription } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
@@ -31,6 +33,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   occupancyFilter = 'Last 6 Months';
   greetingKey = 'GREETING_MORNING';
   private intervalId: any;
+  private themeSub?: Subscription;
+  private readonly DEFAULT_USER = 'Guest';
 
   // Status Cards (Hostel Context)
   applicationStatus = [
@@ -119,7 +123,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     labels: ['Full Paid', 'Partial', 'Overdue'],
     datasets: [{
       data: [86, 44, 12],
-      backgroundColor: ['#0E9177', '#002B61', '#E11D48'],
+      backgroundColor: ['#0E9177', '#002B61', '#E11D48'], // Replaced #3B82F6 with brand primary #002B61
       borderWidth: 0,
       hoverOffset: 4
     }]
@@ -156,7 +160,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       {
         label: 'Cleaning',
         data: [28, 30, 25, 32, 22, 26],
-        backgroundColor: '#002B61',
+        backgroundColor: '#002B61', // Replaced #3B82F6 with brand primary #002B61
         borderRadius: 4,
         barThickness: 12
       }
@@ -174,8 +178,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
       }
     },
     scales: {
-      x: { stacked: true, grid: { display: false } },
-      y: { stacked: true, grid: { color: '#f3f4f6' }, beginAtZero: true }
+      x: {
+        stacked: true,
+        grid: { display: false },
+        ticks: { color: 'rgba(148, 163, 184, 0.7)', font: { size: 11 } }
+      },
+      y: {
+        stacked: true,
+        grid: { color: 'rgba(148, 163, 184, 0.1)' },
+        beginAtZero: true,
+        ticks: { color: 'rgba(148, 163, 184, 0.7)', font: { size: 11 } }
+      }
     }
   };
 
@@ -204,18 +217,27 @@ export class DashboardComponent implements OnInit, OnDestroy {
     maintainAspectRatio: false,
     plugins: { legend: { display: false } },
     scales: {
-      x: { grid: { display: false } },
-      y: { grid: { color: '#f3f4f6' } }
+      x: {
+        grid: { display: false },
+        ticks: { color: 'rgba(148, 163, 184, 0.7)', font: { size: 11 } }
+      },
+      y: {
+        grid: { color: 'rgba(148, 163, 184, 0.1)' },
+        ticks: { color: 'rgba(148, 163, 184, 0.7)', font: { size: 11 } }
+      }
     }
   };
 
-  private readonly DEFAULT_USER = 'Guest';
-
-  constructor(private loginService: LoginService) { }
+  constructor(
+    private loginService: LoginService,
+    private themeService: ThemeService
+  ) { }
 
   ngOnInit(): void {
     this.initializeUser();
     this.setGreeting();
+    this.syncChartColors();
+
     // Update every minute for time and greeting consistency
     this.intervalId = setInterval(() => {
       this.currentDate = new Date();
@@ -228,6 +250,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (this.intervalId) {
       clearInterval(this.intervalId);
     }
+    this.themeSub?.unsubscribe();
   }
 
   private initializeUser(): void {
@@ -260,6 +283,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.greetingKey = 'GREETING_EVENING';
     } else {
       this.greetingKey = 'WELCOME_TITLE';
+    }
+  }
+
+  private syncChartColors(): void {
+    const brandColor = this.themeService.getState().color;
+    if (brandColor) {
+      // Update doughnut chart
+      this.overviewChartData.datasets[0].backgroundColor = ['#0E9177', brandColor, '#E11D48'];
+
+      // Update bar chart
+      if (this.projectStatsChartData.datasets[2]) {
+        this.projectStatsChartData.datasets[2].backgroundColor = brandColor;
+      }
     }
   }
 
