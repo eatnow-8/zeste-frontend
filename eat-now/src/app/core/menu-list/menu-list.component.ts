@@ -485,19 +485,25 @@ export class MenuListComponent implements OnInit {
     this.selectedItemIds.clear();
   }
 
-  clearAll(): void {
+  clearAll(preserveMode: boolean = false): void {
     const today = new Date();
+    const currentMode = this.menuMode;
+
     this.editingMenuId = null;
-    this.menuMode = 'DATE';
+    if (!preserveMode) {
+      this.menuMode = 'DATE';
+    }
+
     this.menuForm.reset({
       date: today,
-      dayOfWeek: 1,
+      dayOfWeek: currentMode === 'DAY_OF_WEEK' ? this.menuForm.get('dayOfWeek')?.value : 1,
       mealTypeId: this.availableMealTypesData[0]?.id || '',
-      recurrence: 'ONE_TIME',
+      recurrence: currentMode === 'DAY_OF_WEEK' ? 'WEEKLY' : 'ONE_TIME',
       validTill: null,
       serveFrom: '08:00',
       serveTo: '09:30'
     });
+
     this.searchText = '';
     this.selectedItemIds.clear();
     this.applyFilters();
@@ -521,18 +527,20 @@ export class MenuListComponent implements OnInit {
     }
 
     const payload: HostelMenuRequest = {
-      menuType: this.menuMode as MenuType,
+      menuType: this.menuMode === 'DATE' ? 'DATE' : 'WEEKLY',
       mealTypeId: formValue.mealTypeId,
-      fromTime: formValue.serveFrom,
-      tillTime: formValue.serveTo,
+      fromTime: formValue.serveFrom.includes(':00') ? formValue.serveFrom : `${formValue.serveFrom}:00`,
+      tillTime: formValue.serveTo.includes(':00') ? formValue.serveTo : `${formValue.serveTo}:00`,
       itemIds: Array.from(this.selectedItemIds),
       active: true
     };
 
     if (this.menuMode === 'DATE') {
       payload.menuDate = this.datePipe.transform(formValue.date, 'yyyy-MM-dd')!;
+      payload.dayOfWeek = null as any;
     } else {
       payload.dayOfWeek = this.dayMap[formValue.dayOfWeek];
+      payload.menuDate = null as any;
     }
 
     this.isLoading = true;
@@ -544,7 +552,7 @@ export class MenuListComponent implements OnInit {
       next: (res: any) => {
         if (res.success) {
           this.apiService.openSnackBar(`Menu ${this.editingMenuId ? 'updated' : 'published'} successfully`, 'SUCCESS');
-          this.clearAll();
+          this.clearAll(true);
           this.loadPublishedMenus();
         }
       },
@@ -664,13 +672,16 @@ export class MenuListComponent implements OnInit {
     this.isLoading = true;
     this.hostelMenuService.updateMenu({ id, active: false }).subscribe({
       next: (res) => {
-        this.apiService.openSnackBar('Menu removed from schedule', 'SUCCESS');
-        delete this.menuItemsCache[id];
-        if (this.editingMenuId === id) {
-          this.editingMenuId = null;
-          this.clearSelection();
+        if (res.success) {
+          this.apiService.openSnackBar('Menu removed from schedule', 'SUCCESS');
+          delete this.menuItemsCache[id];
+          if (this.editingMenuId === id) {
+            this.editingMenuId = null;
+            this.clearSelection();
+          }
+          this.loadPublishedMenus();
         }
-        this.loadPublishedMenus();
+        this.isLoading = false;
       },
       error: () => this.isLoading = false
     });
