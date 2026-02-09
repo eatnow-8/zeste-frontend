@@ -79,6 +79,7 @@ export class RoomTypeService {
      */
     searchRoomTypes(criteria: { roomTypeName?: string, noOfBeds?: number, page: number, size: number }): Observable<any> {
         const payload = {
+            preference: this.preferenceService.getPreferenceValue(),
             requestObject: criteria
         };
         return this.apiService.doPost(APIPath.ROOM_TYPE_SEARCH, payload);

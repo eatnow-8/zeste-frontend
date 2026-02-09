@@ -37,10 +37,7 @@ export class RoomService {
                 monthlyRent: room.monthlyRent,
                 securityDeposit: room.securityDeposit,
                 amenityIds: room.amenityIds,
-                description: room.description,
-                wifiSSID: room.wifiSSID,
-                wifiPassword: room.wifiPassword,
-                wifiZoneId: room.wifiZoneId
+                description: room.description
             }
         };
         return this.apiService.doPost(APIPath.ROOM_CREATE, payload);
@@ -53,7 +50,17 @@ export class RoomService {
      */
     updateRoom(room: Partial<Room> & { id: string }): Observable<any> {
         const payload = {
-            requestObject: room
+            requestObject: {
+                id: room.id,
+                floorId: room.floorId,
+                roomTypeId: room.roomTypeId,
+                roomNumber: room.roomNumber,
+                beds: room.beds,
+                monthlyRent: room.monthlyRent,
+                securityDeposit: room.securityDeposit,
+                amenityIds: room.amenityIds,
+                description: room.description
+            }
         };
         return this.apiService.doPost(APIPath.ROOM_UPDATE, payload);
     }
@@ -82,6 +89,7 @@ export class RoomService {
      */
     searchRooms(criteria: { floorName?: string, roomTypeName?: string, status?: string, page: number, size: number }): Observable<any> {
         const payload = {
+            preference: this.preferenceService.getPreferenceValue(),
             requestObject: criteria
         };
         return this.apiService.doPost(APIPath.ROOM_SEARCH, payload);

@@ -5,6 +5,7 @@ import { catchError, finalize } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { TokenService } from '../../common-library/services/token.service';
 import { APIPath } from '../../common-library/api-enum';
+import { PreferenceService } from '../../common-library/services/preference.service';
 import {
     UamRequest,
     GetAllUsersResponse,
@@ -38,7 +39,8 @@ export class UamService {
 
     constructor(
         private http: HttpClient,
-        private tokenService: TokenService
+        private tokenService: TokenService,
+        private preferenceService: PreferenceService
     ) { }
 
     /**
@@ -75,6 +77,7 @@ export class UamService {
         const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_USERS_GET_ALL}`;
 
         const requestBody: UamRequest = {
+            preference: this.preferenceService.getPreferenceValue(),
             requestObject: { page, size }
         };
 
@@ -170,7 +173,7 @@ export class UamService {
         const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_ROLES_GET_ALL}`;
 
         const requestBody: UamRequest = {
-            preference: 'ALL',
+            preference: this.preferenceService.getPreferenceValue(),
             requestObject: { page, size }
         };
 
@@ -242,7 +245,10 @@ export class UamService {
      */
     getAllPrivileges(page: number, size: number): Observable<UamPrivilegeResponse> {
         const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_PRIVILEGES_GET_ALL}`;
-        const requestBody = { requestObject: { page, size } };
+        const requestBody = {
+            preference: this.preferenceService.getPreferenceValue(),
+            requestObject: { page, size }
+        };
 
         this.loadingSubject.next(true);
         return this.http.post<UamPrivilegeResponse>(apiUrl, requestBody, {

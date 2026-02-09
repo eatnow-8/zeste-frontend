@@ -37,15 +37,31 @@
                     </mat-form-field>
                 </div>
 
+                <!-- Room Type (Dropdown) -->
+                <div class="col-12 col-md-6">
+                    <mat-label class="required">Room Type</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-select [(ngModel)]="tenant.roomTypeId" name="roomTypeId" required
+                            (selectionChange)="onRoomTypeChange($event.value)" placeholder="Select Room Type">
+                            <mat-option *ngFor="let type of roomTypes" [value]="type.id">
+                                {{ type.roomTypeName }}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
                 <!-- Room Number (Dropdown) -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Room Number</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <mat-select [(ngModel)]="tenant.roomNumber" name="roomNumber" required
-                            (selectionChange)="onRoomChange($event.value)" placeholder="Select Room">
-                            <mat-option *ngFor="let room of rooms" [value]="room.roomNumber">
-                                {{ room.roomNumber }} - {{ room.roomTypeName }}
+                        <mat-select [(ngModel)]="tenant.roomId" name="roomId" required
+                            (selectionChange)="onRoomChange($event.value)" placeholder="Select Room"
+                            [disabled]="!tenant.roomTypeId">
+                            <mat-option *ngFor="let room of rooms" [value]="room.id">
+                                {{ room.roomNumber }}
                             </mat-option>
+                            <mat-option *ngIf="rooms.length === 0 && tenant.roomTypeId" disabled>No rooms
+                                found</mat-option>
                         </mat-select>
                     </mat-form-field>
                 </div>
@@ -55,11 +71,13 @@
                     <mat-label class="required">Bed Number</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
                         <mat-select [(ngModel)]="tenant.bedId" name="bedId" required
-                            (selectionChange)="onBedChange($event.value)" placeholder="Select Bed">
+                            (selectionChange)="onBedChange($event.value)" placeholder="Select Bed"
+                            [disabled]="!tenant.roomId">
                             <mat-option *ngFor="let bed of filteredBeds" [value]="bed.id">
                                 Bed {{ bed.bedNumber }}
                             </mat-option>
-                            <mat-option *ngIf="filteredBeds.length === 0" disabled>No beds available</mat-option>
+                            <mat-option *ngIf="filteredBeds.length === 0 && tenant.roomId" disabled>No beds
+                                available</mat-option>
                         </mat-select>
                     </mat-form-field>
                 </div>
@@ -69,7 +87,7 @@
                     <mat-label class="required">Stay Type</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
                         <mat-select [(ngModel)]="tenant.stayType" name="stayType" required
-                            (selectionChange)="onStayTypeChange()">
+                            placeholder="Select stay type" (selectionChange)="onStayTypeChange()">
                             <mat-option value="MONTHLY">Monthly</mat-option>
                             <mat-option value="DAILY">Daily</mat-option>
                         </mat-select>
@@ -114,7 +132,7 @@
                     <mat-label class="required">Payment Due Date</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
                         <input matInput [matDatepicker]="duePicker" [(ngModel)]="tenant.paymentDueDate"
-                            name="paymentDueDate" required />
+                            name="paymentDueDate" required placeholder="Select due date" />
                         <mat-datepicker-toggle matIconSuffix [for]="duePicker"></mat-datepicker-toggle>
                         <mat-datepicker #duePicker></mat-datepicker>
                     </mat-form-field>

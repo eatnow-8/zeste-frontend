@@ -71,6 +71,7 @@ export class HostelMenuService {
      */
     searchMenu(filters: any, page: number, size: number): Observable<any> {
         const request = {
+            preference: this.preferenceService.getPreferenceValue(),
             requestObject: {
                 filters,
                 page,

@@ -34,6 +34,7 @@ export class BedsService {
 
   searchBeds(criteria: { roomId?: string, status?: string, page: number, size: number }): Observable<any> {
     const payload = {
+      preference: this.preferenceService.getPreferenceValue(),
       requestObject: criteria
     };
     return this.apiService.doPost(APIPath.BED_SEARCH, payload);

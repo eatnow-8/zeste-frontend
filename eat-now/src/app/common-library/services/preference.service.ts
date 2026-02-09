@@ -44,38 +44,23 @@ export class PreferenceService {
      * @returns PreferenceConfig object with preference value and dropdown visibility
      */
     getPreferenceConfig(): PreferenceConfig {
-        const token = this.tokenService.getAccessToken();
-        if (!token) {
-            return {
-                preferenceValue: PreferenceType.YOURS,
-                showDropdown: false,
-                hasBranches: false,
-                isParent: false
-            };
-        }
+        const roles = this.tokenService.getUserRoles();
+        const clientId = this.tokenService.getClientId();
+        const childId = this.tokenService.getChildId();
 
-        const payload = this.tokenService.decodeTokenPayload(token);
-        if (!payload) {
-            return {
-                preferenceValue: PreferenceType.YOURS,
-                showDropdown: false,
-                hasBranches: false,
-                isParent: false
-            };
-        }
+        // Robust role checking to handle both 'SUPER_ADMIN' and 'ROLE_SUPER_ADMIN'
+        const isSuperAdmin = roles.some(role =>
+            role.replace('ROLE_', '').toUpperCase() === 'SUPER_ADMIN'
+        );
 
-        const roles: string[] = payload.roles || [];
-        const clientId = payload.clientId;
-        const childId = payload.childId;
-
-        const isSuperAdmin = roles.includes('SUPER_ADMIN');
         const hasClientId = !!clientId;
         const hasChildId = !!childId;
 
-        // Case 1: SUPER_ADMIN with clientId but NO childId
-        // This is a parent account that can view all branches or just their own
+        // Implementation of requested logic:
+
+        // 1. SUPER_ADMIN + clientId + NO childId → Show dropdown (ALL/YOURS)
         if (isSuperAdmin && hasClientId && !hasChildId) {
-            const savedPreference = this.getSavedPreference();
+            const savedPreference = this.getSavedPreference(true, true, false);
             return {
                 preferenceValue: savedPreference,
                 showDropdown: true,
@@ -84,8 +69,7 @@ export class PreferenceService {
             };
         }
 
-        // Case 2: SUPER_ADMIN with both clientId and childId
-        // This is a branch manager, can only see their own branch
+        // 2. SUPER_ADMIN + clientId + HAS childId → Send YOURS (no dropdown)
         if (isSuperAdmin && hasClientId && hasChildId) {
             return {
                 preferenceValue: PreferenceType.YOURS,
@@ -95,8 +79,7 @@ export class PreferenceService {
             };
         }
 
-        // Case 3: Any other role with clientId but NO childId
-        // Regular users, can only see their own data
+        // 3. Any other role + clientId + NO childId → Send YOURS
         if (!isSuperAdmin && hasClientId && !hasChildId) {
             return {
                 preferenceValue: PreferenceType.YOURS,
@@ -106,7 +89,7 @@ export class PreferenceService {
             };
         }
 
-        // Default: YOURS with no dropdown
+        // Default fallback: YOURS with no dropdown
         return {
             preferenceValue: PreferenceType.YOURS,
             showDropdown: false,
@@ -143,14 +126,20 @@ export class PreferenceService {
 
     /**
      * Get saved preference from session storage
-     * Defaults to YOURS if not set
+     * Defaults to ALL for SuperAdmin with branches, YOURS otherwise
      */
-    private getSavedPreference(): PreferenceType {
+    private getSavedPreference(isSuperAdmin: boolean, hasClientId: boolean, hasChildId: boolean): PreferenceType {
         const saved = sessionStorage.getItem(this.PREFERENCE_KEY);
         if (saved === PreferenceType.ALL || saved === PreferenceType.YOURS) {
-            return saved;
+            return saved as PreferenceType;
         }
-        return PreferenceType.YOURS; // Default to YOURS
+
+        // Default logic for SuperAdmin with no childId
+        if (isSuperAdmin && hasClientId && !hasChildId) {
+            return PreferenceType.ALL;
+        }
+
+        return PreferenceType.YOURS;
     }
 
     /**

@@ -21,7 +21,8 @@ export class TokenService {
         TEMP_TOKEN: 'zeste_temp_token',
         USER_SESSION: 'zeste_user_session',
         FORCE_PASSWORD_CHANGE: 'zeste_force_pwd_change',
-        CLIENT_ID: 'zeste_client_id'
+        CLIENT_ID: 'zeste_client_id',
+        CHILD_ID: 'zeste_child_id'
     } as const;
 
     // Default client ID for onboarding (before user has their own)
@@ -228,5 +229,20 @@ export class TokenService {
             return payload?.roles || [];
         }
         return [];
+    }
+
+    /**
+     * Get child ID from token or session storage
+     * @returns Child ID string or null
+     */
+    getChildId(): string | null {
+        const token = this.getAccessToken();
+        if (token) {
+            const payload = this.decodeTokenPayload(token);
+            if (payload?.childId) {
+                return payload.childId;
+            }
+        }
+        return sessionStorage.getItem(this.STORAGE_KEYS.CHILD_ID);
     }
 }

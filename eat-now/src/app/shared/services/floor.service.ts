@@ -23,10 +23,7 @@ export class FloorService {
         const payload = {
             requestObject: {
                 floorName: floor.floorName,
-                description: floor.description,
-                wifiSSID: floor.wifiSSID,
-                wifiPassword: floor.wifiPassword,
-                wifiZones: floor.wifiZones
+                description: floor.description
             }
         };
         return this.apiService.doPost(APIPath.CREATE_FLOOR, payload);
@@ -42,10 +39,7 @@ export class FloorService {
             requestObject: {
                 id: floor.id,
                 floorName: floor.floorName,
-                description: floor.description,
-                wifiSSID: floor.wifiSSID,
-                wifiPassword: floor.wifiPassword,
-                wifiZones: floor.wifiZones
+                description: floor.description
             }
         };
         return this.apiService.doPost(APIPath.UPDATE_FLOOR, payload);
@@ -75,6 +69,7 @@ export class FloorService {
      */
     searchFloors(criteria: { floorName?: string, page: number, size: number }): Observable<any> {
         const payload = {
+            preference: this.preferenceService.getPreferenceValue(),
             requestObject: criteria
         };
         return this.apiService.doPost(APIPath.SEARCH_FLOOR, payload);

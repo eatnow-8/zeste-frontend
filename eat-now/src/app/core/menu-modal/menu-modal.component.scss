@@ -75,25 +75,27 @@ mat-label.required::after {
 /* Dropdown Setup Option Styling */
 .setup-dropdown-option {
   height: 44px !important;
-  background-color: var(--bg-page) !important;
+  background-color: #f0f7ff !important;
+  /* Premium Light Blue from image 2 */
   position: sticky;
   bottom: 0;
   z-index: 10;
-  border-top: 1px solid var(--card-border);
+  border-top: 1px solid #dbeafe;
 
   &:hover {
-    background-color: var(--brand-primary-light) !important;
+    background-color: #e0f2fe !important;
   }
 
   .dropdown-setup-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 4px;
-    background: var(--brand-primary-soft);
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: #ffffff;
     color: var(--brand-primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 
     i {
       font-size: 14px;
@@ -101,7 +103,9 @@ mat-label.required::after {
   }
 
   .text-primary {
-    color: var(--brand-primary) !important;
+    color: #1e40af !important;
+    /* Slightly darker blue for better readability */
+    font-weight: 600;
   }
 }
 

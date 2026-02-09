@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
 import { Tenant } from '../../common-library/model';
+import { PreferenceService } from '../../common-library/services/preference.service';
 
 /**
  * Tenant Service
@@ -16,7 +17,10 @@ import { Tenant } from '../../common-library/model';
     providedIn: 'root'
 })
 export class TenantService {
-    constructor(private apiService: ApiService) { }
+    constructor(
+        private apiService: ApiService,
+        private preferenceService: PreferenceService
+    ) { }
 
     /**
      * Onboard a new tenant
@@ -50,7 +54,7 @@ export class TenantService {
      */
     getTenants(page: number, size: number): Observable<any> {
         const payload = {
-            preference: 'ALL',
+            preference: this.preferenceService.getPreferenceValue(),
             requestObject: {
                 page,
                 size
@@ -82,6 +86,7 @@ export class TenantService {
      */
     searchTenants(filters: any, page: number, size: number): Observable<any> {
         const payload = {
+            preference: this.preferenceService.getPreferenceValue(),
             requestObject: {
                 filters,
                 page,

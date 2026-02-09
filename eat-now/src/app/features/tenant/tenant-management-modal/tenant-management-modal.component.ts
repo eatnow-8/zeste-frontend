@@ -2,6 +2,7 @@ import { Component, Inject, HostListener, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { RoomService } from '../../../shared/services/room.service';
 import { BedsService } from '../../../shared/services/beds.service';
+import { RoomTypeService } from '../../../shared/services/room-type.service';
 import { ApiService } from '../../../common-library/services/api.service';
 
 import { CommonModule } from '@angular/common';
@@ -41,6 +42,7 @@ export class TenantManagementModalComponent implements OnInit {
     fullName: '',
     email: '',
     phone: '',
+    roomTypeId: '', // Added roomTypeId
     roomNumber: '',
     bedNumber: '',
     roomId: '',
@@ -54,12 +56,13 @@ export class TenantManagementModalComponent implements OnInit {
     idProofType: '',
     idProofFile: null,
     address: '',
-    stayType: 'MONTHLY',
+    stayType: '',
     veg: true,
     paymentMode: '',
     paymentDueDate: null
   };
 
+  roomTypes: any[] = []; // Added roomTypes array
   rooms: any[] = [];
   beds: any[] = [];
   filteredBeds: any[] = [];
@@ -77,6 +80,7 @@ export class TenantManagementModalComponent implements OnInit {
   constructor(
     public dialogRef: MatDialogRef<TenantManagementModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
+    private roomTypeService: RoomTypeService, // Injected RoomTypeService
     private roomService: RoomService,
     private bedsService: BedsService,
     private apiService: ApiService
@@ -88,47 +92,104 @@ export class TenantManagementModalComponent implements OnInit {
 
   ngOnInit(): void {
     this.checkScreenSize();
-    this.loadRoomsAndBeds();
+    this.loadInitialData(); // Changed to loadInitialData
   }
 
-  loadRoomsAndBeds(): void {
-    // Fetch Rooms
-    this.roomService.getRooms(0, 100).subscribe({
-      next: (res) => {
-        if (res.success) {
-          this.rooms = res.data.records || [];
-          if (this.tenant.roomNumber) {
-            this.selectedRoom = this.rooms.find(r => r.roomNumber === this.tenant.roomNumber);
-          }
-        }
+  loadInitialData(): void {
+    this.loadRoomTypes();
+    if (this.data?.tenant) {
+      if (this.tenant.roomTypeId) {
+        this.fetchRoomsByRoomType(this.tenant.roomTypeId);
       }
-    });
+      if (this.tenant.roomId) {
+        this.fetchBedsByRoom(this.tenant.roomId);
+      }
+    }
+  }
 
-    // Fetch Beds
-    this.bedsService.getAllBeds(0, 100).subscribe({
+  loadRoomTypes(): void {
+    this.roomTypeService.getAllRoomTypes(0, 100).subscribe({
       next: (res) => {
         if (res.success) {
-          this.beds = res.data.records || [];
-          if (this.tenant.roomNumber) {
-            this.filterBedsByRoom(this.tenant.roomNumber);
-          }
+          this.roomTypes = res.data.records || [];
         }
       }
     });
   }
 
-  onRoomChange(roomNumber: string): void {
-    this.selectedRoom = this.rooms.find(r => r.roomNumber === roomNumber);
+  onRoomTypeChange(roomTypeId: string): void {
+    this.tenant.roomNumber = '';
+    this.tenant.roomId = '';
+    this.tenant.bedNumber = '';
+    this.tenant.bedId = '';
+    this.rooms = [];
+    this.filteredBeds = [];
+    this.selectedRoom = null;
+
+    if (roomTypeId) {
+      this.fetchRoomsByRoomType(roomTypeId);
+    }
+  }
+
+  fetchRoomsByRoomType(roomTypeId: string): void {
+    this.roomService.searchRooms({ roomTypeName: '', page: 0, size: 100 }).subscribe({
+      next: (res) => {
+        if (res.success) {
+          // Filter rooms by roomTypeId on client side if API doesn't support direct filtering by ID
+          // Most searchRooms APIs support filters in requestObject
+          // Let's assume it supports it or we filter manually for now
+          this.rooms = (res.data.records || []).filter((r: any) => r.roomTypeId === roomTypeId);
+
+          if (this.tenant.roomId) {
+            this.selectedRoom = this.rooms.find(r => r.id === this.tenant.roomId);
+          }
+        }
+      }
+    });
+  }
+
+  onRoomChange(roomId: string): void {
+    this.selectedRoom = this.rooms.find(r => r.id === roomId);
     if (this.selectedRoom) {
+      this.tenant.roomNumber = this.selectedRoom.roomNumber;
       this.tenant.roomId = this.selectedRoom.id;
       this.calculateRentAndDeposit();
       this.calculateDueDate();
-      this.filterBedsByRoom(roomNumber);
 
       // Reset bed selection when room changes
       this.tenant.bedNumber = '';
       this.tenant.bedId = '';
+      this.filteredBeds = [];
+
+      this.fetchBedsByRoom(roomId);
     }
+  }
+
+  fetchBedsByRoom(roomId: string): void {
+    this.bedsService.searchBeds({ roomId, page: 0, size: 100 }).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.beds = res.data.records || [];
+          this.filterAvailableBeds();
+        }
+      }
+    });
+  }
+
+  filterAvailableBeds(): void {
+    this.filteredBeds = this.beds.filter(b => b.status === 'AVAILABLE');
+
+    // If we are editing, current bed might be marked as occupied but should be visible
+    if (this.data?.tenant?.bedId) {
+      const currentBed = this.beds.find(b => b.id === this.data.tenant.bedId);
+      if (currentBed && !this.filteredBeds.find(b => b.id === currentBed.id)) {
+        this.filteredBeds.push(currentBed);
+      }
+    }
+  }
+
+  loadRoomsAndBeds(): void {
+    // This method is now legacy, using individual fetch methods
   }
 
   onCheckInDateChange(): void {
@@ -182,15 +243,7 @@ export class TenantManagementModalComponent implements OnInit {
   }
 
   private filterBedsByRoom(roomNumber: string): void {
-    this.filteredBeds = this.beds.filter(b => b.roomNumber === roomNumber && b.status === 'AVAILABLE');
-
-    // If we are editing, current bed might be marked as occupied but should be visible
-    if (this.data?.tenant?.bedId) {
-      const currentBed = this.beds.find(b => b.id === this.data.tenant.bedId);
-      if (currentBed && !this.filteredBeds.find(b => b.id === currentBed.id)) {
-        this.filteredBeds.push(currentBed);
-      }
-    }
+    // legacy method
   }
 
   @HostListener('window:resize', ['$event'])
@@ -208,24 +261,40 @@ export class TenantManagementModalComponent implements OnInit {
   }
 
   onSave(): void {
-    const result = { ...this.tenant };
+    const result: any = {
+      fullName: this.tenant.fullName,
+      email: this.tenant.email,
+      phone: this.tenant.phone,
+      occupation: this.tenant.occupation,
+      emergencyContact: this.tenant.emergencyContact,
+      address: this.tenant.address,
+      idProofType: this.tenant.idProofType,
+      veg: this.tenant.veg,
+      stayType: this.tenant.stayType,
+      roomTypeId: this.tenant.roomTypeId,
+      roomId: this.tenant.roomId,
+      bedId: this.tenant.bedId,
+      paymentMode: this.tenant.paymentMode,
+      paymentDueDate: this.formatDate(this.tenant.paymentDueDate),
+      checkInDate: this.formatDate(this.tenant.checkInDate)
+    };
 
-    // Transform date fields for API compatibility
-    if (result.checkInDate instanceof Date) {
-      result.checkInDate = result.checkInDate.toISOString().split('T')[0];
+    if (this.tenant.id) {
+      result.id = this.tenant.id;
     }
-
-    if (result.paymentDueDate instanceof Date) {
-      result.paymentDueDate = result.paymentDueDate.toISOString().split('T')[0];
-    }
-
-    // Security: Remove transient UI fields before sending to API
-    delete result.showCameraPreview;
-    delete result.videoStream;
-    delete result.capturedImageUrl;
 
     this.stopCamera();
     this.dialogRef.close(result);
+  }
+
+  private formatDate(date: any): string | null {
+    if (!date) return null;
+    const d = new Date(date);
+    const month = '' + (d.getMonth() + 1);
+    const day = '' + d.getDate();
+    const year = d.getFullYear();
+
+    return [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-');
   }
 
   onIdProofTypeChange(): void {
