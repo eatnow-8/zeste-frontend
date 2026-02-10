@@ -12,5 +12,5 @@ export const environment: AppEnvironment = {
     // zesteApiBaseUrl: 'http://192.168.29.102:5000/zestecore'
     apiBaseUrl: 'http://3.216.48.104:5000',
     uamApiBaseUrl: 'http://3.216.48.104:5000/uam',
-    zesteApiBaseUrl: 'http://3.216.48.104:5000/zestecore'
+    zesteApiBaseUrl: 'http://3.216.48.104:5000'
 };
