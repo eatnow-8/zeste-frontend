@@ -16,7 +16,11 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Expense Title</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <input matInput [(ngModel)]="expense.title" name="title" required placeholder="e.g. Electricity Bill" />
+            <input matInput [(ngModel)]="expense.title" name="title" #title="ngModel" required minlength="3"
+              maxlength="100" pattern="^[a-zA-Z0-9 ]*$" placeholder="e.g. Electricity Bill" />
+            <mat-error *ngIf="title.errors?.['required']">Title is required</mat-error>
+            <mat-error *ngIf="title.errors?.['minlength']">Min 3 characters required</mat-error>
+            <mat-error *ngIf="title.errors?.['pattern']">Only letters, numbers and spaces allowed</mat-error>
           </mat-form-field>
         </div>
 
@@ -24,11 +28,12 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Category</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <mat-select [(ngModel)]="expense.category" name="category" required>
+            <mat-select [(ngModel)]="expense.category" name="category" #category="ngModel" required>
               <mat-option *ngFor="let cat of categories" [value]="cat">
                 {{ cat }}
               </mat-option>
             </mat-select>
+            <mat-error *ngIf="category.errors?.['required']">Category is required</mat-error>
           </mat-form-field>
         </div>
 
@@ -37,8 +42,10 @@
           <mat-label class="required">Amount</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
             <span matTextPrefix>₹&nbsp;</span>
-            <input matInput type="number" [(ngModel)]="expense.amount" name="amount" required min="0"
+            <input matInput type="number" [(ngModel)]="expense.amount" name="amount" #amount="ngModel" required min="0"
               placeholder="0.00" />
+            <mat-error *ngIf="amount.errors?.['required']">Amount is required</mat-error>
+            <mat-error *ngIf="amount.errors?.['min']">Amount cannot be negative</mat-error>
           </mat-form-field>
         </div>
 
@@ -56,11 +63,12 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Payment Method</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <mat-select [(ngModel)]="expense.paymentMethod" name="paymentMethod" required>
+            <mat-select [(ngModel)]="expense.paymentMethod" name="paymentMethod" #paymentMethod="ngModel" required>
               <mat-option *ngFor="let pm of paymentMethods" [value]="pm">
                 {{ pm }}
               </mat-option>
             </mat-select>
+            <mat-error *ngIf="paymentMethod.errors?.['required']">Payment method is required</mat-error>
           </mat-form-field>
         </div>
 
@@ -68,8 +76,10 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Vendor / Payee</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <input matInput [(ngModel)]="expense.vendor" name="vendor" required
-              placeholder="e.g. State Electricity Board" />
+            <input matInput [(ngModel)]="expense.vendor" name="vendor" #vendor="ngModel" required minlength="3"
+              maxlength="100" placeholder="e.g. State Electricity Board" />
+            <mat-error *ngIf="vendor.errors?.['required']">Vendor is required</mat-error>
+            <mat-error *ngIf="vendor.errors?.['minlength']">Min 3 characters required</mat-error>
           </mat-form-field>
         </div>
 
@@ -257,8 +267,9 @@
         <div class="col-12">
           <mat-label>Description</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <textarea matInput rows="4" [(ngModel)]="expense.description" name="description"
-              placeholder="Monthly electricity bill..."></textarea>
+            <textarea matInput rows="4" [(ngModel)]="expense.description" name="description" #description="ngModel"
+              maxlength="500" placeholder="Monthly electricity bill..."></textarea>
+            <mat-error *ngIf="description.errors?.['maxlength']">Max 500 characters allowed</mat-error>
           </mat-form-field>
         </div>
 

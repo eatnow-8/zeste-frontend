@@ -2,6 +2,8 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Supplier, InventoryService } from '../../../shared/services/inventory.service';
+import { ValidationPatternsService } from '../../../common-library/services/validation-patterns.service';
+import { ErrorMessagesService } from '../../../common-library/services/error-messages.service';
 
 @Component({
   selector: 'app-inventory-suppliers-modal',
@@ -25,7 +27,9 @@ export class InventorySuppliersModalComponent implements OnInit {
   constructor(
     public dialogRef: MatDialogRef<InventorySuppliersModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { supplier?: Supplier },
-    private inventoryService: InventoryService
+    private inventoryService: InventoryService,
+    public validationPatterns: ValidationPatternsService,
+    public errorMessages: ErrorMessagesService
   ) {
     if (data?.supplier) {
       // Spread all properties including gst (if it exists in the original)
@@ -34,7 +38,7 @@ export class InventorySuppliersModalComponent implements OnInit {
     }
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   onCancel(): void {
     this.dialogRef.close();

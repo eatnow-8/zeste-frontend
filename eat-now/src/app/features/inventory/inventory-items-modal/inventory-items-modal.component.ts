@@ -1,11 +1,13 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { 
-  InventoryItem, 
-  Category, 
-  Unit, 
-  InventoryService 
+import {
+  InventoryItem,
+  Category,
+  Unit,
+  InventoryService
 } from '../../../shared/services/inventory.service';
+import { ValidationPatternsService } from '../../../common-library/services/validation-patterns.service';
+import { ErrorMessagesService } from '../../../common-library/services/error-messages.service';
 
 @Component({
   selector: 'app-inventory-items-modal',
@@ -13,7 +15,7 @@ import {
   styleUrls: ['./inventory-items-modal.component.scss']
 })
 export class InventoryItemsModalComponent implements OnInit {
-  
+
   item: Partial<InventoryItem> = {
     name: '',
     categoryId: '',
@@ -33,7 +35,9 @@ export class InventoryItemsModalComponent implements OnInit {
   constructor(
     public dialogRef: MatDialogRef<InventoryItemsModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { item?: InventoryItem },
-    private inventoryService: InventoryService
+    private inventoryService: InventoryService,
+    public validationPatterns: ValidationPatternsService,
+    public errorMessages: ErrorMessagesService
   ) {
     if (data?.item) {
       this.item = { ...data.item };

@@ -2,6 +2,8 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { InventoryItem, Movement, InventoryService } from '../../../shared/services/inventory.service';
+import { ValidationPatternsService } from '../../../common-library/services/validation-patterns.service';
+import { ErrorMessagesService } from '../../../common-library/services/error-messages.service';
 
 @Component({
   selector: 'app-inventory-movements-modal',
@@ -56,7 +58,9 @@ export class InventoryMovementsModalComponent implements OnInit {
   constructor(
     public dialogRef: MatDialogRef<InventoryMovementsModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { itemId?: string },
-    private inventoryService: InventoryService
+    private inventoryService: InventoryService,
+    public validationPatterns: ValidationPatternsService,
+    public errorMessages: ErrorMessagesService
   ) {
     if (data?.itemId) {
       this.movement.itemId = data.itemId;

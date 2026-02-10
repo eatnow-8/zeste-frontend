@@ -1,12 +1,9 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { 
-  PurchaseOrder, 
-  PurchaseOrderItem, 
-  Supplier, 
-  InventoryItem,
-  InventoryService 
-} from '../../../shared/services/inventory.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { InventoryService, InventoryItem, Supplier, PurchaseOrder, PurchaseOrderItem } from '../../../shared/services/inventory.service';
+import { ValidationPatternsService } from '../../../common-library/services/validation-patterns.service';
+import { ErrorMessagesService } from '../../../common-library/services/error-messages.service';
 
 @Component({
   selector: 'app-inventory-purchase-orders-modal',
@@ -14,7 +11,7 @@ import {
   styleUrls: ['./inventory-purchase-orders-modal.component.scss']
 })
 export class InventoryPurchaseOrdersModalComponent implements OnInit {
-  
+
   order: Partial<PurchaseOrder> = {
     supplierId: '',
     items: [],
@@ -37,7 +34,10 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
   constructor(
     public dialogRef: MatDialogRef<InventoryPurchaseOrdersModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { order?: PurchaseOrder },
-    private inventoryService: InventoryService
+    private inventoryService: InventoryService,
+    private snackBar: MatSnackBar,
+    public validationPatterns: ValidationPatternsService,
+    public errorMessages: ErrorMessagesService
   ) {
     if (data?.order) {
       this.order = { ...data.order, items: [...data.order.items] };
@@ -58,7 +58,7 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
     if (!this.isEditMode) {
       const today = new Date();
       this.order.orderDate = today;
-      
+
       const nextWeek = new Date();
       nextWeek.setDate(today.getDate() + 7);
       this.order.expectedDate = nextWeek;
@@ -87,11 +87,11 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
 
     // Check if item already exists
     const existingIndex = this.order.items.findIndex(i => i.itemId === this.selectedItemId);
-    
+
     if (existingIndex >= 0) {
       // Update existing item
       this.order.items[existingIndex].quantity += this.selectedQuantity;
-      this.order.items[existingIndex].totalPrice = 
+      this.order.items[existingIndex].totalPrice =
         this.order.items[existingIndex].quantity * this.order.items[existingIndex].unitPrice;
     } else {
       // Add new item

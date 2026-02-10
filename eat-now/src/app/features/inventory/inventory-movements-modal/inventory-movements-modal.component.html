@@ -99,10 +99,17 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Quantity</mat-label>
           <mat-form-field appearance="outline" class="w-100">
-            <input matInput type="number" [(ngModel)]="movement.quantity" name="quantity" min="1" required />
+            <input matInput type="number" [(ngModel)]="movement.quantity" name="quantity" #qty="ngModel" min="1"
+              required />
             <span matSuffix *ngIf="selectedItem">
               {{ selectedItem.unitName }}
             </span>
+            <mat-error *ngIf="qty.errors?.['required']">
+              Quantity is required
+            </mat-error>
+            <mat-error *ngIf="qty.errors?.['min']">
+              Quantity must be at least 1
+            </mat-error>
           </mat-form-field>
         </div>
 
@@ -118,11 +125,14 @@
         <div class="col-12">
           <mat-label class="required">Reason</mat-label>
           <mat-form-field appearance="outline" class="w-100">
-            <mat-select [(ngModel)]="movement.reason" name="reason" required>
+            <mat-select [(ngModel)]="movement.reason" name="reason" #reason="ngModel" required>
               <mat-option *ngFor="let r of (movement.type === 'IN' ? reasonsIN : reasonsOUT)" [value]="r">
                 {{ r }}
               </mat-option>
             </mat-select>
+            <mat-error *ngIf="reason.errors?.['required']">
+              Please select a reason
+            </mat-error>
           </mat-form-field>
         </div>
 
@@ -130,14 +140,19 @@
         <div class="col-12 col-md-6">
           <mat-label>Done By</mat-label>
           <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="movement.performedBy" name="performedBy" />
+            <input matInput [(ngModel)]="movement.performedBy" name="performedBy" #doneBy="ngModel" maxlength="100"
+              [pattern]="validationPatterns.NAME.FULL_NAME" />
+            <mat-error *ngIf="doneBy.errors?.['pattern']">
+              Only letters and spaces allowed
+            </mat-error>
           </mat-form-field>
         </div>
 
         <div class="col-12 col-md-6">
           <mat-label>Notes</mat-label>
           <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="movement.notes" name="notes" />
+            <input matInput [(ngModel)]="movement.notes" name="notes" maxlength="200" />
+            <mat-hint align="end">{{movement.notes?.length || 0}}/200</mat-hint>
           </mat-form-field>
         </div>
       </div>

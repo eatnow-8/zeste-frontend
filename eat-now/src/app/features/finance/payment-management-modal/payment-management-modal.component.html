@@ -16,7 +16,11 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Tenant Name</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <input matInput [(ngModel)]="payment.tenantName" name="tenantName" required placeholder="John Doe" />
+            <input matInput [(ngModel)]="payment.tenantName" name="tenantName" #tenantName="ngModel" required
+              minlength="3" maxlength="100" pattern="^[a-zA-Z ]*$" placeholder="John Doe" />
+            <mat-error *ngIf="tenantName.errors?.['required']">Tenant name is required</mat-error>
+            <mat-error *ngIf="tenantName.errors?.['minlength']">Min 3 characters required</mat-error>
+            <mat-error *ngIf="tenantName.errors?.['pattern']">Only letters and spaces allowed</mat-error>
           </mat-form-field>
         </div>
 
@@ -24,7 +28,10 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Room Number</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <input matInput [(ngModel)]="payment.roomNumber" name="roomNumber" required placeholder="101" />
+            <input matInput [(ngModel)]="payment.roomNumber" name="roomNumber" #roomNumber="ngModel" required
+              minlength="1" maxlength="10" pattern="^[a-zA-Z0-9-]*$" placeholder="101" />
+            <mat-error *ngIf="roomNumber.errors?.['required']">Room number is required</mat-error>
+            <mat-error *ngIf="roomNumber.errors?.['pattern']">Alpha-numeric characters only</mat-error>
           </mat-form-field>
         </div>
 
@@ -33,8 +40,10 @@
           <mat-label class="required">Amount</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
             <span matTextPrefix>₹&nbsp;</span>
-            <input matInput type="number" [(ngModel)]="payment.amount" name="amount" required min="0"
+            <input matInput type="number" [(ngModel)]="payment.amount" name="amount" #amount="ngModel" required min="0"
               placeholder="8000" />
+            <mat-error *ngIf="amount.errors?.['required']">Amount is required</mat-error>
+            <mat-error *ngIf="amount.errors?.['min']">Amount cannot be negative</mat-error>
           </mat-form-field>
         </div>
 
@@ -42,13 +51,14 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Payment Type</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <mat-select [(ngModel)]="payment.paymentType" name="paymentType" required>
+            <mat-select [(ngModel)]="payment.paymentType" name="paymentType" #paymentType="ngModel" required>
               <mat-option value="Rent">Rent</mat-option>
               <mat-option value="Deposit">Deposit</mat-option>
               <mat-option value="Utility">Utility</mat-option>
               <mat-option value="Maintenance">Maintenance</mat-option>
               <mat-option value="Other">Other</mat-option>
             </mat-select>
+            <mat-error *ngIf="paymentType.errors?.['required']">Payment type is required</mat-error>
           </mat-form-field>
         </div>
 
@@ -94,8 +104,9 @@
         <div class="col-12">
           <mat-label>Notes</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <textarea matInput rows="4" [(ngModel)]="payment.notes" name="notes"
+            <textarea matInput rows="4" [(ngModel)]="payment.notes" name="notes" #notes="ngModel" maxlength="500"
               placeholder="Any additional information..."></textarea>
+            <mat-error *ngIf="notes.errors?.['maxlength']">Max 500 characters allowed</mat-error>
           </mat-form-field>
         </div>
       </div>

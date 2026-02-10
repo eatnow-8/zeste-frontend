@@ -55,8 +55,18 @@
         <div class="col-12 col-lg-8">
           <mat-label class="required">Item Name</mat-label>
           <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="item.name" name="name" required placeholder="e.g. Basmati Rice" />
+            <input matInput [(ngModel)]="item.name" name="name" #name="ngModel" required minlength="3" maxlength="100"
+              [pattern]="validationPatterns.NAME.SIMPLE_NAME" placeholder="e.g. Basmati Rice" />
             <mat-hint>Clear name for easy identification</mat-hint>
+            <mat-error *ngIf="name.errors?.['required']">
+              {{ errorMessages.REQUIRED.NAME }}
+            </mat-error>
+            <mat-error *ngIf="name.errors?.['minlength']">
+              {{ errorMessages.LENGTH.MIN_NAME }}
+            </mat-error>
+            <mat-error *ngIf="name.errors?.['pattern']">
+              Only letters and spaces allowed
+            </mat-error>
           </mat-form-field>
         </div>
 
@@ -75,11 +85,12 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Category</mat-label>
           <mat-form-field appearance="outline" class="w-100">
-            <mat-select [(ngModel)]="item.categoryId" name="categoryId" required>
+            <mat-select [(ngModel)]="item.categoryId" name="categoryId" #categoryId="ngModel" required>
               <mat-option *ngFor="let cat of categories" [value]="cat.id">
                 {{ cat.name }}
               </mat-option>
             </mat-select>
+            <mat-error *ngIf="categoryId.errors?.['required']">Category is required</mat-error>
           </mat-form-field>
         </div>
 
@@ -87,11 +98,12 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Measuring Unit</mat-label>
           <mat-form-field appearance="outline" class="w-100">
-            <mat-select [(ngModel)]="item.unitId" name="unitId" required>
+            <mat-select [(ngModel)]="item.unitId" name="unitId" #unitId="ngModel" required>
               <mat-option *ngFor="let u of units" [value]="u.id">
                 {{ u.name }} ({{ u.shortName }})
               </mat-option>
             </mat-select>
+            <mat-error *ngIf="unitId.errors?.['required']">Unit is required</mat-error>
           </mat-form-field>
         </div>
 
@@ -101,8 +113,11 @@
             Minimum Stock Level
           </mat-label>
           <mat-form-field appearance="outline" class="w-100">
-            <input matInput type="number" [(ngModel)]="item.minStockLevel" name="minStockLevel" required min="0" />
+            <input matInput type="number" [(ngModel)]="item.minStockLevel" name="minStockLevel" #minStockLevel="ngModel"
+              required min="0" />
             <mat-hint>Low stock alert threshold</mat-hint>
+            <mat-error *ngIf="minStockLevel.errors?.['required']">Stock level is required</mat-error>
+            <mat-error *ngIf="minStockLevel.errors?.['min']">Cannot be negative</mat-error>
           </mat-form-field>
         </div>
 
@@ -111,7 +126,8 @@
           <mat-label>Cost Price (per unit)</mat-label>
           <mat-form-field appearance="outline" class="w-100">
             <span matTextPrefix>₹&nbsp;</span>
-            <input matInput type="number" [(ngModel)]="item.costPrice" name="costPrice" min="0" />
+            <input matInput type="number" [(ngModel)]="item.costPrice" name="costPrice" #costPrice="ngModel" min="0" />
+            <mat-error *ngIf="costPrice.errors?.['min']">Price cannot be negative</mat-error>
           </mat-form-field>
         </div>
 
@@ -119,8 +135,9 @@
         <div class="col-12">
           <mat-label>Description</mat-label>
           <mat-form-field appearance="outline" class="w-100">
-            <textarea matInput rows="4" [(ngModel)]="item.description" name="description"
+            <textarea matInput rows="4" [(ngModel)]="item.description" name="description" maxlength="500"
               placeholder="Brand, size, specifications..."></textarea>
+            <mat-hint align="end">{{item.description?.length || 0}}/500</mat-hint>
           </mat-form-field>
         </div>
 

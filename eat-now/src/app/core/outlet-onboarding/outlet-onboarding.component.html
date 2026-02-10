@@ -57,12 +57,16 @@
                                 <label class="field-label">Full Name <span class="required">*</span></label>
                                 <mat-form-field appearance="outline" class="full-width">
                                     <mat-icon matPrefix>person</mat-icon>
-                                    <input matInput formControlName="fullName" placeholder="Enter owner's full name">
+                                    <input matInput formControlName="fullName" placeholder="Enter owner's full name"
+                                        maxlength="100">
                                     <mat-error *ngIf="ownerForm.get('fullName')?.hasError('required')">
                                         {{ errorMessages.REQUIRED.NAME }}
                                     </mat-error>
                                     <mat-error *ngIf="ownerForm.get('fullName')?.hasError('minlength')">
                                         {{ errorMessages.LENGTH.MIN_NAME }}
+                                    </mat-error>
+                                    <mat-error *ngIf="ownerForm.get('fullName')?.hasError('pattern')">
+                                        Invalid format. Only letters and spaces allowed.
                                     </mat-error>
                                 </mat-form-field>
                             </div>
@@ -72,7 +76,7 @@
                                     <label class="field-label">Email Address <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
                                         <mat-icon matPrefix>email</mat-icon>
-                                        <input matInput formControlName="email" type="email"
+                                        <input matInput formControlName="email" type="email" maxlength="100"
                                             placeholder="owner@example.com">
                                         <mat-error *ngIf="ownerForm.get('email')?.hasError('required')">
                                             {{ errorMessages.REQUIRED.EMAIL }}
@@ -134,13 +138,16 @@
                                     <label class="field-label">Hostel Name <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
                                         <mat-icon matPrefix>business</mat-icon>
-                                        <input matInput formControlName="hostelName"
+                                        <input matInput formControlName="hostelName" maxlength="100"
                                             placeholder="e.g., Sunrise PG & Hostel">
                                         <mat-error *ngIf="hostelForm.get('hostelName')?.hasError('required')">
                                             {{ errorMessages.BUSINESS.HOSTEL_NAME }}
                                         </mat-error>
                                         <mat-error *ngIf="hostelForm.get('hostelName')?.hasError('minlength')">
                                             {{ errorMessages.LENGTH.MIN_NAME }}
+                                        </mat-error>
+                                        <mat-error *ngIf="hostelForm.get('hostelName')?.hasError('pattern')">
+                                            Special characters not allowed in hostel name.
                                         </mat-error>
                                     </mat-form-field>
                                 </div>
@@ -163,10 +170,13 @@
                                 <label class="field-label">Address Line 1 <span class="required">*</span></label>
                                 <mat-form-field appearance="outline" class="full-width">
                                     <mat-icon matPrefix>location_on</mat-icon>
-                                    <input matInput formControlName="addressLine1"
+                                    <input matInput formControlName="addressLine1" maxlength="200"
                                         placeholder="Building name, Door no.">
                                     <mat-error *ngIf="hostelForm.get('addressLine1')?.hasError('required')">
                                         {{ errorMessages.BUSINESS.ADDRESS }}
+                                    </mat-error>
+                                    <mat-error *ngIf="hostelForm.get('addressLine1')?.hasError('minlength')">
+                                        Minimum 5 characters required for address.
                                     </mat-error>
                                 </mat-form-field>
                             </div>
@@ -175,9 +185,12 @@
                                 <div class="form-item flex-1">
                                     <label class="field-label">City <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
-                                        <input matInput formControlName="city" placeholder="Enter city">
+                                        <input matInput formControlName="city" placeholder="Enter city" maxlength="50">
                                         <mat-error *ngIf="hostelForm.get('city')?.hasError('required')">
                                             {{ errorMessages.BUSINESS.CITY }}
+                                        </mat-error>
+                                        <mat-error *ngIf="hostelForm.get('city')?.hasError('pattern')">
+                                            Invalid city name. Use only letters.
                                         </mat-error>
                                     </mat-form-field>
                                 </div>
@@ -276,7 +289,11 @@
                                             <mat-form-field appearance="outline" class="full-width">
                                                 <input matInput formControlName="fssaiNumber"
                                                     placeholder="14-digit number" maxlength="14">
-                                                <mat-error *ngIf="licenseForm.get('fssaiNumber')?.hasError('pattern')">
+                                                <mat-error *ngIf="licenseForm.get('fssaiNumber')?.hasError('required')">
+                                                    {{ errorMessages.FORMAT.FSSAI }}
+                                                </mat-error>
+                                                <mat-error
+                                                    *ngIf="licenseForm.get('fssaiNumber')?.hasError('pattern') || licenseForm.get('fssaiNumber')?.hasError('minlength')">
                                                     {{ errorMessages.FORMAT.FSSAI }}
                                                 </mat-error>
                                             </mat-form-field>

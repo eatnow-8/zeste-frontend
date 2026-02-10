@@ -79,14 +79,22 @@
                                     <label class="field-label">First Name <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
                                         <mat-icon matPrefix>person_outline</mat-icon>
-                                        <input matInput formControlName="firstName" placeholder="Enter first name">
+                                        <input matInput formControlName="firstName" placeholder="Enter first name"
+                                            maxlength="50">
+                                        <mat-error *ngIf="staffForm.get('firstName')?.invalid">
+                                            {{ getErrorMessage('firstName') }}
+                                        </mat-error>
                                     </mat-form-field>
                                 </div>
                                 <div class="form-item flex-1">
                                     <label class="field-label">Last Name <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
                                         <mat-icon matPrefix>person_outline</mat-icon>
-                                        <input matInput formControlName="lastName" placeholder="Enter last name">
+                                        <input matInput formControlName="lastName" placeholder="Enter last name"
+                                            maxlength="50">
+                                        <mat-error *ngIf="staffForm.get('lastName')?.invalid">
+                                            {{ getErrorMessage('lastName') }}
+                                        </mat-error>
                                     </mat-form-field>
                                 </div>
                             </div>
@@ -99,6 +107,9 @@
                                             placeholder="Select DOB">
                                         <mat-datepicker-toggle matSuffix [for]="dbPicker"></mat-datepicker-toggle>
                                         <mat-datepicker #dbPicker></mat-datepicker>
+                                        <mat-error *ngIf="staffForm.get('dateOfBirth')?.invalid">
+                                            Date of birth is required
+                                        </mat-error>
                                     </mat-form-field>
                                 </div>
                                 <div class="form-item flex-1">
@@ -119,6 +130,9 @@
                                     <mat-icon matPrefix>vignette</mat-icon>
                                     <input matInput formControlName="aadharNumber" placeholder="12-digit Aadhar number"
                                         maxlength="12">
+                                    <mat-error *ngIf="staffForm.get('aadharNumber')?.invalid">
+                                        {{ getErrorMessage('aadharNumber') }}
+                                    </mat-error>
                                 </mat-form-field>
                             </div>
 
@@ -148,7 +162,11 @@
                                             class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
                                         <span matPrefix>+91&nbsp;</span>
-                                        <input matInput formControlName="phone" placeholder="10-digit mobile number">
+                                        <input matInput formControlName="phone" placeholder="10-digit mobile number"
+                                            maxlength="10">
+                                        <mat-error *ngIf="staffForm.get('phone')?.invalid">
+                                            {{ getErrorMessage('phone') }}
+                                        </mat-error>
                                     </mat-form-field>
                                 </div>
                                 <div class="form-item flex-1">
@@ -156,7 +174,10 @@
                                     <mat-form-field appearance="outline" class="full-width">
                                         <mat-icon matPrefix>email</mat-icon>
                                         <input matInput formControlName="email" type="email"
-                                            placeholder="staff@example.com">
+                                            placeholder="staff@example.com" maxlength="100">
+                                        <mat-error *ngIf="staffForm.get('email')?.invalid">
+                                            {{ getErrorMessage('email') }}
+                                        </mat-error>
                                     </mat-form-field>
                                 </div>
                             </div>
@@ -168,7 +189,10 @@
                                         <label class="field-label">Relative Name <span class="required">*</span></label>
                                         <mat-form-field appearance="outline" class="full-width">
                                             <input matInput formControlName="emergencyContactName"
-                                                placeholder="Full name">
+                                                placeholder="Full name" maxlength="100">
+                                            <mat-error *ngIf="staffForm.get('emergencyContactName')?.invalid">
+                                                {{ getErrorMessage('emergencyContactName') }}
+                                            </mat-error>
                                         </mat-form-field>
                                     </div>
                                     <div class="form-item flex-1">
@@ -176,7 +200,10 @@
                                         <mat-form-field appearance="outline" class="full-width">
                                             <span matPrefix>+91&nbsp;</span>
                                             <input matInput formControlName="emergencyContactPhone"
-                                                placeholder="Relative's mobile">
+                                                placeholder="Relative's mobile" maxlength="10">
+                                            <mat-error *ngIf="staffForm.get('emergencyContactPhone')?.invalid">
+                                                {{ getErrorMessage('emergencyContactPhone') }}
+                                            </mat-error>
                                         </mat-form-field>
                                     </div>
                                 </div>
@@ -214,6 +241,9 @@
                                     <span matPrefix>₹&nbsp;</span>
                                     <input matInput type="number" formControlName="basicSalary"
                                         placeholder="e.g. 15000">
+                                    <mat-error *ngIf="staffForm.get('basicSalary')?.invalid">
+                                        Please enter a valid salary amount
+                                    </mat-error>
                                 </mat-form-field>
                             </div>
 
@@ -223,7 +253,11 @@
                                     <label class="field-label">Bank Name</label>
                                     <mat-form-field appearance="outline" class="full-width">
                                         <mat-icon matPrefix>account_balance</mat-icon>
-                                        <input matInput formControlName="bankName" placeholder="e.g. HDFC Bank">
+                                        <input matInput formControlName="bankName" placeholder="e.g. HDFC Bank"
+                                            maxlength="100">
+                                        <mat-error *ngIf="staffForm.get('bankName')?.invalid">
+                                            Bank name is too long
+                                        </mat-error>
                                     </mat-form-field>
                                 </div>
                                 <div class="form-row">
@@ -231,14 +265,20 @@
                                         <label class="field-label">Account Number</label>
                                         <mat-form-field appearance="outline" class="full-width">
                                             <input matInput formControlName="accountNumber"
-                                                placeholder="Enter bank account no">
+                                                placeholder="Enter bank account no" maxlength="18">
+                                            <mat-error *ngIf="staffForm.get('accountNumber')?.invalid">
+                                                {{ getErrorMessage('accountNumber') }}
+                                            </mat-error>
                                         </mat-form-field>
                                     </div>
                                     <div class="form-item flex-1">
                                         <label class="field-label">IFSC Code</label>
                                         <mat-form-field appearance="outline" class="full-width">
                                             <input matInput formControlName="ifscCode" placeholder="IFSC0001234"
-                                                style="text-transform: uppercase;">
+                                                style="text-transform: uppercase;" maxlength="11">
+                                            <mat-error *ngIf="staffForm.get('ifscCode')?.invalid">
+                                                {{ getErrorMessage('ifscCode') }}
+                                            </mat-error>
                                         </mat-form-field>
                                     </div>
                                 </div>
@@ -254,7 +294,10 @@
                                     <label class="field-label">Street Address <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
                                         <input matInput formControlName="street"
-                                            placeholder="House No, Street, Landmark">
+                                            placeholder="House No, Street, Landmark" maxlength="200">
+                                        <mat-error *ngIf="staffForm.get('currentAddress.street')?.invalid">
+                                            {{ getErrorMessage('street', 'currentAddress') }}
+                                        </mat-error>
                                     </mat-form-field>
                                 </div>
                                 <div class="form-row">
@@ -269,6 +312,9 @@
                                         <mat-form-field appearance="outline" class="full-width">
                                             <input matInput formControlName="pincode" placeholder="6-digit ZIP"
                                                 maxlength="6">
+                                            <mat-error *ngIf="staffForm.get('currentAddress.pincode')?.invalid">
+                                                {{ getErrorMessage('pincode', 'currentAddress') }}
+                                            </mat-error>
                                         </mat-form-field>
                                     </div>
                                 </div>
@@ -288,14 +334,21 @@
                                                 class="required">*</span></label>
                                         <mat-form-field appearance="outline" class="full-width">
                                             <input matInput formControlName="street"
-                                                placeholder="House No, Street, Landmark">
+                                                placeholder="House No, Street, Landmark" maxlength="200">
+                                            <mat-error *ngIf="staffForm.get('permanentAddress.street')?.invalid">
+                                                {{ getErrorMessage('street', 'permanentAddress') }}
+                                            </mat-error>
                                         </mat-form-field>
                                     </div>
                                     <div class="form-row">
                                         <div class="form-item flex-1">
                                             <label class="field-label">City <span class="required">*</span></label>
                                             <mat-form-field appearance="outline" class="full-width">
-                                                <input matInput formControlName="city" placeholder="City">
+                                                <input matInput formControlName="city" placeholder="City"
+                                                    maxlength="50">
+                                                <mat-error *ngIf="staffForm.get('permanentAddress.city')?.invalid">
+                                                    {{ getErrorMessage('city', 'permanentAddress') }}
+                                                </mat-error>
                                             </mat-form-field>
                                         </div>
                                         <div class="form-item flex-1">
@@ -303,6 +356,9 @@
                                             <mat-form-field appearance="outline" class="full-width">
                                                 <input matInput formControlName="pincode" placeholder="6-digit ZIP"
                                                     maxlength="6">
+                                                <mat-error *ngIf="staffForm.get('permanentAddress.pincode')?.invalid">
+                                                    {{ getErrorMessage('pincode', 'permanentAddress') }}
+                                                </mat-error>
                                             </mat-form-field>
                                         </div>
                                     </div>

@@ -18,6 +18,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
+import { ValidationPatternsService } from '../../common-library/services/validation-patterns.service';
+import { ErrorMessagesService } from '../../common-library/services/error-messages.service';
 
 @Component({
   selector: 'app-staff-onboarding',
@@ -87,7 +89,9 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
     private snackBar: MatSnackBar,
     public router: Router,
     private route: ActivatedRoute,
-    private location: Location
+    private location: Location,
+    public validationPatterns: ValidationPatternsService,
+    public errorMessages: ErrorMessagesService
   ) { }
 
   ngOnInit(): void {
@@ -104,17 +108,17 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
   private initializeForm(): void {
     this.staffForm = this.fb.group({
       // Identity
-      firstName: ['', [Validators.required, Validators.minLength(2)]],
-      lastName: ['', [Validators.required, Validators.minLength(2)]],
+      firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
+      lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
       dateOfBirth: [null, Validators.required],
       gender: ['', Validators.required],
-      aadharNumber: ['', [Validators.required, Validators.pattern(/^\d{12}$/)]],
+      aadharNumber: ['', [Validators.required, Validators.pattern(this.validationPatterns.IDENTITY.AADHAR)]],
 
       // Contact
-      phone: ['', [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)]],
-      email: ['', [Validators.email]],
-      emergencyContactName: ['', Validators.required],
-      emergencyContactPhone: ['', [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)]],
+      phone: ['', [Validators.required, Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
+      email: ['', [Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]],
+      emergencyContactName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(this.validationPatterns.NAME.FULL_NAME)]],
+      emergencyContactPhone: ['', [Validators.required, Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
 
       // Employment
       role: ['', Validators.required],
@@ -124,20 +128,20 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
       basicSalary: [null, [Validators.required, Validators.min(0)]],
 
       // Bank
-      bankName: [''],
-      accountNumber: [''],
-      ifscCode: [''],
+      bankName: ['', [Validators.maxLength(100)]],
+      accountNumber: ['', [Validators.pattern(this.validationPatterns.FINANCIAL.ACCOUNT_NUMBER)]],
+      ifscCode: ['', [Validators.pattern(this.validationPatterns.FINANCIAL.IFSC)]],
 
       // Address
       currentAddress: this.fb.group({
-        street: ['', Validators.required],
-        city: ['', Validators.required],
-        pincode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]]
+        street: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(200)]],
+        city: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
+        pincode: ['', [Validators.required, Validators.pattern(this.validationPatterns.ADDRESS.PINCODE)]]
       }),
       permanentAddress: this.fb.group({
-        street: ['', Validators.required],
-        city: ['', Validators.required],
-        pincode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]]
+        street: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(200)]],
+        city: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
+        pincode: ['', [Validators.required, Validators.pattern(this.validationPatterns.ADDRESS.PINCODE)]]
       }),
       sameAsCurrentAddress: [false]
     });
@@ -154,6 +158,24 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
       }
     });
     if (addressSub) this.subscriptions.push(addressSub);
+  }
+
+  /**
+   * Get error message for a form control
+   */
+  getErrorMessage(controlName: string, groupName?: string): string {
+    let control;
+    if (groupName) {
+      control = this.staffForm.get(groupName)?.get(controlName);
+    } else {
+      control = this.staffForm.get(controlName);
+    }
+
+    if (control && control.errors && control.touched) {
+      const errorKey = Object.keys(control.errors)[0];
+      return this.errorMessages.getErrorMessage(controlName, errorKey, control.errors[errorKey]);
+    }
+    return '';
   }
 
   // Navigation

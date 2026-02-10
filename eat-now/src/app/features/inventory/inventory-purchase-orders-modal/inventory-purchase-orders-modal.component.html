@@ -70,8 +70,8 @@
           <div class="col-md-4">
             <mat-label>Select Item</mat-label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-              <mat-select [(ngModel)]="selectedItemId" name="selectedItemId" (selectionChange)="onItemSelect()"
-                placeholder="Choose item">
+              <mat-select [(ngModel)]="selectedItemId" name="selectedItemId" #itemId="ngModel"
+                (selectionChange)="onItemSelect()" placeholder="Choose item">
                 <mat-option *ngFor="let item of availableItems" [value]="item.id">
                   {{ item.name }}
                 </mat-option>
@@ -82,16 +82,16 @@
           <div class="col-md-2">
             <mat-label>Quantity</mat-label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-              <input matInput type="number" [(ngModel)]="selectedQuantity" name="selectedQuantity" min="1"
-                placeholder="Qty" />
+              <input matInput type="number" [(ngModel)]="selectedQuantity" name="selectedQuantity" #selQty="ngModel"
+                min="1" placeholder="Qty" />
             </mat-form-field>
           </div>
 
           <div class="col-md-3">
             <mat-label>Unit Price</mat-label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-              <input matInput type="number" [(ngModel)]="selectedUnitPrice" name="selectedUnitPrice" min="0"
-                placeholder="Price" />
+              <input matInput type="number" [(ngModel)]="selectedUnitPrice" name="selectedUnitPrice" #selPrice="ngModel"
+                min="0" placeholder="Price" />
             </mat-form-field>
           </div>
 
@@ -101,6 +101,13 @@
               <i class="bi bi-plus-lg me-1"></i>
               Add Item
             </button>
+          </div>
+        </div>
+        <div class="row mt-1">
+          <div class="col-12">
+            <mat-error *ngIf="selQty.touched && selectedQuantity <= 0" class="f-12-m">
+              Quantity must be at least 1
+            </mat-error>
           </div>
         </div>
       </div>
@@ -124,11 +131,11 @@
                 <td>{{ item.itemName }}</td>
                 <td>
                   <input type="number" class="form-control form-control-sm" [(ngModel)]="item.quantity"
-                    [name]="'qty_' + i" (ngModelChange)="updateItemTotal(item)" min="1" />
+                    [name]="'qty_' + i" (ngModelChange)="updateItemTotal(item)" min="1" required />
                 </td>
                 <td>
                   <input type="number" class="form-control form-control-sm" [(ngModel)]="item.unitPrice"
-                    [name]="'price_' + i" (ngModelChange)="updateItemTotal(item)" min="0" />
+                    [name]="'price_' + i" (ngModelChange)="updateItemTotal(item)" min="0" required />
                 </td>
                 <td class="text-end">
                   ₹{{ item.totalPrice | number: '1.2-2' }}
@@ -167,8 +174,9 @@
       <div class="mt-4">
         <mat-label>Notes</mat-label>
         <mat-form-field appearance="outline" class="w-100">
-          <textarea matInput rows="3" [(ngModel)]="order.notes" name="notes"
+          <textarea matInput rows="3" [(ngModel)]="order.notes" name="notes" maxlength="500"
             placeholder="Add any notes or special instructions..."></textarea>
+          <mat-hint align="end">{{order.notes?.length || 0}}/500</mat-hint>
         </mat-form-field>
       </div>
     </form>

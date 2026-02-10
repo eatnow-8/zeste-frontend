@@ -56,8 +56,12 @@
                                 <div class="form-item flex-2">
                                     <label class="field-label">Application Name<span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
-                                        <input matInput [(ngModel)]="identitySettings.appName"
+                                        <input matInput [(ngModel)]="identitySettings.appName" name="appName"
+                                            #appName="ngModel" required minlength="3" maxlength="50"
                                             placeholder="e.g. Zeste SaaS">
+                                        <mat-error *ngIf="appName.errors?.['required']">App name is required</mat-error>
+                                        <mat-error *ngIf="appName.errors?.['minlength']">Min 3 characters
+                                            required</mat-error>
                                     </mat-form-field>
                                 </div>
                                 <div class="form-item flex-1">
@@ -70,8 +74,10 @@
                             <div class="form-item">
                                 <label class="field-label">About Us / Platform Description</label>
                                 <mat-form-field appearance="outline" class="full-width">
-                                    <textarea matInput rows="4" [(ngModel)]="identitySettings.aboutUs"
-                                        placeholder="Company mission..."></textarea>
+                                    <textarea matInput rows="4" [(ngModel)]="identitySettings.aboutUs" name="aboutUs"
+                                        #aboutUs="ngModel" maxlength="500" placeholder="Company mission..."></textarea>
+                                    <mat-error *ngIf="aboutUs.errors?.['maxlength']">Max 500 characters
+                                        allowed</mat-error>
                                 </mat-form-field>
                             </div>
                             <div class="form-row">
@@ -84,7 +90,11 @@
                                 <div class="form-item flex-1">
                                     <label class="field-label">Support Email</label>
                                     <mat-form-field appearance="outline" class="full-width">
-                                        <input matInput [(ngModel)]="identitySettings.supportEmail" type="email">
+                                        <input matInput [(ngModel)]="identitySettings.supportEmail" name="supportEmail"
+                                            #supportEmail="ngModel" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+                                            type="email">
+                                        <mat-error *ngIf="supportEmail.errors?.['pattern']">Invalid email
+                                            format</mat-error>
                                     </mat-form-field>
                                 </div>
                             </div>
@@ -161,7 +171,12 @@
                                     <div class="form-item flex-1">
                                         <label class="field-label">Tax Percentage (%)</label>
                                         <mat-form-field appearance="outline" class="full-width">
-                                            <input matInput type="number" [(ngModel)]="financeSettings.taxPercentage">
+                                            <input matInput type="number" [(ngModel)]="financeSettings.taxPercentage"
+                                                name="taxPercentage" #taxPercentage="ngModel" min="0" max="100">
+                                            <mat-error
+                                                *ngIf="taxPercentage.errors?.['min'] || taxPercentage.errors?.['max']">
+                                                Percentage must be 0-100
+                                            </mat-error>
                                         </mat-form-field>
                                     </div>
                                 </div>
@@ -334,23 +349,36 @@
                             <div class="form-item">
                                 <label class="field-label">Official Property Name</label>
                                 <mat-form-field appearance="outline" class="full-width">
-                                    <input matInput [(ngModel)]="hostelSettings.propertyName">
+                                    <input matInput [(ngModel)]="hostelSettings.propertyName" name="propertyName"
+                                        #propertyName="ngModel" minlength="3" maxlength="100"
+                                        placeholder="e.g. Zeste Grand Residency">
                                     <mat-icon matPrefix>business</mat-icon>
+                                    <mat-error *ngIf="propertyName.errors?.['minlength']">Min 3 characters
+                                        required</mat-error>
                                 </mat-form-field>
                             </div>
                             <div class="form-row">
                                 <div class="form-item flex-1">
                                     <label class="field-label">Hostel Email</label>
                                     <mat-form-field appearance="outline" class="full-width">
-                                        <input matInput [(ngModel)]="hostelSettings.hostelEmail" type="email">
+                                        <input matInput [(ngModel)]="hostelSettings.hostelEmail" name="hostelEmail"
+                                            #hostelEmail="ngModel" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+                                            type="email">
                                         <mat-icon matPrefix>email</mat-icon>
+                                        <mat-error *ngIf="hostelEmail.errors?.['pattern']">Invalid email
+                                            format</mat-error>
                                     </mat-form-field>
                                 </div>
                                 <div class="form-item flex-1">
                                     <label class="field-label">Contact Mobile</label>
                                     <mat-form-field appearance="outline" class="full-width">
                                         <span matPrefix>+91&nbsp;</span>
-                                        <input matInput [(ngModel)]="hostelSettings.hostelMobile">
+                                        <input matInput [(ngModel)]="hostelSettings.hostelMobile" name="hostelMobile"
+                                            #hostelMobile="ngModel" minlength="10" maxlength="15" pattern="^[0-9+ ]*$">
+                                        <mat-error *ngIf="hostelMobile.errors?.['minlength']">Min 10 digits
+                                            required</mat-error>
+                                        <mat-error *ngIf="hostelMobile.errors?.['pattern']">Invalid phone
+                                            format</mat-error>
                                     </mat-form-field>
                                 </div>
                             </div>

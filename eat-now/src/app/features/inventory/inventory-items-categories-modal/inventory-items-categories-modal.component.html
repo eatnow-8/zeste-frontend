@@ -53,9 +53,19 @@
         <div class="col-12">
           <mat-label class="required">Category Name</mat-label>
           <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="category.name" name="name"
-              placeholder="e.g. Food & Groceries, Cleaning Supplies" required />
+            <input matInput [(ngModel)]="category.name" name="name" #name="ngModel"
+              placeholder="e.g. Food & Groceries, Cleaning Supplies" required minlength="3" maxlength="100"
+              [pattern]="validationPatterns.NAME.SIMPLE_NAME" />
             <mat-hint>Give a clear, simple name</mat-hint>
+            <mat-error *ngIf="name.errors?.['required']">
+              {{ errorMessages.REQUIRED.NAME }}
+            </mat-error>
+            <mat-error *ngIf="name.errors?.['minlength']">
+              {{ errorMessages.LENGTH.MIN_NAME }}
+            </mat-error>
+            <mat-error *ngIf="name.errors?.['pattern']">
+              Special characters not allowed in category name
+            </mat-error>
           </mat-form-field>
         </div>
 
@@ -81,10 +91,10 @@
         <div class="col-12 mt-3">
           <mat-label>Description</mat-label>
           <mat-form-field appearance="outline" class="w-100">
-            <textarea matInput rows="3" [(ngModel)]="category.description" name="description"
+            <textarea matInput rows="3" [(ngModel)]="category.description" name="description" maxlength="500"
               placeholder="List some items that will be in this category..."></textarea>
             <mat-hint>
-              Help others understand what items belong here
+              Help others understand what items belong here (Max 500 chars)
             </mat-hint>
           </mat-form-field>
         </div>

@@ -3,6 +3,8 @@ import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dial
 import { Subscription } from 'rxjs';
 import { InventoryService } from '../../../shared/services/inventory.service';
 import { Category } from '../../../shared/services/inventory.service';
+import { ValidationPatternsService } from '../../../common-library/services/validation-patterns.service';
+import { ErrorMessagesService } from '../../../common-library/services/error-messages.service';
 
 
 
@@ -50,7 +52,9 @@ export class InventoryItemsCategoriesModalComponent implements OnInit {
   constructor(
     public dialogRef: MatDialogRef<InventoryItemsCategoriesModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { category?: Category },
-    private inventoryService: InventoryService
+    private inventoryService: InventoryService,
+    public validationPatterns: ValidationPatternsService,
+    public errorMessages: ErrorMessagesService
   ) {
     if (data?.category) {
       this.category = { ...data.category };

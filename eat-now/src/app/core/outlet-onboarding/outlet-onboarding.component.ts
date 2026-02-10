@@ -201,7 +201,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   private initForms(): void {
     // Owner Form - Using common validation patterns
     this.ownerForm = this.fb.group({
-      fullName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
+      fullName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(this.validationPatterns.NAME.FULL_NAME)]],
       email: ['', [Validators.required, Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]],
       phone: ['', [Validators.required, Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
       alternatePhone: ['', [Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
@@ -211,16 +211,16 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
     // Hostel Form - Using common validation patterns
     this.hostelForm = this.fb.group({
-      hostelName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
+      hostelName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(this.validationPatterns.NAME.BUSINESS_NAME)]],
       hostelType: ['', Validators.required],
-      addressLine1: ['', [Validators.required, Validators.minLength(5)]],
-      addressLine2: [''],
-      landmark: [''],
-      city: ['', [Validators.required, Validators.minLength(2)]],
+      addressLine1: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(200)]],
+      addressLine2: ['', [Validators.maxLength(200)]],
+      landmark: ['', [Validators.maxLength(100)]],
+      city: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
       state: ['', Validators.required],
       pincode: ['', [Validators.required, Validators.pattern(this.validationPatterns.ADDRESS.PINCODE)]],
       googleMapsLink: ['', [Validators.pattern(this.validationPatterns.URL.GOOGLE_MAPS)]],
-      contactEmail: ['', Validators.email],
+      contactEmail: ['', [Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]],
       hasBranches: [false] // Does this client have multiple hostel locations
     });
 
@@ -239,7 +239,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       .subscribe(hasFoodLicense => {
         const fssaiNumberControl = this.licenseForm.get('fssaiNumber');
         if (hasFoodLicense) {
-          fssaiNumberControl?.setValidators([Validators.pattern(this.validationPatterns.LICENSE.FSSAI)]);
+          fssaiNumberControl?.setValidators([Validators.required, Validators.minLength(14), Validators.maxLength(14), Validators.pattern(this.validationPatterns.LICENSE.FSSAI)]);
         } else {
           fssaiNumberControl?.clearValidators();
           fssaiNumberControl?.setValue('');

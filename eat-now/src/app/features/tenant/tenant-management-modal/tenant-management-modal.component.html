@@ -16,7 +16,11 @@
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Full Name</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <input matInput [(ngModel)]="tenant.fullName" name="fullName" required placeholder="John Doe" />
+                        <input matInput [(ngModel)]="tenant.fullName" name="fullName" #fullName="ngModel" required
+                            minlength="3" maxlength="50" pattern="^[a-zA-Z ]*$" placeholder="John Doe" />
+                        <mat-error *ngIf="fullName.errors?.['required']">Full name is required</mat-error>
+                        <mat-error *ngIf="fullName.errors?.['minlength']">Min 3 characters required</mat-error>
+                        <mat-error *ngIf="fullName.errors?.['pattern']">Only letters and spaces allowed</mat-error>
                     </mat-form-field>
                 </div>
 
@@ -24,8 +28,10 @@
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Email</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <input matInput [(ngModel)]="tenant.email" name="email" type="email" required
-                            placeholder="john.doe@email.com" />
+                        <input matInput [(ngModel)]="tenant.email" name="email" #email="ngModel" type="email" required
+                            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$" placeholder="john.doe@email.com" />
+                        <mat-error *ngIf="email.errors?.['required']">Email is required</mat-error>
+                        <mat-error *ngIf="email.errors?.['pattern']">Please enter a valid email</mat-error>
                     </mat-form-field>
                 </div>
 
@@ -33,7 +39,11 @@
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Mobile Number</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <input matInput [(ngModel)]="tenant.phone" name="phone" required placeholder="+91 9876543210" />
+                        <input matInput [(ngModel)]="tenant.phone" name="phone" #phone="ngModel" required minlength="10"
+                            maxlength="15" pattern="^[0-9+ ]*$" placeholder="+91 9876543210" />
+                        <mat-error *ngIf="phone.errors?.['required']">Mobile number is required</mat-error>
+                        <mat-error *ngIf="phone.errors?.['minlength']">Min 10 digits required</mat-error>
+                        <mat-error *ngIf="phone.errors?.['pattern']">Invalid phone format</mat-error>
                     </mat-form-field>
                 </div>
 
@@ -41,12 +51,13 @@
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Room Type</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <mat-select [(ngModel)]="tenant.roomTypeId" name="roomTypeId" required
+                        <mat-select [(ngModel)]="tenant.roomTypeId" name="roomTypeId" #roomTypeId="ngModel" required
                             (selectionChange)="onRoomTypeChange($event.value)" placeholder="Select Room Type">
                             <mat-option *ngFor="let type of roomTypes" [value]="type.id">
                                 {{ type.roomTypeName }}
                             </mat-option>
                         </mat-select>
+                        <mat-error *ngIf="roomTypeId.errors?.['required']">Room type is required</mat-error>
                     </mat-form-field>
                 </div>
 
@@ -101,8 +112,10 @@
                     </mat-label>
                     <mat-form-field appearance="outline" class="w-100">
                         <span matTextPrefix>₹&nbsp;</span>
-                        <input matInput [(ngModel)]="tenant.rentAmount" name="rentAmount" type="number" required min="0"
-                            placeholder="8000" />
+                        <input matInput [(ngModel)]="tenant.rentAmount" name="rentAmount" #rentAmount="ngModel"
+                            type="number" required min="0" placeholder="8000" />
+                        <mat-error *ngIf="rentAmount.errors?.['required']">Rent amount is required</mat-error>
+                        <mat-error *ngIf="rentAmount.errors?.['min']">Amount cannot be negative</mat-error>
                     </mat-form-field>
                 </div>
 
@@ -191,7 +204,10 @@
                     <mat-label>Emergency Contact</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
                         <input matInput [(ngModel)]="tenant.emergencyContact" name="emergencyContact"
+                            #emergencyContact="ngModel" minlength="10" maxlength="15" pattern="^[0-9+ ]*$"
                             placeholder="+91 9876543211" />
+                        <mat-error *ngIf="emergencyContact.errors?.['minlength']">Min 10 digits required</mat-error>
+                        <mat-error *ngIf="emergencyContact.errors?.['pattern']">Invalid phone format</mat-error>
                     </mat-form-field>
                 </div>
 

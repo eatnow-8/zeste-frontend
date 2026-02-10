@@ -102,17 +102,17 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
      */
     private initForm(): void {
         this.branchForm = this.fb.group({
-            hostelName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
+            hostelName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(this.validationPatterns.NAME.BUSINESS_NAME)]],
             hostelType: ['', Validators.required],
-            addressLine1: ['', [Validators.required, Validators.minLength(5)]],
-            addressLine2: [''],
-            landmark: [''],
-            city: ['', [Validators.required, Validators.minLength(2)]],
+            addressLine1: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(200)]],
+            addressLine2: ['', [Validators.maxLength(200)]],
+            landmark: ['', [Validators.maxLength(100)]],
+            city: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
             state: ['', Validators.required],
             pincode: ['', [Validators.required, Validators.pattern(this.validationPatterns.ADDRESS.PINCODE)]],
             contactEmail: ['', [Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]],
             googleMapsLink: ['', [Validators.pattern(this.validationPatterns.URL.GOOGLE_MAPS)]],
-            managerName: ['', [Validators.minLength(3), Validators.maxLength(100)]],
+            managerName: ['', [Validators.minLength(3), Validators.maxLength(100), Validators.pattern(this.validationPatterns.NAME.FULL_NAME)]],
             managerPhone: ['', [Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
             managerEmail: ['', [Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]]
         });

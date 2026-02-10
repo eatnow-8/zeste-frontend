@@ -19,7 +19,8 @@
                     <div class="form-row">
                         <mat-form-field appearance="outline" class="full-width">
                             <mat-label>Hostel Name</mat-label>
-                            <input matInput formControlName="hostelName" placeholder="Enter hostel name">
+                            <input matInput formControlName="hostelName" placeholder="Enter hostel name"
+                                maxlength="100">
                             <mat-error *ngIf="branchForm.get('hostelName')?.hasError('required')">
                                 {{ getErrorMessage('hostelName') }}
                             </mat-error>
@@ -48,7 +49,7 @@
                     <div class="form-row">
                         <mat-form-field appearance="outline" class="full-width">
                             <mat-label>Address Line 1</mat-label>
-                            <input matInput formControlName="addressLine1" placeholder="Street address">
+                            <input matInput formControlName="addressLine1" placeholder="Street address" maxlength="200">
                             <mat-error *ngIf="branchForm.get('addressLine1')?.hasError('required')">
                                 {{ getErrorMessage('addressLine1') }}
                             </mat-error>
@@ -58,21 +59,22 @@
                     <div class="form-row">
                         <mat-form-field appearance="outline" class="full-width">
                             <mat-label>Address Line 2 (Optional)</mat-label>
-                            <input matInput formControlName="addressLine2" placeholder="Apartment, suite, etc.">
+                            <input matInput formControlName="addressLine2" placeholder="Apartment, suite, etc."
+                                maxlength="200">
                         </mat-form-field>
                     </div>
 
                     <div class="form-row">
                         <mat-form-field appearance="outline" class="full-width">
                             <mat-label>Landmark (Optional)</mat-label>
-                            <input matInput formControlName="landmark" placeholder="Nearby landmark">
+                            <input matInput formControlName="landmark" placeholder="Nearby landmark" maxlength="100">
                         </mat-form-field>
                     </div>
 
                     <div class="form-row two-columns">
                         <mat-form-field appearance="outline">
                             <mat-label>City</mat-label>
-                            <input matInput formControlName="city" placeholder="City name">
+                            <input matInput formControlName="city" placeholder="City name" maxlength="50">
                             <mat-error *ngIf="branchForm.get('city')?.hasError('required')">
                                 {{ getErrorMessage('city') }}
                             </mat-error>
@@ -94,7 +96,7 @@
                     <div class="form-row two-columns">
                         <mat-form-field appearance="outline">
                             <mat-label>Pincode</mat-label>
-                            <input matInput formControlName="pincode" placeholder="6-digit pincode">
+                            <input matInput formControlName="pincode" placeholder="6-digit pincode" maxlength="6">
                             <mat-error *ngIf="branchForm.get('pincode')?.invalid">
                                 {{ getErrorMessage('pincode') }}
                             </mat-error>
@@ -102,7 +104,8 @@
 
                         <mat-form-field appearance="outline">
                             <mat-label>Contact Email (Optional)</mat-label>
-                            <input matInput type="email" formControlName="contactEmail" placeholder="branch@email.com">
+                            <input matInput type="email" formControlName="contactEmail" placeholder="branch@email.com"
+                                maxlength="100">
                             <mat-error *ngIf="branchForm.get('contactEmail')?.invalid">
                                 {{ getErrorMessage('contactEmail') }}
                             </mat-error>
@@ -127,7 +130,7 @@
                     <div class="form-row">
                         <mat-form-field appearance="outline" class="full-width">
                             <mat-label>Manager Name</mat-label>
-                            <input matInput formControlName="managerName" placeholder="Full name">
+                            <input matInput formControlName="managerName" placeholder="Full name" maxlength="100">
                             <mat-error *ngIf="branchForm.get('managerName')?.invalid">
                                 {{ getErrorMessage('managerName') }}
                             </mat-error>
@@ -137,7 +140,8 @@
                     <div class="form-row two-columns">
                         <mat-form-field appearance="outline">
                             <mat-label>Manager Phone</mat-label>
-                            <input matInput formControlName="managerPhone" placeholder="10-digit mobile number">
+                            <input matInput formControlName="managerPhone" placeholder="10-digit mobile number"
+                                maxlength="10">
                             <mat-error *ngIf="branchForm.get('managerPhone')?.invalid">
                                 {{ getErrorMessage('managerPhone') }}
                             </mat-error>

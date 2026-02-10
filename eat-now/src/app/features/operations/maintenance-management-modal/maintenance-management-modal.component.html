@@ -12,10 +12,15 @@
   <div class="modal-body">
     <form #f="ngForm">
       <div class="row">
+        <!-- Tenant Name -->
         <div class="col-12 col-md-6 mb-3">
           <label class="form-label required">Tenant Name</label>
           <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="issue.tenantName" name="tenantName" required placeholder="John Doe" />
+            <input matInput [(ngModel)]="issue.tenantName" name="tenantName" #tenantName="ngModel" required
+              minlength="3" maxlength="50" pattern="^[a-zA-Z ]*$" placeholder="John Doe" />
+            <mat-error *ngIf="tenantName.errors?.['required']">Tenant name is required</mat-error>
+            <mat-error *ngIf="tenantName.errors?.['minlength']">Min 3 characters required</mat-error>
+            <mat-error *ngIf="tenantName.errors?.['pattern']">Only letters and spaces allowed</mat-error>
           </mat-form-field>
         </div>
 
@@ -23,7 +28,10 @@
         <div class="col-12 col-md-6 mb-3">
           <label class="form-label required">Room Number</label>
           <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="issue.roomNumber" name="roomNumber" required placeholder="101" />
+            <input matInput [(ngModel)]="issue.roomNumber" name="roomNumber" #roomNumber="ngModel" required
+              minlength="1" maxlength="10" pattern="^[a-zA-Z0-9-]*$" placeholder="101" />
+            <mat-error *ngIf="roomNumber.errors?.['required']">Room number is required</mat-error>
+            <mat-error *ngIf="roomNumber.errors?.['pattern']">Alpha-numeric characters only</mat-error>
           </mat-form-field>
         </div>
 
@@ -31,11 +39,12 @@
         <div class="col-12 col-md-6 mb-3">
           <label class="form-label required">Category</label>
           <mat-form-field appearance="outline" class="w-100">
-            <mat-select [(ngModel)]="issue.category" name="category" required>
+            <mat-select [(ngModel)]="issue.category" name="category" #category="ngModel" required>
               <mat-option *ngFor="let c of categories" [value]="c">
                 {{ c }}
               </mat-option>
             </mat-select>
+            <mat-error *ngIf="category.errors?.['required']">Category is required</mat-error>
           </mat-form-field>
         </div>
 
@@ -43,19 +52,23 @@
         <div class="col-12 col-md-6 mb-3">
           <label class="form-label required">Priority</label>
           <mat-form-field appearance="outline" class="w-100">
-            <mat-select [(ngModel)]="issue.priority" name="priority" required>
+            <mat-select [(ngModel)]="issue.priority" name="priority" #priority="ngModel" required>
               <mat-option *ngFor="let p of priorities" [value]="p">
                 {{ p }}
               </mat-option>
             </mat-select>
+            <mat-error *ngIf="priority.errors?.['required']">Priority is required</mat-error>
           </mat-form-field>
         </div>
 
+        <!-- Issue Title -->
         <div class="col-12 mb-3">
           <label class="form-label required">Issue Title</label>
           <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="issue.title" name="title" required
-              placeholder="e.g., AC not cooling properly" />
+            <input matInput [(ngModel)]="issue.title" name="title" #title="ngModel" required minlength="5"
+              maxlength="100" placeholder="e.g., AC not cooling properly" />
+            <mat-error *ngIf="title.errors?.['required']">Title is required</mat-error>
+            <mat-error *ngIf="title.errors?.['minlength']">Min 5 characters required</mat-error>
           </mat-form-field>
         </div>
 
@@ -232,8 +245,10 @@
         <div class="col-12 mb-3">
           <label class="form-label required">Description</label>
           <mat-form-field appearance="outline" class="w-100">
-            <textarea matInput rows="6" [(ngModel)]="issue.description" name="description" required
-              placeholder="Describe the issue in detail..."></textarea>
+            <textarea matInput rows="6" [(ngModel)]="issue.description" name="description" #description="ngModel"
+              required minlength="10" maxlength="500" placeholder="Describe the issue in detail..."></textarea>
+            <mat-error *ngIf="description.errors?.['required']">Description is required</mat-error>
+            <mat-error *ngIf="description.errors?.['minlength']">Min 10 characters required</mat-error>
           </mat-form-field>
         </div>
       </div>
