@@ -10,7 +10,7 @@ import { Router } from '@angular/router';
 export class CommunicationTemplateListComponent implements OnInit {
     templates: any[] = [];
     pagedTemplates: any[] = [];
-    displayedColumns: string[] = ['name', 'type', 'events', 'actions'];
+    displayedColumns: string[] = ['templateCode', 'subject', 'active', 'actions'];
 
     // Pagination
     pageSize: number = 5;
@@ -29,12 +29,22 @@ export class CommunicationTemplateListComponent implements OnInit {
     }
 
     loadTemplates(): void {
-        this.communicationService.getAllTemplates().subscribe({
+        this.communicationService.getAllTemplates(this.currentPage - 1, this.pageSize).subscribe({
             next: (data) => {
-                this.templates = data || [];
-                this.totalItems = this.templates.length;
+                // Handle both raw array and wrapped response
+                if (Array.isArray(data)) {
+                    this.templates = data;
+                    this.totalItems = data.length; // Best we can do if it's just an array
+                } else if (data && data.data && data.data.records) {
+                    this.templates = data.data.records;
+                    this.totalItems = data.data.totalCount || this.templates.length;
+                } else {
+                    this.templates = [];
+                    this.totalItems = 0;
+                }
+
                 this.calculatePagination();
-                this.updatePagedTemplates();
+                this.pagedTemplates = this.templates;
             },
             error: (err) => {
                 console.error('Error loading templates', err);
@@ -46,35 +56,28 @@ export class CommunicationTemplateListComponent implements OnInit {
         this.totalPages = Math.ceil(this.totalItems / this.pageSize);
     }
 
-    updatePagedTemplates(): void {
-        const startIndex = (this.currentPage - 1) * this.pageSize;
-        const endIndex = startIndex + this.pageSize;
-        this.pagedTemplates = this.templates.slice(startIndex, endIndex);
-    }
-
     onPageSizeChange(newSize: number): void {
         this.pageSize = newSize;
         this.currentPage = 1;
-        this.calculatePagination();
-        this.updatePagedTemplates();
+        this.loadTemplates();
     }
 
     goToPage(page: number): void {
         this.currentPage = page;
-        this.updatePagedTemplates();
+        this.loadTemplates();
     }
 
     nextPage(): void {
         if (this.currentPage < this.totalPages) {
             this.currentPage++;
-            this.updatePagedTemplates();
+            this.loadTemplates();
         }
     }
 
     prevPage(): void {
         if (this.currentPage > 1) {
             this.currentPage--;
-            this.updatePagedTemplates();
+            this.loadTemplates();
         }
     }
 
@@ -110,15 +113,31 @@ export class CommunicationTemplateListComponent implements OnInit {
         this.router.navigate(['/communication/templates', template.id]);
     }
 
+    onFilter(): void {
+        // Implementation for filtering could be added here
+        this.loadTemplates();
+    }
+
+    onReset(): void {
+        this.pageSize = 5;
+        this.currentPage = 1;
+        this.loadTemplates();
+    }
+
     onSearch(event: any): void {
         const filterValue = (event.target as HTMLInputElement).value.toLowerCase();
-        const filtered = this.templates.filter(t =>
-            t.templateCode.toLowerCase().includes(filterValue) ||
-            t.subject.toLowerCase().includes(filterValue)
-        );
-        this.pagedTemplates = filtered.slice(0, this.pageSize);
-        this.totalItems = filtered.length;
-        this.currentPage = 1;
-        this.calculatePagination();
+        this.communicationService.getAllTemplates(0, 100).subscribe({
+            next: (data) => {
+                const templates = Array.isArray(data) ? data : (data?.data?.records || []);
+                const filtered = templates.filter((t: any) =>
+                    t.templateCode.toLowerCase().includes(filterValue) ||
+                    t.subject.toLowerCase().includes(filterValue)
+                );
+                this.pagedTemplates = filtered.slice(0, this.pageSize);
+                this.totalItems = filtered.length;
+                this.currentPage = 1;
+                this.calculatePagination();
+            }
+        });
     }
 }

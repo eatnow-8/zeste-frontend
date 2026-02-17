@@ -28,9 +28,15 @@ export class CommunicationTemplateService {
         return headers;
     }
 
-    getAllTemplates(): Observable<any> {
+    getAllTemplates(page: number = 0, size: number = 10): Observable<any> {
         const url = this.apiService.getBaseURL() + APIPath.COMMUNICATION_TEMPLATE_GET_ALL;
-        return this.http.get(url, { headers: this.getAuthHeaders() });
+        const payload = {
+            requestObject: {
+                page: page,
+                size: size
+            }
+        };
+        return this.http.post(url, payload, { headers: this.getAuthHeaders() });
     }
 
     saveTemplate(template: any): Observable<any> {

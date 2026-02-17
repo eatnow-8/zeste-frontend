@@ -14,18 +14,16 @@ export class CommunicationTemplateDetailComponent implements OnInit {
     isEditMode: boolean = false;
 
     attributes: string[] = [
-        '{{serialVersionUID}}',
-        '{{body}}',
-        '{{execution}}',
-        '{{status}}',
-        '{{userName}}',
+        '{{otp}}',
+        '{{message}}',
+        '{{title}}',
+        '{{username}}',
         '{{password}}',
-        '{{portalUrl}}',
-        '{{isDisputed}}',
-        '{{mailType}}',
+        '{{tempPassword}}',
+        '{{expiryTime}}',
         '{{merchantName}}',
-        '{{arn}}',
-        '{{rrn}}'
+        '{{status}}',
+        '{{body}}'
     ];
 
     events: string[] = [
@@ -64,9 +62,8 @@ export class CommunicationTemplateDetailComponent implements OnInit {
     }
 
     loadTemplate(id: string): void {
-        // In a real scenario, we'd fetch by ID. 
-        // Since getAll provides everything, we can find it there or fetch specifically if API exists.
-        this.communicationService.getAllTemplates().subscribe(templates => {
+        this.communicationService.getAllTemplates(0, 1000).subscribe(data => {
+            const templates = Array.isArray(data) ? data : (data?.data?.records || []);
             const template = templates.find((t: any) => t.id === id);
             if (template) {
                 this.templateForm.patchValue({
