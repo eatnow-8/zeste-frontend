@@ -1,0 +1,25 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { CommunicationTemplateListComponent } from './communication-template-list/communication-template-list.component';
+import { CommunicationTemplateDetailComponent } from './communication-template-detail/communication-template-detail.component';
+
+const routes: Routes = [
+    {
+        path: 'templates',
+        component: CommunicationTemplateListComponent
+    },
+    {
+        path: 'templates/new',
+        component: CommunicationTemplateDetailComponent
+    },
+    {
+        path: 'templates/:id',
+        component: CommunicationTemplateDetailComponent
+    }
+];
+
+@NgModule({
+    imports: [RouterModule.forChild(routes)],
+    exports: [RouterModule]
+})
+export class CommunicationRoutingModule { }

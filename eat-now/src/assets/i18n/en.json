@@ -58,6 +58,8 @@
         "ANNOUNCEMENTS": "Announcements",
         "COMPLAINTS": "My Complaints",
         "PAY_RENT": "Pay Rent",
+        "COMMUNICATION": "Communication",
+        "TEMPLATES": "Templates",
         "SETTINGS": "Settings"
     },
     "PRODUCT_CONFIG": {

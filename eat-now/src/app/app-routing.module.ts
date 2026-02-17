@@ -41,10 +41,10 @@ const routes: Routes = [
     ]
   },
   {
-    path: 'uam',
-    loadChildren: () => import('./uam/uam.module').then(m => m.UamModule),
+    path: 'communication',
+    loadChildren: () => import('./features/communication/communication.module').then(m => m.CommunicationModule),
     canActivate: [authGuard],
-    data: { breadcrumb: 'IAM' } // Enable breadcrumbs with a label
+    data: { breadcrumb: 'Communication' }
   },
   { path: '**', redirectTo: '/core/error/404' }
 

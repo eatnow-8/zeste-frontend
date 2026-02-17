@@ -128,6 +128,14 @@ export class SidenavComponent implements OnInit, OnDestroy {
       ]
     },
     {
+      key: 'communication',
+      title: 'NAV.COMMUNICATION',
+      icon: 'chat-dots',
+      items: [
+        { title: 'NAV.TEMPLATES', route: '/communication/templates' }
+      ]
+    },
+    {
       key: 'tenants_alt',
       title: 'NAV.TENANTS_PORTAL',
       icon: 'people',

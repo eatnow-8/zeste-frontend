@@ -1,0 +1,128 @@
+<div class="page-container">
+    <!-- Template Types Cards (as seen in Image 2) -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="template-type-card active">
+                <div class="f-18-b">Email</div>
+                <div class="f-12-r text-muted">Add, View, Update Email Template</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="template-type-card">
+                <div class="f-18-b">SMS</div>
+                <div class="f-12-r text-muted">Add, View, Update SMS Template</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="template-type-card">
+                <div class="f-18-b">Notification</div>
+                <div class="f-12-r text-muted">Add, View, Update Notification Template</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="template-type-card">
+                <div class="f-18-b">WhatsApp</div>
+                <div class="f-12-r text-muted">Add, View, Update WhatsApp Template</div>
+            </div>
+        </div>
+    </div>
+
+    <section class="case-card">
+        <!-- Header & Search (as seen in Image 3) -->
+        <div class="p-4">
+            <h2 class="f-24-b mb-4">EMAIL Template</h2>
+
+            <div class="f-16-m mb-2">Search Communication Template</div>
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div class="search-box d-flex align-items-center gap-2">
+                    <input type="text" class="form-control" placeholder="Search" (keyup)="onSearch($event)">
+                    <button class="btn btn-search d-flex align-items-center gap-2">
+                        <i class="bi bi-search"></i>
+                        <span>Search</span>
+                    </button>
+                </div>
+
+                <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
+                    (click)="onAddNewTemplate()">
+                    <i class="bi bi-plus-square-fill text-white"></i>
+                    <span class="text-white">New EMAIL Template</span>
+                </button>
+            </div>
+
+            <!-- Table View -->
+            <div class="table-container">
+                <table mat-table [dataSource]="pagedTemplates" class="w-100">
+                    <!-- Name Column -->
+                    <ng-container matColumnDef="name">
+                        <th mat-header-cell *matHeaderCellDef>Name</th>
+                        <td mat-cell *matCellDef="let template" class="f-14-r">{{ template.templateCode }}</td>
+                    </ng-container>
+
+                    <!-- Type Column -->
+                    <ng-container matColumnDef="type">
+                        <th mat-header-cell *matHeaderCellDef>Type</th>
+                        <td mat-cell *matCellDef="let template" class="f-14-r">EMAIL</td>
+                    </ng-container>
+
+                    <!-- Events Column -->
+                    <ng-container matColumnDef="events">
+                        <th mat-header-cell *matHeaderCellDef>Events</th>
+                        <td mat-cell *matCellDef="let template" class="f-14-r">{{ template.templateCode }}</td>
+                    </ng-container>
+
+                    <!-- Actions Column -->
+                    <ng-container matColumnDef="actions">
+                        <th mat-header-cell *matHeaderCellDef></th>
+                        <td mat-cell *matCellDef="let template" class="text-end">
+                            <button mat-icon-button (click)="onEditTemplate(template)">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="onEditTemplate(row)"
+                        class="cursor-pointer"></tr>
+
+                    <!-- No Data Row -->
+                    <tr class="mat-row" *matNoDataRow>
+                        <td class="mat-cell text-center py-5" colspan="4">
+                            No communication templates found.
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Footer: Pagination (Rich Pagination as seen in Image 3) -->
+            <div class="d-flex justify-content-end align-items-center gap-4 mt-4">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="f-12-r">Items per page:</span>
+                    <select class="form-select form-select-sm pagination-select" [ngModel]="pageSize"
+                        (ngModelChange)="onPageSizeChange($event)">
+                        <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+                    </select>
+                </div>
+
+                <div class="f-12-r">
+                    {{ showingFrom }} - {{ showingTo }} of {{ totalItems }}
+                </div>
+
+                <div class="pagination-actions d-flex gap-1">
+                    <button class="btn btn-icon-sm" (click)="goToPage(1)" [disabled]="currentPage === 1">
+                        <i class="bi bi-chevron-bar-left"></i>
+                    </button>
+                    <button class="btn btn-icon-sm" (click)="prevPage()" [disabled]="currentPage === 1">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <button class="btn btn-icon-sm" (click)="nextPage()" [disabled]="currentPage === totalPages">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                    <button class="btn btn-icon-sm" (click)="goToPage(totalPages)"
+                        [disabled]="currentPage === totalPages">
+                        <i class="bi bi-chevron-bar-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

@@ -117,4 +117,8 @@ export enum APIPath {
     TENANT_LIST = "/zestecore/tenants/list",
     TENANT_UPDATE = "/zestecore/tenants/update",
     TENANT_SEARCH = "/zestecore/tenants/search",
+
+    // COMMUNICATION TEMPLATES
+    COMMUNICATION_TEMPLATE_SAVE = "/communication/templates/save",
+    COMMUNICATION_TEMPLATE_GET_ALL = "/communication/templates/all",
 }

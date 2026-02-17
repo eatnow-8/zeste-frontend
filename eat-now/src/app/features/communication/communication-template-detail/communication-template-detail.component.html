@@ -1,0 +1,94 @@
+<div class="page-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="f-24-b mb-0">{{ isEditMode ? 'Edit' : 'New' }} Communication Template</h2>
+        <div class="d-flex gap-3">
+            <button mat-stroked-button color="warn" (click)="onCancel()">Cancel</button>
+            <button mat-flat-button color="primary" (click)="onSave()" [disabled]="templateForm.invalid">Save
+                Template</button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-9">
+            <form [formGroup]="templateForm" class="template-form">
+                <div class="card p-4 mb-4 shadow-sm border-0">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <mat-form-field appearance="outline" class="w-100">
+                                <mat-label>Template Name</mat-label>
+                                <input matInput formControlName="templateCode" placeholder="e.g. USER_CREDENTIALS">
+                            </mat-form-field>
+                        </div>
+                        <div class="col-md-6">
+                            <mat-form-field appearance="outline" class="w-100">
+                                <mat-label>Select Event</mat-label>
+                                <mat-select formControlName="event">
+                                    <mat-option *ngFor="let event of events" [value]="event">{{ event }}</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                    </div>
+
+                    <mat-form-field appearance="outline" class="w-100 mt-2">
+                        <mat-label>Subject</mat-label>
+                        <input matInput formControlName="subject" [placeholder]="'Welcome....{{username}}'">
+                    </mat-form-field>
+
+                    <div class="d-flex align-items-center gap-3 my-3">
+                        <span class="f-14-m text-muted">Attachment required</span>
+                        <mat-slide-toggle formControlName="attachmentRequired" color="primary"></mat-slide-toggle>
+                    </div>
+
+                    <!-- Body Editor Area -->
+                    <div class="editor-wrapper mt-3">
+                        <div
+                            class="editor-toolbar d-flex align-items-center gap-3 px-3 py-2 border border-bottom-0 rounded-top">
+                            <button type="button" class="btn btn-sm btn-light border" title="Bold"><i
+                                    class="bi bi-type-bold"></i></button>
+                            <button type="button" class="btn btn-sm btn-light border" title="Italic"><i
+                                    class="bi bi-type-italic"></i></button>
+                            <button type="button" class="btn btn-sm btn-light border" title="Underline"><i
+                                    class="bi bi-type-underline"></i></button>
+                            <div class="vr mx-2"></div>
+                            <button type="button" class="btn btn-sm btn-light border" title="Align Left"><i
+                                    class="bi bi-text-left"></i></button>
+                            <button type="button" class="btn btn-sm btn-light border" title="Align Center"><i
+                                    class="bi bi-text-center"></i></button>
+                            <button type="button" class="btn btn-sm btn-light border" title="Align Right"><i
+                                    class="bi bi-text-right"></i></button>
+                            <div class="vr mx-2"></div>
+                            <button type="button" class="btn btn-sm btn-light border" title="List"><i
+                                    class="bi bi-list-ul"></i></button>
+                            <button type="button" class="btn btn-sm btn-light border" title="Link"><i
+                                    class="bi bi-link-45deg"></i></button>
+                        </div>
+                        <textarea formControlName="body" class="form-control editor-textarea border rounded-bottom"
+                            rows="12" placeholder="Dear Operations Team..."></textarea>
+                        <div class="editor-footer d-flex justify-content-end p-2 border border-top-0 rounded-bottom">
+                            <span class="f-12-r text-muted">{{ templateForm.get('body')?.value?.length || 0 }}
+                                characters</span>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Attributes Sidebar -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                    <h3 class="f-16-b text-high-contrast uppercase">ATTRIBUTES</h3>
+                </div>
+                <div class="card-body p-4">
+                    <div class="attribute-list">
+                        <div *ngFor="let attr of attributes"
+                            class="attribute-item py-2 px-3 mb-2 rounded border border-light bg-light-hover cursor-pointer f-12-m"
+                            (click)="insertAttribute(attr)">
+                            {{ attr }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
