@@ -46,6 +46,12 @@ const routes: Routes = [
     canActivate: [authGuard],
     data: { breadcrumb: 'Communication' }
   },
+  {
+    path: 'uam',
+    loadChildren: () => import('./uam/uam.module').then(m => m.UamModule),
+    canActivate: [authGuard],
+    data: { breadcrumb: 'IAM' }
+  },
   { path: '**', redirectTo: '/core/error/404' }
 
 

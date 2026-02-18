@@ -54,10 +54,9 @@ export class ClientOnboardingService {
 
     /**
      * Create HTTP headers for onboarding API requests
-     * Includes Bearer token and X-CLIENT-ID header
-     * @param useOnboardingClientId - If true, uses fixed onboarding client ID
+     * Only includes Bearer token
      */
-    private createHttpHeaders(useOnboardingClientId: boolean = true, skipClientId: boolean = false): HttpHeaders {
+    private createHttpHeaders(): HttpHeaders {
         let headers = new HttpHeaders({
             'Content-Type': 'application/json; charset=utf-8'
         });
@@ -66,20 +65,6 @@ export class ClientOnboardingService {
         const token = this.tokenService.getAccessToken();
         if (token) {
             headers = headers.set('Authorization', `Bearer ${token}`);
-        }
-
-        // Add X-CLIENT-ID header for onboarding
-        if (!skipClientId) {
-            // During onboarding, we use a fixed client ID since user doesn't have their own yet
-            if (useOnboardingClientId) {
-                headers = headers.set('X-CLIENT-ID', this.ONBOARDING_CLIENT_ID);
-            } else {
-                // For other requests, get client ID from token
-                const clientId = this.tokenService.getClientId();
-                if (clientId) {
-                    headers = headers.set('X-CLIENT-ID', clientId);
-                }
-            }
         }
 
         return headers;
@@ -97,8 +82,6 @@ export class ClientOnboardingService {
             headers = headers.set('Authorization', `Bearer ${token}`);
         }
 
-        headers = headers.set('X-CLIENT-ID', this.ONBOARDING_CLIENT_ID);
-
         return headers;
     }
 
@@ -115,7 +98,7 @@ export class ClientOnboardingService {
         this.loadingSubject.next(true);
 
         return this.http.post<ClientOnboardingResponse>(apiUrl, onboardingData, {
-            headers: this.createHttpHeaders(true) // Use onboarding client ID
+            headers: this.createHttpHeaders()
         }).pipe(
             tap(response => {
                 if (response.success && response.data) {
@@ -166,7 +149,7 @@ export class ClientOnboardingService {
         this.loadingSubject.next(true);
 
         return this.http.post<ClientOnboardingSingleResponse>(apiUrl, updateData, {
-            headers: this.createHttpHeaders(false)
+            headers: this.createHttpHeaders()
         }).pipe(
             catchError(error => this.handleError(error)),
             finalize(() => this.loadingSubject.next(false))
@@ -189,7 +172,7 @@ export class ClientOnboardingService {
         this.loadingSubject.next(true);
 
         return this.http.post<ClientOnboardingSingleResponse>(apiUrl, request, {
-            headers: this.createHttpHeaders(false)
+            headers: this.createHttpHeaders()
         }).pipe(
             catchError(error => this.handleError(error)),
             finalize(() => this.loadingSubject.next(false))
@@ -216,7 +199,7 @@ export class ClientOnboardingService {
         this.loadingSubject.next(true);
 
         return this.http.post<GetAllOnboardingResponse>(apiUrl, requestBody, {
-            headers: this.createHttpHeaders(false, true) // Don't use client ID for listing
+            headers: this.createHttpHeaders() // Don't use client ID for listing
         }).pipe(
             catchError(error => this.handleError(error)),
             finalize(() => this.loadingSubject.next(false))

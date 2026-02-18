@@ -38,7 +38,7 @@ export class BranchService {
     }
 
     /**
-     * Create HTTP headers with authorization and client ID
+     * Create HTTP headers with authorization
      */
     private createHttpHeaders(): HttpHeaders {
         let headers = new HttpHeaders({
@@ -48,11 +48,6 @@ export class BranchService {
         const token = this.tokenService.getAccessToken();
         if (token) {
             headers = headers.set('Authorization', `Bearer ${token}`);
-        }
-
-        const clientId = this.tokenService.getClientId();
-        if (clientId) {
-            headers = headers.set('X-CLIENT-ID', clientId);
         }
 
         return headers;

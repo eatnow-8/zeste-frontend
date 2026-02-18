@@ -52,13 +52,11 @@ export class UsersComponent implements OnInit, OnDestroy {
   loadUsers(): void {
     this.loading = true;
 
-    // Search logic disabled as inquiry API changed to ID-only
-    const request = this.uamService.getAllUsers(this.currentPage - 1, this.pageSize);
-
-    request.pipe(
-      takeUntil(this.destroy$),
-      finalize(() => this.loading = false)
-    )
+    this.uamService.getAllUsers(this.currentPage - 1, this.pageSize)
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => this.loading = false)
+      )
       .subscribe({
         next: (response) => {
           if (response.success && response.data) {
