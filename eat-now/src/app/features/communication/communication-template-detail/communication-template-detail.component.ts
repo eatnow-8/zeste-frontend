@@ -62,15 +62,16 @@ export class CommunicationTemplateDetailComponent implements OnInit {
     }
 
     loadTemplate(id: string): void {
-        this.communicationService.getAllTemplates(0, 1000).subscribe(data => {
-            const templates = Array.isArray(data) ? data : (data?.data?.records || []);
-            const template = templates.find((t: any) => t.id === id);
+        this.communicationService.getTemplateById(id).subscribe(data => {
+            const template = data?.data || data; // Handle wrapped or direct response
             if (template) {
                 this.templateForm.patchValue({
                     templateCode: template.templateCode,
                     subject: template.subject,
                     body: template.body,
-                    active: template.active
+                    active: template.active,
+                    event: template.event,
+                    attachmentRequired: template.attachmentRequired
                 });
             }
         });

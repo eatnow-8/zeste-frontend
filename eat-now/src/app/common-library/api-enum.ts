@@ -121,4 +121,5 @@ export enum APIPath {
     // COMMUNICATION TEMPLATES
     COMMUNICATION_TEMPLATE_SAVE = "/communication/templates/save",
     COMMUNICATION_TEMPLATE_GET_ALL = "/communication/templates/all",
+    COMMUNICATION_TEMPLATE_INQUIRY = "/communication/templates/by-id",
 }

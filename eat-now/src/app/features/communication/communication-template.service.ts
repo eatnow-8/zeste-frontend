@@ -28,20 +28,20 @@ export class CommunicationTemplateService {
         return headers;
     }
 
-    getAllTemplates(page: number = 0, size: number = 10): Observable<any> {
+    getAllTemplates(): Observable<any> {
         const url = this.apiService.getBaseURL() + APIPath.COMMUNICATION_TEMPLATE_GET_ALL;
-        const payload = {
-            requestObject: {
-                page: page,
-                size: size
-            }
-        };
-        return this.http.post(url, payload, { headers: this.getAuthHeaders() });
+        return this.http.post(url, {}, { headers: this.getAuthHeaders() });
     }
 
     saveTemplate(template: any): Observable<any> {
         const url = this.apiService.getBaseURL() + APIPath.COMMUNICATION_TEMPLATE_SAVE;
         const payload = { ...template, clientId: this.clientId };
+        return this.http.post(url, payload, { headers: this.getAuthHeaders() });
+    }
+
+    getTemplateById(id: string): Observable<any> {
+        const url = this.apiService.getBaseURL() + APIPath.COMMUNICATION_TEMPLATE_INQUIRY;
+        const payload = { id };
         return this.http.post(url, payload, { headers: this.getAuthHeaders() });
     }
 }

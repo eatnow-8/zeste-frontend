@@ -29,22 +29,18 @@ export class CommunicationTemplateListComponent implements OnInit {
     }
 
     loadTemplates(): void {
-        this.communicationService.getAllTemplates(this.currentPage - 1, this.pageSize).subscribe({
+        this.communicationService.getAllTemplates().subscribe({
             next: (data) => {
                 // Handle both raw array and wrapped response
-                if (Array.isArray(data)) {
-                    this.templates = data;
-                    this.totalItems = data.length; // Best we can do if it's just an array
-                } else if (data && data.data && data.data.records) {
-                    this.templates = data.data.records;
-                    this.totalItems = data.data.totalCount || this.templates.length;
-                } else {
-                    this.templates = [];
-                    this.totalItems = 0;
-                }
+                const results = Array.isArray(data) ? data : (data?.data?.records || []);
+                this.templates = results;
+                this.totalItems = results.length;
 
                 this.calculatePagination();
-                this.pagedTemplates = this.templates;
+                this.pagedTemplates = this.templates.slice(
+                    (this.currentPage - 1) * this.pageSize,
+                    this.currentPage * this.pageSize
+                );
             },
             error: (err) => {
                 console.error('Error loading templates', err);
@@ -126,7 +122,7 @@ export class CommunicationTemplateListComponent implements OnInit {
 
     onSearch(event: any): void {
         const filterValue = (event.target as HTMLInputElement).value.toLowerCase();
-        this.communicationService.getAllTemplates(0, 100).subscribe({
+        this.communicationService.getAllTemplates().subscribe({
             next: (data) => {
                 const templates = Array.isArray(data) ? data : (data?.data?.records || []);
                 const filtered = templates.filter((t: any) =>
