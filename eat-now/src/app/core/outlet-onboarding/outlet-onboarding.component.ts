@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -10,6 +10,7 @@ import { ClientOnboardingService } from './services/client-onboarding.service';
 import { ClientOnboardingRequest, ClientOnboardingResponse } from './models/onboarding.models';
 import { ValidationPatternsService } from '../../common-library/services/validation-patterns.service';
 import { ErrorMessagesService } from '../../common-library/services/error-messages.service';
+import { OtpDialogComponent } from './otp-dialog/otp-dialog.component';
 
 
 
@@ -60,7 +61,8 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
     MatSlideToggleModule,
     MatCheckboxModule,
     MatRippleModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatDialogModule
   ]
 })
 
@@ -78,6 +80,8 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   licenseForm!: FormGroup;
 
   saving = false;
+  isEmailVerified = false;
+  verifyingEmail = false;
   hostelPhotos: PhotoUpload[] = [];
   fssaiDocument: File | null = null;
 
@@ -121,6 +125,54 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     if (stepId === 2) return this.hostelForm.valid;
     if (stepId === 3) return this.licenseForm.valid;
     return true;
+  }
+
+  verifyEmail() {
+    const email = this.ownerForm.get('email')?.value;
+    if (this.ownerForm.get('email')?.invalid || !email) {
+      this.snackBar.open('Please enter a valid email address first', 'Close', {
+        duration: 3000,
+        panelClass: ['warning-snackbar']
+      });
+      return;
+    }
+
+    this.verifyingEmail = true;
+    this.clientOnboardingService.sendOtp(email, 'EMAIL_VERIFY').subscribe({
+      next: (res) => {
+        this.verifyingEmail = false;
+        if (res.success) {
+          const dialogRef = this.dialog.open(OtpDialogComponent, {
+            width: '450px',
+            disableClose: true,
+            data: { email: email, purpose: 'EMAIL_VERIFY' }
+          });
+
+          dialogRef.afterClosed().subscribe(verified => {
+            if (verified) {
+              this.isEmailVerified = true;
+              this.ownerForm.get('email')?.disable();
+              this.snackBar.open('Email verified successfully!', 'Close', {
+                duration: 3000,
+                panelClass: ['success-snackbar']
+              });
+            }
+          });
+        } else {
+          this.snackBar.open(res.message || 'Failed to send OTP', 'Close', {
+            duration: 3000,
+            panelClass: ['error-snackbar']
+          });
+        }
+      },
+      error: (err) => {
+        this.verifyingEmail = false;
+        this.snackBar.open(err.message || 'Failed to send OTP', 'Close', {
+          duration: 3000,
+          panelClass: ['error-snackbar']
+        });
+      }
+    });
   }
 
   nextStep() {
@@ -354,6 +406,16 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
         duration: 3000,
         panelClass: ['error-snackbar']
       });
+      return;
+    }
+
+    if (!this.isEmailVerified) {
+      this.snackBar.open('Please verify your email address before submitting.', 'Close', {
+        duration: 4000,
+        panelClass: ['warning-snackbar']
+      });
+      this.activeStep = 1;
+      this.updateStepStatus();
       return;
     }
 

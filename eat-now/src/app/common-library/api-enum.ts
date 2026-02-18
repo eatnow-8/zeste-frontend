@@ -122,4 +122,6 @@ export enum APIPath {
     COMMUNICATION_TEMPLATE_SAVE = "/communication/templates/save",
     COMMUNICATION_TEMPLATE_GET_ALL = "/communication/templates/all",
     COMMUNICATION_TEMPLATE_INQUIRY = "/communication/templates/by-id",
+    OTP_SEND = "/zestecore/otp/send",
+    OTP_VALIDATE = "/zestecore/otp/validate",
 }

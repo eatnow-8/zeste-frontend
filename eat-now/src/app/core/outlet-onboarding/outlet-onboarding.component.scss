@@ -369,6 +369,46 @@
     .required {
       color: #ef4444;
     }
+
+    .email-input-group {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+
+      .btn-verify {
+        margin-top: 0;
+        height: 52px;
+        border-radius: 8px;
+        font-weight: 600;
+        min-width: 140px;
+        background: #1a365d;
+        color: #ffffff;
+        transition: all 0.3s ease;
+
+        &:hover:not(:disabled) {
+          background: #1e3a8a;
+          box-shadow: 0 4px 12px rgba(26, 54, 93, 0.2);
+          transform: translateY(-1px);
+        }
+
+        &:disabled {
+          background: #e2e8f0;
+          color: #94a3b8;
+        }
+
+        .spinner-white {
+          margin-left: 8px;
+
+          ::ng-deep circle {
+            stroke: #ffffff !important;
+          }
+        }
+      }
+    }
+
+    .field-success-icon {
+      color: #10b981;
+    }
   }
 
   .license-toggle-box {

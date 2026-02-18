@@ -1,0 +1,42 @@
+<div class="otp-dialog-container">
+    <div class="dialog-header">
+        <div class="icon-circle">
+            <mat-icon>verified_user</mat-icon>
+        </div>
+        <h2 mat-dialog-title>Email Verification</h2>
+        <p class="subtitle">Enter the 6-digit code sent to <span class="email-highlight">{{data.email}}</span></p>
+    </div>
+
+    <mat-dialog-content class="dialog-content">
+        <form [formGroup]="otpForm" (ngSubmit)="verifyOtp()">
+            <div class="otp-input-wrapper">
+                <mat-form-field appearance="outline" class="otp-field">
+                    <input matInput formControlName="otp" placeholder="000000" maxlength="6" class="centered-input">
+                    <mat-error *ngIf="otpForm.get('otp')?.hasError('required')">OTP is required</mat-error>
+                    <mat-error
+                        *ngIf="otpForm.get('otp')?.hasError('minlength') || otpForm.get('otp')?.hasError('maxlength')">Must
+                        be 6 digits</mat-error>
+                    <mat-error *ngIf="otpForm.get('otp')?.hasError('pattern')">Invalid format</mat-error>
+                </mat-form-field>
+            </div>
+
+            <div class="resend-section">
+                <p *ngIf="timer > 0">Resend code in <span class="timer-text">{{timer}}s</span></p>
+                <button mat-button type="button" color="primary" class="resend-btn" *ngIf="timer === 0"
+                    (click)="resendOtp()" [disabled]="resending">
+                    <span *ngIf="!resending">Resend Code</span>
+                    <mat-spinner diameter="20" *ngIf="resending"></mat-spinner>
+                </button>
+            </div>
+        </form>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="center" class="dialog-actions">
+        <button mat-stroked-button (click)="close()" class="cancel-btn">Cancel</button>
+        <button mat-flat-button color="primary" class="verify-btn" [disabled]="otpForm.invalid || loading"
+            (click)="verifyOtp()">
+            <span *ngIf="!loading">Verify & Continue</span>
+            <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+        </button>
+    </mat-dialog-actions>
+</div>

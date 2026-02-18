@@ -1,0 +1,140 @@
+.otp-dialog-container {
+    padding: 16px;
+    max-width: 400px;
+    text-align: center;
+}
+
+.dialog-header {
+    margin-bottom: 24px;
+
+    .icon-circle {
+        width: 64px;
+        height: 64px;
+        background: #f0f7ff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        color: #1a365d;
+
+        mat-icon {
+            font-size: 32px;
+            width: 32px;
+            height: 32px;
+        }
+    }
+
+    h2 {
+        font-size: 24px;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0 0 8px 0;
+    }
+
+    .subtitle {
+        font-size: 14px;
+        color: #64748b;
+        margin: 0;
+        line-height: 1.5;
+
+        .email-highlight {
+            color: #1a365d;
+            font-weight: 600;
+        }
+    }
+}
+
+.dialog-content {
+    margin-bottom: 24px;
+
+    .otp-input-wrapper {
+        margin-bottom: 16px;
+
+        .otp-field {
+            width: 100%;
+            max-width: 200px;
+            margin: 0 auto;
+
+            ::ng-deep {
+                .mat-mdc-text-field-wrapper {
+                    background: #f8fafc !important;
+                }
+
+                input {
+                    text-align: center;
+                    font-size: 24px !important;
+                    font-weight: 600;
+                    letter-spacing: 4px;
+                }
+            }
+        }
+    }
+
+    .resend-section {
+        font-size: 14px;
+        color: #64748b;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        p {
+            margin: 0;
+        }
+
+        .timer-text {
+            color: #1a365d;
+            font-weight: 600;
+        }
+
+        .resend-btn {
+            font-weight: 600;
+            text-transform: none;
+        }
+    }
+}
+
+.dialog-actions {
+    padding: 0 0 8px 0;
+    gap: 12px;
+
+    button {
+        height: 48px;
+        padding: 0 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        flex: 1;
+    }
+
+    .cancel-btn {
+        border-color: #e2e8f0;
+        color: #64748b;
+
+        &:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+    }
+
+    .verify-btn {
+        background: #1a365d;
+        color: #ffffff;
+
+        &:hover {
+            background: #1e3a8a;
+        }
+
+        &:disabled {
+            background: #cbd5e1;
+        }
+    }
+}
+
+::ng-deep {
+    .mat-mdc-dialog-container .mdc-dialog__surface {
+        border-radius: 16px !important;
+        padding: 24px !important;
+    }
+}

@@ -302,6 +302,58 @@ export class ClientOnboardingService {
     }
 
     /**
+     * Send OTP for email verification
+     * 
+     * @param email - The email to send OTP to
+     * @param purpose - The purpose of OTP (default: EMAIL_VERIFY)
+     * @returns Observable with OTP send response
+     */
+    sendOtp(email: string, purpose: string = 'EMAIL_VERIFY'): Observable<any> {
+        const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.OTP_SEND}`;
+        const payload = {
+            requestObject: {
+                email: email,
+                purpose: purpose
+            }
+        };
+
+        this.loadingSubject.next(true);
+        return this.http.post<any>(apiUrl, payload, {
+            headers: this.createHttpHeaders()
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
+     * Validate OTP for email verification
+     * 
+     * @param email - The email that received the OTP
+     * @param otp - The OTP received by the user
+     * @param purpose - The purpose of OTP (default: EMAIL_VERIFY)
+     * @returns Observable with OTP validation response
+     */
+    validateOtp(email: string, otp: string, purpose: string = 'EMAIL_VERIFY'): Observable<any> {
+        const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.OTP_VALIDATE}`;
+        const payload = {
+            requestObject: {
+                email: email,
+                purpose: purpose,
+                otp: otp
+            }
+        };
+
+        this.loadingSubject.next(true);
+        return this.http.post<any>(apiUrl, payload, {
+            headers: this.createHttpHeaders()
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
      * Handle HTTP errors
      * @param error - HTTP error response
      */

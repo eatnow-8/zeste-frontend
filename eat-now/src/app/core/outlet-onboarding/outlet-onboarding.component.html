@@ -74,18 +74,30 @@
                             <div class="form-row">
                                 <div class="form-item flex-1">
                                     <label class="field-label">Email Address <span class="required">*</span></label>
-                                    <mat-form-field appearance="outline" class="full-width">
-                                        <mat-icon matPrefix>email</mat-icon>
-                                        <input matInput formControlName="email" type="email" maxlength="100"
-                                            placeholder="owner@example.com">
-                                        <mat-error *ngIf="ownerForm.get('email')?.hasError('required')">
-                                            {{ errorMessages.REQUIRED.EMAIL }}
-                                        </mat-error>
-                                        <mat-error
-                                            *ngIf="ownerForm.get('email')?.hasError('email') || ownerForm.get('email')?.hasError('pattern')">
-                                            {{ errorMessages.FORMAT.EMAIL }}
-                                        </mat-error>
-                                    </mat-form-field>
+                                    <div class="email-input-group">
+                                        <mat-form-field appearance="outline" class="flex-1">
+                                            <mat-icon matPrefix>email</mat-icon>
+                                            <input matInput formControlName="email" type="email" maxlength="100"
+                                                placeholder="owner@example.com">
+                                            <mat-icon matSuffix *ngIf="isEmailVerified"
+                                                class="field-success-icon">verified</mat-icon>
+                                            <mat-error *ngIf="ownerForm.get('email')?.hasError('required')">
+                                                {{ errorMessages.REQUIRED.EMAIL }}
+                                            </mat-error>
+                                            <mat-error
+                                                *ngIf="ownerForm.get('email')?.hasError('email') || ownerForm.get('email')?.hasError('pattern')">
+                                                {{ errorMessages.FORMAT.EMAIL }}
+                                            </mat-error>
+                                        </mat-form-field>
+                                        <button mat-flat-button class="btn btn-primary btn-verify"
+                                            *ngIf="!isEmailVerified"
+                                            [disabled]="ownerForm.get('email')?.invalid || verifyingEmail"
+                                            (click)="verifyEmail()">
+                                            <span *ngIf="!verifyingEmail">Verify Email</span>
+                                            <mat-spinner diameter="20" *ngIf="verifyingEmail"
+                                                class="spinner-white"></mat-spinner>
+                                        </button>
+                                    </div>
                                 </div>
                                 <div class="form-item flex-1">
                                     <label class="field-label">Phone Number <span class="required">*</span></label>
