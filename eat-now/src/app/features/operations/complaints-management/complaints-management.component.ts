@@ -1,0 +1,229 @@
+import { Component, OnInit } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { ComplaintsManagementModalComponent } from '../complaints-management-modal/complaints-management-modal.component';
+import { ComplaintService } from '../../../shared/services/complaint.service';
+import { Complaint } from '../../../common-library/model';
+import { ApiService } from '../../../common-library/services/api.service';
+
+@Component({
+  selector: 'app-complaints-management',
+  templateUrl: './complaints-management.component.html',
+  styleUrl: './complaints-management.component.scss'
+})
+export class ComplaintsManagementComponent implements OnInit {
+  public selectedCaseFilter: 'All' | 'OPEN' | 'CLOSED' | 'IN_PROGRESS' | 'ON_HOLD' = 'All';
+
+  // Pagination
+  public pageSizeOptions: number[] = [5, 10, 25];
+  public pageSize = 10;
+  public currentPage = 1;
+  public totalItems = 0;
+
+  public complaints: Complaint[] = [];
+  public pagedCases: Complaint[] = [];
+  public displayedColumns: string[] = ['complaintNumber', 'roomNumber', 'complaintTypeName', 'priority', 'status', 'createdAt', 'actions'];
+
+  constructor(
+    private dialog: MatDialog,
+    private complaintService: ComplaintService,
+    private apiService: ApiService
+  ) { }
+
+  ngOnInit(): void {
+    this.loadComplaints();
+  }
+
+  loadComplaints(): void {
+    if (this.selectedCaseFilter === 'All') {
+      this.complaintService.getComplaints(this.currentPage - 1, this.pageSize).subscribe({
+        next: (res) => {
+          if (res.success) {
+            this.pagedCases = res.data.records;
+            this.totalItems = res.data.totalCount;
+          }
+        },
+        error: (err) => {
+          console.error('Error loading complaints:', err);
+          this.apiService.openSnackBar('Failed to load complaints', 'ERROR');
+        }
+      });
+    } else {
+      const filter = {
+        status: this.selectedCaseFilter,
+        page: this.currentPage - 1,
+        size: this.pageSize
+      };
+      this.complaintService.searchComplaints(filter).subscribe({
+        next: (res) => {
+          if (res.success) {
+            this.pagedCases = res.data.records;
+            this.totalItems = res.data.totalCount;
+          }
+        },
+        error: (err) => {
+          console.error('Error searching complaints:', err);
+          this.apiService.openSnackBar('Failed to search complaints', 'ERROR');
+        }
+      });
+    }
+  }
+
+  // Pagination Getters
+  get totalPages(): number { return Math.max(1, Math.ceil(this.totalItems / this.pageSize)); }
+  get showingFrom(): number { return this.totalItems === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1; }
+  get showingTo(): number { return Math.min(this.currentPage * this.pageSize, this.totalItems); }
+  get pageNumbers(): number[] {
+    return Array.from({ length: Math.min(5, this.totalPages) }, (_, i) => {
+      // Show pages around current page
+      if (this.totalPages <= 5) return i + 1;
+      let start = Math.max(1, this.currentPage - 2);
+      let end = Math.min(this.totalPages, start + 4);
+      if (end === this.totalPages) start = Math.max(1, end - 4);
+      return start + i;
+    });
+  }
+
+  // UI Actions
+  onSelectCasesChange(value: any): void {
+    this.selectedCaseFilter = value;
+    this.currentPage = 1;
+    this.loadComplaints();
+  }
+
+  onReset(): void {
+    this.selectedCaseFilter = 'All';
+    this.pageSize = 10;
+    this.currentPage = 1;
+    this.loadComplaints();
+  }
+
+  onPageSizeChange(size: any): void {
+    this.pageSize = +size;
+    this.currentPage = 1;
+    this.loadComplaints();
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages) return;
+    this.currentPage = page;
+    this.loadComplaints();
+  }
+
+  prevPage(): void {
+    if (this.currentPage > 1) { this.currentPage--; this.loadComplaints(); }
+  }
+
+  nextPage(): void {
+    if (this.currentPage < this.totalPages) { this.currentPage++; this.loadComplaints(); }
+  }
+
+  trackById(_: number, item: Complaint): string {
+    return item.id || '';
+  }
+
+  // Action Handlers
+  onAddNewComplaint(): void {
+    const dialogRef = this.dialog.open(ComplaintsManagementModalComponent, {
+      width: '720px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container',
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      disableClose: false,
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.complaintService.createComplaint(result).subscribe({
+          next: (res) => {
+            if (res.success) {
+              this.apiService.openSnackBar('Complaint reported successfully', 'SUCCESS');
+              this.loadComplaints();
+            } else {
+              this.apiService.openSnackBar(res.message || 'Failed to report complaint', 'ERROR');
+            }
+          },
+          error: (err) => {
+            console.error('Error creating complaint:', err);
+            this.apiService.openSnackBar('An error occurred while reporting complaint', 'ERROR');
+          }
+        });
+      }
+    });
+  }
+
+  onEdit(issue: Complaint): void {
+    // For update, we might need a different modal or just update status
+    // The user provided payload for update: { id, status, actionTaken }
+
+    // For now, let's allow editing basic info if needed, but status update is key.
+    const dialogRef = this.dialog.open(ComplaintsManagementModalComponent, {
+      width: '720px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container',
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      data: { issue: { ...issue } }
+    });
+
+    dialogRef.afterClosed().subscribe((updated) => {
+      if (updated) {
+        const updatePayload = {
+          id: issue.id,
+          status: updated.status || issue.status,
+          actionTaken: updated.actionTaken || 'Updated from dashboard'
+        };
+        this.complaintService.updateComplaint(updatePayload).subscribe({
+          next: (res) => {
+            if (res.success) {
+              this.apiService.openSnackBar('Complaint updated successfully', 'SUCCESS');
+              this.loadComplaints();
+            }
+          },
+          error: (err) => {
+            console.error('Error updating complaint:', err);
+            this.apiService.openSnackBar('Failed to update complaint', 'ERROR');
+          }
+        });
+      }
+    });
+  }
+
+  onDelete(issue: Complaint): void {
+    // No explicit delete API provided by user, but typical in maintenance.
+    // If not available, we can just close it or skip.
+    if (confirm(`Are you sure you want to close complaint ${issue.complaintNumber}?`)) {
+      this.complaintService.updateComplaint({ id: issue.id, status: 'CLOSED', actionTaken: 'Closed by admin' }).subscribe({
+        next: (res) => {
+          if (res.success) {
+            this.apiService.openSnackBar('Complaint closed successfully', 'SUCCESS');
+            this.loadComplaints();
+          }
+        }
+      });
+    }
+  }
+
+  getStatusClass(status: string): string {
+    switch (status) {
+      case 'OPEN': return 'status-open';
+      case 'IN_PROGRESS': return 'status-progress';
+      case 'CLOSED': return 'status-closed';
+      case 'ON_HOLD': return 'status-hold';
+      default: return '';
+    }
+  }
+
+  getPriorityClass(priority: string): string {
+    switch (priority) {
+      case 'HIGH': return 'priority-high';
+      case 'MEDIUM': return 'priority-medium';
+      case 'LOW': return 'priority-low';
+      default: return '';
+    }
+  }
+}

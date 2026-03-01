@@ -1,13 +1,13 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
-import { MaintenanceManagementComponent } from './maintenance-management/maintenance-management.component';
+import { ComplaintsManagementComponent } from './complaints-management/complaints-management.component';
 import { AnnouncementsComponent } from './announcements/announcements.component';
 
 const routes: Routes = [
-    { path: 'maintenance', component: MaintenanceManagementComponent },
+    { path: 'complaints', component: ComplaintsManagementComponent },
     { path: 'announcements', component: AnnouncementsComponent },
-    { path: '', redirectTo: 'maintenance', pathMatch: 'full' }
+    { path: '', redirectTo: 'complaints', pathMatch: 'full' }
 ];
 
 @NgModule({

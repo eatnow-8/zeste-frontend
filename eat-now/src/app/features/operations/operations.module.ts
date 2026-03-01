@@ -21,15 +21,15 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 // Components
-import { MaintenanceManagementComponent } from './maintenance-management/maintenance-management.component';
-import { MaintenanceManagementModalComponent } from './maintenance-management-modal/maintenance-management-modal.component';
+import { ComplaintsManagementComponent } from './complaints-management/complaints-management.component';
+import { ComplaintsManagementModalComponent } from './complaints-management-modal/complaints-management-modal.component';
 import { AnnouncementsComponent } from './announcements/announcements.component';
 import { AnnouncementsModalComponent } from './announcements-modal/announcements-modal.component';
 
 @NgModule({
     declarations: [
-        MaintenanceManagementComponent,
-        MaintenanceManagementModalComponent,
+        ComplaintsManagementComponent,
+        ComplaintsManagementModalComponent,
         AnnouncementsComponent,
         AnnouncementsModalComponent
     ],

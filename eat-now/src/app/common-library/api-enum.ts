@@ -130,4 +130,11 @@ export enum APIPath {
     COMPLAINT_TYPE_UPDATE = "/zestecore/complainttypes/update",
     COMPLAINT_TYPE_INQUIRY = "/zestecore/complainttypes/inquiry",
     COMPLAINT_TYPE_GET_ALL = "/zestecore/complainttypes/all",
+
+    // COMPLAINTS
+    COMPLAINT_CREATE = "/zestecore/complaints/create",
+    COMPLAINT_UPDATE = "/zestecore/complaints/update",
+    COMPLAINT_INQUIRY = "/zestecore/complaints/inquiry",
+    COMPLAINT_GET_ALL = "/zestecore/complaints/all",
+    COMPLAINT_SEARCH = "/zestecore/complaints/search",
 }

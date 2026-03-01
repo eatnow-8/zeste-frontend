@@ -1,42 +1,29 @@
 import { Component, ElementRef, Inject, OnInit, OnDestroy, ViewChild, HostListener } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MaintenanceService } from '../../../shared/services/maintenance.service';
-
-export interface MaintenanceIssue {
-  tenantName: string;
-  roomNumber: string;
-  category: string;
-  priority: string;
-  title: string;
-  description: string;
-  imageFile?: File;
-  imagePreview?: string;
-  imageName?: string;
-}
+import { ComplaintTypeService } from '../../../shared/services/complaint-type.service';
+import { ComplaintService } from '../../../shared/services/complaint.service';
+import { Complaint, ComplaintType } from '../../../common-library/model';
+import { ApiService } from '../../../common-library/services/api.service';
 
 @Component({
-  selector: 'app-maintenance-management-modal',
-  templateUrl: './maintenance-management-modal.component.html',
-  styleUrls: ['./maintenance-management-modal.component.scss']
+  selector: 'app-complaints-management-modal',
+  templateUrl: './complaints-management-modal.component.html',
+  styleUrls: ['./complaints-management-modal.component.scss']
 })
-export class MaintenanceManagementModalComponent implements OnInit, OnDestroy {
+export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
 
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
-  issue: MaintenanceIssue = {
+  issue: any = {
+    complaintTypeId: '',
+    priority: '',
+    description: '',
     tenantName: '',
     roomNumber: '',
-    category: '',
-    priority: '',
-    title: '',
-    description: '',
-    imageFile: undefined,
-    imagePreview: '',
-    imageName: ''
   };
 
-  categories: string[] = [];
-  priorities: string[] = ['Low', 'Medium', 'High'];
+  complaintTypes: ComplaintType[] = [];
+  priorities: string[] = ['LOW', 'MEDIUM', 'HIGH'];
   isSubmitting = false;
 
   // ===== Screen Detection =====
@@ -49,12 +36,16 @@ export class MaintenanceManagementModalComponent implements OnInit, OnDestroy {
   capturedImageUrl: string | null = null;
 
   constructor(
-    public dialogRef: MatDialogRef<MaintenanceManagementModalComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { issue?: MaintenanceIssue },
-    private cfg: MaintenanceService
+    public dialogRef: MatDialogRef<ComplaintsManagementModalComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: { issue?: any },
+    private complaintTypeService: ComplaintTypeService,
+    private complaintService: ComplaintService,
+    private apiService: ApiService
   ) {
-    if (data?.issue) {
+    if (data.issue) {
       this.issue = { ...data.issue };
+      if (data.issue.priority) this.issue.priority = data.issue.priority.toUpperCase();
+
       if (data.issue.imagePreview) {
         this.capturedImageUrl = data.issue.imagePreview;
       }
@@ -63,17 +54,17 @@ export class MaintenanceManagementModalComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.checkScreenSize();
-    
-    this.cfg.config$.subscribe(c => {
-      this.categories = c.categories || ['Electrical', 'Plumbing', 'Carpentry', 'Network', 'Cleaning', 'Other'];
-      this.priorities = c.priorities || ['Low', 'Medium', 'High'];
+    this.loadComplaintTypes();
+  }
 
-      if (this.issue.category && !this.categories.includes(this.issue.category)) {
-        this.issue.category = '';
-      }
-      if (this.issue.priority && !this.priorities.includes(this.issue.priority)) {
-        this.issue.priority = '';
-      }
+  loadComplaintTypes() {
+    this.complaintTypeService.getAllComplaintTypes(0, 100).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.complaintTypes = res.data.records;
+        }
+      },
+      error: (err) => console.error('Error fetching complaint types:', err)
     });
   }
 
@@ -82,7 +73,7 @@ export class MaintenanceManagementModalComponent implements OnInit, OnDestroy {
   }
 
   @HostListener('window:resize', ['$event'])
-  onResize(): void {
+  onResize(event?: any): void {
     this.checkScreenSize();
   }
 
@@ -107,10 +98,9 @@ export class MaintenanceManagementModalComponent implements OnInit, OnDestroy {
       };
       reader.readAsDataURL(file);
     } else {
-      alert('Please select a valid image file under 10MB.');
+      this.apiService.openSnackBar('Please select a valid image file under 10MB.', 'ERROR');
       input.value = '';
     }
-    // Reset input
     input.value = '';
   }
 
@@ -131,7 +121,7 @@ export class MaintenanceManagementModalComponent implements OnInit, OnDestroy {
 
     const link = document.createElement('a');
     link.href = this.issue.imagePreview;
-    link.download = this.issue.imageName || 'damage-image.jpg';
+    link.download = this.issue.imageName || 'complaint-image.jpg';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -166,7 +156,7 @@ export class MaintenanceManagementModalComponent implements OnInit, OnDestroy {
       }, 100);
     } catch (error) {
       console.error('Camera access denied:', error);
-      alert('Unable to access camera. Please check permissions.');
+      this.apiService.openSnackBar('Unable to access camera. Please check permissions.', 'ERROR');
       this.showCameraPreview = false;
     }
   }
@@ -187,7 +177,7 @@ export class MaintenanceManagementModalComponent implements OnInit, OnDestroy {
     canvas.toBlob((blob) => {
       if (!blob) return;
 
-      const fileName = `damage_capture_${Date.now()}.jpg`;
+      const fileName = `complaint_capture_${Date.now()}.jpg`;
       const file = new File([blob], fileName, { type: 'image/jpeg' });
 
       const imageUrl = canvas.toDataURL('image/jpeg', 0.9);
@@ -197,7 +187,6 @@ export class MaintenanceManagementModalComponent implements OnInit, OnDestroy {
       this.issue.imagePreview = imageUrl;
       this.capturedImageUrl = imageUrl;
 
-      // Hide camera only after preview is set
       this.stopCamera();
     }, 'image/jpeg', 0.9);
   }
@@ -229,7 +218,7 @@ export class MaintenanceManagementModalComponent implements OnInit, OnDestroy {
         };
         reader.readAsDataURL(file);
       } else {
-        alert('Please select a valid image file under 10MB.');
+        this.apiService.openSnackBar('Please select a valid image file under 10MB.', 'ERROR');
       }
     }
     event.target.value = '';
@@ -249,15 +238,8 @@ export class MaintenanceManagementModalComponent implements OnInit, OnDestroy {
   }
 
   onSave(): void {
-    if (!this.issue.imageFile) {
-      alert('Please upload a damage image.');
-      return;
-    }
-
     this.stopCamera();
     this.isSubmitting = true;
-    setTimeout(() => {
-      this.dialogRef.close(this.issue);
-    }, 500);
+    this.dialogRef.close(this.issue);
   }
 }

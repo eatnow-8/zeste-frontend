@@ -2,7 +2,7 @@
 <div class="modal-slide-in">
   <div class="modal-header d-flex align-items-center justify-content-between">
     <p class="f-18-m mb-0">
-      {{ data?.issue ? 'Edit' : 'Report New' }} Complaint
+      {{ data.issue ? 'Edit' : 'Report New' }} Complaint
     </p>
     <button mat-icon-button type="button" (click)="onCancel()" class="text-muted">
       <i class="bi bi-x-lg"></i>
@@ -35,16 +35,16 @@
           </mat-form-field>
         </div>
 
-        <!-- Category -->
+        <!-- Complaint Type -->
         <div class="col-12 col-md-6 mb-3">
-          <label class="form-label required">Category</label>
+          <label class="form-label required">Complaint Type</label>
           <mat-form-field appearance="outline" class="w-100">
-            <mat-select [(ngModel)]="issue.category" name="category" #category="ngModel" required>
-              <mat-option *ngFor="let c of categories" [value]="c">
-                {{ c }}
+            <mat-select [(ngModel)]="issue.complaintTypeId" name="complaintTypeId" #complaintTypeId="ngModel" required>
+              <mat-option *ngFor="let c of complaintTypes" [value]="c.id">
+                {{ c.name }}
               </mat-option>
             </mat-select>
-            <mat-error *ngIf="category.errors?.['required']">Category is required</mat-error>
+            <mat-error *ngIf="complaintTypeId.errors?.['required']">Complaint type is required</mat-error>
           </mat-form-field>
         </div>
 
@@ -61,14 +61,19 @@
           </mat-form-field>
         </div>
 
-        <!-- Issue Title -->
-        <div class="col-12 mb-3">
-          <label class="form-label required">Issue Title</label>
+        <!-- Room Number (Internal Reference) -->
+        <div class="col-12 col-md-6 mb-3">
+          <label class="form-label">Room Number</label>
           <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="issue.title" name="title" #title="ngModel" required minlength="5"
-              maxlength="100" placeholder="e.g., AC not cooling properly" />
-            <mat-error *ngIf="title.errors?.['required']">Title is required</mat-error>
-            <mat-error *ngIf="title.errors?.['minlength']">Min 5 characters required</mat-error>
+            <input matInput [(ngModel)]="issue.roomNumber" name="roomNumber" placeholder="101" />
+          </mat-form-field>
+        </div>
+
+        <!-- Tenant Name (Internal Reference) -->
+        <div class="col-12 col-md-6 mb-3">
+          <label class="form-label">Tenant Name</label>
+          <mat-form-field appearance="outline" class="w-100">
+            <input matInput [(ngModel)]="issue.tenantName" name="tenantName" placeholder="John Doe" />
           </mat-form-field>
         </div>
 
@@ -264,7 +269,7 @@
       [disabled]="!f.valid || (!issue.imageFile && !issue.imagePreview) || isSubmitting">
       <i class="bi bi-check2 me-1"></i>
       <span *ngIf="!isSubmitting">
-        {{ data?.issue ? 'Update' : 'Submit' }} Complaint
+        {{ data.issue ? 'Update' : 'Submit' }} Complaint
       </span>
       <span *ngIf="isSubmitting">Submitting...</span>
     </button>

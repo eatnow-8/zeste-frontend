@@ -255,6 +255,35 @@ export class Tenant {
   securityDeposit?: number;
   status?: 'Active' | 'Inactive' | 'Pending';
 }
+
+export class Complaint {
+  id?: string;
+  clientId?: string;
+  childClientId?: string | null;
+  complaintNumber?: string;
+  complaintTypeId!: string;
+  complaintTypeName?: string;
+  description!: string;
+  priority!: 'LOW' | 'MEDIUM' | 'HIGH';
+  status?: 'OPEN' | 'IN_PROGRESS' | 'CLOSED' | 'ON_HOLD';
+  floorId?: string;
+  floorName?: string;
+  roomId?: string;
+  roomNumber?: string;
+  bedId?: string;
+  bedNumber?: number;
+  raisedByUserId?: string;
+  raisedByUsername?: string;
+  raisedByEmail?: string;
+  assignedUserIds?: string[];
+  assignedUsernames?: string[];
+  assignedUserEmails?: string[];
+  actionTaken?: string;
+  actionBy?: string;
+  actionAt?: string;
+  createdAt?: string;
+  updatedAt?: string | null;
+}
 export class Area {
   area_name!: string;
   noOfTables!: string
