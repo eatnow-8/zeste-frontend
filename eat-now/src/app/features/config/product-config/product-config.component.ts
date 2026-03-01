@@ -7,8 +7,9 @@ import { RoomTypeService } from '../../../shared/services/room-type.service';
 import { AmenityService } from '../../../shared/services/amenity.service';
 import { RoomService } from '../../../shared/services/room.service';
 import { BedsService } from '../../../shared/services/beds.service';
-import { Floor, RoomType, Amenity, Room, Bed } from '../../../common-library/model';
+import { Floor, RoomType, Amenity, Room, Bed, ComplaintType } from '../../../common-library/model';
 import { ApiService } from '../../../common-library/services/api.service';
+import { ComplaintTypeService } from '../../../shared/services/complaint-type.service';
 
 interface ConfigItem {
     id: string;
@@ -42,6 +43,7 @@ export class ProductConfigComponent implements OnInit {
         'room-type-management': [],
         'beds-management': [],
         'amenities-management': [],
+        'complaints-category': [],
         'maintenance-category': [],
         'expenses-category': [],
         'room-management': []
@@ -70,6 +72,7 @@ export class ProductConfigComponent implements OnInit {
             label: 'Maintenance',
             icon: 'bi-tools',
             items: [
+                { id: 'complaints-category', label: 'Complaint Categories', icon: 'bi-chat-left-dots', color: '#6d28d9', bgColor: '#f5f3ff' },
                 { id: 'maintenance-category', label: 'Maintenance Categories', icon: 'bi-clipboard-check', color: '#f97316', bgColor: '#fff7ed' }
             ]
         },
@@ -97,6 +100,7 @@ export class ProductConfigComponent implements OnInit {
         private roomApiService: RoomService,
         private bedsService: BedsService,
         private apiService: ApiService,
+        private complaintTypeService: ComplaintTypeService,
         private route: ActivatedRoute
     ) {
         this.quickAddForm = this.fb.group({
@@ -173,6 +177,9 @@ export class ProductConfigComponent implements OnInit {
                 break;
             case 'amenities-management':
                 this.loadAmenitiesFromApi();
+                break;
+            case 'complaints-category':
+                this.loadComplaintTypesFromApi();
                 break;
             case 'maintenance-category':
                 this.masterData[itemId] = this.loadDetailed('maintenanceCategories');
@@ -313,6 +320,36 @@ export class ProductConfigComponent implements OnInit {
         });
     }
 
+    private loadComplaintTypesFromApi() {
+        this.isLoading = true;
+        const page = this.currentPage - 1;
+        const size = this.pageSize;
+
+        this.complaintTypeService.getAllComplaintTypes(page, size).subscribe({
+            next: (res) => {
+                this.isLoading = false;
+                if (res.success) {
+                    this.serverSideTotal = res.data.totalCount || res.data.totalElements || 0;
+                    this.masterData['complaints-category'] = res.data.records.map((r: any) => ({
+                        id: r.id,
+                        name: r.name,
+                        description: r.description,
+                        ...r
+                    }));
+                    if (this.selectedSubItem === 'complaints-category') {
+                        this.updatePagedData();
+                    }
+                    this.saveData();
+                }
+            },
+            error: (err) => {
+                this.isLoading = false;
+                console.error('Error fetching complaint types:', err);
+                this.apiService.openSnackBar('Failed to load complaint types', 'ERROR');
+            }
+        });
+    }
+
     private loadRoomsFromApi() {
         this.isLoading = true;
         const page = this.currentPage - 1;
@@ -360,6 +397,7 @@ export class ProductConfigComponent implements OnInit {
             next: (res: any) => {
                 this.isLoading = false;
                 if (res.success) {
+                    this.serverSideTotal = res.data.totalCount || res.data.totalElements || 0;
                     this.masterData['beds-management'] = res.data.records.map((r: any) => ({
                         id: r.id,
                         name: r.bedNumber,
@@ -604,6 +642,31 @@ export class ProductConfigComponent implements OnInit {
                 return;
             }
 
+            if (this.selectedSubItem === 'complaints-category') {
+                const ctData: ComplaintType = {
+                    id: this.isEditMode && this.editingId ? this.editingId : undefined,
+                    name: formVal.name,
+                    description: formVal.description
+                };
+                const ctObs = this.isEditMode ? this.complaintTypeService.updateComplaintType(ctData) : this.complaintTypeService.createComplaintType(ctData);
+                ctObs.subscribe({
+                    next: (res) => {
+                        if (res.success) {
+                            this.apiService.openSnackBar(res.message || 'Complaint category saved successfully', 'SUCCESS');
+                            this.loadComplaintTypesFromApi();
+                            this.resetForm();
+                        } else {
+                            this.apiService.openSnackBar(res.message || 'Failed to save complaint category', 'ERROR');
+                        }
+                    },
+                    error: (err) => {
+                        console.error('Error saving complaint category:', err);
+                        this.apiService.openSnackBar('An error occurred while saving complaint category', 'ERROR');
+                    }
+                });
+                return;
+            }
+
             if (this.selectedSubItem === 'room-management') {
                 const roomData: any = {
                     floorId: formVal.floor,
@@ -694,6 +757,7 @@ export class ProductConfigComponent implements OnInit {
                 detailedKey = 'amenities_detailed_info';
                 this.roomService.setAmenities(data.map(i => i.name));
                 break;
+            case 'complaints-category': detailedKey = 'complaintsMaster'; break;
             case 'beds-management': detailedKey = 'bedsMaster'; break;
             case 'maintenance-category': detailedKey = 'maintenanceCategories'; break;
             case 'expenses-category': detailedKey = 'expenseCategories'; break;
@@ -704,7 +768,7 @@ export class ProductConfigComponent implements OnInit {
 
     /* ------------------- Pagination Logic ------------------- */
     get totalItems(): number {
-        if (this.selectedSubItem === 'floors-management') {
+        if (['floors-management', 'room-type-management', 'amenities-management', 'complaints-category', 'room-management', 'beds-management'].includes(this.selectedSubItem!)) {
             return this.serverSideTotal;
         }
         return this.selectedSubItem ? this.masterData[this.selectedSubItem].length : 0;
@@ -735,6 +799,8 @@ export class ProductConfigComponent implements OnInit {
             this.loadRoomTypesFromApi();
         } else if (this.selectedSubItem === 'amenities-management') {
             this.loadAmenitiesFromApi();
+        } else if (this.selectedSubItem === 'complaints-category') {
+            this.loadComplaintTypesFromApi();
         } else if (this.selectedSubItem === 'room-management') {
             this.loadRoomsFromApi();
         } else if (this.selectedSubItem === 'beds-management') {
@@ -753,6 +819,8 @@ export class ProductConfigComponent implements OnInit {
             this.loadRoomTypesFromApi();
         } else if (this.selectedSubItem === 'amenities-management') {
             this.loadAmenitiesFromApi();
+        } else if (this.selectedSubItem === 'complaints-category') {
+            this.loadComplaintTypesFromApi();
         } else if (this.selectedSubItem === 'room-management') {
             this.loadRoomsFromApi();
         } else if (this.selectedSubItem === 'beds-management') {
@@ -775,7 +843,7 @@ export class ProductConfigComponent implements OnInit {
             this.pagedData = [];
             return;
         }
-        if (['floors-management', 'room-type-management', 'amenities-management', 'room-management', 'beds-management'].includes(this.selectedSubItem)) {
+        if (['floors-management', 'room-type-management', 'amenities-management', 'complaints-category', 'room-management', 'beds-management'].includes(this.selectedSubItem)) {
             this.pagedData = this.masterData[this.selectedSubItem];
         } else {
             const start = (this.currentPage - 1) * this.pageSize;

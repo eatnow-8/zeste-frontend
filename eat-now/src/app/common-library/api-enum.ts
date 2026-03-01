@@ -124,4 +124,10 @@ export enum APIPath {
     COMMUNICATION_TEMPLATE_INQUIRY = "/communication/templates/by-id",
     OTP_SEND = "/zestecore/otp/send",
     OTP_VALIDATE = "/zestecore/otp/validate",
+
+    // COMPLAINT TYPES
+    COMPLAINT_TYPE_CREATE = "/zestecore/complainttypes/create",
+    COMPLAINT_TYPE_UPDATE = "/zestecore/complainttypes/update",
+    COMPLAINT_TYPE_INQUIRY = "/zestecore/complainttypes/inquiry",
+    COMPLAINT_TYPE_GET_ALL = "/zestecore/complainttypes/all",
 }

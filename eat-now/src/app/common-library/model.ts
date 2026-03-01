@@ -213,6 +213,17 @@ export class Bed {
   updatedAt?: string | null;
 }
 
+export class ComplaintType {
+  id?: string;
+  clientId?: string;
+  name!: string;
+  description!: string;
+  active?: boolean;
+  childClientId?: string | null;
+  createdAt?: string;
+  updatedAt?: string | null;
+}
+
 export class Tenant {
   id?: string;
   clientId?: string;

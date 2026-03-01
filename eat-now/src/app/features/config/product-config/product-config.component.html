@@ -129,11 +129,13 @@
                         <p class="mb-0 f-18-m text-high-contrast page-header-title">
                             {{currentSubItemLabel}} List
                         </p>
-                        <div class="search-box position-relative" *ngIf="selectedSubItem === 'floors-management'">
+                        <div class="search-box position-relative"
+                            *ngIf="['floors-management', 'room-type-management', 'amenities-management', 'complaints-category', 'room-management'].includes(selectedSubItem!)">
                             <i class="bi bi-search position-absolute text-muted"
                                 style="left: 12px; top: 50%; transform: translateY(-50%);"></i>
-                            <input type="text" class="form-control ps-5 f-14-r" placeholder="Search Floors..."
-                                [value]="searchQuery" (keyup.enter)="onSearch($any($event.target).value)"
+                            <input type="text" class="form-control ps-5 f-14-r"
+                                [placeholder]="'Search ' + currentSubItemLabel + '...'" [value]="searchQuery"
+                                (keyup.enter)="onSearch($any($event.target).value)"
                                 style="width: 250px; height: 40px; border-radius: 8px;">
                             <i *ngIf="searchQuery" class="bi bi-x-circle-fill position-absolute text-muted"
                                 style="right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer;"
@@ -216,7 +218,7 @@
                                                 <i class="bi bi-pencil-square"></i>
                                             </button>
                                             <button type="button" class="table-action-btn delete-btn"
-                                                (click)="onDelete(element.id)">
+                                                (click)="onDelete(element)">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </div>
