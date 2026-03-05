@@ -6,24 +6,20 @@ import { Pipe, PipeTransform } from '@angular/core';
 export class CleanBreadcrumbPipe implements PipeTransform {
     transform(value: any): string {
         if (!value) return '';
-        let str = String(value);
+        let str = String(value).trim();
 
-        // NUCLEAR SLASH REMOVAL
-        // 1. Remove all slashes completely
-        str = str.replace(/[\/\\]+/g, '');
+        // 1. ABSOLUTE PURGE: Remove all slashes manually
+        while (str.indexOf('/') !== -1) str = str.replace('/', '');
+        while (str.indexOf('\\') !== -1) str = str.replace('\\', '');
 
-        // 2. Remove all special characters except spaces and hyphens
-        str = str.replace(/[^a-zA-Z0-9\s-]/g, '');
+        // 2. WHITELIST: Remove anything NOT alphanumeric or space
+        str = str.replace(/[^a-zA-Z0-9\s]/g, '');
 
-        // 3. Split, trim, and capitalize
-        const segments = str.trim().split(/\s+/).filter(s => !!s);
+        const segments = str.split(/\s+/).filter(s => !!s);
         if (segments.length === 0) return '';
 
         return segments
-            .map(seg => {
-                return seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase();
-            })
-            .filter(s => !!s)
+            .map(seg => seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase())
             .join(' ');
     }
 }

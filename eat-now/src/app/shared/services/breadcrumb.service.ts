@@ -124,28 +124,22 @@ export class BreadcrumbService {
   /**
    * Universal label cleaner to ensure pixel-perfect text
    */
-  private cleanLabel(label: any): string {
-    if (!label) return '';
-    let str = String(label);
+  private cleanLabel(value: any): string {
+    if (!value) return '';
+    let str = String(value).trim();
 
-    // 1. STRONGLY REMOVE ALL SLASHES (Nuclear Pass)
-    str = str.replace(/[\/\\]+/g, '');
+    // 1. ABSOLUTE PURGE: Remove all slashes manually
+    while (str.indexOf('/') !== -1) str = str.replace('/', '');
+    while (str.indexOf('\\') !== -1) str = str.replace('\\', '');
 
-    // 2. Remove all non-essential characters
-    str = str.replace(/[^a-zA-Z0-9\s-]/g, '');
+    // 2. WHITELIST: Only allow alphanumeric and spaces
+    str = str.replace(/[^a-zA-Z0-9\s]/g, '');
 
-    // 3. Normalize whitespace
-    const segments = str.trim().split(/\s+/).filter(s => !!s);
-
+    const segments = str.split(/\s+/).filter(s => !!s);
     if (segments.length === 0) return '';
 
-    // 4. Force proper casing and final character check
     return segments
-      .map(seg => {
-        if (!seg) return '';
-        return seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase();
-      })
-      .filter(s => !!s)
+      .map(seg => seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase())
       .join(' ');
   }
 

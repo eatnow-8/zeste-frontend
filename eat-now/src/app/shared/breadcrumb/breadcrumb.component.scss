@@ -122,10 +122,16 @@ $tablet-breakpoint: 1024px;
   }
 }
 
-.breadcrumb-item {
+.zeste-breadcrumb-item {
   display: flex;
   align-items: center;
   white-space: nowrap;
+
+  // Explicitly remove any injected content just in case
+  &::before {
+    display: none !important;
+    content: none !important;
+  }
 }
 
 .breadcrumb-link {

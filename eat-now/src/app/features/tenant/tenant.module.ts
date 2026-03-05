@@ -30,7 +30,6 @@ import { MatNativeDateModule } from '@angular/material/core';
 
 @NgModule({
     declarations: [
-
         TenantAnnouncementsComponent,
         TenantComplaintsComponent,
         TenantMenuComponent,
@@ -43,6 +42,8 @@ import { MatNativeDateModule } from '@angular/material/core';
         MaterialModule,
         FormsModule,
         ReactiveFormsModule,
+        TenantManagementComponent,
+        TenantManagementModalComponent,
         MatCardModule,
         MatFormFieldModule,
         MatInputModule,
