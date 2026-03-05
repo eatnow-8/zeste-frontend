@@ -151,15 +151,18 @@ $tablet-breakpoint: 1024px;
 }
 
 .breadcrumb-chevron {
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 15px; // Significant increase for "height"
+  font-weight: 200; // Light and elegant
   color: #94a3b8; // Slate 400
-  margin: 0 12px;
+  margin: 0 16px; // Balanced spacing
   display: flex;
   align-items: center;
   justify-content: center;
   user-select: none;
   line-height: 1;
+  transform: scaleY(1.4); // Specific vertical stretch as requested
+  position: relative;
+
 }
 
 .breadcrumb-actions {

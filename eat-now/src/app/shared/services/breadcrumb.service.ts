@@ -129,15 +129,12 @@ export class BreadcrumbService {
     let str = String(label);
 
     // 1. STRONGLY REMOVE ALL SLASHES (Nuclear Pass)
-    // We use a regex that matches ANY slash and replaces it with a space
-    str = str.replace(/[\/\\]+/g, ' ');
+    str = str.replace(/[\/\\]+/g, '');
 
-    // 2. Remove any remaining isolated slashes just in case
-    while (str.includes('/') || str.includes('\\')) {
-      str = str.replace('/', ' ').replace('\\', ' ');
-    }
+    // 2. Remove all non-essential characters
+    str = str.replace(/[^a-zA-Z0-9\s-]/g, '');
 
-    // 3. Normalize whitespace (remove duplicates, leading, and trailing)
+    // 3. Normalize whitespace
     const segments = str.trim().split(/\s+/).filter(s => !!s);
 
     if (segments.length === 0) return '';
@@ -145,10 +142,8 @@ export class BreadcrumbService {
     // 4. Force proper casing and final character check
     return segments
       .map(seg => {
-        // Final guard against hidden slashes in segments
-        const pure = seg.replace(/[^a-zA-Z0-9\s-]/g, (match) => (match === '/' || match === '\\' ? '' : match));
-        if (!pure) return '';
-        return pure.charAt(0).toUpperCase() + pure.slice(1).toLowerCase();
+        if (!seg) return '';
+        return seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase();
       })
       .filter(s => !!s)
       .join(' ');
