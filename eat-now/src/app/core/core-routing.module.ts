@@ -16,41 +16,41 @@ import { ErrorPagesComponent } from './error-pages/error-pages.component';
 import { roleGuard } from '../auth/role.guard';
 
 const routes: Routes = [
-  { path: 'dashboard', component: DashboardComponent },
-  { path: 'outlet-onboarding', component: OutletOnboardingComponent },
-  { path: 'staff-onboarding', component: StaffOnboardingComponent },
-  { path: 'staff-onboarding-getAll', component: StaffOnboardingGetAllComponent },
-  { path: 'outlet-getAll', component: OutletsComponent },
-  { path: 'category', component: CategoryComponent },
-  { path: 'menu', component: MenuComponent },
-  { path: 'menu-list', component: MenuListComponent },
+  { path: 'dashboard', component: DashboardComponent, data: { breadcrumb: 'Dashboard', icon: 'dashboard' } },
+  { path: 'outlet-onboarding', component: OutletOnboardingComponent, data: { breadcrumb: 'Outlet Onboarding' } },
+  { path: 'staff-onboarding', component: StaffOnboardingComponent, data: { breadcrumb: 'Staff Onboarding' } },
+  { path: 'staff-onboarding-getAll', component: StaffOnboardingGetAllComponent, data: { breadcrumb: 'Staff List' } },
+  { path: 'outlet-getAll', component: OutletsComponent, data: { breadcrumb: 'Outlets' } },
+  { path: 'category', component: CategoryComponent, data: { breadcrumb: 'Category Management' } },
+  { path: 'menu', component: MenuComponent, data: { breadcrumb: 'Menu Management' } },
+  { path: 'menu-list', component: MenuListComponent, data: { breadcrumb: 'Menu List' } },
 
   // Lazy Loaded Feature Modules
   {
     path: 'inventory',
     loadChildren: () => import('../features/inventory/inventory.module').then(m => m.InventoryModule),
     canActivate: [roleGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'INVENTORY_MANAGER', 'CEO'] }
+    data: { roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'INVENTORY_MANAGER', 'CEO'], breadcrumb: 'Inventory' }
   },
   {
     path: 'tenant',
-    loadChildren: () => import('../features/tenant/tenant.module').then(m => m.TenantModule)
-    // No guard here as it contains both Admin (Management) and User (Portal) routes
+    loadChildren: () => import('../features/tenant/tenant.module').then(m => m.TenantModule),
+    data: { breadcrumb: 'Tenants' }
   },
   {
     path: 'operations',
     loadChildren: () => import('../features/operations/operations.module').then(m => m.OperationsModule),
     canActivate: [roleGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'OPERATIONS_MANAGER', 'CEO'] }
+    data: { roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'OPERATIONS_MANAGER', 'CEO'], breadcrumb: 'Operations' }
   },
   {
     path: 'finance',
-    loadChildren: () => import('../features/finance/finance.module').then(m => m.FinanceModule)
-    // No guard here as it might contain subscription handling for tenants
+    loadChildren: () => import('../features/finance/finance.module').then(m => m.FinanceModule),
+    data: { breadcrumb: 'Finance' }
   },
 
-  { path: 'user-profile', component: UserProfileComponent },
-  { path: 'error/:code', component: ErrorPagesComponent },
+  { path: 'user-profile', component: UserProfileComponent, data: { breadcrumb: 'User Profile' } },
+  { path: 'error/:code', component: ErrorPagesComponent, data: { breadcrumb: 'Error' } },
 ];
 
 @NgModule({

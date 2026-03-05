@@ -29,7 +29,7 @@ const routes: Routes = [
     path: 'core',
     loadChildren: () => import('./core/core.module').then(m => m.CoreModule),
     canActivate: [authGuard],
-    data: { breadcrumb: 'Core' }
+    data: { breadcrumb: false }
   },
   {
     path: 'features/config',

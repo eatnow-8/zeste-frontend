@@ -5,8 +5,8 @@ import { ComplaintsManagementComponent } from './complaints-management/complaint
 import { AnnouncementsComponent } from './announcements/announcements.component';
 
 const routes: Routes = [
-    { path: 'complaints', component: ComplaintsManagementComponent },
-    { path: 'announcements', component: AnnouncementsComponent },
+    { path: 'complaints', component: ComplaintsManagementComponent, data: { breadcrumb: 'Complaints' } },
+    { path: 'announcements', component: AnnouncementsComponent, data: { breadcrumb: 'Announcements' } },
     { path: '', redirectTo: 'complaints', pathMatch: 'full' }
 ];
 

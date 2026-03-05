@@ -13,31 +13,31 @@ const routes: Routes = [
         path: 'management',
         component: TenantManagementComponent,
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'PROPERTY_MANAGER', 'CEO'] }
+        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'PROPERTY_MANAGER', 'CEO'], breadcrumb: 'Management' }
     },
     {
         path: 'announcements',
         component: TenantAnnouncementsComponent,
         canActivate: [roleGuard],
-        data: { roles: ['TENANT', 'ADMIN', 'SUPER_ADMIN'] }
+        data: { roles: ['TENANT', 'ADMIN', 'SUPER_ADMIN'], breadcrumb: 'Announcements' }
     },
     {
         path: 'complaints',
         component: TenantComplaintsComponent,
         canActivate: [roleGuard],
-        data: { roles: ['TENANT', 'ADMIN', 'SUPER_ADMIN'] }
+        data: { roles: ['TENANT', 'ADMIN', 'SUPER_ADMIN'], breadcrumb: 'Complaints' }
     },
     {
         path: 'menu',
         component: TenantMenuComponent,
         canActivate: [roleGuard],
-        data: { roles: ['TENANT', 'ADMIN', 'SUPER_ADMIN'] }
+        data: { roles: ['TENANT', 'ADMIN', 'SUPER_ADMIN'], breadcrumb: 'Menu' }
     },
     {
         path: 'pay-rent',
         component: TenantPayRentComponent,
         canActivate: [roleGuard],
-        data: { roles: ['TENANT'] }
+        data: { roles: ['TENANT'], breadcrumb: 'Pay Rent' }
     },
     { path: '', redirectTo: 'management', pathMatch: 'full' }
 ];

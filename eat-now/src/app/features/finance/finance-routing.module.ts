@@ -13,29 +13,28 @@ const routes: Routes = [
         path: 'payments',
         component: PaymentManagementComponent,
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'] }
+        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'], breadcrumb: 'Payments' }
     },
     {
         path: 'expenses',
         component: ExpensesManagementComponent,
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'] }
+        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'], breadcrumb: 'Expenses' }
     },
-
     {
         path: 'subscription-packages',
         component: SubscriptionPackagesComponent,
-        // Open to Tenants and Admins (or no role guard if public to auth users)
-        // canActivate: [roleGuard], 
-        // data: { roles: ['TENANT', 'ADMIN', 'SUPER_ADMIN'] } 
+        data: { breadcrumb: 'Packages' }
     },
     {
         path: 'subscription-billing-history',
-        component: SubscriptionBillingHistoryComponent
+        component: SubscriptionBillingHistoryComponent,
+        data: { breadcrumb: 'Billing History' }
     },
     {
         path: 'subscription-packages-modal',
-        component: SubscriptionPackagesModalComponent
+        component: SubscriptionPackagesModalComponent,
+        data: { breadcrumb: 'Package Details' }
     },
     { path: '', redirectTo: 'payments', pathMatch: 'full' }
 ];

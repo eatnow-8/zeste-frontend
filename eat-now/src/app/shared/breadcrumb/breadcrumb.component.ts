@@ -1,7 +1,7 @@
-import { Component, Input, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, HostListener, ChangeDetectorRef } from '@angular/core';
 import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
-import { filter, takeUntil, map, startWith } from 'rxjs/operators';
+import { filter, takeUntil, map } from 'rxjs/operators';
 import { BreadcrumbItem } from '../../common-library/breadcrumb.model';
 import { BreadcrumbService } from '../services/breadcrumb.service';
 
@@ -30,11 +30,18 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   constructor(
-    private readonly breadcrumbService: BreadcrumbService,
-    private readonly router: Router,
-    private readonly route: ActivatedRoute
+    private breadcrumbService: BreadcrumbService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef
   ) {
-    this.breadcrumbs$ = this.breadcrumbService.breadcrumbs;
+    this.breadcrumbs$ = this.breadcrumbService.breadcrumbs.pipe(
+      map(breadcrumbs => breadcrumbs.map(bc => ({
+        ...bc,
+        // NUCLEAR UI-LEVEL CLEANUP: Replace slashes with spaces and trim
+        label: String(bc.label).replace(/[\/\\]+/g, ' ').trim()
+      })))
+    );
   }
 
   ngOnInit(): void {
@@ -88,7 +95,10 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
       .subscribe(breadcrumbs => {
         if (breadcrumbs && breadcrumbs.length > 0) {
           this.currentPageTitle = breadcrumbs[breadcrumbs.length - 1].label;
+        } else {
+          this.currentPageTitle = 'Dashboard'; // Fallback title
         }
+        this.cdr.detectChanges();
       });
   }
 

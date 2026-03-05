@@ -7,6 +7,7 @@ import { MaterialModule } from '../material/material.module';
 import { EnCommonTableComponent } from './en-common-table/en-common-table.component';
 import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { CleanBreadcrumbPipe } from './breadcrumb/clean-breadcrumb.pipe';
 
 
 @NgModule({
@@ -14,7 +15,8 @@ import { TranslateModule } from '@ngx-translate/core';
     HeaderComponent,
     SidenavComponent,
     EnCommonTableComponent,
-    BreadcrumbComponent
+    BreadcrumbComponent,
+    CleanBreadcrumbPipe
   ],
   imports: [
     CommonModule,
@@ -26,7 +28,8 @@ import { TranslateModule } from '@ngx-translate/core';
     SidenavComponent,
     HeaderComponent,
     BreadcrumbComponent,
-    TranslateModule
+    TranslateModule,
+    CleanBreadcrumbPipe
   ]
 })
 export class SharedModule { }

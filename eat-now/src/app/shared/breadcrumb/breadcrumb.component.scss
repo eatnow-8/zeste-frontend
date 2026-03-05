@@ -1,18 +1,14 @@
 // ===== Variables =====
 $header-height: 64px;
 $header-height-mobile: 56px;
-$breadcrumb-height: 48px;
-$breadcrumb-height-mobile: 44px;
-$sidenav-width: 260px;
-$sidenav-width-tablet: 240px;
-$collapsed-width: 72px;
+$breadcrumb-height: 56px; // Increased height for better proportions
+$breadcrumb-height-mobile: 48px;
 
 $text-primary: var(--text-color);
 $text-secondary: var(--text-secondary);
 $text-muted: var(--text-muted);
 $primary-color: var(--brand-primary);
 $border-color: var(--header-border);
-$hover-color: var(--brand-primary);
 
 // ===== Breakpoints =====
 $mobile-breakpoint: 768px;
@@ -34,21 +30,21 @@ $tablet-breakpoint: 1024px;
 .breadcrumb-bar {
   position: fixed;
   top: $header-height;
-  left: $sidenav-width;
+  left: 260px; // Default sidenav width
   right: 0;
   height: $breadcrumb-height;
-  background: var(--header-bg);
-  border-bottom: 1px solid $border-color;
+  background: #ffffff; // Force white background for premium look
+  border-bottom: 1px solid var(--slate-100);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02); // Very subtle shadow
   z-index: 998;
   display: flex;
   align-items: center;
   padding: 0 24px;
-  transition: left 0.3s ease, top 0.3s ease;
+  transition: all 0.3s ease;
   margin: 0;
-  border-top: none;
 
   @include tablet {
-    left: $sidenav-width-tablet;
+    left: 240px;
     padding: 0 16px;
   }
 
@@ -57,12 +53,12 @@ $tablet-breakpoint: 1024px;
     left: 0;
     padding: 0 12px;
     height: $breadcrumb-height-mobile;
-    margin: 0;
     border-top: none;
+    box-shadow: none;
   }
 
   &.collapsed {
-    left: $collapsed-width;
+    left: 72px;
 
     @include mobile {
       left: 0;
@@ -76,135 +72,103 @@ $tablet-breakpoint: 1024px;
   justify-content: space-between;
   width: 100%;
   gap: 16px;
+}
+
+.breadcrumb-left-side {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+
+.breadcrumb-title {
+  font-size: 19px; // Prominent size
+  font-weight: 700; // Bold to match "Users" title
+  color: #0f172a; // Deep Navy
   margin: 0;
-  
+  padding-right: 24px;
+  white-space: nowrap;
+  letter-spacing: -0.015em;
+
   @include mobile {
-    gap: 12px;
+    font-size: 16px;
+    padding-right: 12px;
+  }
+}
+
+.breadcrumb-separator-line {
+  width: 1px;
+  height: 24px;
+  background-color: #e2e8f0; // Very soft grey
+  margin-right: 24px;
+  flex-shrink: 0;
+
+  @include mobile {
+    display: none;
   }
 }
 
 .breadcrumb-list {
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
   list-style: none;
   padding: 0;
   margin: 0;
-  overflow: hidden;
-  flex: 1;
   min-width: 0;
+  overflow: hidden;
+
+  @include mobile {
+    display: none;
+  }
 }
 
 .breadcrumb-item {
   display: flex;
   align-items: center;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  
-  &:not(:last-child)::after {
-    // content: '›';
-    color: $text-muted;
-    margin: 0 6px;
-    font-size: 18px;
-    flex-shrink: 0;
-    
-    @include mobile {
-      margin: 0 4px;
-      font-size: 16px;
+  white-space: nowrap;
+}
+
+.breadcrumb-link {
+  text-decoration: none;
+  color: #64748b; // Muted Slate (Slate 500)
+  font-size: 14.5px;
+  font-weight: 500; // Medium
+  transition: all 0.2s ease;
+  line-height: 1;
+
+  span {
+    &:hover {
+      color: var(--brand-primary);
     }
   }
 }
 
-.breadcrumb-link {
+.breadcrumb-current-item {
+  color: #0f172a; // Deep Navy
+  font-size: 14.5px;
+  font-weight: 700; // Bold last item
+  line-height: 1;
+}
+
+.breadcrumb-chevron {
+  font-size: 12px;
+  font-weight: 400;
+  color: #94a3b8; // Slate 400
+  margin: 0 12px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  text-decoration: none;
-  color: $text-secondary;
-  font-size: 14px;
-  font-weight: 500;
-  padding: 4px 8px;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin: 0;
-
-  &:hover {
-    color: $hover-color;
-    background: var(--surface-hover);
-  }
-
-  @include mobile {
-    font-size: 13px;
-    padding: 4px 6px;
-    gap: 4px;
-  }
-}
-
-.breadcrumb-current {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: $text-primary;
-  font-size: 14px;
-  font-weight: 600;
-  padding: 4px 8px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin: 0;
-
-  @include mobile {
-    font-size: 13px;
-    padding: 4px 6px;
-    max-width: 140px;
-    gap: 4px;
-  }
-}
-
-.breadcrumb-icon {
-  font-size: 18px !important;
-  width: 18px !important;
-  height: 18px !important;
-  color: inherit;
-  flex-shrink: 0;
-  margin: 0 !important;
-
-  @include mobile {
-    font-size: 16px !important;
-    width: 16px !important;
-    height: 16px !important;
-  }
-}
-
-.breadcrumb-separator {
-  font-size: 18px !important;
-  width: 18px !important;
-  height: 18px !important;
-  color: $text-muted;
-  margin: 0 2px;
-  flex-shrink: 0;
-
-  @include mobile {
-    font-size: 16px !important;
-    width: 16px !important;
-    height: 16px !important;
-    margin: 0;
-  }
+  justify-content: center;
+  user-select: none;
+  line-height: 1;
 }
 
 .breadcrumb-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   flex-shrink: 0;
-  margin: 0;
-  padding: 0;
-  
+
   @include mobile {
-    gap: 4px;
+    gap: 8px;
   }
 }

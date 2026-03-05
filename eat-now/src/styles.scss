@@ -1063,7 +1063,7 @@ mat-divider:has(+ .custom-pagination-container) {
   .page-header {
     margin: -16px -16px 16px -16px !important; // Pull to edges of card
     padding: 32px 24px !important; // Taller header
-    border-bottom: 1px solid var(--card-border);
+    border-bottom: none;
     display: flex;
     align-items: center;
     justify-content: space-between;

@@ -13,16 +13,16 @@ import { InventoryReportsComponent } from './inventory-reports/inventory-reports
 import { InventorySettingsComponent } from './inventory-settings/inventory-settings.component';
 
 const routes: Routes = [
-    { path: 'dashboard', component: InventoryDashboardComponent },
-    { path: 'units', component: InventoryUnitsComponent },
-    { path: 'items', component: InventoryItemsComponent },
-    { path: 'items-categories', component: InventoryItemsCategoriesComponent },
-    { path: 'stocks', component: InventoryStocksComponent },
-    { path: 'movements', component: InventoryMovementsComponent },
-    { path: 'purchase-orders', component: InventoryPurchaseOrdersComponent },
-    { path: 'suppliers', component: InventorySuppliersComponent },
-    { path: 'reports', component: InventoryReportsComponent },
-    { path: 'settings', component: InventorySettingsComponent },
+    { path: 'dashboard', component: InventoryDashboardComponent, data: { breadcrumb: 'Inventory Dashboard' } },
+    { path: 'units', component: InventoryUnitsComponent, data: { breadcrumb: 'Units' } },
+    { path: 'items', component: InventoryItemsComponent, data: { breadcrumb: 'Items' } },
+    { path: 'items-categories', component: InventoryItemsCategoriesComponent, data: { breadcrumb: 'Item Categories' } },
+    { path: 'stocks', component: InventoryStocksComponent, data: { breadcrumb: 'Stock Management' } },
+    { path: 'movements', component: InventoryMovementsComponent, data: { breadcrumb: 'Movements' } },
+    { path: 'purchase-orders', component: InventoryPurchaseOrdersComponent, data: { breadcrumb: 'Purchase Orders' } },
+    { path: 'suppliers', component: InventorySuppliersComponent, data: { breadcrumb: 'Suppliers' } },
+    { path: 'reports', component: InventoryReportsComponent, data: { breadcrumb: 'Reports' } },
+    { path: 'settings', component: InventorySettingsComponent, data: { breadcrumb: 'Settings' } },
     { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
 ];
 
