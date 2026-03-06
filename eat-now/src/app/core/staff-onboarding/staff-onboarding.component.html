@@ -161,7 +161,7 @@
                                     <label class="field-label">Primary Mobile Number <span
                                             class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
-                                        <span matPrefix>+91&nbsp;</span>
+                                        <mat-icon matPrefix>phone</mat-icon>
                                         <input matInput formControlName="phone" placeholder="10-digit mobile number"
                                             maxlength="10">
                                         <mat-error *ngIf="staffForm.get('phone')?.invalid">
@@ -198,7 +198,7 @@
                                     <div class="form-item flex-1">
                                         <label class="field-label">Mobile Number <span class="required">*</span></label>
                                         <mat-form-field appearance="outline" class="full-width">
-                                            <span matPrefix>+91&nbsp;</span>
+                                            <mat-icon matPrefix>phone</mat-icon>
                                             <input matInput formControlName="emergencyContactPhone"
                                                 placeholder="Relative's mobile" maxlength="10">
                                             <mat-error *ngIf="staffForm.get('emergencyContactPhone')?.invalid">

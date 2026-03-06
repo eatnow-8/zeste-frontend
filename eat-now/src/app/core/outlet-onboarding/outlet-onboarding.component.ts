@@ -424,9 +424,9 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     // Build the request object
     const photoUrls = this.hostelPhotos.map(photo => photo.file.name);
     const onboardingRequest = this.clientOnboardingService.buildOnboardingRequest(
-      this.ownerForm.value,
-      this.hostelForm.value,
-      this.licenseForm.value,
+      this.ownerForm.getRawValue(),
+      this.hostelForm.getRawValue(),
+      this.licenseForm.getRawValue(),
       photoUrls
     );
 

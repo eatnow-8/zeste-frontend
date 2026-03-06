@@ -39,8 +39,9 @@
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Mobile Number</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>phone</mat-icon>
                         <input matInput [(ngModel)]="tenant.phone" name="phone" #phone="ngModel" required minlength="10"
-                            maxlength="15" pattern="^[0-9+ ]*$" placeholder="+91 9876543210" />
+                            maxlength="15" pattern="^[0-9+ ]*$" placeholder="9876543210" />
                         <mat-error *ngIf="phone.errors?.['required']">Mobile number is required</mat-error>
                         <mat-error *ngIf="phone.errors?.['minlength']">Min 10 digits required</mat-error>
                         <mat-error *ngIf="phone.errors?.['pattern']">Invalid phone format</mat-error>
@@ -203,9 +204,10 @@
                 <div class="col-12 col-md-6">
                     <mat-label>Emergency Contact</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>phone</mat-icon>
                         <input matInput [(ngModel)]="tenant.emergencyContact" name="emergencyContact"
                             #emergencyContact="ngModel" minlength="10" maxlength="15" pattern="^[0-9+ ]*$"
-                            placeholder="+91 9876543211" />
+                            placeholder="9876543211" />
                         <mat-error *ngIf="emergencyContact.errors?.['minlength']">Min 10 digits required</mat-error>
                         <mat-error *ngIf="emergencyContact.errors?.['pattern']">Invalid phone format</mat-error>
                     </mat-form-field>

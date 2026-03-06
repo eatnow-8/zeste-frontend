@@ -372,7 +372,7 @@
                                 <div class="form-item flex-1">
                                     <label class="field-label">Contact Mobile</label>
                                     <mat-form-field appearance="outline" class="full-width">
-                                        <span matPrefix>+91&nbsp;</span>
+                                        <mat-icon matPrefix>phone</mat-icon>
                                         <input matInput [(ngModel)]="hostelSettings.hostelMobile" name="hostelMobile"
                                             #hostelMobile="ngModel" minlength="10" maxlength="15" pattern="^[0-9+ ]*$">
                                         <mat-error *ngIf="hostelMobile.errors?.['minlength']">Min 10 digits

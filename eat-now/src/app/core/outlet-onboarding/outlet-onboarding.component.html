@@ -102,7 +102,7 @@
                                 <div class="form-item flex-1">
                                     <label class="field-label">Phone Number <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
-                                        <span matPrefix>+91&nbsp;</span>
+                                        <mat-icon matPrefix>phone</mat-icon>
                                         <input matInput formControlName="phone" placeholder="9876543210" maxlength="10">
                                         <mat-error *ngIf="ownerForm.get('phone')?.hasError('required')">
                                             {{ errorMessages.REQUIRED.PHONE }}
@@ -169,7 +169,7 @@
                                         <mat-select formControlName="hostelType" placeholder="Select type">
                                             <mat-option value="BOYS">Boys Hostel</mat-option>
                                             <mat-option value="GIRLS">Girls Hostel</mat-option>
-                                            <mat-option value="CO_ED">Co-ed (Mixed)</mat-option>
+                                            <mat-option value="CO_ED">Co-Living</mat-option>
                                         </mat-select>
                                         <mat-error *ngIf="hostelForm.get('hostelType')?.hasError('required')">
                                             {{ errorMessages.BUSINESS.HOSTEL_TYPE }}
@@ -355,7 +355,10 @@
                             [disabled]="activeStep === 1 || saving">
                             <mat-icon>chevron_left</mat-icon> Previous
                         </button>
-                        <button mat-flat-button class="btn btn-primary btn-sm" (click)="nextStep()" [disabled]="saving">
+                        <button mat-flat-button class="btn btn-primary btn-sm" (click)="nextStep()" [disabled]="saving || 
+                                       (activeStep === 1 && (ownerForm.invalid || !isEmailVerified)) || 
+                                       (activeStep === 2 && hostelForm.invalid) || 
+                                       (activeStep === 3 && licenseForm.invalid)">
                             <span *ngIf="!saving">{{activeStep === steps.length ? 'Submit Onboarding' : 'Next
                                 Step'}}</span>
                             <span *ngIf="saving">Submitting...</span>

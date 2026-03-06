@@ -87,6 +87,46 @@ h6 {
 }
 
 /* ---------------------------------------------------------------
+  GLOBAL ICONS (Thin Material Symbols)
+--------------------------------------------------------------- */
+
+.mat-icon,
+.material-icons,
+.material-icons-outlined {
+  font-family: 'Material Symbols Outlined' !important;
+  font-variation-settings: 'wght' 250, 'opsz' 24, 'FILL' 0, 'GRAD' 0 !important;
+  font-weight: normal;
+  font-style: normal;
+  display: inline-flex;
+  line-height: normal;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'liga';
+}
+
+/* Specific styling for icons in form fields */
+.mat-mdc-form-field {
+
+  .mat-icon[matPrefix],
+  .mat-icon[matSuffix] {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    opacity: 0.8;
+  }
+}
+
+/* ---------------------------------------------------------------
   TYPOGRAPHY SCALE & UTILITIES
 --------------------------------------------------------------- */
 

@@ -37,7 +37,7 @@ export class UserProfileComponent implements OnInit {
     user = {
         name: 'Lokesh',
         email: 'lokesh@toucanus.com',
-        mobile: '+91 9876543210',
+        mobile: '9876543210',
         role: 'Admin',
         status: 'Active',
         avatar: '' // Will show initials
