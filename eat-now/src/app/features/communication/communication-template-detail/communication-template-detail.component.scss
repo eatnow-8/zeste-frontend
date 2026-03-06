@@ -2,6 +2,18 @@
     padding: 24px;
     background-color: #f8f9fa;
     min-height: calc(100vh - 64px);
+
+    .page-header-card {
+        padding: 0 !important;
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        min-height: 100px;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important; // Align horizontally just in case
+        background: var(--card-background);
+    }
 }
 
 .template-form {

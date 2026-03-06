@@ -275,9 +275,9 @@
                                 <label class="field-label">Property Ownership <span class="required">*</span></label>
                                 <mat-form-field appearance="outline" class="full-width">
                                     <mat-select formControlName="propertyType" placeholder="Select ownership type">
-                                        <mat-option value="OWNED">Owned Property</mat-option>
-                                        <mat-option value="RENTED">Rented Property</mat-option>
-                                        <mat-option value="LEASED">Leased Property</mat-option>
+                                        <mat-option value="OWNED">Owned</mat-option>
+                                        <mat-option value="RENTED">Rented</mat-option>
+                                        <mat-option value="LEASED">Leased</mat-option>
                                     </mat-select>
                                     <mat-error *ngIf="licenseForm.get('propertyType')?.hasError('required')">
                                         {{ errorMessages.BUSINESS.PROPERTY_TYPE }}
