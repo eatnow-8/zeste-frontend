@@ -1,17 +1,21 @@
-<div class="config-container">
-    <header class="config-header">
-        <h1>{{ 'PAYMENT_CONFIG.TITLE' | translate }}</h1>
-        <p>{{ 'PAYMENT_CONFIG.DESCRIPTION' | translate }}</p>
-    </header>
+<div class="page-container">
+    <!-- Header Section -->
+    <section class="case-card mb-4">
+        <div class="page-header no-border d-flex align-items-center justify-content-between">
+            <div class="page-header-title">
+                <h1 class="page-title mb-0 f-18-m text-high-contrast">Payment Configuration</h1>
+                <p class="subtitle f-12-r-07 text-muted mb-0">Manage third-party payment gateways and API keys</p>
+            </div>
+        </div>
+    </section>
 
-    <div class="gateway-grid">
+    <div class="gateway-grid mb-4">
         <mat-card *ngFor="let gw of gateways" class="gateway-card" [class.connected]="gw.connected">
             <mat-card-content>
                 <div class="gateway-header">
                     <div class="gateway-logo">
+                        <img *ngIf="gw.logo" [src]="gw.logo" [alt]="gw.name" class="brand-logo">
                         <i class="bi bi-credit-card-2-front" *ngIf="!gw.logo"></i>
-                        <span *ngIf="gw.name === 'Razorpay'" class="razorpay-text">Razorpay</span>
-                        <span *ngIf="gw.name === 'Stripe'" class="stripe-text">Stripe</span>
                     </div>
                     <div class="status-badge" [class.active]="gw.connected">
                         {{ gw.connected ? 'Connected' : 'Disconnected' }}
@@ -24,36 +28,63 @@
                 </div>
 
                 <div class="gateway-actions">
-                    <button mat-flat-button *ngIf="!gw.connected" color="primary"
-                        (click)="connect(gw)">Configure</button>
-                    <button mat-stroked-button *ngIf="gw.connected" (click)="connect(gw)">Manage</button>
+                    <button type="button" class="btn btn-secondary btn-sm" *ngIf="!gw.connected" (click)="connect(gw)">
+                        Configure
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" *ngIf="gw.connected" (click)="connect(gw)">
+                        Manage
+                    </button>
                 </div>
             </mat-card-content>
         </mat-card>
     </div>
 
-    <!-- Config Modal Placeholder (rendered as a card below for simplicity) -->
-    <mat-card class="premium-card mt-8" *ngIf="selectedGateway">
-        <mat-card-header>
-            <mat-card-title>Configure {{selectedGateway.name}}</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-            <div class="settings-form">
-                <mat-form-field appearance="outline">
-                    <mat-label>API Key</mat-label>
-                    <input matInput [(ngModel)]="selectedGateway.apiKey" placeholder="rzp_test_...">
-                </mat-form-field>
+    <!-- Config Form Section -->
+    <section class="case-card mt-4" *ngIf="selectedGateway">
+        <div class="page-header d-flex align-items-center justify-content-between mb-4">
+            <h2 class="f-18-m mb-0">Configure {{selectedGateway.name}}</h2>
+            <button mat-icon-button type="button" (click)="selectedGateway = null" class="text-muted">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
 
-                <mat-form-field appearance="outline">
-                    <mat-label>Secret Key</mat-label>
-                    <input matInput type="password" [(ngModel)]="selectedGateway.secretKey">
-                </mat-form-field>
+        <div class="toolbar-divider mb-4"></div>
 
-                <div class="form-actions">
-                    <button mat-flat-button color="primary" (click)="saveConfig()">Save Connection</button>
-                    <button mat-button (click)="selectedGateway = null">Cancel</button>
+        <div class="settings-form px-2">
+            <div class="row">
+                <div class="col-12 mb-4">
+                    <mat-slide-toggle [(ngModel)]="paymentGatewayEnabled" color="primary">
+                        <span class="f-14-m ms-2">Enable Payment Gateway</span>
+                    </mat-slide-toggle>
+                </div>
+
+                <div class="col-12 col-md-6 mb-3">
+                    <mat-label class="required f-14-sm d-block mb-2 text-muted">API Key</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <input matInput [(ngModel)]="selectedGateway.apiKey" placeholder="rzp_test_..." />
+                    </mat-form-field>
+                </div>
+
+                <div class="col-12 col-md-6 mb-3">
+                    <mat-label class="required f-14-sm d-block mb-2 text-muted">Secret Key</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <input matInput [type]="showSecret ? 'text' : 'password'"
+                            [(ngModel)]="selectedGateway.secretKey" />
+                        <button mat-icon-button matSuffix (click)="toggleSecret()" type="button" class="text-muted">
+                            <i class="bi" [class.bi-eye]="!showSecret" [class.bi-eye-slash]="showSecret"></i>
+                        </button>
+                    </mat-form-field>
                 </div>
             </div>
-        </mat-card-content>
-    </mat-card>
+
+            <div class="form-actions d-flex justify-content-end gap-3 mt-4 pt-4">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="selectedGateway = null">
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" (click)="saveConfig()">
+                    <i class="bi bi-check2-circle me-1"></i> Save Configuration
+                </button>
+            </div>
+        </div>
+    </section>
 </div>

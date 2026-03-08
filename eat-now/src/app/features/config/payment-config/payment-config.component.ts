@@ -6,33 +6,44 @@ import { Component } from '@angular/core';
   styleUrls: ['./payment-config.component.scss']
 })
 export class PaymentConfigComponent {
+  // Razorpay Configuration
+  paymentGatewayEnabled: boolean = true;
+  showSecret: boolean = false;
+
   gateways = [
     {
       id: 'razorpay',
       name: 'Razorpay',
       logo: 'https://cdn.razorpay.com/logo.svg',
       connected: true,
-      apiKey: 'rzp_test_1234567890',
-      secretKey: '••••••••••••••••'
+      apiKey: 'rzp_test_51N...',
+      secretKey: 'sk_test_51N...'
     },
     {
       id: 'stripe',
       name: 'Stripe',
       logo: 'https://upload.wikimedia.org/wikipedia/commons/b/ba/Stripe_Logo%2C_revised_2016.svg',
       connected: false,
-      apiKey: '',
-      secretKey: ''
+      apiKey: 'pk_test_...',
+      secretKey: 'sk_test_...'
     }
   ];
 
   selectedGateway: any = null;
 
   connect(gateway: any) {
-    this.selectedGateway = gateway;
+    this.selectedGateway = { ...gateway };
+  }
+
+  toggleSecret() {
+    this.showSecret = !this.showSecret;
   }
 
   saveConfig() {
-    this.selectedGateway.connected = true;
+    const idx = this.gateways.findIndex(g => g.id === this.selectedGateway.id);
+    if (idx > -1) {
+      this.gateways[idx] = { ...this.selectedGateway, connected: true };
+    }
     this.selectedGateway = null;
   }
 }
