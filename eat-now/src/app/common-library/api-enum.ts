@@ -147,5 +147,4 @@ export enum APIPath {
     // PAYMENTS
     PAYMENT_INITIATE = "/zestecore/payments/initiate",
     PAYMENT_INQUIRY = "/zestecore/payments/inquiry",
-    PAYMENT_STATUS = "/payments/status",
 }

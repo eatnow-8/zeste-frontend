@@ -102,18 +102,8 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
                     const paymentResult = await this.paymentService.openRazorpayCheckout(orderData);
 
                     if (paymentResult) {
-                        this.snackBar.open('Payment successful! Verifying...', 'Close', { duration: 4000 });
-
-                        // Step 3: Poll Payment Status
-                        const idToPoll = paymentResult.razorpay_order_id || orderData.orderId;
-                        this.paymentService.pollPaymentStatus(idToPoll, true).subscribe({
-                            next: (statusRes) => {
-                                if (statusRes && (statusRes.status === 'SUCCESS' || statusRes.data?.status === 'SUCCESS')) {
-                                    this.snackBar.open('Payment confirmed successfully!', 'Done', { duration: 3000 });
-                                    this.loadLedgers(this.currentPage, this.pageSize);
-                                }
-                            }
-                        });
+                        this.snackBar.open('Payment successful!', 'Done', { duration: 3000 });
+                        this.loadLedgers(this.currentPage, this.pageSize);
                     }
                 } else {
                     this.snackBar.open(initiationResponse.message || 'Failed to initiate payment', 'Close', { duration: 3000 });
