@@ -29,6 +29,7 @@
         "AMENITIES": "Amenities",
         "TENANTS": "Tenants",
         "PAYMENTS": "Payments",
+        "FEE_LEDGER": "Fee Ledger",
         "MAINTENANCE": "Maintenance",
         "MAINTENANCE_REQUESTS": "Maintenance Requests",
         "CATEGORIES": "Categories",

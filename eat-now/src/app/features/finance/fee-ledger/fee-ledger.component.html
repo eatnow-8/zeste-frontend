@@ -1,0 +1,134 @@
+<div class="page-container">
+    <section class="case-card">
+        <div class="page-header d-flex align-items-center justify-content-between mb-3">
+            <p class="page-header-title mb-0 f-18-m text-high-contrast">
+                Tenant Fee Ledger
+            </p>
+            <div class="header-actions">
+                <button mat-stroked-button color="primary" (click)="loadLedgers()" [disabled]="isLoading">
+                    <mat-icon>refresh</mat-icon> Refresh
+                </button>
+            </div>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="table-container mat-elevation-z0">
+            <table mat-table [dataSource]="dataSource" class="mat-mdc-table">
+
+                <!-- Due Date Column -->
+                <ng-container matColumnDef="dueDate">
+                    <th mat-header-cell *matHeaderCellDef>Due Date</th>
+                    <td mat-cell *matCellDef="let row" class="f-14-m">{{row.dueDate | date:'dd MMM, yyyy'}}</td>
+                </ng-container>
+
+                <!-- Total Amount Column -->
+                <ng-container matColumnDef="totalAmount">
+                    <th mat-header-cell *matHeaderCellDef>Total</th>
+                    <td mat-cell *matCellDef="let row" class="f-14-m">₹{{row.totalAmount | number:'1.2-2'}}</td>
+                </ng-container>
+
+                <!-- Paid Amount Column -->
+                <ng-container matColumnDef="paidAmount">
+                    <th mat-header-cell *matHeaderCellDef>Paid</th>
+                    <td mat-cell *matCellDef="let row" class="f-14-m">₹{{row.paidAmount | number:'1.2-2'}}</td>
+                </ng-container>
+
+                <!-- Due Amount Column -->
+                <ng-container matColumnDef="dueAmount">
+                    <th mat-header-cell *matHeaderCellDef>Due</th>
+                    <td mat-cell *matCellDef="let row" class="f-14-b text-danger">₹{{row.dueAmount | number:'1.2-2'}}
+                    </td>
+                </ng-container>
+
+                <!-- Status Column -->
+                <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef>Status</th>
+                    <td mat-cell *matCellDef="let row">
+                        <span class="status-pill {{getStatusClass(row.status)}}">
+                            <span class="status-dot"></span>
+                            {{row.status}}
+                        </span>
+                    </td>
+                </ng-container>
+
+                <!-- Action Column -->
+                <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef>Action</th>
+                    <td mat-cell *matCellDef="let row">
+                        <button mat-flat-button color="primary" class="btn-sm"
+                            [disabled]="row.status === 'SUCCESS' || isProcessingPayment" (click)="onPay(row)">
+                            <mat-icon>payments</mat-icon> PAY
+                        </button>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
+
+                <!-- No Data Row -->
+                <tr class="mat-row" *matNoDataRow>
+                    <td class="mat-cell text-center py-5 text-muted" colspan="6">
+                        <div class="no-records-container">
+                            <i class="bi bi-receipt-cutoff d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                            <p class="f-16-m mb-0">No ledger records found.</p>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Hidden Paginator for integration -->
+        <mat-paginator #paginator [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions"
+            (page)="onMatPageChange($event)" style="display: none;">
+        </mat-paginator>
+
+        <!-- Custom Table Footer -->
+        <div class="table-footer px-3 py-2 d-flex align-items-center justify-content-between">
+            <div class="footer-left d-flex align-items-center">
+                <div class="range-label me-4">
+                    {{ getCustomRangeLabel(paginator) }}
+                </div>
+
+                <div class="rows-per-page-container d-flex align-items-center gap-2">
+                    <span class="f-12-r text-muted">Rows per page:</span>
+                    <select class="rows-per-page" [value]="paginator?.pageSize"
+                        (change)="onCustomPageSizeChange(paginator, $any($event.target).value)">
+                        <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="pagination-container">
+                <nav aria-label="Table pagination">
+                    <ul class="pagination mb-0 d-flex gap-2">
+                        <li class="page-item" [class.disabled]="!hasPreviousPage(paginator)">
+                            <button type="button" class="page-link prev-next-btn" (click)="goToPreviousPage(paginator)"
+                                [disabled]="!hasPreviousPage(paginator)">
+                                <mat-icon>chevron_left</mat-icon>
+                                <span>Previous</span>
+                            </button>
+                        </li>
+                        <li class="page-item" *ngFor="let page of getPageNumbers(paginator)"
+                            [class.active]="page === paginator?.pageIndex">
+                            <button type="button" class="page-link" (click)="goToPage(paginator, page)">
+                                {{ page + 1 }}
+                            </button>
+                        </li>
+                        <li class="page-item" [class.disabled]="!hasNextPage(paginator)">
+                            <button type="button" class="page-link prev-next-btn" (click)="goToNextPage(paginator)"
+                                [disabled]="!hasNextPage(paginator)">
+                                <span>Next</span>
+                                <mat-icon>chevron_right</mat-icon>
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="loading-overlay" *ngIf="isLoading">
+    <mat-spinner diameter="40"></mat-spinner>
+</div>

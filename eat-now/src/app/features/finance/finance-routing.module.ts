@@ -6,9 +6,16 @@ import { ExpensesManagementComponent } from './expenses-management/expenses-mana
 import { SubscriptionPackagesComponent } from './subscription-packages/subscription-packages.component';
 import { SubscriptionPackagesModalComponent } from './subscription-packages-modal/subscription-packages-modal.component';
 import { SubscriptionBillingHistoryComponent } from './subscription-billing-history/subscription-billing-history.component';
+import { FeeLedgerComponent } from './fee-ledger/fee-ledger.component';
 import { roleGuard } from '../../auth/role.guard';
 
 const routes: Routes = [
+    {
+        path: 'fee-ledger',
+        component: FeeLedgerComponent,
+        canActivate: [roleGuard],
+        data: { breadcrumb: 'Fee Ledger' }
+    },
     {
         path: 'payments',
         component: PaymentManagementComponent,

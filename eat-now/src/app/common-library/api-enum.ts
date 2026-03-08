@@ -137,4 +137,15 @@ export enum APIPath {
     COMPLAINT_INQUIRY = "/zestecore/complaints/inquiry",
     COMPLAINT_GET_ALL = "/zestecore/complaints/all",
     COMPLAINT_SEARCH = "/zestecore/complaints/search",
+
+    // TENANT FEE LEDGER
+    TENANT_FEE_LEDGER_INQUIRY = "/zestecore/tenant-fee-ledger/inquiry",
+    TENANT_FEE_LEDGER_GET_ALL = "/zestecore/tenant-fee-ledger/all",
+    TENANT_FEE_LEDGER_SEARCH = "/zestecore/tenant-fee-ledger/search",
+    TENANT_FEE_LEDGER_UPDATE = "/zestecore/tenant-fee-ledger/update",
+
+    // PAYMENTS
+    PAYMENT_INITIATE = "/zestecore/payments/initiate",
+    PAYMENT_INQUIRY = "/zestecore/payments/inquiry",
+    PAYMENT_STATUS = "/payments/status",
 }

@@ -1,0 +1,238 @@
+.status-pill {
+    &.status-paid {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+
+        .status-dot {
+            background-color: #2e7d32;
+        }
+    }
+
+    &.status-pending {
+        background-color: #fff3e0;
+        color: #ef6c00;
+
+        .status-dot {
+            background-color: #ef6c00;
+        }
+    }
+
+    &.status-partial {
+        background-color: #e3f2fd;
+        color: #1565c0;
+
+        .status-dot {
+            background-color: #1565c0;
+        }
+    }
+
+    &.status-overdue {
+        background-color: #ffebee;
+        color: #c62828;
+
+        .status-dot {
+            background-color: #c62828;
+        }
+    }
+}
+
+/* Table Header & Rows matching the image */
+.mat-mdc-table {
+    width: 100%;
+    border-radius: 4px;
+    overflow: hidden;
+
+    .mat-mdc-header-row {
+        height: 48px;
+        background: #002D5C !important;
+        /* Dark Blue Header as per image */
+    }
+
+    .mat-mdc-header-cell {
+        color: #FFFFFF !important;
+        font-weight: 600;
+        font-size: 14px;
+        border-bottom: none;
+        padding: 0 16px;
+    }
+
+    .mat-mdc-row {
+        height: 56px;
+        border-bottom: 1px solid #EAECF0;
+
+        &:hover {
+            background-color: #F9FAFB !important;
+        }
+    }
+
+    .mat-mdc-cell {
+        font-size: 14px;
+        color: #101828;
+        padding: 0 16px;
+    }
+}
+
+.table-container {
+    overflow-x: auto;
+    min-height: 300px;
+}
+
+/* Footer & Pagination Styles matching the image */
+.table-footer {
+    border-top: 1px solid #EAECF0;
+    background: #fff;
+    padding: 20px 0;
+    /* Aligning with the image spacing */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .footer-left {
+        display: flex;
+        align-items: center;
+
+        .range-label {
+            font-size: 14px;
+            color: #667085;
+            margin-right: 24px;
+        }
+
+        .rows-per-page-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            .f-12-r {
+                font-size: 14px;
+                color: #667085;
+            }
+
+            .rows-per-page {
+                border: 1px solid #D0D5DD;
+                border-radius: 4px;
+                padding: 6px 32px 6px 12px;
+                color: #101828;
+                font-size: 14px;
+                outline: none;
+                background: #fff url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23667085' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e") no-repeat right 8px center/20px;
+                appearance: none;
+                cursor: pointer;
+                min-width: 60px;
+
+                &:focus {
+                    border-color: #002D5C;
+                }
+            }
+        }
+    }
+
+    .pagination-container {
+        nav {
+            ul.pagination {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                list-style: none;
+                padding: 0;
+                margin: 0;
+
+                .page-item {
+                    .page-link {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        padding: 8px 12px;
+                        background: #fff;
+                        border: 1px solid #D0D5DD;
+                        border-radius: 4px;
+                        color: #344054;
+                        font-size: 14px;
+                        font-weight: 500;
+                        cursor: pointer;
+                        transition: all 0.2s;
+                        min-width: 44px;
+                        height: 44px;
+                        text-decoration: none;
+
+                        &:hover:not(.disabled) {
+                            background: #F9FAFB;
+                        }
+
+                        &.prev-next-btn {
+                            border: 1px solid transparent;
+                            /* Looks borderless or very light in image */
+                            padding: 0 12px;
+                            color: #667085;
+                            gap: 4px;
+                            background: transparent;
+
+                            mat-icon {
+                                font-size: 24px;
+                                width: 24px;
+                                height: 24px;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                            }
+
+                            &:hover:not([disabled]) {
+                                color: #002D5C;
+                            }
+
+                            &:disabled {
+                                color: #D0D5DD;
+                                cursor: not-allowed;
+                            }
+                        }
+                    }
+
+                    &.active .page-link {
+                        border-color: #002D5C;
+                        color: #002D5C;
+                        background: #fff;
+                        border-width: 2px;
+                        /* Slightly thicker border for active state like in image */
+                    }
+
+                    &.disabled {
+                        .page-link {
+                            opacity: 0.5;
+                            cursor: not-allowed;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+.table-row-hover:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+
+.btn-sm {
+    line-height: 28px;
+    height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+
+    mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        margin-right: 4px;
+    }
+}

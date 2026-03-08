@@ -1,0 +1,209 @@
+import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { LedgerService } from '../../../shared/services/ledger.service';
+import { PaymentService } from '../../../shared/services/payment.service';
+import { TenantFeeLedger } from '../../../shared/models/ledger.model';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatTableDataSource } from '@angular/material/table';
+
+@Component({
+    selector: 'app-fee-ledger',
+    templateUrl: './fee-ledger.component.html',
+    styleUrls: ['./fee-ledger.component.scss']
+})
+export class FeeLedgerComponent implements OnInit, AfterViewInit {
+
+    ledgers: TenantFeeLedger[] = [];
+    dataSource: MatTableDataSource<TenantFeeLedger> = new MatTableDataSource<TenantFeeLedger>([]);
+    isLoading: boolean = false;
+    isProcessingPayment: boolean = false;
+
+    displayedColumns: string[] = ['dueDate', 'totalAmount', 'paidAmount', 'dueAmount', 'status', 'actions'];
+
+    // Pagination
+    pageSize = 10;
+    pageSizeOptions: number[] = [5, 10, 25, 50];
+    totalRecords = 0;
+    currentPage = 0;
+
+    @ViewChild(MatPaginator) paginator!: MatPaginator;
+
+    constructor(
+        private ledgerService: LedgerService,
+        private paymentService: PaymentService,
+        private snackBar: MatSnackBar
+    ) { }
+
+    ngOnInit(): void {
+        this.loadLedgers(this.currentPage, this.pageSize);
+    }
+
+    ngAfterViewInit(): void {
+        if (this.dataSource) {
+            this.dataSource.paginator = this.paginator;
+        }
+    }
+
+    loadLedgers(page: number = 0, size: number = 10) {
+        this.isLoading = true;
+        this.ledgerService.getLedgerAll(page, size).subscribe({
+            next: (res) => {
+                if (res.success && res.data) {
+                    this.ledgers = res.data.records;
+                    this.dataSource = new MatTableDataSource(this.ledgers);
+                    this.totalRecords = res.data.totalCount;
+                    this.currentPage = res.data.page;
+                    this.pageSize = res.data.size;
+
+                    if (this.paginator) {
+                        this.paginator.length = this.totalRecords;
+                        this.paginator.pageIndex = this.currentPage;
+                    }
+                }
+                this.isLoading = false;
+            },
+            error: (err) => {
+                this.isLoading = false;
+                this.snackBar.open('Failed to load fee ledger', 'Close', { duration: 3000 });
+            }
+        });
+    }
+
+    async onPay(ledger: TenantFeeLedger) {
+        if (ledger.dueAmount <= 0) {
+            this.snackBar.open('No due amount to pay', 'Close', { duration: 3000 });
+            return;
+        }
+
+        this.isProcessingPayment = true;
+        this.snackBar.open('Initiating payment...', 'Close', { duration: 2000 });
+
+        try {
+            // Step 1: Call Initiate Payment API
+            const initiationResponse = await this.paymentService.initiatePayment(ledger.id, ledger.dueAmount).toPromise();
+
+            if (initiationResponse.status === 'SUCCESS') {
+                const orderData = initiationResponse.data;
+
+                // Step 2: Open Razorpay Checkout
+                const paymentResult = await this.paymentService.openRazorpayCheckout(orderData);
+
+                if (paymentResult) {
+                    this.snackBar.open('Payment successful! Verifying...', 'Close', { duration: 5000 });
+
+                    // Step 3: Poll Payment Status using the order ID as per the requirement
+                    const idToPoll = paymentResult.razorpay_order_id || orderData.orderId;
+                    this.paymentService.pollPaymentStatus(idToPoll, true).subscribe({
+                        next: (statusRes) => {
+                            if (statusRes && (statusRes.status === 'SUCCESS' || statusRes.data?.status === 'SUCCESS')) {
+                                this.snackBar.open('Payment confirmed successfully!', 'Done', { duration: 3000 });
+                                this.loadLedgers(this.currentPage, this.pageSize); // Reload current page to update status
+                            }
+                        },
+                        error: (err) => {
+                            this.snackBar.open('Payment verification timed out. Please check your transaction history.', 'Close', { duration: 5000 });
+                        }
+                    });
+                }
+            } else {
+                this.snackBar.open(initiationResponse.message || 'Failed to initiate payment', 'Close', { duration: 3000 });
+            }
+        } catch (error: any) {
+            if (error.status === 'CANCELLED') {
+                this.snackBar.open('Payment cancelled by user', 'Close', { duration: 3000 });
+            } else {
+                this.snackBar.open('An error occurred during payment initiation', 'Close', { duration: 3000 });
+            }
+        } finally {
+            this.isProcessingPayment = false;
+        }
+    }
+
+    getStatusClass(status: string): string {
+        switch (status) {
+            case 'SUCCESS': return 'status-paid';
+            case 'PENDING': return 'status-pending';
+            case 'PARTIAL': return 'status-partial';
+            case 'OVERDUE': return 'status-overdue';
+            default: return '';
+        }
+    }
+
+    // ---------- Paginator helpers ----------
+    onMatPageChange(event: PageEvent): void {
+        this.pageSize = event.pageSize;
+        this.currentPage = event.pageIndex;
+        this.loadLedgers(this.currentPage, this.pageSize);
+    }
+
+    getPageNumbers(paginator: MatPaginator | null | undefined): number[] {
+        if (!paginator) return [];
+        const length = paginator.length ?? 0;
+        const pageSize = paginator.pageSize || 0;
+        if (length === 0 || pageSize === 0) return [];
+        const totalPages = Math.ceil(length / pageSize);
+        return Array.from({ length: totalPages }, (_, i) => i);
+    }
+
+    hasPreviousPage(paginator: MatPaginator | null | undefined): boolean {
+        return !!paginator && paginator.pageIndex > 0;
+    }
+
+    hasNextPage(paginator: MatPaginator | null | undefined): boolean {
+        if (!paginator) return false;
+        const length = paginator.length ?? 0;
+        const pageSize = paginator.pageSize || 0;
+        if (length === 0 || pageSize === 0) return false;
+        const totalPages = Math.ceil(length / pageSize);
+        return paginator.pageIndex < totalPages - 1;
+    }
+
+    goToPreviousPage(paginator: MatPaginator | null | undefined): void {
+        if (paginator && this.hasPreviousPage(paginator)) {
+            paginator.previousPage();
+        }
+    }
+
+    goToNextPage(paginator: MatPaginator | null | undefined): void {
+        if (paginator && this.hasNextPage(paginator)) {
+            paginator.nextPage();
+        }
+    }
+
+    goToPage(paginator: MatPaginator | null | undefined, pageIndex: number): void {
+        if (!paginator) return;
+        const length = paginator.length ?? 0;
+        const pageSize = paginator.pageSize || 0;
+        if (length === 0 || pageSize === 0) return;
+        const totalPages = Math.ceil(length / pageSize);
+        if (pageIndex < 0 || pageIndex >= totalPages) return;
+        paginator.pageIndex = pageIndex;
+
+        // Manually trigger page change
+        this.onMatPageChange({
+            pageIndex: pageIndex,
+            pageSize: paginator.pageSize,
+            length: length
+        });
+    }
+
+    onCustomPageSizeChange(paginator: MatPaginator | null | undefined, value: any): void {
+        if (!paginator) return;
+        const newSize = Number(value);
+        if (!newSize) return;
+
+        // Manually trigger page change
+        this.onMatPageChange({
+            pageIndex: 0, // Reset to first page
+            pageSize: newSize,
+            length: paginator.length
+        });
+    }
+
+    getCustomRangeLabel(paginator: MatPaginator | null | undefined): string {
+        if (!paginator || !paginator.length) return 'Showing 0 to 0 of 0 entries';
+        const startIndex = paginator.pageIndex * paginator.pageSize;
+        const endIndex = Math.min(startIndex + paginator.pageSize, paginator.length);
+        return `Showing ${startIndex + 1} to ${endIndex} of ${paginator.length} entries`;
+    }
+}

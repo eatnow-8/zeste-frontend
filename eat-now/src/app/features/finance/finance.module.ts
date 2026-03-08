@@ -28,6 +28,7 @@ import { ExpensesManagementModalComponent } from './expenses-management-modal/ex
 import { SubscriptionPackagesComponent } from './subscription-packages/subscription-packages.component';
 import { SubscriptionPackagesModalComponent } from './subscription-packages-modal/subscription-packages-modal.component';
 import { SubscriptionBillingHistoryComponent } from './subscription-billing-history/subscription-billing-history.component';
+import { FeeLedgerComponent } from './fee-ledger/fee-ledger.component';
 
 @NgModule({
     declarations: [
@@ -37,7 +38,8 @@ import { SubscriptionBillingHistoryComponent } from './subscription-billing-hist
         ExpensesManagementModalComponent,
         SubscriptionPackagesComponent,
         SubscriptionPackagesModalComponent,
-        SubscriptionBillingHistoryComponent
+        SubscriptionBillingHistoryComponent,
+        FeeLedgerComponent
     ],
     imports: [
         CommonModule,

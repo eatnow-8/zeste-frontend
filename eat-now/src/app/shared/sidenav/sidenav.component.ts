@@ -56,7 +56,10 @@ export class SidenavComponent implements OnInit, OnDestroy {
       key: 'payments',
       title: 'NAV.PAYMENTS',
       icon: 'credit-card',
-      items: [{ title: 'NAV.PAYMENTS', route: '/core/finance/payments' }]
+      items: [
+        { title: 'NAV.PAYMENTS', route: '/core/finance/payments' },
+        { title: 'NAV.FEE_LEDGER', route: '/core/finance/fee-ledger' }
+      ]
     },
     {
       key: 'maintenance',
