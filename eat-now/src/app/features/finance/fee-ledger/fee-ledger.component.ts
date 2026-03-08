@@ -5,6 +5,8 @@ import { TenantFeeLedger } from '../../../shared/models/ledger.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
+import { MatDialog } from '@angular/material/dialog';
+import { FeePaymentDialogComponent, PaymentDialogResult } from './fee-payment-dialog/fee-payment-dialog.component';
 
 @Component({
     selector: 'app-fee-ledger',
@@ -31,7 +33,8 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
     constructor(
         private ledgerService: LedgerService,
         private paymentService: PaymentService,
-        private snackBar: MatSnackBar
+        private snackBar: MatSnackBar,
+        private dialog: MatDialog
     ) { }
 
     ngOnInit(): void {
@@ -75,44 +78,72 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
             return;
         }
 
+        const dialogRef = this.dialog.open(FeePaymentDialogComponent, {
+            width: '600px',
+            data: { ledger }
+        });
+
+        const result: PaymentDialogResult = await dialogRef.afterClosed().toPromise();
+
+        if (!result) return;
+
         this.isProcessingPayment = true;
-        this.snackBar.open('Initiating payment...', 'Close', { duration: 2000 });
 
         try {
-            // Step 1: Call Initiate Payment API
-            const initiationResponse = await this.paymentService.initiatePayment(ledger.id, ledger.dueAmount).toPromise();
+            if (result.paymentMode === 'ONLINE') {
+                this.snackBar.open('Initiating online payment...', 'Close', { duration: 2000 });
+                // Step 1: Call Initiate Payment API (Online gateway initiation)
+                const initiationResponse = await this.paymentService.initiatePayment(ledger.id, result.amount).toPromise();
 
-            if (initiationResponse.status === 'SUCCESS') {
-                const orderData = initiationResponse.data;
+                if (initiationResponse.status === 'SUCCESS' || initiationResponse.success) {
+                    const orderData = initiationResponse.data;
 
-                // Step 2: Open Razorpay Checkout
-                const paymentResult = await this.paymentService.openRazorpayCheckout(orderData);
+                    // Step 2: Open Razorpay Checkout
+                    const paymentResult = await this.paymentService.openRazorpayCheckout(orderData);
 
-                if (paymentResult) {
-                    this.snackBar.open('Payment successful! Verifying...', 'Close', { duration: 5000 });
+                    if (paymentResult) {
+                        this.snackBar.open('Payment successful! Verifying...', 'Close', { duration: 4000 });
 
-                    // Step 3: Poll Payment Status using the order ID as per the requirement
-                    const idToPoll = paymentResult.razorpay_order_id || orderData.orderId;
-                    this.paymentService.pollPaymentStatus(idToPoll, true).subscribe({
-                        next: (statusRes) => {
-                            if (statusRes && (statusRes.status === 'SUCCESS' || statusRes.data?.status === 'SUCCESS')) {
-                                this.snackBar.open('Payment confirmed successfully!', 'Done', { duration: 3000 });
-                                this.loadLedgers(this.currentPage, this.pageSize); // Reload current page to update status
+                        // Step 3: Poll Payment Status
+                        const idToPoll = paymentResult.razorpay_order_id || orderData.orderId;
+                        this.paymentService.pollPaymentStatus(idToPoll, true).subscribe({
+                            next: (statusRes) => {
+                                if (statusRes && (statusRes.status === 'SUCCESS' || statusRes.data?.status === 'SUCCESS')) {
+                                    this.snackBar.open('Payment confirmed successfully!', 'Done', { duration: 3000 });
+                                    this.loadLedgers(this.currentPage, this.pageSize);
+                                }
                             }
-                        },
-                        error: (err) => {
-                            this.snackBar.open('Payment verification timed out. Please check your transaction history.', 'Close', { duration: 5000 });
-                        }
-                    });
+                        });
+                    }
+                } else {
+                    this.snackBar.open(initiationResponse.message || 'Failed to initiate payment', 'Close', { duration: 3000 });
                 }
             } else {
-                this.snackBar.open(initiationResponse.message || 'Failed to initiate payment', 'Close', { duration: 3000 });
+                this.snackBar.open('Recording offline payment...', 'Close', { duration: 2000 });
+                // Offline mode - Use the ledger update API with full details
+                const offlineDetails = {
+                    paymentMethod: result.offlineMethod,
+                    transactionId: result.transactionId,
+                    remarks: result.referenceNote
+                };
+
+                const updateResponse = await this.ledgerService.updateLedger(ledger.id, result.amount, offlineDetails).toPromise();
+
+                if (updateResponse && (updateResponse.success || updateResponse.status === 200)) {
+                    this.snackBar.open('Offline payment recorded successfully!', 'Close', { duration: 3000 });
+                    this.loadLedgers(this.currentPage, this.pageSize);
+                } else {
+                    this.snackBar.open(updateResponse?.message || 'Failed to record payment', 'Close', { duration: 3000 });
+                }
             }
         } catch (error: any) {
-            if (error.status === 'CANCELLED') {
+            if (error?.status === 'CANCELLED' || error === 'CANCELLED') {
                 this.snackBar.open('Payment cancelled by user', 'Close', { duration: 3000 });
+            } else if (error?.message?.includes('CONFIG_ERROR')) {
+                this.snackBar.open('Payment Configuration Error: Service key is missing. Please contact support.', 'Close', { duration: 5000 });
             } else {
-                this.snackBar.open('An error occurred during payment initiation', 'Close', { duration: 3000 });
+                console.error('Payment error:', error);
+                this.snackBar.open('An error occurred during payment processing', 'Close', { duration: 3000 });
             }
         } finally {
             this.isProcessingPayment = false;

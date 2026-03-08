@@ -44,11 +44,14 @@ export class LedgerService {
         return this.apiService.doPost(APIPath.TENANT_FEE_LEDGER_SEARCH, payload);
     }
 
-    updateLedger(id: string, payingAmount: number): Observable<LedgerResponse> {
+    updateLedger(id: string, payingAmount: number, details?: any): Observable<LedgerResponse> {
         const payload = {
             requestObject: {
                 id: id,
-                payingAmount: payingAmount
+                payingAmount: payingAmount,
+                paymentMethod: details?.paymentMethod,
+                transactionId: details?.transactionId,
+                remarks: details?.remarks
             }
         };
         return this.apiService.doPost(APIPath.TENANT_FEE_LEDGER_UPDATE, payload);
