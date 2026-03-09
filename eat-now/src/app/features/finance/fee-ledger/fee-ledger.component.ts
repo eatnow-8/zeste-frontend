@@ -107,14 +107,11 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
                     const paymentResult = await this.paymentService.openRazorpayCheckout(orderData);
 
                     if (paymentResult) {
-                        this.snackBar.open('Payment successful! Updating records...', 'Done', { duration: 3000 });
+                        this.snackBar.open('Payment successful! Verifying records...', 'Done', { duration: 3000 });
 
-                        // Give the backend a moment to process webhooks if any
-                        this.isLoading = true;
-                        setTimeout(() => {
-                            this.loadLedgers(this.currentPage, this.pageSize);
-                            this.isLoading = false;
-                        }, 2000);
+                        // Properly verify the payment with the backend before refreshing
+                        const txnId = initiationResponse.data.paymentTxnId || initiationResponse.data.orderId;
+                        await this.verifyAndRefresh(txnId);
                     }
                 } else {
                     this.snackBar.open(initiationResponse.message || 'Failed to initiate payment', 'Close', { duration: 3000 });
@@ -149,6 +146,34 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
         } finally {
             this.isProcessingPayment = false;
         }
+    }
+    private async verifyAndRefresh(id: string) {
+        this.isLoading = true;
+        let verified = false;
+        let attempts = 0;
+        const maxAttempts = 5;
+
+        // Poll the backend until the status is SUCCESS or we hit max attempts
+        while (attempts < maxAttempts && !verified) {
+            attempts++;
+            try {
+                const res = await this.paymentService.getPaymentStatus(id).toPromise();
+                // Check if payment achieved success status in the ledger
+                if (res.status === 'SUCCESS' || res.data?.status === 'SUCCESS' || res.success) {
+                    verified = true;
+                } else {
+                    // Short wait before next poll if not yet verified
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                }
+            } catch (err) {
+                // On error, wait and try again
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+        }
+
+        // Final load to ensure table reflects latest state
+        this.loadLedgers(this.currentPage, this.pageSize);
+        this.isLoading = false;
     }
 
     getStatusClass(status: string): string {
