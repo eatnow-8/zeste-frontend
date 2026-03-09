@@ -80,6 +80,10 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
 
         const dialogRef = this.dialog.open(FeePaymentDialogComponent, {
             width: '600px',
+            maxWidth: '100vw',
+            height: '100vh',
+            position: { right: '0', top: '0' },
+            panelClass: ['custom-dialog-container', 'custom-dialog-animation'],
             data: { ledger }
         });
 
@@ -98,12 +102,19 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
                 if (initiationResponse.status === 'SUCCESS' || initiationResponse.success) {
                     const orderData = initiationResponse.data;
 
-                    // Step 2: Open Razorpay Checkout
+                    // Step 2: Open Razorpay Checkout (Side-panel feels like full screen)
+                    // We can pass prefill info if we have it in the ledger or from API
                     const paymentResult = await this.paymentService.openRazorpayCheckout(orderData);
 
                     if (paymentResult) {
-                        this.snackBar.open('Payment successful!', 'Done', { duration: 3000 });
-                        this.loadLedgers(this.currentPage, this.pageSize);
+                        this.snackBar.open('Payment successful! Updating records...', 'Done', { duration: 3000 });
+
+                        // Give the backend a moment to process webhooks if any
+                        this.isLoading = true;
+                        setTimeout(() => {
+                            this.loadLedgers(this.currentPage, this.pageSize);
+                            this.isLoading = false;
+                        }, 2000);
                     }
                 } else {
                     this.snackBar.open(initiationResponse.message || 'Failed to initiate payment', 'Close', { duration: 3000 });

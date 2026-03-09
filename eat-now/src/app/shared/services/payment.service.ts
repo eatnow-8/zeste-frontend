@@ -71,18 +71,26 @@ export class PaymentService {
         return new Promise((resolve, reject) => {
             const options = {
                 key: rzpKey,
-                amount: orderData.amount * 100, // Razorpay takes amount in paise
-                currency: "INR",
-                name: "Zeste Hostel",
-                description: "Hostel Fee Payment",
+                amount: orderData.amount * 100, // Razorpay takes amount in paise. Ensure this matches what was sent to backend.
+                currency: orderData.currency || "INR",
+                name: "Zeste",
+                description: orderData.description || "Hostel Fee Payment",
                 order_id: orderData.orderId,
                 handler: (response: any) => {
-                    resolve(response);
+                    // This is called when payment is successful
+                    resolve({
+                        ...response,
+                        status: 'SUCCESS'
+                    });
                 },
                 prefill: {
-                    name: "",
-                    email: "",
-                    contact: ""
+                    name: orderData.customerName || "",
+                    email: orderData.customerEmail || "",
+                    contact: orderData.customerContact || ""
+                },
+                notes: {
+                    ledger_id: orderData.ledgerId || "",
+                    tenant_id: orderData.tenantId || ""
                 },
                 theme: {
                     color: "#002B61" // Zeste Brand Color
@@ -90,7 +98,10 @@ export class PaymentService {
                 modal: {
                     ondismiss: () => {
                         reject({ status: 'CANCELLED' });
-                    }
+                    },
+                    backdropClose: false, // Prevents closing by clicking outside
+                    escape: false,         // Prevents closing with Esc key
+                    handleBack: true       // Better handling on mobile
                 }
             };
 
