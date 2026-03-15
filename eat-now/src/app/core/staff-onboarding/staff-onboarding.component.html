@@ -70,7 +70,11 @@
             <!-- Main Content Area -->
             <main class="wizard-content-area">
                 <mat-card class="form-container-card">
-                    <form [formGroup]="staffForm" class="form-grid">
+                    <div class="text-center py-5" *ngIf="isLoading">
+                        <mat-spinner diameter="50" class="mx-auto"></mat-spinner>
+                        <p class="mt-3 text-muted">Loading staff details...</p>
+                    </div>
+                    <form [formGroup]="staffForm" class="form-grid" *ngIf="!isLoading">
                         <!-- Step 1: Identity -->
                         <div class="step-view" *ngIf="activeStep === 1">
                             <h2 class="form-section-title">Identity Details</h2>
@@ -227,7 +231,7 @@
                                     <label class="field-label">Shift Type <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
                                         <mat-select formControlName="assignedShift" placeholder="Select shift">
-                                            <mat-option *ngFor="let shift of shifts" [value]="shift.name">{{shift.name}}
+                                            <mat-option *ngFor="let shift of shifts" [value]="shift.id">{{shift.name}}
                                                 ({{shift.time}})</mat-option>
                                         </mat-select>
                                     </mat-form-field>

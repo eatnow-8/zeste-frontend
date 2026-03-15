@@ -35,45 +35,39 @@
 
     <div class="toolbar-divider"></div>
 
-    <!-- Desktop Table -->
-    <div class="desktop-view">
-      <div class="table-container mat-elevation-z0">
-        <table mat-table [dataSource]="pagedStaff" class="mat-mdc-table" role="table" aria-label="Staff">
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="text-center py-5">
+      <mat-spinner diameter="40" class="mx-auto"></mat-spinner>
+      <p class="mt-2 text-muted">Fetching staff records...</p>
+    </div>
 
-          <!-- Emp ID Column -->
-          <ng-container matColumnDef="employeeId">
-            <th mat-header-cell *matHeaderCellDef>Emp ID</th>
-            <td mat-cell *matCellDef="let staff" class="f-14-m">
-              <span class="text-truncate-cell">{{ staff.employeeId }}</span>
-            </td>
-          </ng-container>
+    <!-- Desktop Table -->
+    <div class="desktop-view" *ngIf="!isLoading">
+      <div class="table-container mat-elevation-z0">
+        <table mat-table [dataSource]="staffRecords" class="mat-mdc-table" role="table" aria-label="Staff">
 
           <!-- Staff Column -->
           <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef>Staff</th>
+            <th mat-header-cell *matHeaderCellDef>Staff Member</th>
             <td mat-cell *matCellDef="let staff">
-              <div class="f-14-m text-truncate-cell">
-                {{ staff.firstName }} {{ staff.lastName }}
-              </div>
-              <div class="f-12-r text-muted text-truncate-cell">
-                {{ staff.role }}
+              <div class="d-flex align-items-center gap-2">
+                <div class="staff-avatar-sm">
+                  <img *ngIf="staff.profilePhotoUrl" [src]="staff.profilePhotoUrl" alt="">
+                  <i *ngIf="!staff.profilePhotoUrl" class="bi bi-person"></i>
+                </div>
+                <div>
+                  <div class="f-14-m">{{ staff.firstName }} {{ staff.lastName }}</div>
+                  <div class="f-12-r text-muted">ID: {{ staff.id | slice:-6 }}</div>
+                </div>
               </div>
             </td>
           </ng-container>
 
-          <!-- Department Column -->
-          <ng-container matColumnDef="department">
-            <th mat-header-cell *matHeaderCellDef>Department</th>
+          <!-- Role Column -->
+          <ng-container matColumnDef="role">
+            <th mat-header-cell *matHeaderCellDef>Role</th>
             <td mat-cell *matCellDef="let staff" class="f-14-r">
-              <span class="text-truncate-cell">{{ staff.department }}</span>
-            </td>
-          </ng-container>
-
-          <!-- Designation Column -->
-          <ng-container matColumnDef="designation">
-            <th mat-header-cell *matHeaderCellDef>Designation</th>
-            <td mat-cell *matCellDef="let staff" class="f-14-r">
-              <span class="text-truncate-cell">{{ staff.designation }}</span>
+              {{ staff.role }}
             </td>
           </ng-container>
 
@@ -81,25 +75,28 @@
           <ng-container matColumnDef="contact">
             <th mat-header-cell *matHeaderCellDef>Contact</th>
             <td mat-cell *matCellDef="let staff" class="f-14-r">
-              <div class="text-truncate-cell">{{ staff.phone }}</div>
-              <div class="f-12-r text-muted text-truncate-cell">
-                {{ staff.email }}
-              </div>
+              <div>{{ staff.mobileNumber }}</div>
+              <div class="f-12-r text-muted">{{ staff.email }}</div>
             </td>
           </ng-container>
 
-          <!-- Status Column -->
-          <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef>Status</th>
-            <td mat-cell *matCellDef="let staff">
-              <span class="status-pill" [ngClass]="{
-                  'status-active': staff.status === 'Active',
-                  'status-inactive': staff.status === 'Inactive',
-                  'status-on-leave': staff.status === 'On Leave',
-                  'status-terminated': staff.status === 'Terminated'
-                }">
-                <span class="status-dot"></span>
-                <span class="status-text">{{ staff.status }}</span>
+          <!-- Salary Column -->
+          <ng-container matColumnDef="salary">
+            <th mat-header-cell *matHeaderCellDef>Salary</th>
+            <td mat-cell *matCellDef="let staff" class="f-14-m">
+              ₹{{ staff.salary || 0 }}
+            </td>
+          </ng-container>
+
+          <!-- Shift Column -->
+          <ng-container matColumnDef="shift">
+            <th mat-header-cell *matHeaderCellDef>Shift</th>
+            <td mat-cell *matCellDef="let staff" class="f-14-r">
+              <span class="type-badge" [ngClass]="{
+                'type-veg': staff.shiftType === 'DAY',
+                'type-nonveg': staff.shiftType === 'NIGHT'
+              }">
+                {{ staff.shiftType === 'DAY' ? 'Day Shift' : 'Night Shift' }}
               </span>
             </td>
           </ng-container>
@@ -137,46 +134,39 @@
     </div>
 
     <!-- Mobile Cards -->
-    <div class="mobile-cards">
-      <div *ngFor="let staff of pagedStaff; trackBy: trackByStaffId" class="staff-card">
+    <div class="mobile-cards" *ngIf="!isLoading">
+      <div *ngFor="let staff of staffRecords; trackBy: trackByStaffId" class="staff-card">
         <div class="staff-card-header">
-          <div class="staff-main">
-            <div class="staff-title">
-              {{ staff.firstName }} {{ staff.lastName }}
-            </div>
-            <div class="staff-subtitle">
-              {{ staff.designation }} • {{ staff.department }}
-            </div>
-            <div class="staff-subtitle">
-              ID: {{ staff.employeeId }}
+          <div class="staff-main d-flex align-items-center gap-3">
+             <div class="staff-avatar">
+                <img *ngIf="staff.profilePhotoUrl" [src]="staff.profilePhotoUrl" alt="Avatar">
+                <i *ngIf="!staff.profilePhotoUrl" class="bi bi-person-fill"></i>
+             </div>
+            <div>
+                <div class="staff-title">
+                  {{ staff.firstName }} {{ staff.lastName }}
+                </div>
+                <div class="staff-subtitle">
+                  {{ staff.role }}
+                </div>
             </div>
           </div>
-
-          <span class="status-pill" [ngClass]="{
-              'status-active': staff.status === 'Active',
-              'status-inactive': staff.status === 'Inactive',
-              'status-on-leave': staff.status === 'On Leave',
-              'status-terminated': staff.status === 'Terminated'
-            }">
-            <span class="status-dot"></span>
-            {{ staff.status }}
-          </span>
         </div>
 
         <div class="staff-card-body">
           <p class="info-row">
             <span class="info-label"><strong>Phone:</strong></span>
-            <span class="info-value">{{ staff.phone }}</span>
+            <span class="info-value">{{ staff.mobileNumber }}</span>
           </p>
 
           <p class="info-row">
-            <span class="info-label"><strong>Email:</strong></span>
-            <span class="info-value">{{ staff.email }}</span>
+            <span class="info-label"><strong>Shift:</strong></span>
+            <span class="info-value">{{ staff.shiftType === 'DAY' ? 'Day Shift' : 'Night Shift' }}</span>
           </p>
 
           <p class="info-row">
-            <span class="info-label"><strong>Role:</strong></span>
-            <span class="info-value">{{ staff.role }}</span>
+            <span class="info-label"><strong>Salary:</strong></span>
+            <span class="info-value">₹{{ staff.salary }}</span>
           </p>
         </div>
 
@@ -190,7 +180,7 @@
         </div>
       </div>
 
-      <div *ngIf="pagedStaff.length === 0" class="no-records-container text-center py-5 text-muted">
+      <div *ngIf="staffRecords.length === 0" class="no-records-container text-center py-5 text-muted">
         <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
         <p class="f-16-m mb-0">No staff found.</p>
       </div>
@@ -208,7 +198,7 @@
           <span class="f-12-r text-muted text-high-contrast">
             Rows per page:
           </span>
-          <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+          <select class="rows-per-page" [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange($event)">
             <option *ngFor="let size of pageSizeOptions" [ngValue]="size">
               {{ size }}
             </option>

@@ -155,4 +155,10 @@ export enum APIPath {
 
     // RAZORPAY VERIFICATION
     RAZORPAY_VERIFY = "/zestecore/onboarding/verify-razorpay",
+
+    // STAFF
+    STAFF_CREATE = "/zestecore/staff/create",
+    STAFF_UPDATE = "/zestecore/staff/update",
+    STAFF_GET_ALL = "/zestecore/staff/all",
+    STAFF_SEARCH = "/zestecore/staff/search",
 }

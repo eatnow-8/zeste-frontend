@@ -1,22 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
-
-type StaffStatus = 'Active' | 'Inactive' | 'On Leave' | 'Terminated';
-
-export interface StaffListItem {
-  id: string;
-  employeeId: string;
-  firstName: string;
-  lastName: string;
-  department: string;
-  designation: string;
-  role: string;   // System role from onboarding (Admin, Staff, etc.)
-  phone: string;
-  email: string;
-  status: StaffStatus;
-}
-
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -24,6 +7,11 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { StaffService, StaffMember } from '../staff-onboarding/services/staff.service';
+import { ApiService } from '../../common-library/services/api.service';
+
+type StaffStatus = 'Active' | 'Inactive' | 'On Leave' | 'Terminated';
 
 @Component({
   selector: 'app-staff-onboarding-get-all',
@@ -37,7 +25,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     MatButtonModule,
     MatIconModule,
     MatTableModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatProgressSpinnerModule
   ]
 })
 export class StaffOnboardingGetAllComponent implements OnInit {
@@ -51,116 +40,48 @@ export class StaffOnboardingGetAllComponent implements OnInit {
   public currentPage = 1;
 
   // Data
-  private allStaff: StaffListItem[] = [];
-  public filteredStaff: StaffListItem[] = [];
-  public pagedStaff: StaffListItem[] = [];
-  public displayedColumns: string[] = ['employeeId', 'name', 'department', 'designation', 'contact', 'status', 'actions'];
+  public staffRecords: StaffMember[] = [];
+  public totalRecords = 0;
+  public isLoading = false;
+  public displayedColumns: string[] = ['name', 'role', 'contact', 'salary', 'shift', 'actions'];
 
   constructor(
-    private dialog: MatDialog,
+    private staffService: StaffService,
+    private apiService: ApiService,
     public router: Router
   ) { }
 
   ngOnInit(): void {
-    // Seed sample staff data – fields match the onboarding popup
-    this.allStaff = [
-      {
-        id: '1',
-        employeeId: 'EMP-001',
-        firstName: 'Ravi',
-        lastName: 'Kumar',
-        department: 'Front Office',
-        designation: 'Receptionist',
-        role: 'Staff',
-        phone: '9876543210',
-        email: 'ravi.kumar@example.com',
-        status: 'Active'
-      },
-      {
-        id: '2',
-        employeeId: 'EMP-002',
-        firstName: 'Anita',
-        lastName: 'Sharma',
-        department: 'Housekeeping',
-        designation: 'Supervisor',
-        role: 'Manager',
-        phone: '9876501234',
-        email: 'anita.sharma@example.com',
-        status: 'On Leave'
-      },
-      {
-        id: '3',
-        employeeId: 'EMP-003',
-        firstName: 'Mohit',
-        lastName: 'Verma',
-        department: 'Security',
-        designation: 'Guard',
-        role: 'Staff',
-        phone: '9811112233',
-        email: 'mohit.verma@example.com',
-        status: 'Active'
-      },
-      {
-        id: '4',
-        employeeId: 'EMP-004',
-        firstName: 'Priya',
-        lastName: 'Nair',
-        department: 'Administration',
-        designation: 'Warden',
-        role: 'Admin',
-        phone: '9898989898',
-        email: 'priya.nair@example.com',
-        status: 'Inactive'
-      },
-      {
-        id: '5',
-        employeeId: 'EMP-005',
-        firstName: 'Sanjay',
-        lastName: 'Gupta',
-        department: 'Maintenance',
-        designation: 'Technician',
-        role: 'Staff',
-        phone: '9900123456',
-        email: 'sanjay.gupta@example.com',
-        status: 'Active'
-      },
-      {
-        id: '6',
-        employeeId: 'EMP-006',
-        firstName: 'Deepa',
-        lastName: 'Rao',
-        department: 'Cafeteria',
-        designation: 'Cook',
-        role: 'Staff',
-        phone: '9877001122',
-        email: 'deepa.rao@example.com',
-        status: 'Terminated'
-      },
-      {
-        id: '7',
-        employeeId: 'EMP-007',
-        firstName: 'Arun',
-        lastName: 'Menon',
-        department: 'Front Office',
-        designation: 'Assistant',
-        role: 'Staff',
-        phone: '9765432109',
-        email: 'arun.menon@example.com',
-        status: 'Active'
-      }
-    ];
+    this.loadStaff();
+  }
 
-    this.applyAllFilters();
+  loadStaff(): void {
+    this.isLoading = true;
+    this.staffService.getAllStaff(this.currentPage - 1, this.pageSize).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        if (res.success && res.data) {
+          this.staffRecords = res.data.records;
+          this.totalRecords = res.data.totalCount;
+        } else {
+          this.apiService.openSnackBar(res.message || 'Failed to load staff records', 'ERROR');
+        }
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.apiService.openSnackBar(err.message || 'Error fetching staff', 'ERROR');
+      }
+    });
   }
 
   /* -------------------  Pagination getters  ------------------- */
 
   get totalItems(): number {
-    return this.filteredStaff.length;
+    return this.totalRecords;
   }
 
   get totalPages(): number {
-    return Math.max(1, Math.ceil(this.totalItems / this.pageSize));
+    return Math.max(1, Math.ceil(this.totalRecords / this.pageSize));
   }
 
   get showingFrom(): number {
@@ -182,7 +103,8 @@ export class StaffOnboardingGetAllComponent implements OnInit {
   onSelectStatusChange(value: 'All' | StaffStatus): void {
     this.selectedStatusFilter = value;
     this.currentPage = 1;
-    this.applyAllFilters();
+    // For demo, we just reload all. Ideally send filter to searchStaff
+    this.loadStaff();
   }
 
   // Demo: clicking Filter cycles through statuses
@@ -202,7 +124,7 @@ export class StaffOnboardingGetAllComponent implements OnInit {
     this.selectedStatusFilter = 'All';
     this.pageSize = this.pageSizeOptions[0];
     this.currentPage = 1;
-    this.applyAllFilters();
+    this.loadStaff();
   }
 
   /* -------------------  Pagination actions  ------------------- */
@@ -210,55 +132,31 @@ export class StaffOnboardingGetAllComponent implements OnInit {
   onPageSizeChange(size: number): void {
     this.pageSize = +size;
     this.currentPage = 1;
-    this.updatePagedStaff();
+    this.loadStaff();
   }
 
   goToPage(page: number): void {
     if (page < 1 || page > this.totalPages) return;
     this.currentPage = page;
-    this.updatePagedStaff();
+    this.loadStaff();
   }
 
   prevPage(): void {
     if (this.currentPage > 1) {
       this.currentPage--;
-      this.updatePagedStaff();
+      this.loadStaff();
     }
   }
 
   nextPage(): void {
     if (this.currentPage < this.totalPages) {
       this.currentPage++;
-      this.updatePagedStaff();
+      this.loadStaff();
     }
   }
 
-  trackByStaffId(_: number, staff: StaffListItem): string {
-    return staff.id;
-  }
-
-  /* -------------------  Core filtering + pagination  ------------------- */
-
-  private applyAllFilters(): void {
-    this.filteredStaff = this.applyStatusFilter(
-      this.allStaff,
-      this.selectedStatusFilter
-    );
-    this.updatePagedStaff();
-  }
-
-  private applyStatusFilter(
-    list: StaffListItem[],
-    selected: 'All' | StaffStatus
-  ): StaffListItem[] {
-    if (selected === 'All') return [...list];
-    return list.filter(s => s.status === selected);
-  }
-
-  private updatePagedStaff(): void {
-    const start = (this.currentPage - 1) * this.pageSize;
-    const end = start + this.pageSize;
-    this.pagedStaff = this.filteredStaff.slice(start, end);
+  trackByStaffId(_: number, staff: StaffMember): string {
+    return staff.id || '';
   }
 
   /* -------------------  Navigation / CRUD  ------------------- */
@@ -268,17 +166,17 @@ export class StaffOnboardingGetAllComponent implements OnInit {
     this.router.navigate(['/core/staff-onboarding']);
   }
 
-  onEditStaff(staff: StaffListItem): void {
+  onEditStaff(staff: StaffMember): void {
     // Pass id if required by onboarding route
     this.router.navigate(['/core/staff-onboarding'], {
       queryParams: { id: staff.id }
     });
   }
 
-  onDeleteStaff(staff: StaffListItem): void {
+  onDeleteStaff(staff: StaffMember): void {
     if (confirm(`Delete staff ${staff.firstName} ${staff.lastName}?`)) {
-      this.allStaff = this.allStaff.filter(s => s.id !== staff.id);
-      this.applyAllFilters();
+      // API call to delete needed, but not provided. Will simulate/refresh for now.
+      this.apiService.openSnackBar('Delete functionality pending API', 'INFO');
     }
   }
 }

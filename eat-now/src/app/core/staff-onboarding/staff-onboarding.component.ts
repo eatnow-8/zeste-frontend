@@ -3,7 +3,11 @@ import { FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common';
-import { Subscription } from 'rxjs';
+import { Subscription, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { StaffService, StaffMember } from './services/staff.service';
+import { FileService } from '../../shared/services/file.service';
+import { ApiService } from '../../common-library/services/api.service';
 
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -58,6 +62,7 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
   staffId: string | null = null;
   isLoading = false;
   isSaving = false;
+  profilePhotoFile: File | null = null;
   profilePhotoPreview: string | null = null;
 
   hostelRoles = [
@@ -78,8 +83,8 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
   genders = ['Male', 'Female', 'Other'];
 
   shifts = [
-    { name: 'Day Shift', time: '8:00 AM - 8:00 PM' },
-    { name: 'Night Shift', time: '8:00 PM - 8:00 AM' }
+    { id: 'DAY', name: 'Day Shift', time: '8:00 AM - 8:00 PM' },
+    { id: 'NIGHT', name: 'Night Shift', time: '8:00 PM - 8:00 AM' }
   ];
 
   private subscriptions: Subscription[] = [];
@@ -90,15 +95,84 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
     public router: Router,
     private route: ActivatedRoute,
     private location: Location,
+    private staffService: StaffService,
+    private fileService: FileService,
+    private apiService: ApiService,
     public validationPatterns: ValidationPatternsService,
     public errorMessages: ErrorMessagesService
   ) { }
 
   ngOnInit(): void {
-    this.staffId = this.route.snapshot.paramMap.get('id');
+    this.staffId = this.route.snapshot.queryParamMap.get('id');
     this.isEditMode = !!this.staffId;
     this.initializeForm();
     this.setupFormListeners();
+    if (this.isEditMode) {
+      this.fetchStaffData();
+    }
+  }
+
+  private fetchStaffData(): void {
+    if (!this.staffId) return;
+
+    this.isLoading = true;
+    // We'll use search API with id since findById is not provided
+    this.staffService.searchStaff({ id: this.staffId }, 0, 1).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        if (res.success && res.data && res.data.records && res.data.records.length > 0) {
+          this.patchStaffData(res.data.records[0]);
+        } else {
+          this.apiService.openSnackBar('Staff record not found', 'ERROR');
+        }
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.apiService.openSnackBar('Error fetching staff data', 'ERROR');
+      }
+    });
+  }
+
+  private patchStaffData(staff: StaffMember): void {
+    this.profilePhotoPreview = staff.profilePhotoUrl || null;
+    this.staffForm.patchValue({
+      firstName: staff.firstName,
+      lastName: staff.lastName,
+      dateOfBirth: staff.dateOfBirth,
+      gender: staff.gender === 'MALE' ? 'Male' : staff.gender === 'FEMALE' ? 'Female' : 'Other',
+      aadharNumber: staff.aadharNumber,
+      phone: staff.mobileNumber,
+      email: staff.email,
+      emergencyContactName: staff.emergencyContactName,
+      emergencyContactPhone: staff.emergencyContactMobile,
+      role: staff.role,
+      assignedShift: staff.shiftType,
+      basicSalary: staff.salary,
+      bankName: staff.bankName,
+      accountNumber: staff.accountNumber,
+      ifscCode: staff.ifscCode,
+      currentAddress: {
+        street: staff.currentStreet,
+        city: staff.currentCity,
+        pincode: staff.currentPincode
+      },
+      permanentAddress: {
+        street: staff.permanentStreet,
+        city: staff.permanentCity,
+        pincode: staff.permanentPincode
+      },
+      profilePhotoUrl: staff.profilePhotoUrl
+    });
+
+    // Check if addresses are same
+    const isSame = 
+      staff.currentStreet === staff.permanentStreet && 
+      staff.currentCity === staff.permanentCity && 
+      staff.currentPincode === staff.permanentPincode;
+    
+    if (isSame) {
+      this.staffForm.patchValue({ sameAsCurrentAddress: true });
+    }
   }
 
   ngOnDestroy(): void {
@@ -143,7 +217,8 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
         city: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
         pincode: ['', [Validators.required, Validators.pattern(this.validationPatterns.ADDRESS.PINCODE)]]
       }),
-      sameAsCurrentAddress: [false]
+      sameAsCurrentAddress: [false],
+      profilePhotoUrl: ['']
     });
   }
 
@@ -229,15 +304,93 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
     });
   }
 
-  onSave(): void {
-    if (this.staffForm.valid) {
-      this.isSaving = true;
-      setTimeout(() => {
-        this.isSaving = false;
-        this.snackBar.open('Staff onboarded successfully!', 'Close', { duration: 3000 });
-        this.router.navigate(['/staff']);
-      }, 1500);
+  async onSave() {
+    if (this.staffForm.invalid) {
+      this.snackBar.open('Please fill all required fields correctly.', 'Close', { duration: 3000 });
+      return;
     }
+
+    this.isSaving = true;
+
+    try {
+      // 1. Upload Profile Photo if selected
+      if (this.profilePhotoFile) {
+        const uploadRes = await this.fileService.uploadFiles([this.profilePhotoFile]).toPromise();
+        if (uploadRes && uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
+          this.staffForm.patchValue({ profilePhotoUrl: uploadRes.data[0] });
+        }
+      }
+
+      // 2. Prepare Payload
+      const formValue = this.staffForm.getRawValue();
+      const staffPayload: StaffMember = {
+        firstName: formValue.firstName,
+        lastName: formValue.lastName,
+        dateOfBirth: this.formatDate(formValue.dateOfBirth),
+        gender: formValue.gender.toUpperCase(),
+        aadharNumber: formValue.aadharNumber,
+        profilePhotoUrl: formValue.profilePhotoUrl,
+        mobileNumber: formValue.phone,
+        email: formValue.email,
+        emergencyContactName: formValue.emergencyContactName,
+        emergencyContactMobile: formValue.emergencyContactPhone,
+        role: formValue.role,
+        shiftType: formValue.assignedShift,
+        salary: formValue.basicSalary,
+        bankName: formValue.bankName,
+        accountNumber: formValue.accountNumber,
+        ifscCode: formValue.ifscCode,
+        currentStreet: formValue.currentAddress.street,
+        currentCity: formValue.currentAddress.city,
+        currentPincode: formValue.currentAddress.pincode,
+        permanentStreet: formValue.sameAsCurrentAddress ? formValue.currentAddress.street : formValue.permanentAddress.street,
+        permanentCity: formValue.sameAsCurrentAddress ? formValue.currentAddress.city : formValue.permanentAddress.city,
+        permanentPincode: formValue.sameAsCurrentAddress ? formValue.currentAddress.pincode : formValue.permanentAddress.pincode
+      };
+
+      // 3. Call API
+      let obs$;
+      if (this.isEditMode && this.staffId) {
+        staffPayload.id = this.staffId;
+        obs$ = this.staffService.updateStaff(staffPayload as StaffMember & { id: string });
+      } else {
+        obs$ = this.staffService.createStaff(staffPayload);
+      }
+
+      obs$.subscribe({
+        next: (res) => {
+          this.isSaving = false;
+          if (res.success) {
+            this.snackBar.open(res.message || 'Staff member saved successfully!', 'Close', { duration: 3000 });
+            this.router.navigate(['/staff-all']); // Redirect to list
+          } else {
+            this.snackBar.open(res.message || 'Failed to save staff member.', 'Close', { duration: 5000 });
+          }
+        },
+        error: (err) => {
+          this.isSaving = false;
+          this.snackBar.open(err.message || 'An error occurred while saving.', 'Close', { duration: 5000 });
+        }
+      });
+
+    } catch (error) {
+      console.error('Submission failed:', error);
+      this.isSaving = false;
+      this.snackBar.open('File upload or processing failed.', 'Close', { duration: 3000 });
+    }
+  }
+
+  private formatDate(date: any): string {
+    if (!date) return '';
+    const d = new Date(date);
+    let month = '' + (d.getMonth() + 1);
+    let day = '' + d.getDate();
+    const year = d.getFullYear();
+
+    if (month.length < 2) month = '0' + month;
+    if (day.length < 2) day = '0' + day;
+
+    return [year, month, day].join('-');
   }
 
   backToMain() {
@@ -247,6 +400,7 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
   onProfilePhotoSelect(event: any) {
     const file = event.target.files[0];
     if (file) {
+      this.profilePhotoFile = file;
       const reader = new FileReader();
       reader.onload = () => this.profilePhotoPreview = reader.result as string;
       reader.readAsDataURL(file);
