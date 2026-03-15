@@ -225,3 +225,42 @@ mat-form-field {
     font-size: 14px;
     font-weight: 500;
 }
+
+.verification-box {
+    border: 1px solid #EAECF0;
+    transition: all 0.3s ease;
+
+    &.verified-bg {
+        background-color: #ECFDF3;
+        border-color: #ABEFC6;
+    }
+
+    &.unverified-bg {
+        background-color: #FFFAEB;
+        border-color: #FEDF89;
+    }
+
+    .status-icon {
+        font-size: 24px;
+    }
+}
+
+.btn-success {
+    background-color: #027A48;
+    color: white !important;
+    border: none;
+
+    &:hover {
+        background-color: #026b3f;
+    }
+}
+
+.btn-outline-primary {
+    border: 1px solid #002D5C;
+    color: #002D5C !important;
+    background: transparent;
+
+    &:hover {
+        background: #F9FAFB;
+    }
+}

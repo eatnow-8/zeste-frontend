@@ -152,4 +152,7 @@ export enum APIPath {
     // FILES
     FILE_UPLOAD = "/zestecore/files/upload",
     FILE_DOWNLOAD = "/zestecore/files/download",
+
+    // RAZORPAY VERIFICATION
+    RAZORPAY_VERIFY = "/zestecore/onboarding/verify-razorpay",
 }

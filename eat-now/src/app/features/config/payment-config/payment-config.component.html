@@ -77,6 +77,34 @@
                 </div>
             </div>
 
+            <!-- Verification Section -->
+            <div class="col-12 mt-2" *ngIf="selectedGateway.id === 'razorpay'">
+                <div class="verification-box d-flex align-items-center justify-content-between p-3 rounded"
+                    [class.verified-bg]="isVerified" [class.unverified-bg]="!isVerified">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="status-icon" [class.text-success]="isVerified" [class.text-warning]="!isVerified">
+                            <i class="bi" [class.bi-check-circle-fill]="isVerified" [class.bi-info-circle]="!isVerified"></i>
+                        </div>
+                        <div>
+                            <p class="mb-0 f-14-m">{{ isVerified ? 'Credentials Verified' : 'Verify Credentials' }}</p>
+                            <small class="text-muted">Testing the connection with Razorpay API</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm px-4" 
+                        [class.btn-outline-primary]="!isVerifying"
+                        [class.btn-success]="isVerified"
+                        (click)="verifyRazorpay()" [disabled]="isVerifying">
+                        <span *ngIf="!isVerifying">
+                            {{ isVerified ? 'Re-verify' : 'Verify Now' }}
+                        </span>
+                        <span *ngIf="isVerifying">
+                            <mat-spinner diameter="18" class="me-2 d-inline-block"></mat-spinner>
+                            Verifying...
+                        </span>
+                    </button>
+                </div>
+            </div>
+
             <div class="form-actions d-flex justify-content-end gap-3 mt-4 pt-4">
                 <button type="button" class="btn btn-secondary btn-sm" (click)="selectedGateway = null">
                     Cancel

@@ -63,6 +63,14 @@ export class PaymentService {
         return this.apiService.doPost(APIPath.PAYMENT_INQUIRY, payload);
     }
 
+    verifyRazorpayKeys(keyId: string, keySecret: string): Observable<any> {
+        const payload = {
+            razorpayKeyId: keyId,
+            razorpayKeySecret: keySecret
+        };
+        return this.apiService.doPost(APIPath.RAZORPAY_VERIFY, payload);
+    }
+
 
     async openRazorpayCheckout(orderData: any): Promise<any> {
         // Step 0: Ensure Script is Loaded
