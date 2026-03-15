@@ -4,6 +4,7 @@ import { MenuModalComponent } from '../menu-modal/menu-modal.component';
 import { MenuItemService, MenuItemRequest } from './services/menu-item.service';
 import { MealTypeService, MealType } from './services/meal-type.service';
 import { ApiService } from '../../common-library/services/api.service';
+import { FileService } from '../../shared/services/file.service';
 
 export interface MenuItem {
   id: string;
@@ -60,7 +61,8 @@ export class MenuComponent implements OnInit {
     private dialog: MatDialog,
     private menuItemService: MenuItemService,
     private mealTypeService: MealTypeService,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private fileService: FileService
   ) { }
 
   ngOnInit(): void {
@@ -176,16 +178,31 @@ export class MenuComponent implements OnInit {
     });
   }
 
-  private saveMenuItem(data: any) {
+  private async saveMenuItem(data: any) {
+    this.isLoading = true;
+    let imageUrl = data.imageUrl || '';
+
+    // If there's a new image file, upload it first
+    if (data.imageFile) {
+      try {
+        const uploadRes = await this.fileService.uploadFiles([data.imageFile]).toPromise();
+        if (uploadRes && uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
+          imageUrl = uploadRes.data[0]; // The API returns an array of filenames
+        }
+      } catch (error) {
+        console.error('Image upload failed:', error);
+        this.apiService.openSnackBar('Image upload failed, saving without image', 'WARN');
+      }
+    }
+
     const request: MenuItemRequest = {
       itemNameEn: data.itemName,
       descriptionEn: data.description,
       mealTypeId: data.mealTypeId,
       itemType: data.itemType,
-      imageUrl: data.imageUrl || ''
+      imageUrl: imageUrl
     };
 
-    this.isLoading = true;
     this.menuItemService.saveMenuItem(request).subscribe({
       next: (res) => {
         if (res.success) {
@@ -223,18 +240,33 @@ export class MenuComponent implements OnInit {
     });
   }
 
-  private updateMenuItem(data: any) {
+  private async updateMenuItem(data: any) {
+    this.isLoading = true;
+    let imageUrl = data.imageUrl;
+
+    // If there's a new image file, upload it first
+    if (data.imageFile) {
+      try {
+        const uploadRes = await this.fileService.uploadFiles([data.imageFile]).toPromise();
+        if (uploadRes && uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
+          imageUrl = uploadRes.data[0];
+        }
+      } catch (error) {
+        console.error('Image upload failed:', error);
+        this.apiService.openSnackBar('Image upload failed, using old image if available', 'WARN');
+      }
+    }
+
     const request: Partial<MenuItemRequest> = {
       id: data.id,
       itemNameEn: data.itemName,
       descriptionEn: data.description,
       mealTypeId: data.mealTypeId,
       itemType: data.itemType,
-      imageUrl: data.imageUrl,
+      imageUrl: imageUrl,
       available: data.isAvailable
     };
 
-    this.isLoading = true;
     this.menuItemService.updateMenuItem(request).subscribe({
       next: (res) => {
         if (res.success) {

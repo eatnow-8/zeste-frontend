@@ -4,6 +4,7 @@ import { ComplaintTypeService } from '../../../shared/services/complaint-type.se
 import { ComplaintService } from '../../../shared/services/complaint.service';
 import { Complaint, ComplaintType } from '../../../common-library/model';
 import { ApiService } from '../../../common-library/services/api.service';
+import { FileService } from '../../../shared/services/file.service';
 
 @Component({
   selector: 'app-complaints-management-modal',
@@ -20,6 +21,7 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
     description: '',
     tenantName: '',
     roomNumber: '',
+    attachmentNames: []
   };
 
   complaintTypes: ComplaintType[] = [];
@@ -40,7 +42,8 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
     @Inject(MAT_DIALOG_DATA) public data: { issue?: any },
     private complaintTypeService: ComplaintTypeService,
     private complaintService: ComplaintService,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private fileService: FileService
   ) {
     if (data.issue) {
       this.issue = { ...data.issue };
@@ -59,12 +62,12 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
 
   loadComplaintTypes() {
     this.complaintTypeService.getAllComplaintTypes(0, 100).subscribe({
-      next: (res) => {
+      next: (res: any) => {
         if (res.success) {
           this.complaintTypes = res.data.records;
         }
       },
-      error: (err) => console.error('Error fetching complaint types:', err)
+      error: (err: any) => console.error('Error fetching complaint types:', err)
     });
   }
 
@@ -116,15 +119,33 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
     }
   }
 
-  downloadImage(): void {
-    if (!this.issue.imagePreview) return;
+  async downloadImage(): Promise<void> {
+    // If it's a locally selected/captured image
+    if (this.capturedImageUrl && !this.issue.id) {
+       const link = document.createElement('a');
+       link.href = this.capturedImageUrl;
+       link.download = this.issue.imageName || 'complaint-image.jpg';
+       document.body.appendChild(link);
+       link.click();
+       document.body.removeChild(link);
+       return;
+    }
 
-    const link = document.createElement('a');
-    link.href = this.issue.imagePreview;
-    link.download = this.issue.imageName || 'complaint-image.jpg';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // If it's an existing attachment on server
+    const fileName = this.issue.attachmentNames && this.issue.attachmentNames[0];
+    if (fileName) {
+      this.isSubmitting = true;
+      try {
+        const res = await this.fileService.downloadFile(fileName).toPromise();
+        if (res.success && res.data && res.data.content) {
+          this.fileService.triggerDownloadFromBase64Blob(res.data.content, res.data.fileName || fileName);
+        }
+      } catch (err) {
+        console.error('Download error:', err);
+      } finally {
+        this.isSubmitting = false;
+      }
+    }
   }
 
   formatFileSize(bytes?: number): string {
@@ -229,7 +250,7 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
   }
 
   get hasImage(): boolean {
-    return !!(this.issue.imageFile || this.issue.imagePreview);
+    return !!(this.issue.imageFile || this.issue.imagePreview || (this.issue.attachmentNames && this.issue.attachmentNames.length > 0));
   }
 
   onCancel(): void {
@@ -237,9 +258,21 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
     this.dialogRef.close();
   }
 
-  onSave(): void {
-    this.stopCamera();
+  async onSave(): Promise<void> {
     this.isSubmitting = true;
-    this.dialogRef.close(this.issue);
+    try {
+      if (this.issue.imageFile) {
+        const uploadRes = await this.fileService.uploadFiles([this.issue.imageFile]).toPromise();
+        if (uploadRes.success && uploadRes.data) {
+          this.issue.attachmentNames = uploadRes.data;
+        }
+      }
+      this.stopCamera();
+      this.dialogRef.close(this.issue);
+    } catch (err) {
+      console.error('Save error:', err);
+      this.apiService.openSnackBar('Failed to upload attachment.', 'ERROR');
+      this.isSubmitting = false;
+    }
   }
 }

@@ -27,10 +27,7 @@ export class ComplaintService {
         const payload = {
             preference: this.preferenceService.getPreferenceValue(),
             requestObject: {
-                complaintTypeId: data.complaintTypeId,
-                description: data.description,
-                priority: data.priority,
-                bedId: data.bedId // If raised internally for specific bed
+                ...data
             }
         };
         return this.apiService.doPost(APIPath.COMPLAINT_CREATE, payload);

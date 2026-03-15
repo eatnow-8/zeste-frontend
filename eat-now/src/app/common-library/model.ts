@@ -254,6 +254,7 @@ export class Tenant {
   rentAmount?: number;
   securityDeposit?: number;
   status?: 'Active' | 'Inactive' | 'Pending';
+  idProofFileName?: string;
 }
 
 export class Complaint {
@@ -283,6 +284,7 @@ export class Complaint {
   actionAt?: string;
   createdAt?: string;
   updatedAt?: string | null;
+  attachmentNames?: string[];
 }
 export class Area {
   area_name!: string;

@@ -148,4 +148,8 @@ export enum APIPath {
     PAYMENT_INITIATE = "/zestecore/payments/initiate",
     PAYMENT_INQUIRY = "/zestecore/payments/inquiry",
     PAYMENT_VERIFY = "/zestecore/payments/verify",
+
+    // FILES
+    FILE_UPLOAD = "/zestecore/files/upload",
+    FILE_DOWNLOAD = "/zestecore/files/download",
 }

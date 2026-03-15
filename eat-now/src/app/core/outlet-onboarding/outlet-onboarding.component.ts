@@ -3,8 +3,8 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { Subject } from 'rxjs';
-import { takeUntil, take } from 'rxjs/operators';
+import { Subject, forkJoin, of } from 'rxjs';
+import { takeUntil, take, map, catchError } from 'rxjs/operators';
 import { HostelService } from '../../shared/services/hostel.service';
 import { ClientOnboardingService } from './services/client-onboarding.service';
 import { ClientOnboardingRequest, ClientOnboardingResponse } from './models/onboarding.models';
@@ -420,54 +420,83 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     }
 
     this.saving = true;
+    this.snackBar.open('Uploading documents and submitting...', 'Close', { duration: 2000 });
 
-    // Build the request object
-    const photoUrls = this.hostelPhotos.map(photo => photo.file.name);
-    const onboardingRequest = this.clientOnboardingService.buildOnboardingRequest(
-      this.ownerForm.getRawValue(),
-      this.hostelForm.getRawValue(),
-      this.licenseForm.getRawValue(),
-      photoUrls
-    );
+    const photoFiles = this.hostelPhotos.map(p => p.file);
+    const photoUpload$ = photoFiles.length > 0
+      ? this.clientOnboardingService.uploadHostelPhotos(photoFiles).pipe(
+          map(res => res.map(r => r.data?.fileName).filter(n => !!n) as string[]),
+          catchError(() => {
+            console.warn('Photo upload failed, continuing with original names');
+            return of(photoFiles.map(f => f.name));
+          })
+        )
+      : of([]);
 
-    // Submit to API
-    this.clientOnboardingService.submitOnboarding(onboardingRequest)
-      .pipe(
-        take(1), // Ensure observable completes after first emission
-        takeUntil(this.destroy$)
-      )
-      .subscribe({
-        next: (response: ClientOnboardingResponse) => {
-          this.saving = false;
-          if (response.success) {
-            // Store hasBranches preference for future use (when backend supports it)
-            const hasBranches = this.hostelForm.get('hasBranches')?.value;
-            if (hasBranches) {
-              sessionStorage.setItem('zeste_has_branches', 'true');
+    const fssaiUpload$ = (this.fssaiDocument && this.licenseForm.get('hasFoodLicense')?.value)
+      ? this.clientOnboardingService.uploadFssaiDocument(this.fssaiDocument).pipe(
+          map(res => res.data?.fileName || ''),
+          catchError(() => {
+            console.warn('FSSAI document upload failed');
+            return of('');
+          })
+        )
+      : of('');
+
+    forkJoin({
+      photos: photoUpload$,
+      fssaiDoc: fssaiUpload$
+    }).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe(({ photos, fssaiDoc }) => {
+      // Build the request object with uploaded filenames
+      const onboardingRequest = this.clientOnboardingService.buildOnboardingRequest(
+        this.ownerForm.getRawValue(),
+        this.hostelForm.getRawValue(),
+        this.licenseForm.getRawValue(),
+        photos
+      );
+
+      // Note: If the backend supports fssai file name, we would add it here
+      // Currently the model only has foodLicenseFssai which is the number
+
+      // Submit to API
+      this.clientOnboardingService.submitOnboarding(onboardingRequest)
+        .pipe(
+          take(1),
+          takeUntil(this.destroy$)
+        )
+        .subscribe({
+          next: (response: ClientOnboardingResponse) => {
+            this.saving = false;
+            if (response.success) {
+              const hasBranches = this.hostelForm.get('hasBranches')?.value;
+              if (hasBranches) {
+                sessionStorage.setItem('zeste_has_branches', 'true');
+              }
+
+              this.snackBar.open(this.errorMessages.SUCCESS.SUBMIT, 'Close', {
+                duration: 3000,
+                panelClass: ['success-snackbar']
+              });
+
+              this.router.navigate(['/core/outlet-getAll']);
+            } else {
+              this.snackBar.open(response.message || this.errorMessages.API.UNKNOWN, 'Close', {
+                duration: 3000,
+                panelClass: ['error-snackbar']
+              });
             }
-
-            this.snackBar.open(this.errorMessages.SUCCESS.SUBMIT, 'Close', {
-              duration: 3000,
-              panelClass: ['success-snackbar']
-            });
-
-            // Redirect to Outlets (GetAll) screen on success as requested
-            this.router.navigate(['/core/outlet-getAll']);
-          } else {
-            this.snackBar.open(response.message || this.errorMessages.API.UNKNOWN, 'Close', {
-              duration: 3000,
+          },
+          error: (error: Error) => {
+            this.saving = false;
+            this.snackBar.open(error.message || 'Failed to submit. Please try again.', 'Close', {
+              duration: 4000,
               panelClass: ['error-snackbar']
             });
           }
-        },
-        error: (error: Error) => {
-          this.saving = false;
-          this.snackBar.open(error.message || 'Failed to submit. Please try again.', 'Close', {
-            duration: 4000,
-            panelClass: ['error-snackbar']
-          });
-        }
-      });
+        });
+    });
   }
 
   private collectFormData(): any {

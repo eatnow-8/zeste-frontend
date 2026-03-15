@@ -141,6 +141,38 @@
           </mat-form-field>
         </div>
 
+        <!-- Image Upload Section -->
+        <div class="col-12 mt-3">
+          <mat-label class="d-block mb-2">Item Image (Optional)</mat-label>
+          <div class="image-upload-wrapper">
+            <!-- Hidden Input -->
+            <input #itemImageInput type="file" (change)="onImageSelected($event)" accept="image/*" style="display: none" />
+
+            <!-- No image state -->
+            <div *ngIf="!imagePreviewUrl" class="upload-placeholder" (click)="itemImageInput.click()">
+              <div class="placeholder-icon">
+                <i class="bi bi-camera"></i>
+              </div>
+              <p class="placeholder-text">Click to upload image</p>
+              <small class="text-muted">JPG, PNG allowed • Max 2MB</small>
+            </div>
+
+            <!-- Image preview state -->
+            <div *ngIf="imagePreviewUrl" class="image-preview-container">
+              <img [src]="imagePreviewUrl" alt="Item preview" class="preview-img" />
+              <div class="preview-overlay">
+                <button mat-mini-fab color="warn" (click)="removeImage()" matTooltip="Remove Image">
+                  <i class="bi bi-trash"></i>
+                </button>
+                <button mat-mini-fab color="primary" (click)="itemImageInput.click()" matTooltip="Change Image"
+                  class="ms-2">
+                  <i class="bi bi-pencil"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Active Status -->
         <div class="col-12">
           <mat-checkbox [(ngModel)]="item.isActive" name="isActive" color="primary">

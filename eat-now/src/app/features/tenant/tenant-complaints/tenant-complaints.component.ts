@@ -1,22 +1,19 @@
-// tenant-complaints.component.ts
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
+import { FileService } from '../../../shared/services/file.service';
+import { ComplaintService } from '../../../shared/services/complaint.service';
+import { ComplaintTypeService } from '../../../shared/services/complaint-type.service';
+import { Complaint as GlobalComplaint } from '../../../common-library/model';
 
-interface Complaint {
-  id?: string;
-  tenantName: string;
-  roomNumber: string;
-  category: string;
-  priority: string;
-  title: string;
-  description: string;
-  imageFile?: File;
-  imagePreview?: string;
-  imageName?: string;
-  status?: 'PENDING' | 'IN_PROGRESS' | 'RESOLVED' | 'REJECTED';
-  submittedDate?: Date;
-  resolvedDate?: Date;
-  adminResponse?: string;
+interface Complaint extends GlobalComplaint {
+    imageFile?: File;
+    imagePreview?: string;
+    imageName?: string;
+    // Local UI mapping fields
+    tenantName?: string;
+    roomNumber?: string;
+    category?: string;
+    title?: string;
 }
 
 @Component({
@@ -35,24 +32,14 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
   myComplaints: Complaint[] = [];
   filteredComplaints: Complaint[] = [];
   selectedComplaint: Complaint | null = null;
+  complaintTypes: any[] = [];
 
-  newComplaint: Complaint = this.getEmptyComplaint();
+  newComplaint: any = this.getEmptyComplaint();
 
   statusFilter: string = 'all';
   searchTerm: string = '';
 
-  categories = [
-    'Electrical',
-    'Plumbing',
-    'Furniture',
-    'Appliances',
-    'Cleaning',
-    'Maintenance',
-    'Security',
-    'Others'
-  ];
-
-  priorities = ['Low', 'Medium', 'High', 'Urgent'];
+  priorities = ['LOW', 'MEDIUM', 'HIGH'];
 
   stats = {
     total: 0,
@@ -72,10 +59,27 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
 
   defaultImage = 'assets/images/default-damage.jpg';
 
+  constructor(
+    private fileService: FileService,
+    private complaintService: ComplaintService,
+    private complaintTypeService: ComplaintTypeService
+  ) {}
+
   ngOnInit(): void {
     this.checkDeviceType();
     this.checkCameraAvailability();
     this.loadMyComplaints();
+    this.loadComplaintTypes();
+  }
+
+  loadComplaintTypes(): void {
+    this.complaintTypeService.getAllComplaintTypes(0, 50).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.complaintTypes = res.data.records || [];
+        }
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -86,77 +90,26 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
 
   loadMyComplaints(): void {
     this.isLoading = true;
-
-    setTimeout(() => {
-      this.myComplaints = this.getMockComplaints();
-      this.applyFilters();
-      this.calculateStats();
-      this.isLoading = false;
-    }, 800);
-  }
-
-  getMockComplaints(): Complaint[] {
-    return [
-      {
-        id: '1',
-        tenantName: 'John Doe',
-        roomNumber: '101',
-        category: 'Electrical',
-        priority: 'High',
-        title: 'AC Not Working',
-        description: 'The air conditioner in my room has stopped working. It\'s not cooling at all.',
-        status: 'IN_PROGRESS',
-        submittedDate: new Date('2024-01-10'),
-        imageName: 'ac-damage.jpg',
-        adminResponse: 'Our technician will visit your room tomorrow between 2-4 PM.'
+    this.complaintService.getComplaints(0, 100).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.myComplaints = res.data.records || [];
+          this.applyFilters();
+          this.calculateStats();
+        }
+        this.isLoading = false;
       },
-      {
-        id: '2',
-        tenantName: 'John Doe',
-        roomNumber: '101',
-        category: 'Plumbing',
-        priority: 'Urgent',
-        title: 'Water Leakage in Bathroom',
-        description: 'There is continuous water leakage from the bathroom ceiling.',
-        status: 'PENDING',
-        submittedDate: new Date('2024-01-12'),
-        imageName: 'leak.jpg'
-      },
-      {
-        id: '3',
-        tenantName: 'John Doe',
-        roomNumber: '101',
-        category: 'Furniture',
-        priority: 'Low',
-        title: 'Broken Chair',
-        description: 'Study table chair is broken and needs replacement.',
-        status: 'RESOLVED',
-        submittedDate: new Date('2024-01-05'),
-        resolvedDate: new Date('2024-01-08'),
-        imageName: 'chair.jpg',
-        adminResponse: 'Chair has been replaced. Please check and confirm.'
-      },
-      {
-        id: '4',
-        tenantName: 'John Doe',
-        roomNumber: '101',
-        category: 'Cleaning',
-        priority: 'Medium',
-        title: 'Room Needs Deep Cleaning',
-        description: 'The room hasn\'t been cleaned properly for a week.',
-        status: 'REJECTED',
-        submittedDate: new Date('2024-01-08'),
-        resolvedDate: new Date('2024-01-09'),
-        adminResponse: 'Regular cleaning is tenant\'s responsibility as per hostel rules.'
+      error: () => {
+        this.isLoading = false;
       }
-    ];
+    });
   }
 
   calculateStats(): void {
     this.stats.total = this.myComplaints.length;
-    this.stats.pending = this.myComplaints.filter(c => c.status === 'PENDING').length;
+    this.stats.pending = this.myComplaints.filter(c => c.status === 'OPEN').length;
     this.stats.inProgress = this.myComplaints.filter(c => c.status === 'IN_PROGRESS').length;
-    this.stats.resolved = this.myComplaints.filter(c => c.status === 'RESOLVED').length;
+    this.stats.resolved = this.myComplaints.filter(c => c.status === 'CLOSED').length;
   }
 
   applyFilters(): void {
@@ -169,9 +122,9 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
     if (this.searchTerm) {
       const search = this.searchTerm.toLowerCase();
       filtered = filtered.filter(c =>
-        c.title.toLowerCase().includes(search) ||
-        c.description.toLowerCase().includes(search) ||
-        c.category.toLowerCase().includes(search)
+        (c.complaintNumber?.toLowerCase().includes(search)) ||
+        (c.description?.toLowerCase().includes(search)) ||
+        (c.complaintTypeName?.toLowerCase().includes(search))
       );
     }
 
@@ -213,52 +166,67 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
     this.selectedComplaint = null;
   }
 
-  getEmptyComplaint(): Complaint {
+  getEmptyComplaint(): any {
     return {
-      tenantName: 'John Doe',
-      roomNumber: '101',
-      category: '',
-      priority: '',
-      title: '',
-      description: ''
+      complaintTypeId: '',
+      description: '',
+      priority: 'MEDIUM'
     };
   }
 
-  onSubmitComplaint(): void {
+  async onSubmitComplaint(): Promise<void> {
     if (!this.isFormValid()) {
       return;
     }
 
     this.isSubmitting = true;
 
-    setTimeout(() => {
-      const newComplaint: Complaint = {
-        ...this.newComplaint,
-        id: Date.now().toString(),
-        status: 'PENDING',
-        submittedDate: new Date()
+    try {
+      // Step 1: Upload Image if exists
+      let attachmentNames: string[] = [];
+      if (this.newComplaint.imageFile) {
+        const uploadRes = await this.fileService.uploadFiles([this.newComplaint.imageFile]).toPromise();
+        if (uploadRes.success && uploadRes.data) {
+          attachmentNames = uploadRes.data;
+        }
+      }
+
+      // Step 2: Create Complaint via API
+      const payload = {
+        complaintTypeId: this.newComplaint.complaintTypeId,
+        description: this.newComplaint.description,
+        priority: this.newComplaint.priority,
+        attachmentNames: attachmentNames
       };
 
-      this.myComplaints.unshift(newComplaint);
-      this.applyFilters();
-      this.calculateStats();
+      this.complaintService.createComplaint(payload).subscribe({
+        next: (res) => {
+          if (res.success) {
+            alert('Complaint submitted successfully!');
+            this.loadMyComplaints();
+            this.showComplaintsList();
+          }
+          this.isSubmitting = false;
+        },
+        error: (err) => {
+          console.error('Submission error:', err);
+          alert('Failed to submit complaint. Please try again.');
+          this.isSubmitting = false;
+        }
+      });
 
+    } catch (error) {
+      console.error('Error during submission:', error);
+      alert('An error occurred. Please check your connection.');
       this.isSubmitting = false;
-      this.showComplaintsList();
-
-      alert('Complaint submitted successfully!');
-    }, 1500);
+    }
   }
 
   isFormValid(): boolean {
     return !!(
-      this.newComplaint.tenantName &&
-      this.newComplaint.roomNumber &&
-      this.newComplaint.category &&
+      this.newComplaint.complaintTypeId &&
       this.newComplaint.priority &&
-      this.newComplaint.title &&
-      this.newComplaint.description &&
-      this.newComplaint.imageFile
+      this.newComplaint.description
     );
   }
 
@@ -298,17 +266,25 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
     }
   }
 
-  downloadImage(): void {
-    if (this.newComplaint.imagePreview) {
-      const link = document.createElement('a');
-      link.href = this.newComplaint.imagePreview;
-      link.download = this.newComplaint.imageName || 'damage-image.jpg';
-      link.click();
+  async downloadImage(attachmentName?: string): Promise<void> {
+    const fileName = attachmentName || (this.selectedComplaint?.attachmentNames && this.selectedComplaint.attachmentNames[0]);
+    if (!fileName) return;
+
+    this.isLoading = true;
+    try {
+      const res = await this.fileService.downloadFile(fileName).toPromise();
+      if (res.success && res.data && res.data.content) {
+        this.fileService.triggerDownloadFromBase64Blob(res.data.content, res.data.fileName || fileName);
+      }
+    } catch (err) {
+      console.error('Image download error:', err);
+    } finally {
+      this.isLoading = false;
     }
   }
 
   formatFileSize(bytes: number): string {
-    if (bytes === 0) return '0 Bytes';
+    if (bytes === 0 || !bytes) return '0 Bytes';
     const k = 1024;
     const sizes = ['Bytes', 'KB', 'MB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
@@ -402,30 +378,29 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
 
   getStatusClass(status: string): string {
     const classes: any = {
-      'PENDING': 'status-pending',
+      'OPEN': 'status-pending',
       'IN_PROGRESS': 'status-progress',
-      'RESOLVED': 'status-resolved',
-      'REJECTED': 'status-rejected'
+      'CLOSED': 'status-resolved',
+      'ON_HOLD': 'status-rejected'
     };
     return classes[status] || 'status-pending';
   }
 
   getStatusIcon(status: string): string {
     const icons: any = {
-      'PENDING': 'bi-clock-history',
+      'OPEN': 'bi-clock-history',
       'IN_PROGRESS': 'bi-arrow-repeat',
-      'RESOLVED': 'bi-check-circle',
-      'REJECTED': 'bi-x-circle'
+      'CLOSED': 'bi-check-circle',
+      'ON_HOLD': 'bi-pause-circle'
     };
     return icons[status] || 'bi-circle';
   }
 
   getPriorityClass(priority: string): string {
     const classes: any = {
-      'Low': 'priority-low',
-      'Medium': 'priority-medium',
-      'High': 'priority-high',
-      'Urgent': 'priority-urgent'
+      'LOW': 'priority-low',
+      'MEDIUM': 'priority-medium',
+      'HIGH': 'priority-high'
     };
     return classes[priority] || 'priority-low';
   }
@@ -444,7 +419,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
     return icons[category] || 'bi-circle';
   }
 
-  formatDate(date: Date | undefined): string {
+  formatDate(date: string | Date | undefined): string {
     if (!date) return 'N/A';
     return new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -453,7 +428,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
     });
   }
 
-  getDaysSince(date: Date | undefined): number {
+  getDaysSince(date: string | Date | undefined): number {
     if (!date) return 0;
     const diff = new Date().getTime() - new Date(date).getTime();
     return Math.floor(diff / (1000 * 60 * 60 * 24));

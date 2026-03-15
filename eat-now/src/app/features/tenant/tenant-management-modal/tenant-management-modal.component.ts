@@ -3,6 +3,7 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { RoomService } from '../../../shared/services/room.service';
 import { BedsService } from '../../../shared/services/beds.service';
 import { RoomTypeService } from '../../../shared/services/room-type.service';
+import { FileService } from '../../../shared/services/file.service';
 import { ApiService } from '../../../common-library/services/api.service';
 
 import { CommonModule } from '@angular/common';
@@ -42,7 +43,7 @@ export class TenantManagementModalComponent implements OnInit {
     fullName: '',
     email: '',
     phone: '',
-    roomTypeId: '', // Added roomTypeId
+    roomTypeId: '',
     roomNumber: '',
     bedNumber: '',
     roomId: '',
@@ -55,6 +56,7 @@ export class TenantManagementModalComponent implements OnInit {
     occupation: '',
     idProofType: '',
     idProofFile: null,
+    idProofFileName: '', // To store uploaded filename
     address: '',
     stayType: '',
     veg: true,
@@ -62,7 +64,7 @@ export class TenantManagementModalComponent implements OnInit {
     paymentDueDate: null
   };
 
-  roomTypes: any[] = []; // Added roomTypes array
+  roomTypes: any[] = [];
   rooms: any[] = [];
   beds: any[] = [];
   filteredBeds: any[] = [];
@@ -76,14 +78,16 @@ export class TenantManagementModalComponent implements OnInit {
   showCameraPreview: boolean = false;
   videoStream: MediaStream | null = null;
   capturedImageUrl: string | null = null;
+  isUploading: boolean = false;
 
   constructor(
     public dialogRef: MatDialogRef<TenantManagementModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
-    private roomTypeService: RoomTypeService, // Injected RoomTypeService
+    private roomTypeService: RoomTypeService,
     private roomService: RoomService,
     private bedsService: BedsService,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private fileService: FileService
   ) {
     if (data?.tenant) {
       this.tenant = { ...data.tenant };
@@ -260,31 +264,49 @@ export class TenantManagementModalComponent implements OnInit {
     this.dialogRef.close();
   }
 
-  onSave(): void {
-    const result: any = {
-      fullName: this.tenant.fullName,
-      email: this.tenant.email,
-      phone: this.tenant.phone,
-      occupation: this.tenant.occupation,
-      emergencyContact: this.tenant.emergencyContact,
-      address: this.tenant.address,
-      idProofType: this.tenant.idProofType,
-      veg: this.tenant.veg,
-      stayType: this.tenant.stayType,
-      roomTypeId: this.tenant.roomTypeId,
-      roomId: this.tenant.roomId,
-      bedId: this.tenant.bedId,
-      paymentMode: this.tenant.paymentMode,
-      paymentDueDate: this.formatDate(this.tenant.paymentDueDate),
-      checkInDate: this.formatDate(this.tenant.checkInDate)
-    };
+  async onSave(): Promise<void> {
+    this.isUploading = true;
 
-    if (this.tenant.id) {
-      result.id = this.tenant.id;
+    try {
+      // Step 1: Upload File if exists
+      if (this.tenant.idProofFile) {
+        const uploadRes = await this.fileService.uploadFiles([this.tenant.idProofFile]).toPromise();
+        if (uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
+          this.tenant.idProofFileName = uploadRes.data[0];
+        }
+      }
+
+      const result: any = {
+        fullName: this.tenant.fullName,
+        email: this.tenant.email,
+        phone: this.tenant.phone,
+        occupation: this.tenant.occupation,
+        emergencyContact: this.tenant.emergencyContact,
+        address: this.tenant.address,
+        idProofType: this.tenant.idProofType,
+        idProofFileName: this.tenant.idProofFileName, // Send the server filename
+        veg: this.tenant.veg,
+        stayType: this.tenant.stayType,
+        roomTypeId: this.tenant.roomTypeId,
+        roomId: this.tenant.roomId,
+        bedId: this.tenant.bedId,
+        paymentMode: this.tenant.paymentMode,
+        paymentDueDate: this.formatDate(this.tenant.paymentDueDate),
+        checkInDate: this.formatDate(this.tenant.checkInDate)
+      };
+
+      if (this.tenant.id) {
+        result.id = this.tenant.id;
+      }
+
+      this.stopCamera();
+      this.dialogRef.close(result);
+    } catch (error) {
+      console.error('Save error:', error);
+      alert('Failed to save tenant. Please check your connection.');
+    } finally {
+      this.isUploading = false;
     }
-
-    this.stopCamera();
-    this.dialogRef.close(result);
   }
 
   private formatDate(date: any): string | null {
@@ -335,18 +357,32 @@ export class TenantManagementModalComponent implements OnInit {
     this.stopCamera();
   }
 
-  downloadFile(file: File): void {
-    if (this.capturedImageUrl && !file) {
-      // Download captured image
+  async downloadFile(): Promise<void> {
+    if (this.tenant.idProofFileName) {
+      // Step 2: Server Download (New Flow)
+      this.isUploading = true;
+      try {
+        const res = await this.fileService.downloadFile(this.tenant.idProofFileName).toPromise();
+        if (res.success && res.data && res.data.content) {
+          this.fileService.triggerDownloadFromBase64Blob(res.data.content, res.data.fileName || this.tenant.idProofFileName);
+        }
+      } catch (error) {
+        console.error('Download error:', error);
+      } finally {
+        this.isUploading = false;
+      }
+    } else if (this.capturedImageUrl && !this.tenant.idProofFile) {
+      // Local Download for captured images not yet uploaded
       const a = document.createElement('a');
       a.href = this.capturedImageUrl;
       a.download = `${this.tenant.idProofType?.replace(/\s/g, '_')}_capture.jpg`;
       a.click();
-    } else if (file) {
-      const url = URL.createObjectURL(file);
+    } else if (this.tenant.idProofFile) {
+      // Local Download for browse files not yet uploaded
+      const url = URL.createObjectURL(this.tenant.idProofFile);
       const a = document.createElement('a');
       a.href = url;
-      a.download = file.name;
+      a.download = this.tenant.idProofFile.name;
       a.click();
       URL.revokeObjectURL(url);
     }

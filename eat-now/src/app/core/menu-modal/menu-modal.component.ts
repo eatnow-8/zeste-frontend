@@ -3,6 +3,7 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { MealTypeService, MealType } from '../menu/services/meal-type.service';
 import { ApiService } from '../../common-library/services/api.service';
+import { FileService } from '../../shared/services/file.service';
 
 export type ItemType = 'VEG' | 'NON_VEG' | 'EGG';
 
@@ -82,15 +83,35 @@ export class MenuModalComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) public data: any,
     private sanitizer: DomSanitizer,
     private mealTypeService: MealTypeService,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private fileService: FileService
   ) {
     if (data && data.menu) {
       this.menu = { ...data.menu };
       if (this.menu.imageUrl) {
-        this.imagePreviewUrl = this.menu.imageUrl;
+        this.downloadExistingImage(this.menu.imageUrl);
       }
       // If we are editing, we MUST load meal types immediately so the dropdown patches correctly
       this.loadMealTypes();
+    }
+  }
+
+  /**
+   * Download existing image from server using FileService
+   */
+  async downloadExistingImage(filename: string) {
+    if (!filename || filename.startsWith('data:') || filename.startsWith('blob:') || filename.startsWith('http')) {
+      this.imagePreviewUrl = filename;
+      return;
+    }
+
+    try {
+      const res = await this.fileService.downloadFile(filename).toPromise();
+      if (res && res.success && res.data && res.data.content) {
+        this.imagePreviewUrl = `data:image/png;base64,${res.data.content}`;
+      }
+    } catch (error) {
+      console.error('Failed to download menu image:', error);
     }
   }
 
