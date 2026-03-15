@@ -106,12 +106,15 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
                     // We can pass prefill info if we have it in the ledger or from API
                     const paymentResult = await this.paymentService.openRazorpayCheckout(orderData);
 
-                    if (paymentResult) {
+                    if (paymentResult && paymentResult.status === 'SUCCESS') {
                         this.snackBar.open('Payment successful! Verifying records...', 'Done', { duration: 3000 });
 
-                        // Properly verify the payment with the backend before refreshing
-                        const txnId = initiationResponse.data.paymentTxnId || initiationResponse.data.orderId;
-                        await this.verifyAndRefresh(txnId);
+                        // Properly verify the payment with the backend
+                        await this.verifyAndRefresh(
+                            paymentResult.razorpay_order_id,
+                            paymentResult.razorpay_payment_id,
+                            paymentResult.razorpay_signature
+                        );
                     }
                 } else {
                     this.snackBar.open(initiationResponse.message || 'Failed to initiate payment', 'Close', { duration: 3000 });
@@ -137,6 +140,8 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
         } catch (error: any) {
             if (error?.status === 'CANCELLED' || error === 'CANCELLED') {
                 this.snackBar.open('Payment cancelled by user', 'Close', { duration: 3000 });
+            } else if (error?.status === 'FAILED') {
+                this.snackBar.open(`Payment Failed: ${error.error?.description || 'Please try again'}`, 'Close', { duration: 5000 });
             } else if (error?.message?.includes('CONFIG_ERROR')) {
                 this.snackBar.open('Payment Configuration Error: Service key is missing. Please contact support.', 'Close', { duration: 5000 });
             } else {
@@ -147,33 +152,23 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
             this.isProcessingPayment = false;
         }
     }
-    private async verifyAndRefresh(id: string) {
+
+    private async verifyAndRefresh(orderId: string, paymentId: string, signature: string) {
         this.isLoading = true;
-        let verified = false;
-        let attempts = 0;
-        const maxAttempts = 5;
-
-        // Poll the backend until the status is SUCCESS or we hit max attempts
-        while (attempts < maxAttempts && !verified) {
-            attempts++;
-            try {
-                const res = await this.paymentService.getPaymentStatus(id).toPromise();
-                // Check if payment achieved success status in the ledger
-                if (res.status === 'SUCCESS' || res.data?.status === 'SUCCESS' || res.success) {
-                    verified = true;
-                } else {
-                    // Short wait before next poll if not yet verified
-                    await new Promise(resolve => setTimeout(resolve, 1000));
-                }
-            } catch (err) {
-                // On error, wait and try again
-                await new Promise(resolve => setTimeout(resolve, 1000));
+        try {
+            const res = await this.paymentService.verifyPayment(orderId, paymentId, signature).toPromise();
+            if (res.success || res.status === 'SUCCESS') {
+                this.snackBar.open('Payment Verified Successfully', 'Close', { duration: 3000 });
+            } else {
+                this.snackBar.open(res.message || 'Payment verification failed. It will be updated soon via webhook.', 'Warning', { duration: 5000 });
             }
+        } catch (err) {
+            console.error('Verification error:', err);
+            this.snackBar.open('Payment verification failed. It will be updated soon via webhook.', 'Warning', { duration: 5000 });
+        } finally {
+            this.loadLedgers(this.currentPage, this.pageSize);
+            this.isLoading = false;
         }
-
-        // Final load to ensure table reflects latest state
-        this.loadLedgers(this.currentPage, this.pageSize);
-        this.isLoading = false;
     }
 
     getStatusClass(status: string): string {

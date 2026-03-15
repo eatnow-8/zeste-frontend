@@ -43,6 +43,17 @@ export class PaymentService {
         return this.apiService.doPost(APIPath.PAYMENT_INITIATE, payload);
     }
 
+    verifyPayment(orderId: string, paymentId: string, signature: string): Observable<any> {
+        const payload = {
+            requestObject: {
+                orderId: orderId,
+                paymentId: paymentId,
+                signature: signature
+            }
+        };
+        return this.apiService.doPost(APIPath.PAYMENT_VERIFY, payload);
+    }
+
     getPaymentStatus(id: string): Observable<any> {
         const payload = {
             requestObject: {
@@ -71,7 +82,7 @@ export class PaymentService {
         return new Promise((resolve, reject) => {
             const options = {
                 key: rzpKey,
-                amount: orderData.amount * 100, // Razorpay takes amount in paise. Ensure this matches what was sent to backend.
+                amount: orderData.amount * 100, // Razorpay takes amount in paise.
                 currency: orderData.currency || "INR",
                 name: "Zeste",
                 description: orderData.description || "Hostel Fee Payment",
@@ -99,13 +110,23 @@ export class PaymentService {
                     ondismiss: () => {
                         reject({ status: 'CANCELLED' });
                     },
-                    backdropClose: false, // Prevents closing by clicking outside
-                    escape: false,         // Prevents closing with Esc key
-                    handleBack: true       // Better handling on mobile
+                    backdropClose: false,
+                    escape: false,
+                    handleBack: true
                 }
             };
 
             const rzp = new Razorpay(options);
+
+            // Handle payment failure event
+            rzp.on('payment.failed', (response: any) => {
+                console.error('Razorpay Payment Failed:', response.error);
+                reject({
+                    status: 'FAILED',
+                    error: response.error
+                });
+            });
+
             rzp.open();
         });
     }
