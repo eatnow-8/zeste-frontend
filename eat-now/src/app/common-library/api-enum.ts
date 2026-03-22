@@ -163,4 +163,7 @@ export enum APIPath {
     STAFF_UPDATE = "/zestecore/staff/update",
     STAFF_GET_ALL = "/zestecore/staff/all",
     STAFF_SEARCH = "/zestecore/staff/search",
+    PAYMENT_GATEWAY_CREATE = "/zestecore/payment-gateway/create",
+    PAYMENT_GATEWAY_GET = "/zestecore/payment-gateway/get",
+    PAYMENT_GATEWAY_UPDATE = "/zestecore/payment-gateway/update",
 }

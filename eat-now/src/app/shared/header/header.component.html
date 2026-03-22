@@ -11,6 +11,32 @@
   <!-- Right: icons + user -->
   <div class="header-actions">
     <div class="icon-group">
+      <!-- Preference Dropdown (SuperAdmin only with branches) -->
+      <div class="preference-wrapper" *ngIf="preferenceConfig.showDropdown">
+        <mat-form-field appearance="outline" subs="no-margin" class="preference-field">
+          <mat-select [ngModel]="preferenceConfig.preferenceValue" (ngModelChange)="onPreferenceChange($event)"
+            panelClass="preference-panel" [title]="'Change View Context'">
+            <mat-select-trigger>
+              <div class="pref-trigger">
+                <i class="bi"
+                  [ngClass]="preferenceConfig.preferenceValue === 'ALL' ? 'bi-buildings' : 'bi-building'"></i>
+                <span class="d-none d-lg-inline ms-2">
+                  {{ preferenceConfig.preferenceValue === 'ALL' ? 'All Hostels' : 'Current' }}
+                </span>
+              </div>
+            </mat-select-trigger>
+            <mat-option value="ALL">
+              <i class="bi bi-buildings me-2 text-primary"></i>
+              All Hostels (Admin)
+            </mat-option>
+            <mat-option value="YOURS">
+              <i class="bi bi-building me-2 text-success"></i>
+              Current Hostel
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
       <button mat-icon-button class="action-btn circle-icon-btn scan-btn" aria-label="Scan" type="button">
         <mat-icon>crop_free</mat-icon>
       </button>
@@ -61,17 +87,17 @@
       <p>No new notifications</p>
     </div>
 
-    <button mat-menu-item *ngFor="let notif of notifications" class="notification-item" [class.unread]="!notif.read"
+    <button mat-menu-item *ngFor="let notif of notifications" class="notification-item" [class.unread]="!notif.isRead"
       (click)="onNotificationClick(notif)" type="button">
       <div class="notif-icon" [ngClass]="notif.type">
         <i class="bi" [ngClass]="getNotificationIcon(notif.type)"></i>
       </div>
       <div class="notif-content">
         <span class="notif-title">{{ notif.title }}</span>
-        <span class="notif-description">{{ notif.description }}</span>
+        <span class="notif-description">{{ notif.message }}</span>
         <span class="notif-time">
           <i class="bi bi-clock me-1"></i>
-          {{ notif.time }}
+          {{ notif.createdAt | date: 'MMM d, h:mm a' }}
         </span>
       </div>
 

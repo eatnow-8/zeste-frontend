@@ -3,7 +3,7 @@
         <!-- Header Section -->
         <mat-card class="wizard-header-card">
             <div class="header-content d-flex align-items-center">
-                <button mat-icon-button (click)="router.navigate(['/dashboard'])" class="back-icon-btn me-3">
+                <button mat-icon-button (click)="router.navigate(['/core/outlet-getAll'])" class="back-icon-btn me-3">
                     <mat-icon>arrow_back</mat-icon>
                 </button>
                 <div class="header-info">
@@ -345,7 +345,7 @@
                 <!-- Footer Card -->
                 <mat-card class="wizard-footer-card">
                     <div class="footer-actions-left">
-                        <button mat-button class="btn-cancel" (click)="router.navigate(['/dashboard'])"
+                        <button mat-button class="btn-cancel" (click)="router.navigate(['/core/outlet-getAll'])"
                             [disabled]="saving">
                             <mat-icon>close</mat-icon> Cancel
                         </button>
@@ -359,8 +359,12 @@
                                        (activeStep === 1 && (ownerForm.invalid || !isEmailVerified)) || 
                                        (activeStep === 2 && hostelForm.invalid) || 
                                        (activeStep === 3 && licenseForm.invalid)">
-                            <span *ngIf="!saving">{{activeStep === steps.length ? 'Submit Onboarding' : 'Next
-                                Step'}}</span>
+                            <span *ngIf="!saving">
+                                {{ activeStep === steps.length 
+                                    ? (isEditMode ? 'Update Onboarding' : 'Submit Onboarding') 
+                                    : 'Next Step' 
+                                }}
+                            </span>
                             <span *ngIf="saving">Submitting...</span>
                             <mat-icon *ngIf="!saving">chevron_right</mat-icon>
                             <mat-spinner diameter="20" *ngIf="saving" class="ms-2 spinner-white"></mat-spinner>

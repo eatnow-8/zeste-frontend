@@ -61,25 +61,10 @@
           </mat-form-field>
         </div>
 
-        <!-- Room Number (Internal Reference) -->
-        <div class="col-12 col-md-6 mb-3">
-          <label class="form-label">Room Number</label>
-          <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="issue.roomNumber" name="roomNumber" placeholder="101" />
-          </mat-form-field>
-        </div>
-
-        <!-- Tenant Name (Internal Reference) -->
-        <div class="col-12 col-md-6 mb-3">
-          <label class="form-label">Tenant Name</label>
-          <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="issue.tenantName" name="tenantName" placeholder="John Doe" />
-          </mat-form-field>
-        </div>
 
         <!-- Damage Image Upload Section -->
         <div class="col-12 mb-3">
-          <label class="form-label required">Damage Image</label>
+          <label class="form-label">Damage Image (Optional)</label>
 
           <!-- Camera Preview -->
           <div class="camera-preview-container" *ngIf="showCameraPreview">
@@ -247,13 +232,35 @@
           </div>
         </div>
 
+        <!-- Divider for edit section -->
+        <mat-divider class="my-4 w-100" *ngIf="data.issue"></mat-divider>
+
+        <!-- Status (Edit Mode ONLY) -->
+        <div class="col-12 col-md-6 mb-3" *ngIf="data.issue">
+          <label class="form-label required">Update Status</label>
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-select [(ngModel)]="issue.status" name="status" required>
+              <mat-option *ngFor="let s of statuses" [value]="s">
+                {{ s.replace('_', ' ') }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Action Taken (Edit Mode ONLY) -->
+        <div class="col-12 mb-3" *ngIf="data.issue">
+          <label class="form-label required">Action Taken</label>
+          <mat-form-field appearance="outline" class="w-100">
+            <textarea matInput rows="4" [(ngModel)]="issue.actionTaken" name="actionTaken" required
+              placeholder="Record any actions taken or progress notes..."></textarea>
+          </mat-form-field>
+        </div>
+
         <div class="col-12 mb-3">
-          <label class="form-label required">Description</label>
+          <label class="form-label">Description (Optional)</label>
           <mat-form-field appearance="outline" class="w-100">
             <textarea matInput rows="6" [(ngModel)]="issue.description" name="description" #description="ngModel"
-              required minlength="10" maxlength="500" placeholder="Describe the issue in detail..."></textarea>
-            <mat-error *ngIf="description.errors?.['required']">Description is required</mat-error>
-            <mat-error *ngIf="description.errors?.['minlength']">Min 10 characters required</mat-error>
+              maxlength="500" placeholder="Describe the issue in detail..."></textarea>
           </mat-form-field>
         </div>
       </div>
@@ -266,7 +273,7 @@
       Cancel
     </button>
     <button type="button" class="btn btn-primary btn-sm" (click)="onSave()"
-      [disabled]="!f.valid || (!issue.imageFile && !issue.imagePreview) || isSubmitting">
+      [disabled]="!f.valid || isSubmitting">
       <i class="bi bi-check2 me-1"></i>
       <span *ngIf="!isSubmitting">
         {{ data.issue ? 'Update' : 'Submit' }} Complaint

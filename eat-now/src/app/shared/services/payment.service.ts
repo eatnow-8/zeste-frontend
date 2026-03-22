@@ -98,6 +98,38 @@ export class PaymentService {
         return this.apiService.doPost(APIPath.RAZORPAY_VERIFY, payload);
     }
 
+    savePaymentGateway(gateway: string, keyId: string, keySecret: string): Observable<any> {
+        const payload = {
+            requestObject: {
+                gateway: gateway,
+                keyId: keyId,
+                keySecret: keySecret
+            }
+        };
+        return this.apiService.doPost(APIPath.PAYMENT_GATEWAY_CREATE, payload);
+    }
+
+    getPaymentGateway(gateway: string): Observable<any> {
+        const payload = {
+            requestObject: {
+                gateway: gateway
+            }
+        };
+        return this.apiService.doPost(APIPath.PAYMENT_GATEWAY_GET, payload);
+    }
+
+    updatePaymentGateway(id: string, keyId: string, keySecret: string, active: boolean): Observable<any> {
+        const payload = {
+            requestObject: {
+                id: id,
+                keyId: keyId,
+                keySecret: keySecret,
+                active: active
+            }
+        };
+        return this.apiService.doPost(APIPath.PAYMENT_GATEWAY_UPDATE, payload);
+    }
+
 
     async openRazorpayCheckout(orderData: any): Promise<any> {
         // Step 0: Ensure Script is Loaded

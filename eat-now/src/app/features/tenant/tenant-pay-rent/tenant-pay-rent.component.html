@@ -6,65 +6,88 @@
         <button class="icon-btn"><i class="bi bi-person-circle"></i></button>
     </header>
 
-    <div class="screen-content">
+    <div class="screen-content" *ngIf="currentLedger; else noLedger">
         <!-- Monthly Summary Card -->
         <div class="summary-card">
-            <div class="month-label">{{ rentDetails.month }}</div>
             <div class="amount-title">Total Amount Due</div>
-            <div class="amount-value">₹{{ rentDetails.total | number:'1.2-2' }}</div>
-            <div class="status-pill" [class.pending]="rentDetails.status === 'Pending'">
-                {{ rentDetails.status }}
+            <div class="amount-value">₹{{ currentLedger.dueAmount | number:'1.2-2' }}</div>
+            <div class="status-pill" [class.pending]="currentLedger.status === 'PENDING'">
+                {{ currentLedger.status }}
             </div>
 
             <div class="due-date">
                 <i class="bi bi-calendar-event"></i>
-                Due by {{ rentDetails.dueDate | date:'dd MMM, yyyy' }}
+                Due by {{ currentLedger.dueDate | date:'dd MMM, yyyy' }}
             </div>
         </div>
 
-        <!-- Breakdown Section -->
+        <!-- Customizable Amount Section -->
         <div class="section">
-            <h2 class="section-title">Rent Breakdown</h2>
-            <div class="breakdown-list">
-                <div class="breakdown-item">
-                    <span class="label">Room Rent</span>
-                    <span class="value">₹{{ rentDetails.amount | number:'1.2-2' }}</span>
+            <h2 class="section-title">Enter Amount to Pay</h2>
+            <div class="amount-input-wrapper">
+                <span class="currency">₹</span>
+                <input type="number" [(ngModel)]="payableAmount" class="amount-input" placeholder="0.00">
+                <button class="btn-clear" (click)="payableAmount = currentLedger.dueAmount">Full Amount</button>
+            </div>
+        </div>
+
+        <!-- Mode Selection -->
+        <div class="section">
+            <h2 class="section-title">Select Payment Mode</h2>
+            <div class="mode-toggle">
+                <div class="mode-option" [class.selected]="paymentMode === 'ONLINE'" (click)="paymentMode = 'ONLINE'">
+                    <i class="bi bi-globe"></i>
+                    <span>Online</span>
                 </div>
-                <div class="breakdown-item">
-                    <span class="label">Electricity Bill</span>
-                    <span class="value">₹{{ rentDetails.electricity | number:'1.2-2' }}</span>
-                </div>
-                <div class="breakdown-item">
-                    <span class="label">Maintenance</span>
-                    <span class="value">₹{{ rentDetails.maintenance | number:'1.2-2' }}</span>
-                </div>
-                <div class="breakdown-item total">
-                    <span class="label">Grand Total</span>
-                    <span class="value">₹{{ rentDetails.total | number:'1.2-2' }}</span>
+                <div class="mode-option" [class.selected]="paymentMode === 'OFFLINE'" (click)="paymentMode = 'OFFLINE'">
+                    <i class="bi bi-cash-stack"></i>
+                    <span>Offline</span>
                 </div>
             </div>
         </div>
 
-        <!-- Payment Methods -->
-        <div class="section">
-            <h2 class="section-title">Select Payment Method</h2>
-            <div class="payment-methods">
-                <div *ngFor="let method of paymentMethods" class="method-card"
-                    [class.selected]="selectedMethod === method.id" (click)="selectedMethod = method.id">
-                    <div class="method-icon" [style.background-color]="method.color">
-                        <i class="bi {{ method.icon }}"></i>
-                    </div>
-                    <span class="method-name">{{ method.name }}</span>
-                    <div class="radio-circle"></div>
-                </div>
+        <!-- Mode Specific Options -->
+        <div class="section" *ngIf="paymentMode === 'OFFLINE'">
+            <h2 class="section-title">Offline Details</h2>
+            <div class="form-group">
+                <label>Method</label>
+                <select [(ngModel)]="offlineMethod" class="mobile-input">
+                    <option value="CASH">Cash</option>
+                    <option value="UPI">UPI (PhonePe/GPay)</option>
+                    <option value="BANK_TRANSFER">Bank Transfer</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Transaction Reference (Optional)</label>
+                <input type="text" [(ngModel)]="transactionId" class="mobile-input" placeholder="Ref No / Txn ID">
+            </div>
+        </div>
+
+        <div class="section" *ngIf="paymentMode === 'ONLINE'">
+            <div class="info-banner">
+                <i class="bi bi-shield-check"></i>
+                <span>Secure payment via Razorpay Checkout</span>
             </div>
         </div>
     </div>
 
+    <!-- Empty State / Loading -->
+    <ng-template #noLedger>
+        <div class="screen-content empty-state" *ngIf="!isLoading">
+            <i class="bi bi-check2-circle"></i>
+            <h3>No Outstanding Dues</h3>
+            <p>You have paid all your rents. Great job!</p>
+        </div>
+        <div class="screen-content loading-state" *ngIf="isLoading">
+            <div class="spinner"></div>
+            <p>Fetching rent details...</p>
+        </div>
+    </ng-template>
+
     <!-- Bottom Action -->
-    <div class="bottom-footer">
-        <button class="btn-primary-mobile" (click)="onPayNow()" [disabled]="isProcessing">
-            <span *ngIf="!isProcessing">Pay ₹{{ rentDetails.total | number:'1.2-2' }}</span>
+    <div class="bottom-footer" *ngIf="currentLedger">
+        <button class="btn-primary-mobile" (click)="onPayNow()" [disabled]="isProcessing || payableAmount <= 0">
+            <span *ngIf="!isProcessing">Proceed to Pay ₹{{ payableAmount | number:'1.2-2' }}</span>
             <span *ngIf="isProcessing" class="spinner-border"></span>
         </button>
     </div>
@@ -76,11 +99,11 @@
                 <i class="bi bi-check-circle-fill"></i>
             </div>
             <h2>Payment Successful!</h2>
-            <p>Your rent for {{ rentDetails.month }} has been paid.</p>
+            <p>Your payment of ₹{{ payableAmount | number:'1.2-2' }} has been recorded.</p>
             <div class="receipt-box">
                 <div class="receipt-row">
-                    <span>Transaction ID</span>
-                    <span>#TXN987654321</span>
+                    <span>Status</span>
+                    <span>SUCCESS</span>
                 </div>
                 <div class="receipt-row">
                     <span>Paid on</span>

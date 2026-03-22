@@ -26,7 +26,7 @@
         </div>
         <div class="menu-divider"></div>
         <!-- Collapsible Groups / Single Items -->
-        <ng-container *ngFor="let group of collapsibleGroups; trackBy: trackByGroupKey">
+        <ng-container *ngFor="let group of visibleCollapsibleGroups; trackBy: trackByGroupKey">
           <!-- SINGLE ITEM GROUP -> Render as direct link -->
           <div *ngIf="group.items.length === 1" class="menu-item" [class.active]="isRouteActive(group.items[0].route)"
             (click)="navigateTo(group.items[0].route)" role="button" tabindex="0"
@@ -84,7 +84,7 @@
         <span class="section-title" *ngIf="!isCollapsed || isMobile">
           {{ 'NAV.SETTINGS' | translate }}
         </span>
-        <ng-container *ngFor="let group of settingsGroups; trackBy: trackByGroupKey">
+        <ng-container *ngFor="let group of visibleSettingsGroups; trackBy: trackByGroupKey">
           <!-- SINGLE ITEM GROUP -> Render as direct link -->
           <div *ngIf="group.items.length === 1" class="menu-item" [class.active]="isRouteActive(group.items[0].route)"
             (click)="navigateTo(group.items[0].route)" role="button" tabindex="0"

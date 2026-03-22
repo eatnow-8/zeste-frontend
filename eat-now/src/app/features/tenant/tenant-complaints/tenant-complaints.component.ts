@@ -195,8 +195,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       const payload = {
         complaintTypeId: this.newComplaint.complaintTypeId,
         description: this.newComplaint.description,
-        priority: this.newComplaint.priority,
-        attachmentNames: attachmentNames
+        priority: this.newComplaint.priority
       };
 
       this.complaintService.createComplaint(payload).subscribe({

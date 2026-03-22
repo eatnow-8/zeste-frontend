@@ -41,8 +41,24 @@ export class PaymentConfigComponent {
   selectedGateway: any = null;
 
   connect(gateway: any) {
-    this.selectedGateway = { ...gateway };
-    this.isVerified = false; // Reset verification status when switching gateways
+    this.selectedGateway = { ...gateway, dbId: null };
+    this.isVerified = false;
+
+    // Load existing config from API
+    const gatewayName = gateway.id.toUpperCase(); // e.g. 'RAZORPAY'
+    this.paymentService.getPaymentGateway(gatewayName).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          // Store the database ID so we can call the UPDATE API later
+          this.selectedGateway.dbId = res.data.id;
+          this.selectedGateway.keyId = res.data.keyId;
+          this.selectedGateway.keySecret = res.data.keySecret;
+          this.isVerified = true;
+          this.paymentGatewayEnabled = res.data.active !== false;
+        }
+      },
+      error: (err) => console.error('Failed to load gateway config', err)
+    });
   }
 
   toggleSecret() {
@@ -50,13 +66,13 @@ export class PaymentConfigComponent {
   }
 
   verifyRazorpay() {
-    if (!this.selectedGateway.apiKey || !this.selectedGateway.secretKey) {
-      this.apiService.openSnackBar('Please enter both API Key and Secret Key', 'ERROR');
+    if (!this.selectedGateway.keyId || !this.selectedGateway.keySecret) {
+      this.apiService.openSnackBar('Please enter both Key ID and Secret Key', 'ERROR');
       return;
     }
 
     this.isVerifying = true;
-    this.paymentService.verifyRazorpayKeys(this.selectedGateway.apiKey, this.selectedGateway.secretKey).subscribe({
+    this.paymentService.verifyRazorpayKeys(this.selectedGateway.keyId, this.selectedGateway.keySecret).subscribe({
       next: (res) => {
         this.isVerifying = false;
         if (res.success && res.data === true) {
@@ -70,22 +86,50 @@ export class PaymentConfigComponent {
       error: (err) => {
         this.isVerifying = false;
         this.isVerified = false;
-        this.apiService.openSnackBar(err.message || 'An error occurred during verification.', 'ERROR');
+        this.apiService.openSnackBar('An error occurred during verification.', 'ERROR');
       }
     });
   }
 
   saveConfig() {
     if (this.selectedGateway.id === 'razorpay' && !this.isVerified) {
-       this.apiService.openSnackBar('Please verify your credentials before saving', 'WARN');
-       return;
+      this.apiService.openSnackBar('Please verify your credentials before saving', 'WARN');
+      return;
     }
 
-    const idx = this.gateways.findIndex(g => g.id === this.selectedGateway.id);
-    if (idx > -1) {
-      this.gateways[idx] = { ...this.selectedGateway, connected: true };
-      this.apiService.openSnackBar(`${this.selectedGateway.name} configuration saved`, 'SUCCESS');
-    }
-    this.selectedGateway = null;
+    const gatewayName = this.selectedGateway.id.toUpperCase();
+    
+    // Branch logic: if dbId exists, UPDATE. Else, CREATE.
+    const request$ = this.selectedGateway.dbId 
+      ? this.paymentService.updatePaymentGateway(
+          this.selectedGateway.dbId,
+          this.selectedGateway.keyId,
+          this.selectedGateway.keySecret,
+          this.paymentGatewayEnabled
+        )
+      : this.paymentService.savePaymentGateway(
+          gatewayName,
+          this.selectedGateway.keyId,
+          this.selectedGateway.keySecret
+        );
+
+    request$.subscribe({
+      next: (res) => {
+        if (res.success) {
+          const idx = this.gateways.findIndex(g => g.id === this.selectedGateway.id);
+          if (idx > -1) {
+            this.gateways[idx].connected = true;
+          }
+          this.apiService.openSnackBar(`${this.selectedGateway.name} configuration ${this.selectedGateway.dbId ? 'updated' : 'saved'} successfully`, 'SUCCESS');
+          this.selectedGateway = null;
+        } else {
+          this.apiService.openSnackBar(res.message || 'Action failed', 'ERROR');
+        }
+      },
+      error: (err) => {
+        console.error('Config error:', err);
+        this.apiService.openSnackBar('Error processing configuration', 'ERROR');
+      }
+    });
   }
 }

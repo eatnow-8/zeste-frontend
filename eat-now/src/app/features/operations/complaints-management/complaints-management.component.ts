@@ -21,7 +21,7 @@ export class ComplaintsManagementComponent implements OnInit {
 
   public complaints: Complaint[] = [];
   public pagedCases: Complaint[] = [];
-  public displayedColumns: string[] = ['complaintNumber', 'roomNumber', 'complaintTypeName', 'priority', 'status', 'createdAt', 'actions'];
+  public displayedColumns: string[] = ['complaintNumber', 'roomNumber', 'floorName', 'raisedByUsername', 'complaintTypeName', 'priority', 'status', 'createdAt', 'actions'];
 
   constructor(
     private dialog: MatDialog,
@@ -97,6 +97,11 @@ export class ComplaintsManagementComponent implements OnInit {
     this.loadComplaints();
   }
 
+  onRefresh(): void {
+    this.loadComplaints();
+    this.apiService.openSnackBar('Refreshing complaints...', 'INFO');
+  }
+
   onPageSizeChange(size: any): void {
     this.pageSize = +size;
     this.currentPage = 1;
@@ -132,17 +137,24 @@ export class ComplaintsManagementComponent implements OnInit {
       hasBackdrop: true,
       backdropClass: 'cdk-overlay-dark-backdrop',
       disableClose: false,
+      data: {}
     });
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result) {
-        this.complaintService.createComplaint(result).subscribe({
+        const createPayload = {
+          complaintTypeId: result.complaintTypeId,
+          priority: result.priority,
+          description: result.description
+        };
+
+        this.complaintService.createComplaint(createPayload).subscribe({
           next: (res) => {
             if (res.success) {
-              this.apiService.openSnackBar('Complaint reported successfully', 'SUCCESS');
+              this.apiService.openSnackBar('Complaint created successfully', 'SUCCESS');
               this.loadComplaints();
             } else {
-              this.apiService.openSnackBar(res.message || 'Failed to report complaint', 'ERROR');
+              this.apiService.openSnackBar(res.message || 'Failed to create complaint', 'ERROR');
             }
           },
           error: (err) => {
@@ -155,40 +167,51 @@ export class ComplaintsManagementComponent implements OnInit {
   }
 
   onEdit(issue: Complaint): void {
-    // For update, we might need a different modal or just update status
-    // The user provided payload for update: { id, status, actionTaken }
+    if (!issue.id) return;
 
-    // For now, let's allow editing basic info if needed, but status update is key.
-    const dialogRef = this.dialog.open(ComplaintsManagementModalComponent, {
-      width: '720px',
-      maxWidth: '100vw',
-      height: '100vh',
-      position: { right: '0', top: '0' },
-      panelClass: 'custom-dialog-container',
-      hasBackdrop: true,
-      backdropClass: 'cdk-overlay-dark-backdrop',
-      data: { issue: { ...issue } }
-    });
+    // Fetch latest details before editing
+    this.complaintService.getComplaintById(issue.id).subscribe({
+      next: (res) => {
+        if (res.success) {
+          const dialogRef = this.dialog.open(ComplaintsManagementModalComponent, {
+            width: '720px',
+            maxWidth: '100vw',
+            height: '100vh',
+            position: { right: '0', top: '0' },
+            panelClass: 'custom-dialog-container',
+            hasBackdrop: true,
+            backdropClass: 'cdk-overlay-dark-backdrop',
+            data: { issue: { ...res.data } }
+          });
 
-    dialogRef.afterClosed().subscribe((updated) => {
-      if (updated) {
-        const updatePayload = {
-          id: issue.id,
-          status: updated.status || issue.status,
-          actionTaken: updated.actionTaken || 'Updated from dashboard'
-        };
-        this.complaintService.updateComplaint(updatePayload).subscribe({
-          next: (res) => {
-            if (res.success) {
-              this.apiService.openSnackBar('Complaint updated successfully', 'SUCCESS');
-              this.loadComplaints();
+          dialogRef.afterClosed().subscribe((updated) => {
+            if (updated) {
+              const updatePayload = {
+                id: issue.id,
+                status: updated.status || res.data.status,
+                actionTaken: updated.actionTaken || 'Updated from dashboard'
+              };
+              this.complaintService.updateComplaint(updatePayload).subscribe({
+                next: (updateRes) => {
+                  if (updateRes.success) {
+                    this.apiService.openSnackBar('Complaint updated successfully', 'SUCCESS');
+                    this.loadComplaints();
+                  }
+                },
+                error: (err) => {
+                  console.error('Error updating complaint:', err);
+                  this.apiService.openSnackBar('Failed to update complaint', 'ERROR');
+                }
+              });
             }
-          },
-          error: (err) => {
-            console.error('Error updating complaint:', err);
-            this.apiService.openSnackBar('Failed to update complaint', 'ERROR');
-          }
-        });
+          });
+        } else {
+          this.apiService.openSnackBar(res.message || 'Failed to fetch complaint details', 'ERROR');
+        }
+      },
+      error: (err) => {
+        console.error('Error fetching complaint details:', err);
+        this.apiService.openSnackBar('Error fetching latest details', 'ERROR');
       }
     });
   }

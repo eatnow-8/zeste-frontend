@@ -1,48 +1,124 @@
 import { Component, OnInit } from '@angular/core';
+import { LedgerService } from '../../../shared/services/ledger.service';
+import { PaymentService } from '../../../shared/services/payment.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { TenantFeeLedger } from '../../../shared/models/ledger.model';
 
 @Component({
-    selector: 'app-tenant-pay-rent',
-    templateUrl: './tenant-pay-rent.component.html',
-    styleUrls: ['./tenant-pay-rent.component.scss']
+  selector: 'app-tenant-pay-rent',
+  templateUrl: './tenant-pay-rent.component.html',
+  styleUrls: ['./tenant-pay-rent.component.scss']
 })
 export class TenantPayRentComponent implements OnInit {
-    rentDetails = {
-        amount: 15000,
-        dueDate: new Date(2026, 1, 5), // Feb 5, 2026
-        status: 'Pending',
-        month: 'February 2026',
-        lateFee: 0,
-        electricity: 1250,
-        maintenance: 500,
-        total: 16750
-    };
 
-    paymentMethods = [
-        { id: 'upi', name: 'UPI', icon: 'bi-qr-code-scan', color: '#673ab7' },
-        { id: 'card', name: 'Credit/Debit Card', icon: 'bi-credit-card', color: '#00bcd4' },
-        { id: 'netbanking', name: 'Net Banking', icon: 'bi-bank', color: '#ff9800' }
-    ];
+  // Current Ledger Data
+  currentLedger: TenantFeeLedger | null = null;
+  isLoading = false;
 
-    selectedMethod = 'upi';
-    isProcessing = false;
-    paymentSuccess = false;
-    today = new Date();
+  // Payment UI State
+  payableAmount: number = 0;
+  paymentMode: 'ONLINE' | 'OFFLINE' = 'ONLINE';
+  offlineMethod: string = 'UPI'; // Default offline method for mobile
+  transactionId: string = '';
 
-    constructor() { }
+  isProcessing = false;
+  paymentSuccess = false;
+  today = new Date();
 
-    ngOnInit(): void {
+  constructor(
+    private ledgerService: LedgerService,
+    private paymentService: PaymentService,
+    private snackBar: MatSnackBar
+  ) { }
+
+  ngOnInit(): void {
+    this.loadCurrentLedger();
+  }
+
+  loadCurrentLedger(): void {
+    this.isLoading = true;
+    // Fetch only the most recent ledger item
+    this.ledgerService.getLedgerAll(0, 1).subscribe({
+      next: (res) => {
+        if (res.success && res.data && res.data.records.length > 0) {
+          this.currentLedger = res.data.records[0];
+          this.payableAmount = this.currentLedger.dueAmount;
+        }
+        this.isLoading = false;
+      },
+      error: () => {
+        this.isLoading = false;
+        this.snackBar.open('Unable to fetch rent details.', 'Close', { duration: 3000 });
+      }
+    });
+  }
+
+  async onPayNow() {
+    if (!this.currentLedger || this.payableAmount <= 0) {
+      this.snackBar.open('Please enter a valid amount to pay.', 'Close', { duration: 3000 });
+      return;
     }
 
-    onPayNow() {
-        this.isProcessing = true;
-        // Simulate payment processing
-        setTimeout(() => {
-            this.isProcessing = false;
-            this.paymentSuccess = true;
-        }, 2000);
-    }
+    this.isProcessing = true;
 
-    closeReceipt() {
-        this.paymentSuccess = false;
+    try {
+      if (this.paymentMode === 'ONLINE') {
+        this.snackBar.open('Initiating online payment...', 'Close', { duration: 2000 });
+        const initiationResponse = await this.paymentService.initiatePayment(this.currentLedger.id, this.payableAmount).toPromise();
+
+        if (initiationResponse.success) {
+          const paymentResult = await this.paymentService.openRazorpayCheckout(initiationResponse.data);
+
+          if (paymentResult && paymentResult.status === 'SUCCESS') {
+            await this.verifyAndSuccess(paymentResult);
+          }
+        } else {
+          throw new Error(initiationResponse.message || 'Payment initiation failed.');
+        }
+
+      } else {
+        // Offline Payment Flow
+        const res = await this.paymentService.recordOfflinePayment(
+          this.currentLedger.id,
+          this.payableAmount,
+          this.offlineMethod,
+          this.transactionId || `OFFLINE-${Date.now()}`
+        ).toPromise();
+
+        if (res.success) {
+          this.paymentSuccess = true;
+          this.loadCurrentLedger();
+        } else {
+          throw new Error(res.message || 'Failed to record offline payment.');
+        }
+      }
+    } catch (error: any) {
+      console.error('Payment error:', error);
+      this.snackBar.open(error.message || 'Payment failed. Please try again.', 'Close', { duration: 5000 });
+    } finally {
+      this.isProcessing = false;
     }
+  }
+
+  private async verifyAndSuccess(paymentResult: any) {
+    try {
+      const res = await this.paymentService.verifyPayment(
+        paymentResult.razorpay_order_id,
+        paymentResult.razorpay_payment_id,
+        paymentResult.razorpay_signature
+      ).toPromise();
+
+      if (res.success) {
+        this.paymentSuccess = true;
+        this.loadCurrentLedger();
+      }
+    } catch (err) {
+      this.snackBar.open('Payment verification in progress. Refreshing...', 'Close', { duration: 3000 });
+      this.loadCurrentLedger();
+    }
+  }
+
+  closeReceipt() {
+    this.paymentSuccess = false;
+  }
 }

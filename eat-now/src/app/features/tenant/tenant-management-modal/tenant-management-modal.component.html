@@ -5,7 +5,7 @@
             {{ data?.tenant ? 'Edit' : 'Onboard New' }} Tenant
         </p>
         <button mat-icon-button type="button" (click)="onCancel()" class="text-muted">
-            <i class="bi bi-x-lg"></i>
+            <mat-icon>close</mat-icon>
         </button>
     </div>
 
@@ -15,24 +15,31 @@
                 <!-- Full Name -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Full Name</mat-label>
-                    <mat-form-field appearance="outline" class="w-100">
+                    <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
                         <input matInput [(ngModel)]="tenant.fullName" name="fullName" #fullName="ngModel" required
                             minlength="3" maxlength="50" pattern="^[a-zA-Z ]*$" placeholder="John Doe" />
                         <mat-error *ngIf="fullName.errors?.['required']">Full name is required</mat-error>
-                        <mat-error *ngIf="fullName.errors?.['minlength']">Min 3 characters required</mat-error>
-                        <mat-error *ngIf="fullName.errors?.['pattern']">Only letters and spaces allowed</mat-error>
                     </mat-form-field>
                 </div>
 
                 <!-- Email -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">Email</mat-label>
-                    <mat-form-field appearance="outline" class="w-100">
-                        <input matInput [(ngModel)]="tenant.email" name="email" #email="ngModel" type="email" required
-                            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$" placeholder="john.doe@email.com" />
-                        <mat-error *ngIf="email.errors?.['required']">Email is required</mat-error>
-                        <mat-error *ngIf="email.errors?.['pattern']">Please enter a valid email</mat-error>
-                    </mat-form-field>
+                    <div class="d-flex align-items-center gap-2">
+                        <mat-form-field appearance="outline" class="flex-grow-1" subscriptSizing="dynamic">
+                            <input matInput [(ngModel)]="tenant.email" name="email" #email="ngModel" type="email"
+                                required pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+                                placeholder="john.doe@email.com" [disabled]="isEmailVerified" />
+                            <mat-icon matSuffix class="text-success" *ngIf="isEmailVerified">check_circle</mat-icon>
+                            <mat-error *ngIf="email.errors?.['pattern']">Please enter a valid email</mat-error>
+                        </mat-form-field>
+
+                        <button mat-flat-button color="primary" type="button" class="verify-btn" (click)="verifyEmail()"
+                            *ngIf="!isEmailVerified" [disabled]="verifyingEmail || email.invalid || !tenant.email">
+                            <span *ngIf="!verifyingEmail">Verify</span>
+                            <mat-spinner diameter="18" *ngIf="verifyingEmail" class="spinner-white"></mat-spinner>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Mobile Number -->
@@ -416,7 +423,8 @@
             <i class="bi bi-x-lg"></i>
             Cancel
         </button>
-        <button type="button" class="btn btn-primary btn-sm" (click)="onSave()" [disabled]="!tenantForm.valid">
+        <button type="button" class="btn btn-primary btn-sm" (click)="onSave()"
+            [disabled]="!tenantForm.valid || !isEmailVerified || isUploading">
             <i class="bi bi-check2 me-1"></i>
             {{ data?.tenant ? 'Update' : 'Onboard' }} Tenant
         </button>

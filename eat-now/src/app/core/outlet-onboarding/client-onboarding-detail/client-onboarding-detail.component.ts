@@ -1,0 +1,82 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { ClientOnboardingService } from '../services/client-onboarding.service';
+import { ClientOnboardingResponseData } from '../models/onboarding.models';
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+@Component({
+  selector: 'app-client-onboarding-detail',
+  templateUrl: './client-onboarding-detail.component.html',
+  styleUrl: './client-onboarding-detail.component.scss',
+  standalone: true,
+  imports: [
+    CommonModule,
+    RouterModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressSpinnerModule
+  ]
+})
+export class ClientOnboardingDetailComponent implements OnInit {
+
+  public onboardingData: ClientOnboardingResponseData | null = null;
+  public isLoading = false;
+  private onboardingId: string | null = null;
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private onboardingService: ClientOnboardingService,
+    private snackBar: MatSnackBar
+  ) { }
+
+  ngOnInit(): void {
+    this.onboardingId = this.route.snapshot.paramMap.get('id');
+    if (this.onboardingId) {
+      this.fetchOnboardingDetail(this.onboardingId);
+    } else {
+      this.snackBar.open('Invalid Onboarding ID', 'Close', { duration: 3000 });
+      this.router.navigate(['/core/outlet-getAll']);
+    }
+  }
+
+  fetchOnboardingDetail(id: string): void {
+    this.isLoading = true;
+    this.onboardingService.inquiryOnboarding({ id }).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.onboardingData = res.data;
+        } else {
+          this.snackBar.open(res.message || 'Failed to fetch details', 'Close', { duration: 3000 });
+        }
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.snackBar.open(err.message || 'Error fetching details', 'Close', { duration: 3000 });
+      }
+    });
+  }
+
+  goBack(): void {
+    this.router.navigate(['/core/outlet-getAll']);
+  }
+
+  onEdit(): void {
+    this.router.navigate(['/core/outlet-onboarding'], { queryParams: { id: this.onboardingId } });
+  }
+
+  getHostelTypeClass(type: string | undefined): string {
+    if (!type) return '';
+    const t = type.toLowerCase();
+    if (t.includes('boy')) return 'type-boys';
+    if (t.includes('girl')) return 'type-girls';
+    return 'type-coed';
+  }
+}

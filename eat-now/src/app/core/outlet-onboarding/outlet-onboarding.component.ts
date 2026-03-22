@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Subject, forkJoin, of } from 'rxjs';
 import { takeUntil, take, map, catchError } from 'rxjs/operators';
@@ -85,6 +85,11 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   hostelPhotos: PhotoUpload[] = [];
   fssaiDocument: File | null = null;
 
+  // Edit Mode Properties
+  isEditMode = false;
+  onboardingId: string | null = null;
+  isLoadingData = false;
+
   // Subscription cleanup
   private destroy$ = new Subject<void>();
 
@@ -102,6 +107,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     private snackBar: MatSnackBar,
     private dialog: MatDialog,
     public router: Router,
+    private route: ActivatedRoute,
     private hostelService: HostelService,
     private clientOnboardingService: ClientOnboardingService,
     public validationPatterns: ValidationPatternsService,
@@ -247,7 +253,72 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initForms();
-    this.loadDraft();
+
+    // Check for Edit Mode
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
+      this.onboardingId = params['id'];
+      if (this.onboardingId) {
+        this.isEditMode = true;
+        this.loadOnboardingData(this.onboardingId);
+      } else {
+        this.loadDraft();
+      }
+    });
+  }
+
+  private loadOnboardingData(id: string): void {
+    this.isLoadingData = true;
+    this.clientOnboardingService.inquiryOnboarding({ id }).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.patchOnboardingData(res.data);
+          this.isEmailVerified = true; // Email assumed verified during edit
+        }
+        this.isLoadingData = false;
+      },
+      error: (err) => {
+        this.isLoadingData = false;
+        this.snackBar.open('Error loading onboarding details.', 'Close', { duration: 3000 });
+      }
+    });
+  }
+
+  private patchOnboardingData(data: any): void {
+    // Owner Form
+    this.ownerForm.patchValue({
+      fullName: data.ownerFullName,
+      email: data.ownerEmail,
+      phone: data.ownerPhone,
+      aadharNumber: data.aadharNumber,
+      panNumber: data.panNumber
+    });
+
+    // Hostel Form
+    this.hostelForm.patchValue({
+      hostelName: data.hostelName,
+      hostelType: data.hostelType,
+      addressLine1: data.addressLine1,
+      addressLine2: data.addressLine2,
+      city: data.city,
+      state: data.state,
+      pincode: data.pincode
+    });
+
+    // License Form
+    this.licenseForm.patchValue({
+      propertyType: data.propertyOwnership,
+      hasFoodLicense: !!data.foodLicenseFssai,
+      fssaiNumber: data.foodLicenseFssai,
+      termsAccepted: data.termsAndConditionsAccepted
+    });
+
+    // Photos
+    if (data.hostelPhotos && data.hostelPhotos.length > 0) {
+      this.hostelPhotos = data.hostelPhotos.map((url: string) => ({
+        file: null as any,
+        preview: url
+      }));
+    }
   }
 
   private initForms(): void {
@@ -460,29 +531,39 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       // Note: If the backend supports fssai file name, we would add it here
       // Currently the model only has foodLicenseFssai which is the number
 
-      // Submit to API
-      this.clientOnboardingService.submitOnboarding(onboardingRequest)
+      // Submit or Update to API
+      const request$ = this.isEditMode
+        ? this.clientOnboardingService.updateOnboarding({
+            requestObject: {
+              clientId: this.onboardingId!, // Currently using ID as clientId for update
+              hostelName: this.hostelForm.get('hostelName')?.value,
+              city: this.hostelForm.get('city')?.value,
+              state: this.hostelForm.get('state')?.value,
+              pincode: this.hostelForm.get('pincode')?.value,
+              ownerFullName: this.ownerForm.get('fullName')?.value,
+              ownerPhone: this.ownerForm.get('phone')?.value,
+              addressLine1: this.hostelForm.get('addressLine1')?.value
+            }
+          })
+        : this.clientOnboardingService.submitOnboarding(onboardingRequest);
+
+      request$
         .pipe(
           take(1),
           takeUntil(this.destroy$)
         )
         .subscribe({
-          next: (response: ClientOnboardingResponse) => {
+          next: (response: any) => {
             this.saving = false;
             if (response.success) {
-              const hasBranches = this.hostelForm.get('hasBranches')?.value;
-              if (hasBranches) {
-                sessionStorage.setItem('zeste_has_branches', 'true');
-              }
-
-              this.snackBar.open(this.errorMessages.SUCCESS.SUBMIT, 'Close', {
+              const successMsg = this.isEditMode ? 'Hostel updated successfully!' : this.errorMessages.SUCCESS.SUBMIT;
+              this.snackBar.open(successMsg, 'Close', {
                 duration: 3000,
                 panelClass: ['success-snackbar']
               });
-
               this.router.navigate(['/core/outlet-getAll']);
             } else {
-              this.snackBar.open(response.message || this.errorMessages.API.UNKNOWN, 'Close', {
+              this.snackBar.open(response.message || 'Operation failed.', 'Close', {
                 duration: 3000,
                 panelClass: ['error-snackbar']
               });
@@ -490,7 +571,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
           },
           error: (error: Error) => {
             this.saving = false;
-            this.snackBar.open(error.message || 'Failed to submit. Please try again.', 'Close', {
+            this.snackBar.open(error.message || 'Failed to process. Please try again.', 'Close', {
               duration: 4000,
               panelClass: ['error-snackbar']
             });

@@ -59,17 +59,17 @@
                 </div>
 
                 <div class="col-12 col-md-6 mb-3">
-                    <mat-label class="required f-14-sm d-block mb-2 text-muted">API Key</mat-label>
+                    <mat-label class="required f-14-sm d-block mb-2 text-muted">API Key / Merchant ID</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <input matInput [(ngModel)]="selectedGateway.apiKey" placeholder="rzp_test_..." />
+                        <input matInput [(ngModel)]="selectedGateway.keyId" placeholder="rzp_test_..." />
                     </mat-form-field>
                 </div>
-
+ 
                 <div class="col-12 col-md-6 mb-3">
                     <mat-label class="required f-14-sm d-block mb-2 text-muted">Secret Key</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
                         <input matInput [type]="showSecret ? 'text' : 'password'"
-                            [(ngModel)]="selectedGateway.secretKey" />
+                            [(ngModel)]="selectedGateway.keySecret" />
                         <button mat-icon-button matSuffix (click)="toggleSecret()" type="button" class="text-muted">
                             <i class="bi" [class.bi-eye]="!showSecret" [class.bi-eye-slash]="showSecret"></i>
                         </button>

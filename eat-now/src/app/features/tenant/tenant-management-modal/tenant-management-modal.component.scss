@@ -407,3 +407,18 @@ mat-label.required::after {
     width: 100%;
   }
 }
+
+.verify-btn {
+  height: 46px !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  min-width: 90px !important;
+  margin-top: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.spinner-white ::ng-deep circle {
+  stroke: white !important;
+}

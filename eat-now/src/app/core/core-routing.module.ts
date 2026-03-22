@@ -18,6 +18,7 @@ import { roleGuard } from '../auth/role.guard';
 const routes: Routes = [
   { path: 'dashboard', component: DashboardComponent, data: { breadcrumb: 'Dashboard', icon: 'dashboard' } },
   { path: 'outlet-onboarding', component: OutletOnboardingComponent, data: { breadcrumb: 'Outlet Onboarding' } },
+  { path: 'outlet-onboarding/:id', loadComponent: () => import('./outlet-onboarding/client-onboarding-detail/client-onboarding-detail.component').then(m => m.ClientOnboardingDetailComponent), data: { breadcrumb: 'Onboarding Detail' } },
   { path: 'staff-onboarding', component: StaffOnboardingComponent, data: { breadcrumb: 'Staff Onboarding' } },
   { path: 'staff-onboarding-getAll', component: StaffOnboardingGetAllComponent, data: { breadcrumb: 'Staff List' } },
   { path: 'outlet-getAll', component: OutletsComponent, data: { breadcrumb: 'Outlets' } },

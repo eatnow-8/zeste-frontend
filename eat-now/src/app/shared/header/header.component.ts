@@ -17,6 +17,9 @@ import { TranslateService } from '@ngx-translate/core';
 import { UamService } from '../../uam/services/uam.service';
 import { LoginService } from '../../auth/login.service';
 import { finalize } from 'rxjs/operators';
+import { NotificationService } from '../services/notification.service';
+import { Notification as AppNotification } from '../models/notification.model';
+import { PreferenceService, PreferenceType, PreferenceConfig } from '../../common-library/services/preference.service';
 
 type NotificationType = 'info' | 'success' | 'warning' | 'error';
 
@@ -48,8 +51,15 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
   loggedInUser = '';
 
-  notifications: Notification[] = [];
+  notifications: AppNotification[] = [];
   notificationCount = 0;
+
+  preferenceConfig: PreferenceConfig = {
+    preferenceValue: PreferenceType.YOURS,
+    showDropdown: false,
+    hasBranches: false,
+    isParent: false
+  };
 
   private readonly MOBILE_BREAKPOINT = 768;
   private readonly TABLET_BREAKPOINT = 1024;
@@ -61,7 +71,9 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     public layout: LayoutService,
     private translate: TranslateService,
     private uamService: UamService,
-    private loginService: LoginService
+    private loginService: LoginService,
+    private notificationService: NotificationService,
+    private preferenceService: PreferenceService
   ) {
     this.currentLang = this.translate.currentLang || this.translate.defaultLang || 'en';
   }
@@ -79,8 +91,9 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.checkScreenSize();
     this.initializeUser();
     this.initializeTheme();
-    this.loadNotifications();
+    this.subscribeToNotifications();
     this.subscribeToLayoutChanges();
+    this.initializePreference();
   }
 
   /**
@@ -174,8 +187,24 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     return namePart
       .replace(/[._]/g, ' ')
       .split(' ')
-      .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .map((w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
       .join(' ');
+  }
+
+  private initializePreference(): void {
+    this.preferenceConfig = this.preferenceService.getPreferenceConfig();
+  }
+
+  onPreferenceChange(value: any): void {
+    const pref = value as PreferenceType;
+    this.preferenceService.savePreference(pref);
+    this.preferenceConfig.preferenceValue = pref;
+    
+    // Refresh the current route to reload data with new preference
+    const currentUrl = this.router.url;
+    this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+      this.router.navigate([currentUrl]);
+    });
   }
 
   get userInitials(): string {
@@ -215,68 +244,58 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // ================= Notifications =================
-  private loadNotifications(): void {
-    this.notifications = [
-      {
-        id: 1,
-        title: 'Leave approved',
-        description: 'Your leave request for Dec 20–22 has been approved.',
-        time: '2 hours ago',
-        type: 'success',
-        read: false
-      },
-      {
-        id: 2,
-        title: 'Meeting reminder',
-        description: 'Team sync scheduled at 3:00 PM today.',
-        time: '5 hours ago',
-        type: 'info',
-        read: false
-      },
-      {
-        id: 3,
-        title: 'New announcement',
-        description: 'Company holiday list for 2026 is now available.',
-        time: '1 day ago',
-        type: 'warning',
-        read: true
-      }
-    ];
-    this.updateNotificationCount();
+  private subscribeToNotifications(): void {
+    // Sync with existing notifications and count
+    this.notifications = this.notificationService.getNotifications();
+    
+    // Watch for new notifications in real-time
+    this.notificationService.notifications$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(notification => {
+        this.notifications = [notification, ...this.notifications.slice(0, 9)]; // Keep last 10
+        // No need to manually update count if we subscribe to unreadCount$
+      });
+
+    this.notificationService.unreadCount$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(count => {
+        this.notificationCount = count;
+      });
   }
 
   private updateNotificationCount(): void {
-    this.notificationCount = this.notifications.filter(n => !n.read).length;
+    // Handled by service unreadCount$ now
   }
 
   markAllAsRead(): void {
-    this.notifications.forEach(n => (n.read = true));
-    this.updateNotificationCount();
+    this.notificationService.markAllAsRead();
   }
 
-  onNotificationClick(notification: Notification): void {
-    notification.read = true;
-    this.updateNotificationCount();
+  onNotificationClick(notification: AppNotification): void {
+    notification.isRead = true;
+    this.notificationCount = Math.max(0, this.notificationCount - 1);
   }
 
-  dismissNotification(notification: Notification, event: MouseEvent): void {
+  dismissNotification(notification: AppNotification, event: MouseEvent): void {
     event.stopPropagation();
     this.notifications = this.notifications.filter(n => n.id !== notification.id);
-    this.updateNotificationCount();
   }
 
   viewAllNotifications(): void {
     this.router.navigate(['/notifications']);
   }
 
-  getNotificationIcon(type: NotificationType): string {
-    switch (type) {
+  getNotificationIcon(type: string | any): string {
+    const t = (type || '').toLowerCase();
+    switch (t) {
       case 'success':
         return 'bi-check-circle';
       case 'warning':
         return 'bi-exclamation-triangle';
       case 'error':
         return 'bi-x-circle';
+      case 'info':
+        return 'bi-info-circle';
       default:
         return 'bi-info-circle';
     }

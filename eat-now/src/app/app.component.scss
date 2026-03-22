@@ -163,6 +163,7 @@ $large-desktop-breakpoint: 1536px;
 
   @include mobile {
     padding-top: $header-height-mobile;
+    padding-bottom: 90px !important;
   }
 
   &.no-padding {
@@ -184,20 +185,20 @@ $large-desktop-breakpoint: 1536px;
 .mobile-bottom-nav {
   position: fixed;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
   width: 100%;
-  max-width: 480px;
-  height: 70px;
+  height: auto;
+  min-height: 65px;
   background: var(--card-background);
   display: flex;
   align-items: center;
   justify-content: space-around;
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.08);
   z-index: 1000;
-  border-radius: 20px 20px 0 0;
   border-top: 1px solid var(--card-border);
-  padding: 0 10px;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 
   @media (max-width: 480px) {
     max-width: 100%;

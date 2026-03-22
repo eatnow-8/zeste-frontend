@@ -140,8 +140,13 @@ export class LoginComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Navigate to main application
-    this.router.navigate(['/core/dashboard']);
+    // Role-based redirection based on login response context
+    if (this.loginService.hasRole('TENANT') || this.loginService.hasRole('ROLE_TENANT')) {
+      this.router.navigate(['/core/tenant/complaints']);
+    } else {
+      // Navigate to main application dashboard for admin/staff roles
+      this.router.navigate(['/core/dashboard']);
+    }
   }
 
   /**

@@ -7,6 +7,7 @@ import { MaterialModule } from '../material/material.module';
 import { EnCommonTableComponent } from './en-common-table/en-common-table.component';
 import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CleanBreadcrumbPipe } from './breadcrumb/clean-breadcrumb.pipe';
 
 
@@ -22,13 +23,17 @@ import { CleanBreadcrumbPipe } from './breadcrumb/clean-breadcrumb.pipe';
     CommonModule,
     SharedRoutingModule,
     MaterialModule,
-    TranslateModule
+    TranslateModule,
+    FormsModule,
+    ReactiveFormsModule
   ],
   exports: [
     SidenavComponent,
     HeaderComponent,
     BreadcrumbComponent,
     TranslateModule,
+    FormsModule,
+    ReactiveFormsModule,
     CleanBreadcrumbPipe
   ]
 })

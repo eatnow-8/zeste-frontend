@@ -7,6 +7,7 @@ import { AppEnvironment } from './environment.model';
 export const environment: AppEnvironment = {
     production: false,
     envName: 'DEV',
+
     // apiBaseUrl: 'http://192.168.29.102:5000',
     //  uamApiBaseUrl: 'http://192.168.29.102:5000/uam',
     // zesteApiBaseUrl: 'http://192.168.29.102:5000/zestecore'
@@ -18,9 +19,9 @@ export const environment: AppEnvironment = {
 
 
 
-    apiBaseUrl: ' https://admissibly-nonspinose-aliza.ngrok-free.dev',
-    uamApiBaseUrl: ' https://admissibly-nonspinose-aliza.ngrok-free.dev/uam',
-    zesteApiBaseUrl: ' https://admissibly-nonspinose-aliza.ngrok-free.dev'
-
+    apiBaseUrl: 'https://admissibly-nonspinose-aliza.ngrok-free.dev',
+    uamApiBaseUrl: 'https://admissibly-nonspinose-aliza.ngrok-free.dev/uam',
+    zesteApiBaseUrl: 'https://admissibly-nonspinose-aliza.ngrok-free.dev',
+    wsBaseUrl: 'https://admissibly-nonspinose-aliza.ngrok-free.dev/ws'
 
 };

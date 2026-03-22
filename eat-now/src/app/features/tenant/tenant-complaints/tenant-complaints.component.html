@@ -4,9 +4,14 @@
             <i class="bi bi-arrow-left"></i>
         </button>
         <h1 class="app-title">{{ activeView === 'list' ? 'Complaints' : 'New Complaint' }}</h1>
-        <button class="icon-btn" (click)="refreshComplaints()" [disabled]="isLoading" *ngIf="activeView === 'list'">
-            <i class="bi bi-arrow-clockwise" [class.spinning]="isLoading"></i>
-        </button>
+        <div class="header-actions">
+            <button class="btn btn-primary btn-sm px-3 rounded-pill" (click)="showCreateForm()" *ngIf="activeView === 'list'">
+                <i class="bi bi-plus-lg me-1"></i> Report
+            </button>
+            <button class="icon-btn ms-2" (click)="refreshComplaints()" [disabled]="isLoading" *ngIf="activeView === 'list'">
+                <i class="bi bi-arrow-clockwise" [class.spinning]="isLoading"></i>
+            </button>
+        </div>
     </header>
 
     <div class="screen-content">
@@ -47,12 +52,26 @@
                             }}</span>
                     </div>
                 </div>
+
+                <!-- Empty State -->
+                <div class="empty-state py-5 text-center" *ngIf="!isLoading && filteredComplaints.length === 0">
+                    <div class="empty-icon-wrapper mb-3">
+                        <i class="bi bi-chat-square-text text-muted" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                    <p class="f-16-m mb-1">No complaints found</p>
+                    <p class="f-12-r text-muted mb-4">Have an issue? We're here to help.</p>
+                    <button class="btn btn-primary btn-sm px-4 rounded-pill" (click)="showCreateForm()">
+                        Raise Complaint
+                    </button>
+                </div>
             </div>
 
-            <!-- FAB -->
-            <button class="fab-btn" (click)="showCreateForm()">
-                <i class="bi bi-plus-lg"></i>
-            </button>
+            <!-- Bottom Sticky Action -->
+            <div class="bottom-sticky-action" *ngIf="activeView === 'list' && filteredComplaints.length > 0">
+                <button class="btn btn-primary w-100 py-3 rounded-pill shadow-lg" (click)="showCreateForm()">
+                    Raise New Complaint
+                </button>
+            </div>
         </ng-container>
 
         <!-- Create View -->

@@ -1,10 +1,14 @@
 import { Component, Inject, HostListener, OnInit } from '@angular/core';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { RoomService } from '../../../shared/services/room.service';
 import { BedsService } from '../../../shared/services/beds.service';
 import { RoomTypeService } from '../../../shared/services/room-type.service';
 import { FileService } from '../../../shared/services/file.service';
 import { ApiService } from '../../../common-library/services/api.service';
+import { ClientOnboardingService } from '../../../core/outlet-onboarding/services/client-onboarding.service';
+import { OtpDialogComponent } from '../../../core/outlet-onboarding/otp-dialog/otp-dialog.component';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -27,15 +31,16 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
+    MatNativeDateModule,
+    MatDatepickerModule,
     MatDialogModule,
     MatButtonModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
     MatSelectModule,
-    MatIconModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
-    MatCheckboxModule
+    MatCheckboxModule,
+    MatProgressSpinnerModule
   ]
 })
 export class TenantManagementModalComponent implements OnInit {
@@ -79,6 +84,9 @@ export class TenantManagementModalComponent implements OnInit {
   videoStream: MediaStream | null = null;
   capturedImageUrl: string | null = null;
   isUploading: boolean = false;
+  isEmailVerified: boolean = false;
+  verifyingEmail: boolean = false;
+  saving = false;
 
   constructor(
     public dialogRef: MatDialogRef<TenantManagementModalComponent>,
@@ -87,11 +95,69 @@ export class TenantManagementModalComponent implements OnInit {
     private roomService: RoomService,
     private bedsService: BedsService,
     private apiService: ApiService,
-    private fileService: FileService
+    private fileService: FileService,
+    private clientOnboardingService: ClientOnboardingService,
+    private snackBar: MatSnackBar,
+    private dialog: MatDialog
   ) {
     if (data?.tenant) {
       this.tenant = { ...data.tenant };
+      if (this.tenant.id) {
+        this.isEmailVerified = true; // Assume verified if editing
+      }
     }
+  }
+
+  verifyEmail() {
+    const email = this.tenant.email;
+    if (!email || !this.validateEmail(email)) {
+      this.snackBar.open('Please enter a valid email address first', 'Close', {
+        duration: 3000,
+        panelClass: ['warning-snackbar']
+      });
+      return;
+    }
+
+    this.verifyingEmail = true;
+    this.clientOnboardingService.sendOtp(email, 'EMAIL_VERIFY').subscribe({
+      next: (res) => {
+        this.verifyingEmail = false;
+        if (res.success) {
+          const dialogRef = this.dialog.open(OtpDialogComponent, {
+            width: '450px',
+            disableClose: true,
+            data: { email: email, purpose: 'EMAIL_VERIFY' }
+          });
+
+          dialogRef.afterClosed().subscribe((verified: any) => {
+            if (verified) {
+              this.isEmailVerified = true;
+              this.snackBar.open('Email verified successfully!', 'Close', {
+                duration: 3000,
+                panelClass: ['success-snackbar']
+              });
+            }
+          });
+        } else {
+          this.snackBar.open(res.message || 'Failed to send OTP', 'Close', {
+            duration: 3000,
+            panelClass: ['error-snackbar']
+          });
+        }
+      },
+      error: (err: any) => {
+        this.verifyingEmail = false;
+        this.snackBar.open(err.message || 'Failed to send OTP', 'Close', {
+          duration: 3000,
+          panelClass: ['error-snackbar']
+        });
+      }
+    });
+  }
+
+  private validateEmail(email: string): boolean {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
   }
 
   ngOnInit(): void {
@@ -284,7 +350,6 @@ export class TenantManagementModalComponent implements OnInit {
         emergencyContact: this.tenant.emergencyContact,
         address: this.tenant.address,
         idProofType: this.tenant.idProofType,
-        idProofFileName: this.tenant.idProofFileName, // Send the server filename
         veg: this.tenant.veg,
         stayType: this.tenant.stayType,
         roomTypeId: this.tenant.roomTypeId,

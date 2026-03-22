@@ -8,4 +8,5 @@ export interface AppEnvironment {
     apiBaseUrl: string;
     uamApiBaseUrl: string;
     zesteApiBaseUrl: string;
+    wsBaseUrl: string;
 }

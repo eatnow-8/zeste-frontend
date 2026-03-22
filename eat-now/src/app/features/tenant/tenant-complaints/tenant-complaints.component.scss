@@ -1,4 +1,41 @@
 .complaints-page {
+  .app-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: #fff;
+    border-bottom: 1px solid var(--card-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-color);
+      margin: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--brand-primary);
+      font-size: 1.25rem;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
   .status-summary-row {
     display: flex;
     gap: 12px;
@@ -156,27 +193,18 @@
     }
   }
 
-  .fab-btn {
+  .bottom-sticky-action {
     position: fixed;
-    bottom: 30px;
-    right: 30px;
-    width: 60px;
-    height: 60px;
-    border-radius: 30px;
-    background: var(--brand-primary);
-    color: #fff;
-    border: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    box-shadow: 0 10px 20px rgba(var(--brand-primary-rgb), 0.3);
-    cursor: pointer;
+    bottom: 24px;
+    left: 20px;
+    right: 20px;
     z-index: 99;
-    transition: transform 0.2s;
 
-    &:active {
-      transform: scale(0.9);
+    .btn {
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+      box-shadow: 0 10px 25px rgba(var(--brand-primary-rgb), 0.4);
     }
   }
 

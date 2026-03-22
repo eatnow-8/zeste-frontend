@@ -9,5 +9,6 @@ export const environment: AppEnvironment = {
     envName: 'QA',
     apiBaseUrl: 'http://3.216.48.104:5000',
     uamApiBaseUrl: 'http://3.216.48.104:5000/uam',
-    zesteApiBaseUrl: 'http://3.216.48.104:5000/zestecore'
+    zesteApiBaseUrl: 'http://3.216.48.104:5000/zestecore',
+    wsBaseUrl: 'http://3.216.48.104:5000/ws'
 };

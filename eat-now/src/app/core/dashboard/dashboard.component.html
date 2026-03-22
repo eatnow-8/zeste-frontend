@@ -22,6 +22,18 @@
       </mat-card-content>
     </mat-card>
 
+    <!-- Mobile Quick Access Icons (Navigation Hub) -->
+    <div class="mobile-quick-access" *ngIf="isMobileView">
+      <div class="quick-access-grid">
+        <div class="quick-access-item" *ngFor="let action of visibleQuickActions" (click)="navigateTo(action.route)">
+          <div class="action-icon">
+            <i [class]="'bi ' + action.icon"></i>
+          </div>
+          <span class="action-title">{{ action.title | translate }}</span>
+        </div>
+      </div>
+    </div>
+
     <!-- Total Residents Sparkline -->
     <mat-card class="chart-card issued-cards-card">
       <mat-card-header>

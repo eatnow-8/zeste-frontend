@@ -157,16 +157,16 @@ export class ClientOnboardingService {
     }
 
     /**
-     * Inquiry client onboarding by client ID
+     * Inquiry client onboarding by ID or Client ID
      * 
-     * @param clientId - The client ID to fetch
+     * @param identifier - Object containing 'id' or 'clientId'
      * @returns Observable with single onboarding record
      */
-    inquiryOnboarding(clientId: string): Observable<ClientOnboardingSingleResponse> {
+    inquiryOnboarding(identifier: { id?: string; clientId?: string }): Observable<ClientOnboardingSingleResponse> {
         const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_INQUIRY}`;
 
         const request: ClientOnboardingInquiryRequest = {
-            requestObject: clientId
+            requestObject: identifier
         };
 
         this.loadingSubject.next(true);

@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener } from '@angular/core';
+import { Router } from '@angular/router';
 import { LoginService } from '../../auth/login.service';
 import { ChartConfiguration, ChartData } from 'chart.js';
 
@@ -228,9 +229,28 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   };
 
+  isMobileView = window.innerWidth < 768;
+
+  quickActions = [
+    { title: 'NAV.TENANTS', icon: 'bi-people', route: '/core/tenant/management', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] },
+    { title: 'NAV.PAYMENTS', icon: 'bi-credit-card', route: '/core/finance/payments', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] },
+    { title: 'NAV.COMPLAINTS', icon: 'bi-chat-square-dots', route: '/core/operations/complaints', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'STAFF'] },
+    { title: 'NAV.MENU', icon: 'bi-basket', route: '/core/menu-list', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] },
+    { title: 'NAV.ANNOUNCEMENTS', icon: 'bi-megaphone', route: '/core/operations/announcements', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] },
+    { title: 'NAV.PAY_RENT', icon: 'bi-wallet2', route: '/core/tenant/pay-rent', roles: ['TENANT'] },
+    { title: 'NAV.COMPLAINTS', icon: 'bi-chat-dots', route: '/core/tenant/complaints', roles: ['TENANT'] },
+    { title: 'NAV.MENU', icon: 'bi-egg-fried', route: '/core/tenant/menu', roles: ['TENANT'] }
+  ];
+
+  @HostListener('window:resize')
+  onResize() {
+    this.isMobileView = window.innerWidth < 768;
+  }
+
   constructor(
     private loginService: LoginService,
-    private themeService: ThemeService
+    private themeService: ThemeService,
+    private router: Router
   ) { }
 
   ngOnInit(): void {
@@ -238,12 +258,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.setGreeting();
     this.syncChartColors();
 
-    // Update every minute for time and greeting consistency
     this.intervalId = setInterval(() => {
       this.currentDate = new Date();
       this.initializeUser();
       this.setGreeting();
     }, 60000);
+  }
+
+  get visibleQuickActions() {
+    const roles = this.loginService.getUserRoles().map(r => r.replace('ROLE_', '').toUpperCase());
+    return this.quickActions.filter(a => !a.roles || a.roles.some(r => roles.includes(r)));
+  }
+
+  navigateTo(route: string): void {
+    this.router.navigate([route]);
   }
 
   ngOnDestroy(): void {

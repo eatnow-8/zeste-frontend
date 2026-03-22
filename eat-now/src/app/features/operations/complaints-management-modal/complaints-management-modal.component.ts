@@ -21,11 +21,14 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
     description: '',
     tenantName: '',
     roomNumber: '',
-    attachmentNames: []
+    attachmentNames: [],
+    status: '',
+    actionTaken: ''
   };
 
   complaintTypes: ComplaintType[] = [];
   priorities: string[] = ['LOW', 'MEDIUM', 'HIGH'];
+  statuses: string[] = ['OPEN', 'IN_PROGRESS', 'CLOSED', 'ON_HOLD'];
   isSubmitting = false;
 
   // ===== Screen Detection =====
@@ -39,19 +42,21 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
 
   constructor(
     public dialogRef: MatDialogRef<ComplaintsManagementModalComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { issue?: any },
+    @Inject(MAT_DIALOG_DATA) public data: any,
     private complaintTypeService: ComplaintTypeService,
     private complaintService: ComplaintService,
     private apiService: ApiService,
     private fileService: FileService
   ) {
-    if (data.issue) {
+    if (data?.issue) {
       this.issue = { ...data.issue };
       if (data.issue.priority) this.issue.priority = data.issue.priority.toUpperCase();
 
       if (data.issue.imagePreview) {
         this.capturedImageUrl = data.issue.imagePreview;
       }
+      this.issue.status = data.issue.status || 'OPEN';
+      this.issue.actionTaken = data.issue.actionTaken || '';
     }
   }
 

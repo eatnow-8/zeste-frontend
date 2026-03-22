@@ -1,0 +1,140 @@
+<div class="onboarding-detail-container">
+    <!-- Header -->
+    <header class="detail-header">
+        <div class="header-left">
+            <button mat-icon-button (click)="goBack()" class="btn-back">
+                <i class="bi bi-arrow-left"></i>
+            </button>
+            <div class="header-title">
+                <h1>{{ onboardingData?.hostelName }}</h1>
+                <span class="client-id">Client ID: {{ onboardingData?.clientId }}</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <span class="status-badge" [class.status-active]="onboardingData?.active">
+                {{ onboardingData?.active ? 'ACTIVE' : 'INACTIVE' }}
+            </span>
+            <button mat-flat-button color="primary" class="btn-edit" (click)="onEdit()">
+                <i class="bi bi-pencil me-2"></i> Edit Onboarding
+            </button>
+        </div>
+    </header>
+
+    <!-- Loading State -->
+    <div class="loading-overlay" *ngIf="isLoading">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Fetching onboarding details...</p>
+    </div>
+
+    <!-- Content Grid -->
+    <div class="detail-content" *ngIf="!isLoading && onboardingData">
+        <div class="info-grid">
+            <!-- Left: Owner Section -->
+            <div class="info-column section-owner">
+                <mat-card class="detail-card">
+                    <mat-card-header>
+                        <mat-card-title>
+                            <i class="bi bi-person-badge me-2"></i> Owner Information
+                        </mat-card-title>
+                    </mat-card-header>
+                    <mat-card-content>
+                        <div class="info-item">
+                            <label>Full Name</label>
+                            <div class="value">{{ onboardingData.ownerFullName }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Email Address</label>
+                            <div class="value">{{ onboardingData.ownerEmail }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Phone Number</label>
+                            <div class="value">{{ onboardingData.ownerPhone }}</div>
+                        </div>
+                        <div class="info-divider"></div>
+                        <div class="info-item">
+                            <label>Aadhar Number</label>
+                            <div class="value">{{ onboardingData.aadharNumber || 'N/A' }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>PAN Number</label>
+                            <div class="value">{{ onboardingData.panNumber || 'N/A' }}</div>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+
+                <mat-card class="detail-card stats-card">
+                    <mat-card-content>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <label>Registration Date</label>
+                                <div class="value">{{ onboardingData.createdAt | date:'longDate' }}</div>
+                            </div>
+                            <div class="stat-item">
+                                <label>Created By</label>
+                                <div class="value">{{ onboardingData.createdBy }}</div>
+                            </div>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+            </div>
+
+            <!-- Right: Hostel/Facility Section -->
+            <div class="info-column section-hostel">
+                <mat-card class="detail-card">
+                    <mat-card-header>
+                        <mat-card-title>
+                            <i class="bi bi-building me-2"></i> Facility Details
+                        </mat-card-title>
+                    </mat-card-header>
+                    <mat-card-content>
+                        <div class="type-banner" [ngClass]="getHostelTypeClass(onboardingData.hostelType)">
+                            <i class="bi" 
+                               [ngClass]="onboardingData.hostelType === 'BOYS' ? 'bi-gender-male' : onboardingData.hostelType === 'GIRLS' ? 'bi-gender-female' : 'bi-people'"></i>
+                            {{ onboardingData.hostelType }} HOSTEL
+                        </div>
+                        
+                        <div class="info-group">
+                            <div class="info-item full">
+                                <label>Address</label>
+                                <div class="value address">
+                                    {{ onboardingData.addressLine1 }}<br>
+                                    {{ onboardingData.addressLine2 ? onboardingData.addressLine2 + ', ' : '' }}
+                                    {{ onboardingData.city }}, {{ onboardingData.state }} - {{ onboardingData.pincode }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-divider"></div>
+                        
+                        <div class="info-group half">
+                            <div class="info-item">
+                                <label>Property Ownership</label>
+                                <div class="value">{{ onboardingData.propertyOwnership }}</div>
+                            </div>
+                            <div class="info-item">
+                                <label>FSSAI License</label>
+                                <div class="value highlight">{{ onboardingData.foodLicenseFssai || 'MISSING' }}</div>
+                            </div>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+
+                <!-- Hostel Photos -->
+                <mat-card class="detail-card photo-card" *ngIf="onboardingData.hostelPhotos && onboardingData.hostelPhotos.length > 0">
+                    <mat-card-header>
+                        <mat-card-title>
+                            <i class="bi bi-images me-2"></i> Infrastructure Photos
+                        </mat-card-title>
+                    </mat-card-header>
+                    <mat-card-content>
+                        <div class="photo-gallery">
+                            <div class="photo-item" *ngFor="let photo of onboardingData.hostelPhotos">
+                                <img [src]="photo" alt="Hostel Photo">
+                            </div>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+            </div>
+        </div>
+    </div>
+</div>

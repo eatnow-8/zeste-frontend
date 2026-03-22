@@ -63,6 +63,7 @@ export interface ClientOnboardingResponseData {
     aadharNumber?: string;
     panNumber?: string;
     addressLine1?: string;
+    addressLine2?: string;
     city?: string;
     state?: string;
     pincode?: string;
@@ -70,6 +71,8 @@ export interface ClientOnboardingResponseData {
     foodLicenseFssai?: string | null;
     hostelPhotos?: string[];
     termsAndConditionsAccepted?: boolean;
+    parentClientId?: string | null;
+    childClientId?: string | null;
     active?: boolean;
     createdAt?: string;
     createdBy?: string;
@@ -146,7 +149,10 @@ export interface ClientOnboardingUpdateRequest {
  * Client Onboarding Inquiry Request
  */
 export interface ClientOnboardingInquiryRequest {
-    requestObject: string; // The clientId
+    requestObject: {
+        id?: string;
+        clientId?: string;
+    };
 }
 
 export type ClientOnboardingSingleResponse = ApiBaseResponse<ClientOnboardingResponseData>;

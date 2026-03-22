@@ -185,6 +185,102 @@ $border-color: var(--card-border);
 }
 
 // ======================================================
+// Preference Dropdown Styling
+// ======================================================
+.preference-wrapper {
+  margin-right: 4px;
+
+  .preference-field {
+    width: auto;
+    min-width: 140px;
+
+    @include tablet {
+      min-width: 120px;
+    }
+
+    @include mobile {
+      min-width: 40px;
+    }
+
+    ::ng-deep {
+      .mat-mdc-text-field-wrapper {
+        height: 38px !important;
+        padding: 0 12px !important;
+        background: var(--slate-100) !important;
+        border-radius: 4px !important;
+        border: 1px solid transparent !important;
+        transition: all 0.2s ease !important;
+
+        &:hover {
+          background: var(--slate-200) !important;
+          border-color: var(--brand-primary-light) !important;
+        }
+      }
+
+      .mat-mdc-form-field-flex {
+        height: 38px !important;
+        align-items: center !important;
+      }
+
+      .mat-mdc-form-field-infix {
+        padding: 0 !important;
+        min-height: auto !important;
+        width: auto !important;
+      }
+
+      .mat-mdc-form-field-subscript-wrapper {
+        display: none !important;
+      }
+
+      .mat-mdc-select-value {
+        max-width: none !important;
+      }
+
+      .mat-mdc-select-arrow-wrapper {
+        transform: translateY(0) !important;
+      }
+    }
+  }
+
+  .pref-trigger {
+    display: flex;
+    align-items: center;
+    color: var(--slate-800);
+    font-size: 13px;
+    font-weight: 600;
+
+    i {
+      font-size: 16px;
+      color: var(--brand-primary);
+    }
+  }
+}
+
+::ng-deep .preference-panel {
+  margin-top: 8px !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--card-border) !important;
+
+  .mat-mdc-option {
+    min-height: 44px !important;
+    font-size: 13px !important;
+
+    &:hover {
+      background: var(--surface-hover) !important;
+    }
+
+    &.mdc-list-item--selected {
+      background: var(--surface-active) !important;
+      .mdc-list-item__primary-text {
+        color: var(--brand-primary) !important;
+        font-weight: 600 !important;
+      }
+    }
+  }
+}
+
+// ======================================================
 // Circular icon buttons (quick action + notification + toggle)
 // ======================================================
 .action-btn {
