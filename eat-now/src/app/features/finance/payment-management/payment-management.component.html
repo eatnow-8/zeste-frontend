@@ -36,20 +36,20 @@
       <div class="table-container mat-elevation-z0">
         <table mat-table [dataSource]="pagedPayments" class="mat-mdc-table" role="table" aria-label="Payments">
 
-          <!-- Tenant Column -->
-          <ng-container matColumnDef="tenantName">
-            <th mat-header-cell *matHeaderCellDef>Tenant</th>
+          <!-- Reference Number Column -->
+          <ng-container matColumnDef="referenceNumber">
+            <th mat-header-cell *matHeaderCellDef>Ref No</th>
             <td mat-cell *matCellDef="let p" class="f-14-m">
-              <span class="text-truncate-cell" [title]="p.tenantName">
-                {{ p.tenantName }}
+              <span class="text-truncate-cell" [title]="p.referenceNumber">
+                {{ p.referenceNumber }}
               </span>
             </td>
           </ng-container>
-
-          <!-- Room Column -->
-          <ng-container matColumnDef="roomNumber">
-            <th mat-header-cell *matHeaderCellDef>Room</th>
-            <td mat-cell *matCellDef="let p" class="f-14-m">{{ p.roomNumber }}</td>
+          
+          <!-- Tenant ID Column -->
+          <ng-container matColumnDef="tenantId">
+            <th mat-header-cell *matHeaderCellDef>Tenant ID</th>
+            <td mat-cell *matCellDef="let p" class="f-14-m">{{ p.tenantId }}</td>
           </ng-container>
 
           <!-- Amount Column -->
@@ -58,26 +58,26 @@
             <td mat-cell *matCellDef="let p" class="f-14-m">₹{{ p.amount | number: '1.0-0' }}</td>
           </ng-container>
 
-          <!-- Type Column -->
-          <ng-container matColumnDef="paymentType">
-            <th mat-header-cell *matHeaderCellDef>Type</th>
+          <!-- Channel Column (Method) -->
+          <ng-container matColumnDef="paymentChannel">
+            <th mat-header-cell *matHeaderCellDef>Channel</th>
             <td mat-cell *matCellDef="let p" class="f-14-r text-capitalize">
-              <span class="text-truncate-cell">{{ p.paymentType }}</span>
+              <span class="text-truncate-cell">{{ p.paymentChannel }}</span>
             </td>
           </ng-container>
 
-          <!-- Due Date Column -->
-          <ng-container matColumnDef="dueDate">
-            <th mat-header-cell *matHeaderCellDef>Due Date</th>
-            <td mat-cell *matCellDef="let p" class="f-14-r">{{ p.dueDate | date: 'MMM d, y' }}</td>
+          <!-- Mode Column (Type) -->
+          <ng-container matColumnDef="paymentMode">
+            <th mat-header-cell *matHeaderCellDef>Mode</th>
+            <td mat-cell *matCellDef="let p" class="f-14-r text-capitalize">
+              <span class="text-truncate-cell">{{ p.paymentMode }}</span>
+            </td>
           </ng-container>
 
-          <!-- Method Column -->
-          <ng-container matColumnDef="paymentMethod">
-            <th mat-header-cell *matHeaderCellDef>Method</th>
-            <td mat-cell *matCellDef="let p" class="f-14-r text-capitalize">
-              <span class="text-truncate-cell">{{ p.paymentMethod || '-' }}</span>
-            </td>
+          <!-- Created At Column -->
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef>Date</th>
+            <td mat-cell *matCellDef="let p" class="f-14-r">{{ p.createdAt | date: 'MMM d, y, h:mm a' }}</td>
           </ng-container>
 
           <!-- Status Column -->
@@ -85,10 +85,9 @@
             <th mat-header-cell *matHeaderCellDef>Status</th>
             <td mat-cell *matCellDef="let p">
               <span class="status-pill" [ngClass]="{
-                  'status-pending': p.status === 'Pending',
-                  'status-paid': p.status === 'Paid',
-                  'status-overdue': p.status === 'Overdue',
-                  'status-waived': p.status === 'Waived'
+                  'status-pending': p.status === 'PENDING',
+                  'status-paid': p.status === 'SUCCESS',
+                  'status-overdue': p.status === 'FAILED'
                 }">
                 <span class="status-dot"></span>
                 <span class="status-text">{{ p.status }}</span>
@@ -131,17 +130,16 @@
     <!-- Mobile: Card View -->
     <div class="mobile-cards">
       <div *ngFor="let p of pagedPayments; trackBy: trackById" class="mobile-card">
-        <!-- Header: Tenant + status -->
+        <!-- Header: Ref No + status -->
         <div class="mobile-card-header d-flex justify-content-between align-items-start">
           <div class="payment-title f-16-m fw-semibold">
-            {{ p.tenantName }}
+            {{ p.referenceNumber }}
           </div>
 
           <span class="status-pill" [ngClass]="{
-              'status-pending': p.status === 'Pending',
-              'status-paid': p.status === 'Paid',
-              'status-overdue': p.status === 'Overdue',
-              'status-waived': p.status === 'Waived'
+              'status-pending': p.status === 'PENDING',
+              'status-paid': p.status === 'SUCCESS',
+              'status-overdue': p.status === 'FAILED'
             }">
             <span class="status-dot"></span>
             {{ p.status }}
@@ -151,8 +149,8 @@
         <!-- Body: details with label left, value right -->
         <div class="mobile-card-body">
           <p class="f-14-r info-row">
-            <span class="info-label"><strong>Room No:</strong></span>
-            <span class="info-value">{{ p.roomNumber || '-' }}</span>
+            <span class="info-label"><strong>Tenant ID:</strong></span>
+            <span class="info-value">{{ p.tenantId || '-' }}</span>
           </p>
           <p class="f-14-r info-row">
             <span class="info-label"><strong>Amount:</strong></span>
@@ -161,21 +159,21 @@
             </span>
           </p>
           <p class="f-14-r info-row">
-            <span class="info-label"><strong>Payment Type:</strong></span>
+            <span class="info-label"><strong>Mode:</strong></span>
             <span class="info-value">
-              {{ p.paymentType || '-' }}
+              {{ p.paymentMode || '-' }}
             </span>
           </p>
           <p class="f-14-r info-row">
-            <span class="info-label"><strong>Due Date:</strong></span>
+            <span class="info-label"><strong>Date:</strong></span>
             <span class="info-value">
-              {{ p.dueDate | date: 'MMM d, y' }}
+              {{ p.createdAt | date: 'MMM d, y' }}
             </span>
           </p>
           <p class="f-14-r info-row">
-            <span class="info-label"><strong>Method:</strong></span>
+            <span class="info-label"><strong>Channel:</strong></span>
             <span class="info-value">
-              {{ p.paymentMethod || '-' }}
+              {{ p.paymentChannel || '-' }}
             </span>
           </p>
         </div>

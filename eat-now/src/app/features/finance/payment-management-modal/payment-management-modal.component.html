@@ -12,26 +12,23 @@
   <div class="modal-body">
     <form #paymentForm="ngForm">
       <div class="row g-3">
-        <!-- Tenant Name -->
+        <!-- Reference Number -->
         <div class="col-12 col-md-6">
-          <mat-label class="required">Tenant Name</mat-label>
+          <mat-label class="required">Reference Number</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <input matInput [(ngModel)]="payment.tenantName" name="tenantName" #tenantName="ngModel" required
-              minlength="3" maxlength="100" pattern="^[a-zA-Z ]*$" placeholder="John Doe" />
-            <mat-error *ngIf="tenantName.errors?.['required']">Tenant name is required</mat-error>
-            <mat-error *ngIf="tenantName.errors?.['minlength']">Min 3 characters required</mat-error>
-            <mat-error *ngIf="tenantName.errors?.['pattern']">Only letters and spaces allowed</mat-error>
+            <input matInput [(ngModel)]="payment.referenceNumber" name="referenceNumber" #referenceNumber="ngModel" required
+              minlength="3" maxlength="100" placeholder="CASH-101" />
+            <mat-error *ngIf="referenceNumber.errors?.['required']">Reference number is required</mat-error>
           </mat-form-field>
         </div>
 
-        <!-- Room Number -->
+        <!-- Tenant ID -->
         <div class="col-12 col-md-6">
-          <mat-label class="required">Room Number</mat-label>
+          <mat-label class="required">Tenant ID</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <input matInput [(ngModel)]="payment.roomNumber" name="roomNumber" #roomNumber="ngModel" required
-              minlength="1" maxlength="10" pattern="^[a-zA-Z0-9-]*$" placeholder="101" />
-            <mat-error *ngIf="roomNumber.errors?.['required']">Room number is required</mat-error>
-            <mat-error *ngIf="roomNumber.errors?.['pattern']">Alpha-numeric characters only</mat-error>
+            <input matInput [(ngModel)]="payment.tenantId" name="tenantId" #tenantId="ngModel" required
+              minlength="1" maxlength="50" placeholder="TEN-001" />
+            <mat-error *ngIf="tenantId.errors?.['required']">Tenant ID is required</mat-error>
           </mat-form-field>
         </div>
 
@@ -47,28 +44,25 @@
           </mat-form-field>
         </div>
 
-        <!-- Payment Type -->
+        <!-- Payment Mode -->
         <div class="col-12 col-md-6">
-          <mat-label class="required">Payment Type</mat-label>
+          <mat-label class="required">Payment Mode</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <mat-select [(ngModel)]="payment.paymentType" name="paymentType" #paymentType="ngModel" required>
-              <mat-option value="Rent">Rent</mat-option>
-              <mat-option value="Deposit">Deposit</mat-option>
-              <mat-option value="Utility">Utility</mat-option>
-              <mat-option value="Maintenance">Maintenance</mat-option>
-              <mat-option value="Other">Other</mat-option>
+            <mat-select [(ngModel)]="payment.paymentMode" name="paymentMode" #paymentMode="ngModel" required>
+              <mat-option value="OFFLINE">Offline</mat-option>
+              <mat-option value="ONLINE">Online</mat-option>
             </mat-select>
-            <mat-error *ngIf="paymentType.errors?.['required']">Payment type is required</mat-error>
+            <mat-error *ngIf="paymentMode.errors?.['required']">Payment mode is required</mat-error>
           </mat-form-field>
         </div>
 
-        <!-- Due Date -->
+        <!-- Payment Date (createdAt) -->
         <div class="col-12 col-md-6">
-          <mat-label class="required">Due Date</mat-label>
+          <mat-label class="required">Payment Date</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <input matInput [matDatepicker]="dueDatePicker" [(ngModel)]="payment.dueDate" name="dueDate" required />
-            <mat-datepicker-toggle matIconSuffix [for]="dueDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #dueDatePicker></mat-datepicker>
+            <input matInput [matDatepicker]="createdDatePicker" [(ngModel)]="payment.createdAt" name="createdAt" required />
+            <mat-datepicker-toggle matIconSuffix [for]="createdDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #createdDatePicker></mat-datepicker>
           </mat-form-field>
         </div>
 
@@ -77,36 +71,23 @@
           <mat-label>Status</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
             <mat-select [(ngModel)]="payment.status" name="status">
-              <mat-option value="Pending">Pending</mat-option>
-              <mat-option value="Paid">Paid</mat-option>
-              <mat-option value="Overdue">Overdue</mat-option>
-              <mat-option value="Waived">Waived</mat-option>
+              <mat-option value="PENDING">Pending</mat-option>
+              <mat-option value="SUCCESS">Success</mat-option>
+              <mat-option value="FAILED">Failed</mat-option>
             </mat-select>
           </mat-form-field>
         </div>
 
-        <!-- Payment Method -->
+        <!-- Payment Channel -->
         <div class="col-12 col-md-6">
-          <mat-label>Payment Method</mat-label>
+          <mat-label>Payment Channel</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <mat-select [(ngModel)]="payment.paymentMethod" name="paymentMethod" placeholder="Select method">
-              <mat-option value="">-- None --</mat-option>
-              <mat-option value="Cash">Cash</mat-option>
-              <mat-option value="Bank Transfer">Bank Transfer</mat-option>
-              <mat-option value="Credit Card">Credit Card</mat-option>
-              <mat-option value="Online Payment">Online Payment</mat-option>
-              <mat-option value="Check">Check</mat-option>
+            <mat-select [(ngModel)]="payment.paymentChannel" name="paymentChannel" placeholder="Select channel">
+              <mat-option value="CASH">Cash</mat-option>
+              <mat-option value="UPI">UPI</mat-option>
+              <mat-option value="BANK_TRANSFER">Bank Transfer</mat-option>
+              <mat-option value="CARD">Card</mat-option>
             </mat-select>
-          </mat-form-field>
-        </div>
-
-        <!-- Notes -->
-        <div class="col-12">
-          <mat-label>Notes</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
-            <textarea matInput rows="4" [(ngModel)]="payment.notes" name="notes" #notes="ngModel" maxlength="500"
-              placeholder="Any additional information..."></textarea>
-            <mat-error *ngIf="notes.errors?.['maxlength']">Max 500 characters allowed</mat-error>
           </mat-form-field>
         </div>
       </div>

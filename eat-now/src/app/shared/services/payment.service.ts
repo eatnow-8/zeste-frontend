@@ -54,13 +54,28 @@ export class PaymentService {
         return this.apiService.doPost(APIPath.PAYMENT_VERIFY, payload);
     }
 
-    getPaymentStatus(id: string): Observable<any> {
+    getAllPayments(page: number, size: number, preference: string = 'YOURS'): Observable<any> {
+        const payload = {
+            requestObject: {
+                page: page,
+                size: size
+            },
+            preference: preference
+        };
+        return this.apiService.doPost(APIPath.PAYMENT_GET_ALL, payload);
+    }
+
+    getPaymentInquiry(id: string): Observable<any> {
         const payload = {
             requestObject: {
                 id: id
             }
         };
         return this.apiService.doPost(APIPath.PAYMENT_INQUIRY, payload);
+    }
+
+    getPaymentStatus(id: string): Observable<any> {
+        return this.getPaymentInquiry(id);
     }
 
     verifyRazorpayKeys(keyId: string, keySecret: string): Observable<any> {

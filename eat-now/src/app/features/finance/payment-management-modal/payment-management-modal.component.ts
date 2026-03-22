@@ -8,14 +8,14 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 })
 export class PaymentManagementModalComponent {
   payment = {
-    tenantName: '',
-    roomNumber: '',
+    referenceNumber: '',
+    tenantId: '',
     amount: null,
-    paymentType: 'Rent',
-    dueDate: new Date(),
-    status: 'Pending',
-    paymentMethod: '',
-    notes: ''
+    paymentMode: 'OFFLINE',
+    createdAt: new Date(),
+    status: 'PENDING',
+    paymentChannel: 'CASH',
+    initiatedBy: 'ADMIN_PANEL'
   };
 
   constructor(
@@ -24,9 +24,9 @@ export class PaymentManagementModalComponent {
   ) {
     if (data?.payment) {
       this.payment = { ...data.payment };
-      // Ensure dueDate is a Date object
-      if (this.payment.dueDate && !(this.payment.dueDate instanceof Date)) {
-        this.payment.dueDate = new Date(this.payment.dueDate);
+      // Ensure createdAt is a Date object
+      if (this.payment.createdAt && !(this.payment.createdAt instanceof Date)) {
+        this.payment.createdAt = new Date(this.payment.createdAt);
       }
     }
   }
@@ -36,10 +36,9 @@ export class PaymentManagementModalComponent {
   }
 
   onSave(): void {
-    // Optional: Convert dueDate to ISO string or format as needed
     const result = {
       ...this.payment,
-      dueDate: this.payment.dueDate ? new Date(this.payment.dueDate).toISOString().split('T')[0] : null
+      createdAt: this.payment.createdAt ? new Date(this.payment.createdAt).toISOString() : null
     };
     this.dialogRef.close(result);
   }
