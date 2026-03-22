@@ -37,7 +37,7 @@ export class PaymentManagementComponent implements OnInit {
 
   // Data
   public pagedPayments: PaymentItem[] = [];
-  public displayedColumns: string[] = ['referenceNumber', 'tenantId', 'amount', 'paymentChannel', 'paymentMode', 'createdAt', 'status', 'actions'];
+  public displayedColumns: string[] = ['tenantId', 'amount', 'paymentChannel', 'paymentMode', 'createdAt', 'status', 'actions'];
 
   constructor(
     private dialog: MatDialog,
