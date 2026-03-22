@@ -121,14 +121,13 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
                 }
             } else {
                 this.snackBar.open('Recording offline payment...', 'Close', { duration: 2000 });
-                // Offline mode - Use the ledger update API with full details
-                const offlineDetails = {
-                    paymentMethod: result.offlineMethod,
-                    transactionId: result.transactionId,
-                    remarks: result.referenceNote
-                };
-
-                const updateResponse = await this.ledgerService.updateLedger(ledger.id, result.amount, offlineDetails).toPromise();
+                // Use the new payment offline API
+                const updateResponse = await this.paymentService.recordOfflinePayment(
+                    ledger.id,
+                    result.amount,
+                    result.offlineMethod || 'CASH',
+                    result.transactionId || 'OFFLINE-' + Date.now()
+                ).toPromise();
 
                 if (updateResponse && (updateResponse.success || updateResponse.status === 200)) {
                     this.snackBar.open('Offline payment recorded successfully!', 'Close', { duration: 3000 });

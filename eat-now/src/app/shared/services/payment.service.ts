@@ -74,6 +74,18 @@ export class PaymentService {
         return this.apiService.doPost(APIPath.PAYMENT_INQUIRY, payload);
     }
 
+    recordOfflinePayment(ledgerId: string, amount: number, paymentChannel: string, referenceNumber: string): Observable<any> {
+        const payload = {
+            requestObject: {
+                ledgerId: ledgerId,
+                amount: amount,
+                paymentChannel: paymentChannel,
+                referenceNumber: referenceNumber
+            }
+        };
+        return this.apiService.doPost(APIPath.PAYMENT_OFFLINE, payload);
+    }
+
     getPaymentStatus(id: string): Observable<any> {
         return this.getPaymentInquiry(id);
     }

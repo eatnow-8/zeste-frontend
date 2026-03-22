@@ -3,6 +3,9 @@
 .modal-slide-in {
     background: #ffffff;
     border-radius: 4px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
 }
 
@@ -10,6 +13,7 @@
     background-color: #F9FAFB;
     padding: 16px 24px;
     border-bottom: 1px solid #EAECF0;
+    flex-shrink: 0;
 
     h2 {
         color: #101828;
@@ -21,13 +25,16 @@
 
 .modal-body {
     padding: 32px !important;
-    overflow-x: hidden; // Prevent horizontal scrollbars from appearing as "bold lines"
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
 }
 
 .modal-footer {
     padding: 16px 24px;
     border-top: 1px solid #EAECF0;
     background-color: #ffffff;
+    flex-shrink: 0;
     display: flex;
     justify-content: flex-end;
     gap: 12px;

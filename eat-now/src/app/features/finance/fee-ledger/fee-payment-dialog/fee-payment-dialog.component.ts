@@ -6,7 +6,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 export interface PaymentDialogResult {
     amount: number;
     paymentMode: 'ONLINE' | 'OFFLINE';
-    offlineMethod?: 'CASH' | 'UPI' | 'BANK';
+    offlineMethod?: 'CASH' | 'UPI' | 'BANK_TRANSFER';
     transactionId?: string;
     referenceNote?: string;
 }
