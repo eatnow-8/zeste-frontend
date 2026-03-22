@@ -36,10 +36,14 @@
       <div class="table-container mat-elevation-z0">
         <table mat-table [dataSource]="pagedPayments" class="mat-mdc-table" role="table" aria-label="Payments">
 
-          <!-- Tenant ID Column -->
-          <ng-container matColumnDef="tenantId">
-            <th mat-header-cell *matHeaderCellDef>Tenant ID</th>
-            <td mat-cell *matCellDef="let p" class="f-14-m">{{ p.tenantId }}</td>
+          <!-- Tenant Name Column -->
+          <ng-container matColumnDef="tenantName">
+            <th mat-header-cell *matHeaderCellDef>Tenant</th>
+            <td mat-cell *matCellDef="let p" class="f-14-m">
+              <span class="text-truncate-cell" [title]="p.tenantName || p.tenantId">
+                {{ p.tenantName || 'Unknown' }}
+              </span>
+            </td>
           </ng-container>
 
           <!-- Amount Column -->
@@ -123,7 +127,7 @@
         <!-- Header: Ref No + status -->
         <div class="mobile-card-header d-flex justify-content-between align-items-start">
           <div class="payment-title f-16-m fw-semibold">
-            {{ p.tenantId }}
+            {{ p.tenantName || 'Unknown' }}
           </div>
 
           <span class="status-pill" [ngClass]="{

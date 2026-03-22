@@ -18,6 +18,7 @@ export interface PaymentItem {
   referenceNumber: string;
   status: string;
   tenantId: string;
+  tenantName: string | null;
 }
 
 @Component({
@@ -37,7 +38,7 @@ export class PaymentManagementComponent implements OnInit {
 
   // Data
   public pagedPayments: PaymentItem[] = [];
-  public displayedColumns: string[] = ['tenantId', 'amount', 'paymentChannel', 'paymentMode', 'createdAt', 'status', 'actions'];
+  public displayedColumns: string[] = ['tenantName', 'amount', 'paymentChannel', 'paymentMode', 'createdAt', 'status', 'actions'];
 
   constructor(
     private dialog: MatDialog,
