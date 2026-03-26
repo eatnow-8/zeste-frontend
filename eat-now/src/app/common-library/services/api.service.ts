@@ -32,6 +32,7 @@ export class ApiService {
     });
   }
 
+  /** Returns true if the browser currently has a network connection. */
   isOnline(): boolean {
     return this.onlineStatus;
   }
@@ -49,27 +50,7 @@ export class ApiService {
     return headers;
   }
 
-  // public getBaseURL(): string {
-  //   const baseUrl = window.location.href.split('/#/')[0];
-  //   if (baseUrl.includes('localhost')) {
-  //     if (baseUrl.endsWith('4200') || baseUrl.endsWith('4300')) {
-  //       return 'http://192.168.1.5:8085';
-
-  //     }
-  //     if (baseUrl.endsWith('4500') || baseUrl.endsWith('4600')) {
-  //       return 'https://cards-qa.toucanint.com/toucan';
-  //     }
-  //   }
-  //   if (baseUrl.startsWith('http://192.168.1.5:8085') || baseUrl.startsWith('https://cust-onb-dev.toucanint.com')) {
-  //     return 'https://cards-dev.toucanint.com/toucan';
-  //   }
-  //   if (baseUrl.startsWith('https://cards-qa.toucanint.com') || baseUrl.startsWith('https://cust-onb-qa.toucanint.com')) {
-  //     return 'https://cards-qa.toucanint.com/toucan';
-  //   }
-  //   return baseUrl; // Fallback
-  // }
-
-
+  /** Returns the base API URL from the current environment configuration. */
   public getBaseURL(): string {
     return environment.apiBaseUrl;
   }
@@ -78,22 +59,26 @@ export class ApiService {
 
 
 
+  /** Performs an unauthenticated GET request to the given path. */
   public doPostGetWithoutToken(endPath: string): Observable<any> {
     const apiURL = this.getBaseURL() + endPath;
     return this.http.get(apiURL, { headers: this.createHttpOptions() });
   }
 
+  /** Performs an unauthenticated POST request to the given API path. */
   public doPostWithOutToken(endPath: APIPath, obj: any): Observable<any> {
     const apiURL = this.getBaseURL() + endPath;
     return this.http.post(apiURL, JSON.stringify(obj), { headers: this.createHttpOptions() })
       .pipe(catchError(err => this.handleError(err, endPath, obj)));
   }
 
+  /** Performs an authenticated GET request to the given path. */
   public doPostGet(endPath: string): Observable<any> {
     const apiURL = this.getBaseURL() + endPath;
     return this.http.get(apiURL, { headers: this.createHttpOptions(true) });
   }
 
+  /** Posts a file path to the API and returns the response as a downloadable Blob. */
   public downloadFile(endPath: APIPath, filePath: any): Observable<Blob> {
     const apiURL = this.getBaseURL() + endPath;
     const httpOptions = {
@@ -103,6 +88,7 @@ export class ApiService {
     return this.http.post(apiURL, filePath, httpOptions) as Observable<Blob>;
   }
 
+  /** Performs an authenticated POST request; shows an offline warning if no network is available. */
   public doPost(endPath: APIPath, obj: any): Observable<any> {
     if (!this.isOnline()) {
       this.openSnackBar('You are offline. Please check your internet connection.', 'WARN', 3000);
@@ -116,6 +102,7 @@ export class ApiService {
 
 
 
+  /** Performs an authenticated multipart POST request using FormData. */
   doPostParams(endPath: APIPath, formData: FormData): Observable<any> {
     let token: string;
     token = sessionStorage.getItem('zeste_access_token')!;
@@ -131,6 +118,7 @@ export class ApiService {
     return this.http.post(`${apiURL}`, formData, { headers: httpOptions }).pipe(catchError(err => this.handleError(err, endPath, formData)))
   }
 
+  /** Handles HTTP errors; transparently retries the request once after refreshing a 401 token. */
   public handleError(httpErrorResponse: HttpErrorResponse, endPath: APIPath, obj: any): Observable<any> {
     if (httpErrorResponse.status === 401) {
       return this.refreshToken(APIPath.REFRESH_TOKEN).pipe(
@@ -165,6 +153,7 @@ export class ApiService {
     }
   }
 
+  /** Displays a styled toast notification via the Material snack bar. */
   public openSnackBar(message: string, type: string, duration: number = 2500, vPosition: any = 'bottom', hPosition: any = 'right') {
     const config = new MatSnackBarConfig();
     config.politeness = 'assertive';
@@ -178,10 +167,12 @@ export class ApiService {
 
 
 
+  /** Programmatically dismisses the currently visible snack bar notification. */
   public closeNotification() {
     this.snackBar.dismiss();
   }
 
+  /** Requests a new access token from the server using the stored refresh token. */
   public refreshToken(endPath: string): Observable<any> {
     const refreshToken = sessionStorage.getItem('refresh-token')!;
     const apiURL = this.getBaseURL() + endPath;

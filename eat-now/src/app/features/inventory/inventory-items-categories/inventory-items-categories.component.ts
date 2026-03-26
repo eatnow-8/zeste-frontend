@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { InventoryItemsCategoriesModalComponent } from '../inventory-items-categories-modal/inventory-items-categories-modal.component';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 
 export type CategoryStatusFilter = 'All' | 'Active' | 'Inactive';
 
@@ -32,7 +33,7 @@ export class InventoryItemsCategoriesComponent implements OnInit {
   public pagedCategories: InventoryCategory[] = [];
   public displayedColumns: string[] = ['name', 'parent', 'description', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog) { }
+  constructor(private dialog: MatDialog, private confirmService: ConfirmService) { }
 
   ngOnInit(): void {
     // Seed sample category data
@@ -275,11 +276,13 @@ export class InventoryItemsCategoriesComponent implements OnInit {
   }
 
   onDeleteCategory(category: InventoryCategory): void {
-    if (confirm(`Delete category "${category.name}"?`)) {
-      this.allCategories = this.allCategories.filter(
-        c => c.id !== category.id
-      );
-      this.applyAllFilters();
-    }
+    this.confirmService.confirmDelete(category.name).subscribe(confirmed => {
+      if (confirmed) {
+        this.allCategories = this.allCategories.filter(
+          c => c.id !== category.id
+        );
+        this.applyAllFilters();
+      }
+    });
   }
 }

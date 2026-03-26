@@ -6,6 +6,7 @@ import { Subject } from 'rxjs';
 import { takeUntil, finalize } from 'rxjs/operators';
 import { UamService } from '../services/uam.service';
 import { UamRole } from '../models/uam.models';
+import { ConfirmService } from '../../shared/services/confirm.service';
 
 @Component({
   selector: 'app-roles',
@@ -34,7 +35,8 @@ export class RolesComponent implements OnInit, OnDestroy {
     private uamService: UamService,
     private snackBar: MatSnackBar,
     private dialog: MatDialog,
-    public router: Router
+    public router: Router,
+    private confirmService: ConfirmService
   ) { }
 
   ngOnInit(): void {
@@ -147,9 +149,11 @@ export class RolesComponent implements OnInit, OnDestroy {
   }
 
   onDeleteRole(role: UamRole): void {
-    if (confirm(`Are you sure you want to delete role "${role.roleName}"?`)) {
-      // API call to delete coming soon
-      this.snackBar.open('Delete functionality coming soon', 'Close', { duration: 2000 });
-    }
+    this.confirmService.confirmDelete(role.roleName).subscribe(confirmed => {
+      if (confirmed) {
+        // API call to delete coming soon
+        this.snackBar.open('Delete functionality coming soon', 'Close', { duration: 2000 });
+      }
+    });
   }
 }

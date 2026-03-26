@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
 import { LedgerService } from '../../../shared/services/ledger.service';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { TenantFeeLedger } from '../../../shared/models/ledger.model';
@@ -11,7 +11,8 @@ import { FeePaymentDialogComponent, PaymentDialogResult } from './fee-payment-di
 @Component({
     selector: 'app-fee-ledger',
     templateUrl: './fee-ledger.component.html',
-    styleUrls: ['./fee-ledger.component.scss']
+    styleUrls: ['./fee-ledger.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FeeLedgerComponent implements OnInit, AfterViewInit {
 
@@ -34,7 +35,8 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
         private ledgerService: LedgerService,
         private paymentService: PaymentService,
         private snackBar: MatSnackBar,
-        private dialog: MatDialog
+        private dialog: MatDialog,
+        private cdr: ChangeDetectorRef
     ) { }
 
     ngOnInit(): void {
@@ -64,6 +66,7 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
                     }
                 }
                 this.isLoading = false;
+                this.cdr.markForCheck();
             },
             error: (err) => {
                 this.isLoading = false;

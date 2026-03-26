@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from '../../../common-library/services/api.service';
 
@@ -32,6 +32,7 @@ export interface SubscriptionPackage {
   selector: 'app-subscription-packages',
   templateUrl: './subscription-packages.component.html',
   styleUrls: ['./subscription-packages.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SubscriptionPackagesComponent implements OnInit {
   searchTerm = '';
@@ -126,11 +127,13 @@ export class SubscriptionPackagesComponent implements OnInit {
 
   constructor(
     public router: Router,
-    private api: ApiService
+    private api: ApiService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
     this.calculateStats();
+    this.cdr.markForCheck();
   }
 
   calculateStats(): void {

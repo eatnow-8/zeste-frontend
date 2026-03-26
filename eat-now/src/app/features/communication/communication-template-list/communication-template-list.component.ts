@@ -1,16 +1,21 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { CommunicationTemplateService } from '../communication-template.service';
 import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-communication-template-list',
     templateUrl: './communication-template-list.component.html',
-    styleUrl: './communication-template-list.component.scss'
+    styleUrl: './communication-template-list.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CommunicationTemplateListComponent implements OnInit {
+export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
     templates: any[] = [];
     pagedTemplates: any[] = [];
     searchText: string = '';
+
+    private searchSubject = new Subject<string>();
     displayedColumns: string[] = ['templateCode', 'subject', 'active', 'actions'];
 
     // Pagination
@@ -22,11 +27,23 @@ export class CommunicationTemplateListComponent implements OnInit {
 
     constructor(
         private communicationService: CommunicationTemplateService,
-        private router: Router
+        private router: Router,
+        private cdr: ChangeDetectorRef
     ) { }
 
     ngOnInit(): void {
+        this.searchSubject.pipe(
+            debounceTime(300),
+            distinctUntilChanged()
+        ).subscribe(text => {
+            this.searchText = text;
+            this.cdr.markForCheck();
+        });
         this.loadTemplates();
+    }
+
+    ngOnDestroy(): void {
+        this.searchSubject.complete();
     }
 
     loadTemplates(): void {
@@ -42,6 +59,7 @@ export class CommunicationTemplateListComponent implements OnInit {
                     (this.currentPage - 1) * this.pageSize,
                     this.currentPage * this.pageSize
                 );
+                this.cdr.markForCheck();
             },
             error: (err) => {
                 console.error('Error loading templates', err);
@@ -148,6 +166,6 @@ export class CommunicationTemplateListComponent implements OnInit {
     }
 
     onSearchChange(text: string): void {
-        this.searchText = text;
+        this.searchSubject.next(text);
     }
 }

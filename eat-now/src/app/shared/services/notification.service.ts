@@ -91,9 +91,6 @@ export class NotificationService implements OnDestroy {
       isRead: notification.isRead !== undefined ? notification.isRead : (notification.read || false)
     };
     
-    // Alert for debug
-    alert(`DEBUG: New Notification!\nTitle: ${mappedNotif.title}\nMessage: ${mappedNotif.message}`);
-
     this.notifications.unshift(mappedNotif);
     this.notificationSubject.next(mappedNotif);
     this.unreadCountSubject.next(this.unreadCountSubject.value + 1);
@@ -107,10 +104,12 @@ export class NotificationService implements OnDestroy {
     return this.http.post(url, req);
   }
 
+  /** Returns the current in-memory list of received notifications. */
   getNotifications() {
     return this.notifications;
   }
 
+  /** Resets the unread counter to zero and marks all cached notifications as read. */
   markAllAsRead() {
     this.unreadCountSubject.next(0);
     this.notifications.forEach(n => n.isRead = true);

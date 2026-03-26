@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { InventoryPurchaseOrdersModalComponent } from '../inventory-purchase-orders-modal/inventory-purchase-orders-modal.component';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 
 export type PurchaseOrderStatus =
   | 'Draft'
@@ -60,7 +61,7 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
   public pagedOrders: PurchaseOrder[] = [];
   public displayedColumns: string[] = ['orderNumber', 'supplier', 'orderDate', 'expectedDate', 'items', 'total', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog) { }
+  constructor(private dialog: MatDialog, private confirmService: ConfirmService) { }
 
   ngOnInit(): void {
     // Seed suppliers
@@ -381,9 +382,11 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
   }
 
   onDeleteOrder(order: PurchaseOrder): void {
-    if (confirm(`Delete purchase order ${order.orderNumber || order.id}?`)) {
-      this.allOrders = this.allOrders.filter(o => o.id !== order.id);
-      this.applyAllFilters();
-    }
+    this.confirmService.confirmDelete(order.orderNumber || order.id).subscribe(confirmed => {
+      if (confirmed) {
+        this.allOrders = this.allOrders.filter(o => o.id !== order.id);
+        this.applyAllFilters();
+      }
+    });
   }
 }

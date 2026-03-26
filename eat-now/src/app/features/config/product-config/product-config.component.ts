@@ -10,6 +10,7 @@ import { BedsService } from '../../../shared/services/beds.service';
 import { Floor, RoomType, Amenity, Room, Bed, ComplaintType } from '../../../common-library/model';
 import { ApiService } from '../../../common-library/services/api.service';
 import { ComplaintTypeService } from '../../../shared/services/complaint-type.service';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 
 interface ConfigItem {
     id: string;
@@ -101,7 +102,8 @@ export class ProductConfigComponent implements OnInit {
         private bedsService: BedsService,
         private apiService: ApiService,
         private complaintTypeService: ComplaintTypeService,
-        private route: ActivatedRoute
+        private route: ActivatedRoute,
+        private confirmService: ConfirmService
     ) {
         this.quickAddForm = this.fb.group({
             name: ['', Validators.required],
@@ -550,13 +552,15 @@ export class ProductConfigComponent implements OnInit {
     }
 
     onDelete(item: ConfigItem) {
-        if (confirm(`Are you sure you want to delete ${item.name}?`)) {
-            if (this.selectedSubItem) {
-                this.masterData[this.selectedSubItem] = this.masterData[this.selectedSubItem].filter(i => i.id !== item.id);
-                this.saveData();
-                this.updatePagedData();
+        this.confirmService.confirmDelete(item.name).subscribe(confirmed => {
+            if (confirmed) {
+                if (this.selectedSubItem) {
+                    this.masterData[this.selectedSubItem] = this.masterData[this.selectedSubItem].filter(i => i.id !== item.id);
+                    this.saveData();
+                    this.updatePagedData();
+                }
             }
-        }
+        });
     }
 
     onSave() {

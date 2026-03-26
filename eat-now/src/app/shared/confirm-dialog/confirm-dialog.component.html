@@ -1,0 +1,22 @@
+<div class="confirm-dialog">
+
+  <!-- Icon -->
+  <div class="confirm-icon-wrap" [ngClass]="'icon-' + type">
+    <i class="bi {{ icon }}"></i>
+  </div>
+
+  <!-- Title -->
+  <h2 class="confirm-title">{{ data.title }}</h2>
+
+  <!-- Message -->
+  <p class="confirm-message">{{ data.message }}</p>
+
+  <!-- Actions -->
+  <div class="confirm-actions">
+    <button class="btn-cancel" (click)="onCancel()">{{ cancelText }}</button>
+    <button class="btn-confirm" [ngClass]="'btn-confirm-' + type" (click)="onConfirm()">
+      {{ confirmText }}
+    </button>
+  </div>
+
+</div>

@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { InventoryMovementsModalComponent } from '../inventory-movements-modal/inventory-movements-modal.component';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 import {
   InventoryItem,
   Movement,
@@ -34,7 +35,8 @@ export class InventoryMovementsComponent implements OnInit {
 
   constructor(
     private dialog: MatDialog,
-    private inventoryService: InventoryService
+    private inventoryService: InventoryService,
+    private confirmService: ConfirmService
   ) { }
 
   ngOnInit(): void {
@@ -186,15 +188,17 @@ export class InventoryMovementsComponent implements OnInit {
   }
 
   onDeleteMovement(mv: Movement): void {
-    if (confirm(`Delete movement ${mv.reference || mv.id}?`)) {
-      // Assuming InventoryService exposes deleteMovement; implement there if not yet done.
-      if (typeof this.inventoryService.deleteMovement === 'function') {
-        this.inventoryService.deleteMovement(mv.id);
-      } else {
-        // Fallback: remove from local list only (does NOT adjust stock)
-        this.allMovements = this.allMovements.filter(m => m.id !== mv.id);
-        this.applyAllFilters();
+    this.confirmService.confirmDelete(mv.reference || mv.id).subscribe(confirmed => {
+      if (confirmed) {
+        // Assuming InventoryService exposes deleteMovement; implement there if not yet done.
+        if (typeof this.inventoryService.deleteMovement === 'function') {
+          this.inventoryService.deleteMovement(mv.id);
+        } else {
+          // Fallback: remove from local list only (does NOT adjust stock)
+          this.allMovements = this.allMovements.filter(m => m.id !== mv.id);
+          this.applyAllFilters();
+        }
       }
-    }
+    });
   }
 }

@@ -1,6 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { InventorySuppliersModalComponent } from '../inventory-suppliers-modal/inventory-suppliers-modal.component';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 
 export type SupplierFilter = 'All' | 'Active' | 'Inactive';
 
@@ -18,12 +21,15 @@ export interface Supplier {
 @Component({
   selector: 'app-inventory-suppliers',
   templateUrl: './inventory-suppliers.component.html',
-  styleUrl: './inventory-suppliers.component.scss'
+  styleUrl: './inventory-suppliers.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class InventorySuppliersComponent implements OnInit {
+export class InventorySuppliersComponent implements OnInit, OnDestroy {
   // Toolbar filters
   public selectedStatusFilter: SupplierFilter = 'All';
   public searchText: string = '';
+
+  private searchSubject = new Subject<string>();
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -36,9 +42,21 @@ export class InventorySuppliersComponent implements OnInit {
   public pagedSuppliers: Supplier[] = [];
   public displayedColumns: string[] = ['name', 'contactPerson', 'phone', 'email', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog) { }
+  constructor(
+    private dialog: MatDialog,
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe(text => {
+      this.searchText = text;
+      this.cdr.markForCheck();
+    });
+
     // Seed sample suppliers
     this.allSuppliers = [
       {
@@ -116,6 +134,10 @@ export class InventorySuppliersComponent implements OnInit {
     this.applyAllFilters();
   }
 
+  ngOnDestroy(): void {
+    this.searchSubject.complete();
+  }
+
   /* ------------------- Pagination getters ------------------- */
   get totalItems(): number {
     return this.filteredSuppliers.length;
@@ -153,9 +175,7 @@ export class InventorySuppliersComponent implements OnInit {
   }
 
   onSearchChange(text: string): void {
-    this.searchText = text;
-    this.currentPage = 1;
-    this.applyAllFilters();
+    this.searchSubject.next(text);
   }
 
   onReset(): void {
@@ -209,6 +229,7 @@ export class InventorySuppliersComponent implements OnInit {
     }
     this.filteredSuppliers = list;
     this.updatePagedSuppliers();
+    this.cdr.markForCheck();
   }
 
   private applyStatusFilter(
@@ -295,12 +316,14 @@ export class InventorySuppliersComponent implements OnInit {
   }
 
   onDeleteSupplier(supplier: Supplier): void {
-    if (confirm(`Delete supplier "${supplier.name}"?`)) {
-      this.allSuppliers = this.allSuppliers.filter(
-        s => s.id !== supplier.id
-      );
-      this.applyAllFilters();
-    }
+    this.confirmService.confirmDelete(supplier.name).subscribe(confirmed => {
+      if (confirmed) {
+        this.allSuppliers = this.allSuppliers.filter(
+          s => s.id !== supplier.id
+        );
+        this.applyAllFilters();
+      }
+    });
   }
 
   /** Simple numeric ID generator */

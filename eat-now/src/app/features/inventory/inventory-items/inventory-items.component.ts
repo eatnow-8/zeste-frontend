@@ -1,6 +1,9 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { InventoryItemsModalComponent } from '../inventory-items-modal/inventory-items-modal.component';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 import { SelectionModel } from '@angular/cdk/collections';
 
 export type ItemStatusFilter = 'All' | 'Active' | 'Inactive';
@@ -34,10 +37,12 @@ export interface UnitOption {
   styleUrl: './inventory-items.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class InventoryItemsComponent implements OnInit {
+export class InventoryItemsComponent implements OnInit, OnDestroy {
   // Toolbar filters
   public selectedStatusFilter: ItemStatusFilter = 'All';
   public searchText: string = '';
+
+  private searchSubject = new Subject<string>();
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -57,9 +62,17 @@ export class InventoryItemsComponent implements OnInit {
   public displayedColumns: string[] = ['name', 'categoryId', 'unitId', 'minStockLevel', 'costPrice', 'status', 'actions'];
   public selection = new SelectionModel<InventoryItem>(true, []);
 
-  constructor(private dialog: MatDialog, private cdr: ChangeDetectorRef) { }
+  constructor(private dialog: MatDialog, private cdr: ChangeDetectorRef, private confirmService: ConfirmService) { }
 
   ngOnInit(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe(text => {
+      this.searchText = text;
+      this.cdr.markForCheck();
+    });
+
     // Seed sample categories
     this.categories = [
       { id: '1', name: 'Food & Groceries' },
@@ -158,6 +171,10 @@ export class InventoryItemsComponent implements OnInit {
     this.applyAllFilters();
   }
 
+  ngOnDestroy(): void {
+    this.searchSubject.complete();
+  }
+
   /* ------------------- Pagination getters ------------------- */
   get totalItems(): number {
     return this.filteredItems.length;
@@ -195,10 +212,7 @@ export class InventoryItemsComponent implements OnInit {
   }
 
   onSearchChange(text: string): void {
-    this.searchText = text;
-    this.currentPage = 1;
-    this.applyAllFilters();
-    this.cdr.markForCheck();
+    this.searchSubject.next(text);
   }
 
   onReset(): void {
@@ -382,9 +396,11 @@ export class InventoryItemsComponent implements OnInit {
   }
 
   onDeleteItem(item: InventoryItem): void {
-    if (confirm(`Delete item "${item.name}"?`)) {
-      this.allItems = this.allItems.filter(i => i.id !== item.id);
-      this.applyAllFilters();
-    }
+    this.confirmService.confirmDelete(item.name).subscribe(confirmed => {
+      if (confirmed) {
+        this.allItems = this.allItems.filter(i => i.id !== item.id);
+        this.applyAllFilters();
+      }
+    });
   }
 }

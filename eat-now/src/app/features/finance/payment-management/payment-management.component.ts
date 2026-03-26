@@ -1,7 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { PaymentManagementModalComponent } from '../payment-management-modal/payment-management-modal.component';
 import { PaymentService } from '../../../shared/services/payment.service';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 
 export interface PaymentItem {
   id: string;
@@ -24,12 +27,15 @@ export interface PaymentItem {
 @Component({
   selector: 'app-payment-management',
   templateUrl: './payment-management.component.html',
-  styleUrls: ['./payment-management.component.scss']
+  styleUrls: ['./payment-management.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PaymentManagementComponent implements OnInit {
+export class PaymentManagementComponent implements OnInit, OnDestroy {
   // Toolbar filters
   public selectedStatusFilter: string = 'All';
   public searchText: string = '';
+
+  private searchSubject = new Subject<string>();
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -43,11 +49,24 @@ export class PaymentManagementComponent implements OnInit {
 
   constructor(
     private dialog: MatDialog,
-    private paymentService: PaymentService
+    private paymentService: PaymentService,
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe(text => {
+      this.searchText = text;
+      this.cdr.markForCheck();
+    });
     this.fetchPayments();
+  }
+
+  ngOnDestroy(): void {
+    this.searchSubject.complete();
   }
 
   fetchPayments(): void {
@@ -56,6 +75,7 @@ export class PaymentManagementComponent implements OnInit {
         if (response.success) {
           this.pagedPayments = response.data.records;
           this.totalCount = response.data.totalCount;
+          this.cdr.markForCheck();
         }
       },
       error: (err: any) => {
@@ -88,7 +108,7 @@ export class PaymentManagementComponent implements OnInit {
     );
   }
 
-  onSearchChange(text: string): void { this.searchText = text; }
+  onSearchChange(text: string): void { this.searchSubject.next(text); }
 
   /* ------------------- UI Actions ------------------- */
   onSelectStatusChange(value: string): void {
@@ -189,10 +209,12 @@ export class PaymentManagementComponent implements OnInit {
   }
 
   onDeletePayment(payment: PaymentItem): void {
-    if (confirm(`Delete payment with Reference Number: ${payment.referenceNumber}?`)) {
-      // Assuming there's a delete API in PaymentService, if not we'll just log
-      console.log('Delete payment:', payment.id);
-      // this.paymentService.deletePayment(payment.id).subscribe(...)
-    }
+    this.confirmService.confirmDelete(payment.referenceNumber).subscribe(confirmed => {
+      if (confirmed) {
+        // Assuming there's a delete API in PaymentService, if not we'll just log
+        console.log('Delete payment:', payment.id);
+        // this.paymentService.deletePayment(payment.id).subscribe(...)
+      }
+    });
   }
 }

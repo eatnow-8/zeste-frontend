@@ -42,6 +42,7 @@ export class ToastComponent implements OnInit, OnDestroy {
     if (this.intervalId) clearInterval(this.intervalId);
   }
 
+  /** Returns the human-readable label for the current toast type. */
   get typeLabel(): string {
     switch (this.data.type) {
       case 'SUCCESS':      return 'Success';
@@ -53,6 +54,7 @@ export class ToastComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Returns the Bootstrap Icons class name corresponding to the current toast type. */
   get icon(): string {
     switch (this.data.type) {
       case 'SUCCESS':      return 'bi-check-circle-fill';
@@ -64,6 +66,7 @@ export class ToastComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Closes the toast by dismissing its snack bar reference. */
   dismiss(): void {
     this.snackBarRef.dismiss();
   }

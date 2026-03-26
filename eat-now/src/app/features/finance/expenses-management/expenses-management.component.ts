@@ -1,7 +1,10 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { ExpensesManagementModalComponent } from '../expenses-management-modal/expenses-management-modal.component';
 import { SelectionModel } from '@angular/cdk/collections';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 
 export interface ExpenseItem {
   id: string;
@@ -19,12 +22,15 @@ export interface ExpenseItem {
 @Component({
   selector: 'app-expenses-management',
   templateUrl: './expenses-management.component.html',
-  styleUrl: './expenses-management.component.scss'
+  styleUrl: './expenses-management.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ExpensesManagementComponent {
+export class ExpensesManagementComponent implements OnDestroy {
   // Toolbar filters
   public selectedCategoryFilter: string = 'All';
   public searchText: string = '';
+
+  private searchSubject = new Subject<string>();
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -44,9 +50,21 @@ export class ExpensesManagementComponent {
   public categories: string[] = ['Utilities', 'Maintenance', 'Supplies', 'Rent', 'Salaries', 'Others'];
   public paymentMethods: string[] = ['Cash', 'Bank Transfer', 'Credit Card', 'UPI', 'Cheque'];
 
-  constructor(private dialog: MatDialog) { }
+  constructor(
+    private dialog: MatDialog,
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe(text => {
+      this.searchText = text;
+      this.cdr.markForCheck();
+    });
+
     this.allExpenses = [
       {
         id: 'EXP001',
@@ -111,6 +129,10 @@ export class ExpensesManagementComponent {
     this.applyAllFilters();
   }
 
+  ngOnDestroy(): void {
+    this.searchSubject.complete();
+  }
+
   // --- Pagination Getters ---
   get totalItems(): number {
     return this.filteredExpenses.length;
@@ -142,9 +164,7 @@ export class ExpensesManagementComponent {
   }
 
   onSearchChange(text: string): void {
-    this.searchText = text;
-    this.currentPage = 1;
-    this.applyAllFilters();
+    this.searchSubject.next(text);
   }
 
   onReset(): void {
@@ -219,6 +239,7 @@ export class ExpensesManagementComponent {
     }
     this.filteredExpenses = list;
     this.updatePagedExpenses();
+    this.cdr.markForCheck();
   }
 
   private applyCategoryFilter(list: ExpenseItem[], filter: string): ExpenseItem[] {
@@ -280,9 +301,11 @@ export class ExpensesManagementComponent {
   }
 
   onDeleteExpense(id: string): void {
-    if (confirm('Are you sure you want to delete this expense?')) {
-      this.allExpenses = this.allExpenses.filter(e => e.id !== id);
-      this.applyAllFilters();
-    }
+    this.confirmService.confirmDelete('this expense').subscribe(confirmed => {
+      if (confirmed) {
+        this.allExpenses = this.allExpenses.filter(e => e.id !== id);
+        this.applyAllFilters();
+      }
+    });
   }
 }

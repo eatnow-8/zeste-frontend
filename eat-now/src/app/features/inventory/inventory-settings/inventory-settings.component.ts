@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 
 interface NotificationSetting {
   id: string;
@@ -152,7 +153,8 @@ export class InventorySettingsComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private confirmService: ConfirmService
   ) {}
 
   ngOnInit(): void {
@@ -381,13 +383,15 @@ export class InventorySettingsComponent implements OnInit {
   }
 
   deleteRule(rule: AutoPurchaseRule): void {
-    if (confirm(`Are you sure you want to delete the rule for "${rule.categoryName}"?`)) {
-      const index = this.autoPurchaseRules.findIndex(r => r.id === rule.id);
-      if (index > -1) {
-        this.autoPurchaseRules.splice(index, 1);
-        this.showSnackBar('Rule deleted successfully', 'success');
+    this.confirmService.confirmDelete(rule.categoryName).subscribe(confirmed => {
+      if (confirmed) {
+        const index = this.autoPurchaseRules.findIndex(r => r.id === rule.id);
+        if (index > -1) {
+          this.autoPurchaseRules.splice(index, 1);
+          this.showSnackBar('Rule deleted successfully', 'success');
+        }
       }
-    }
+    });
   }
 
   // Utility Methods

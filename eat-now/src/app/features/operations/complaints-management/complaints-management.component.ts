@@ -1,18 +1,24 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { ComplaintsManagementModalComponent } from '../complaints-management-modal/complaints-management-modal.component';
 import { ComplaintService } from '../../../shared/services/complaint.service';
 import { Complaint } from '../../../common-library/model';
 import { ApiService } from '../../../common-library/services/api.service';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 
 @Component({
   selector: 'app-complaints-management',
   templateUrl: './complaints-management.component.html',
-  styleUrl: './complaints-management.component.scss'
+  styleUrl: './complaints-management.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ComplaintsManagementComponent implements OnInit {
+export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   public selectedCaseFilter: 'All' | 'OPEN' | 'CLOSED' | 'IN_PROGRESS' | 'ON_HOLD' = 'All';
   public searchText: string = '';
+
+  private searchSubject = new Subject<string>();
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -27,11 +33,24 @@ export class ComplaintsManagementComponent implements OnInit {
   constructor(
     private dialog: MatDialog,
     private complaintService: ComplaintService,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe(text => {
+      this.searchText = text;
+      this.cdr.markForCheck();
+    });
     this.loadComplaints();
+  }
+
+  ngOnDestroy(): void {
+    this.searchSubject.complete();
   }
 
   loadComplaints(): void {
@@ -41,6 +60,7 @@ export class ComplaintsManagementComponent implements OnInit {
           if (res.success) {
             this.pagedCases = res.data.records;
             this.totalItems = res.data.totalCount;
+            this.cdr.markForCheck();
           }
         },
         error: (err) => {
@@ -59,6 +79,7 @@ export class ComplaintsManagementComponent implements OnInit {
           if (res.success) {
             this.pagedCases = res.data.records;
             this.totalItems = res.data.totalCount;
+            this.cdr.markForCheck();
           }
         },
         error: (err) => {
@@ -97,7 +118,7 @@ export class ComplaintsManagementComponent implements OnInit {
   }
 
   onSearchChange(text: string): void {
-    this.searchText = text;
+    this.searchSubject.next(text);
   }
 
   onCycleFilter(): void {
@@ -243,16 +264,18 @@ export class ComplaintsManagementComponent implements OnInit {
   onDelete(issue: Complaint): void {
     // No explicit delete API provided by user, but typical in maintenance.
     // If not available, we can just close it or skip.
-    if (confirm(`Are you sure you want to close complaint ${issue.complaintNumber}?`)) {
-      this.complaintService.updateComplaint({ id: issue.id, status: 'CLOSED', actionTaken: 'Closed by admin' }).subscribe({
-        next: (res) => {
-          if (res.success) {
-            this.apiService.openSnackBar('Complaint closed successfully', 'SUCCESS');
-            this.loadComplaints();
+    this.confirmService.confirm('Close Complaint', `Close complaint ${issue.complaintNumber}?`, { confirmText: 'Close', type: 'warning' }).subscribe(confirmed => {
+      if (confirmed) {
+        this.complaintService.updateComplaint({ id: issue.id, status: 'CLOSED', actionTaken: 'Closed by admin' }).subscribe({
+          next: (res) => {
+            if (res.success) {
+              this.apiService.openSnackBar('Complaint closed successfully', 'SUCCESS');
+              this.loadComplaints();
+            }
           }
-        }
-      });
-    }
+        });
+      }
+    });
   }
 
   getStatusClass(status: string): string {

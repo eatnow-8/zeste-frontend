@@ -1735,6 +1735,13 @@ app-header {
   }
 }
 
+/* Confirm dialog panel */
+.confirm-dialog-panel .mat-mdc-dialog-surface {
+  border-radius: 16px !important;
+  background: var(--card-background) !important;
+  padding: 0 !important;
+}
+
 /* Primary sidenav */
 .primarySideNav {
   transition: width ease 0.5s;

@@ -1,5 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 import { TenantManagementModalComponent } from '../tenant-management-modal/tenant-management-modal.component';
 import { SelectionModel } from '@angular/cdk/collections';
 import { TenantService } from '../../../shared/services/tenant.service';
@@ -25,6 +28,7 @@ import { MatChipsModule } from '@angular/material/chips';
   templateUrl: './tenant-management.component.html',
   styleUrl: './tenant-management.component.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     FormsModule,
@@ -40,9 +44,11 @@ import { MatChipsModule } from '@angular/material/chips';
     MatChipsModule
   ]
 })
-export class TenantManagementComponent {
+export class TenantManagementComponent implements OnDestroy {
   // Data
   private allTenants: Tenant[] = [];
+
+  private searchSubject = new Subject<string>();
   public filteredTenants: Tenant[] = [];
   public pagedTenants: Tenant[] = [];
 
@@ -66,11 +72,24 @@ export class TenantManagementComponent {
   constructor(
     private dialog: MatDialog,
     private tenantService: TenantService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe(text => {
+      this.searchText = text;
+      this.cdr.markForCheck();
+    });
     this.loadTenants();
+  }
+
+  ngOnDestroy(): void {
+    this.searchSubject.complete();
   }
 
   loadTenants(): void {
@@ -84,6 +103,7 @@ export class TenantManagementComponent {
           }));
           this.totalCount = res.data.totalCount;
           this.applyAllFilters();
+          this.cdr.markForCheck();
         }
         this.loading = false;
       },
@@ -134,9 +154,7 @@ export class TenantManagementComponent {
   }
 
   onSearchChange(text: string): void {
-    this.searchText = text;
-    this.currentPage = 1;
-    this.applyAllFilters();
+    this.searchSubject.next(text);
   }
 
   private applyStatusFilter(
@@ -289,10 +307,12 @@ export class TenantManagementComponent {
   }
 
   onDeleteTenant(tenant: Tenant): void {
-    if (confirm(`Are you sure you want to delete tenant "${tenant.fullName}"?`)) {
-      this.allTenants = this.allTenants.filter(t => t.id !== tenant.id);
-      this.applyAllFilters();
-    }
+    this.confirmService.confirmDelete(tenant.fullName).subscribe(confirmed => {
+      if (confirmed) {
+        this.allTenants = this.allTenants.filter(t => t.id !== tenant.id);
+        this.applyAllFilters();
+      }
+    });
   }
 
 

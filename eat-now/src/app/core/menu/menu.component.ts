@@ -1,10 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { MenuModalComponent } from '../menu-modal/menu-modal.component';
 import { MenuItemService, MenuItemRequest } from './services/menu-item.service';
 import { MealTypeService, MealType } from './services/meal-type.service';
 import { ApiService } from '../../common-library/services/api.service';
 import { FileService } from '../../shared/services/file.service';
+import { ConfirmService } from '../../shared/services/confirm.service';
 
 export interface MenuItem {
   id: string;
@@ -31,6 +34,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     FormsModule,
@@ -42,9 +46,11 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     MatTooltipModule
   ]
 })
-export class MenuComponent implements OnInit {
+export class MenuComponent implements OnInit, OnDestroy {
   public allMenuItems: MenuItem[] = [];
   public availableMealTypes: MealType[] = [];
+
+  private searchSubject = new Subject<string>();
 
   public selectedMealTypeFilter: string = 'All';
   public searchText: string = '';
@@ -63,11 +69,24 @@ export class MenuComponent implements OnInit {
     private menuItemService: MenuItemService,
     private mealTypeService: MealTypeService,
     private apiService: ApiService,
-    private fileService: FileService
+    private fileService: FileService,
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe(text => {
+      this.searchText = text;
+      this.cdr.markForCheck();
+    });
     this.loadInitialData();
+  }
+
+  ngOnDestroy(): void {
+    this.searchSubject.complete();
   }
 
   /**
@@ -108,6 +127,7 @@ export class MenuComponent implements OnInit {
           }));
           this.totalItems = res.data.totalCount || 0;
           this.pagedMenuItems = [...this.allMenuItems]; // In API mode, paged items are what we get from API
+          this.cdr.markForCheck();
         }
         this.isLoading = false;
       },
@@ -129,7 +149,7 @@ export class MenuComponent implements OnInit {
   }
 
   onSearchChange(text: string) {
-    this.searchText = text;
+    this.searchSubject.next(text);
   }
 
   // --- Pagination ---
@@ -299,20 +319,22 @@ export class MenuComponent implements OnInit {
   }
 
   onDeleteMenu(id: string) {
-    if (confirm('Are you sure you want to disable this menu item?')) {
-      // Assuming a soft delete or deactivation via update
-      this.isLoading = true;
-      this.menuItemService.updateMenuItem({ id, active: false, available: false }).subscribe({
-        next: (res) => {
-          this.apiService.openSnackBar('Menu item deactivated', 'SUCCESS');
-          this.loadMenuItems();
-        },
-        error: (err) => {
-          this.isLoading = false;
-          this.apiService.openSnackBar('Error deleting menu item', 'ERROR');
-        }
-      });
-    }
+    this.confirmService.confirmDelete('this menu item').subscribe(confirmed => {
+      if (confirmed) {
+        // Assuming a soft delete or deactivation via update
+        this.isLoading = true;
+        this.menuItemService.updateMenuItem({ id, active: false, available: false }).subscribe({
+          next: (res) => {
+            this.apiService.openSnackBar('Menu item deactivated', 'SUCCESS');
+            this.loadMenuItems();
+          },
+          error: (err) => {
+            this.isLoading = false;
+            this.apiService.openSnackBar('Error deleting menu item', 'ERROR');
+          }
+        });
+      }
+    });
   }
 
   onFilter() {

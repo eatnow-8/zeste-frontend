@@ -1,5 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,6 +12,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { StaffService, StaffMember } from '../staff-onboarding/services/staff.service';
 import { ApiService } from '../../common-library/services/api.service';
+import { ConfirmService } from '../../shared/services/confirm.service';
 
 type StaffStatus = 'Active' | 'Inactive' | 'On Leave' | 'Terminated';
 
@@ -18,6 +21,7 @@ type StaffStatus = 'Active' | 'Inactive' | 'On Leave' | 'Terminated';
   templateUrl: './staff-onboarding-get-all.component.html',
   styleUrl: './staff-onboarding-get-all.component.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     FormsModule,
@@ -29,11 +33,13 @@ type StaffStatus = 'Active' | 'Inactive' | 'On Leave' | 'Terminated';
     MatProgressSpinnerModule
   ]
 })
-export class StaffOnboardingGetAllComponent implements OnInit {
+export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
 
   // Toolbar filter
   public selectedStatusFilter: 'All' | StaffStatus = 'All';
   public searchText: string = '';
+
+  private searchSubject = new Subject<string>();
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -49,11 +55,24 @@ export class StaffOnboardingGetAllComponent implements OnInit {
   constructor(
     private staffService: StaffService,
     private apiService: ApiService,
-    public router: Router
+    public router: Router,
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe(text => {
+      this.searchText = text;
+      this.cdr.markForCheck();
+    });
     this.loadStaff();
+  }
+
+  ngOnDestroy(): void {
+    this.searchSubject.complete();
   }
 
   loadStaff(): void {
@@ -64,6 +83,7 @@ export class StaffOnboardingGetAllComponent implements OnInit {
         if (res.success && res.data) {
           this.staffRecords = res.data.records;
           this.totalRecords = res.data.totalCount;
+          this.cdr.markForCheck();
         } else {
           this.apiService.openSnackBar(res.message || 'Failed to load staff records', 'ERROR');
         }
@@ -111,7 +131,7 @@ export class StaffOnboardingGetAllComponent implements OnInit {
   }
 
   onSearchChange(text: string): void {
-    this.searchText = text;
+    this.searchSubject.next(text);
   }
 
   /* -------------------  Filter / Toolbar actions  ------------------- */
@@ -190,9 +210,11 @@ export class StaffOnboardingGetAllComponent implements OnInit {
   }
 
   onDeleteStaff(staff: StaffMember): void {
-    if (confirm(`Delete staff ${staff.firstName} ${staff.lastName}?`)) {
-      // API call to delete needed, but not provided. Will simulate/refresh for now.
-      this.apiService.openSnackBar('Delete functionality pending API', 'INFO');
-    }
+    this.confirmService.confirmDelete(`${staff.firstName} ${staff.lastName}`).subscribe(confirmed => {
+      if (confirmed) {
+        // API call to delete needed, but not provided. Will simulate/refresh for now.
+        this.apiService.openSnackBar('Delete functionality pending API', 'INFO');
+      }
+    });
   }
 }

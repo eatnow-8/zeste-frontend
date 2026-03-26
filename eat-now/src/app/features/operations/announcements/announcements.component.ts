@@ -1,5 +1,7 @@
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   OnInit,
   ViewChild
@@ -21,6 +23,7 @@ import {
 } from '../../../common-library/model';
 import { AnnouncementsService } from '../../../shared/services/announcements.service';
 import { AnnouncementsModalComponent } from '../announcements-modal/announcements-modal.component';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 
 /** Custom labels: "Rows per page" + "Showing 1 to 5 of 7 entries" */
 export class AnnouncementPaginatorIntl extends MatPaginatorIntl {
@@ -49,7 +52,8 @@ export class AnnouncementPaginatorIntl extends MatPaginatorIntl {
   selector: 'app-announcements',
   templateUrl: './announcements.component.html',
   styleUrls: ['./announcements.component.scss'],
-  providers: [{ provide: MatPaginatorIntl, useClass: AnnouncementPaginatorIntl }]
+  providers: [{ provide: MatPaginatorIntl, useClass: AnnouncementPaginatorIntl }],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AnnouncementsComponent implements OnInit, AfterViewInit {
   announcements: Announcement[] = [];
@@ -136,7 +140,9 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
   constructor(
     private announcementService: AnnouncementsService,
     private dialog: MatDialog,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -174,6 +180,7 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
 
         this.calculateStats();
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         console.error('Error loading announcements:', error);
@@ -251,18 +258,20 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
   }
 
   deleteAnnouncement(announcement: Announcement): void {
-    if (confirm(`Are you sure you want to delete "${announcement.title}"?`)) {
-      this.announcementService.deleteAnnouncement(announcement.id).subscribe({
-        next: () => {
-          this.showSnackBar('Announcement deleted successfully!', 'success');
-          this.loadAnnouncements();
-        },
-        error: (error) => {
-          console.error('Error deleting announcement:', error);
-          this.showSnackBar('Error deleting announcement', 'error');
-        }
-      });
-    }
+    this.confirmService.confirmDelete(announcement.title).subscribe(confirmed => {
+      if (confirmed) {
+        this.announcementService.deleteAnnouncement(announcement.id).subscribe({
+          next: () => {
+            this.showSnackBar('Announcement deleted successfully!', 'success');
+            this.loadAnnouncements();
+          },
+          error: (error) => {
+            console.error('Error deleting announcement:', error);
+            this.showSnackBar('Error deleting announcement', 'error');
+          }
+        });
+      }
+    });
   }
 
   toggleStatus(announcement: Announcement): void {

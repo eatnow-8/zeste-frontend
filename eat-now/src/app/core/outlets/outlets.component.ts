@@ -1,11 +1,12 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
-import { takeUntil, finalize } from 'rxjs/operators';
+import { takeUntil, finalize, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { ClientOnboardingService } from '../outlet-onboarding/services/client-onboarding.service';
 import { ClientOnboardingResponseData } from '../outlet-onboarding/models/onboarding.models';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { ConfirmService } from '../../shared/services/confirm.service';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -21,6 +22,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   templateUrl: './outlets.component.html',
   styleUrl: './outlets.component.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     FormsModule,
@@ -51,15 +53,26 @@ export class OutletsComponent implements OnInit, OnDestroy {
   public displayedColumns: string[] = ['hostelName', 'type', 'owner', 'phone', 'city', 'status', 'actions'];
 
   private destroy$ = new Subject<void>();
+  private searchSubject = new Subject<string>();
 
   constructor(
     private dialog: MatDialog,
     public router: Router,
     private onboardingService: ClientOnboardingService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      takeUntil(this.destroy$)
+    ).subscribe(text => {
+      this.searchText = text;
+      this.cdr.markForCheck();
+    });
     this.loadOnboardings();
   }
 
@@ -91,9 +104,7 @@ export class OutletsComponent implements OnInit, OnDestroy {
             this.totalItems = response.data.totalCount || 0;
             // Calculate total pages manually if not provided by backend
             this.totalPages = Math.ceil(this.totalItems / this.pageSize) || 1;
-
-            // Force change detection (optional, but good if OnPush is behaving oddly)
-            // this.cdr.markForCheck(); // requires ChangeDetectorRef injection
+            this.cdr.markForCheck();
           } else {
             this.snackBar.open(response.message || 'Failed to load hostels', 'Close', { duration: 3000 });
           }
@@ -117,7 +128,7 @@ export class OutletsComponent implements OnInit, OnDestroy {
   }
 
   onSearchChange(text: string): void {
-    this.searchText = text;
+    this.searchSubject.next(text);
   }
 
   /* -------------------  Pagination getters  ------------------- */
@@ -210,9 +221,11 @@ export class OutletsComponent implements OnInit, OnDestroy {
   }
 
   onDeleteRoom(item: ClientOnboardingResponseData): void {
-    if (confirm(`Are you sure you want delete "${item.hostelName}"?`)) {
-      // API call to delete (not yet implemented in service, so just showing feedback)
-      this.snackBar.open('Delete functionality coming soon', 'Close', { duration: 2000 });
-    }
+    this.confirmService.confirmDelete(item.hostelName ?? '').subscribe(confirmed => {
+      if (confirmed) {
+        // API call to delete (not yet implemented in service, so just showing feedback)
+        this.snackBar.open('Delete functionality coming soon', 'Close', { duration: 2000 });
+      }
+    });
   }
 }

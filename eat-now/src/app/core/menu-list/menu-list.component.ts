@@ -8,6 +8,7 @@ import { MealTypeService, MealType } from '../menu/services/meal-type.service';
 import { ApiService } from '../../common-library/services/api.service';
 import { finalize } from 'rxjs/operators';
 import { DatePipe } from '@angular/common';
+import { ConfirmService } from '../../shared/services/confirm.service';
 
 export type MenuRecurrence = 'ONE_TIME' | 'DAILY' | 'WEEKLY' | 'MONTHLY';
 export type MenuStatus = 'AVAILABLE' | 'COMPLETED';
@@ -152,7 +153,8 @@ export class MenuListComponent implements OnInit {
     private menuItemService: MenuItemService,
     private mealTypeService: MealTypeService,
     private apiService: ApiService,
-    private datePipe: DatePipe
+    private datePipe: DatePipe,
+    private confirmService: ConfirmService
   ) { }
 
   ngOnInit(): void {
@@ -400,16 +402,18 @@ export class MenuListComponent implements OnInit {
 
   /** Delete menu item */
   onDeleteMenu(id: string): void {
-    if (confirm('Are you sure you want to delete this menu item?')) {
-      this.allMenuItems = this.allMenuItems.filter(item => item.id !== id);
+    this.confirmService.confirmDelete('menu item').subscribe(confirmed => {
+      if (confirmed) {
+        this.allMenuItems = this.allMenuItems.filter(item => item.id !== id);
 
-      // Adjust current page if necessary
-      if (this.pagedMenuItems.length === 0 && this.currentPage > 1) {
-        this.currentPage--;
+        // Adjust current page if necessary
+        if (this.pagedMenuItems.length === 0 && this.currentPage > 1) {
+          this.currentPage--;
+        }
+
+        console.log('Deleted menu item with id:', id);
       }
-
-      console.log('Deleted menu item with id:', id);
-    }
+    });
   }
 
   // ---------- MODE SWITCHING ----------
@@ -668,22 +672,25 @@ export class MenuListComponent implements OnInit {
   }
 
   onDeletePublished(id: string): void {
-    if (!confirm('Remove this menu from the schedule?')) return;
-    this.isLoading = true;
-    this.hostelMenuService.updateMenu({ id, active: false }).subscribe({
-      next: (res) => {
-        if (res.success) {
-          this.apiService.openSnackBar('Menu removed from schedule', 'SUCCESS');
-          delete this.menuItemsCache[id];
-          if (this.editingMenuId === id) {
-            this.editingMenuId = null;
-            this.clearSelection();
-          }
-          this.loadPublishedMenus();
-        }
-        this.isLoading = false;
-      },
-      error: () => this.isLoading = false
+    this.confirmService.confirm('Remove Menu', 'Remove this menu from the schedule?', { confirmText: 'Remove', type: 'warning' }).subscribe(confirmed => {
+      if (confirmed) {
+        this.isLoading = true;
+        this.hostelMenuService.updateMenu({ id, active: false }).subscribe({
+          next: (res) => {
+            if (res.success) {
+              this.apiService.openSnackBar('Menu removed from schedule', 'SUCCESS');
+              delete this.menuItemsCache[id];
+              if (this.editingMenuId === id) {
+                this.editingMenuId = null;
+                this.clearSelection();
+              }
+              this.loadPublishedMenus();
+            }
+            this.isLoading = false;
+          },
+          error: () => this.isLoading = false
+        });
+      }
     });
   }
 

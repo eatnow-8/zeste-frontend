@@ -7,6 +7,7 @@ import { Subject } from 'rxjs';
 import { takeUntil, finalize } from 'rxjs/operators';
 import { UamService } from '../services/uam.service';
 import { UamUser } from '../models/uam.models';
+import { ConfirmService } from '../../shared/services/confirm.service';
 
 @Component({
   selector: 'app-users',
@@ -37,7 +38,8 @@ export class UsersComponent implements OnInit, OnDestroy {
     private uamService: UamService,
     private snackBar: MatSnackBar,
     private dialog: MatDialog,
-    private router: Router
+    private router: Router,
+    private confirmService: ConfirmService
   ) { }
 
   ngOnInit(): void {
@@ -202,9 +204,11 @@ export class UsersComponent implements OnInit, OnDestroy {
   }
 
   onDeleteUser(user: UamUser): void {
-    if (confirm(`Are you sure you want to delete user "${user.username}"?`)) {
-      // API call to delete coming soon
-      this.snackBar.open('Delete functionality coming soon', 'Close', { duration: 2000 });
-    }
+    this.confirmService.confirmDelete(user.username).subscribe(confirmed => {
+      if (confirmed) {
+        // API call to delete coming soon
+        this.snackBar.open('Delete functionality coming soon', 'Close', { duration: 2000 });
+      }
+    });
   }
 }

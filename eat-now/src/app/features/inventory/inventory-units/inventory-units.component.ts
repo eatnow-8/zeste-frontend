@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { InventoryUnitsPopupComponent } from '../inventory-units-popup/inventory-units-popup.component';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 
 export type UnitStatusFilter = 'All' | 'Active' | 'Inactive';
 
@@ -32,7 +33,7 @@ export class InventoryUnitsComponent implements OnInit {
   public pagedUnits: InventoryUnit[] = [];
   public displayedColumns: string[] = ['name', 'shortName', 'description', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog) { }
+  constructor(private dialog: MatDialog, private confirmService: ConfirmService) { }
 
   ngOnInit(): void {
     // Seed sample unit data
@@ -251,10 +252,12 @@ export class InventoryUnitsComponent implements OnInit {
   }
 
   onDeleteUnit(unit: InventoryUnit): void {
-    if (confirm(`Delete unit "${unit.name}" (${unit.shortName})?`)) {
-      this.allUnits = this.allUnits.filter(u => u.id !== unit.id);
-      this.applyAllFilters();
-    }
+    this.confirmService.confirmDelete(unit.name).subscribe(confirmed => {
+      if (confirmed) {
+        this.allUnits = this.allUnits.filter(u => u.id !== unit.id);
+        this.applyAllFilters();
+      }
+    });
   }
 
   /** Simple ID generator based on existing numeric IDs */
