@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { Subject } from 'rxjs';
+import { NotificationService } from '../../../shared/services/notification.service';
 import { FileService } from '../../../shared/services/file.service';
 import { ComplaintService } from '../../../shared/services/complaint.service';
 import { ComplaintTypeService } from '../../../shared/services/complaint-type.service';
@@ -62,7 +63,8 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
   constructor(
     private fileService: FileService,
     private complaintService: ComplaintService,
-    private complaintTypeService: ComplaintTypeService
+    private complaintTypeService: ComplaintTypeService,
+    private notificationService: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -202,6 +204,20 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
         next: (res) => {
           if (res.success) {
             alert('Complaint submitted successfully!');
+            
+            // Trigger WebSocket Notifications for Assigned Admins/Owners
+            if (res.data && res.data.assignedUsernames) {
+              res.data.assignedUsernames.forEach((receiver: string) => {
+                this.notificationService.sendManualNotification({
+                  clientId: res.data.clientId,
+                  receiverId: receiver.toLowerCase(), // Normalize back to lowercase as backend logs show it
+                  title: 'New Complaint Raised',
+                  message: `New complaint #${res.data.complaintNumber} raised by ${res.data.raisedByUsername} for room ${res.data.roomNumber}`,
+                  type: 'info'
+                }).subscribe();
+              });
+            }
+
             this.loadMyComplaints();
             this.showComplaintsList();
           }

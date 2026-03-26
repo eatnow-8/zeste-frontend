@@ -4,8 +4,8 @@ import { environment } from '../../../environments/environment';
 import { LoginService } from '../../auth/login.service';
 import { Notification, NotificationRequest } from '../models/notification.model';
 import { HttpClient } from '@angular/common/http';
-import * as SockJS from 'sockjs-client';
-import { Stomp } from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
+import { Client } from '@stomp/stompjs';
 
 @Injectable({
   providedIn: 'root'
@@ -19,48 +19,83 @@ export class NotificationService implements OnDestroy {
   public unreadCount$ = this.unreadCountSubject.asObservable();
 
   private notifications: Notification[] = [];
-  private receiverId: string | null = null;
+  private userName: string | null = null;
 
   constructor(
     private loginService: LoginService,
     private http: HttpClient
   ) {
-    this.receiverId = this.loginService.getUserSession()?.username || null;
-    if (this.receiverId) {
-      this.initWebSocket();
+    this.loginService.authState$.subscribe(isLoggedIn => {
+      if (isLoggedIn) {
+        this.userName = this.loginService.getUsername()?.toLowerCase() || null;
+        if (this.userName) {
+          this.initWebSocket();
+        }
+      } else {
+        this.disconnect();
+      }
+    });
+  }
+
+  private disconnect() {
+    if (this.stompClient) {
+      this.stompClient.deactivate();
+      this.stompClient = null;
     }
   }
 
   private initWebSocket() {
     try {
-      const socket = new (SockJS as any)(environment.wsBaseUrl);
-      this.stompClient = Stomp.over(socket);
+      this.stompClient = new Client({
+        webSocketFactory: () => new SockJS(environment.wsBaseUrl),
+        debug: (msg: string) => console.log('STOMP DEBUG:', msg),
+        reconnectDelay: 5000,
+        heartbeatIncoming: 4000,
+        heartbeatOutgoing: 4000,
+        connectHeaders: {
+          'ngrok-skip-browser-warning': 'true'
+        }
+      });
 
-      // Disable logging for cleaner console in production
-      this.stompClient.debug = () => {};
+      console.log('Attempting WebSocket connection via ngrok for userName:', this.userName);
 
-      this.stompClient.connect({}, (frame: any) => {
-        console.log('Connected to WebSocket: ' + frame);
-        
-        // Subscription path from backend: /topic/notifications/{receiverId}
-        this.stompClient.subscribe(`/topic/notifications/${this.receiverId}`, (message: any) => {
+      this.stompClient.onConnect = (frame: any) => {
+        console.log('✅ Connected to STOMP Broker. Frame:', frame);
+        const path = `/topic/notifications/${this.userName || ''}`;
+        console.log('Subscribing to:', path);
+        this.stompClient.subscribe(path, (message: any) => {
+          console.log('📩 Notification Body:', message.body);
           if (message.body) {
             this.handleIncomingNotification(JSON.parse(message.body));
           }
         });
-      }, (error: any) => {
-        console.error('WebSocket connection error:', error);
-        // Retry logic could go here
-        setTimeout(() => this.initWebSocket(), 5000);
-      });
+      };
+
+      this.stompClient.onStompError = (frame: any) => {
+        console.error('❌ STOMP error', frame.headers['message']);
+        console.log('STOMP details', frame.body);
+      };
+
+      this.stompClient.activate();
     } catch (e) {
-      console.error('Failed to initialize WebSocket client. Ensure SockJS and Stomp are available.', e);
+      console.error('Failed to initialize STOMP client.', e);
     }
   }
 
-  private handleIncomingNotification(notification: Notification) {
-    this.notifications.unshift(notification);
-    this.notificationSubject.next(notification);
+  private handleIncomingNotification(notification: any) {
+    console.log('🔔 Received Notification Object:', notification);
+    
+    // Map backend property 'read' to frontend 'isRead' if necessary
+    const mappedNotif: Notification = {
+      ...notification,
+      isRead: notification.isRead !== undefined ? notification.isRead : (notification.read || false)
+    };
+    
+    // Alert for debug
+    alert(`DEBUG: New Notification!\nTitle: ${mappedNotif.title}\nMessage: ${mappedNotif.message}`);
+
+    this.notifications.unshift(mappedNotif);
+    this.notificationSubject.next(mappedNotif);
     this.unreadCountSubject.next(this.unreadCountSubject.value + 1);
   }
 
