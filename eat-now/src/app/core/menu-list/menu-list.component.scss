@@ -99,13 +99,23 @@
   .mode-toggle-group {
     border: none;
     background: var(--input-background);
-    border-radius: 10px;
+    border-radius: 8px 0 0 8px; // Remove curve on right side
     padding: 4px;
 
+    ::ng-deep .mat-button-toggle-group {
+      border-radius: 8px 0 0 8px;
+    }
+
     mat-button-toggle {
-      border-radius: 8px;
+      border-radius: 6px;
       border: none;
       overflow: hidden;
+
+      // Remove right-side curve on the last toggle
+      &:last-child {
+        border-radius: 0 6px 6px 0;
+        border-right: none;
+      }
 
       &::ng-deep .mat-button-toggle-label-content {
         line-height: 32px;
@@ -125,6 +135,9 @@
       &.mat-button-toggle-checked {
         background: var(--brand-primary) !important;
 
+        // Use the MDC CSS variable — this is the primary way to color the indicator
+        --mat-standard-button-toggle-selected-state-text-color: #ffffff;
+
         ::ng-deep {
 
           /* Force all text, icons, and SVGs to white */
@@ -137,19 +150,30 @@
             stroke: #ffffff !important;
           }
 
-          /* Specifically target the MDC checkmark/tickmark indicator */
-          .mat-mdc-button-toggle-checked-indicator,
-          .mat-mdc-button-toggle-checked-indicator svg,
-          .mat-mdc-button-toggle-checked-indicator path {
+          /* MDC checked indicator: border-color + CSS variable */
+          .mat-mdc-button-toggle-checked-indicator {
+            border-color: #ffffff !important;
             color: #ffffff !important;
-            fill: #ffffff !important;
-            stroke: #ffffff !important;
+            background: transparent !important;
+
+            &::before,
+            &::after {
+              border-color: #ffffff !important;
+              background-color: #ffffff !important;
+              color: #ffffff !important;
+            }
           }
 
-          /* Target pseudoelements if they are used for the checkmark */
+          /* Catch-all for pseudo-element checkmark shapes */
           .mat-button-toggle-label-content::after,
           .mat-button-toggle-label-content::before {
             border-color: #ffffff !important;
+            color: #ffffff !important;
+          }
+
+          /* mat-icon font icons respond to color */
+          mat-icon,
+          .material-icons {
             color: #ffffff !important;
           }
         }
@@ -728,5 +752,213 @@
   p {
     font-size: 13px;
     margin: 0;
+  }
+}
+
+/* ---------------- MOBILE ---------------- */
+@media (max-width: 767px) {
+  .header-card {
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border-radius: 0;
+  }
+
+  .page-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px;
+
+    .title-block {
+      h2 {
+        font-size: 18px;
+        white-space: normal;
+        word-break: break-word;
+      }
+
+      p {
+        font-size: 12px;
+        line-height: 1.4;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      width: 100%;
+      gap: 10px;
+
+      button {
+        flex: 1;
+        height: 40px;
+        padding-inline: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        justify-content: center;
+
+        mat-icon {
+          font-size: 16px;
+          width: 16px;
+          height: 16px;
+          flex-shrink: 0;
+        }
+
+        span {
+          white-space: nowrap;
+          overflow: visible;
+          text-overflow: unset;
+        }
+      }
+
+      .btn-publish {
+        flex: 1.4; // Publish button slightly wider for longer text
+      }
+    }
+  }
+
+  .mode-toggle-section {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 12px 16px;
+    gap: 10px;
+    margin-bottom: 12px;
+    border-radius: 0;
+
+    .mode-toggle-label {
+      font-size: 13px;
+    }
+
+    .mode-toggle-group {
+      width: 100%;
+      border-radius: 8px 0 0 8px; // No curve on right side
+
+      /* Each toggle occupies equal width */
+      ::ng-deep .mat-button-toggle {
+        flex: 1;
+
+        // Remove right-side curve on last button
+        &:last-child {
+          border-radius: 0 !important;
+        }
+
+        .mat-button-toggle-label-content,
+        .mat-mdc-button-toggle-label-content {
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          gap: 6px !important;
+          padding: 0 10px !important;
+          line-height: 38px !important;
+          font-size: 13px !important;
+          font-weight: 500 !important;
+          white-space: nowrap;
+        }
+      }
+
+      /* WHITE text + icon + tickmark when checked (MDC variable + direct override) */
+      ::ng-deep .mat-button-toggle.mat-button-toggle-checked {
+        --mat-standard-button-toggle-selected-state-text-color: #ffffff;
+
+        .mat-button-toggle-label-content,
+        .mat-button-toggle-label-content *,
+        .mat-mdc-button-toggle-label-content,
+        .mat-mdc-button-toggle-label-content * {
+          color: #ffffff !important;
+        }
+
+        mat-icon,
+        .material-icons {
+          color: #ffffff !important;
+        }
+
+        .mat-mdc-button-toggle-checked-indicator {
+          border-color: #ffffff !important;
+          color: #ffffff !important;
+          &::before, &::after {
+            border-color: #ffffff !important;
+            background-color: #ffffff !important;
+          }
+        }
+      }
+    }
+  }
+
+  .layout-grid {
+    gap: 12px;
+  }
+
+  .left-panel,
+  .right-panel {
+    padding: 16px;
+    border-radius: 0;
+  }
+
+  .menu-filters {
+    gap: 12px;
+    margin-bottom: 16px;
+
+    .filter-field {
+      flex: 1 1 100%;
+      max-width: unset !important;
+    }
+
+    .day-info-chip {
+      width: 100%;
+      font-size: 13px;
+    }
+  }
+
+  .search-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 20px;
+
+    .search-field {
+      min-width: unset;
+      width: 100%;
+      margin-bottom: 0 !important; // Remove the negative compensation; gap handles spacing
+    }
+
+    .selection-summary {
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 4px; // Extra breathing room between search and items count row
+    }
+  }
+
+  mat-divider {
+    margin-bottom: 16px;
+  }
+
+  .menu-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+
+    .menu-card {
+      .image-wrapper {
+        height: 90px;
+      }
+
+      .card-body {
+        padding: 10px;
+
+        .title-row h3 {
+          font-size: 12px;
+        }
+      }
+    }
+  }
+
+  .right-panel {
+    .day-tabs {
+      button {
+        font-size: 11px;
+        padding: 6px 2px;
+      }
+    }
+
+    .menu-summary {
+      padding: 14px;
+    }
   }
 }

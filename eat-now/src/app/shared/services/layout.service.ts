@@ -6,7 +6,10 @@ import { BehaviorSubject } from 'rxjs';
 export class LayoutService {
   private collapsedSubject = new BehaviorSubject<boolean>(false); // false = expanded
   collapsed$ = this.collapsedSubject.asObservable();
-  setCollapsed: any;
+
+  setCollapsed(value: boolean): void {
+    this.collapsedSubject.next(value);
+  }
 
   toggle() {
     this.collapsedSubject.next(!this.collapsedSubject.value);

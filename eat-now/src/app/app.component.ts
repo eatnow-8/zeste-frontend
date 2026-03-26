@@ -107,10 +107,16 @@ export class AppComponent implements OnInit, OnDestroy {
       .subscribe(isLoggedIn => {
         this.isAuthenticated = isLoggedIn;
 
-        // Add small delay to ensure router has started navigation before calculating flags
+        if (!isLoggedIn) {
+          // Immediately hide layout on logout/session expiry — no flash before redirect
+          this.showMainLayout = false;
+          this.cdr.detectChanges();
+        }
+
+        // Small delay to ensure router URL is settled before recalculating flags
         setTimeout(() => {
           this.updateLayoutFlags();
-          this.cdr.detectChanges(); // Force update after delay
+          this.cdr.detectChanges();
         }, 50);
 
         const url = this.router.url;

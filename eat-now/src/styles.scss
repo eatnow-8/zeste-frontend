@@ -4040,6 +4040,37 @@ mat-label,
   }
 }
 /* ---------------------------------------------------------------
+  MAT-BUTTON-TOGGLE: WHITE CHECKED INDICATOR (GLOBAL OVERRIDE)
+  The MDC checked indicator uses --mat-standard-button-toggle-selected-state-text-color
+  as the primary color source. Override both the variable and the border-color
+  directly so the checkmark tick is white on dark (brand-primary) backgrounds.
+--------------------------------------------------------------- */
+mat-button-toggle.mat-button-toggle-checked {
+  --mat-standard-button-toggle-selected-state-text-color: #ffffff;
+
+  .mat-mdc-button-toggle-checked-indicator {
+    border-color: #ffffff !important;
+    color: #ffffff !important;
+    background: transparent !important;
+
+    &::before,
+    &::after {
+      border-color: #ffffff !important;
+      background-color: #ffffff !important;
+      color: #ffffff !important;
+    }
+  }
+
+  // Ensure all label text and icons are white when selected
+  .mat-button-toggle-label-content,
+  .mat-mdc-button-toggle-label-content,
+  .mat-button-toggle-label-content *,
+  .mat-mdc-button-toggle-label-content * {
+    color: #ffffff !important;
+  }
+}
+
+/* ---------------------------------------------------------------
   CUSTOM BED ICON – bi-bed not available in installed Bootstrap Icons
   Uses CSS mask with inline SVG to render a bed icon via currentColor
 --------------------------------------------------------------- */
