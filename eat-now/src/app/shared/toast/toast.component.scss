@@ -1,0 +1,113 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+/* ── Base card – uses app theme variables ── */
+.toast-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 13px 18px;
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+
+  /* Theme-aware surface */
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-lg),
+              0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Left accent stripe per type ── */
+.toast-success { border-left: 3px solid var(--status-success-color); }
+.toast-error   { border-left: 3px solid var(--status-error-color);   }
+.toast-warn    { border-left: 3px solid var(--status-warning-color);  }
+.toast-info    { border-left: 3px solid var(--status-info-color);     }
+.toast-notification { border-left: 3px solid var(--brand-primary);   }
+
+/* ── Icon bubble ── */
+.toast-icon-bubble {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.toast-success      .toast-icon-bubble { background: var(--status-success-bg);  color: var(--status-success-color);  }
+.toast-error        .toast-icon-bubble { background: var(--status-error-bg);    color: var(--status-error-color);    }
+.toast-warn         .toast-icon-bubble { background: var(--status-warning-bg);  color: var(--status-warning-color);  }
+.toast-info         .toast-icon-bubble { background: var(--status-info-bg);     color: var(--status-info-color);     }
+.toast-notification .toast-icon-bubble { background: var(--brand-primary-light); color: var(--brand-primary);         }
+
+/* ── Content ── */
+.toast-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.toast-success      .toast-label { color: var(--status-success-color);  }
+.toast-error        .toast-label { color: var(--status-error-color);    }
+.toast-warn         .toast-label { color: var(--status-warning-color);  }
+.toast-info         .toast-label { color: var(--status-info-color);     }
+.toast-notification .toast-label { color: var(--brand-primary);         }
+
+.toast-message {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-color);
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+/* ── Close button ── */
+.toast-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+  align-self: flex-start;
+  transition: color 0.15s, background 0.15s;
+
+  &:hover {
+    color: var(--text-color);
+    background: var(--surface-hover);
+  }
+}
+
+/* ── Progress bar ── */
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 0 2px 0 0;
+  transition: width 30ms linear;
+}
+
+.toast-success      .toast-progress { background: var(--status-success-color);  }
+.toast-error        .toast-progress { background: var(--status-error-color);    }
+.toast-warn         .toast-progress { background: var(--status-warning-color);  }
+.toast-info         .toast-progress { background: var(--status-info-color);     }
+.toast-notification .toast-progress { background: var(--brand-primary);         }

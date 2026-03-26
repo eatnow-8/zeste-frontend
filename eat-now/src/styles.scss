@@ -1691,47 +1691,48 @@ app-header {
   margin: 0;
 }
 
-/* Snackbars */
-.snackBar-success.mat-mdc-snack-bar-container .mdc-snackbar__surface {
-  background-color: #2EA651;
+/* ============================================================
+   CUSTOM TOAST NOTIFICATION
+   ============================================================ */
+
+/* ============================================================
+   ZESTE CUSTOM TOAST — container reset
+   ============================================================ */
+.zeste-toast-panel.mat-mdc-snack-bar-container {
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 14px !important;
+  max-width: 360px !important;
+  min-width: 300px !important;
+  margin: 0 20px 20px 0 !important;
+
+  .mdc-snackbar__surface {
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    min-width: unset !important;
+    max-width: unset !important;
+    border-radius: 14px !important;
+  }
+
+  .mdc-snackbar__label {
+    padding: 0 !important;
+  }
 }
 
-.snackBar-success.mat-mdc-snack-bar-container .mdc-button.mat-mdc-button {
-  color: #fff;
-}
+/* Mobile: stretch to full width, anchor at bottom */
+@media (max-width: 768px) {
+  .zeste-toast-panel.mat-mdc-snack-bar-container {
+    max-width: calc(100vw - 24px) !important;
+    min-width: calc(100vw - 24px) !important;
+    margin: 0 12px 16px !important;
+    border-radius: 14px !important;
 
-.snackBar-error.mat-mdc-snack-bar-container .mdc-snackbar__surface {
-  background-color: #DA1D27;
-}
-
-.snackBar-error.mat-mdc-snack-bar-container .mdc-button.mat-mdc-button {
-  color: #fff;
-}
-
-.snackBar-warn.mat-mdc-snack-bar-container .mdc-snackbar__surface {
-  background-color: #F1C219;
-}
-
-.snackBar-warn.mat-mdc-snack-bar-container .mdc-snackbar__label,
-.snackBar-warn.mat-mdc-snack-bar-container .mdc-button.mat-mdc-button {
-  color: #333;
-}
-
-.snackBar-info.mat-mdc-snack-bar-container .mdc-snackbar__surface {
-  background-color: var(--card-background);
-}
-
-.snackBar-info.mat-mdc-snack-bar-container .mdc-snackbar__label,
-.snackBar-info.mat-mdc-snack-bar-container .mdc-button.mat-mdc-button {
-  color: var(--text-color);
-}
-
-.snackBar-notification.mat-mdc-snack-bar-container .mdc-snackbar__surface {
-  background-color: var(--card-background);
-}
-
-.snackBar-notification.mat-mdc-snack-bar-container .mdc-snackbar__label {
-  color: var(--text-color);
+    .mdc-snackbar__surface {
+      border-radius: 14px !important;
+    }
+  }
 }
 
 /* Primary sidenav */

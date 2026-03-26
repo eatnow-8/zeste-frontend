@@ -1,0 +1,22 @@
+<div class="toast-card" [ngClass]="'toast-' + data.type.toLowerCase()">
+
+  <!-- Icon bubble -->
+  <div class="toast-icon-bubble">
+    <i class="bi {{ icon }}"></i>
+  </div>
+
+  <!-- Content -->
+  <div class="toast-content">
+    <span class="toast-label">{{ typeLabel }}</span>
+    <p class="toast-message">{{ data.message }}</p>
+  </div>
+
+  <!-- Close -->
+  <button class="toast-close" (click)="dismiss()" aria-label="Dismiss">
+    <i class="bi bi-x-lg"></i>
+  </button>
+
+  <!-- Progress bar -->
+  <div class="toast-progress" [style.width.%]="progress"></div>
+
+</div>

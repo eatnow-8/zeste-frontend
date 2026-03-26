@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http
 import { Injectable, NgZone } from '@angular/core';
 import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
+import { ToastComponent } from '../../shared/toast/toast.component';
 import { catchError, Observable, of, switchMap, throwError } from 'rxjs';
 import { APIPath } from '../api-enum';
 import { environment } from '../../../environments/environment';
@@ -104,7 +105,7 @@ export class ApiService {
 
   public doPost(endPath: APIPath, obj: any): Observable<any> {
     if (!this.isOnline()) {
-      this.snackBar.open('You are offline. Please check your internet connection.', 'Close', { duration: 3000 });
+      this.openSnackBar('You are offline. Please check your internet connection.', 'WARN', 3000);
       return of({ error: 'You are offline. Please check your internet connection.' });
     }
 
@@ -164,25 +165,15 @@ export class ApiService {
     }
   }
 
-  public openSnackBar(message: string, type: string, duration: number = 2500, vPosition: any = 'bottom', hPosition: any = 'center') {
+  public openSnackBar(message: string, type: string, duration: number = 2500, vPosition: any = 'bottom', hPosition: any = 'right') {
     const config = new MatSnackBarConfig();
     config.politeness = 'assertive';
     config.duration = duration;
     config.horizontalPosition = hPosition;
     config.verticalPosition = vPosition;
-    config.panelClass = this.getSnackBarClass(type);
-    this.snackBar.open(message, 'x', config);
-  }
-
-  private getSnackBarClass(type: string): string[] {
-    switch (type) {
-      case 'SUCCESS': return ['snackBar-success'];
-      case 'ERROR': return ['snackBar-error'];
-      case 'WARN': return ['snackBar-warn'];
-      case 'INFO': return ['snackBar-info'];
-      case 'NOTIFICATION': return ['snackBar-notification'];
-      default: return [];
-    }
+    config.panelClass = ['zeste-toast-panel'];
+    config.data = { message, type: type as any, duration };
+    this.snackBar.openFromComponent(ToastComponent, config);
   }
 
 
