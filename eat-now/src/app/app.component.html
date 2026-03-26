@@ -17,8 +17,8 @@
 <div [class.app-layout]="showMainLayout" [class.sidenav-collapsed]="sidebarCollapsed && showMainLayout"
   [class.tenant-mode]="isTenantView && showMainLayout">
 
-  <!-- Admin Sidenav (Hidden on mobile and login/tenant pages) -->
-  <app-sidenav *ngIf="showMainLayout && !isTenantView && !isMobile" [isCollapsed]="sidebarCollapsed"
+  <!-- Admin Sidenav (slide-in overlay on mobile, fixed rail on desktop) -->
+  <app-sidenav *ngIf="showMainLayout && !isTenantView" [isCollapsed]="sidebarCollapsed"
     (toggle)="onSidebarToggle()">
   </app-sidenav>
 

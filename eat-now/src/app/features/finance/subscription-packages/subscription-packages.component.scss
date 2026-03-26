@@ -180,7 +180,15 @@
     color: var(--status-success-color);
   }
 
-  @media (max-width: 992px) {
+  .desktop-view {
+    display: block;
+  }
+
+  .mobile-cards {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
     .desktop-view {
       display: none;
     }

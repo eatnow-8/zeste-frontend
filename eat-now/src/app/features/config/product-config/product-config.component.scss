@@ -467,41 +467,115 @@
 // Mobile Adjustments
 @media (max-width: 768px) {
     .product-config-container {
-        padding: 1rem;
+        /* Zero out inner padding — content-container provides 16px side padding */
+        padding: 0 0 3rem 0;
 
+        /* Compact header card */
         .header-card {
-            padding: 1rem !important;
+            mat-card-content {
+                padding: 14px 16px !important;
+            }
 
-            .header-text {
-                h1 {
-                    font-size: 1.25rem;
-                }
+            .header-text h1 {
+                font-size: 1.1rem;
+            }
 
-                p {
-                    font-size: 0.8rem;
-                }
+            .header-text p {
+                font-size: 0.75rem;
+            }
+
+            .back-icon-btn {
+                width: 34px;
+                height: 34px;
             }
         }
 
+        /* Hint card: full width, compact */
         .hint-card {
-            margin-top: 1rem;
+            margin-top: 0.75rem;
             max-width: 100%;
+            padding: 10px 12px;
         }
 
+        /* Tab buttons: compact */
         .tab-btn {
-            padding: 8px 16px;
-            font-size: 0.8rem;
+            padding: 8px 14px;
+            font-size: 0.78rem;
         }
 
-        .table-footer {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 20px;
+        /* Sub-item dashboard cards: compact on 2-column grid */
+        .sub-item-card {
+            mat-card-content {
+                padding: 0.9rem !important;
+            }
 
-            .footer-left {
-                flex-wrap: wrap;
+            .sub-icon-box {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+                border-radius: 10px;
+            }
+
+            h3 { font-size: 0.875rem; }
+            p  { font-size: 0.7rem; }
+
+            .btn-manage {
+                font-size: 0.7rem;
+                padding: 5px 10px;
             }
         }
+
+        /* Management view spacing */
+        .management-view .row.g-4 {
+            --bs-gutter-x: 0;
+            --bs-gutter-y: 12px;
+        }
+
+        /* Summary cards: 2 per row */
+        .summary-card mat-card-content,
+        .info-card mat-card-content {
+            padding: 12px 14px !important;
+        }
+
+        /* Table: hidden on mobile */
+        .desktop-view {
+            display: none;
+        }
+
+        /* Mobile cards: visible */
+        .mobile-cards {
+            display: block;
+        }
+
+        /* Quick add card: full width below table, not sticky */
+        .quick-add-card {
+            position: static;
+
+            mat-card-content {
+                padding: 1.25rem !important;
+            }
+        }
+    }
+
+    /* Item icon in mobile cards */
+    .product-config-container .item-icon-box {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+}
+
+/* Desktop: hide mobile cards */
+@media (min-width: 769px) {
+    .product-config-container {
+        .desktop-view { display: block; }
+        .mobile-cards  { display: none; }
     }
 }
 

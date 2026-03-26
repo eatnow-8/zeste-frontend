@@ -77,14 +77,39 @@
     color: var(--text-color);
 }
 
+/* Responsive: show/hide views */
+.desktop-view {
+    display: block;
+}
+
+.mobile-cards {
+    display: none;
+}
+
 @media (max-width: 768px) {
     .search-box .form-control {
         width: 100%;
     }
 
-    .page-header {
-        flex-direction: column;
-        align-items: flex-start !important;
-        gap: 16px;
+    .desktop-view {
+        display: none;
+    }
+
+    .mobile-cards {
+        display: block;
+    }
+
+    /* Template type cards: 2-col grid on mobile */
+    .row.g-4 .col-md-3 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+
+    .template-type-card {
+        padding: 16px 12px;
+
+        .f-18-b {
+            font-size: 1rem;
+        }
     }
 }

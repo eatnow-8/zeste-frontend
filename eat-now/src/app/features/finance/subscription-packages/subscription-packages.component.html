@@ -202,18 +202,22 @@
                         {{ pkg.isActive ? 'Active' : 'Inactive' }}
                     </span>
                 </div>
-                <div class="mobile-card-body mt-2 pt-2 border-top border-dashed">
-                    <div class="d-flex justify-content-between mb-1 f-14-r">
-                        <span class="text-muted">ID:</span>
-                        <span>#{{ pkg.id }}</span>
+                <div class="mobile-card-body">
+                    <div class="info-row f-14-r">
+                        <span class="info-label text-muted">ID:</span>
+                        <span class="info-value">#{{ pkg.id }}</span>
                     </div>
-                    <div class="d-flex justify-content-between mb-1 f-14-r">
-                        <span class="text-muted">Pricing:</span>
-                        <span class="color-success fw-bold" *ngIf="pkg.planType === 'free'">Free</span>
-                        <span *ngIf="pkg.planType === 'paid'">₹{{ pkg.monthlyPrice }}/mo</span>
+                    <div class="info-row f-14-r">
+                        <span class="info-label text-muted">Pricing:</span>
+                        <span class="info-value color-success fw-bold" *ngIf="pkg.planType === 'free'">Free</span>
+                        <span class="info-value" *ngIf="pkg.planType === 'paid'">₹{{ pkg.monthlyPrice }}/mo</span>
                     </div>
-                    <div class="d-flex flex-column mt-2">
-                        <span class="text-muted f-12-r mb-1">Modules:</span>
+                    <div class="info-row f-14-r">
+                        <span class="info-label text-muted">Description:</span>
+                        <span class="info-value text-truncate" style="max-width: 180px;">{{ pkg.description }}</span>
+                    </div>
+                    <div class="mt-2">
+                        <span class="f-12-r text-muted d-block mb-1">Modules:</span>
                         <div class="d-flex flex-wrap gap-1">
                             <ng-container *ngFor="let mod of pkg.modules">
                                 <span class="mini-pill included" *ngIf="mod.included">{{ mod.label }}</span>
@@ -221,10 +225,14 @@
                         </div>
                     </div>
                 </div>
-                <div class="mobile-card-footer d-flex justify-content-end gap-2 mt-3 pt-2 border-top">
-                    <button class="btn btn-sm btn-secondary" (click)="openEditModal(pkg)">Edit</button>
-                    <button class="btn btn-sm btn-outline-danger" [disabled]="pkg.isDefault"
-                        (click)="deletePackage(pkg)">Delete</button>
+                <div class="mobile-card-footer">
+                    <button class="icon-btn" title="Edit" (click)="openEditModal(pkg)">
+                        <i class="bi bi-pencil-square"></i>
+                    </button>
+                    <button class="icon-btn text-danger" title="Delete" [disabled]="pkg.isDefault"
+                        (click)="deletePackage(pkg)">
+                        <i class="bi bi-trash"></i>
+                    </button>
                 </div>
             </div>
         </div>

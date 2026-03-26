@@ -393,8 +393,8 @@
     }
   }
 
-  /* Responsive */
-  @media (max-width: 992px) {
+  /* Mobile-specific improvements */
+  @media (max-width: 768px) {
     .desktop-view {
       display: none;
     }
@@ -402,5 +402,55 @@
     .mobile-cards {
       display: block;
     }
+
+    .case-card {
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    /* Stats row: 2 columns on small mobile */
+    .stats-row .col-6 {
+      margin-bottom: 8px;
+    }
+
+    mat-card.stat-card-modern {
+      padding: 12px;
+      border-radius: 12px !important;
+
+      .stat-icon-wrapper {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+      }
+
+      .stat-info h3 {
+        font-size: 1.25rem;
+      }
+    }
+
+    /* Mobile card improvements */
+    .mobile-cards {
+      padding: 8px 0 !important;
+    }
+
+    .mobile-card {
+      border-radius: 16px !important;
+      margin-bottom: 12px;
+    }
+
+    /* Text truncation for mobile card body */
+    .text-truncate-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .min-width-0 {
+      min-width: 0;
+    }
+
   }
 }

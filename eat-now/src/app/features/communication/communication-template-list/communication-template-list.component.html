@@ -120,6 +120,34 @@
             </div>
         </div>
 
+        <!-- Mobile Cards View -->
+        <div class="mobile-cards px-2 py-2">
+            <div *ngFor="let template of pagedTemplates" class="mobile-card"
+                (click)="onEditTemplate(template)">
+                <div class="mobile-card-header">
+                    <div class="flex-grow-1 min-width-0">
+                        <div class="f-14-b text-primary text-truncate">{{ template.templateCode }}</div>
+                        <div class="f-12-r text-muted mt-1 text-truncate">{{ template.subject }}</div>
+                    </div>
+                    <mat-slide-toggle [checked]="template.active" color="accent"
+                        (click)="$event.stopPropagation()">
+                    </mat-slide-toggle>
+                </div>
+                <div class="mobile-card-footer">
+                    <button class="icon-btn" title="Edit" (click)="onEditTemplate(template); $event.stopPropagation()">
+                        <i class="bi bi-pencil-square"></i>
+                    </button>
+                    <button class="icon-btn text-danger" title="Delete" (click)="$event.stopPropagation()">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+            <div *ngIf="pagedTemplates.length === 0" class="no-records-container text-center py-5 text-muted">
+                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                <p class="f-16-m mb-0 text-high-contrast">No templates found.</p>
+            </div>
+        </div>
+
         <!-- Footer -->
         <div class="table-footer">
             <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">

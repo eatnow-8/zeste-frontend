@@ -7,10 +7,11 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  overflow-x: hidden;
 
   @include mobile {
-    padding: 16px;
-    gap: 16px;
+    padding: 12px 12px 80px;
+    gap: 12px;
   }
 }
 
@@ -18,43 +19,39 @@
 // MOBILE QUICK ACCESS - Navigation Hub
 // ==========================================
 .mobile-quick-access {
-  margin-top: -8px;
-  margin-bottom: 8px;
-
   .quick-access-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-
-    @media (max-width: 400px) {
-      grid-template-columns: repeat(2, 1fr);
-    }
+    gap: 10px;
   }
 
   .quick-access-item {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    justify-content: center;
+    gap: 8px;
     background: var(--card-background);
-    padding: 18px 12px;
-    border-radius: 12px;
+    padding: 14px 8px 12px;
+    border-radius: 14px;
     box-shadow: var(--shadow-sm);
     border: 1px solid var(--card-border);
     cursor: pointer;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 0;
     text-align: center;
 
     &:active {
       transform: scale(0.95);
-      background: var(--bg-page);
+      box-shadow: none;
     }
 
     .action-icon {
-      width: 48px;
-      height: 48px;
-      background: rgba(0, 43, 97, 0.06);
-      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      background: rgba(0, 43, 97, 0.07);
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -69,18 +66,21 @@
     }
 
     .action-title {
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 10px;
+      font-weight: 600;
       color: var(--text-color);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      letter-spacing: 0.3px;
       width: 100%;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.3;
     }
 
-    &:hover .action-icon {
+    &:active .action-icon {
       background: var(--brand-primary);
       color: #ffffff;
     }
@@ -109,7 +109,7 @@
 
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 12px;
 
     .overview-card {
       grid-column: span 1;
@@ -137,7 +137,7 @@
 
   @media (max-width: 992px) {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 12px;
 
     .project-stats-card {
       grid-column: span 1;
@@ -155,7 +155,7 @@
   }
 
   @media (max-width: 768px) {
-    gap: 16px;
+    gap: 12px;
   }
 }
 
@@ -178,10 +178,8 @@
     gap: 32px;
 
     @include mobile {
-      padding: 20px !important;
-      flex-direction: column !important;
-      text-align: center;
-      gap: 24px;
+      padding: 14px 16px !important;
+      gap: 10px;
     }
   }
 
@@ -190,10 +188,10 @@
     display: flex;
     flex-direction: column;
     max-width: 65%;
+    min-width: 0;
 
     @include mobile {
       max-width: 100%;
-      align-items: center;
     }
 
     h1 {
@@ -201,6 +199,16 @@
       font-weight: 700;
       color: var(--text-color);
       margin-bottom: 8px;
+
+      @include mobile {
+        font-size: 16px;
+        margin-bottom: 4px;
+        line-height: 1.3;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+        word-break: break-word;
+      }
     }
 
     .welcome-date-time {
@@ -211,6 +219,17 @@
       font-weight: 500;
       color: var(--text-muted);
       margin-bottom: 12px;
+
+      .date-separator {
+        margin: 0 2px;
+        opacity: 0.5;
+      }
+
+      @include mobile {
+        font-size: 11px;
+        gap: 4px;
+        margin-bottom: 10px;
+      }
     }
 
     p {
@@ -218,6 +237,10 @@
       color: var(--text-muted);
       line-height: 1.6;
       margin-bottom: 20px;
+
+      @include mobile {
+        display: none;
+      }
     }
 
     .btn-latest {
@@ -230,6 +253,11 @@
       color: var(--text-color);
       width: fit-content;
       transition: all 0.2s ease;
+
+      @include mobile {
+        padding: 7px 14px;
+        font-size: 12px;
+      }
 
       &:hover {
         background: var(--bg-page);
@@ -254,7 +282,7 @@
       }
 
       @include mobile {
-        max-width: 160px;
+        max-width: 90px;
       }
     }
   }
@@ -458,6 +486,11 @@
     padding: 0 20px 20px !important;
   }
 
+  @include mobile {
+    mat-card-header { padding: 14px 16px 0 !important; }
+    mat-card-content { padding: 0 16px 14px !important; }
+  }
+
   .status-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -644,5 +677,169 @@
 
   canvas {
     filter: saturate(1.2) brightness(1.1);
+  }
+}
+
+// ==========================================
+// MOBILE-SPECIFIC OVERRIDES
+// ==========================================
+@include mobile {
+
+  // Welcome card illustration
+  .welcome-card {
+    border-radius: 12px !important;
+    mat-card-content { padding: 16px !important; }
+  }
+
+  // Quick access items: square icon with rounded corners
+  .quick-access-item {
+    border-radius: 12px !important;
+  }
+
+  // All cards: consistent styling
+  .chart-card,
+  .status-section,
+  .products-card,
+  .transactions-card {
+    border-radius: 12px !important;
+
+    mat-card-header {
+      padding: 14px 16px 0 !important;
+
+      h3 {
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        margin-bottom: 10px !important;
+      }
+
+      .card-title {
+        font-size: 11px !important;
+      }
+
+      .card-value {
+        font-size: 20px !important;
+      }
+    }
+
+    mat-card-content {
+      padding: 8px 16px 16px !important;
+    }
+  }
+
+  // Chart heights: compact on mobile
+  .sparkline-container {
+    min-height: 100px !important;
+    max-height: 120px !important;
+  }
+
+  .line-chart-container,
+  .bar-chart-container {
+    min-height: 160px !important;
+    max-height: 200px !important;
+  }
+
+  // Occupancy header: wrap filter
+  .header-with-action {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    padding: 12px 16px 6px !important;
+
+    h3 { font-size: 13px !important; }
+
+    .header-select {
+      width: 120px !important;
+      font-size: 11px !important;
+    }
+  }
+
+  // Booking status: 2-col grid, compact boxes
+  .status-grid {
+    gap: 8px !important;
+  }
+
+  .status-box mat-card-content {
+    padding: 12px 8px !important;
+  }
+
+  .status-icon {
+    width: 38px !important;
+    height: 38px !important;
+    font-size: 15px !important;
+    margin-bottom: 2px !important;
+  }
+
+  .status-info {
+    .status-title {
+      font-size: 10px !important;
+    }
+
+    .status-value {
+      font-size: 13px !important;
+    }
+  }
+
+  // Tables: compact text
+  .products-table {
+    th {
+      font-size: 11px !important;
+      padding: 8px 6px !important;
+    }
+
+    td {
+      font-size: 11px !important;
+      padding: 10px 6px !important;
+    }
+  }
+
+  // Donut: side-by-side on mobile (no stacking)
+  .overview-card .donut-layout {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .donut-chart-wrapper {
+    width: 120px !important;
+    height: 120px !important;
+    flex-shrink: 0 !important;
+
+    .center-value {
+      font-size: 16px !important;
+    }
+
+    .center-label {
+      font-size: 9px !important;
+    }
+  }
+
+  .donut-legend {
+    padding-left: 0 !important;
+    flex: 1 !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+
+    .legend-item {
+      font-size: 11px !important;
+      gap: 6px !important;
+    }
+  }
+
+  // Welcome card illustration
+  .welcome-illustration .illustration-img {
+    max-width: 75px !important;
+  }
+
+  .welcome-text-side {
+    max-width: calc(100% - 85px) !important;
+  }
+
+  // Issued cards sparkline: shorter card
+  .issued-cards-card {
+    mat-card-header { padding: 12px 16px 0 !important; }
+    mat-card-content { padding: 4px 16px 12px !important; }
+
+    .card-value { font-size: 22px !important; }
   }
 }

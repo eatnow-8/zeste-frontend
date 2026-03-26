@@ -227,20 +227,48 @@
     </div>
 
     <!-- Mobile View -->
-    <div class="mobile-cards px-3 py-2 d-md-none">
-      <div *ngFor="let row of announcements" class="mobile-card mb-3 p-3 border rounded">
-        <div class="d-flex justify-content-between mb-2">
-          <span class="f-14-b">{{ row.title }}</span>
-          <span class="status-pill" [class.status-active]="row.isActive" [class.status-inactive]="!row.isActive">
+    <div class="mobile-cards px-2 py-2">
+      <div *ngFor="let row of announcements" class="mobile-card">
+        <!-- Header: title + status -->
+        <div class="mobile-card-header">
+          <div class="flex-grow-1 min-width-0">
+            <div class="f-14-b text-high-contrast text-truncate">{{ row.title }}</div>
+            <div class="f-11-r text-muted mt-1">{{ row.createdAt | date:'MMM d, y' }}</div>
+          </div>
+          <span class="status-pill ms-2" [class.status-active]="row.isActive" [class.status-inactive]="!row.isActive">
             <span class="status-dot"></span>
             {{ row.isActive ? 'Active' : 'Inactive' }}
           </span>
         </div>
-        <p class="f-12-r text-muted mb-2">{{ row.message }}</p>
-        <div class="d-flex justify-content-end gap-2 border-top pt-2 mt-2">
-          <button class="btn btn-sm btn-outline-primary" (click)="openEditDialog(row)">Edit</button>
-          <button class="btn btn-sm btn-outline-danger" (click)="deleteAnnouncement(row)">Delete</button>
+
+        <!-- Body -->
+        <div class="mobile-card-body">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="type-badge" [ngClass]="'type-' + (getTypeInfo(row.type)?.label | uppercase)">
+              <i class="bi {{ getTypeInfo(row.type)?.icon }}"></i>
+              {{ getTypeInfo(row.type)?.label }}
+            </span>
+            <span class="priority-pill ms-2" [ngClass]="'priority-' + getPriorityInfo(row.priority)?.color">
+              {{ getPriorityInfo(row.priority)?.label }}
+            </span>
+          </div>
+          <p class="f-12-r text-muted mb-0 text-truncate-2">{{ row.message }}</p>
         </div>
+
+        <!-- Footer: actions -->
+        <div class="mobile-card-footer">
+          <button class="icon-btn" title="Edit" (click)="openEditDialog(row)">
+            <i class="bi bi-pencil-square"></i>
+          </button>
+          <button class="icon-btn" title="Delete" (click)="deleteAnnouncement(row)">
+            <i class="bi bi-trash text-danger"></i>
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="announcements.length === 0" class="no-records-container text-center py-5 text-muted">
+        <i class="bi bi-megaphone d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+        <p class="f-16-m mb-0 text-high-contrast">No announcements found.</p>
       </div>
     </div>
   </section>

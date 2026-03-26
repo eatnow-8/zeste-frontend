@@ -61,7 +61,7 @@
                     <p class="text-muted f-15-r mb-5">{{section.description}}</p>
 
                     <div class="row g-4 text-start">
-                        <div class="col-12 col-sm-6 col-lg-3" *ngFor="let item of section.items">
+                        <div class="col-6 col-lg-3" *ngFor="let item of section.items">
                             <mat-card class="sub-item-card h-100 d-flex flex-column align-items-start"
                                 (click)="selectSubItem(item.id)" appearance="outlined">
                                 <mat-card-content class="w-100 p-0">
@@ -155,7 +155,7 @@
                             <span class="f-12-m text-primary">Fetching latest data...</span>
                         </div>
 
-                        <div class="table-container mat-elevation-z0">
+                        <div class="table-container mat-elevation-z0 desktop-view">
                             <table mat-table [dataSource]="pagedData" class="w-100 mat-mdc-table table-data">
                                 <!-- Generic Columns -->
                                 <ng-container matColumnDef="name">
@@ -246,6 +246,78 @@
                                     </td>
                                 </tr>
                             </table>
+                        </div>
+
+                        <!-- Mobile Cards View -->
+                        <div class="mobile-cards px-2 py-2">
+                            <div *ngFor="let element of pagedData" class="mobile-card">
+                                <div class="mobile-card-header">
+                                    <div class="d-flex align-items-center gap-2 flex-grow-1 min-width-0">
+                                        <!-- Bed icon for beds-management -->
+                                        <div *ngIf="selectedSubItem === 'beds-management'"
+                                            class="item-icon-box" style="background:#fffbeb; color:#f59e0b;">
+                                            <i class="bi bi-bed"></i>
+                                        </div>
+                                        <!-- Room icon for room-management -->
+                                        <div *ngIf="selectedSubItem === 'room-management'"
+                                            class="item-icon-box" style="background:#f5f3ff; color:#8b5cf6;">
+                                            <i class="bi bi-door-closed"></i>
+                                        </div>
+                                        <!-- Generic icon for others -->
+                                        <div *ngIf="selectedSubItem !== 'beds-management' && selectedSubItem !== 'room-management'"
+                                            class="item-icon-box"
+                                            [style.background]="currentSubItem?.bgColor"
+                                            [style.color]="currentSubItem?.color">
+                                            <i class="bi" [ngClass]="currentSubItemIcon"></i>
+                                        </div>
+                                        <div class="flex-grow-1 min-width-0">
+                                            <ng-container *ngIf="selectedSubItem === 'beds-management'">
+                                                <div class="f-14-b text-high-contrast">Bed {{ element.bedNumber }}</div>
+                                                <div class="f-12-r text-muted">Room {{ element.roomNumber }}</div>
+                                            </ng-container>
+                                            <ng-container *ngIf="selectedSubItem === 'room-management'">
+                                                <div class="f-14-b text-high-contrast">Room {{ element.roomNumber }}</div>
+                                                <div class="f-12-r text-muted">{{ element.type }} · Floor {{ element.floor }}</div>
+                                            </ng-container>
+                                            <ng-container *ngIf="selectedSubItem !== 'beds-management' && selectedSubItem !== 'room-management'">
+                                                <div class="f-14-b text-high-contrast text-truncate">{{ element.name }}</div>
+                                                <div class="f-12-r text-muted text-truncate" *ngIf="element.description">{{ element.description }}</div>
+                                            </ng-container>
+                                        </div>
+                                    </div>
+                                    <span *ngIf="element.status" class="status-badge ms-2" [ngClass]="element.status?.toLowerCase()">
+                                        {{ element.status }}
+                                    </span>
+                                </div>
+                                <!-- Extra info rows -->
+                                <div class="mobile-card-body" *ngIf="selectedSubItem === 'room-management'">
+                                    <div class="info-row f-13-r">
+                                        <span class="info-label text-muted">Monthly Rent</span>
+                                        <span class="info-value f-13-b">₹{{ element.monthlyRent }}</span>
+                                    </div>
+                                </div>
+                                <div class="mobile-card-body" *ngIf="selectedSubItem === 'room-type-management' && element.extra">
+                                    <div class="info-row f-13-r">
+                                        <span class="info-label text-muted">Beds per room</span>
+                                        <span class="info-value d-flex align-items-center gap-1">
+                                            <i class="bi bi-bed" style="color:#f59e0b;"></i> {{ element.extra }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <!-- Actions (hidden for beds-management) -->
+                                <div class="mobile-card-footer" *ngIf="selectedSubItem !== 'beds-management'">
+                                    <button class="icon-btn" title="Edit" (click)="onEdit(element)">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </button>
+                                    <button class="icon-btn text-danger" title="Delete" (click)="onDelete(element)">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div *ngIf="pagedData.length === 0" class="no-records-container text-center py-5 text-muted">
+                                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                                <p class="f-16-m mb-0 text-high-contrast">No records found</p>
+                            </div>
                         </div>
 
                         <!-- Pagination -->

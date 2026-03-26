@@ -167,23 +167,31 @@
                         {{ getStatusLabel(row.status) }}
                     </span>
                 </div>
-                <div class="mobile-card-body mt-2 pt-2 border-top border-dashed">
-                    <div class="d-flex justify-content-between mb-1 f-14-r">
-                        <span class="text-muted">Date:</span>
-                        <span>{{ row.date | date: 'MMM d, y' }}</span>
+                <div class="mobile-card-body">
+                    <div class="info-row f-14-r">
+                        <span class="info-label text-muted">Date:</span>
+                        <span class="info-value">{{ row.date | date: 'MMM d, y' }}</span>
                     </div>
-                    <div class="d-flex justify-content-between mb-1 f-14-r">
-                        <span class="text-muted">Plan:</span>
-                        <span>{{ row.planName }}</span>
+                    <div class="info-row f-14-r">
+                        <span class="info-label text-muted">Plan:</span>
+                        <span class="info-value">{{ row.planName }}</span>
                     </div>
-                    <div class="d-flex justify-content-between mb-1 f-14-r">
-                        <span class="text-muted">Amount:</span>
-                        <span class="fw-bold">₹{{ row.amount | number }}</span>
+                    <div class="info-row f-14-r">
+                        <span class="info-label text-muted">Amount:</span>
+                        <span class="info-value fw-bold">₹{{ row.amount | number }}</span>
+                    </div>
+                    <div class="info-row f-14-r">
+                        <span class="info-label text-muted">Method:</span>
+                        <span class="info-value">{{ getPaymentLabel(row) }}</span>
                     </div>
                 </div>
-                <div class="mobile-card-footer d-flex justify-content-end gap-2 mt-3 pt-2 border-top">
-                    <button class="btn btn-sm btn-secondary" (click)="viewInvoice(row)">View</button>
-                    <button class="btn btn-sm btn-outline-primary" (click)="downloadInvoice(row)">Download</button>
+                <div class="mobile-card-footer">
+                    <button class="icon-btn" title="View Invoice" (click)="viewInvoice(row)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <button class="icon-btn" title="Download Invoice" (click)="downloadInvoice(row)">
+                        <i class="bi bi-download"></i>
+                    </button>
                 </div>
             </div>
         </div>

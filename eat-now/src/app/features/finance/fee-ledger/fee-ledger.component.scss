@@ -223,6 +223,68 @@
     z-index: 10;
 }
 
+/* Mobile Ledger Card – Amount Grid */
+.ledger-amounts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 12px 0;
+}
+
+.amount-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+
+    .amount-label {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+    }
+
+    .amount-value {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-color);
+
+        &.paid {
+            color: #2e7d32;
+        }
+
+        &.due {
+            color: #c62828;
+        }
+    }
+}
+
+/* Mobile pay button stretch */
+.mobile-card-footer.justify-content-stretch {
+    justify-content: stretch !important;
+}
+
+/* Mobile footer override for this component */
+@media (max-width: 768px) {
+    .table-footer {
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 12px !important;
+        border-top: 1px solid #EAECF0;
+        padding-top: 16px;
+    }
+
+    .footer-left {
+        justify-content: center !important;
+    }
+
+    .footer-left > div:has(select) {
+        display: none !important;
+    }
+}
+
 .btn-sm {
     line-height: 28px;
     height: 32px;

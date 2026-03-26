@@ -581,3 +581,138 @@
     min-width: 200px;
   }
 }
+
+/* Mobile – full overhaul */
+@media (max-width: 767px) {
+  /* Remove outer wrapper padding — content-container already has 16px side padding */
+  .wizard-wrapper {
+    padding: 0;
+  }
+
+  .wizard-container {
+    gap: 12px;
+  }
+
+  /* Compact header */
+  .wizard-header-card {
+    padding: 14px 16px;
+
+    .main-title {
+      font-size: 18px;
+    }
+
+    .sub-title {
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .back-icon-btn {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+    }
+  }
+
+  /* Steps: equal-width cards filling the row, no scroll */
+  .steps-container {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: hidden !important;
+    padding: 10px 12px !important;
+    gap: 6px !important;
+  }
+
+  .step-card {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+
+    .step-card-content {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 10px 4px;
+      gap: 5px;
+    }
+
+    .step-icon-box {
+      width: 34px;
+      height: 34px;
+      font-size: 14px;
+    }
+
+    .step-text {
+      align-items: center;
+      width: 100%;
+
+      .step-title {
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        width: 100%;
+      }
+
+      .step-subtitle {
+        display: none;
+      }
+    }
+  }
+
+  /* Hide auto-save banner — saves vertical space on mobile */
+  .auto-save-section {
+    display: none;
+  }
+
+  /* Reduce form card padding */
+  .form-container-card {
+    padding: 20px 16px;
+    min-height: auto;
+  }
+
+  /* Stack all form rows vertically */
+  .form-grid .form-row {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Email field + verify button: stack vertically, button full-width */
+  .email-input-group {
+    flex-direction: column !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+
+    .btn-verify {
+      width: 100% !important;
+      min-width: unset !important;
+      height: 44px;
+    }
+  }
+
+  /* Toggle boxes: reduce padding */
+  .branches-toggle-box,
+  .license-toggle-box {
+    padding: 16px;
+  }
+
+  /* Upload area: compact */
+  .photo-upload-section .upload-area {
+    padding: 20px 16px;
+  }
+
+  /* Footer: compact single row */
+  .wizard-footer-card {
+    padding: 10px 16px !important;
+    min-height: 60px !important;
+    gap: 8px !important;
+
+    button {
+      height: 38px;
+      font-size: 13px;
+      padding: 0 12px;
+    }
+
+    .footer-actions {
+      gap: 8px;
+    }
+  }
+}

@@ -5,12 +5,12 @@
     <mat-card class="welcome-card">
       <mat-card-content>
         <div class="welcome-text-side">
-          <h1>{{ 'DASHBOARD.' + greetingKey | translate }}, {{ userName }}</h1>
+          <h1 class="welcome-greeting">{{ 'DASHBOARD.' + greetingKey | translate }}, {{ userName }}</h1>
           <div class="welcome-date-time">
-            <i class="bi bi-calendar3 me-2"></i>
-            <span>{{ currentDate | date:'EEEE, d MMMM y' }}</span>
-            <span class="mx-2">|</span>
-            <i class="bi bi-clock me-2"></i>
+            <i class="bi bi-calendar3"></i>
+            <span>{{ currentDate | date:'EEE, d MMM y' }}</span>
+            <span class="date-separator">|</span>
+            <i class="bi bi-clock"></i>
             <span>{{ currentDate | date:'h:mm a' }}</span>
           </div>
           <p>{{ 'DASHBOARD.WELCOME_DESC' | translate }}</p>
