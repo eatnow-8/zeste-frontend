@@ -36,6 +36,7 @@ export class OutletsComponent implements OnInit, OnDestroy {
 
   // Toolbar filters
   public selectedStatusFilter: 'All' | 'Active' | 'Inactive' = 'All';
+  public searchText: string = '';
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -102,6 +103,21 @@ export class OutletsComponent implements OnInit, OnDestroy {
           console.error('Outlets load error:', err);
         }
       });
+  }
+
+  /* -------------------  Search  ------------------- */
+  get filteredOnboardings(): ClientOnboardingResponseData[] {
+    const q = this.searchText.trim().toLowerCase();
+    if (!q) return this.onboardings;
+    return this.onboardings.filter(item =>
+      (item.hostelName?.toLowerCase().includes(q)) ||
+      (item.ownerFullName?.toLowerCase().includes(q)) ||
+      (item.city?.toLowerCase().includes(q))
+    );
+  }
+
+  onSearchChange(text: string): void {
+    this.searchText = text;
   }
 
   /* -------------------  Pagination getters  ------------------- */

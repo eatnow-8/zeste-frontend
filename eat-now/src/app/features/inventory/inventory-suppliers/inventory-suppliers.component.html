@@ -1,8 +1,8 @@
 <!-- suppliers-list.component.html -->
 <div class="page-container">
   <section class="case-card">
-    <!-- Header & Toolbar -->
-    <div class="page-header d-flex align-items-center justify-content-between mb-4">
+    <!-- Header & Toolbar – Desktop only -->
+    <div class="page-header d-none d-md-flex align-items-center justify-content-between mb-4">
       <p class="page-header-title mb-0 f-18-m text-high-contrast">
         Suppliers Details
       </p>
@@ -36,7 +36,38 @@
       </div>
     </div>
 
-    <div class="toolbar-divider"></div>
+    <!-- Mobile Header -->
+    <div class="mobile-page-header d-flex d-md-none flex-column">
+      <div class="mobile-header-top">
+        <h2 class="mobile-title">Suppliers</h2>
+        <button type="button" class="mobile-add-btn" (click)="onAddNewSupplier()">
+          <i class="bi bi-plus-lg"></i>
+          <span>Add</span>
+        </button>
+      </div>
+      <div class="mobile-search-row">
+        <div class="mobile-search-box">
+          <i class="bi bi-search mobile-search-icon"></i>
+          <input type="text" class="mobile-search-input" placeholder="Search suppliers…"
+            [value]="searchText" (input)="onSearchChange($any($event.target).value)" />
+          <button *ngIf="searchText" class="mobile-search-clear" (click)="onSearchChange('')">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <button type="button" class="mobile-icon-btn"
+          [class.mobile-icon-btn--active]="selectedStatusFilter !== 'All'"
+          (click)="onFilter()" title="Filter">
+          <i class="bi bi-funnel"></i>
+        </button>
+        <button type="button" class="mobile-icon-btn"
+          *ngIf="selectedStatusFilter !== 'All' || searchText"
+          (click)="onReset(); onSearchChange('')" title="Clear">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="toolbar-divider d-none d-md-block"></div>
 
     <!-- Desktop/Tablet: Table View -->
     <div class="desktop-view">

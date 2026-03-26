@@ -21,7 +21,7 @@
         <div class="menu-item dashboard-item" [class.active]="selectedMenu === 'dashboard'"
           (click)="navigateTo('/core/dashboard')" role="button" tabindex="0"
           (keydown.enter)="navigateTo('/core/dashboard')">
-          <i class="bi bi-speedometer2"></i>
+          <i class="bi bi-grid-1x2"></i>
           <span *ngIf="!isCollapsed || isMobile">{{ 'NAV.DASHBOARD' | translate }}</span>
         </div>
         <div class="menu-divider"></div>

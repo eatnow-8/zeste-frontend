@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 export class CommunicationTemplateListComponent implements OnInit {
     templates: any[] = [];
     pagedTemplates: any[] = [];
+    searchText: string = '';
     displayedColumns: string[] = ['templateCode', 'subject', 'active', 'actions'];
 
     // Pagination
@@ -135,5 +136,18 @@ export class CommunicationTemplateListComponent implements OnInit {
                 this.calculatePagination();
             }
         });
+    }
+
+    get filteredTemplates(): any[] {
+        if (!this.searchText.trim()) return this.pagedTemplates;
+        const q = this.searchText.trim().toLowerCase();
+        return this.pagedTemplates.filter(t =>
+            (t.templateCode || '').toLowerCase().includes(q) ||
+            (t.subject || '').toLowerCase().includes(q)
+        );
+    }
+
+    onSearchChange(text: string): void {
+        this.searchText = text;
     }
 }

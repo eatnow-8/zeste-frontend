@@ -2,7 +2,7 @@
 <div class="page-container">
     <section class="case-card">
         <!-- Header & Toolbar -->
-        <div class="page-header d-flex align-items-center justify-content-between mb-3">
+        <div class="page-header no-border d-none d-md-flex align-items-center justify-content-between">
             <p class="page-header-title mb-0 f-18-m text-high-contrast">
                 Menu Config List
             </p>
@@ -28,7 +28,36 @@
             </div>
         </div>
 
-        <div class="toolbar-divider"></div>
+        <!-- Mobile Header -->
+        <div class="mobile-page-header d-flex d-md-none flex-column">
+          <div class="mobile-header-top">
+            <h2 class="mobile-title">Menu Config List</h2>
+            <button type="button" class="mobile-add-btn" (click)="onAddNewMenu()">
+              <i class="bi bi-plus-lg"></i>
+              <span>Add</span>
+            </button>
+          </div>
+          <div class="mobile-search-row">
+            <div class="mobile-search-box">
+              <i class="bi bi-search mobile-search-icon"></i>
+              <input
+                type="text"
+                class="mobile-search-input"
+                placeholder="Search menu items..."
+                [(ngModel)]="searchText"
+                (ngModelChange)="onSearchChange($event)"
+              />
+              <button *ngIf="searchText" class="mobile-search-clear" (click)="searchText=''; onSearchChange('')">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <button class="mobile-icon-btn" (click)="onReset()" title="Reset">
+              <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-divider d-none d-md-block"></div>
 
         <!-- Desktop/Tablet: Table View -->
         <div class="desktop-view">
@@ -122,7 +151,7 @@
 
         <!-- Mobile: Card View -->
         <div class="mobile-cards">
-            <div *ngFor="let item of pagedMenuItems; trackBy: trackById" class="mobile-card">
+            <div *ngFor="let item of filteredMenuItems; trackBy: trackById" class="mobile-card">
                 <!-- Header: Item name + status -->
                 <div class="mobile-card-header d-flex justify-content-between align-items-start">
                     <div class="menu-title f-16-m fw-semibold">
@@ -183,7 +212,7 @@
                 </div>
             </div>
 
-            <div *ngIf="pagedMenuItems.length === 0" class="no-records-container text-center py-5 text-muted">
+            <div *ngIf="filteredMenuItems.length === 0" class="no-records-container text-center py-5 text-muted">
                 <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
                 <p class="f-16-m mb-0 text-high-contrast">No menu items found.</p>
             </div>

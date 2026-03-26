@@ -1,7 +1,8 @@
 <div class="page-container">
   <section class="case-card">
-    <!-- Header & Toolbar -->
-    <div class="page-header d-flex align-items-center justify-content-between mb-3">
+
+    <!-- ── DESKTOP HEADER (hidden on mobile) ── -->
+    <div class="page-header d-none d-md-flex align-items-center justify-content-between mb-3">
       <p class="page-header-title mb-0 f-18-m text-high-contrast">
         Tenant Details
       </p>
@@ -27,8 +28,61 @@
       </div>
     </div>
 
+    <!-- ── MOBILE HEADER (hidden on desktop) ── -->
+    <div class="mobile-page-header d-flex d-md-none flex-column">
+
+      <!-- Row 1: Title + Add button -->
+      <div class="mobile-header-top">
+        <h2 class="mobile-title">Tenant Details</h2>
+        <button type="button" class="mobile-add-btn" (click)="onAddNewTenant()">
+          <i class="bi bi-plus-lg"></i>
+          <span>Add Tenant</span>
+        </button>
+      </div>
+
+      <!-- Row 2: Search + Filter icon + Reset icon -->
+      <div class="mobile-search-row">
+        <div class="mobile-search-box">
+          <i class="bi bi-search mobile-search-icon"></i>
+          <input
+            type="text"
+            class="mobile-search-input"
+            placeholder="Search by name, email, room…"
+            [value]="searchText"
+            (input)="onSearchChange($any($event.target).value)" />
+          <button *ngIf="searchText" class="mobile-search-clear" (click)="onSearchChange('')">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <button type="button" class="mobile-icon-btn"
+          [class.mobile-icon-btn--active]="selectedCaseFilter !== 'All'"
+          (click)="onFilter()" title="Filter by status">
+          <i class="bi bi-funnel"></i>
+        </button>
+
+        <button type="button" class="mobile-icon-btn"
+          *ngIf="selectedCaseFilter !== 'All' || searchText"
+          (click)="onReset(); onSearchChange('')" title="Clear all filters">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+      </div>
+
+      <!-- Row 3: Active filter chip -->
+      <div *ngIf="selectedCaseFilter !== 'All'" class="mobile-filter-chips">
+        <span class="mobile-chip">
+          <i class="bi bi-circle-fill chip-dot"
+            [class.chip-dot--active]="selectedCaseFilter === 'Active'"
+            [class.chip-dot--inactive]="selectedCaseFilter === 'Inactive'"
+            [class.chip-dot--pending]="selectedCaseFilter === 'Pending'"></i>
+          {{ selectedCaseFilter }}
+          <button class="chip-remove" (click)="onReset()"><i class="bi bi-x"></i></button>
+        </span>
+      </div>
+    </div>
+
     <!-- Divider Line -->
-    <div class="toolbar-divider"></div>
+    <div class="toolbar-divider d-none d-md-block"></div>
 
     <!-- Desktop/Tablet: Table View -->
     <div class="desktop-view">

@@ -24,6 +24,7 @@ export interface ExpenseItem {
 export class ExpensesManagementComponent {
   // Toolbar filters
   public selectedCategoryFilter: string = 'All';
+  public searchText: string = '';
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -140,6 +141,12 @@ export class ExpensesManagementComponent {
     this.applyAllFilters();
   }
 
+  onSearchChange(text: string): void {
+    this.searchText = text;
+    this.currentPage = 1;
+    this.applyAllFilters();
+  }
+
   onReset(): void {
     this.selectedCategoryFilter = 'All';
     this.pageSize = this.pageSizeOptions[0];
@@ -201,7 +208,16 @@ export class ExpensesManagementComponent {
 
   // --- Core Logic ---
   private applyAllFilters(): void {
-    this.filteredExpenses = this.applyCategoryFilter(this.allExpenses, this.selectedCategoryFilter);
+    let list = this.applyCategoryFilter(this.allExpenses, this.selectedCategoryFilter);
+    if (this.searchText.trim()) {
+      const q = this.searchText.trim().toLowerCase();
+      list = list.filter(e =>
+        (e.title || '').toLowerCase().includes(q) ||
+        (e.category || '').toLowerCase().includes(q) ||
+        (e.vendor || '').toLowerCase().includes(q)
+      );
+    }
+    this.filteredExpenses = list;
     this.updatePagedExpenses();
   }
 

@@ -23,6 +23,7 @@ export interface Supplier {
 export class InventorySuppliersComponent implements OnInit {
   // Toolbar filters
   public selectedStatusFilter: SupplierFilter = 'All';
+  public searchText: string = '';
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -151,6 +152,12 @@ export class InventorySuppliersComponent implements OnInit {
     this.onSelectStatusChange(order[(idx + 1) % order.length]);
   }
 
+  onSearchChange(text: string): void {
+    this.searchText = text;
+    this.currentPage = 1;
+    this.applyAllFilters();
+  }
+
   onReset(): void {
     this.selectedStatusFilter = 'All';
     this.pageSize = this.pageSizeOptions[0];
@@ -190,10 +197,17 @@ export class InventorySuppliersComponent implements OnInit {
 
   /* ------------------- Core filtering + pagination ------------------- */
   private applyAllFilters(): void {
-    this.filteredSuppliers = this.applyStatusFilter(
-      this.allSuppliers,
-      this.selectedStatusFilter
-    );
+    let list = this.applyStatusFilter(this.allSuppliers, this.selectedStatusFilter);
+    if (this.searchText.trim()) {
+      const q = this.searchText.trim().toLowerCase();
+      list = list.filter(s =>
+        (s.name || '').toLowerCase().includes(q) ||
+        (s.contactPerson || '').toLowerCase().includes(q) ||
+        (s.phone || '').toLowerCase().includes(q) ||
+        (s.email || '').toLowerCase().includes(q)
+      );
+    }
+    this.filteredSuppliers = list;
     this.updatePagedSuppliers();
   }
 

@@ -2,7 +2,7 @@
     <!-- Header & Statistics -->
     <!-- Header Section -->
     <section class="case-card mb-4">
-        <div class="page-header no-border d-flex align-items-center justify-content-between">
+        <div class="page-header no-border d-none d-md-flex align-items-center justify-content-between">
             <p class="page-header-title mb-0 f-18-m text-high-contrast">
                 Available Plans
             </p>
@@ -26,6 +26,17 @@
                     <span class="btn-text-primary f-14-m ms-1">Add New Package</span>
                 </button>
             </div>
+        </div>
+
+        <!-- Mobile Header -->
+        <div class="mobile-page-header d-flex d-md-none flex-column">
+          <div class="mobile-header-top">
+            <h2 class="mobile-title">Plans</h2>
+            <button type="button" class="mobile-add-btn" (click)="openCreateModal()">
+              <i class="bi bi-plus-lg"></i>
+              <span>Add</span>
+            </button>
+          </div>
         </div>
     </section>
 

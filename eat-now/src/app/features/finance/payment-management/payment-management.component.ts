@@ -29,6 +29,7 @@ export interface PaymentItem {
 export class PaymentManagementComponent implements OnInit {
   // Toolbar filters
   public selectedStatusFilter: string = 'All';
+  public searchText: string = '';
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -75,6 +76,19 @@ export class PaymentManagementComponent implements OnInit {
     }
     return pages;
   }
+
+  get filteredPayments(): PaymentItem[] {
+    if (!this.searchText.trim()) return this.pagedPayments;
+    const q = this.searchText.trim().toLowerCase();
+    return this.pagedPayments.filter(p =>
+      (p.tenantName || '').toLowerCase().includes(q) ||
+      (p.paymentChannel || '').toLowerCase().includes(q) ||
+      (p.paymentMode || '').toLowerCase().includes(q) ||
+      (p.referenceNumber || '').toLowerCase().includes(q)
+    );
+  }
+
+  onSearchChange(text: string): void { this.searchText = text; }
 
   /* ------------------- UI Actions ------------------- */
   onSelectStatusChange(value: string): void {

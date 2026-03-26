@@ -1,7 +1,7 @@
 <div class="page-container announcements-page">
   <!-- Header Section -->
   <section class="case-card mb-4">
-    <div class="page-header no-border d-flex align-items-center justify-content-between">
+    <div class="page-header no-border d-none d-md-flex align-items-center justify-content-between">
       <div class="page-header-title">
         <h1 class="page-title mb-0 f-18-m text-high-contrast">Announcements</h1>
         <p class="subtitle f-12-r-07 text-muted mb-0">Manage and send announcements to tenants</p>
@@ -24,6 +24,17 @@
           (click)="openCreateDialog()">
           <i class="bi bi-plus-circle"></i>
           <span class="btn-text-primary f-14-m ms-1">Create Announcement</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Header -->
+    <div class="mobile-page-header d-flex d-md-none flex-column">
+      <div class="mobile-header-top">
+        <h2 class="mobile-title">Announcements</h2>
+        <button type="button" class="mobile-add-btn" (click)="openCreateDialog()">
+          <i class="bi bi-plus-lg"></i>
+          <span>Create</span>
         </button>
       </div>
     </div>

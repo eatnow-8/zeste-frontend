@@ -2,7 +2,7 @@
     <!-- Header & Summary Section -->
     <!-- Header Section -->
     <section class="case-card mb-4">
-        <div class="page-header no-border d-flex align-items-center justify-content-between">
+        <div class="page-header no-border d-none d-md-flex align-items-center justify-content-between">
             <p class="page-header-title mb-0 f-18-m text-high-contrast">
                 Subscription Billing History
             </p>
@@ -25,6 +25,16 @@
                     <span class="btn-text f-12-m ms-1">Export CSV</span>
                 </button>
             </div>
+        </div>
+
+        <!-- Mobile Header -->
+        <div class="mobile-page-header d-flex d-md-none flex-column">
+          <div class="mobile-header-top">
+            <h2 class="mobile-title">Billing History</h2>
+            <button type="button" class="mobile-icon-btn" (click)="onFilter()" title="Filter">
+              <i class="bi bi-funnel"></i>
+            </button>
+          </div>
         </div>
     </section>
 

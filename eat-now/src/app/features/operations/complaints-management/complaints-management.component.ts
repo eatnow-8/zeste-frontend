@@ -12,6 +12,7 @@ import { ApiService } from '../../../common-library/services/api.service';
 })
 export class ComplaintsManagementComponent implements OnInit {
   public selectedCaseFilter: 'All' | 'OPEN' | 'CLOSED' | 'IN_PROGRESS' | 'ON_HOLD' = 'All';
+  public searchText: string = '';
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -84,6 +85,29 @@ export class ComplaintsManagementComponent implements OnInit {
   }
 
   // UI Actions
+  get filteredCases(): Complaint[] {
+    if (!this.searchText.trim()) return this.pagedCases;
+    const q = this.searchText.trim().toLowerCase();
+    return this.pagedCases.filter(c =>
+      (c.complaintNumber || '').toLowerCase().includes(q) ||
+      (c.complaintTypeName || '').toLowerCase().includes(q) ||
+      (c.raisedByUsername || '').toLowerCase().includes(q) ||
+      (c.roomNumber || '').toString().toLowerCase().includes(q)
+    );
+  }
+
+  onSearchChange(text: string): void {
+    this.searchText = text;
+  }
+
+  onCycleFilter(): void {
+    const order: Array<'All' | 'OPEN' | 'IN_PROGRESS' | 'ON_HOLD' | 'CLOSED'> = ['All', 'OPEN', 'IN_PROGRESS', 'ON_HOLD', 'CLOSED'];
+    const idx = order.indexOf(this.selectedCaseFilter as any);
+    this.selectedCaseFilter = order[(idx + 1) % order.length];
+    this.currentPage = 1;
+    this.loadComplaints();
+  }
+
   onSelectCasesChange(value: any): void {
     this.selectedCaseFilter = value;
     this.currentPage = 1;

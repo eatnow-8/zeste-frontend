@@ -47,6 +47,7 @@ export class MenuComponent implements OnInit {
   public availableMealTypes: MealType[] = [];
 
   public selectedMealTypeFilter: string = 'All';
+  public searchText: string = '';
 
   public pageSizeOptions = [5, 10, 25];
   public pageSize = 5;
@@ -115,6 +116,20 @@ export class MenuComponent implements OnInit {
         this.apiService.openSnackBar('Failed to fetch menu items', 'ERROR');
       }
     });
+  }
+
+  // --- Search ---
+  get filteredMenuItems(): MenuItem[] {
+    const q = this.searchText.trim().toLowerCase();
+    if (!q) return this.pagedMenuItems;
+    return this.pagedMenuItems.filter(item =>
+      (item.itemName?.toLowerCase().includes(q)) ||
+      (item.mealTypeName?.toLowerCase().includes(q))
+    );
+  }
+
+  onSearchChange(text: string) {
+    this.searchText = text;
   }
 
   // --- Pagination ---

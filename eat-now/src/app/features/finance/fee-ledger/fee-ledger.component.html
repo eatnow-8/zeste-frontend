@@ -1,6 +1,6 @@
 <div class="page-container">
     <section class="case-card">
-        <div class="page-header d-flex align-items-center justify-content-between mb-3">
+        <div class="page-header d-none d-md-flex align-items-center justify-content-between mb-3">
             <p class="page-header-title mb-0 f-18-m text-high-contrast">
                 Tenant Fee Ledger
             </p>
@@ -13,7 +13,17 @@
             </div>
         </div>
 
-        <div class="toolbar-divider"></div>
+        <!-- Mobile Header -->
+        <div class="mobile-page-header d-flex d-md-none flex-column">
+          <div class="mobile-header-top">
+            <h2 class="mobile-title">Fee Ledger</h2>
+            <button type="button" class="mobile-icon-btn" (click)="loadLedgers()" title="Refresh">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-divider d-none d-md-block"></div>
 
         <!-- Desktop/Tablet: Table View -->
         <div class="desktop-view">

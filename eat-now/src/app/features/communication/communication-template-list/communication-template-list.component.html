@@ -28,8 +28,8 @@
     </div>
 
     <section class="case-card">
-        <!-- Header & Toolbar -->
-        <div class="page-header d-flex align-items-center justify-content-between mb-3">
+        <!-- Header & Toolbar – Desktop only -->
+        <div class="page-header d-none d-md-flex align-items-center justify-content-between mb-3">
             <p class="page-header-title mb-0 f-18-m text-high-contrast">
                 Communication Templates
             </p>
@@ -56,8 +56,34 @@
             </div>
         </div>
 
+        <!-- Mobile Header -->
+        <div class="mobile-page-header d-flex d-md-none flex-column">
+          <div class="mobile-header-top">
+            <h2 class="mobile-title">Templates</h2>
+            <button type="button" class="mobile-add-btn" (click)="onAddNewTemplate()">
+              <i class="bi bi-plus-lg"></i>
+              <span>Add</span>
+            </button>
+          </div>
+          <div class="mobile-search-row">
+            <div class="mobile-search-box">
+              <i class="bi bi-search mobile-search-icon"></i>
+              <input type="text" class="mobile-search-input" placeholder="Search templates…"
+                [value]="searchText" (input)="onSearchChange($any($event.target).value)" />
+              <button *ngIf="searchText" class="mobile-search-clear" (click)="onSearchChange('')">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <button type="button" class="mobile-icon-btn"
+              *ngIf="searchText"
+              (click)="onSearchChange(''); onReset()" title="Clear">
+              <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+          </div>
+        </div>
+
         <!-- Divider Line -->
-        <div class="toolbar-divider"></div>
+        <div class="toolbar-divider d-none d-md-block"></div>
 
         <!-- Desktop/Tablet: Table View -->
         <div class="desktop-view">
@@ -122,7 +148,7 @@
 
         <!-- Mobile Cards View -->
         <div class="mobile-cards px-2 py-2">
-            <div *ngFor="let template of pagedTemplates" class="mobile-card"
+            <div *ngFor="let template of filteredTemplates" class="mobile-card"
                 (click)="onEditTemplate(template)">
                 <div class="mobile-card-header">
                     <div class="flex-grow-1 min-width-0">
@@ -142,7 +168,7 @@
                     </button>
                 </div>
             </div>
-            <div *ngIf="pagedTemplates.length === 0" class="no-records-container text-center py-5 text-muted">
+            <div *ngIf="filteredTemplates.length === 0" class="no-records-container text-center py-5 text-muted">
                 <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
                 <p class="f-16-m mb-0 text-high-contrast">No templates found.</p>
             </div>

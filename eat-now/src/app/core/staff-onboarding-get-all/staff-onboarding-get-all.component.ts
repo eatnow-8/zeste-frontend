@@ -33,6 +33,7 @@ export class StaffOnboardingGetAllComponent implements OnInit {
 
   // Toolbar filter
   public selectedStatusFilter: 'All' | StaffStatus = 'All';
+  public searchText: string = '';
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -96,6 +97,21 @@ export class StaffOnboardingGetAllComponent implements OnInit {
 
   get pageNumbers(): number[] {
     return Array.from({ length: this.totalPages }, (_, i) => i + 1);
+  }
+
+  /* -------------------  Search  ------------------- */
+  get filteredStaff(): StaffMember[] {
+    const q = this.searchText.trim().toLowerCase();
+    if (!q) return this.staffRecords;
+    return this.staffRecords.filter(staff =>
+      (`${staff.firstName} ${staff.lastName}`.toLowerCase().includes(q)) ||
+      (staff.role?.toLowerCase().includes(q)) ||
+      (staff.mobileNumber?.toLowerCase().includes(q))
+    );
+  }
+
+  onSearchChange(text: string): void {
+    this.searchText = text;
   }
 
   /* -------------------  Filter / Toolbar actions  ------------------- */

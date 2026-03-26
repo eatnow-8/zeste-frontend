@@ -53,6 +53,9 @@ export class TenantManagementComponent {
   // Filter: Fixed typo — "Inactive Chine" → "Inactive"
   public selectedCaseFilter: 'All' | 'Active' | 'Inactive' | 'Pending' = 'All';
 
+  // Mobile search text
+  public searchText: string = '';
+
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
   public pageSize = 5;
@@ -116,10 +119,24 @@ export class TenantManagementComponent {
 
   // Filter & Pagination Logic
   private applyAllFilters(): void {
-    // Basic status filtering on the fetched page for responsiveness
-    // In a real app, this would be handled by the search API
-    this.filteredTenants = this.applyStatusFilter(this.allTenants, this.selectedCaseFilter);
-    this.pagedTenants = this.filteredTenants; // APIs are already paginated
+    let list = this.applyStatusFilter(this.allTenants, this.selectedCaseFilter);
+    if (this.searchText.trim()) {
+      const q = this.searchText.trim().toLowerCase();
+      list = list.filter(t =>
+        (t.fullName || '').toLowerCase().includes(q) ||
+        (t.email || '').toLowerCase().includes(q) ||
+        (t.phone || '').toLowerCase().includes(q) ||
+        (t.roomNumber || '').toString().toLowerCase().includes(q)
+      );
+    }
+    this.filteredTenants = list;
+    this.pagedTenants = this.filteredTenants;
+  }
+
+  onSearchChange(text: string): void {
+    this.searchText = text;
+    this.currentPage = 1;
+    this.applyAllFilters();
   }
 
   private applyStatusFilter(

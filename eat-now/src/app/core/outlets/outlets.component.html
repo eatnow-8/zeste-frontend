@@ -2,7 +2,7 @@
 <div class="page-container">
   <section class="case-card">
     <!-- Header & Toolbar -->
-    <div class="d-flex align-items-center justify-content-between mb-3 page-header">
+    <div class="page-header no-border d-none d-md-flex align-items-center justify-content-between">
       <p class="mb-0 f-18-m text-high-contrast page-header-title">
         Registered Hostels
       </p>
@@ -33,7 +33,49 @@
       </div>
     </div>
 
-    <div class="toolbar-divider"></div>
+    <!-- Mobile Header -->
+    <div class="mobile-page-header d-flex d-md-none flex-column">
+      <div class="mobile-header-top">
+        <h2 class="mobile-title">Registered Hostels</h2>
+        <button type="button" class="mobile-add-btn" (click)="onAddNewRoom()">
+          <i class="bi bi-plus-lg"></i>
+          <span>Add</span>
+        </button>
+      </div>
+      <div class="mobile-search-row">
+        <div class="mobile-search-box">
+          <i class="bi bi-search mobile-search-icon"></i>
+          <input
+            type="text"
+            class="mobile-search-input"
+            placeholder="Search hostels..."
+            [(ngModel)]="searchText"
+            (ngModelChange)="onSearchChange($event)"
+          />
+          <button *ngIf="searchText" class="mobile-search-clear" (click)="searchText=''; onSearchChange('')">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <button class="mobile-icon-btn" (click)="onFilter()" title="Filter"
+          [class.mobile-icon-btn--active]="selectedStatusFilter !== 'All'">
+          <i class="bi bi-funnel"></i>
+        </button>
+        <button class="mobile-icon-btn" (click)="onReset()" title="Reset">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+      </div>
+      <div class="mobile-filter-chips" *ngIf="selectedStatusFilter !== 'All'">
+        <span class="mobile-chip">
+          <i class="bi bi-circle-fill chip-dot"
+            [class.chip-dot--active]="selectedStatusFilter === 'Active'"
+            [class.chip-dot--inactive]="selectedStatusFilter === 'Inactive'"></i>
+          {{ selectedStatusFilter }}
+          <button class="chip-remove" (click)="onReset()"><i class="bi bi-x"></i></button>
+        </span>
+      </div>
+    </div>
+
+    <div class="toolbar-divider d-none d-md-block"></div>
 
     <!-- Desktop Table -->
     <div class="desktop-view">
@@ -134,7 +176,7 @@
 
     <!-- Mobile Cards -->
     <div class="mobile-cards">
-      <div *ngFor="let item of onboardings; trackBy: trackById" class="mobile-card">
+      <div *ngFor="let item of filteredOnboardings; trackBy: trackById" class="mobile-card">
         <div class="mobile-card-header d-flex justify-content-between align-items-center mb-2">
           <div class="hostel-name f-16-m text-high-contrast">{{ item.hostelName }}</div>
           <span class="status-pill" [ngClass]="item.active ? 'status-active' : 'status-inactive'">
@@ -175,7 +217,7 @@
         </div>
       </div>
 
-      <div *ngIf="onboardings.length === 0 && !loading" class="no-records-container text-center py-5 text-muted">
+      <div *ngIf="filteredOnboardings.length === 0 && !loading" class="no-records-container text-center py-5 text-muted">
         <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
         <p class="f-16-m mb-0">No registered hostels found.</p>
       </div>

@@ -37,6 +37,7 @@ export interface UnitOption {
 export class InventoryItemsComponent implements OnInit {
   // Toolbar filters
   public selectedStatusFilter: ItemStatusFilter = 'All';
+  public searchText: string = '';
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -193,6 +194,13 @@ export class InventoryItemsComponent implements OnInit {
     this.onSelectStatusChange(order[(idx + 1) % order.length]);
   }
 
+  onSearchChange(text: string): void {
+    this.searchText = text;
+    this.currentPage = 1;
+    this.applyAllFilters();
+    this.cdr.markForCheck();
+  }
+
   onReset(): void {
     this.selectedStatusFilter = 'All';
     this.pageSize = this.pageSizeOptions[0];
@@ -254,10 +262,16 @@ export class InventoryItemsComponent implements OnInit {
 
   /* ------------------- Core filtering + pagination ------------------- */
   private applyAllFilters(): void {
-    this.filteredItems = this.applyStatusFilter(
-      this.allItems,
-      this.selectedStatusFilter
-    );
+    let list = this.applyStatusFilter(this.allItems, this.selectedStatusFilter);
+    if (this.searchText.trim()) {
+      const q = this.searchText.trim().toLowerCase();
+      list = list.filter(i =>
+        (i.name || '').toLowerCase().includes(q) ||
+        (i.sku || '').toLowerCase().includes(q) ||
+        (i.description || '').toLowerCase().includes(q)
+      );
+    }
+    this.filteredItems = list;
     this.updatePagedItems();
   }
 
