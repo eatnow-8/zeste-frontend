@@ -1,14 +1,16 @@
 // inventory-movements-modal.component.ts
-import { Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { InventoryItem, Movement, InventoryService } from '../../../shared/services/inventory.service';
 import { ValidationPatternsService } from '../../../common-library/services/validation-patterns.service';
 import { ErrorMessagesService } from '../../../common-library/services/error-messages.service';
+import { ApiService } from '../../../common-library/services/api.service';
 
 @Component({
   selector: 'app-inventory-movements-modal',
   templateUrl: './inventory-movements-modal.component.html',
-  styleUrls: ['./inventory-movements-modal.component.scss']
+  styleUrls: ['./inventory-movements-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryMovementsModalComponent implements OnInit {
 
@@ -46,21 +48,17 @@ export class InventoryMovementsModalComponent implements OnInit {
     ]
   };
 
-  // ADD THESE GETTERS TO FIX THE TEMPLATE ERRORS
-  get reasonsIN(): string[] {
-    return this.movementReasons.IN;
-  }
-
-  get reasonsOUT(): string[] {
-    return this.movementReasons.OUT;
-  }
+  get reasonsIN(): string[] { return this.movementReasons.IN; }
+  get reasonsOUT(): string[] { return this.movementReasons.OUT; }
 
   constructor(
     public dialogRef: MatDialogRef<InventoryMovementsModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { itemId?: string },
     private inventoryService: InventoryService,
     public validationPatterns: ValidationPatternsService,
-    public errorMessages: ErrorMessagesService
+    public errorMessages: ErrorMessagesService,
+    private apiService: ApiService,
+    private cdr: ChangeDetectorRef
   ) {
     if (data?.itemId) {
       this.movement.itemId = data.itemId;
@@ -71,20 +69,18 @@ export class InventoryMovementsModalComponent implements OnInit {
     this.inventoryService.items$.subscribe(items => {
       this.items = items.filter(i => i.isActive);
       this.updateSelectedItem();
+      this.cdr.markForCheck();
     });
 
-    // Generate reference number
     this.movement.reference = this.generateReference();
   }
 
   generateReference(): string {
     const prefix = this.movement.type === 'IN' ? 'IN' : 'OUT';
-    const date = new Date();
-    const timestamp = date.getTime().toString().slice(-6);
+    const timestamp = new Date().getTime().toString().slice(-6);
     return `${prefix}${timestamp}`;
   }
 
-  // Optional: reset reason and reference when type changes
   onTypeChange(): void {
     this.movement.reason = '';
     this.movement.reference = this.generateReference();
@@ -112,18 +108,20 @@ export class InventoryMovementsModalComponent implements OnInit {
 
   onSave(): void {
     if (!this.movement.itemId || !this.movement.quantity || !this.movement.reason) {
-      alert('Please fill in all required fields: Item, Quantity, and Reason');
+      this.apiService.openSnackBar('Please fill in all required fields: Item, Quantity, and Reason', 'WARN');
       return;
     }
 
     if (this.movement.type === 'OUT' && this.selectedItem) {
       if ((this.movement.quantity || 0) > this.selectedItem.currentStock) {
-        alert(`Not enough stock! Current stock is ${this.selectedItem.currentStock} ${this.selectedItem.unitName}`);
+        this.apiService.openSnackBar(
+          `Not enough stock! Current stock is ${this.selectedItem.currentStock} ${this.selectedItem.unitName}`,
+          'WARN'
+        );
         return;
       }
     }
 
-    // Add item name for records
     this.movement.itemName = this.selectedItem?.name;
     this.movement.date = new Date();
 

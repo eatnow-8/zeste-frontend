@@ -10,5 +10,6 @@ export const environment: AppEnvironment = {
     apiBaseUrl: 'http://3.216.48.104:5000',
     uamApiBaseUrl: 'http://3.216.48.104:5000/uam',
     zesteApiBaseUrl: 'http://3.216.48.104:5000',
-    wsBaseUrl: 'http://3.216.48.104:5000/ws'
+    wsBaseUrl: 'http://3.216.48.104:5000/ws',
+    sentryDsn: 'YOUR_SENTRY_DSN_HERE'
 };

@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TenantFeeLedger } from '../../../../shared/models/ledger.model';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -14,7 +14,8 @@ export interface PaymentDialogResult {
 @Component({
     selector: 'app-fee-payment-dialog',
     templateUrl: './fee-payment-dialog.component.html',
-    styleUrls: ['./fee-payment-dialog.component.scss']
+    styleUrls: ['./fee-payment-dialog.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FeePaymentDialogComponent implements OnInit {
     paymentForm: FormGroup;

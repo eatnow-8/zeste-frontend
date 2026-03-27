@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { FileService } from '../../../shared/services/file.service';
@@ -10,11 +10,13 @@ import {
 } from '../../../shared/services/inventory.service';
 import { ValidationPatternsService } from '../../../common-library/services/validation-patterns.service';
 import { ErrorMessagesService } from '../../../common-library/services/error-messages.service';
+import { ApiService } from '../../../common-library/services/api.service';
 
 @Component({
   selector: 'app-inventory-items-modal',
   templateUrl: './inventory-items-modal.component.html',
-  styleUrls: ['./inventory-items-modal.component.scss']
+  styleUrls: ['./inventory-items-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryItemsModalComponent implements OnInit {
 
@@ -29,7 +31,7 @@ export class InventoryItemsModalComponent implements OnInit {
     imageUrl: '',
     isActive: true
   };
-  
+
   imageFile?: File;
   imagePreviewUrl: SafeUrl | null = null;
   isUploading = false;
@@ -45,7 +47,9 @@ export class InventoryItemsModalComponent implements OnInit {
     private fileService: FileService,
     private sanitizer: DomSanitizer,
     public validationPatterns: ValidationPatternsService,
-    public errorMessages: ErrorMessagesService
+    public errorMessages: ErrorMessagesService,
+    private apiService: ApiService,
+    private cdr: ChangeDetectorRef
   ) {
     if (data?.item) {
       this.item = { ...data.item };
@@ -56,12 +60,10 @@ export class InventoryItemsModalComponent implements OnInit {
     }
   }
 
-  /**
-   * Download existing image from server using FileService
-   */
   async downloadExistingImage(filename: string) {
     if (!filename || filename.startsWith('data:') || filename.startsWith('blob:') || filename.startsWith('http')) {
       this.imagePreviewUrl = filename;
+      this.cdr.markForCheck();
       return;
     }
 
@@ -69,6 +71,7 @@ export class InventoryItemsModalComponent implements OnInit {
       const res = await this.fileService.downloadFile(filename).toPromise();
       if (res && res.success && res.data && res.data.content) {
         this.imagePreviewUrl = `data:image/png;base64,${res.data.content}`;
+        this.cdr.markForCheck();
       }
     } catch (error) {
       console.error('Failed to download inventory image:', error);
@@ -78,13 +81,14 @@ export class InventoryItemsModalComponent implements OnInit {
   ngOnInit(): void {
     this.inventoryService.categories$.subscribe(cats => {
       this.categories = cats.filter(c => c.isActive);
+      this.cdr.markForCheck();
     });
 
     this.inventoryService.units$.subscribe(units => {
       this.units = units.filter(u => u.isActive);
+      this.cdr.markForCheck();
     });
 
-    // Auto-generate SKU for new items
     if (!this.isEditMode) {
       this.item.sku = this.generateSKU();
     }
@@ -100,25 +104,19 @@ export class InventoryItemsModalComponent implements OnInit {
     this.item.sku = this.generateSKU();
   }
 
-  // Helper method to get category name by ID - USE THIS IN TEMPLATE
   getCategoryName(categoryId: string | undefined): string {
     if (!categoryId) return '';
-    const category = this.categories.find(c => c.id === categoryId);
-    return category ? category.name : '';
+    return this.categories.find(c => c.id === categoryId)?.name ?? '';
   }
 
-  // Helper method to get unit name by ID - USE THIS IN TEMPLATE
   getUnitName(unitId: string | undefined): string {
     if (!unitId) return '';
-    const unit = this.units.find(u => u.id === unitId);
-    return unit ? unit.name : '';
+    return this.units.find(u => u.id === unitId)?.name ?? '';
   }
 
-  // Helper method to get unit short name by ID
   getUnitShortName(unitId: string | undefined): string {
     if (!unitId) return '';
-    const unit = this.units.find(u => u.id === unitId);
-    return unit ? unit.shortName : '';
+    return this.units.find(u => u.id === unitId)?.shortName ?? '';
   }
 
   onImageSelected(event: Event): void {
@@ -131,6 +129,7 @@ export class InventoryItemsModalComponent implements OnInit {
       reader.onload = (e) => {
         if (e.target?.result) {
           this.imagePreviewUrl = this.sanitizer.bypassSecurityTrustUrl(e.target.result as string);
+          this.cdr.markForCheck();
         }
       };
       reader.readAsDataURL(file);
@@ -149,13 +148,12 @@ export class InventoryItemsModalComponent implements OnInit {
 
   async onSave() {
     if (!this.item.name || !this.item.categoryId || !this.item.unitId) {
-      alert('Please fill in all required fields: Item Name, Category, and Unit');
+      this.apiService.openSnackBar('Please fill in all required fields: Item Name, Category, and Unit', 'WARN');
       return;
     }
 
     this.isUploading = true;
 
-    // Upload image if there's a new file
     if (this.imageFile) {
       try {
         const uploadRes = await this.fileService.uploadFiles([this.imageFile]).toPromise();
@@ -167,7 +165,6 @@ export class InventoryItemsModalComponent implements OnInit {
       }
     }
 
-    // Get names for display
     this.item.categoryName = this.getCategoryName(this.item.categoryId);
     this.item.unitName = this.getUnitName(this.item.unitId);
 

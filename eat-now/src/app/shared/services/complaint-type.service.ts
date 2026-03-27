@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, shareReplay } from 'rxjs';
 import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
 import { ComplaintType } from '../../common-library/model';
@@ -13,10 +13,35 @@ import { PreferenceService } from '../../common-library/services/preference.serv
     providedIn: 'root'
 })
 export class ComplaintTypeService {
+    private complaintTypesCache$: Observable<any> | null = null;
+
     constructor(
         private apiService: ApiService,
         private preferenceService: PreferenceService
     ) { }
+
+    /**
+     * Returns all complaint types for dropdown use.
+     * Result is cached for the lifetime of the service (session-scoped).
+     * Call clearComplaintTypesCache() after any create/update/delete.
+     */
+    getAllComplaintTypesForDropdown(): Observable<any> {
+        if (!this.complaintTypesCache$) {
+            const payload = {
+                preference: this.preferenceService.getPreferenceValue(),
+                requestObject: { page: 0, size: 200 }
+            };
+            this.complaintTypesCache$ = this.apiService
+                .doPost(APIPath.COMPLAINT_TYPE_GET_ALL, payload)
+                .pipe(shareReplay(1));
+        }
+        return this.complaintTypesCache$;
+    }
+
+    /** Clears the cached complaint types. Call after any mutation. */
+    clearComplaintTypesCache(): void {
+        this.complaintTypesCache$ = null;
+    }
 
     /**
      * Create a new complaint type

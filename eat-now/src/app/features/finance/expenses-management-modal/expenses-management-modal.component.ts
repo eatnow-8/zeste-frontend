@@ -1,6 +1,7 @@
-import { Component, Inject, ViewChild, ElementRef, HostListener, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, ViewChild, ElementRef, HostListener, OnInit, OnDestroy } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { ApiService } from '../../../common-library/services/api.service';
 
 interface Expense {
   title: string;
@@ -19,7 +20,8 @@ interface Expense {
 @Component({
   selector: 'app-expenses-management-modal',
   templateUrl: './expenses-management-modal.component.html',
-  styleUrls: ['./expenses-management-modal.component.scss']
+  styleUrls: ['./expenses-management-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
@@ -43,11 +45,9 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
   attachmentName = '';
   attachmentSize: number = 0;
 
-  // Screen Detection
   isMobileOrTablet: boolean = false;
   private readonly TABLET_BREAKPOINT = 1024;
 
-  // Camera Related
   showCameraPreview: boolean = false;
   videoStream: MediaStream | null = null;
   capturedImageUrl: string | null = null;
@@ -55,7 +55,9 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
   constructor(
     public dialogRef: MatDialogRef<ExpensesManagementModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private apiService: ApiService,
+    private cdr: ChangeDetectorRef
   ) {
     if (data?.expense) {
       this.expense = { ...data.expense };
@@ -78,7 +80,7 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
     this.stopCamera();
   }
 
-  @HostListener('window:resize', ['$event'])
+  @HostListener('window:resize')
   onResize(): void {
     this.checkScreenSize();
   }
@@ -87,12 +89,11 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
     this.isMobileOrTablet = window.innerWidth <= this.TABLET_BREAKPOINT;
   }
 
-  // ===== File Upload Methods =====
   onFileSelected(event: any): void {
     const file: File = event.target.files[0];
     if (file) {
       if (file.size > 10 * 1024 * 1024) {
-        alert('File size must be under 10MB');
+        this.apiService.openSnackBar('File size must be under 10MB', 'WARN');
         return;
       }
 
@@ -115,6 +116,7 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
         const url = e.target.result;
         this.capturedImageUrl = url;
         this.imagePreviewUrl = this.sanitizer.bypassSecurityTrustUrl(url);
+        this.cdr.markForCheck();
       };
       reader.readAsDataURL(file);
     } else {
@@ -173,16 +175,11 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   }
 
-  // ===== Camera Capture Methods =====
   async openCamera(): Promise<void> {
     try {
       this.showCameraPreview = true;
       this.videoStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: 'environment',
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
-        }
+        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
       });
 
       setTimeout(() => {
@@ -194,8 +191,9 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
       }, 100);
     } catch (error) {
       console.error('Camera access denied:', error);
-      alert('Unable to access camera. Please check permissions.');
+      this.apiService.openSnackBar('Unable to access camera. Please check permissions.', 'ERROR');
       this.showCameraPreview = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -206,7 +204,6 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
     const canvas = document.createElement('canvas');
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
-
     const context = canvas.getContext('2d');
     if (!context) return;
 
@@ -214,13 +211,10 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
 
     canvas.toBlob((blob) => {
       if (!blob) return;
-
       const fileName = `receipt_capture_${Date.now()}.jpg`;
       const file = new File([blob], fileName, { type: 'image/jpeg' });
-
       const imageUrl = canvas.toDataURL('image/jpeg', 0.9);
 
-      // Update all required fields
       this.expense.receiptFile = file;
       this.expense.receiptFileName = fileName;
       this.attachmentName = fileName;
@@ -229,8 +223,8 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
       this.capturedImageUrl = imageUrl;
       this.imagePreviewUrl = this.sanitizer.bypassSecurityTrustUrl(imageUrl);
 
-      // Now hide camera - preview will show immediately
       this.stopCamera();
+      this.cdr.markForCheck();
     }, 'image/jpeg', 0.9);
   }
 
@@ -258,7 +252,7 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
         this.isImage = file.type.startsWith('image/');
         this.updatePreview(file);
       } else {
-        alert('File size must be under 10MB');
+        this.apiService.openSnackBar('File size must be under 10MB', 'WARN');
       }
     }
     event.target.value = '';
@@ -279,7 +273,6 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
 
   onSave(): void {
     this.stopCamera();
-    const payload = { ...this.expense };
-    this.dialogRef.close(payload);
+    this.dialogRef.close({ ...this.expense });
   }
 }

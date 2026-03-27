@@ -1,15 +1,15 @@
-import { Component, ElementRef, Inject, OnInit, OnDestroy, ViewChild, HostListener } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Inject, OnInit, OnDestroy, ViewChild, HostListener } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ComplaintTypeService } from '../../../shared/services/complaint-type.service';
-import { ComplaintService } from '../../../shared/services/complaint.service';
-import { Complaint, ComplaintType } from '../../../common-library/model';
+import { ComplaintType } from '../../../common-library/model';
 import { ApiService } from '../../../common-library/services/api.service';
 import { FileService } from '../../../shared/services/file.service';
 
 @Component({
   selector: 'app-complaints-management-modal',
   templateUrl: './complaints-management-modal.component.html',
-  styleUrls: ['./complaints-management-modal.component.scss']
+  styleUrls: ['./complaints-management-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
 
@@ -31,11 +31,9 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
   statuses: string[] = ['OPEN', 'IN_PROGRESS', 'CLOSED', 'ON_HOLD'];
   isSubmitting = false;
 
-  // ===== Screen Detection =====
   isMobileOrTablet: boolean = false;
   private readonly TABLET_BREAKPOINT = 1024;
 
-  // ===== Camera Related =====
   showCameraPreview: boolean = false;
   videoStream: MediaStream | null = null;
   capturedImageUrl: string | null = null;
@@ -44,17 +42,14 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
     public dialogRef: MatDialogRef<ComplaintsManagementModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     private complaintTypeService: ComplaintTypeService,
-    private complaintService: ComplaintService,
     private apiService: ApiService,
-    private fileService: FileService
+    private fileService: FileService,
+    private cdr: ChangeDetectorRef
   ) {
     if (data?.issue) {
       this.issue = { ...data.issue };
       if (data.issue.priority) this.issue.priority = data.issue.priority.toUpperCase();
-
-      if (data.issue.imagePreview) {
-        this.capturedImageUrl = data.issue.imagePreview;
-      }
+      if (data.issue.imagePreview) this.capturedImageUrl = data.issue.imagePreview;
       this.issue.status = data.issue.status || 'OPEN';
       this.issue.actionTaken = data.issue.actionTaken || '';
     }
@@ -66,10 +61,11 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
   }
 
   loadComplaintTypes() {
-    this.complaintTypeService.getAllComplaintTypes(0, 100).subscribe({
+    this.complaintTypeService.getAllComplaintTypesForDropdown().subscribe({
       next: (res: any) => {
         if (res.success) {
           this.complaintTypes = res.data.records;
+          this.cdr.markForCheck();
         }
       },
       error: (err: any) => console.error('Error fetching complaint types:', err)
@@ -80,8 +76,8 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
     this.stopCamera();
   }
 
-  @HostListener('window:resize', ['$event'])
-  onResize(event?: any): void {
+  @HostListener('window:resize')
+  onResize(): void {
     this.checkScreenSize();
   }
 
@@ -89,7 +85,6 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
     this.isMobileOrTablet = window.innerWidth <= this.TABLET_BREAKPOINT;
   }
 
-  // ===== File Upload Methods =====
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (!input.files?.length) return;
@@ -103,6 +98,7 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
       reader.onload = (e: any) => {
         this.issue.imagePreview = e.target.result;
         this.capturedImageUrl = e.target.result;
+        this.cdr.markForCheck();
       };
       reader.readAsDataURL(file);
     } else {
@@ -125,18 +121,16 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
   }
 
   async downloadImage(): Promise<void> {
-    // If it's a locally selected/captured image
     if (this.capturedImageUrl && !this.issue.id) {
-       const link = document.createElement('a');
-       link.href = this.capturedImageUrl;
-       link.download = this.issue.imageName || 'complaint-image.jpg';
-       document.body.appendChild(link);
-       link.click();
-       document.body.removeChild(link);
-       return;
+      const link = document.createElement('a');
+      link.href = this.capturedImageUrl;
+      link.download = this.issue.imageName || 'complaint-image.jpg';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return;
     }
 
-    // If it's an existing attachment on server
     const fileName = this.issue.attachmentNames && this.issue.attachmentNames[0];
     if (fileName) {
       this.isSubmitting = true;
@@ -149,6 +143,7 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
         console.error('Download error:', err);
       } finally {
         this.isSubmitting = false;
+        this.cdr.markForCheck();
       }
     }
   }
@@ -161,16 +156,11 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   }
 
-  // ===== Camera Capture Methods =====
   async openCamera(): Promise<void> {
     try {
       this.showCameraPreview = true;
       this.videoStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: 'environment',
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
-        }
+        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
       });
 
       setTimeout(() => {
@@ -184,6 +174,7 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
       console.error('Camera access denied:', error);
       this.apiService.openSnackBar('Unable to access camera. Please check permissions.', 'ERROR');
       this.showCameraPreview = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -194,7 +185,6 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
     const canvas = document.createElement('canvas');
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
-
     const context = canvas.getContext('2d');
     if (!context) return;
 
@@ -202,10 +192,8 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
 
     canvas.toBlob((blob) => {
       if (!blob) return;
-
       const fileName = `complaint_capture_${Date.now()}.jpg`;
       const file = new File([blob], fileName, { type: 'image/jpeg' });
-
       const imageUrl = canvas.toDataURL('image/jpeg', 0.9);
 
       this.issue.imageFile = file;
@@ -214,6 +202,7 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
       this.capturedImageUrl = imageUrl;
 
       this.stopCamera();
+      this.cdr.markForCheck();
     }, 'image/jpeg', 0.9);
   }
 
@@ -241,6 +230,7 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
         reader.onload = (e: any) => {
           this.issue.imagePreview = e.target.result;
           this.capturedImageUrl = e.target.result;
+          this.cdr.markForCheck();
         };
         reader.readAsDataURL(file);
       } else {
@@ -278,6 +268,7 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
       console.error('Save error:', err);
       this.apiService.openSnackBar('Failed to upload attachment.', 'ERROR');
       this.isSubmitting = false;
+      this.cdr.markForCheck();
     }
   }
 }

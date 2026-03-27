@@ -1,11 +1,13 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Unit, InventoryService } from '../../../shared/services/inventory.service';
+import { ApiService } from '../../../common-library/services/api.service';
 
 @Component({
   selector: 'app-inventory-units-popup',
   templateUrl: './inventory-units-popup.component.html',
-  styleUrl: './inventory-units-popup.component.scss'
+  styleUrl: './inventory-units-popup.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryUnitsPopupComponent implements OnInit {
 
@@ -18,7 +20,6 @@ export class InventoryUnitsPopupComponent implements OnInit {
 
   isEditMode = false;
 
-  // ← RENAME exampleUnits → quickUnits to match template
   quickUnits = [
     { name: 'Pieces', short: 'pcs', desc: 'For counting items like chairs, tables' },
     { name: 'Kilograms', short: 'kg', desc: 'For measuring weight like rice, vegetables' },
@@ -30,7 +31,8 @@ export class InventoryUnitsPopupComponent implements OnInit {
   constructor(
     public dialogRef: MatDialogRef<InventoryUnitsPopupComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { unit?: Unit },
-    private inventoryService: InventoryService
+    private inventoryService: InventoryService,
+    private apiService: ApiService
   ) {
     if (data?.unit) {
       this.unit = { ...data.unit };
@@ -40,7 +42,6 @@ export class InventoryUnitsPopupComponent implements OnInit {
 
   ngOnInit(): void {}
 
-  // ← ADD THIS METHOD (or rename selectExample → applyQuickUnit)
   applyQuickUnit(example: any): void {
     this.unit.name = example.name;
     this.unit.shortName = example.short;
@@ -53,7 +54,7 @@ export class InventoryUnitsPopupComponent implements OnInit {
 
   onSave(): void {
     if (!this.unit.name || !this.unit.shortName) {
-      alert('Please fill in the unit name and short name');
+      this.apiService.openSnackBar('Please fill in the unit name and short name', 'WARN');
       return;
     }
 

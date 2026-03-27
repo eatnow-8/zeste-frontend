@@ -1,10 +1,11 @@
-import { Component, Inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-payment-management-modal',
   templateUrl: './payment-management-modal.component.html',
-  styleUrls: ['./payment-management-modal.component.scss']
+  styleUrls: ['./payment-management-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PaymentManagementModalComponent {
   payment = {

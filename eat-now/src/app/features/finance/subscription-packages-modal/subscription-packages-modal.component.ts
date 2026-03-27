@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -16,6 +16,7 @@ export interface SubscriptionPackagesModalData {
   selector: 'app-subscription-packages-modal',
   templateUrl: './subscription-packages-modal.component.html',
   styleUrls: ['./subscription-packages-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SubscriptionPackagesModalComponent implements OnInit {
   form!: FormGroup;
@@ -124,7 +125,7 @@ export class SubscriptionPackagesModalComponent implements OnInit {
     //   ? this.subscriptionService.createPackage(data) 
     //   : this.subscriptionService.updatePackage(this.form.get('id')?.value, data);
 
-    console.log('Mock saving package:', data);
+    // Integration pending: submit via subscription service
 
     this.router.navigate(['/core/finance/subscription-packages'], {
       state: { savedPackage: data, mode: this.mode },

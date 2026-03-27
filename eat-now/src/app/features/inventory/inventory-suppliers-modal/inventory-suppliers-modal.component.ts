@@ -1,14 +1,16 @@
 // inventory-suppliers-modal.component.ts
-import { Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Supplier, InventoryService } from '../../../shared/services/inventory.service';
 import { ValidationPatternsService } from '../../../common-library/services/validation-patterns.service';
 import { ErrorMessagesService } from '../../../common-library/services/error-messages.service';
+import { ApiService } from '../../../common-library/services/api.service';
 
 @Component({
   selector: 'app-inventory-suppliers-modal',
   templateUrl: './inventory-suppliers-modal.component.html',
-  styleUrls: ['./inventory-suppliers-modal.component.scss']
+  styleUrls: ['./inventory-suppliers-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventorySuppliersModalComponent implements OnInit {
 
@@ -18,7 +20,7 @@ export class InventorySuppliersModalComponent implements OnInit {
     phone: '',
     email: '',
     address: '',
-    gst: '',           // ← ADD THIS LINE
+    gst: '',
     isActive: true
   };
 
@@ -29,10 +31,10 @@ export class InventorySuppliersModalComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) public data: { supplier?: Supplier },
     private inventoryService: InventoryService,
     public validationPatterns: ValidationPatternsService,
-    public errorMessages: ErrorMessagesService
+    public errorMessages: ErrorMessagesService,
+    private apiService: ApiService
   ) {
     if (data?.supplier) {
-      // Spread all properties including gst (if it exists in the original)
       this.supplier = { ...data.supplier };
       this.isEditMode = true;
     }
@@ -46,7 +48,7 @@ export class InventorySuppliersModalComponent implements OnInit {
 
   onSave(): void {
     if (!this.supplier.name || !this.supplier.phone) {
-      alert('Please fill in the supplier name and phone number');
+      this.apiService.openSnackBar('Please fill in the supplier name and phone number', 'WARN');
       return;
     }
 

@@ -9,4 +9,6 @@ export interface AppEnvironment {
     uamApiBaseUrl: string;
     zesteApiBaseUrl: string;
     wsBaseUrl: string;
+    /** Sentry DSN for error monitoring. Leave empty to disable. */
+    sentryDsn: string;
 }

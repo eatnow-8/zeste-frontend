@@ -1,11 +1,12 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { InventoryItem, InventoryService } from '../../../shared/services/inventory.service';
 
 @Component({
   selector: 'app-inventory-stocks-modal',
   templateUrl: './inventory-stocks-modal.component.html',
-  styleUrls: ['./inventory-stocks-modal.component.scss']
+  styleUrls: ['./inventory-stocks-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryStocksModalComponent implements OnInit {
 
@@ -19,21 +20,23 @@ export class InventoryStocksModalComponent implements OnInit {
   constructor(
     public dialogRef: MatDialogRef<InventoryStocksModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
-    private inventoryService: InventoryService
+    private inventoryService: InventoryService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
     this.inventoryService.items$.subscribe(items => {
       this.items = items;
       this.filterItems();
+      this.cdr.markForCheck();
     });
 
     this.inventoryService.categories$.subscribe(cats => {
       this.categories = cats;
+      this.cdr.markForCheck();
     });
   }
 
-  // ✅ Add these getter methods for summary counts
   get inStockCount(): number {
     return this.items.filter(i => i.currentStock > i.minStockLevel).length;
   }
@@ -53,7 +56,6 @@ export class InventoryStocksModalComponent implements OnInit {
       const matchesStatus = this.filterStatus === 'all' ||
         (this.filterStatus === 'low' && item.currentStock <= item.minStockLevel) ||
         (this.filterStatus === 'ok' && item.currentStock > item.minStockLevel);
-
       return matchesSearch && matchesCategory && matchesStatus;
     });
   }

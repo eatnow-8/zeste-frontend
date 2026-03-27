@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, shareReplay } from 'rxjs';
 import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
 import { RoomType } from '../../common-library/model';
@@ -17,10 +17,35 @@ import { PreferenceService } from '../../common-library/services/preference.serv
     providedIn: 'root'
 })
 export class RoomTypeService {
+    private roomTypesCache$: Observable<any> | null = null;
+
     constructor(
         private apiService: ApiService,
         private preferenceService: PreferenceService
     ) { }
+
+    /**
+     * Returns all room types for dropdown use.
+     * Result is cached for the lifetime of the service (session-scoped).
+     * Call clearRoomTypesCache() after any create/update/delete.
+     */
+    getAllRoomTypesForDropdown(): Observable<any> {
+        if (!this.roomTypesCache$) {
+            const payload = {
+                preference: this.preferenceService.getPreferenceValue(),
+                requestObject: { page: 0, size: 200 }
+            };
+            this.roomTypesCache$ = this.apiService
+                .doPost(APIPath.ROOM_TYPE_GET_ALL, payload)
+                .pipe(shareReplay(1));
+        }
+        return this.roomTypesCache$;
+    }
+
+    /** Clears the cached room types. Call after any mutation. */
+    clearRoomTypesCache(): void {
+        this.roomTypesCache$ = null;
+    }
 
     /**
      * Create a new room type

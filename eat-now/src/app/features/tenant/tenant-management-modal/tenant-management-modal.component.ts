@@ -1,6 +1,5 @@
-import { Component, Inject, HostListener, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, HostListener, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { RoomService } from '../../../shared/services/room.service';
 import { BedsService } from '../../../shared/services/beds.service';
 import { RoomTypeService } from '../../../shared/services/room-type.service';
@@ -27,6 +26,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
   templateUrl: './tenant-management-modal.component.html',
   styleUrls: ['./tenant-management-modal.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     FormsModule,
@@ -61,7 +61,7 @@ export class TenantManagementModalComponent implements OnInit {
     occupation: '',
     idProofType: '',
     idProofFile: null,
-    idProofFileName: '', // To store uploaded filename
+    idProofFileName: '',
     address: '',
     stayType: '',
     veg: true,
@@ -75,11 +75,9 @@ export class TenantManagementModalComponent implements OnInit {
   filteredBeds: any[] = [];
   selectedRoom: any = null;
 
-  // Screen detection
   isMobileOrTablet: boolean = false;
   private readonly TABLET_BREAKPOINT = 1024;
 
-  // Camera related
   showCameraPreview: boolean = false;
   videoStream: MediaStream | null = null;
   capturedImageUrl: string | null = null;
@@ -97,13 +95,13 @@ export class TenantManagementModalComponent implements OnInit {
     private apiService: ApiService,
     private fileService: FileService,
     private clientOnboardingService: ClientOnboardingService,
-    private snackBar: MatSnackBar,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private cdr: ChangeDetectorRef
   ) {
     if (data?.tenant) {
       this.tenant = { ...data.tenant };
       if (this.tenant.id) {
-        this.isEmailVerified = true; // Assume verified if editing
+        this.isEmailVerified = true;
       }
     }
   }
@@ -111,10 +109,7 @@ export class TenantManagementModalComponent implements OnInit {
   verifyEmail() {
     const email = this.tenant.email;
     if (!email || !this.validateEmail(email)) {
-      this.snackBar.open('Please enter a valid email address first', 'Close', {
-        duration: 3000,
-        panelClass: ['warning-snackbar']
-      });
+      this.apiService.openSnackBar('Please enter a valid email address first', 'WARN');
       return;
     }
 
@@ -132,56 +127,46 @@ export class TenantManagementModalComponent implements OnInit {
           dialogRef.afterClosed().subscribe((verified: any) => {
             if (verified) {
               this.isEmailVerified = true;
-              this.snackBar.open('Email verified successfully!', 'Close', {
-                duration: 3000,
-                panelClass: ['success-snackbar']
-              });
+              this.apiService.openSnackBar('Email verified successfully!', 'SUCCESS');
+              this.cdr.markForCheck();
             }
           });
         } else {
-          this.snackBar.open(res.message || 'Failed to send OTP', 'Close', {
-            duration: 3000,
-            panelClass: ['error-snackbar']
-          });
+          this.apiService.openSnackBar(res.message || 'Failed to send OTP', 'ERROR');
         }
+        this.cdr.markForCheck();
       },
       error: (err: any) => {
         this.verifyingEmail = false;
-        this.snackBar.open(err.message || 'Failed to send OTP', 'Close', {
-          duration: 3000,
-          panelClass: ['error-snackbar']
-        });
+        this.apiService.openSnackBar(err.message || 'Failed to send OTP', 'ERROR');
+        this.cdr.markForCheck();
       }
     });
   }
 
   private validateEmail(email: string): boolean {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(email);
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
 
   ngOnInit(): void {
     this.checkScreenSize();
-    this.loadInitialData(); // Changed to loadInitialData
+    this.loadInitialData();
   }
 
   loadInitialData(): void {
     this.loadRoomTypes();
     if (this.data?.tenant) {
-      if (this.tenant.roomTypeId) {
-        this.fetchRoomsByRoomType(this.tenant.roomTypeId);
-      }
-      if (this.tenant.roomId) {
-        this.fetchBedsByRoom(this.tenant.roomId);
-      }
+      if (this.tenant.roomTypeId) this.fetchRoomsByRoomType(this.tenant.roomTypeId);
+      if (this.tenant.roomId) this.fetchBedsByRoom(this.tenant.roomId);
     }
   }
 
   loadRoomTypes(): void {
-    this.roomTypeService.getAllRoomTypes(0, 100).subscribe({
+    this.roomTypeService.getAllRoomTypesForDropdown().subscribe({
       next: (res) => {
         if (res.success) {
           this.roomTypes = res.data.records || [];
+          this.cdr.markForCheck();
         }
       }
     });
@@ -195,24 +180,18 @@ export class TenantManagementModalComponent implements OnInit {
     this.rooms = [];
     this.filteredBeds = [];
     this.selectedRoom = null;
-
-    if (roomTypeId) {
-      this.fetchRoomsByRoomType(roomTypeId);
-    }
+    if (roomTypeId) this.fetchRoomsByRoomType(roomTypeId);
   }
 
   fetchRoomsByRoomType(roomTypeId: string): void {
     this.roomService.searchRooms({ roomTypeName: '', page: 0, size: 100 }).subscribe({
       next: (res) => {
         if (res.success) {
-          // Filter rooms by roomTypeId on client side if API doesn't support direct filtering by ID
-          // Most searchRooms APIs support filters in requestObject
-          // Let's assume it supports it or we filter manually for now
           this.rooms = (res.data.records || []).filter((r: any) => r.roomTypeId === roomTypeId);
-
           if (this.tenant.roomId) {
-            this.selectedRoom = this.rooms.find(r => r.id === this.tenant.roomId);
+            this.selectedRoom = this.rooms.find((r: any) => r.id === this.tenant.roomId);
           }
+          this.cdr.markForCheck();
         }
       }
     });
@@ -225,12 +204,9 @@ export class TenantManagementModalComponent implements OnInit {
       this.tenant.roomId = this.selectedRoom.id;
       this.calculateRentAndDeposit();
       this.calculateDueDate();
-
-      // Reset bed selection when room changes
       this.tenant.bedNumber = '';
       this.tenant.bedId = '';
       this.filteredBeds = [];
-
       this.fetchBedsByRoom(roomId);
     }
   }
@@ -241,6 +217,7 @@ export class TenantManagementModalComponent implements OnInit {
         if (res.success) {
           this.beds = res.data.records || [];
           this.filterAvailableBeds();
+          this.cdr.markForCheck();
         }
       }
     });
@@ -248,8 +225,6 @@ export class TenantManagementModalComponent implements OnInit {
 
   filterAvailableBeds(): void {
     this.filteredBeds = this.beds.filter(b => b.status === 'AVAILABLE');
-
-    // If we are editing, current bed might be marked as occupied but should be visible
     if (this.data?.tenant?.bedId) {
       const currentBed = this.beds.find(b => b.id === this.data.tenant.bedId);
       if (currentBed && !this.filteredBeds.find(b => b.id === currentBed.id)) {
@@ -258,9 +233,7 @@ export class TenantManagementModalComponent implements OnInit {
     }
   }
 
-  loadRoomsAndBeds(): void {
-    // This method is now legacy, using individual fetch methods
-  }
+  loadRoomsAndBeds(): void {}
 
   onCheckInDateChange(): void {
     this.calculateDueDate();
@@ -281,40 +254,25 @@ export class TenantManagementModalComponent implements OnInit {
 
   private calculateDueDate(): void {
     if (!this.tenant.checkInDate) return;
-
     const checkIn = new Date(this.tenant.checkInDate);
     let dueDate = new Date(checkIn);
-
     if (this.tenant.stayType === 'MONTHLY') {
-      // Set to same day next month
       dueDate.setMonth(checkIn.getMonth() + 1);
-    } else {
-      // For daily, usually pay at check-in or same day
-      dueDate = new Date(checkIn);
     }
-
     this.tenant.paymentDueDate = dueDate;
   }
 
   private calculateRentAndDeposit(): void {
     if (!this.selectedRoom) return;
-
-    // Patch Security Deposit (usually fixed)
     this.tenant.securityDeposit = this.selectedRoom.securityDeposit;
-
-    // Calculate Rent based on Stay Type
     if (this.tenant.stayType === 'MONTHLY') {
       this.tenant.rentAmount = this.selectedRoom.monthlyRent;
     } else if (this.tenant.stayType === 'DAILY') {
-      // Assuming daily rent is monthly / 30 if not specified
-      const dailyRent = this.selectedRoom.monthlyRent / 30;
-      this.tenant.rentAmount = Math.round(dailyRent);
+      this.tenant.rentAmount = Math.round(this.selectedRoom.monthlyRent / 30);
     }
   }
 
-  private filterBedsByRoom(roomNumber: string): void {
-    // legacy method
-  }
+  private filterBedsByRoom(_roomNumber: string): void {}
 
   @HostListener('window:resize')
   onResize(): void {
@@ -334,7 +292,6 @@ export class TenantManagementModalComponent implements OnInit {
     this.isUploading = true;
 
     try {
-      // Step 1: Upload File if exists
       if (this.tenant.idProofFile) {
         const uploadRes = await this.fileService.uploadFiles([this.tenant.idProofFile]).toPromise();
         if (uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
@@ -360,28 +317,27 @@ export class TenantManagementModalComponent implements OnInit {
         checkInDate: this.formatDate(this.tenant.checkInDate)
       };
 
-      if (this.tenant.id) {
-        result.id = this.tenant.id;
-      }
+      if (this.tenant.id) result.id = this.tenant.id;
 
       this.stopCamera();
       this.dialogRef.close(result);
     } catch (error) {
       console.error('Save error:', error);
-      alert('Failed to save tenant. Please check your connection.');
+      this.apiService.openSnackBar('Failed to save tenant. Please check your connection.', 'ERROR');
     } finally {
       this.isUploading = false;
+      this.cdr.markForCheck();
     }
   }
 
   private formatDate(date: any): string | null {
     if (!date) return null;
     const d = new Date(date);
-    const month = '' + (d.getMonth() + 1);
-    const day = '' + d.getDate();
-    const year = d.getFullYear();
-
-    return [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-');
+    return [
+      d.getFullYear(),
+      String(d.getMonth() + 1).padStart(2, '0'),
+      String(d.getDate()).padStart(2, '0')
+    ].join('-');
   }
 
   onIdProofTypeChange(): void {
@@ -390,21 +346,17 @@ export class TenantManagementModalComponent implements OnInit {
     this.stopCamera();
   }
 
-  // ===== File Upload Methods =====
   onIdFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file && file.size <= 5 * 1024 * 1024) {
       this.tenant.idProofFile = file;
       this.capturedImageUrl = null;
-
-      // Create preview for images
       if (file.type.startsWith('image/')) {
         this.createImagePreview(file);
       }
     } else if (file) {
-      alert('File size must be under 5MB');
+      this.apiService.openSnackBar('File size must be under 5MB', 'WARN');
     }
-    // Reset input
     event.target.value = '';
   }
 
@@ -412,6 +364,7 @@ export class TenantManagementModalComponent implements OnInit {
     const reader = new FileReader();
     reader.onload = (e: any) => {
       this.capturedImageUrl = e.target.result;
+      this.cdr.markForCheck();
     };
     reader.readAsDataURL(file);
   }
@@ -424,7 +377,6 @@ export class TenantManagementModalComponent implements OnInit {
 
   async downloadFile(): Promise<void> {
     if (this.tenant.idProofFileName) {
-      // Step 2: Server Download (New Flow)
       this.isUploading = true;
       try {
         const res = await this.fileService.downloadFile(this.tenant.idProofFileName).toPromise();
@@ -435,15 +387,14 @@ export class TenantManagementModalComponent implements OnInit {
         console.error('Download error:', error);
       } finally {
         this.isUploading = false;
+        this.cdr.markForCheck();
       }
     } else if (this.capturedImageUrl && !this.tenant.idProofFile) {
-      // Local Download for captured images not yet uploaded
       const a = document.createElement('a');
       a.href = this.capturedImageUrl;
       a.download = `${this.tenant.idProofType?.replace(/\s/g, '_')}_capture.jpg`;
       a.click();
     } else if (this.tenant.idProofFile) {
-      // Local Download for browse files not yet uploaded
       const url = URL.createObjectURL(this.tenant.idProofFile);
       const a = document.createElement('a');
       a.href = url;
@@ -461,19 +412,13 @@ export class TenantManagementModalComponent implements OnInit {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   }
 
-  // ===== Camera Capture Methods =====
   async openCamera(): Promise<void> {
     try {
       this.showCameraPreview = true;
       this.videoStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: 'environment', // Use back camera on mobile
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
-        }
+        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
       });
 
-      // Wait for DOM to update
       setTimeout(() => {
         const video = document.getElementById('cameraPreview') as HTMLVideoElement;
         if (video) {
@@ -483,8 +428,9 @@ export class TenantManagementModalComponent implements OnInit {
       }, 100);
     } catch (error) {
       console.error('Camera access denied:', error);
-      alert('Unable to access camera. Please check permissions.');
+      this.apiService.openSnackBar('Unable to access camera. Please check permissions.', 'ERROR');
       this.showCameraPreview = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -495,7 +441,6 @@ export class TenantManagementModalComponent implements OnInit {
     const canvas = document.createElement('canvas');
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
-
     const context = canvas.getContext('2d');
     if (!context) return;
 
@@ -503,17 +448,15 @@ export class TenantManagementModalComponent implements OnInit {
 
     canvas.toBlob((blob) => {
       if (!blob) return;
-
       const fileName = `${this.tenant.idProofType?.replace(/\s/g, '_') || 'id'}_capture_${Date.now()}.jpg`;
       const file = new File([blob], fileName, { type: 'image/jpeg' });
-
       const imageUrl = canvas.toDataURL('image/jpeg', 0.9);
 
       this.tenant.idProofFile = file;
       this.capturedImageUrl = imageUrl;
 
-      // Hide camera after setting preview
       this.stopCamera();
+      this.cdr.markForCheck();
     }, 'image/jpeg', 0.9);
   }
 
@@ -527,11 +470,9 @@ export class TenantManagementModalComponent implements OnInit {
 
   switchCamera(): void {
     this.stopCamera();
-    // Toggle between front and back camera
     setTimeout(() => this.openCamera(), 300);
   }
 
-  // Native camera capture (fallback for devices that don't support MediaDevices)
   onNativeCameraCapture(event: any): void {
     const file = event.target.files[0];
     if (file) {
@@ -539,15 +480,13 @@ export class TenantManagementModalComponent implements OnInit {
         this.tenant.idProofFile = file;
         this.createImagePreview(file);
       } else {
-        alert('File size must be under 5MB');
+        this.apiService.openSnackBar('File size must be under 5MB', 'WARN');
       }
     }
     event.target.value = '';
   }
 
-  // Check if camera is available
   get isCameraAvailable(): boolean {
     return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   }
 }
-

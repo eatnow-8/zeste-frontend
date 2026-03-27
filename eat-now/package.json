@@ -34,6 +34,7 @@
     "@angular/ssr": "^17.3.6",
     "@ngx-translate/core": "^17.0.0",
     "@ngx-translate/http-loader": "^17.0.0",
+    "@sentry/angular": "^10.46.0",
     "@stomp/stompjs": "^7.3.0",
     "@types/sockjs-client": "^1.5.4",
     "bootstrap": "^5.3.8",
