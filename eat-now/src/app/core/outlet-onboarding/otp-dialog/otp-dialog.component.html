@@ -1,42 +1,78 @@
-<div class="otp-dialog-container">
-    <div class="dialog-header">
-        <div class="icon-circle">
-            <mat-icon>verified_user</mat-icon>
+<div class="otp-dialog-wrapper">
+    <!-- Close Button -->
+    <button mat-icon-button class="close-btn" (click)="close()">
+        <mat-icon>close</mat-icon>
+    </button>
+
+    <div class="otp-content-container">
+        <!-- Top Illustration -->
+        <div class="illustration-container">
+            <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Phone Body -->
+                <rect x="38" y="10" width="44" height="80" rx="6" stroke="#E2E8F0" stroke-width="2" />
+                <rect x="55" y="14" width="10" height="2" rx="1" fill="#E2E8F0" />
+                
+                <!-- Mail Bubble (Using Brand Navy Blue) -->
+                <g class="mail-bubble">
+                    <circle cx="34" cy="34" r="22" fill="#1a365d" fill-opacity="0.1" />
+                    <circle cx="34" cy="34" r="18" fill="#1a365d" />
+                    <!-- Simplified Envelope Icon -->
+                    <path d="M25 29C25 27.8954 25.8954 27 27 27H41C42.1046 27 43 27.8954 43 29V39C43 40.1046 42.1046 41 41 41H27C25.8954 41 25 40.1046 25 39V29Z" fill="white" />
+                    <path d="M25 29L34 35L43 29" stroke="#1a365d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+
+                <!-- OTP Code Bubble -->
+                <g class="code-bubble">
+                    <rect x="65" y="45" width="45" height="30" rx="8" fill="white" stroke="#1a365d" stroke-width="1.5" />
+                    <circle cx="75" cy="60" r="1.5" fill="#1a365d" />
+                    <circle cx="80" cy="60" r="1.5" fill="#1a365d" />
+                    <circle cx="85" cy="60" r="1.5" fill="#1a365d" />
+                    <circle cx="90" cy="60" r="1.5" fill="#1a365d" />
+                    <path d="M70 75L75 82V74H70Z" fill="white" stroke="#1a365d" stroke-width="1.5" />
+                    <rect x="66" y="46" width="43" height="28" rx="7" fill="white" />
+                    <text x="73" y="65" fill="#1a365d" font-family="Arial" font-size="14" font-weight="bold">***</text>
+                </g>
+            </svg>
         </div>
-        <h2 mat-dialog-title>Email Verification</h2>
-        <p class="subtitle">Enter the 6-digit code sent to <span class="email-highlight">{{data.email}}</span></p>
+
+        <h2 class="dialog-title">Verify your email</h2>
+        <p class="dialog-subtitle">Enter the verification code we sent to</p>
+        <div class="email-display" (click)="editEmail()">
+            <span class="email-text">{{data.email}}</span>
+            <mat-icon class="edit-icon">edit</mat-icon>
+        </div>
+        <p class="helper-text">The code will arrive in your email inbox within a minute.</p>
+
+        <!-- OTP 6-Digit Inputs -->
+        <div class="otp-inputs-row" [formGroup]="otpForm" (paste)="onPaste($event)">
+            <input *ngFor="let i of otpDigits" 
+                   type="text" 
+                   maxlength="1" 
+                   [id]="'otp-input-' + i"
+                   [formControlName]="'digit' + i"
+                   (input)="onDigitInput($event, i)"
+                   (keydown)="onKeyDown($event, i)"
+                   autocomplete="one-time-code"
+                   inputmode="numeric">
+        </div>
+
+        <!-- Resend Timer -->
+        <div class="timer-section">
+            <span class="resend-text" *ngIf="timer > 0">Resend code in {{timer}} seconds</span>
+            <button mat-button class="resend-link" *ngIf="timer === 0" (click)="resendOtp()" [disabled]="resending">
+                <span *ngIf="!resending">Resend code</span>
+                <mat-spinner diameter="16" *ngIf="resending"></mat-spinner>
+            </button>
+        </div>
+
+        <!-- Action Button -->
+        <div class="action-footer">
+            <button mat-flat-button class="primary-verify-btn" 
+                    [disabled]="isFormIncomplete || loading"
+                    (click)="verifyOtp()">
+                <span *ngIf="!loading">Verify</span>
+                <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+            </button>
+        </div>
     </div>
-
-    <mat-dialog-content class="dialog-content">
-        <form [formGroup]="otpForm" (ngSubmit)="verifyOtp()">
-            <div class="otp-input-wrapper">
-                <mat-form-field appearance="outline" class="otp-field">
-                    <input matInput formControlName="otp" placeholder="000000" maxlength="6" class="centered-input">
-                    <mat-error *ngIf="otpForm.get('otp')?.hasError('required')">OTP is required</mat-error>
-                    <mat-error
-                        *ngIf="otpForm.get('otp')?.hasError('minlength') || otpForm.get('otp')?.hasError('maxlength')">Must
-                        be 6 digits</mat-error>
-                    <mat-error *ngIf="otpForm.get('otp')?.hasError('pattern')">Invalid format</mat-error>
-                </mat-form-field>
-            </div>
-
-            <div class="resend-section">
-                <p *ngIf="timer > 0">Resend code in <span class="timer-text">{{timer}}s</span></p>
-                <button mat-button type="button" color="primary" class="resend-btn" *ngIf="timer === 0"
-                    (click)="resendOtp()" [disabled]="resending">
-                    <span *ngIf="!resending">Resend Code</span>
-                    <mat-spinner diameter="20" *ngIf="resending"></mat-spinner>
-                </button>
-            </div>
-        </form>
-    </mat-dialog-content>
-
-    <mat-dialog-actions align="center" class="dialog-actions">
-        <button mat-stroked-button (click)="close()" class="cancel-btn">Cancel</button>
-        <button mat-flat-button color="primary" class="verify-btn" [disabled]="otpForm.invalid || loading"
-            (click)="verifyOtp()">
-            <span *ngIf="!loading">Verify & Continue</span>
-            <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
-        </button>
-    </mat-dialog-actions>
-</div>
+</div>

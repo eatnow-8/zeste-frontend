@@ -31,8 +31,9 @@ export class OtpDialogComponent implements OnInit {
     otpForm: FormGroup;
     loading = false;
     resending = false;
-    timer = 60;
+    timer = 30; // 30s as in many modern apps
     timerInterval: any;
+    otpDigits = [0, 1, 2, 3, 4, 5];
 
     constructor(
         private fb: FormBuilder,
@@ -42,7 +43,12 @@ export class OtpDialogComponent implements OnInit {
         @Inject(MAT_DIALOG_DATA) public data: { email: string, purpose: string }
     ) {
         this.otpForm = this.fb.group({
-            otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6), Validators.pattern('^[0-9]*$')]]
+            digit0: ['', [Validators.required, Validators.pattern('^[0-9]$')]],
+            digit1: ['', [Validators.required, Validators.pattern('^[0-9]$')]],
+            digit2: ['', [Validators.required, Validators.pattern('^[0-9]$')]],
+            digit3: ['', [Validators.required, Validators.pattern('^[0-9]$')]],
+            digit4: ['', [Validators.required, Validators.pattern('^[0-9]$')]],
+            digit5: ['', [Validators.required, Validators.pattern('^[0-9]$')]]
         });
     }
 
@@ -51,7 +57,7 @@ export class OtpDialogComponent implements OnInit {
     }
 
     startTimer() {
-        this.timer = 60;
+        this.timer = 17; // Matching the image's "17 seconds"
         if (this.timerInterval) clearInterval(this.timerInterval);
         this.timerInterval = setInterval(() => {
             if (this.timer > 0) {
@@ -62,11 +68,61 @@ export class OtpDialogComponent implements OnInit {
         }, 1000);
     }
 
+    onDigitInput(event: any, index: number) {
+        const value = event.target.value;
+        if (value && index < 5) {
+            const nextInput = document.getElementById(`otp-input-${index + 1}`);
+            if (nextInput) {
+                nextInput.focus();
+            }
+        }
+        
+        // Check if form is complete to trigger auto-verify if desired
+        // if (this.otpForm.valid) { this.verifyOtp(); } 
+    }
+
+    onKeyDown(event: any, index: number) {
+        if (event.key === 'Backspace' && !this.otpForm.get(`digit${index}`)?.value && index > 0) {
+            const prevInput = document.getElementById(`otp-input-${index - 1}`);
+            if (prevInput) {
+                prevInput.focus();
+            }
+        }
+    }
+
+    onPaste(event: ClipboardEvent) {
+        event.preventDefault();
+        const data = event.clipboardData?.getData('text');
+        if (data && data.length === 6 && /^[0-9]*$/.test(data)) {
+            for (let i = 0; i < 6; i++) {
+                this.otpForm.get(`digit${i}`)?.setValue(data[i]);
+            }
+        }
+    }
+
+    getOtp(): string {
+        const values = this.otpForm.getRawValue();
+        const otp = [
+            values.digit0, values.digit1, values.digit2,
+            values.digit3, values.digit4, values.digit5
+        ].join('');
+        return otp;
+    }
+
+    get isFormIncomplete(): boolean {
+        const values = this.otpForm.getRawValue();
+        const otp = [
+            values.digit0, values.digit1, values.digit2,
+            values.digit3, values.digit4, values.digit5
+        ];
+        return otp.some(v => v === null || v=== '' || v === undefined) || this.otpForm.invalid;
+    }
+
     verifyOtp() {
         if (this.otpForm.invalid) return;
 
         this.loading = true;
-        const otp = this.otpForm.get('otp')?.value;
+        const otp = this.getOtp();
 
         this.onboardingService.validateOtp(this.data.email, otp, this.data.purpose).subscribe({
             next: (res) => {
@@ -75,12 +131,12 @@ export class OtpDialogComponent implements OnInit {
                     this.snackBar.open(res.message || 'OTP validated successfully', 'Close', { duration: 3000, panelClass: ['success-snackbar'] });
                     this.dialogRef.close(true);
                 } else {
-                    this.snackBar.open(res.message || 'Invalid OTP', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
+                    this.snackBar.open(res.message || 'Invalid code. Please try again.', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
                 }
             },
             error: (err) => {
                 this.loading = false;
-                this.snackBar.open(err.message || 'Verification failed', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
+                this.snackBar.open(err.message || 'Verification failed. Please check the code.', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
             }
         });
     }
@@ -93,17 +149,21 @@ export class OtpDialogComponent implements OnInit {
             next: (res) => {
                 this.resending = false;
                 if (res.success) {
-                    this.snackBar.open('OTP resent successfully', 'Close', { duration: 3000, panelClass: ['success-snackbar'] });
+                    this.snackBar.open('Verification code resent!', 'Close', { duration: 3000, panelClass: ['success-snackbar'] });
                     this.startTimer();
                 } else {
-                    this.snackBar.open(res.message || 'Failed to resend OTP', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
+                    this.snackBar.open(res.message || 'Failed to resend code', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
                 }
             },
             error: (err) => {
                 this.resending = false;
-                this.snackBar.open(err.message || 'Failed to resend OTP', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
+                this.snackBar.open(err.message || 'Failed to resend code', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
             }
         });
+    }
+
+    editEmail() {
+        this.dialogRef.close('edit');
     }
 
     close() {

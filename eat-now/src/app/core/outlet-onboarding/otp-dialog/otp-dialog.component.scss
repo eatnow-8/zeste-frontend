@@ -1,172 +1,241 @@
-.otp-dialog-container {
-    padding: 8px;
-    max-width: 440px;
-    text-align: center;
-}
+.otp-dialog-wrapper {
+  position: relative;
+  max-width: 500px;
+  margin: 0 auto;
+  text-align: center;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
 
-.dialog-header {
-    margin-bottom: 24px;
+  .close-btn {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    color: #64748b;
+    background: #f1f5f9;
+    width: 36px;
+    height: 36px;
+    min-width: 36px !important;
+    min-height: 36px !important;
     padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50% !important;
+    flex-shrink: 0;
+    z-index: 10;
+    transition: all 0.2s;
 
-    .icon-circle {
-        width: 72px;
-        height: 72px;
-        background: #f0f7ff;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto 20px;
-        color: #1a365d;
-        box-shadow: 0 4px 10px rgba(26, 54, 93, 0.05);
-
-        mat-icon {
-            font-size: 36px;
-            width: 36px;
-            height: 36px;
-        }
+    &:hover {
+      background: #e2e8f0;
+      color: #1e293b;
     }
 
-    h2 {
-        font-size: 24px !important;
-        font-weight: 700 !important;
-        color: #1a365d !important;
-        margin: 0 0 12px 0 !important;
-        padding: 0 !important;
-        background: transparent !important;
-        text-align: center;
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-
-    .subtitle {
-        font-size: 14px;
-        color: #64748b;
-        margin: 0;
-        line-height: 1.6;
-        display: block;
-
-        .email-highlight {
-            display: block;
-            color: #1a365d;
-            font-weight: 700;
-            font-size: 15px;
-            margin-top: 4px;
-            text-decoration: none; // Removed underline
-        }
-    }
+  }
 }
 
-// Ensure no global dialog title borders
-::ng-deep .mat-mdc-dialog-title {
-    border-bottom: none !important;
-    padding-bottom: 0 !important;
-    margin-bottom: 0 !important;
-}
+.otp-content-container {
+  padding: 12px 24px;
 
-.dialog-content {
+  .illustration-container {
     margin-bottom: 24px;
-
-    .otp-input-wrapper {
-        margin-bottom: 16px;
-
-        .otp-field {
-            width: 100%;
-            max-width: 200px;
-            margin: 0 auto;
-
-            ::ng-deep {
-                .mat-mdc-text-field-wrapper {
-                    background: #f8fafc !important;
-                }
-
-                input {
-                    text-align: center;
-                    font-size: 24px !important;
-                    font-weight: 600;
-                    letter-spacing: 4px;
-                }
-            }
-        }
-    }
-
-    .resend-section {
-        font-size: 14px;
-        color: #64748b;
-        height: 36px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        p {
-            margin: 0;
-        }
-
-        .timer-text {
-            color: #1a365d;
-            font-weight: 600;
-        }
-
-        .resend-btn {
-            font-weight: 600;
-            text-transform: none;
-        }
-    }
-}
-
-.dialog-actions {
-    padding: 16px 0 8px 0;
-    gap: 12px;
     display: flex;
     justify-content: center;
+
+    svg {
+      overflow: visible;
+
+      .mail-bubble {
+        animation: float-slow 4s ease-in-out infinite;
+      }
+
+      .code-bubble {
+        animation: float-medium 3s ease-in-out infinite alternate;
+      }
+    }
+  }
+
+  .dialog-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .dialog-subtitle {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 8px;
+  }
+
+  .email-display {
+    display: inline-flex;
     align-items: center;
+    gap: 8px;
+    background: #eef2ff;
+    padding: 6px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 20px;
+    max-width: 100%;
 
-    button {
-        height: 48px;
-        min-width: 140px;
-        padding: 0 24px !important;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 14px;
-        white-space: nowrap;
-
-        ::ng-deep {
-            .mdc-button__label {
-                display: inline-block !important;
-                white-space: nowrap !important;
-                line-height: 48px !important;
-                overflow: visible !important;
-            }
-        }
+    &:hover {
+      background: #e0e7ff;
     }
 
-    .cancel-btn {
-        border: 1px solid #e2e8f0;
-        color: #64748b;
-        background: transparent;
-
-        &:hover {
-            background: #f8fafc;
-            border-color: #cbd5e1;
-        }
+    .email-text {
+      color: #1a365d;
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .verify-btn {
-        background: #1a365d !important;
-        color: #ffffff !important;
-
-        &:hover {
-            background: #1e3a8a !important;
-        }
-
-        &:disabled {
-            background: #cbd5e1 !important;
-            color: #94a3b8 !important;
-        }
+    .edit-icon {
+      font-size: 14px;
+      width: 14px;
+      height: 14px;
+      color: #1a365d;
     }
+  }
+
+  .helper-text {
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 24px;
+    max-width: 280px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.5;
+  }
+
+  .otp-inputs-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 32px;
+
+    input {
+      width: 54px;
+      height: 60px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 600;
+      color: #111827;
+      background: #ffffff;
+      transition: all 0.2s;
+
+      &:focus {
+        outline: none;
+        border-color: #1a365d;
+        border-width: 2px;
+        box-shadow: 0 0 0 4px rgba(26, 54, 93, 0.1);
+      }
+    }
+  }
+
+  .timer-section {
+    margin-bottom: 24px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .resend-text {
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .resend-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a365d;
+      padding: 0 4px;
+    }
+  }
+
+  .action-footer {
+    display: flex;
+    justify-content: center;
+
+    .primary-verify-btn {
+      width: 100%;
+      height: 48px;
+      background: #1a365d !important;
+      color: #ffffff !important;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+
+      &:disabled, &[disabled], &.mdc-button--disabled {
+        background-color: #e2e8f0 !important;
+        color: #94a3b8 !important;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .otp-content-container {
+    padding: 0;
+
+    .illustration-container {
+      margin-bottom: 24px;
+      transform: scale(1);
+    }
+
+    .dialog-title {
+      font-size: 22px;
+    }
+
+    .otp-inputs-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 24px;
+      
+      input {
+        width: 44px;
+        height: 52px;
+        font-size: 20px;
+        border-radius: 10px;
+      }
+    }
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes float-medium {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(3px, -4px); }
 }
 
 ::ng-deep {
+  .mat-mdc-dialog-container .mdc-dialog__surface {
+    border-radius: 20px !important;
+    padding: 24px !important;
+  }
+
+  @media (max-width: 480px) {
     .mat-mdc-dialog-container .mdc-dialog__surface {
-        border-radius: 16px !important;
-        padding: 24px !important;
+      padding: 32px 18px !important;
+      border-radius: 16px !important;
     }
+  }
 }

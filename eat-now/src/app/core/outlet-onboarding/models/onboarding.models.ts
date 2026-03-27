@@ -140,6 +140,7 @@ export interface ClientOnboardingUpdateRequest {
         state: string;
         pincode: string;
         ownerFullName: string;
+        ownerEmail: string;
         ownerPhone: string;
         addressLine1: string;
     };

@@ -149,19 +149,24 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
         this.verifyingEmail = false;
         if (res.success) {
           const dialogRef = this.dialog.open(OtpDialogComponent, {
-            width: '450px',
+            width: '500px',
+            maxWidth: '98vw',
             disableClose: true,
             data: { email: email, purpose: 'EMAIL_VERIFY' }
           });
 
-          dialogRef.afterClosed().subscribe(verified => {
-            if (verified) {
+          dialogRef.afterClosed().subscribe(result => {
+            if (result === true) {
               this.isEmailVerified = true;
               this.ownerForm.get('email')?.disable();
               this.snackBar.open('Email verified successfully!', 'Close', {
                 duration: 3000,
                 panelClass: ['success-snackbar']
               });
+            } else if (result === 'edit') {
+              // User wants to change email - focus the email input
+              const emailInput = document.querySelector('input[formControlName="email"]') as HTMLElement;
+              emailInput?.focus();
             }
           });
         } else {
@@ -345,6 +350,13 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       googleMapsLink: ['', [Validators.pattern(this.validationPatterns.URL.GOOGLE_MAPS)]],
       contactEmail: ['', [Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]],
       hasBranches: [false] // Does this client have multiple hostel locations
+    });
+
+    // Reset verification if email changes
+    this.ownerForm.get('email')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      if (this.isEmailVerified && !this.isLoadingData) {
+        this.isEmailVerified = false;
+      }
     });
 
     // License Form - Using common validation patterns
@@ -541,6 +553,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
               state: this.hostelForm.get('state')?.value,
               pincode: this.hostelForm.get('pincode')?.value,
               ownerFullName: this.ownerForm.get('fullName')?.value,
+              ownerEmail: this.ownerForm.get('email')?.value,
               ownerPhone: this.ownerForm.get('phone')?.value,
               addressLine1: this.hostelForm.get('addressLine1')?.value
             }
