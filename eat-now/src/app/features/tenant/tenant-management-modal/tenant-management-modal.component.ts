@@ -8,6 +8,7 @@ import { ApiService } from '../../../common-library/services/api.service';
 import { ClientOnboardingService } from '../../../core/outlet-onboarding/services/client-onboarding.service';
 import { OtpDialogComponent } from '../../../core/outlet-onboarding/otp-dialog/otp-dialog.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { firstValueFrom } from 'rxjs';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -293,7 +294,7 @@ export class TenantManagementModalComponent implements OnInit {
 
     try {
       if (this.tenant.idProofFile) {
-        const uploadRes = await this.fileService.uploadFiles([this.tenant.idProofFile]).toPromise();
+        const uploadRes = await firstValueFrom(this.fileService.uploadFiles([this.tenant.idProofFile]));
         if (uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
           this.tenant.idProofFileName = uploadRes.data[0];
         }
@@ -379,7 +380,7 @@ export class TenantManagementModalComponent implements OnInit {
     if (this.tenant.idProofFileName) {
       this.isUploading = true;
       try {
-        const res = await this.fileService.downloadFile(this.tenant.idProofFileName).toPromise();
+        const res = await firstValueFrom(this.fileService.downloadFile(this.tenant.idProofFileName));
         if (res.success && res.data && res.data.content) {
           this.fileService.triggerDownloadFromBase64Blob(res.data.content, res.data.fileName || this.tenant.idProofFileName);
         }

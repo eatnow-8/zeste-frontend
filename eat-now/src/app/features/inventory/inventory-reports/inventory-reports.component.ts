@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
@@ -10,7 +10,8 @@ import { StockReport, MovementReport, PurchaseOrderReport, CategoryWiseReport, S
 @Component({
   selector: 'app-inventory-reports',
   templateUrl: './inventory-reports.component.html',
-  styleUrls: ['./inventory-reports.component.scss']
+  styleUrls: ['./inventory-reports.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryReportsComponent implements OnInit {
 

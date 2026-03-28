@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
 type BillingStatus = 'paid' | 'pending' | 'failed' | 'refunded';
@@ -26,6 +26,7 @@ interface BillingRecord {
   selector: 'app-subscription-billing-history',
   templateUrl: './subscription-billing-history.component.html',
   styleUrls: ['./subscription-billing-history.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SubscriptionBillingHistoryComponent {
   constructor(private router: Router) { }

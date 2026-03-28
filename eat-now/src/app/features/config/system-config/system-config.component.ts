@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { DynamicFieldService, DynamicField } from '../../../shared/services/dynamic-field.service';
 import { ThemeService } from '../../../shared/services/theme.service';
 import { Router } from '@angular/router';
@@ -15,7 +15,8 @@ interface ConfigStep {
 @Component({
   selector: 'app-system-config',
   templateUrl: './system-config.component.html',
-  styleUrls: ['./system-config.component.scss']
+  styleUrls: ['./system-config.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SystemConfigComponent implements OnInit {
   activeStep: number = 1;
@@ -162,7 +163,8 @@ export class SystemConfigComponent implements OnInit {
     private fieldService: DynamicFieldService,
     private theme: ThemeService,
     private router: Router,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   onLanguageChange() {
@@ -201,6 +203,7 @@ export class SystemConfigComponent implements OnInit {
     this.themeState = this.theme.getState();
     this.fieldService.fields$.subscribe(fields => {
       this.dynamicFields = fields.filter(f => f.page === 'system');
+      this.cdr.markForCheck();
     });
   }
 

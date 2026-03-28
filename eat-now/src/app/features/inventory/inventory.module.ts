@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { InventoryRoutingModule } from './inventory-routing.module';
 import { SharedModule } from '../../shared/shared.module';
 import { MaterialModule } from '../../material/material.module';
@@ -74,7 +75,8 @@ import { InventoryUnitsPopupComponent } from './inventory-units-popup/inventory-
         MatPaginatorModule,
         MatTableModule,
         MatSortModule,
-        BaseChartDirective
+        BaseChartDirective,
+        ScrollingModule
     ]
 })
 export class InventoryModule { }

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Inject, OnInit, OnDestroy, ViewChild, HostListener } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ComplaintTypeService } from '../../../shared/services/complaint-type.service';
 import { ComplaintType } from '../../../common-library/model';
@@ -135,7 +136,7 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
     if (fileName) {
       this.isSubmitting = true;
       try {
-        const res = await this.fileService.downloadFile(fileName).toPromise();
+        const res = await firstValueFrom(this.fileService.downloadFile(fileName));
         if (res.success && res.data && res.data.content) {
           this.fileService.triggerDownloadFromBase64Blob(res.data.content, res.data.fileName || fileName);
         }
@@ -257,7 +258,7 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
     this.isSubmitting = true;
     try {
       if (this.issue.imageFile) {
-        const uploadRes = await this.fileService.uploadFiles([this.issue.imageFile]).toPromise();
+        const uploadRes = await firstValueFrom(this.fileService.uploadFiles([this.issue.imageFile]));
         if (uploadRes.success && uploadRes.data) {
           this.issue.attachmentNames = uploadRes.data;
         }

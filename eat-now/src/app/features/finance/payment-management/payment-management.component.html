@@ -20,6 +20,25 @@
           <span class="btn-text f-12-m">Reset</span>
         </button>
 
+        <!-- Export buttons -->
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+            title="Export CSV" (click)="onExportCsv()">
+            <i class="bi bi-filetype-csv"></i>
+            <span class="btn-text f-12-m">CSV</span>
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+            title="Export Excel" (click)="onExportExcel()">
+            <i class="bi bi-file-earmark-excel"></i>
+            <span class="btn-text f-12-m">Excel</span>
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+            title="Export PDF" (click)="onExportPdf()">
+            <i class="bi bi-file-earmark-pdf"></i>
+            <span class="btn-text f-12-m">PDF</span>
+          </button>
+        </div>
+
         <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onAddNewPayment()">
           <i class="bi bi-plus-circle"></i>

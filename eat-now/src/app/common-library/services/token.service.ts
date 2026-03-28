@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
+import { DecodedToken, UserSession } from '../../auth/models/auth.models';
+import { StorageKeys } from '../constants/storage-keys.constants';
 
 /**
  * Secure Token Service
  * Centralized service for secure token management following security best practices
- * 
+ *
  * Security Features:
  * - sessionStorage for temporary storage (clears on browser close)
  * - Token validation and expiration checks
@@ -11,19 +13,10 @@ import { Injectable } from '@angular/core';
  * - Centralized token management for consistency
  */
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root',
 })
 export class TokenService {
-
-    // Storage keys - centralized for consistency
-    private readonly STORAGE_KEYS = {
-        ACCESS_TOKEN: 'zeste_access_token',
-        TEMP_TOKEN: 'zeste_temp_token',
-        USER_SESSION: 'zeste_user_session',
-        FORCE_PASSWORD_CHANGE: 'zeste_force_pwd_change',
-        CLIENT_ID: 'zeste_client_id',
-        CHILD_ID: 'zeste_child_id'
-    } as const;
+  private readonly STORAGE_KEYS = StorageKeys;
 
     // Default client ID for onboarding (before user has their own)
     private readonly DEFAULT_ONBOARDING_CLIENT_ID = 'zeste07as';
@@ -92,7 +85,7 @@ export class TokenService {
      * @param token - JWT token string
      * @returns Decoded payload object or null
      */
-    decodeTokenPayload(token: string): any | null {
+    decodeTokenPayload(token: string): DecodedToken | null {
         try {
             if (!token) return null;
             const parts = token.split('.');
@@ -145,7 +138,7 @@ export class TokenService {
      * Store user session data
      * @param session - User session object
      */
-    setUserSession(session: any): void {
+    setUserSession(session: UserSession): void {
         if (session) {
             sessionStorage.setItem(this.STORAGE_KEYS.USER_SESSION, JSON.stringify(session));
         }
@@ -155,7 +148,7 @@ export class TokenService {
      * Get user session data
      * @returns User session object or null
      */
-    getUserSession(): any | null {
+    getUserSession(): UserSession | null {
         const sessionData = sessionStorage.getItem(this.STORAGE_KEYS.USER_SESSION);
         if (sessionData) {
             try {

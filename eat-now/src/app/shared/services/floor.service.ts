@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, shareReplay } from 'rxjs';
 import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
 import { Floor } from '../../common-library/model';
@@ -9,10 +9,35 @@ import { PreferenceService } from '../../common-library/services/preference.serv
     providedIn: 'root'
 })
 export class FloorService {
+    private floorsCache$: Observable<any> | null = null;
+
     constructor(
         private apiService: ApiService,
         private preferenceService: PreferenceService
     ) { }
+
+    /**
+     * Returns all floors for dropdown use.
+     * Result is cached for the lifetime of the service (session-scoped).
+     * Call clearFloorsCache() after any create/update/delete.
+     */
+    getAllFloorsForDropdown(): Observable<any> {
+        if (!this.floorsCache$) {
+            const payload = {
+                preference: this.preferenceService.getPreferenceValue(),
+                requestObject: { page: 0, size: 200 }
+            };
+            this.floorsCache$ = this.apiService
+                .doPost(APIPath.GETALL_FLOOR, payload)
+                .pipe(shareReplay(1));
+        }
+        return this.floorsCache$;
+    }
+
+    /** Clears the cached floors. Call after any mutation. */
+    clearFloorsCache(): void {
+        this.floorsCache$ = null;
+    }
 
     /**
      * Create a new floor

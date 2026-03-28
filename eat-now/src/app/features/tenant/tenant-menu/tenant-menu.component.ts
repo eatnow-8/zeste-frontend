@@ -1,5 +1,5 @@
 // tenant-menu.component.ts
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, OnDestroy } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 
 interface MenuItem {
@@ -28,6 +28,7 @@ interface Menu {
 @Component({
   selector: 'app-tenant-menu',
   templateUrl: './tenant-menu.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./tenant-menu.component.scss']
 })
 export class TenantMenuComponent implements OnInit, OnDestroy {

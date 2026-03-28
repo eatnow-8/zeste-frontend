@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -27,6 +27,7 @@ import { BranchOnboardingRequest } from '../../common-library/models/branch.mode
     templateUrl: './branch-onboarding.component.html',
     styleUrls: ['./branch-onboarding.component.scss'],
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         CommonModule,
         ReactiveFormsModule,
@@ -69,7 +70,8 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
         private snackBar: MatSnackBar,
         private router: Router,
         public validationPatterns: ValidationPatternsService,
-        public errorMessages: ErrorMessagesService
+        public errorMessages: ErrorMessagesService,
+        private cdr: ChangeDetectorRef
     ) { }
 
     ngOnInit(): void {
@@ -186,6 +188,7 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
                             panelClass: ['error-snackbar']
                         });
                     }
+                    this.cdr.markForCheck();
                 },
                 error: (error) => {
                     this.saving = false;
@@ -193,6 +196,7 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
                         duration: 4000,
                         panelClass: ['error-snackbar']
                     });
+                    this.cdr.markForCheck();
                 }
             });
     }

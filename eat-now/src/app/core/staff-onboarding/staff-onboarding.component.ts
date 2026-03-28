@@ -1,9 +1,9 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common';
-import { Subscription, of } from 'rxjs';
+import { Subscription, of, firstValueFrom } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { StaffService, StaffMember } from './services/staff.service';
 import { FileService } from '../../shared/services/file.service';
@@ -30,6 +30,7 @@ import { ErrorMessagesService } from '../../common-library/services/error-messag
   templateUrl: './staff-onboarding.component.html',
   styleUrls: ['./staff-onboarding.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -99,7 +100,8 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
     private fileService: FileService,
     private apiService: ApiService,
     public validationPatterns: ValidationPatternsService,
-    public errorMessages: ErrorMessagesService
+    public errorMessages: ErrorMessagesService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -125,10 +127,12 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
         } else {
           this.apiService.openSnackBar('Staff record not found', 'ERROR');
         }
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.isLoading = false;
         this.apiService.openSnackBar('Error fetching staff data', 'ERROR');
+        this.cdr.markForCheck();
       }
     });
   }
@@ -315,7 +319,7 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
     try {
       // 1. Upload Profile Photo if selected
       if (this.profilePhotoFile) {
-        const uploadRes = await this.fileService.uploadFiles([this.profilePhotoFile]).toPromise();
+        const uploadRes = await firstValueFrom(this.fileService.uploadFiles([this.profilePhotoFile]));
         if (uploadRes && uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
           this.staffForm.patchValue({ profilePhotoUrl: uploadRes.data[0] });
         }
@@ -366,10 +370,12 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
           } else {
             this.snackBar.open(res.message || 'Failed to save staff member.', 'Close', { duration: 5000 });
           }
+          this.cdr.markForCheck();
         },
         error: (err) => {
           this.isSaving = false;
           this.snackBar.open(err.message || 'An error occurred while saving.', 'Close', { duration: 5000 });
+          this.cdr.markForCheck();
         }
       });
 
@@ -402,7 +408,10 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
     if (file) {
       this.profilePhotoFile = file;
       const reader = new FileReader();
-      reader.onload = () => this.profilePhotoPreview = reader.result as string;
+      reader.onload = () => {
+        this.profilePhotoPreview = reader.result as string;
+        this.cdr.markForCheck();
+      };
       reader.readAsDataURL(file);
     }
   }

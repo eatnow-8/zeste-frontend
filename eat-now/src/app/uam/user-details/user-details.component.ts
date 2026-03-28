@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -13,7 +13,8 @@ import { UamUser, UamRole } from '../models/uam.models';
 @Component({
   selector: 'app-user-details',
   templateUrl: './user-details.component.html',
-  styleUrls: ['./user-details.component.scss']
+  styleUrls: ['./user-details.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UserDetailsComponent implements OnInit {
   userForm!: FormGroup;
@@ -42,7 +43,8 @@ export class UserDetailsComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private uamService: UamService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -76,7 +78,7 @@ export class UserDetailsComponent implements OnInit {
   private loadUserDetails(id: string): void {
     this.loading = true;
     this.uamService.inquiryUser(id).pipe(
-      finalize(() => this.loading = false)
+      finalize(() => { this.loading = false; this.cdr.markForCheck(); })
     ).subscribe({
       next: (res) => {
         if (res.success && res.data) {
@@ -91,10 +93,12 @@ export class UserDetailsComponent implements OnInit {
           // Pre-select roles
           this.userRoleNames = user.roleNames; // Store the user's role names
           this.syncSelectedRoles(this.userRoleNames); // Attempt to sync (roles might not be loaded yet)
+          this.cdr.markForCheck();
         }
       },
       error: (err) => {
         this.snackBar.open(err.message || 'Failed to load user details', 'Close', { duration: 3000 });
+        this.cdr.markForCheck();
       }
     });
   }
@@ -109,6 +113,7 @@ export class UserDetailsComponent implements OnInit {
           if (this.isEditMode && this.userRoleNames.length > 0) {
             this.syncSelectedRoles(this.userRoleNames);
           }
+          this.cdr.markForCheck();
         }
       }
     });

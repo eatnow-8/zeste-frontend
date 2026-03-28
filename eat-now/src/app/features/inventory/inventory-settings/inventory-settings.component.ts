@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ConfirmService } from '../../../shared/services/confirm.service';
@@ -26,7 +26,8 @@ interface AutoPurchaseRule {
 @Component({
   selector: 'app-inventory-settings',
   templateUrl: './inventory-settings.component.html',
-  styleUrls: ['./inventory-settings.component.scss']
+  styleUrls: ['./inventory-settings.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventorySettingsComponent implements OnInit {
   

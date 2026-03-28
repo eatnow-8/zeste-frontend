@@ -5,6 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { InventoryItemsModalComponent } from '../inventory-items-modal/inventory-items-modal.component';
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { SelectionModel } from '@angular/cdk/collections';
+import { ExportService, ExportColumn } from '../../../shared/services/export.service';
 
 export type ItemStatusFilter = 'All' | 'Active' | 'Inactive';
 
@@ -62,7 +63,12 @@ export class InventoryItemsComponent implements OnInit, OnDestroy {
   public displayedColumns: string[] = ['name', 'categoryId', 'unitId', 'minStockLevel', 'costPrice', 'status', 'actions'];
   public selection = new SelectionModel<InventoryItem>(true, []);
 
-  constructor(private dialog: MatDialog, private cdr: ChangeDetectorRef, private confirmService: ConfirmService) { }
+  constructor(
+    private dialog: MatDialog,
+    private cdr: ChangeDetectorRef,
+    private confirmService: ConfirmService,
+    private exportService: ExportService
+  ) { }
 
   ngOnInit(): void {
     this.searchSubject.pipe(
@@ -402,5 +408,42 @@ export class InventoryItemsComponent implements OnInit, OnDestroy {
         this.applyAllFilters();
       }
     });
+  }
+
+  /* ------------------- Export ------------------- */
+  private get exportColumns(): ExportColumn[] {
+    return [
+      { header: 'Name', key: 'name' },
+      { header: 'SKU', key: 'sku' },
+      { header: 'Category', key: 'categoryName' },
+      { header: 'Unit', key: 'unitDisplay' },
+      { header: 'Min Stock Level', key: 'minStockLevel' },
+      { header: 'Cost Price', key: 'costPrice' },
+      { header: 'Status', key: 'statusLabel' }
+    ];
+  }
+
+  private prepareExportData(): Record<string, any>[] {
+    return this.filteredItems.map(item => ({
+      name: item.name,
+      sku: item.sku || '',
+      categoryName: this.getCategoryName(item.categoryId) || item.categoryId,
+      unitDisplay: this.getUnitDisplay(item.unitId) || item.unitId,
+      minStockLevel: item.minStockLevel,
+      costPrice: item.costPrice ?? '',
+      statusLabel: item.isActive ? 'Active' : 'Inactive'
+    }));
+  }
+
+  onExportCsv(): void {
+    this.exportService.exportCsv(this.prepareExportData(), this.exportColumns, 'inventory-items');
+  }
+
+  onExportExcel(): void {
+    this.exportService.exportExcel(this.prepareExportData(), this.exportColumns, 'inventory-items');
+  }
+
+  onExportPdf(): void {
+    this.exportService.exportPdf(this.prepareExportData(), this.exportColumns, 'inventory-items', 'Inventory Items');
   }
 }

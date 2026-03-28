@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Observable, throwError, BehaviorSubject } from 'rxjs';
-import { catchError, tap, map } from 'rxjs/operators';
+import { catchError, tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { environment } from '../../environments/environment';
 import {
@@ -13,6 +13,7 @@ import {
   ChangePasswordRequest,
   ChangePasswordResponse
 } from './models/auth.models';
+import { StorageKeys } from '../common-library/constants/storage-keys.constants';
 
 /**
  * Authentication Service
@@ -31,14 +32,7 @@ export class LoginService {
   private loadingSubject = new BehaviorSubject<boolean>(false);
   public loading$ = this.loadingSubject.asObservable();
 
-  // Storage keys - IMPORTANT: Keep in sync with TokenService for consistency
-  private readonly TOKEN_KEY = 'zeste_access_token';
-  private readonly TEMP_TOKEN_KEY = 'zeste_temp_token';
-  private readonly USER_SESSION_KEY = 'zeste_user_session';
-  private readonly FORCE_PASSWORD_CHANGE_KEY = 'zeste_force_pwd_change';
-  private readonly LOGIN_PWD_KEY = 'zeste_login_pwd';
-  private readonly CLIENT_ID_KEY = 'zeste_client_id';
-  private readonly CHILD_ID_KEY = 'zeste_child_id';
+  // Storage keys — single source of truth in StorageKeys constants
 
   private expirationTimer: any;
 
@@ -91,7 +85,7 @@ export class LoginService {
         this.loadingSubject.next(false);
         if (response.success && response.data) {
           // Store the password used for login to auto-patch in change password screen if needed
-          sessionStorage.setItem(this.LOGIN_PWD_KEY, password);
+          sessionStorage.setItem(StorageKeys.LOGIN_PWD, password);
           this.handleSuccessfulLogin(response.data);
         }
       }),
@@ -105,12 +99,12 @@ export class LoginService {
    */
   private handleSuccessfulLogin(data: LoginResponseData): void {
     // Store token
-    sessionStorage.setItem(this.TOKEN_KEY, data.token);
-    sessionStorage.setItem(this.TEMP_TOKEN_KEY, data.token);
+    sessionStorage.setItem(StorageKeys.ACCESS_TOKEN, data.token);
+    sessionStorage.setItem(StorageKeys.TEMP_TOKEN, data.token);
 
     // Store force password change flag
     if (data.forcePasswordChange) {
-      sessionStorage.setItem(this.FORCE_PASSWORD_CHANGE_KEY, 'true');
+      sessionStorage.setItem(StorageKeys.FORCE_PASSWORD_CHANGE, 'true');
     }
 
     // Decode token and create user session
@@ -121,12 +115,12 @@ export class LoginService {
 
       // Store client ID from token
       if (decodedToken.clientId) {
-        sessionStorage.setItem(this.CLIENT_ID_KEY, decodedToken.clientId);
+        sessionStorage.setItem(StorageKeys.CLIENT_ID, decodedToken.clientId);
       }
 
       // Store child ID from token if present (for branch/child hostel)
       if (decodedToken.childId) {
-        sessionStorage.setItem(this.CHILD_ID_KEY, decodedToken.childId);
+        sessionStorage.setItem(StorageKeys.CHILD_ID, decodedToken.childId);
       }
 
       const userSession: UserSession = {
@@ -139,7 +133,7 @@ export class LoginService {
         expiresAt: new Date(decodedToken.exp * 1000),
         forcePasswordChange: data.forcePasswordChange
       };
-      sessionStorage.setItem(this.USER_SESSION_KEY, JSON.stringify(userSession));
+      sessionStorage.setItem(StorageKeys.USER_SESSION, JSON.stringify(userSession));
     }
 
     // Update auth state
@@ -208,7 +202,7 @@ export class LoginService {
    * Check if a valid token exists in session storage
    */
   private hasValidToken(): boolean {
-    const token = sessionStorage.getItem(this.TOKEN_KEY) || sessionStorage.getItem(this.TEMP_TOKEN_KEY);
+    const token = sessionStorage.getItem(StorageKeys.ACCESS_TOKEN) || sessionStorage.getItem(StorageKeys.TEMP_TOKEN);
     if (!token) return false;
 
     // Check token expiration
@@ -223,7 +217,7 @@ export class LoginService {
    * Get current user session from storage
    */
   getUserSession(): UserSession | null {
-    const sessionData = sessionStorage.getItem(this.USER_SESSION_KEY);
+    const sessionData = sessionStorage.getItem(StorageKeys.USER_SESSION);
     if (!sessionData) return null;
 
     try {
@@ -237,7 +231,7 @@ export class LoginService {
    * Get stored authentication token
    */
   getToken(): string | null {
-    return sessionStorage.getItem(this.TOKEN_KEY);
+    return sessionStorage.getItem(StorageKeys.ACCESS_TOKEN);
   }
 
   /**
@@ -252,18 +246,18 @@ export class LoginService {
    * Check if password change is required
    */
   isPasswordChangeRequired(): boolean {
-    return sessionStorage.getItem(this.FORCE_PASSWORD_CHANGE_KEY) === 'true';
+    return sessionStorage.getItem(StorageKeys.FORCE_PASSWORD_CHANGE) === 'true';
   }
 
   /**
    * Clear password change flag after successful password update
    */
   clearPasswordChangeFlag(): void {
-    sessionStorage.removeItem(this.FORCE_PASSWORD_CHANGE_KEY);
+    sessionStorage.removeItem(StorageKeys.FORCE_PASSWORD_CHANGE);
     const session = this.getUserSession();
     if (session) {
       session.forcePasswordChange = false;
-      sessionStorage.setItem(this.USER_SESSION_KEY, JSON.stringify(session));
+      sessionStorage.setItem(StorageKeys.USER_SESSION, JSON.stringify(session));
     }
   }
 
@@ -278,13 +272,13 @@ export class LoginService {
     }
 
     // Clear all session storage
-    sessionStorage.removeItem(this.TOKEN_KEY);
-    sessionStorage.removeItem(this.TEMP_TOKEN_KEY);
-    sessionStorage.removeItem(this.USER_SESSION_KEY);
-    sessionStorage.removeItem(this.FORCE_PASSWORD_CHANGE_KEY);
-    sessionStorage.removeItem(this.CLIENT_ID_KEY);
-    sessionStorage.removeItem(this.CHILD_ID_KEY);
-    sessionStorage.removeItem(this.LOGIN_PWD_KEY);
+    sessionStorage.removeItem(StorageKeys.ACCESS_TOKEN);
+    sessionStorage.removeItem(StorageKeys.TEMP_TOKEN);
+    sessionStorage.removeItem(StorageKeys.USER_SESSION);
+    sessionStorage.removeItem(StorageKeys.FORCE_PASSWORD_CHANGE);
+    sessionStorage.removeItem(StorageKeys.CLIENT_ID);
+    sessionStorage.removeItem(StorageKeys.CHILD_ID);
+    sessionStorage.removeItem(StorageKeys.LOGIN_PWD);
 
     // Update auth state
     this.authStateSubject.next(false);
@@ -303,7 +297,7 @@ export class LoginService {
       clearTimeout(this.expirationTimer);
     }
 
-    const token = sessionStorage.getItem(this.TOKEN_KEY) || sessionStorage.getItem(this.TEMP_TOKEN_KEY);
+    const token = sessionStorage.getItem(StorageKeys.ACCESS_TOKEN) || sessionStorage.getItem(StorageKeys.TEMP_TOKEN);
     if (!token) return;
 
     const decodedToken = this.decodeToken(token);
@@ -350,22 +344,22 @@ export class LoginService {
    * Get the password used during login
    */
   getLoginPassword(): string | null {
-    return sessionStorage.getItem(this.LOGIN_PWD_KEY);
+    return sessionStorage.getItem(StorageKeys.LOGIN_PWD);
   }
 
   /**
    * Clear the temporary login password from storage
    */
   clearLoginPassword(): void {
-    sessionStorage.removeItem(this.LOGIN_PWD_KEY);
+    sessionStorage.removeItem(StorageKeys.LOGIN_PWD);
   }
 
   /**
    * Clear all password related flags
    */
   clearPasswordFlags(): void {
-    sessionStorage.removeItem(this.FORCE_PASSWORD_CHANGE_KEY);
-    sessionStorage.removeItem(this.LOGIN_PWD_KEY);
+    sessionStorage.removeItem(StorageKeys.FORCE_PASSWORD_CHANGE);
+    sessionStorage.removeItem(StorageKeys.LOGIN_PWD);
   }
 
   /**

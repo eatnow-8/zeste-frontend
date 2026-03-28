@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { UamService } from '../../uam/services/uam.service';
 import { LoginService } from '../../auth/login.service';
@@ -17,6 +17,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
     templateUrl: './user-profile.component.html',
     styleUrls: ['./user-profile.component.scss'],
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         CommonModule,
         ReactiveFormsModule,
@@ -51,7 +52,8 @@ export class UserProfileComponent implements OnInit {
         private fb: FormBuilder,
         private uamService: UamService,
         private loginService: LoginService,
-        private apiService: ApiService
+        private apiService: ApiService,
+        private cdr: ChangeDetectorRef
     ) {
         this.profileForm = this.fb.group({
             name: [this.user.name, Validators.required],
@@ -158,10 +160,12 @@ export class UserProfileComponent implements OnInit {
                     } else {
                         this.apiService.openSnackBar(res.message || 'Failed to update password', 'ERROR');
                     }
+                    this.cdr.markForCheck();
                 },
                 error: (err) => {
                     this.isLoading = false;
                     this.apiService.openSnackBar(err.message || 'Error updating password', 'ERROR');
+                    this.cdr.markForCheck();
                 }
             });
         }

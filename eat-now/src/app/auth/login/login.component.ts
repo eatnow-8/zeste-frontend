@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -9,7 +9,8 @@ import { LoginResponse } from '../models/auth.models';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss']
+  styleUrls: ['./login.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoginComponent implements OnInit, OnDestroy {
   loginForm: FormGroup;
@@ -31,7 +32,8 @@ export class LoginComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private loginService: LoginService
+    private loginService: LoginService,
+    private cdr: ChangeDetectorRef
   ) {
     this.loginForm = this.fb.group({
       username: ['', [Validators.required, Validators.minLength(3)]],
@@ -55,6 +57,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(loading => {
         this.isLoading = loading;
+        this.cdr.markForCheck();
       });
 
     // Check if already logged in
@@ -102,10 +105,12 @@ export class LoginComponent implements OnInit, OnDestroy {
             this.errorMessage = response.message || 'Login failed. Please try again.';
             this.autoClearError();
           }
+          this.cdr.markForCheck();
         },
         error: (error: Error) => {
           this.errorMessage = error.message;
           this.autoClearError();
+          this.cdr.markForCheck();
         }
       });
   }
@@ -169,10 +174,12 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.currentMode = 'reset';
           this.successMessage = 'A temporary password has been sent to your email.';
           this.autoClearSuccess();
+          this.cdr.markForCheck();
         },
         error: (error: Error) => {
           this.errorMessage = error.message;
           this.autoClearError();
+          this.cdr.markForCheck();
         }
       });
   }
@@ -201,10 +208,12 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.forgotForm.reset();
           this.resetForm.reset();
           this.autoClearSuccess();
+          this.cdr.markForCheck();
         },
         error: (error: Error) => {
           this.errorMessage = error.message;
           this.autoClearError();
+          this.cdr.markForCheck();
         }
       });
   }

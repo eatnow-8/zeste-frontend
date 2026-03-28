@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommunicationTemplateService } from '../communication-template.service';
@@ -6,7 +6,8 @@ import { CommunicationTemplateService } from '../communication-template.service'
 @Component({
     selector: 'app-communication-template-detail',
     templateUrl: './communication-template-detail.component.html',
-    styleUrl: './communication-template-detail.component.scss'
+    styleUrl: './communication-template-detail.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CommunicationTemplateDetailComponent implements OnInit {
     templateForm!: FormGroup;
@@ -37,7 +38,8 @@ export class CommunicationTemplateDetailComponent implements OnInit {
         private fb: FormBuilder,
         private route: ActivatedRoute,
         private router: Router,
-        private communicationService: CommunicationTemplateService
+        private communicationService: CommunicationTemplateService,
+        private cdr: ChangeDetectorRef
     ) {
         this.initForm();
     }
@@ -74,6 +76,7 @@ export class CommunicationTemplateDetailComponent implements OnInit {
                     attachmentRequired: template.attachmentRequired
                 });
             }
+            this.cdr.markForCheck();
         });
     }
 
@@ -99,9 +102,11 @@ export class CommunicationTemplateDetailComponent implements OnInit {
             next: (res) => {
                 console.log('Template saved successfully', res);
                 this.router.navigate(['/communication/templates']);
+                this.cdr.markForCheck();
             },
             error: (err) => {
                 console.error('Error saving template', err);
+                this.cdr.markForCheck();
             }
         });
     }

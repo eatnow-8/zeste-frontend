@@ -144,9 +144,10 @@
       </div>
     </div>
 
-    <!-- Mobile: Card View -->
+    <!-- Mobile: Card View — virtual scrolling renders only visible cards (perf improvement for large lists) -->
     <div class="mobile-cards">
-      <div *ngFor="let mv of pagedMovements; trackBy: trackByMovementId" class="mobile-card">
+      <cdk-virtual-scroll-viewport itemSize="180" class="mobile-virtual-scroll-viewport">
+      <div *cdkVirtualFor="let mv of filteredMovements; trackBy: trackByMovementId" class="mobile-card">
         <div class="mobile-card-header d-flex justify-content-between align-items-center">
           <div class="f-16-m fw-bold">
             {{ mv.itemName || getItemName(mv.itemId) || 'Unknown item' }}
@@ -206,10 +207,11 @@
         </div>
       </div>
 
-      <div *ngIf="pagedMovements.length === 0" class="no-records-container text-center py-5 text-muted">
+      <div *ngIf="filteredMovements.length === 0" class="no-records-container text-center py-5 text-muted">
         <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
         <p class="f-16-m mb-0 text-high-contrast">No movements found.</p>
       </div>
+      </cdk-virtual-scroll-viewport>
     </div>
 
     <!-- Footer: Pagination -->

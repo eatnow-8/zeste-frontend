@@ -1,9 +1,10 @@
-import { Component, ElementRef, ViewChild, OnInit, Inject } from '@angular/core';
+import { Component, ElementRef, ViewChild, OnInit, Inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { MealTypeService, MealType } from '../menu/services/meal-type.service';
 import { ApiService } from '../../common-library/services/api.service';
 import { FileService } from '../../shared/services/file.service';
+import { firstValueFrom } from 'rxjs';
 
 export type ItemType = 'VEG' | 'NON_VEG' | 'EGG';
 
@@ -35,6 +36,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   templateUrl: './menu-modal.component.html',
   styleUrls: ['./menu-modal.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     FormsModule,
@@ -84,7 +86,8 @@ export class MenuModalComponent implements OnInit {
     private sanitizer: DomSanitizer,
     private mealTypeService: MealTypeService,
     private apiService: ApiService,
-    private fileService: FileService
+    private fileService: FileService,
+    private cdr: ChangeDetectorRef
   ) {
     if (data && data.menu) {
       this.menu = { ...data.menu };
@@ -106,12 +109,14 @@ export class MenuModalComponent implements OnInit {
     }
 
     try {
-      const res = await this.fileService.downloadFile(filename).toPromise();
+      const res = await firstValueFrom(this.fileService.downloadFile(filename));
       if (res && res.success && res.data && res.data.content) {
         this.imagePreviewUrl = `data:image/png;base64,${res.data.content}`;
       }
     } catch (error) {
       console.error('Failed to download menu image:', error);
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 
@@ -130,10 +135,12 @@ export class MenuModalComponent implements OnInit {
           this.availableMealTypes = res.data.records || [];
         }
         this.isLoadingMealTypes = false;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.isLoadingMealTypes = false;
         this.apiService.openSnackBar('Failed to load meal types', 'ERROR');
+        this.cdr.markForCheck();
       }
     });
   }
@@ -176,6 +183,7 @@ export class MenuModalComponent implements OnInit {
         if (e.target?.result) {
           this.imagePreviewUrl = this.sanitizer.bypassSecurityTrustUrl(e.target.result as string);
         }
+        this.cdr.markForCheck();
       };
       reader.readAsDataURL(file);
     } else if (file) {
@@ -223,9 +231,11 @@ export class MenuModalComponent implements OnInit {
             this.resetMealForm();
             this.apiService.openSnackBar('Meal type updated successfully', 'SUCCESS');
           }
+          this.cdr.markForCheck();
         },
         error: (err) => {
           this.apiService.openSnackBar('Failed to update meal type', 'ERROR');
+          this.cdr.markForCheck();
         }
       });
     } else {
@@ -237,9 +247,11 @@ export class MenuModalComponent implements OnInit {
             this.resetMealForm();
             this.apiService.openSnackBar('Meal type added successfully', 'SUCCESS');
           }
+          this.cdr.markForCheck();
         },
         error: (err) => {
           this.apiService.openSnackBar('Failed to save meal type', 'ERROR');
+          this.cdr.markForCheck();
         }
       });
     }

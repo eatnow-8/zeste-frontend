@@ -5,6 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { PaymentManagementModalComponent } from '../payment-management-modal/payment-management-modal.component';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { ConfirmService } from '../../../shared/services/confirm.service';
+import { ExportService, ExportColumn } from '../../../shared/services/export.service';
 
 export interface PaymentItem {
   id: string;
@@ -51,7 +52,8 @@ export class PaymentManagementComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
     private paymentService: PaymentService,
     private confirmService: ConfirmService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private exportService: ExportService
   ) { }
 
   ngOnInit(): void {
@@ -216,5 +218,44 @@ export class PaymentManagementComponent implements OnInit, OnDestroy {
         // this.paymentService.deletePayment(payment.id).subscribe(...)
       }
     });
+  }
+
+  /* ------------------- Export ------------------- */
+  private get exportColumns(): ExportColumn[] {
+    return [
+      { header: 'Tenant', key: 'tenantName' },
+      { header: 'Amount', key: 'amount' },
+      { header: 'Channel', key: 'paymentChannel' },
+      { header: 'Mode', key: 'paymentMode' },
+      { header: 'Reference', key: 'referenceNumber' },
+      { header: 'Date', key: 'createdAtFormatted' },
+      { header: 'Status', key: 'status' },
+      { header: 'Initiated By', key: 'initiatedBy' }
+    ];
+  }
+
+  private prepareExportData(): Record<string, any>[] {
+    return this.pagedPayments.map(p => ({
+      tenantName: p.tenantName || '',
+      amount: p.amount,
+      paymentChannel: p.paymentChannel,
+      paymentMode: p.paymentMode,
+      referenceNumber: p.referenceNumber,
+      createdAtFormatted: p.createdAt ? new Date(p.createdAt).toLocaleDateString() : '',
+      status: p.status,
+      initiatedBy: p.initiatedBy
+    }));
+  }
+
+  onExportCsv(): void {
+    this.exportService.exportCsv(this.prepareExportData(), this.exportColumns, 'payments');
+  }
+
+  onExportExcel(): void {
+    this.exportService.exportExcel(this.prepareExportData(), this.exportColumns, 'payments');
+  }
+
+  onExportPdf(): void {
+    this.exportService.exportPdf(this.prepareExportData(), this.exportColumns, 'payments', 'Payment Report');
   }
 }

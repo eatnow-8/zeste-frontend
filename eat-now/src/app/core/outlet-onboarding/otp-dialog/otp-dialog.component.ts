@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
@@ -15,6 +15,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
     templateUrl: './otp-dialog.component.html',
     styleUrl: './otp-dialog.component.scss',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         CommonModule,
         FormsModule,
@@ -40,7 +41,8 @@ export class OtpDialogComponent implements OnInit {
         private onboardingService: ClientOnboardingService,
         private snackBar: MatSnackBar,
         public dialogRef: MatDialogRef<OtpDialogComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: { email: string, purpose: string }
+        @Inject(MAT_DIALOG_DATA) public data: { email: string, purpose: string },
+        private cdr: ChangeDetectorRef
     ) {
         this.otpForm = this.fb.group({
             digit0: ['', [Validators.required, Validators.pattern('^[0-9]$')]],
@@ -65,6 +67,7 @@ export class OtpDialogComponent implements OnInit {
             } else {
                 clearInterval(this.timerInterval);
             }
+            this.cdr.markForCheck();
         }, 1000);
     }
 
@@ -133,10 +136,12 @@ export class OtpDialogComponent implements OnInit {
                 } else {
                     this.snackBar.open(res.message || 'Invalid code. Please try again.', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
                 }
+                this.cdr.markForCheck();
             },
             error: (err) => {
                 this.loading = false;
                 this.snackBar.open(err.message || 'Verification failed. Please check the code.', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
+                this.cdr.markForCheck();
             }
         });
     }
@@ -154,10 +159,12 @@ export class OtpDialogComponent implements OnInit {
                 } else {
                     this.snackBar.open(res.message || 'Failed to resend code', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
                 }
+                this.cdr.markForCheck();
             },
             error: (err) => {
                 this.resending = false;
                 this.snackBar.open(err.message || 'Failed to resend code', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
+                this.cdr.markForCheck();
             }
         });
     }

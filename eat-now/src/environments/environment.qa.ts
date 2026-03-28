@@ -3,13 +3,19 @@ import { AppEnvironment } from './environment.model';
 /**
  * QA Environment Configuration
  * Used for QA/testing environment
+ *
+ * IMPORTANT: Replace API_HOST with the real QA server hostname before deploying.
  */
+
+// Single source of truth for the API host in this environment
+const API_HOST = 'http://3.216.48.104:5000';
+
 export const environment: AppEnvironment = {
     production: false,
     envName: 'QA',
-    apiBaseUrl: 'http://3.216.48.104:5000',
-    uamApiBaseUrl: 'http://3.216.48.104:5000/uam',
-    zesteApiBaseUrl: 'http://3.216.48.104:5000/zestecore',
-    wsBaseUrl: 'http://3.216.48.104:5000/ws',
+    apiBaseUrl: API_HOST,
+    uamApiBaseUrl: `${API_HOST}/uam`,
+    zesteApiBaseUrl: `${API_HOST}/zestecore`,
+    wsBaseUrl: `${API_HOST}/ws`,
     sentryDsn: ''
 };

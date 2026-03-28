@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { Subject } from 'rxjs';
+import { Subject, firstValueFrom } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { MenuModalComponent } from '../menu-modal/menu-modal.component';
@@ -96,7 +96,7 @@ export class MenuComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     try {
       // First fetch meal types
-      const mealTypesRes: any = await this.mealTypeService.listMealType(0, 100).toPromise();
+      const mealTypesRes: any = await firstValueFrom(this.mealTypeService.listMealType(0, 100));
       if (mealTypesRes && mealTypesRes.success) {
         this.availableMealTypes = mealTypesRes.data.records || [];
       }
@@ -220,7 +220,7 @@ export class MenuComponent implements OnInit, OnDestroy {
     // If there's a new image file, upload it first
     if (data.imageFile) {
       try {
-        const uploadRes = await this.fileService.uploadFiles([data.imageFile]).toPromise();
+        const uploadRes = await firstValueFrom(this.fileService.uploadFiles([data.imageFile]));
         if (uploadRes && uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
           imageUrl = uploadRes.data[0]; // The API returns an array of filenames
         }
@@ -282,7 +282,7 @@ export class MenuComponent implements OnInit, OnDestroy {
     // If there's a new image file, upload it first
     if (data.imageFile) {
       try {
-        const uploadRes = await this.fileService.uploadFiles([data.imageFile]).toPromise();
+        const uploadRes = await firstValueFrom(this.fileService.uploadFiles([data.imageFile]));
         if (uploadRes && uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
           imageUrl = uploadRes.data[0];
         }

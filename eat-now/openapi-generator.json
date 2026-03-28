@@ -1,0 +1,20 @@
+{
+  "generatorName": "typescript-angular",
+  "inputSpec": "http://3.216.48.104:5000/api-docs/swagger.json",
+  "outputDir": "src/app/shared/api-generated",
+  "additionalProperties": {
+    "ngVersion": "17",
+    "npmName": "eat-now-api",
+    "supportsES6": "true",
+    "withInterfaces": "true",
+    "fileNaming": "kebab-case",
+    "modelFileSuffix": ".model",
+    "serviceFileSuffix": ".service",
+    "apiModulePrefix": "Generated"
+  },
+  "globalProperty": {
+    "models": "",
+    "apis": "",
+    "supportingFiles": "false"
+  }
+}

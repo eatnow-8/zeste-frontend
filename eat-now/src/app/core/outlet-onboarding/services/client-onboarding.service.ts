@@ -126,7 +126,9 @@ export class ClientOnboardingService {
                                 token: data.token,
                                 roles: payload.roles || [],
                                 clientId: data.clientId || payload.clientId,
-                                forcePasswordChange: data.forcePasswordChange
+                                issuedAt: new Date(payload.iat * 1000),
+                                expiresAt: new Date(payload.exp * 1000),
+                                forcePasswordChange: data.forcePasswordChange ?? false
                             });
                         }
                     }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 interface ErrorInfo {
@@ -17,6 +17,7 @@ import { MatIconModule } from '@angular/material/icon';
     templateUrl: './error-pages.component.html',
     styleUrls: ['./error-pages.component.scss'],
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [CommonModule, MatButtonModule, MatIconModule]
 })
 export class ErrorPagesComponent implements OnInit {
@@ -27,12 +28,13 @@ export class ErrorPagesComponent implements OnInit {
         illustration: 'assets/Images/errors/error_404.png'
     };
 
-    constructor(private route: ActivatedRoute, private router: Router) { }
+    constructor(private route: ActivatedRoute, private router: Router, private cdr: ChangeDetectorRef) { }
 
     ngOnInit(): void {
         this.route.params.subscribe(params => {
             const code = params['code'];
             this.setErrorDetails(code);
+            this.cdr.markForCheck();
         });
     }
 

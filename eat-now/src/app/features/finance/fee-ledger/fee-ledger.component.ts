@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { LedgerService } from '../../../shared/services/ledger.service';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { TenantFeeLedger } from '../../../shared/models/ledger.model';
@@ -90,7 +91,7 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
             data: { ledger }
         });
 
-        const result: PaymentDialogResult = await dialogRef.afterClosed().toPromise();
+        const result: PaymentDialogResult = await firstValueFrom(dialogRef.afterClosed());
 
         if (!result) return;
 
@@ -100,7 +101,7 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
             if (result.paymentMode === 'ONLINE') {
                 this.snackBar.open('Initiating online payment...', 'Close', { duration: 2000 });
                 // Step 1: Call Initiate Payment API (Online gateway initiation)
-                const initiationResponse = await this.paymentService.initiatePayment(ledger.id, result.amount).toPromise();
+                const initiationResponse = await firstValueFrom(this.paymentService.initiatePayment(ledger.id, result.amount));
 
                 if (initiationResponse.status === 'SUCCESS' || initiationResponse.success) {
                     const orderData = initiationResponse.data;
@@ -125,12 +126,12 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
             } else {
                 this.snackBar.open('Recording offline payment...', 'Close', { duration: 2000 });
                 // Use the new payment offline API
-                const updateResponse = await this.paymentService.recordOfflinePayment(
+                const updateResponse = await firstValueFrom(this.paymentService.recordOfflinePayment(
                     ledger.id,
                     result.amount,
                     result.offlineMethod || 'CASH',
                     result.transactionId || 'OFFLINE-' + Date.now()
-                ).toPromise();
+                ));
 
                 if (updateResponse && (updateResponse.success || updateResponse.status === 200)) {
                     this.snackBar.open('Offline payment recorded successfully!', 'Close', { duration: 3000 });
@@ -158,7 +159,7 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
     private async verifyAndRefresh(orderId: string, paymentId: string, signature: string) {
         this.isLoading = true;
         try {
-            const res = await this.paymentService.verifyPayment(orderId, paymentId, signature).toPromise();
+            const res = await firstValueFrom(this.paymentService.verifyPayment(orderId, paymentId, signature));
             if (res.success || res.status === 'SUCCESS') {
                 this.snackBar.open('Payment Verified Successfully', 'Close', { duration: 3000 });
             } else {

@@ -1,5 +1,6 @@
 // inventory.service.ts
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 // ============ INTERFACES ============
@@ -148,7 +149,24 @@ export class InventoryService {
   purchaseOrders$ = this.purchaseOrdersSubject.asObservable();
   settings$ = this.settingsSubject.asObservable();
 
+  // ============ SIGNALS ============
+  readonly unitsSignal: Signal<Unit[]> = toSignal(this.units$, { initialValue: [] as Unit[] });
+  readonly categoriesSignal: Signal<Category[]> = toSignal(this.categories$, { initialValue: [] as Category[] });
+  readonly itemsSignal: Signal<InventoryItem[]> = toSignal(this.items$, { initialValue: [] as InventoryItem[] });
+  readonly suppliersSignal: Signal<Supplier[]> = toSignal(this.suppliers$, { initialValue: [] as Supplier[] });
+  readonly movementsSignal: Signal<Movement[]> = toSignal(this.movements$, { initialValue: [] as Movement[] });
+
   // ============ UNIT METHODS ============
+
+  /**
+   * Returns the active units list as an Observable for dropdown use.
+   * BehaviorSubject already replays the latest value to new subscribers —
+   * no additional shareReplay needed.
+   */
+  getAllUnitsForDropdown(): Observable<Unit[]> {
+    return this.units$;
+  }
+
   addUnit(unit: Omit<Unit, 'id' | 'createdAt'>): void {
     const units = this.unitsSubject.value;
     const newUnit: Unit = {

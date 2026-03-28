@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { EncryptionService } from '../../shared/services/encryption.service';
 import { ApiService } from '../../common-library/services/api.service';
@@ -8,7 +8,8 @@ import { Login } from '../../common-library/model';
 @Component({
   selector: 'app-otp-validate',
   templateUrl: './otp-validate.component.html',
-  styleUrl: './otp-validate.component.scss'
+  styleUrl: './otp-validate.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class OtpValidateComponent {
  otpval1!: string;
@@ -24,7 +25,8 @@ export class OtpValidateComponent {
   email: string = '';
   seconds: number = 60;
 interval: any;
-  constructor( private router: Router, public encryptservice: EncryptionService, public postService: ApiService
+  constructor( private router: Router, public encryptservice: EncryptionService, public postService: ApiService,
+    private cdr: ChangeDetectorRef
     ) {
  
   }
@@ -69,7 +71,7 @@ submitOtp() {
 
   console.log('Sending login payload:', userLoginPayload); 
 
-  this.postService.doPost(APIPath.USER_LOGIN, userLoginPayload)
+  this.postService.doPost(APIPath.OTP_VALIDATE, userLoginPayload)
     .subscribe((res: any) => {
       if (res?.success) {
         this.otpSuccess();
@@ -78,8 +80,10 @@ submitOtp() {
       } else {
         this.postService.openSnackBar(res.message || 'OTP verification failed', 'ERROR');
       }
+      this.cdr.markForCheck();
     }, err => {
       this.postService.openSnackBar('Login failed. Please try again.', 'ERROR');
+      this.cdr.markForCheck();
     });
 }
 
@@ -99,6 +103,7 @@ submitOtp() {
         this.clearTimer();
         this.show = true;
       }
+      this.cdr.markForCheck();
     }, 1000);
   }
   clearTimer() {
@@ -141,6 +146,7 @@ startTimer() {
     if (this.seconds <= 0) {
       clearInterval(this.interval);
     }
+    this.cdr.markForCheck();
   }, 1000);
 }
 

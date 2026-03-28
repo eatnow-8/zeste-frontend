@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -14,6 +14,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   templateUrl: './client-onboarding-detail.component.html',
   styleUrl: './client-onboarding-detail.component.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     RouterModule,
@@ -33,7 +34,8 @@ export class ClientOnboardingDetailComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private onboardingService: ClientOnboardingService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -56,10 +58,12 @@ export class ClientOnboardingDetailComponent implements OnInit {
           this.snackBar.open(res.message || 'Failed to fetch details', 'Close', { duration: 3000 });
         }
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.isLoading = false;
         this.snackBar.open(err.message || 'Error fetching details', 'Close', { duration: 3000 });
+        this.cdr.markForCheck();
       }
     });
   }

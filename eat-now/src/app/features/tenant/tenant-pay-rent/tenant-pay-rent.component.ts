@@ -3,6 +3,7 @@ import { LedgerService } from '../../../shared/services/ledger.service';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TenantFeeLedger } from '../../../shared/models/ledger.model';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-tenant-pay-rent',
@@ -64,7 +65,7 @@ export class TenantPayRentComponent implements OnInit {
     try {
       if (this.paymentMode === 'ONLINE') {
         this.snackBar.open('Initiating online payment...', 'Close', { duration: 2000 });
-        const initiationResponse = await this.paymentService.initiatePayment(this.currentLedger.id, this.payableAmount).toPromise();
+        const initiationResponse = await firstValueFrom(this.paymentService.initiatePayment(this.currentLedger.id, this.payableAmount));
 
         if (initiationResponse.success) {
           const paymentResult = await this.paymentService.openRazorpayCheckout(initiationResponse.data);
@@ -78,12 +79,12 @@ export class TenantPayRentComponent implements OnInit {
 
       } else {
         // Offline Payment Flow
-        const res = await this.paymentService.recordOfflinePayment(
+        const res = await firstValueFrom(this.paymentService.recordOfflinePayment(
           this.currentLedger.id,
           this.payableAmount,
           this.offlineMethod,
           this.transactionId || `OFFLINE-${Date.now()}`
-        ).toPromise();
+        ));
 
         if (res.success) {
           this.paymentSuccess = true;
@@ -102,11 +103,11 @@ export class TenantPayRentComponent implements OnInit {
 
   private async verifyAndSuccess(paymentResult: any) {
     try {
-      const res = await this.paymentService.verifyPayment(
+      const res = await firstValueFrom(this.paymentService.verifyPayment(
         paymentResult.razorpay_order_id,
         paymentResult.razorpay_payment_id,
         paymentResult.razorpay_signature
-      ).toPromise();
+      ));
 
       if (res.success) {
         this.paymentSuccess = true;

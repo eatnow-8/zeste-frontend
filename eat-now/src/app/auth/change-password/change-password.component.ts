@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -9,7 +9,8 @@ import { ChangePasswordResponse } from '../models/auth.models';
 @Component({
     selector: 'app-change-password',
     templateUrl: './change-password.component.html',
-    styleUrls: ['./change-password.component.scss']
+    styleUrls: ['./change-password.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ChangePasswordComponent implements OnInit, OnDestroy {
     changePasswordForm: FormGroup;
@@ -35,7 +36,8 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
     constructor(
         private fb: FormBuilder,
         private router: Router,
-        private loginService: LoginService
+        private loginService: LoginService,
+        private cdr: ChangeDetectorRef
     ) {
         this.changePasswordForm = this.fb.group({
             tempPassword: ['', [Validators.required, Validators.minLength(4)]],
@@ -57,6 +59,7 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
             .pipe(takeUntil(this.destroy$))
             .subscribe(loading => {
                 this.isLoading = loading;
+                this.cdr.markForCheck();
             });
 
         // Redirect if not authenticated
@@ -141,10 +144,12 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
                         this.errorMessage = response.message || 'Failed to change password.';
                         this.autoClearError();
                     }
+                    this.cdr.markForCheck();
                 },
                 error: (error: Error) => {
                     this.errorMessage = error.message;
                     this.autoClearError();
+                    this.cdr.markForCheck();
                 }
             });
     }

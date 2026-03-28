@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { FileService } from '../../../shared/services/file.service';
@@ -68,7 +69,7 @@ export class InventoryItemsModalComponent implements OnInit {
     }
 
     try {
-      const res = await this.fileService.downloadFile(filename).toPromise();
+      const res = await firstValueFrom(this.fileService.downloadFile(filename));
       if (res && res.success && res.data && res.data.content) {
         this.imagePreviewUrl = `data:image/png;base64,${res.data.content}`;
         this.cdr.markForCheck();
@@ -156,7 +157,7 @@ export class InventoryItemsModalComponent implements OnInit {
 
     if (this.imageFile) {
       try {
-        const uploadRes = await this.fileService.uploadFiles([this.imageFile]).toPromise();
+        const uploadRes = await firstValueFrom(this.fileService.uploadFiles([this.imageFile]));
         if (uploadRes && uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
           this.item.imageUrl = uploadRes.data[0];
         }

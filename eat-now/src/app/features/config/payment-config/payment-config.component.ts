@@ -1,11 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { ApiService } from '../../../common-library/services/api.service';
 
 @Component({
   selector: 'app-payment-config',
   templateUrl: './payment-config.component.html',
-  styleUrls: ['./payment-config.component.scss']
+  styleUrls: ['./payment-config.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PaymentConfigComponent {
   // Razorpay Configuration
@@ -16,7 +17,8 @@ export class PaymentConfigComponent {
   
   constructor(
     private paymentService: PaymentService,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   gateways = [
@@ -56,8 +58,9 @@ export class PaymentConfigComponent {
           this.isVerified = true;
           this.paymentGatewayEnabled = res.data.active !== false;
         }
+        this.cdr.markForCheck();
       },
-      error: (err) => console.error('Failed to load gateway config', err)
+      error: (err) => { console.error('Failed to load gateway config', err); this.cdr.markForCheck(); }
     });
   }
 
@@ -82,11 +85,13 @@ export class PaymentConfigComponent {
           this.isVerified = false;
           this.apiService.openSnackBar(res.message || 'Verification failed. Please check your keys.', 'ERROR');
         }
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.isVerifying = false;
         this.isVerified = false;
         this.apiService.openSnackBar('An error occurred during verification.', 'ERROR');
+        this.cdr.markForCheck();
       }
     });
   }
@@ -125,10 +130,12 @@ export class PaymentConfigComponent {
         } else {
           this.apiService.openSnackBar(res.message || 'Action failed', 'ERROR');
         }
+        this.cdr.markForCheck();
       },
       error: (err) => {
         console.error('Config error:', err);
         this.apiService.openSnackBar('Error processing configuration', 'ERROR');
+        this.cdr.markForCheck();
       }
     });
   }

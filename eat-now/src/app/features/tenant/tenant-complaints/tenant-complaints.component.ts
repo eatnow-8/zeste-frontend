@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
-import { Subject } from 'rxjs';
+import { Subject, firstValueFrom } from 'rxjs';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { FileService } from '../../../shared/services/file.service';
 import { ComplaintService } from '../../../shared/services/complaint.service';
@@ -187,7 +187,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       // Step 1: Upload Image if exists
       let attachmentNames: string[] = [];
       if (this.newComplaint.imageFile) {
-        const uploadRes = await this.fileService.uploadFiles([this.newComplaint.imageFile]).toPromise();
+        const uploadRes = await firstValueFrom(this.fileService.uploadFiles([this.newComplaint.imageFile]));
         if (uploadRes.success && uploadRes.data) {
           attachmentNames = uploadRes.data;
         }
@@ -287,7 +287,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
 
     this.isLoading = true;
     try {
-      const res = await this.fileService.downloadFile(fileName).toPromise();
+      const res = await firstValueFrom(this.fileService.downloadFile(fileName));
       if (res.success && res.data && res.data.content) {
         this.fileService.triggerDownloadFromBase64Blob(res.data.content, res.data.fileName || fileName);
       }

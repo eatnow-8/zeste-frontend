@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { NgxMaterialTimepickerTheme } from 'ngx-material-timepicker';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatCheckboxChange } from '@angular/material/checkbox';
@@ -6,6 +6,7 @@ import { HostelMenuService, HostelMenuRequest, MenuType, DayOfWeek } from '../me
 import { MenuItemService } from '../menu/services/menu-item.service';
 import { MealTypeService, MealType } from '../menu/services/meal-type.service';
 import { ApiService } from '../../common-library/services/api.service';
+import { firstValueFrom } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import { DatePipe } from '@angular/common';
 import { ConfirmService } from '../../shared/services/confirm.service';
@@ -52,6 +53,7 @@ import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
   templateUrl: './menu-list.component.html',
   styleUrls: ['./menu-list.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -154,7 +156,8 @@ export class MenuListComponent implements OnInit {
     private mealTypeService: MealTypeService,
     private apiService: ApiService,
     private datePipe: DatePipe,
-    private confirmService: ConfirmService
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -203,9 +206,11 @@ export class MenuListComponent implements OnInit {
         if (res.success && res.data) {
           this.availableMealTypesData = res.data.records || [];
         }
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.apiService.openSnackBar('Failed to load meal types', 'ERROR');
+        this.cdr.markForCheck();
       }
     });
   }
@@ -214,7 +219,7 @@ export class MenuListComponent implements OnInit {
     this.isLoading = true;
     try {
       // 1. Load Menu Items
-      const itemsRes: any = await this.menuItemService.listMenuItem(0, 1000).toPromise();
+      const itemsRes: any = await firstValueFrom(this.menuItemService.listMenuItem(0, 1000));
       if (itemsRes.success) {
         const records = itemsRes.data.records || [];
         this.allMenuItems = records.map((rec: any) => ({
@@ -238,6 +243,7 @@ export class MenuListComponent implements OnInit {
     } finally {
       this.isLoading = false;
       this.applyFilters();
+      this.cdr.markForCheck();
     }
   }
 
@@ -249,16 +255,16 @@ export class MenuListComponent implements OnInit {
 
           // Ensure meal types are loaded to show names in right panel
           if (this.availableMealTypesData.length === 0) {
-            await this.mealTypeService.listMealType(0, 100).toPromise().then(mRes => {
-              if (mRes.success) {
-                this.availableMealTypesData = mRes.data.records || [];
-              }
-            });
+            const mRes = await firstValueFrom(this.mealTypeService.listMealType(0, 100));
+            if (mRes.success) {
+              this.availableMealTypesData = mRes.data.records || [];
+            }
           }
 
           this.refreshMenusForSelectedDate();
           this.refreshMenusForSelectedDay();
         }
+        this.cdr.markForCheck();
       }
     });
   }
@@ -552,17 +558,19 @@ export class MenuListComponent implements OnInit {
       ? this.hostelMenuService.updateMenu({ ...payload, id: this.editingMenuId })
       : this.hostelMenuService.saveMenu(payload);
 
-    obs.pipe(finalize(() => this.isLoading = false)).subscribe({
+    obs.pipe(finalize(() => { this.isLoading = false; this.cdr.markForCheck(); })).subscribe({
       next: (res: any) => {
         if (res.success) {
           this.apiService.openSnackBar(`Menu ${this.editingMenuId ? 'updated' : 'published'} successfully`, 'SUCCESS');
           this.clearAll(true);
           this.loadPublishedMenus();
         }
+        this.cdr.markForCheck();
       },
       error: (err: any) => {
         const msg = err.error?.message || 'Error saving menu schedule';
         this.apiService.openSnackBar(msg, 'ERROR');
+        this.cdr.markForCheck();
       }
     });
   }
@@ -687,10 +695,12 @@ export class MenuListComponent implements OnInit {
               this.loadPublishedMenus();
             }
             this.isLoading = false;
+            this.cdr.markForCheck();
           },
-          error: () => this.isLoading = false
+          error: () => { this.isLoading = false; this.cdr.markForCheck(); }
         });
       }
+      this.cdr.markForCheck();
     });
   }
 

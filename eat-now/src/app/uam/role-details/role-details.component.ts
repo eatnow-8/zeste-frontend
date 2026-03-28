@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { OPSMenu } from '../../shared/en-common-table/en-common-table.component';
@@ -15,7 +15,8 @@ interface GroupedPrivilege {
 @Component({
   selector: 'app-role-details',
   templateUrl: './role-details.component.html',
-  styleUrls: ['./role-details.component.scss']
+  styleUrls: ['./role-details.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RoleDetailsComponent implements OnInit {
   breadCrumb: OPSMenu[] = [];
@@ -35,7 +36,8 @@ export class RoleDetailsComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private uamService: UamService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -78,7 +80,7 @@ export class RoleDetailsComponent implements OnInit {
   private loadRoleDetails(id: string): void {
     this.loading = true;
     this.uamService.inquiryRole(id).pipe(
-      finalize(() => this.loading = false)
+      finalize(() => { this.loading = false; this.cdr.markForCheck(); })
     ).subscribe({
       next: (res) => {
         if (res.success && res.data) {
@@ -91,10 +93,12 @@ export class RoleDetailsComponent implements OnInit {
           if (res.data.privilegeIds) {
             res.data.privilegeIds.forEach(id => this.permissionsSelection.add(id));
           }
+          this.cdr.markForCheck();
         }
       },
       error: (err) => {
         this.snackBar.open(err.message || 'Failed to load role details', 'Close', { duration: 3000 });
+        this.cdr.markForCheck();
       }
     });
   }
@@ -105,6 +109,7 @@ export class RoleDetailsComponent implements OnInit {
         if (res.success && res.data) {
           this.allPrivileges = res.data.content;
           this.groupPrivileges();
+          this.cdr.markForCheck();
         }
       }
     });

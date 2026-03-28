@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RoomConfigService } from '../../../shared/services/room-config.service';
 import { ActivatedRoute } from '@angular/router';
@@ -23,7 +23,8 @@ interface ConfigItem {
 @Component({
     selector: 'app-product-config',
     templateUrl: './product-config.component.html',
-    styleUrls: ['./product-config.component.scss']
+    styleUrls: ['./product-config.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProductConfigComponent implements OnInit {
     activeSection: string = 'rooms';
@@ -103,7 +104,8 @@ export class ProductConfigComponent implements OnInit {
         private apiService: ApiService,
         private complaintTypeService: ComplaintTypeService,
         private route: ActivatedRoute,
-        private confirmService: ConfirmService
+        private confirmService: ConfirmService,
+        private cdr: ChangeDetectorRef
     ) {
         this.quickAddForm = this.fb.group({
             name: ['', Validators.required],
@@ -155,6 +157,7 @@ export class ProductConfigComponent implements OnInit {
             if (params['item']) {
                 this.selectSubItem(params['item']);
             }
+            this.cdr.markForCheck();
         });
     }
 
@@ -244,11 +247,13 @@ export class ProductConfigComponent implements OnInit {
                         this.updatePagedData();
                     }
                 }
+                this.cdr.markForCheck();
             },
             error: (err) => {
                 this.isLoading = false;
                 console.error('Error fetching floors:', err);
                 this.apiService.openSnackBar('Failed to load floors', 'ERROR');
+                this.cdr.markForCheck();
             }
         });
     }
@@ -279,11 +284,13 @@ export class ProductConfigComponent implements OnInit {
                     }
                     this.saveData();
                 }
+                this.cdr.markForCheck();
             },
             error: (err) => {
                 this.isLoading = false;
                 console.error('Error fetching room types:', err);
                 this.apiService.openSnackBar('Failed to load room types', 'ERROR');
+                this.cdr.markForCheck();
             }
         });
     }
@@ -313,11 +320,13 @@ export class ProductConfigComponent implements OnInit {
                     }
                     this.saveData();
                 }
+                this.cdr.markForCheck();
             },
             error: (err) => {
                 this.isLoading = false;
                 console.error('Error fetching amenities:', err);
                 this.apiService.openSnackBar('Failed to load amenities', 'ERROR');
+                this.cdr.markForCheck();
             }
         });
     }
@@ -343,11 +352,13 @@ export class ProductConfigComponent implements OnInit {
                     }
                     this.saveData();
                 }
+                this.cdr.markForCheck();
             },
             error: (err) => {
                 this.isLoading = false;
                 console.error('Error fetching complaint types:', err);
                 this.apiService.openSnackBar('Failed to load complaint types', 'ERROR');
+                this.cdr.markForCheck();
             }
         });
     }
@@ -384,11 +395,13 @@ export class ProductConfigComponent implements OnInit {
                     }
                     this.saveData();
                 }
+                this.cdr.markForCheck();
             },
             error: (err) => {
                 this.isLoading = false;
                 console.error('Error fetching rooms:', err);
                 this.apiService.openSnackBar('Failed to load rooms', 'ERROR');
+                this.cdr.markForCheck();
             }
         });
     }
@@ -415,11 +428,13 @@ export class ProductConfigComponent implements OnInit {
                     }
                     this.saveData();
                 }
+                this.cdr.markForCheck();
             },
             error: (err: any) => {
                 this.isLoading = false;
                 console.error('Error fetching beds:', err);
                 this.apiService.openSnackBar('Failed to load beds', 'ERROR');
+                this.cdr.markForCheck();
             }
         });
     }
@@ -427,12 +442,15 @@ export class ProductConfigComponent implements OnInit {
     private loadDropdownData() {
         this.floorService.getFloors(0, 100).subscribe(res => {
             if (res.success) this.floorsList = res.data.records;
+            this.cdr.markForCheck();
         });
         this.roomTypeService.getAllRoomTypes(0, 100).subscribe(res => {
             if (res.success) this.roomTypesList = res.data.records;
+            this.cdr.markForCheck();
         });
         this.amenityService.getAllAmenities(0, 100).subscribe(res => {
             if (res.success) this.amenityOptions = res.data.records;
+            this.cdr.markForCheck();
         });
     }
 
@@ -586,10 +604,12 @@ export class ProductConfigComponent implements OnInit {
                         } else {
                             this.apiService.openSnackBar(res.message || 'Failed to save floor', 'ERROR');
                         }
+                        this.cdr.markForCheck();
                     },
                     error: (err) => {
                         console.error('Error saving floor:', err);
                         this.apiService.openSnackBar('An error occurred while saving floor', 'ERROR');
+                        this.cdr.markForCheck();
                     }
                 });
                 return;
@@ -612,10 +632,12 @@ export class ProductConfigComponent implements OnInit {
                         } else {
                             this.apiService.openSnackBar(res.message || 'Failed to save room type', 'ERROR');
                         }
+                        this.cdr.markForCheck();
                     },
                     error: (err) => {
                         console.error('Error saving room type:', err);
                         this.apiService.openSnackBar('An error occurred while saving room type', 'ERROR');
+                        this.cdr.markForCheck();
                     }
                 });
                 return;
@@ -637,10 +659,12 @@ export class ProductConfigComponent implements OnInit {
                         } else {
                             this.apiService.openSnackBar(res.message || 'Failed to save amenity', 'ERROR');
                         }
+                        this.cdr.markForCheck();
                     },
                     error: (err) => {
                         console.error('Error saving amenity:', err);
                         this.apiService.openSnackBar('An error occurred while saving amenity', 'ERROR');
+                        this.cdr.markForCheck();
                     }
                 });
                 return;
@@ -662,10 +686,12 @@ export class ProductConfigComponent implements OnInit {
                         } else {
                             this.apiService.openSnackBar(res.message || 'Failed to save complaint category', 'ERROR');
                         }
+                        this.cdr.markForCheck();
                     },
                     error: (err) => {
                         console.error('Error saving complaint category:', err);
                         this.apiService.openSnackBar('An error occurred while saving complaint category', 'ERROR');
+                        this.cdr.markForCheck();
                     }
                 });
                 return;
@@ -701,10 +727,12 @@ export class ProductConfigComponent implements OnInit {
                         } else {
                             this.apiService.openSnackBar(res.message || 'Failed to save room', 'ERROR');
                         }
+                        this.cdr.markForCheck();
                     },
                     error: (err) => {
                         console.error('Error saving room:', err);
                         this.apiService.openSnackBar('An error occurred while saving room', 'ERROR');
+                        this.cdr.markForCheck();
                     }
                 });
                 return;

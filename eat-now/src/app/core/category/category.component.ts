@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { OPSMenu } from '../../shared/en-common-table/en-common-table.component';
 import { MatDialog } from '@angular/material/dialog';
 import { CategoryModalComponent } from '../category-modal/category-modal.component';
@@ -20,6 +20,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   templateUrl: './category.component.html',
   styleUrl: './category.component.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     MatCardModule,

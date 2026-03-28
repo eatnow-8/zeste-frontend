@@ -78,12 +78,14 @@ export class TenantManagementComponent implements OnDestroy {
   ) { }
 
   ngOnInit(): void {
+    // Server-side search: debounce input → reset to page 1 → re-fetch from API
     this.searchSubject.pipe(
       debounceTime(300),
       distinctUntilChanged()
     ).subscribe(text => {
       this.searchText = text;
-      this.cdr.markForCheck();
+      this.currentPage = 1;
+      this.loadTenants();
     });
     this.loadTenants();
   }
@@ -94,15 +96,31 @@ export class TenantManagementComponent implements OnDestroy {
 
   loadTenants(): void {
     this.loading = true;
-    this.tenantService.getTenants(this.currentPage - 1, this.pageSize).subscribe({
+    const page = this.currentPage - 1;
+    const hasSearch = this.searchText.trim().length > 0;
+    const hasStatusFilter = this.selectedCaseFilter !== 'All';
+
+    const call$ = hasSearch || hasStatusFilter
+      ? this.tenantService.searchTenants(
+          {
+            ...(hasSearch ? { search: this.searchText.trim() } : {}),
+            ...(hasStatusFilter ? { status: this.selectedCaseFilter.toUpperCase() } : {})
+          },
+          page,
+          this.pageSize
+        )
+      : this.tenantService.getTenants(page, this.pageSize);
+
+    call$.subscribe({
       next: (res: any) => {
         if (res.success) {
           this.allTenants = res.data.records.map((t: any) => ({
             ...t,
-            status: t.active ? 'Active' : 'Inactive' // Map active boolean to UI status string
+            status: t.active ? 'Active' : 'Inactive'
           }));
           this.totalCount = res.data.totalCount;
-          this.applyAllFilters();
+          this.filteredTenants = this.allTenants;
+          this.pagedTenants = this.allTenants;
           this.cdr.markForCheck();
         }
         this.loading = false;

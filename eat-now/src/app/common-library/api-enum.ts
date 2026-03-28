@@ -1,13 +1,11 @@
 export enum APIPath {
     OUTLET_ONB = "/zestecore/outlet/save",
-    REFRESH_TOKEN = "VCBHBHB",
-    USER_VALIDATION = "/api/eatnow/uam/users/uservalidation",
-    USER_LOGIN = "/api/eatnow/uam/users/login",
 
     // Authentication - UAM
     AUTH_LOGIN = "/auth/login",
     AUTH_LOGOUT = "/auth/logout",
     AUTH_CHANGE_PASSWORD = "/auth/change-password",
+    AUTH_REFRESH_TOKEN = "/uam/auth/refresh-token",
     UAM_USERS_GET_ALL = "/users/get-all",
     UAM_USERS_CREATE = "/users/create",
     UAM_USERS_UPDATE = "/users/update",

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { InventoryMovementsModalComponent } from '../inventory-movements-modal/inventory-movements-modal.component';
 import { ConfirmService } from '../../../shared/services/confirm.service';
@@ -13,7 +13,8 @@ export type MovementFilter = 'All' | 'IN' | 'OUT';
 @Component({
   selector: 'app-inventory-movements',
   templateUrl: './inventory-movements.component.html',
-  styleUrl: './inventory-movements.component.scss'
+  styleUrl: './inventory-movements.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryMovementsComponent implements OnInit {
   // Filter by movement type
@@ -36,19 +37,22 @@ export class InventoryMovementsComponent implements OnInit {
   constructor(
     private dialog: MatDialog,
     private inventoryService: InventoryService,
-    private confirmService: ConfirmService
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
     // Subscribe to items (for item name / unit in list)
     this.inventoryService.items$.subscribe(items => {
       this.items = items;
+      this.cdr.markForCheck();
     });
 
     // Subscribe to movements
     this.inventoryService.movements$.subscribe(movements => {
       this.allMovements = movements;
       this.applyAllFilters();
+      this.cdr.markForCheck();
     });
   }
 

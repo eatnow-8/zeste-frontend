@@ -39,12 +39,14 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
+    // Server-side search: debounce input → reset to page 1 → re-fetch from API
     this.searchSubject.pipe(
       debounceTime(300),
       distinctUntilChanged()
     ).subscribe(text => {
       this.searchText = text;
-      this.cdr.markForCheck();
+      this.currentPage = 1;
+      this.loadComplaints();
     });
     this.loadComplaints();
   }
@@ -54,40 +56,33 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   }
 
   loadComplaints(): void {
-    if (this.selectedCaseFilter === 'All') {
-      this.complaintService.getComplaints(this.currentPage - 1, this.pageSize).subscribe({
-        next: (res) => {
-          if (res.success) {
-            this.pagedCases = res.data.records;
-            this.totalItems = res.data.totalCount;
-            this.cdr.markForCheck();
-          }
-        },
-        error: (err) => {
-          console.error('Error loading complaints:', err);
-          this.apiService.openSnackBar('Failed to load complaints', 'ERROR');
+    const hasSearch = this.searchText.trim().length > 0;
+    const hasStatusFilter = this.selectedCaseFilter !== 'All';
+    const page = this.currentPage - 1;
+
+    // Use search API when either a text query or status filter is active
+    const call$ = hasSearch || hasStatusFilter
+      ? this.complaintService.searchComplaints({
+          ...(hasStatusFilter ? { status: this.selectedCaseFilter } : {}),
+          ...(hasSearch ? { search: this.searchText.trim() } : {}),
+          page,
+          size: this.pageSize
+        })
+      : this.complaintService.getComplaints(page, this.pageSize);
+
+    call$.subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.pagedCases = res.data.records;
+          this.totalItems = res.data.totalCount;
+          this.cdr.markForCheck();
         }
-      });
-    } else {
-      const filter = {
-        status: this.selectedCaseFilter,
-        page: this.currentPage - 1,
-        size: this.pageSize
-      };
-      this.complaintService.searchComplaints(filter).subscribe({
-        next: (res) => {
-          if (res.success) {
-            this.pagedCases = res.data.records;
-            this.totalItems = res.data.totalCount;
-            this.cdr.markForCheck();
-          }
-        },
-        error: (err) => {
-          console.error('Error searching complaints:', err);
-          this.apiService.openSnackBar('Failed to search complaints', 'ERROR');
-        }
-      });
-    }
+      },
+      error: (err) => {
+        console.error('Error loading complaints:', err);
+        this.apiService.openSnackBar('Failed to load complaints', 'ERROR');
+      }
+    });
   }
 
   // Pagination Getters
@@ -105,16 +100,9 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
     });
   }
 
-  // UI Actions
+  // UI Actions — results are now server-filtered; pagedCases reflects the current API response
   get filteredCases(): Complaint[] {
-    if (!this.searchText.trim()) return this.pagedCases;
-    const q = this.searchText.trim().toLowerCase();
-    return this.pagedCases.filter(c =>
-      (c.complaintNumber || '').toLowerCase().includes(q) ||
-      (c.complaintTypeName || '').toLowerCase().includes(q) ||
-      (c.raisedByUsername || '').toLowerCase().includes(q) ||
-      (c.roomNumber || '').toString().toLowerCase().includes(q)
-    );
+    return this.pagedCases;
   }
 
   onSearchChange(text: string): void {

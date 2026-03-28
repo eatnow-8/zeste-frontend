@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -49,6 +49,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
   templateUrl: './outlet-onboarding.component.html',
   styleUrl: './outlet-onboarding.component.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -111,7 +112,8 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     private hostelService: HostelService,
     private clientOnboardingService: ClientOnboardingService,
     public validationPatterns: ValidationPatternsService,
-    public errorMessages: ErrorMessagesService
+    public errorMessages: ErrorMessagesService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnDestroy(): void {
@@ -168,6 +170,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
               const emailInput = document.querySelector('input[formControlName="email"]') as HTMLElement;
               emailInput?.focus();
             }
+            this.cdr.markForCheck();
           });
         } else {
           this.snackBar.open(res.message || 'Failed to send OTP', 'Close', {
@@ -175,6 +178,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
             panelClass: ['error-snackbar']
           });
         }
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.verifyingEmail = false;
@@ -182,6 +186,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
           duration: 3000,
           panelClass: ['error-snackbar']
         });
+        this.cdr.markForCheck();
       }
     });
   }
@@ -268,6 +273,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       } else {
         this.loadDraft();
       }
+      this.cdr.markForCheck();
     });
   }
 
@@ -280,10 +286,12 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
           this.isEmailVerified = true; // Email assumed verified during edit
         }
         this.isLoadingData = false;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.isLoadingData = false;
         this.snackBar.open('Error loading onboarding details.', 'Close', { duration: 3000 });
+        this.cdr.markForCheck();
       }
     });
   }
@@ -399,6 +407,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
               file: file,
               preview: e.target?.result as string
             });
+            this.cdr.markForCheck();
           };
           reader.readAsDataURL(file);
         }
@@ -440,6 +449,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
           panelClass: ['success-snackbar']
         });
         this.saving = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         this.snackBar.open('Failed to save draft. Please try again.', 'Close', {
@@ -447,6 +457,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
           panelClass: ['error-snackbar']
         });
         this.saving = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -458,6 +469,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
         if (draft) {
           this.populateForms(draft);
         }
+        this.cdr.markForCheck();
       },
       error: () => {
         // No draft found, continue with empty form
@@ -581,6 +593,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
                 panelClass: ['error-snackbar']
               });
             }
+            this.cdr.markForCheck();
           },
           error: (error: Error) => {
             this.saving = false;
@@ -588,6 +601,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
               duration: 4000,
               panelClass: ['error-snackbar']
             });
+            this.cdr.markForCheck();
           }
         });
     });

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, shareReplay } from 'rxjs';
 import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
 import { Amenity } from '../../common-library/model';
@@ -17,10 +17,35 @@ import { PreferenceService } from '../../common-library/services/preference.serv
     providedIn: 'root'
 })
 export class AmenityService {
+    private amenitiesCache$: Observable<any> | null = null;
+
     constructor(
         private apiService: ApiService,
         private preferenceService: PreferenceService
     ) { }
+
+    /**
+     * Returns all amenities for dropdown use.
+     * Result is cached for the lifetime of the service (session-scoped).
+     * Call clearAmenitiesCache() after any create/update/delete.
+     */
+    getAllAmenitiesForDropdown(): Observable<any> {
+        if (!this.amenitiesCache$) {
+            const payload = {
+                preference: this.preferenceService.getPreferenceValue(),
+                requestObject: { page: 0, size: 200 }
+            };
+            this.amenitiesCache$ = this.apiService
+                .doPost(APIPath.AMENITY_GET_ALL, payload)
+                .pipe(shareReplay(1));
+        }
+        return this.amenitiesCache$;
+    }
+
+    /** Clears the cached amenities. Call after any mutation. */
+    clearAmenitiesCache(): void {
+        this.amenitiesCache$ = null;
+    }
 
     /**
      * Create a new amenity
