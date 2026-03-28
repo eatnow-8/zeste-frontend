@@ -48,12 +48,12 @@
         </div>
         <button type="button" class="mobile-icon-btn"
           [class.mobile-icon-btn--active]="selectedCategoryFilter !== 'All'"
-          (click)="onFilter()" title="Filter by category">
+          (click)="onFilter()">
           <i class="bi bi-funnel"></i>
         </button>
         <button type="button" class="mobile-icon-btn"
           *ngIf="selectedCategoryFilter !== 'All' || searchText"
-          (click)="onReset(); onSearchChange('')" title="Clear">
+          (click)="onReset(); onSearchChange('')">
           <i class="bi bi-arrow-counterclockwise"></i>
         </button>
       </div>
@@ -195,10 +195,10 @@
 
         <!-- Footer: actions -->
         <div class="mobile-card-footer d-flex justify-content-end gap-3">
-          <button type="button" class="icon-btn" title="Edit" (click)="onEditExpense(expense)">
+          <button type="button" class="icon-btn" (click)="onEditExpense(expense)">
             <i class="bi bi-pencil-square"></i>
           </button>
-          <button type="button" class="icon-btn" title="Delete" (click)="onDeleteExpense(expense.id)">
+          <button type="button" class="icon-btn" (click)="onDeleteExpense(expense.id)">
             <i class="bi bi-trash text-danger"></i>
           </button>
         </div>

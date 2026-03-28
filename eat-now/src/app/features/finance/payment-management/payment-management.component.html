@@ -23,17 +23,17 @@
         <!-- Export buttons -->
         <div class="d-flex gap-2">
           <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-            title="Export CSV" (click)="onExportCsv()">
+            (click)="onExportCsv()">
             <i class="bi bi-filetype-csv"></i>
             <span class="btn-text f-12-m">CSV</span>
           </button>
           <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-            title="Export Excel" (click)="onExportExcel()">
+            (click)="onExportExcel()">
             <i class="bi bi-file-earmark-excel"></i>
             <span class="btn-text f-12-m">Excel</span>
           </button>
           <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-            title="Export PDF" (click)="onExportPdf()">
+            (click)="onExportPdf()">
             <i class="bi bi-file-earmark-pdf"></i>
             <span class="btn-text f-12-m">PDF</span>
           </button>
@@ -67,7 +67,7 @@
         </div>
         <button type="button" class="mobile-icon-btn"
           *ngIf="searchText"
-          (click)="onSearchChange(''); onReset()" title="Clear">
+          (click)="onSearchChange(''); onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
         </button>
       </div>
@@ -215,10 +215,10 @@
 
         <!-- Footer: actions -->
         <div class="mobile-card-footer d-flex justify-content-end gap-3">
-          <button type="button" class="icon-btn" title="Edit" (click)="onEditPayment(p)">
+          <button type="button" class="icon-btn" (click)="onEditPayment(p)">
             <i class="bi bi-pencil-square"></i>
           </button>
-          <button type="button" class="icon-btn" title="Delete" (click)="onDeletePayment(p)">
+          <button type="button" class="icon-btn" (click)="onDeletePayment(p)">
             <i class="bi bi-trash text-danger"></i>
           </button>
         </div>

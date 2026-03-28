@@ -26,17 +26,17 @@
         <!-- Export buttons -->
         <div class="d-flex gap-2">
           <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-            title="Export CSV" (click)="onExportCsv()">
+            (click)="onExportCsv()">
             <i class="bi bi-filetype-csv"></i>
             <span class="btn-text f-12-m">CSV</span>
           </button>
           <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-            title="Export Excel" (click)="onExportExcel()">
+            (click)="onExportExcel()">
             <i class="bi bi-file-earmark-excel"></i>
             <span class="btn-text f-12-m">Excel</span>
           </button>
           <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-            title="Export PDF" (click)="onExportPdf()">
+            (click)="onExportPdf()">
             <i class="bi bi-file-earmark-pdf"></i>
             <span class="btn-text f-12-m">PDF</span>
           </button>
@@ -71,12 +71,12 @@
         </div>
         <button type="button" class="mobile-icon-btn"
           [class.mobile-icon-btn--active]="selectedStatusFilter !== 'All'"
-          (click)="onFilter()" title="Filter">
+          (click)="onFilter()">
           <i class="bi bi-funnel"></i>
         </button>
         <button type="button" class="mobile-icon-btn"
           *ngIf="selectedStatusFilter !== 'All' || searchText"
-          (click)="onReset(); onSearchChange('')" title="Clear">
+          (click)="onReset(); onSearchChange('')">
           <i class="bi bi-arrow-counterclockwise"></i>
         </button>
       </div>
@@ -244,10 +244,10 @@
         </div>
 
         <div class="mobile-card-footer">
-          <button type="button" class="icon-btn" title="Edit" (click)="onEditItem(item)">
+          <button type="button" class="icon-btn" (click)="onEditItem(item)">
             <i class="bi bi-pencil-square"></i>
           </button>
-          <button type="button" class="icon-btn" title="Delete" (click)="onDeleteItem(item)">
+          <button type="button" class="icon-btn" (click)="onDeleteItem(item)">
             <i class="bi bi-trash text-danger"></i>
           </button>
         </div>

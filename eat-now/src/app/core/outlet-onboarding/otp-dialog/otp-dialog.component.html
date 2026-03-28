@@ -58,7 +58,7 @@
 
         <!-- Resend Timer -->
         <div class="timer-section">
-            <span class="resend-text" *ngIf="timer > 0">Resend code in {{timer}} seconds</span>
+            <span class="resend-text" *ngIf="timer > 0">Resend code in {{formattedTime}}</span>
             <button mat-button class="resend-link" *ngIf="timer === 0" (click)="resendOtp()" [disabled]="resending">
                 <span *ngIf="!resending">Resend code</span>
                 <mat-spinner diameter="16" *ngIf="resending"></mat-spinner>

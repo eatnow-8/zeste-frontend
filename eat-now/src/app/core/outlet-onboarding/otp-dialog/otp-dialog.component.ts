@@ -32,7 +32,7 @@ export class OtpDialogComponent implements OnInit {
     otpForm: FormGroup;
     loading = false;
     resending = false;
-    timer = 30; // 30s as in many modern apps
+    timer = 60; 
     timerInterval: any;
     otpDigits = [0, 1, 2, 3, 4, 5];
 
@@ -54,12 +54,18 @@ export class OtpDialogComponent implements OnInit {
         });
     }
 
+    get formattedTime(): string {
+        const minutes = Math.floor(this.timer / 60);
+        const seconds = this.timer % 60;
+        return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+
     ngOnInit(): void {
         this.startTimer();
     }
 
     startTimer() {
-        this.timer = 17; // Matching the image's "17 seconds"
+        this.timer = 60; // 1 minute as requested
         if (this.timerInterval) clearInterval(this.timerInterval);
         this.timerInterval = setInterval(() => {
             if (this.timer > 0) {
@@ -131,8 +137,7 @@ export class OtpDialogComponent implements OnInit {
             next: (res) => {
                 this.loading = false;
                 if (res.success) {
-                    this.snackBar.open(res.message || 'OTP validated successfully', 'Close', { duration: 3000, panelClass: ['success-snackbar'] });
-                    this.dialogRef.close(true);
+                    this.dialogRef.close({ verified: true, message: res.message });
                 } else {
                     this.snackBar.open(res.message || 'Invalid code. Please try again.', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
                 }

@@ -237,10 +237,10 @@
                     </div>
                 </div>
                 <div class="mobile-card-footer">
-                    <button class="icon-btn" title="Edit" (click)="openEditModal(pkg)">
+                    <button class="icon-btn" (click)="openEditModal(pkg)">
                         <i class="bi bi-pencil-square"></i>
                     </button>
-                    <button class="icon-btn text-danger" title="Delete" [disabled]="pkg.isDefault"
+                    <button class="icon-btn text-danger" [disabled]="pkg.isDefault"
                         (click)="deletePackage(pkg)">
                         <i class="bi bi-trash"></i>
                     </button>

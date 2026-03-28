@@ -414,6 +414,32 @@
           }
         }
       }
+
+      .verified-badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #ecfdf5; // Emerald-50
+        color: #10b981; // Emerald-500
+        padding: 0 16px;
+        height: 52px;
+        border-radius: 8px;
+        border: 1px solid #d1fae5; // Emerald-100
+        font-weight: 600;
+        font-size: 14px;
+        white-space: nowrap;
+        animation: fadeInScale 0.3s ease-out;
+
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
     }
 
     .field-success-icon {
@@ -682,7 +708,7 @@
     gap: 8px !important;
     align-items: stretch !important;
 
-    .btn-verify {
+    .btn-verify, .verified-badge {
       width: 100% !important;
       min-width: unset !important;
       height: 44px;
@@ -715,5 +741,15 @@
     .footer-actions {
       gap: 8px;
     }
+  }
+}
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }

@@ -56,12 +56,12 @@
         </div>
         <button type="button" class="mobile-icon-btn"
           [class.mobile-icon-btn--active]="selectedStatusFilter !== 'All'"
-          (click)="onFilter()" title="Filter">
+          (click)="onFilter()">
           <i class="bi bi-funnel"></i>
         </button>
         <button type="button" class="mobile-icon-btn"
           *ngIf="selectedStatusFilter !== 'All' || searchText"
-          (click)="onReset(); onSearchChange('')" title="Clear">
+          (click)="onReset(); onSearchChange('')">
           <i class="bi bi-arrow-counterclockwise"></i>
         </button>
       </div>
@@ -202,10 +202,10 @@
         </div>
 
         <div class="mobile-card-footer">
-          <button type="button" class="icon-btn" title="Edit" (click)="onEditSupplier(supplier)">
+          <button type="button" class="icon-btn" (click)="onEditSupplier(supplier)">
             <i class="bi bi-pencil-square"></i>
           </button>
-          <button type="button" class="icon-btn" title="Delete" (click)="onDeleteSupplier(supplier)">
+          <button type="button" class="icon-btn" (click)="onDeleteSupplier(supplier)">
             <i class="bi bi-trash text-danger"></i>
           </button>
         </div>

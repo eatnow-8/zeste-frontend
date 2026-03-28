@@ -57,13 +57,13 @@
 
         <button type="button" class="mobile-icon-btn"
           [class.mobile-icon-btn--active]="selectedCaseFilter !== 'All'"
-          (click)="onFilter()" title="Filter by status">
+          (click)="onFilter()">
           <i class="bi bi-funnel"></i>
         </button>
 
         <button type="button" class="mobile-icon-btn"
           *ngIf="selectedCaseFilter !== 'All' || searchText"
-          (click)="onReset(); onSearchChange('')" title="Clear all filters">
+          (click)="onReset(); onSearchChange('')">
           <i class="bi bi-arrow-counterclockwise"></i>
         </button>
       </div>
@@ -230,10 +230,10 @@
 
         <!-- Footer: actions -->
         <div class="mobile-card-footer d-flex justify-content-end gap-3">
-          <button type="button" class="icon-btn" title="Edit" (click)="onEditTenant(t)">
+          <button type="button" class="icon-btn" (click)="onEditTenant(t)">
             <i class="bi bi-pencil-square"></i>
           </button>
-          <button type="button" class="icon-btn" title="Delete" (click)="onDeleteTenant(t)">
+          <button type="button" class="icon-btn" (click)="onDeleteTenant(t)">
             <i class="bi bi-trash text-danger"></i>
           </button>
         </div>

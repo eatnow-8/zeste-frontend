@@ -31,7 +31,7 @@
         <div class="mobile-page-header d-flex d-md-none flex-column">
           <div class="mobile-header-top">
             <h2 class="mobile-title">Billing History</h2>
-            <button type="button" class="mobile-icon-btn" (click)="onFilter()" title="Filter">
+            <button type="button" class="mobile-icon-btn" (click)="onFilter()">
               <i class="bi bi-funnel"></i>
             </button>
           </div>
@@ -196,10 +196,10 @@
                     </div>
                 </div>
                 <div class="mobile-card-footer">
-                    <button class="icon-btn" title="View Invoice" (click)="viewInvoice(row)">
+                    <button class="icon-btn" (click)="viewInvoice(row)">
                         <i class="bi bi-eye"></i>
                     </button>
-                    <button class="icon-btn" title="Download Invoice" (click)="downloadInvoice(row)">
+                    <button class="icon-btn" (click)="downloadInvoice(row)">
                         <i class="bi bi-download"></i>
                     </button>
                 </div>

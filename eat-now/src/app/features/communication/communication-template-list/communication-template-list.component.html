@@ -76,7 +76,7 @@
             </div>
             <button type="button" class="mobile-icon-btn"
               *ngIf="searchText"
-              (click)="onSearchChange(''); onReset()" title="Clear">
+              (click)="onSearchChange(''); onReset()">
               <i class="bi bi-arrow-counterclockwise"></i>
             </button>
           </div>
@@ -160,10 +160,10 @@
                     </mat-slide-toggle>
                 </div>
                 <div class="mobile-card-footer">
-                    <button class="icon-btn" title="Edit" (click)="onEditTemplate(template); $event.stopPropagation()">
+                    <button class="icon-btn" (click)="onEditTemplate(template); $event.stopPropagation()">
                         <i class="bi bi-pencil-square"></i>
                     </button>
-                    <button class="icon-btn text-danger" title="Delete" (click)="$event.stopPropagation()">
+                    <button class="icon-btn text-danger" (click)="$event.stopPropagation()">
                         <i class="bi bi-trash"></i>
                     </button>
                 </div>

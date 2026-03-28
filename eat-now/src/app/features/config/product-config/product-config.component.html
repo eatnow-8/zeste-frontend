@@ -306,10 +306,10 @@
                                 </div>
                                 <!-- Actions (hidden for beds-management) -->
                                 <div class="mobile-card-footer" *ngIf="selectedSubItem !== 'beds-management'">
-                                    <button class="icon-btn" title="Edit" (click)="onEdit(element)">
+                                    <button class="icon-btn" (click)="onEdit(element)">
                                         <i class="bi bi-pencil-square"></i>
                                     </button>
-                                    <button class="icon-btn text-danger" title="Delete" (click)="onDelete(element)">
+                                    <button class="icon-btn text-danger" (click)="onDelete(element)">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </div>

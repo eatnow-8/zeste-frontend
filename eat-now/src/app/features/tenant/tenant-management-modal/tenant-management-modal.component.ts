@@ -8,6 +8,7 @@ import { ApiService } from '../../../common-library/services/api.service';
 import { ClientOnboardingService } from '../../../core/outlet-onboarding/services/client-onboarding.service';
 import { OtpDialogComponent } from '../../../core/outlet-onboarding/otp-dialog/otp-dialog.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { firstValueFrom } from 'rxjs';
 
 import { CommonModule } from '@angular/common';
@@ -41,7 +42,8 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
     MatInputModule,
     MatSelectModule,
     MatCheckboxModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatSnackBarModule
   ]
 })
 export class TenantManagementModalComponent implements OnInit {
@@ -97,6 +99,7 @@ export class TenantManagementModalComponent implements OnInit {
     private fileService: FileService,
     private clientOnboardingService: ClientOnboardingService,
     private dialog: MatDialog,
+    private snackBar: MatSnackBar,
     private cdr: ChangeDetectorRef
   ) {
     if (data?.tenant) {
@@ -110,11 +113,12 @@ export class TenantManagementModalComponent implements OnInit {
   verifyEmail() {
     const email = this.tenant.email;
     if (!email || !this.validateEmail(email)) {
-      this.apiService.openSnackBar('Please enter a valid email address first', 'WARN');
+      this.snackBar.open('Please enter a valid email address first', 'Close', { duration: 3000 });
       return;
     }
 
     this.verifyingEmail = true;
+    this.cdr.markForCheck();
     this.clientOnboardingService.sendOtp(email, 'EMAIL_VERIFY').subscribe({
       next: (res) => {
         this.verifyingEmail = false;
@@ -125,21 +129,21 @@ export class TenantManagementModalComponent implements OnInit {
             data: { email: email, purpose: 'EMAIL_VERIFY' }
           });
 
-          dialogRef.afterClosed().subscribe((verified: any) => {
-            if (verified) {
+          dialogRef.afterClosed().subscribe((result: any) => {
+            if (result?.verified) {
               this.isEmailVerified = true;
-              this.apiService.openSnackBar('Email verified successfully!', 'SUCCESS');
-              this.cdr.markForCheck();
+              this.snackBar.open(result.message || 'Email verified successfully!', 'Close', { duration: 3000 });
             }
+            this.cdr.detectChanges();
           });
         } else {
-          this.apiService.openSnackBar(res.message || 'Failed to send OTP', 'ERROR');
+          this.snackBar.open(res.message || 'Failed to send OTP', 'Close', { duration: 3000 });
         }
         this.cdr.markForCheck();
       },
       error: (err: any) => {
         this.verifyingEmail = false;
-        this.apiService.openSnackBar(err.message || 'Failed to send OTP', 'ERROR');
+        this.snackBar.open(err.message || 'Failed to send OTP', 'Close', { duration: 3000 });
         this.cdr.markForCheck();
       }
     });

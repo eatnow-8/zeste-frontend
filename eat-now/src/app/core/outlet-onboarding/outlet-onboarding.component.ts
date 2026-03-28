@@ -138,14 +138,12 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   verifyEmail() {
     const email = this.ownerForm.get('email')?.value;
     if (this.ownerForm.get('email')?.invalid || !email) {
-      this.snackBar.open('Please enter a valid email address first', 'Close', {
-        duration: 3000,
-        panelClass: ['warning-snackbar']
-      });
+      this.snackBar.open('Please enter a valid email address first', 'Close', { duration: 3000 });
       return;
     }
 
     this.verifyingEmail = true;
+    this.cdr.markForCheck();
     this.clientOnboardingService.sendOtp(email, 'EMAIL_VERIFY').subscribe({
       next: (res) => {
         this.verifyingEmail = false;
@@ -158,34 +156,24 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
           });
 
           dialogRef.afterClosed().subscribe(result => {
-            if (result === true) {
+            if (result?.verified) {
               this.isEmailVerified = true;
-              this.ownerForm.get('email')?.disable();
-              this.snackBar.open('Email verified successfully!', 'Close', {
-                duration: 3000,
-                panelClass: ['success-snackbar']
-              });
+              this.ownerForm.get('email')?.disable({ emitEvent: false });
+              this.snackBar.open(result.message || 'Email verified successfully!', 'Close', { duration: 3000 });
             } else if (result === 'edit') {
-              // User wants to change email - focus the email input
               const emailInput = document.querySelector('input[formControlName="email"]') as HTMLElement;
               emailInput?.focus();
             }
-            this.cdr.markForCheck();
+            this.cdr.detectChanges();
           });
         } else {
-          this.snackBar.open(res.message || 'Failed to send OTP', 'Close', {
-            duration: 3000,
-            panelClass: ['error-snackbar']
-          });
+          this.snackBar.open(res.message || 'Failed to send OTP', 'Close', { duration: 3000 });
         }
         this.cdr.markForCheck();
       },
       error: (err) => {
         this.verifyingEmail = false;
-        this.snackBar.open(err.message || 'Failed to send OTP', 'Close', {
-          duration: 3000,
-          panelClass: ['error-snackbar']
-        });
+        this.snackBar.open(err.message || 'Failed to send OTP', 'Close', { duration: 3000 });
         this.cdr.markForCheck();
       }
     });

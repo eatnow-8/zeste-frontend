@@ -161,10 +161,10 @@
             <div *ngIf="imagePreviewUrl" class="image-preview-container">
               <img [src]="imagePreviewUrl" alt="Item preview" class="preview-img" />
               <div class="preview-overlay">
-                <button mat-mini-fab color="warn" (click)="removeImage()" matTooltip="Remove Image">
+                <button mat-mini-fab color="warn" (click)="removeImage()">
                   <i class="bi bi-trash"></i>
                 </button>
-                <button mat-mini-fab color="primary" (click)="itemImageInput.click()" matTooltip="Change Image"
+                <button mat-mini-fab color="primary" (click)="itemImageInput.click()"
                   class="ms-2">
                   <i class="bi bi-pencil"></i>
                 </button>
