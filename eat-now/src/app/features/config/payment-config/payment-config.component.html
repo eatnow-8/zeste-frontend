@@ -11,30 +11,26 @@
 
     <div class="gateway-grid mb-4">
         <mat-card *ngFor="let gw of gateways" class="gateway-card" [class.connected]="gw.connected">
+            <div class="gateway-logo-area">
+                <img *ngIf="gw.logo" [src]="gw.logo" [alt]="gw.name" class="gateway-logo-img">
+                <div *ngIf="!gw.logo" class="gateway-logo-placeholder">
+                    <i class="bi bi-credit-card-2-front"></i>
+                </div>
+            </div>
             <mat-card-content>
-                <div class="gateway-header">
-                    <div class="gateway-logo">
-                        <img *ngIf="gw.logo" [src]="gw.logo" [alt]="gw.name" class="brand-logo">
-                        <i class="bi bi-credit-card-2-front" *ngIf="!gw.logo"></i>
-                    </div>
-                    <div class="status-badge" [class.active]="gw.connected">
-                        {{ gw.connected ? 'Connected' : 'Disconnected' }}
-                    </div>
+                <div class="gateway-info-row">
+                    <span class="gateway-name-text">{{gw.name}}</span>
+                    <span class="status-badge" [class.active]="gw.connected">
+                        <i class="bi" [class.bi-check-circle-fill]="gw.connected" [class.bi-x-circle]="!gw.connected"></i>
+                        {{ gw.connected ? 'Connected' : 'Not connected' }}
+                    </span>
                 </div>
-
-                <div class="gateway-body">
-                    <h3>{{gw.name}} Integration</h3>
-                    <p>Accept payments locally and globally with {{gw.name}} checkout.</p>
-                </div>
-
-                <div class="gateway-actions">
-                    <button type="button" class="btn btn-secondary btn-sm" *ngIf="!gw.connected" (click)="connect(gw)">
-                        Configure
-                    </button>
-                    <button type="button" class="btn btn-secondary btn-sm" *ngIf="gw.connected" (click)="connect(gw)">
-                        Manage
-                    </button>
-                </div>
+                <p class="gateway-desc-text">{{gw.description}}</p>
+                <button type="button" class="btn btn-sm gateway-action-btn" (click)="connect(gw)"
+                    [class.btn-primary]="!gw.connected" [class.btn-secondary]="gw.connected">
+                    <i class="bi" [class.bi-plug-fill]="!gw.connected" [class.bi-gear-fill]="gw.connected"></i>
+                    {{ gw.connected ? 'Manage Integration' : 'Configure Gateway' }}
+                </button>
             </mat-card-content>
         </mat-card>
     </div>
