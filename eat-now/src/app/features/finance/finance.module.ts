@@ -19,6 +19,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatMenuModule } from '@angular/material/menu';
 
 // Components
 import { PaymentManagementComponent } from './payment-management/payment-management.component';
@@ -64,7 +65,8 @@ import { FeePaymentDialogComponent } from './fee-ledger/fee-payment-dialog/fee-p
         MatChipsModule,
         MatDatepickerModule,
         MatNativeDateModule,
-        MatSlideToggleModule
+        MatSlideToggleModule,
+        MatMenuModule
     ]
 })
 export class FinanceModule { }

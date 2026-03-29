@@ -1,3 +1,14 @@
+/* Bulk Upload dropdown menu */
+.upload-dropdown-menu {
+    .mat-mdc-menu-item {
+        font-size: 13px;
+        min-height: 38px;
+        padding: 0 16px;
+
+        i { font-size: 15px; }
+    }
+}
+
 /* payment-list.component.scss
    ========================================
    PAYMENT DETAILS PAGE – SCREEN-SPECIFIC STYLES

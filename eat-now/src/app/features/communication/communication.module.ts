@@ -16,6 +16,8 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { MatSortModule } from '@angular/material/sort';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatRippleModule } from '@angular/material/core';
 
 // Components
 import { CommunicationTemplateListComponent } from './communication-template-list/communication-template-list.component';
@@ -44,7 +46,9 @@ import { CommunicationTemplateDetailComponent } from './communication-template-d
         MatPaginatorModule,
         MatTableModule,
         MatSortModule,
-        MatSlideToggleModule
+        MatSlideToggleModule,
+        MatProgressSpinnerModule,
+        MatRippleModule
     ]
 })
 export class CommunicationModule { }

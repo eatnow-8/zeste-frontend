@@ -13,6 +13,7 @@ export class CommunicationTemplateDetailComponent implements OnInit {
     templateForm!: FormGroup;
     templateId: string | null = null;
     isEditMode: boolean = false;
+    private returnType: string | null = null;
 
     attributes: string[] = [
         '{{otp}}',
@@ -46,6 +47,7 @@ export class CommunicationTemplateDetailComponent implements OnInit {
 
     ngOnInit(): void {
         this.templateId = this.route.snapshot.paramMap.get('id');
+        this.returnType = this.route.snapshot.queryParamMap.get('type');
         if (this.templateId && this.templateId !== 'new') {
             this.isEditMode = true;
             this.loadTemplate(this.templateId);
@@ -101,7 +103,8 @@ export class CommunicationTemplateDetailComponent implements OnInit {
         this.communicationService.saveTemplate(payload).subscribe({
             next: (res) => {
                 console.log('Template saved successfully', res);
-                this.router.navigate(['/communication/templates']);
+                const queryParams = this.returnType ? { type: this.returnType } : {};
+                this.router.navigate(['/communication/templates'], { queryParams });
                 this.cdr.markForCheck();
             },
             error: (err) => {
@@ -112,6 +115,7 @@ export class CommunicationTemplateDetailComponent implements OnInit {
     }
 
     onCancel(): void {
-        this.router.navigate(['/communication/templates']);
+        const queryParams = this.returnType ? { type: this.returnType } : {};
+        this.router.navigate(['/communication/templates'], { queryParams });
     }
 }

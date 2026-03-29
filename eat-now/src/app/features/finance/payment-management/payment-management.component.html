@@ -20,24 +20,28 @@
           <span class="btn-text f-12-m">Reset</span>
         </button>
 
-        <!-- Export buttons -->
-        <div class="d-flex gap-2">
-          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-            (click)="onExportCsv()">
-            <i class="bi bi-filetype-csv"></i>
-            <span class="btn-text f-12-m">CSV</span>
+        <!-- Bulk Upload dropdown -->
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2"
+          [matMenuTriggerFor]="uploadMenu">
+          <i class="bi bi-upload"></i>
+          <span class="btn-text f-12-m">Bulk Upload</span>
+          <i class="bi bi-chevron-down" style="font-size:10px;"></i>
+        </button>
+
+        <mat-menu #uploadMenu="matMenu" class="upload-dropdown-menu">
+          <button mat-menu-item (click)="onExportCsv()">
+            <i class="bi bi-filetype-csv me-2 text-success"></i>
+            <span>CSV</span>
           </button>
-          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-            (click)="onExportExcel()">
-            <i class="bi bi-file-earmark-excel"></i>
-            <span class="btn-text f-12-m">Excel</span>
+          <button mat-menu-item (click)="onExportExcel()">
+            <i class="bi bi-file-earmark-excel me-2 text-success"></i>
+            <span>Excel</span>
           </button>
-          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-            (click)="onExportPdf()">
-            <i class="bi bi-file-earmark-pdf"></i>
-            <span class="btn-text f-12-m">PDF</span>
+          <button mat-menu-item (click)="onExportPdf()">
+            <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>
+            <span>PDF</span>
           </button>
-        </div>
+        </mat-menu>
 
         <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onAddNewPayment()">
