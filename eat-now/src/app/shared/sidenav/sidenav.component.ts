@@ -14,12 +14,14 @@ import { Router, NavigationEnd, Event as RouterEvent } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { LoginService } from '../../auth/login.service';
+import { PreferenceService } from '../../common-library/services/preference.service';
 
 interface MenuItem {
   title: string;
   route: string;
   icon?: string;
   roles?: string[];
+  requiresBranches?: boolean;
 }
 
 interface MenuGroup {
@@ -52,12 +54,14 @@ export class SidenavComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   // Full menu structure with role definitions
+  // CEO sees: dashboard, onboarding (clients+staff), payments, iam, subscription, communication, audit logs, system config, payment config
+  // SUPER_ADMIN sees: dashboard, onboarding (staff + branches if isParentAccount), tenants, payments, expenses, complaints, menu, inventory, tenants_alt, announcements, product config, payment config
   private readonly collapsibleGroups: MenuGroup[] = [
     {
       key: 'tenants',
       title: 'NAV.TENANTS',
       icon: 'people',
-      roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'PROPERTY_MANAGER'],
+      roles: ['ADMIN', 'SUPER_ADMIN', 'PROPERTY_MANAGER'],
       items: [
         { title: 'NAV.TENANTS', route: '/core/tenant/management' }
       ]
@@ -76,7 +80,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       key: 'complaints',
       title: 'NAV.COMPLAINTS',
       icon: 'chat-square-dots',
-      roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'OPERATIONS_MANAGER', 'STAFF'],
+      roles: ['ADMIN', 'SUPER_ADMIN', 'OPERATIONS_MANAGER', 'STAFF'],
       items: [
         { title: 'NAV.COMPLAINTS', route: '/core/operations/complaints' }
       ]
@@ -85,7 +89,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       key: 'expenses',
       title: 'NAV.EXPENSES',
       icon: 'receipt',
-      roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'FINANCE_MANAGER'],
+      roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'],
       items: [
         { title: 'NAV.EXPENSES', route: '/core/finance/expenses' }
       ]
@@ -94,7 +98,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       key: 'menu',
       title: 'NAV.MENU',
       icon: 'basket',
-      roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'KITCHEN_MANAGER'],
+      roles: ['ADMIN', 'SUPER_ADMIN', 'KITCHEN_MANAGER'],
       items: [
         { title: 'NAV.MENU_LIST', route: '/core/menu-list' },
         { title: 'NAV.MENU_CONFIG', route: '/core/menu' }
@@ -104,7 +108,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       key: 'inventory',
       title: 'NAV.INVENTORY',
       icon: 'box-seam',
-      roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'INVENTORY_MANAGER'],
+      roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'],
       items: [
         { title: 'NAV.DASHBOARD', route: '/core/inventory/dashboard' },
         { title: 'NAV.UNITS', route: '/core/inventory/units' },
@@ -124,16 +128,16 @@ export class SidenavComponent implements OnInit, OnDestroy {
       icon: 'shield-lock',
       roles: ['SUPER_ADMIN', 'CEO'],
       items: [
-        { title: 'NAV.CLIENTS', route: '/core/outlet-getAll' },
+        { title: 'NAV.CLIENTS', route: '/core/outlet-getAll', roles: ['CEO'] },
         { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll' },
-        { title: 'NAV.BRANCHES', route: '/core/branches-management' }
+        { title: 'NAV.BRANCHES', route: '/core/branches-management', roles: ['SUPER_ADMIN'], requiresBranches: true }
       ]
     },
     {
       key: 'subscription',
       title: 'NAV.SUBSCRIPTION',
       icon: 'calendar-check',
-      roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'],
+      roles: ['ADMIN', 'CEO'],
       items: [
         { title: 'NAV.MY_SUBSCRIPTION', route: '/core/finance/subscription-packages' },
         { title: 'NAV.BILLING_HISTORY', route: '/core/finance/subscription-billing-history' }
@@ -143,7 +147,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       key: 'iam',
       title: 'NAV.IAM',
       icon: 'person-badge',
-      roles: ['SUPER_ADMIN', 'CEO'],
+      roles: ['CEO'],
       items: [
         { title: 'NAV.USERS', route: '/uam/users' },
         { title: 'NAV.ROLES', route: '/uam/roles' },
@@ -153,7 +157,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       key: 'communication',
       title: 'NAV.COMMUNICATION',
       icon: 'chat-dots',
-      roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'],
+      roles: ['ADMIN', 'CEO'],
       items: [
         { title: 'NAV.TEMPLATES', route: '/communication/templates' }
       ]
@@ -179,8 +183,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
       icon: 'gear',
       roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'],
       items: [
-        { title: 'NAV.PRODUCT_CONFIG', route: '/features/config/product-config' },
-        { title: 'NAV.SYSTEM_CONFIG', route: '/features/config/system-config' },
+        { title: 'NAV.PRODUCT_CONFIG', route: '/features/config/product-config', roles: ['SUPER_ADMIN', 'ADMIN'] },
+        { title: 'NAV.SYSTEM_CONFIG', route: '/features/config/system-config', roles: ['CEO', 'ADMIN'] },
         { title: 'NAV.PAYMENT_CONFIG', route: '/features/config/payment-config' }
       ]
     }
@@ -194,7 +198,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
     private router: Router,
     private elementRef: ElementRef,
     private renderer: Renderer2,
-    private loginService: LoginService
+    private loginService: LoginService,
+    private preferenceService: PreferenceService
   ) { }
 
   ngOnInit(): void {
@@ -206,6 +211,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
 
   private calculateVisibleMenu(): void {
     const userRoles = this.loginService.getUserRoles().map(r => r.replace('ROLE_', '').toUpperCase());
+    const hasBranches = this.preferenceService.isParentAccount();
 
     const filterMenu = (groups: MenuGroup[]) => {
       // Create a deep copy to avoid modifying the original private readonly structures
@@ -215,8 +221,10 @@ export class SidenavComponent implements OnInit, OnDestroy {
         if (!hasGroupAccess) return false;
 
         // Filter individual items within the group
-        const filteredItems = group.items.filter(item => {
-          return !item.roles || item.roles.some(role => userRoles.includes(role));
+        const filteredItems = group.items.filter((item: MenuItem) => {
+          const hasRoleAccess = !item.roles || item.roles.some(role => userRoles.includes(role));
+          const hasBranchAccess = !item.requiresBranches || hasBranches;
+          return hasRoleAccess && hasBranchAccess;
         });
 
         // Only show group if it has accessible items
@@ -230,6 +238,12 @@ export class SidenavComponent implements OnInit, OnDestroy {
 
     this.visibleCollapsibleGroups = filterMenu([...this.collapsibleGroups]);
     this.visibleSettingsGroups = filterMenu([...this.settingsGroups]);
+  }
+
+  hasRole(role: string): boolean {
+    return this.loginService.getUserRoles()
+      .map(r => r.replace('ROLE_', '').toUpperCase())
+      .includes(role.toUpperCase());
   }
 
   // Helper remaining for other potential logic

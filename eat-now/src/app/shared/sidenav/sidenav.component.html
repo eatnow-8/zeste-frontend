@@ -137,8 +137,8 @@
         </ng-container>
       </div>
 
-      <!-- Announcements -->
-      <div class="section misc-section">
+      <!-- Announcements (SUPER_ADMIN only) -->
+      <div class="section misc-section" *ngIf="hasRole('SUPER_ADMIN')">
         <span class="section-title" *ngIf="!isCollapsed || isMobile">
           {{ 'ANNOUNCEMENTS' | translate }}
         </span>
@@ -151,8 +151,8 @@
         <div class="menu-divider"></div>
       </div>
 
-      <!-- MISCELLANEOUS -->
-      <div class="section misc-section">
+      <!-- Audit Logs (CEO only) -->
+      <div class="section misc-section" *ngIf="hasRole('CEO')">
         <span class="section-title" *ngIf="!isCollapsed || isMobile">
           {{ 'NAV.AUDIT_LOGS' | translate }}
         </span>
