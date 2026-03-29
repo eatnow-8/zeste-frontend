@@ -1,22 +1,43 @@
 import { TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
 import { AppComponent } from './app.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { LoginService } from './auth/login.service';
+import { ThemeService } from './shared/services/theme.service';
+import { LayoutService } from './shared/services/layout.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ApiService } from './common-library/services/api.service';
 import { TranslateModule } from '@ngx-translate/core';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef } from '@angular/core';
+import { Subject } from 'rxjs';
 
 describe('AppComponent', () => {
+  let loginServiceSpy: jasmine.SpyObj<LoginService>;
+  let themeServiceSpy: jasmine.SpyObj<ThemeService>;
+  let layoutServiceSpy: jasmine.SpyObj<LayoutService>;
+  const authState$ = new Subject<boolean>();
+  const collapsed$ = new Subject<boolean>();
+
   beforeEach(async () => {
+    loginServiceSpy = jasmine.createSpyObj('LoginService', ['isUserLoggedIn', 'logout', 'getUserSession']);
+    themeServiceSpy = jasmine.createSpyObj('ThemeService', ['init', 'getState', 'setMode']);
+    layoutServiceSpy = jasmine.createSpyObj('LayoutService', ['setCollapsed', 'toggleSidebar']);
+    (layoutServiceSpy as any).collapsed$ = collapsed$.asObservable();
+    (loginServiceSpy as any).authState$ = authState$.asObservable();
+
+    loginServiceSpy.isUserLoggedIn.and.returnValue(false);
+    themeServiceSpy.getState.and.returnValue({ color: '#002D5C', mode: 'light', fontFamily: 'Inter' } as any);
+
     await TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        HttpClientTestingModule,
-        MatSnackBarModule,
-        TranslateModule.forRoot()
-      ],
-      declarations: [
-        AppComponent
+      imports: [TranslateModule.forRoot()],
+      declarations: [AppComponent],
+      providers: [
+        provideRouter([]),
+        { provide: LoginService, useValue: loginServiceSpy },
+        { provide: ThemeService, useValue: themeServiceSpy },
+        { provide: LayoutService, useValue: layoutServiceSpy },
+        { provide: MatSnackBar, useValue: jasmine.createSpyObj('MatSnackBar', ['open']) },
+        { provide: ApiService, useValue: jasmine.createSpyObj('ApiService', ['openSnackBar']) },
+        ChangeDetectorRef
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
@@ -28,16 +49,35 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have as title 'eat-now'`, () => {
+  it('should have title "zeste"', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual('eat-now');
+    expect(app.title).toBe('zeste');
   });
 
-  it('should render title', () => {
+  it('should initialize showInstallButton to false', () => {
     const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, eat-now');
+    const app = fixture.componentInstance;
+    expect(app.showInstallButton).toBeFalse();
+  });
+
+  it('should initialize sidebarCollapsed based on screen width', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    expect(typeof app.sidebarCollapsed).toBe('boolean');
+  });
+
+  it('should toggle sidebar on toggleSidebar()', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const initial = app.sidebarCollapsed;
+    app.toggleSidebar();
+    expect(app.sidebarCollapsed).toBe(!initial);
+  });
+
+  it('should destroy cleanly', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    expect(() => app.ngOnDestroy()).not.toThrow();
   });
 });

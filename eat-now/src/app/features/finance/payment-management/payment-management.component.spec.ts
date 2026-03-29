@@ -1,17 +1,38 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { PaymentManagementComponent } from './payment-management.component';
+import { PaymentService } from '../../../shared/services/payment.service';
+import { ConfirmService } from '../../../shared/services/confirm.service';
+import { ExportService } from '../../../shared/services/export.service';
+import { MatDialog } from '@angular/material/dialog';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { of } from 'rxjs';
 
 describe('PaymentManagementComponent', () => {
   let component: PaymentManagementComponent;
   let fixture: ComponentFixture<PaymentManagementComponent>;
+  let paymentServiceSpy: jasmine.SpyObj<PaymentService>;
 
   beforeEach(async () => {
+    paymentServiceSpy = jasmine.createSpyObj('PaymentService', ['getAllPayments', 'getPaymentById']);
+    const confirmSpy = jasmine.createSpyObj('ConfirmService', ['confirmDelete']);
+    const exportSpy = jasmine.createSpyObj('ExportService', ['exportToExcel', 'exportToPdf']);
+    const dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
+
+    paymentServiceSpy.getAllPayments = jasmine.createSpy().and.returnValue(of({ success: true, data: { records: [], totalCount: 0 }, message: '' }));
+
     await TestBed.configureTestingModule({
-      declarations: [PaymentManagementComponent]
-    })
-    .compileComponents();
-    
+      declarations: [PaymentManagementComponent],
+      imports: [NoopAnimationsModule],
+      providers: [
+        { provide: PaymentService, useValue: paymentServiceSpy },
+        { provide: ConfirmService, useValue: confirmSpy },
+        { provide: ExportService, useValue: exportSpy },
+        { provide: MatDialog, useValue: dialogSpy }
+      ],
+      schemas: [NO_ERRORS_SCHEMA]
+    }).compileComponents();
+
     fixture = TestBed.createComponent(PaymentManagementComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -19,5 +40,27 @@ describe('PaymentManagementComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should initialize selectedStatusFilter to "All"', () => {
+    expect(component.selectedStatusFilter).toBe('All');
+  });
+
+  it('should initialize searchText as empty string', () => {
+    expect(component.searchText).toBe('');
+  });
+
+  it('should initialize currentPage to 1', () => {
+    expect(component.currentPage).toBe(1);
+  });
+
+  it('should have correct displayedColumns', () => {
+    expect(component.displayedColumns).toContain('tenantName');
+    expect(component.displayedColumns).toContain('amount');
+    expect(component.displayedColumns).toContain('status');
+  });
+
+  it('should have default pageSize of 10', () => {
+    expect(component.pageSize).toBe(10);
   });
 });

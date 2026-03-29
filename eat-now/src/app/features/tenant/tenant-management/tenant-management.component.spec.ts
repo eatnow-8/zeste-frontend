@@ -1,22 +1,40 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { TenantManagementComponent } from './tenant-management.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { TenantService } from '../../../shared/services/tenant.service';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmService } from '../../../shared/services/confirm.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { of } from 'rxjs';
 
 describe('TenantManagementComponent', () => {
   let component: TenantManagementComponent;
   let fixture: ComponentFixture<TenantManagementComponent>;
+  let tenantServiceSpy: jasmine.SpyObj<TenantService>;
 
   beforeEach(async () => {
+    tenantServiceSpy = jasmine.createSpyObj('TenantService', ['getTenants', 'searchTenants', 'createTenant', 'updateTenant']);
+    const dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
+    const confirmSpy = jasmine.createSpyObj('ConfirmService', ['confirmDelete']);
+    const snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
+
+    tenantServiceSpy.getTenants.and.returnValue(of({
+      success: true,
+      data: { records: [], totalCount: 0 },
+      message: ''
+    }));
+
     await TestBed.configureTestingModule({
-      imports: [
-        TenantManagementComponent,
-        HttpClientTestingModule,
-        MatSnackBarModule
-      ]
-    })
-      .compileComponents();
+      imports: [TenantManagementComponent, NoopAnimationsModule],
+      providers: [
+        { provide: TenantService, useValue: tenantServiceSpy },
+        { provide: MatDialog, useValue: dialogSpy },
+        { provide: ConfirmService, useValue: confirmSpy },
+        { provide: MatSnackBar, useValue: snackBarSpy }
+      ],
+      schemas: [NO_ERRORS_SCHEMA]
+    }).compileComponents();
 
     fixture = TestBed.createComponent(TenantManagementComponent);
     component = fixture.componentInstance;
@@ -25,5 +43,74 @@ describe('TenantManagementComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should initialize selectedCaseFilter to "All"', () => {
+    expect(component.selectedCaseFilter).toBe('All');
+  });
+
+  it('should initialize searchText as empty', () => {
+    expect(component.searchText).toBe('');
+  });
+
+  it('should initialize pageSize to 5', () => {
+    expect(component.pageSize).toBe(5);
+  });
+
+  it('should initialize currentPage to 1', () => {
+    expect(component.currentPage).toBe(1);
+  });
+
+  it('should have correct displayedColumns', () => {
+    expect(component.displayedColumns).toContain('fullName');
+    expect(component.displayedColumns).toContain('email');
+    expect(component.displayedColumns).toContain('status');
+    expect(component.displayedColumns).toContain('actions');
+  });
+
+  it('should load tenants on init', () => {
+    expect(tenantServiceSpy.getTenants).toHaveBeenCalledWith(0, 5);
+  });
+
+  it('should cycle selectedCaseFilter on onFilter()', () => {
+    expect(component.selectedCaseFilter).toBe('All');
+    component.onFilter();
+    expect(component.selectedCaseFilter).toBe('Active');
+    component.onFilter();
+    expect(component.selectedCaseFilter).toBe('Inactive');
+    component.onFilter();
+    expect(component.selectedCaseFilter).toBe('Pending');
+    component.onFilter();
+    expect(component.selectedCaseFilter).toBe('All');
+  });
+
+  it('should reset to defaults on onReset()', () => {
+    component.selectedCaseFilter = 'Active';
+    component.pageSize = 25;
+    component.currentPage = 3;
+    component.onReset();
+    expect(component.selectedCaseFilter).toBe('All');
+    expect(component.currentPage).toBe(1);
+  });
+
+  it('should return correct totalPages', () => {
+    component.totalCount = 10;
+    component.pageSize = 5;
+    expect(component.totalPages).toBe(2);
+  });
+
+  it('should not go below page 1 on prevPage()', () => {
+    component.currentPage = 1;
+    component.prevPage();
+    expect(component.currentPage).toBe(1);
+  });
+
+  it('should trackByTenantId using id or fullName', () => {
+    const tenant: any = { id: 't1', fullName: 'Alice' };
+    expect(component.trackByTenantId(0, tenant)).toBe('t1');
+  });
+
+  it('should destroy cleanly', () => {
+    expect(() => component.ngOnDestroy()).not.toThrow();
   });
 });
