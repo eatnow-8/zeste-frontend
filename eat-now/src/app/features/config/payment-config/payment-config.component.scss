@@ -61,11 +61,6 @@
     &.connected {
         border-color: #ABEFC6;
         border-top: 3px solid #027A48;
-
-        .gateway-logo-area {
-            background: #F0FDF4;
-            border-bottom-color: #ABEFC6;
-        }
     }
 
     mat-card-content {
@@ -80,7 +75,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #F9FAFB;
+    background: #ffffff;
     border-bottom: 1px solid #EAECF0;
     border-radius: 4px 4px 0 0;
     padding: 16px 24px;
@@ -90,6 +85,7 @@
         max-width: 180px;
         width: auto;
         object-fit: contain;
+        mix-blend-mode: multiply;
     }
 
     .gateway-logo-placeholder {

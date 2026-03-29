@@ -25,7 +25,7 @@ export class PaymentConfigComponent {
     {
       id: 'razorpay',
       name: 'Razorpay',
-      logo: 'https://cdn.razorpay.com/logo.svg',
+      logo: 'assets/Images/razorpay-img.png',
       description: 'Accept UPI, cards, netbanking, wallets & more across India.',
       connected: true,
       apiKey: 'rzp_test_51N...',
@@ -89,7 +89,7 @@ export class PaymentConfigComponent {
         }
         this.cdr.markForCheck();
       },
-      error: (err) => {
+      error: (_err) => {
         this.isVerifying = false;
         this.isVerified = false;
         this.apiService.openSnackBar('An error occurred during verification.', 'ERROR');
