@@ -25,7 +25,7 @@ export class PaymentConfigComponent {
     {
       id: 'razorpay',
       name: 'Razorpay',
-      logo: 'assets/Images/razorpay-img.png',
+      logo: 'assets/Images/razorpay-logo.svg',
       description: 'Accept UPI, cards, netbanking, wallets & more across India.',
       connected: true,
       apiKey: 'rzp_test_51N...',
@@ -34,7 +34,7 @@ export class PaymentConfigComponent {
     {
       id: 'stripe',
       name: 'Stripe',
-      logo: 'https://upload.wikimedia.org/wikipedia/commons/b/ba/Stripe_Logo%2C_revised_2016.svg',
+      logo: 'assets/Images/stripe-logo.svg',
       description: 'Accept international payments via cards, Apple Pay & Google Pay.',
       connected: false,
       apiKey: 'pk_test_...',
