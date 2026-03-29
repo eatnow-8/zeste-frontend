@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { InventoryUnitsPopupComponent } from '../inventory-units-popup/inventory-units-popup.component';
 import { ConfirmService } from '../../../shared/services/confirm.service';
@@ -16,12 +16,13 @@ export interface InventoryUnit {
 @Component({
   selector: 'app-inventory-units',
   templateUrl: './inventory-units.component.html',
-  styleUrl: './inventory-units.component.scss'
+  styleUrl: './inventory-units.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryUnitsComponent implements OnInit {
   // Toolbar filter
   public selectedStatusFilter: UnitStatusFilter = 'All';
-
+  
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
   public pageSize = 5;
@@ -33,7 +34,11 @@ export class InventoryUnitsComponent implements OnInit {
   public pagedUnits: InventoryUnit[] = [];
   public displayedColumns: string[] = ['name', 'shortName', 'description', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog, private confirmService: ConfirmService) { }
+  constructor(
+    private dialog: MatDialog, 
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit(): void {
     // Seed sample unit data
@@ -172,6 +177,7 @@ export class InventoryUnitsComponent implements OnInit {
       this.selectedStatusFilter
     );
     this.updatePagedUnits();
+    this.cdr.markForCheck();
   }
 
   private applyStatusFilter(
@@ -216,6 +222,7 @@ export class InventoryUnitsComponent implements OnInit {
           this.allUnits.push(newUnit);
           this.applyAllFilters();
           console.log('New Unit Created:', newUnit);
+          this.cdr.markForCheck();
         }
       }
     );
@@ -245,6 +252,7 @@ export class InventoryUnitsComponent implements OnInit {
           if (idx > -1) {
             this.allUnits[idx] = { ...updated };
             this.applyAllFilters();
+            this.cdr.markForCheck();
           }
         }
       }
@@ -256,6 +264,7 @@ export class InventoryUnitsComponent implements OnInit {
       if (confirmed) {
         this.allUnits = this.allUnits.filter(u => u.id !== unit.id);
         this.applyAllFilters();
+        this.cdr.markForCheck();
       }
     });
   }

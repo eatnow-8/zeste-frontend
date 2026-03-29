@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FinanceRoutingModule } from './finance-routing.module';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { SharedModule } from '../../shared/shared.module';
 import { MaterialModule } from '../../material/material.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -66,7 +67,8 @@ import { FeePaymentDialogComponent } from './fee-ledger/fee-payment-dialog/fee-p
         MatDatepickerModule,
         MatNativeDateModule,
         MatSlideToggleModule,
-        MatMenuModule
+        MatMenuModule,
+        ScrollingModule
     ]
 })
 export class FinanceModule { }

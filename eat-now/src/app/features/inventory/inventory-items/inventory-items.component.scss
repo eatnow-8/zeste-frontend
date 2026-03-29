@@ -115,3 +115,10 @@
   justify-content: flex-end;
   gap: 12px;
 }
+
+/* Virtual scroll viewport for mobile card list */
+.mobile-virtual-scroll-viewport {
+  height: 65vh;
+  min-height: 400px;
+  width: 100%;
+}

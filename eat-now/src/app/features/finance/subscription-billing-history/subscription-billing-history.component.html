@@ -170,40 +170,47 @@
 
         <!-- Mobile Cards View -->
         <div class="mobile-cards px-3 py-2">
-            <div *ngFor="let row of filteredRecords" class="mobile-card mb-3">
-                <div class="mobile-card-header d-flex justify-content-between align-items-center">
-                    <div class="f-16-b text-high-contrast">{{ row.invoiceNumber }}</div>
-                    <span class="status-pill sm" [ngClass]="'status-' + row.status">
-                        {{ getStatusLabel(row.status) }}
-                    </span>
+            <cdk-virtual-scroll-viewport itemSize="200" class="mobile-virtual-scroll-viewport">
+                <div *cdkVirtualFor="let row of filteredRecords" class="mobile-card mb-3">
+                    <div class="mobile-card-header d-flex justify-content-between align-items-center">
+                        <div class="f-16-b text-high-contrast">{{ row.invoiceNumber }}</div>
+                        <span class="status-pill sm" [ngClass]="'status-' + row.status">
+                            {{ getStatusLabel(row.status) }}
+                        </span>
+                    </div>
+                    <div class="mobile-card-body">
+                        <div class="info-row f-14-r">
+                            <span class="info-label text-muted">Date:</span>
+                            <span class="info-value">{{ row.date | date: 'MMM d, y' }}</span>
+                        </div>
+                        <div class="info-row f-14-r">
+                            <span class="info-label text-muted">Plan:</span>
+                            <span class="info-value">{{ row.planName }}</span>
+                        </div>
+                        <div class="info-row f-14-r">
+                            <span class="info-label text-muted">Amount:</span>
+                            <span class="info-value fw-bold">₹{{ row.amount | number }}</span>
+                        </div>
+                        <div class="info-row f-14-r">
+                            <span class="info-label text-muted">Method:</span>
+                            <span class="info-value">{{ getPaymentLabel(row) }}</span>
+                        </div>
+                    </div>
+                    <div class="mobile-card-footer">
+                        <button class="icon-btn" (click)="viewInvoice(row)">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <button class="icon-btn" (click)="downloadInvoice(row)">
+                            <i class="bi bi-download"></i>
+                        </button>
+                    </div>
                 </div>
-                <div class="mobile-card-body">
-                    <div class="info-row f-14-r">
-                        <span class="info-label text-muted">Date:</span>
-                        <span class="info-value">{{ row.date | date: 'MMM d, y' }}</span>
-                    </div>
-                    <div class="info-row f-14-r">
-                        <span class="info-label text-muted">Plan:</span>
-                        <span class="info-value">{{ row.planName }}</span>
-                    </div>
-                    <div class="info-row f-14-r">
-                        <span class="info-label text-muted">Amount:</span>
-                        <span class="info-value fw-bold">₹{{ row.amount | number }}</span>
-                    </div>
-                    <div class="info-row f-14-r">
-                        <span class="info-label text-muted">Method:</span>
-                        <span class="info-value">{{ getPaymentLabel(row) }}</span>
-                    </div>
+
+                <div *ngIf="filteredRecords.length === 0" class="no-records-container text-center py-5 text-muted">
+                    <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    <p class="f-16-m mb-0 text-high-contrast">No records found.</p>
                 </div>
-                <div class="mobile-card-footer">
-                    <button class="icon-btn" (click)="viewInvoice(row)">
-                        <i class="bi bi-eye"></i>
-                    </button>
-                    <button class="icon-btn" (click)="downloadInvoice(row)">
-                        <i class="bi bi-download"></i>
-                    </button>
-                </div>
-            </div>
+            </cdk-virtual-scroll-viewport>
         </div>
 
         <div class="table-footer px-3 py-2">

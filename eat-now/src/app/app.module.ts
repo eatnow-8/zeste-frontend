@@ -9,7 +9,9 @@ import { HomeComponent } from './home/home.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HTTP_INTERCEPTORS, HttpClientModule, HttpClient } from '@angular/common/http';
 import { AuthInterceptor } from './common-library/interceptors/auth.interceptor';
+import { CacheInterceptor } from './core/interceptors/cache.interceptor';
 import { Router } from '@angular/router';
+import { GlobalErrorHandler } from './core/handlers/global-error.handler';
 
 import { BaseChartDirective } from 'ng2-charts';
 import { Chart, registerables } from 'chart.js';
@@ -66,10 +68,15 @@ Chart.register(...registerables);
       useClass: AuthInterceptor,
       multi: true
     },
-    // ─── Sentry: global error handler ────────────────────────────────────────
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: CacheInterceptor,
+      multi: true
+    },
+    // ─── Custom Global error handler (Sentry + Toasts) ────────────────────────
     {
       provide: ErrorHandler,
-      useValue: Sentry.createErrorHandler({ showDialog: false }),
+      useClass: GlobalErrorHandler,
     },
     {
       provide: Sentry.TraceService,

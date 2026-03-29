@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ApiService } from '../../common-library/services/api.service';
+import { PreferenceType } from '../../common-library/services/preference.service';
 import { APIPath } from '../../common-library/api-enum';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -54,7 +55,7 @@ export class PaymentService {
         return this.apiService.doPost(APIPath.PAYMENT_VERIFY, payload);
     }
 
-    getAllPayments(page: number, size: number, preference: string = 'YOURS'): Observable<any> {
+    getAllPayments(page: number, size: number, preference: PreferenceType = PreferenceType.YOURS): Observable<any> {
         const payload = {
             requestObject: {
                 page: page,

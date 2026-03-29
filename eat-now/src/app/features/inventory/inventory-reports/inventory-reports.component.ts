@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
@@ -100,7 +100,8 @@ export class InventoryReportsComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -154,6 +155,7 @@ export class InventoryReportsComponent implements OnInit {
           break;
       }
       this.isLoading = false;
+      this.cdr.markForCheck();
     }, 500);
   }
 
@@ -279,6 +281,7 @@ export class InventoryReportsComponent implements OnInit {
     setTimeout(() => {
       this.stockDataSource.paginator = this.stockPaginator;
       this.stockDataSource.sort = this.sort;
+      this.cdr.markForCheck();
     });
   }
 
@@ -364,6 +367,7 @@ export class InventoryReportsComponent implements OnInit {
     setTimeout(() => {
       this.movementDataSource.paginator = this.movementPaginator;
       this.movementDataSource.sort = this.sort;
+      this.cdr.markForCheck();
     });
   }
 
@@ -430,6 +434,7 @@ export class InventoryReportsComponent implements OnInit {
     setTimeout(() => {
       this.purchaseDataSource.paginator = this.purchasePaginator;
       this.purchaseDataSource.sort = this.sort;
+      this.cdr.markForCheck();
     });
   }
 
@@ -496,6 +501,7 @@ export class InventoryReportsComponent implements OnInit {
     setTimeout(() => {
       this.categoryDataSource.paginator = this.categoryPaginator;
       this.categoryDataSource.sort = this.sort;
+      this.cdr.markForCheck();
     });
   }
 
@@ -548,6 +554,7 @@ export class InventoryReportsComponent implements OnInit {
     setTimeout(() => {
       this.supplierDataSource.paginator = this.supplierPaginator;
       this.supplierDataSource.sort = this.sort;
+      this.cdr.markForCheck();
     });
   }
 
@@ -615,6 +622,7 @@ export class InventoryReportsComponent implements OnInit {
     setTimeout(() => {
       this.consumptionDataSource.paginator = this.consumptionPaginator;
       this.consumptionDataSource.sort = this.sort;
+      this.cdr.markForCheck();
     });
   }
 
@@ -623,6 +631,7 @@ export class InventoryReportsComponent implements OnInit {
     this.summaryData.totalValue = stockData.reduce((sum, item) => sum + item.stockValue, 0);
     this.summaryData.lowStockItems = stockData.filter(item => item.status === 'Low Stock').length;
     this.summaryData.outOfStockItems = stockData.filter(item => item.status === 'Out of Stock').length;
+    this.cdr.markForCheck();
   }
 
   applyFilter(): void {

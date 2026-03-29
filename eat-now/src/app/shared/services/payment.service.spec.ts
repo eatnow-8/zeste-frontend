@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { PaymentService } from './payment.service';
 import { ApiService } from '../../common-library/services/api.service';
+import { PreferenceType } from '../../common-library/services/preference.service';
 import { of } from 'rxjs';
 
 describe('PaymentService', () => {
@@ -85,14 +86,14 @@ describe('PaymentService', () => {
     service.getAllPayments(0, 10).subscribe();
 
     const callArgs = apiServiceSpy.doPost.calls.mostRecent().args[1] as any;
-    expect(callArgs.preference).toBe('YOURS');
+    expect(callArgs.preference).toBe(PreferenceType.YOURS);
   });
 
   it('getAllPayments() should accept custom preference', () => {
-    service.getAllPayments(1, 5, 'ALL').subscribe();
+    service.getAllPayments(1, 5, PreferenceType.ALL).subscribe();
 
     const callArgs = apiServiceSpy.doPost.calls.mostRecent().args[1] as any;
-    expect(callArgs.preference).toBe('ALL');
+    expect(callArgs.preference).toBe(PreferenceType.ALL);
   });
 
   // ─── getPaymentInquiry ──────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { InventoryItemsCategoriesModalComponent } from '../inventory-items-categories-modal/inventory-items-categories-modal.component';
 import { ConfirmService } from '../../../shared/services/confirm.service';
@@ -16,7 +16,8 @@ export interface InventoryCategory {
 @Component({
   selector: 'app-inventory-items-categories',
   templateUrl: './inventory-items-categories.component.html',
-  styleUrl: './inventory-items-categories.component.scss'
+  styleUrl: './inventory-items-categories.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryItemsCategoriesComponent implements OnInit {
   // Toolbar filter
@@ -33,7 +34,11 @@ export class InventoryItemsCategoriesComponent implements OnInit {
   public pagedCategories: InventoryCategory[] = [];
   public displayedColumns: string[] = ['name', 'parent', 'description', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog, private confirmService: ConfirmService) { }
+  constructor(
+    private dialog: MatDialog,
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit(): void {
     // Seed sample category data
@@ -139,6 +144,7 @@ export class InventoryItemsCategoriesComponent implements OnInit {
     this.pageSize = +size;
     this.currentPage = 1;
     this.updatePagedCategories();
+    this.cdr.markForCheck();
   }
 
   goToPage(page: number): void {
@@ -187,6 +193,7 @@ export class InventoryItemsCategoriesComponent implements OnInit {
     const start = (this.currentPage - 1) * this.pageSize;
     const end = start + this.pageSize;
     this.pagedCategories = this.filteredCategories.slice(start, end);
+    this.cdr.markForCheck();
   }
 
   /* ------------------- Helpers ------------------- */
@@ -235,6 +242,7 @@ export class InventoryItemsCategoriesComponent implements OnInit {
           this.allCategories.push(newCategory);
           this.applyAllFilters();
           console.log('New Category Created:', newCategory);
+          this.cdr.markForCheck();
         }
       }
     );
@@ -269,6 +277,7 @@ export class InventoryItemsCategoriesComponent implements OnInit {
           if (idx > -1) {
             this.allCategories[idx] = { ...updated };
             this.applyAllFilters();
+            this.cdr.markForCheck();
           }
         }
       }

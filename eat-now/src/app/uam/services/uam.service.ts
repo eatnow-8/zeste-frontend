@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError, BehaviorSubject } from 'rxjs';
-import { catchError, finalize } from 'rxjs/operators';
+import { catchError, finalize, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { TokenService } from '../../common-library/services/token.service';
 import { APIPath } from '../../common-library/api-enum';
@@ -36,6 +36,15 @@ export class UamService {
 
     private loadingSubject = new BehaviorSubject<boolean>(false);
     public loading$ = this.loadingSubject.asObservable();
+
+    private usersSubject = new BehaviorSubject<UamUser[]>([]);
+    public users$ = this.usersSubject.asObservable();
+
+    private totalUsersSubject = new BehaviorSubject<number>(0);
+    public totalUsers$ = this.totalUsersSubject.asObservable();
+
+    private rolesSubject = new BehaviorSubject<UamRole[]>([]);
+    public roles$ = this.rolesSubject.asObservable();
 
     constructor(
         private http: HttpClient,
@@ -87,6 +96,12 @@ export class UamService {
             headers: this.createHttpHeaders()
         }).pipe(
             catchError(error => this.handleError(error)),
+            tap(res => {
+              if (res.success && res.data) {
+                this.usersSubject.next(res.data.content || []);
+                this.totalUsersSubject.next(res.data.totalElements || 0);
+              }
+            }),
             finalize(() => this.loadingSubject.next(false))
         );
     }
@@ -183,6 +198,11 @@ export class UamService {
             headers: this.createHttpHeaders()
         }).pipe(
             catchError(error => this.handleError(error)),
+            tap(res => {
+              if (res.success && res.data) {
+                this.rolesSubject.next(res.data.content || []);
+              }
+            }),
             finalize(() => this.loadingSubject.next(false))
         );
     }

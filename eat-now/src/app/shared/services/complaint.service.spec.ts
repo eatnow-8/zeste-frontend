@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ComplaintService } from './complaint.service';
 import { ApiService } from '../../common-library/services/api.service';
-import { PreferenceService } from '../../common-library/services/preference.service';
+import { PreferenceService, PreferenceType } from '../../common-library/services/preference.service';
 import { of } from 'rxjs';
 
 describe('ComplaintService', () => {
@@ -9,7 +9,7 @@ describe('ComplaintService', () => {
   let apiServiceSpy: jasmine.SpyObj<ApiService>;
   let preferenceServiceSpy: jasmine.SpyObj<PreferenceService>;
 
-  const mockPreference = 'YOURS';
+  const mockPreference = PreferenceType.YOURS;
   const mockSuccessResponse = { success: true, data: {}, message: 'OK' };
 
   const mockComplaint = {
@@ -68,7 +68,7 @@ describe('ComplaintService', () => {
     service.createComplaint({}).subscribe();
 
     const callArgs = apiServiceSpy.doPost.calls.mostRecent().args[1] as any;
-    expect(callArgs.preference).toBe('YOURS');
+    expect(callArgs.preference).toBe(PreferenceType.YOURS);
   });
 
   it('createComplaint() should return the API response', (done) => {
@@ -104,7 +104,7 @@ describe('ComplaintService', () => {
     service.updateComplaint({ id: 'c-001' }).subscribe();
 
     const callArgs = apiServiceSpy.doPost.calls.mostRecent().args[1] as any;
-    expect(callArgs.preference).toBe('YOURS');
+    expect(callArgs.preference).toBe(PreferenceType.YOURS);
   });
 
   // ─── getComplaints ──────────────────────────────────────────────────────────
@@ -124,7 +124,7 @@ describe('ComplaintService', () => {
     service.getComplaints(0, 5).subscribe();
 
     const callArgs = apiServiceSpy.doPost.calls.mostRecent().args[1] as any;
-    expect(callArgs.preference).toBe('YOURS');
+    expect(callArgs.preference).toBe(PreferenceType.YOURS);
   });
 
   it('getComplaints() should return paginated API response', (done) => {
@@ -159,7 +159,7 @@ describe('ComplaintService', () => {
     service.getComplaintById('complaint-001').subscribe();
 
     const callArgs = apiServiceSpy.doPost.calls.mostRecent().args[1] as any;
-    expect(callArgs.preference).toBe('YOURS');
+    expect(callArgs.preference).toBe(PreferenceType.YOURS);
   });
 
   it('getComplaintById() should return single complaint response', (done) => {
@@ -195,7 +195,7 @@ describe('ComplaintService', () => {
     service.searchComplaints({ status: 'OPEN' }).subscribe();
 
     const callArgs = apiServiceSpy.doPost.calls.mostRecent().args[1] as any;
-    expect(callArgs.preference).toBe('YOURS');
+    expect(callArgs.preference).toBe(PreferenceType.YOURS);
   });
 
   it('searchComplaints() should return filtered complaints', (done) => {

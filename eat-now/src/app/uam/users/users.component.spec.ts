@@ -6,7 +6,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { ConfirmService } from '../../shared/services/confirm.service';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { UamUser } from '../models/uam.models';
 
 describe('UsersComponent', () => {
   let component: UsersComponent;
@@ -85,6 +86,42 @@ describe('UsersComponent', () => {
     component.currentPage = 2;
     component.pageSize = 10;
     expect(component.showingFrom).toBe(11);
+  });
+
+  it('should call loadUsers when goToPage is called', () => {
+    spyOn(component, 'loadUsers');
+    component.totalPages = 5;
+    component.goToPage(2);
+    expect(component.currentPage).toBe(2);
+    expect(component.loadUsers).toHaveBeenCalled();
+  });
+
+  it('should reset to page 1 on search', () => {
+    spyOn(component, 'loadUsers');
+    component.currentPage = 3;
+    component.onSearch();
+    expect(component.currentPage).toBe(1);
+    expect(component.loadUsers).toHaveBeenCalled();
+  });
+
+  it('should update totalItems and users on successful load', () => {
+    const mockUsers = [{ username: 'testuser', email: 'test@example.com' } as UamUser];
+    uamServiceSpy.getAllUsers.and.returnValue(of({
+      success: true,
+      data: { content: mockUsers, totalElements: 1, totalPages: 1 }
+    } as any));
+
+    component.loadUsers();
+    expect(component.users).toEqual(mockUsers);
+    expect(component.totalItems).toBe(1);
+  });
+
+  it('should show snackbar on load error', () => {
+    const snackBar = TestBed.inject(MatSnackBar);
+    uamServiceSpy.getAllUsers.and.returnValue(throwError(() => ({ message: 'API Error' })));
+
+    component.loadUsers();
+    expect(snackBar.open).toHaveBeenCalledWith('API Error', 'Close', jasmine.any(Object));
   });
 
   it('should destroy cleanly', () => {

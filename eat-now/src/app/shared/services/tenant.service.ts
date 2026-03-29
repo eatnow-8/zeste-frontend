@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
 import { Tenant } from '../../common-library/model';
+import { ApiResponse, ApiPagingResponse } from '../../common-library/models/api-response.models';
 import { PreferenceService } from '../../common-library/services/preference.service';
 
 /**
@@ -27,7 +28,7 @@ export class TenantService {
      * @param tenant - Tenant data
      * @returns Observable of API response
      */
-    createTenant(tenant: Partial<Tenant>): Observable<any> {
+    createTenant(tenant: Partial<Tenant>): Observable<ApiResponse> {
         const payload = {
             requestObject: tenant
         };
@@ -39,7 +40,7 @@ export class TenantService {
      * @param tenant - Updated tenant data (must include id)
      * @returns Observable of API response
      */
-    updateTenant(tenant: Partial<Tenant> & { id: string }): Observable<any> {
+    updateTenant(tenant: Partial<Tenant> & { id: string }): Observable<ApiResponse> {
         const payload = {
             requestObject: tenant
         };
@@ -52,7 +53,7 @@ export class TenantService {
      * @param size - records per page
      * @returns Observable of API response
      */
-    getTenants(page: number, size: number): Observable<any> {
+    getTenants(page: number, size: number): Observable<ApiPagingResponse<Tenant>> {
         const payload = {
             preference: this.preferenceService.getPreferenceValue(),
             requestObject: {
@@ -68,7 +69,7 @@ export class TenantService {
      * @param id - Tenant ID
      * @returns Observable of API response
      */
-    getTenantById(id: string): Observable<any> {
+    getTenantById(id: string): Observable<ApiResponse<Tenant>> {
         const payload = {
             requestObject: {
                 id
@@ -84,7 +85,7 @@ export class TenantService {
      * @param size - Page size
      * @returns Observable of API response
      */
-    searchTenants(filters: any, page: number, size: number): Observable<any> {
+    searchTenants(filters: any, page: number, size: number): Observable<ApiPagingResponse<Tenant>> {
         const payload = {
             preference: this.preferenceService.getPreferenceValue(),
             requestObject: {

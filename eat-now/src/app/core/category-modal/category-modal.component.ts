@@ -35,16 +35,16 @@ import { MatInputModule } from '@angular/material/input';
   ]
 })
 export class CategoryModalComponent {
-  dataSource = new MatTableDataSource<any>();
+  dataSource = new MatTableDataSource<Categories>();
   dataObj = new Categories();
   @ViewChild('MenuForm')
   AreaForm!: NgForm;
   @ViewChild('TableForm') TableForm!: NgForm;
-  id: any;
+  id: string | null = null;
 
   constructor(
-    private dialogRef: MatDialogRef<MenuModalComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any,
+    private dialogRef: MatDialogRef<CategoryModalComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: { type: string; category?: Categories },
     public encryptservice: EncryptionService,
     public postService: ApiService
   ) {}
@@ -61,8 +61,9 @@ export class CategoryModalComponent {
 
   uploadedImage: string | ArrayBuffer | null = null;
 
-  uploadFile(event: any) {
-    const file = event.target.files[0];
+  uploadFile(event: Event) {
+    const target = event.target as HTMLInputElement;
+    const file = target?.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -72,15 +73,15 @@ export class CategoryModalComponent {
     }
   }
 
-  createCategory() {
+  createCategory(): void {
     const payload = {
       requestObject: {
         ...this.dataObj,
-        image: this.uploadedImage || '',
+        image: (this.uploadedImage as string) || '',
       }
     };
 
-    this.postService.doPost(APIPath.CREATE_CATEGORY, payload).subscribe((response: any) => {
+    this.postService.doPost<{ success: boolean; message: string }>(APIPath.CREATE_CATEGORY, payload).subscribe((response) => {
       if (response?.success) {
         this.dialogRef.close(payload.requestObject);
       }

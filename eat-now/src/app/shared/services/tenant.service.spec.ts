@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { TenantService } from './tenant.service';
 import { ApiService } from '../../common-library/services/api.service';
-import { PreferenceService } from '../../common-library/services/preference.service';
+import { PreferenceService, PreferenceType } from '../../common-library/services/preference.service';
+import { Tenant } from '../../common-library/model';
 import { of } from 'rxjs';
 
 describe('TenantService', () => {
@@ -9,18 +10,19 @@ describe('TenantService', () => {
   let apiServiceSpy: jasmine.SpyObj<ApiService>;
   let preferenceServiceSpy: jasmine.SpyObj<PreferenceService>;
 
-  const mockPreference = 'YOURS';
+  const mockPreference = PreferenceType.YOURS;
   const mockSuccessResponse = { success: true, data: {}, message: 'OK' };
 
-  const mockTenant = {
+  const mockTenant: Tenant = {
     id: 'tenant-001',
-    firstName: 'Alice',
-    lastName: 'Smith',
+    fullName: 'Alice Smith',
     email: 'alice@example.com',
-    mobileNumber: '9876543210',
+    phone: '9876543210',
     roomId: 'room-001',
     checkInDate: '2024-01-01',
-    stayType: 'MONTHLY'
+    stayType: 'MONTHLY',
+    rentAmount: 15000,
+    status: 'Active'
   };
 
   beforeEach(() => {
@@ -54,8 +56,8 @@ describe('TenantService', () => {
       jasmine.stringContaining('/tenants/create'),
       jasmine.objectContaining({
         requestObject: jasmine.objectContaining({
-          firstName: 'Alice',
-          lastName: 'Smith'
+          fullName: 'Alice Smith',
+          email: 'alice@example.com'
         })
       })
     );
@@ -99,7 +101,7 @@ describe('TenantService', () => {
     service.getTenants(0, 10).subscribe();
 
     const callArgs = apiServiceSpy.doPost.calls.mostRecent().args[1] as any;
-    expect(callArgs.preference).toBe('YOURS');
+    expect(callArgs.preference).toBe(PreferenceType.YOURS);
   });
 
   it('getTenants() should call getPreferenceValue()', () => {
@@ -152,7 +154,7 @@ describe('TenantService', () => {
     service.searchTenants({}, 0, 10).subscribe();
 
     const callArgs = apiServiceSpy.doPost.calls.mostRecent().args[1] as any;
-    expect(callArgs.preference).toBe('YOURS');
+    expect(callArgs.preference).toBe(PreferenceType.YOURS);
   });
 
   it('searchTenants() should return the API response', (done) => {
@@ -165,7 +167,7 @@ describe('TenantService', () => {
 
     service.searchTenants({}, 0, 10).subscribe(res => {
       expect(res.data.records.length).toBe(1);
-      expect(res.data.records[0].firstName).toBe('Alice');
+      expect(res.data.records[0].fullName).toBe('Alice Smith');
       done();
     });
   });

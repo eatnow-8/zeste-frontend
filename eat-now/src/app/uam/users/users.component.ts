@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { SelectionModel } from '@angular/cdk/collections';
 import { MatDialog } from '@angular/material/dialog';
@@ -12,7 +12,8 @@ import { ConfirmService } from '../../shared/services/confirm.service';
 @Component({
   selector: 'app-users',
   templateUrl: './users.component.html',
-  styleUrls: ['./users.component.scss']
+  styleUrls: ['./users.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UsersComponent implements OnInit, OnDestroy {
 
@@ -39,7 +40,8 @@ export class UsersComponent implements OnInit, OnDestroy {
     private snackBar: MatSnackBar,
     private dialog: MatDialog,
     private router: Router,
-    private confirmService: ConfirmService
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -53,11 +55,13 @@ export class UsersComponent implements OnInit, OnDestroy {
 
   loadUsers(): void {
     this.loading = true;
-
     this.uamService.getAllUsers(this.currentPage - 1, this.pageSize)
       .pipe(
         takeUntil(this.destroy$),
-        finalize(() => this.loading = false)
+        finalize(() => {
+          this.loading = false;
+          this.cdr.markForCheck();
+        })
       )
       .subscribe({
         next: (response) => {
@@ -65,6 +69,7 @@ export class UsersComponent implements OnInit, OnDestroy {
             this.users = response.data.content || [];
             this.totalItems = response.data.totalElements || 0;
             this.totalPages = response.data.totalPages || Math.ceil(this.totalItems / this.pageSize);
+            this.cdr.markForCheck();
           } else {
             this.snackBar.open(response.message || 'Failed to load users', 'Close', { duration: 3000 });
           }

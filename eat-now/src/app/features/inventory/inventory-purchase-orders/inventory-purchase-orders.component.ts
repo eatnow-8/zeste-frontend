@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { InventoryPurchaseOrdersModalComponent } from '../inventory-purchase-orders-modal/inventory-purchase-orders-modal.component';
 import { ConfirmService } from '../../../shared/services/confirm.service';
@@ -41,7 +41,8 @@ export interface PurchaseOrder {
 @Component({
   selector: 'app-inventory-purchase-orders',
   templateUrl: './inventory-purchase-orders.component.html',
-  styleUrl: './inventory-purchase-orders.component.scss'
+  styleUrl: './inventory-purchase-orders.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryPurchaseOrdersComponent implements OnInit {
   // Toolbar filters
@@ -61,7 +62,11 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
   public pagedOrders: PurchaseOrder[] = [];
   public displayedColumns: string[] = ['orderNumber', 'supplier', 'orderDate', 'expectedDate', 'items', 'total', 'status', 'actions'];
 
-  constructor(private dialog: MatDialog, private confirmService: ConfirmService) { }
+  constructor(
+    private dialog: MatDialog, 
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit(): void {
     // Seed suppliers
@@ -200,6 +205,7 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
     this.selectedStatusFilter = value;
     this.currentPage = 1;
     this.applyAllFilters();
+    this.cdr.markForCheck();
   }
 
   onFilter(): void {
@@ -227,18 +233,21 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
     this.pageSize = +size;
     this.currentPage = 1;
     this.updatePagedOrders();
+    this.cdr.markForCheck();
   }
 
   goToPage(page: number): void {
     if (page < 1 || page > this.totalPages) return;
     this.currentPage = page;
     this.updatePagedOrders();
+    this.cdr.markForCheck();
   }
 
   prevPage(): void {
     if (this.currentPage > 1) {
       this.currentPage--;
       this.updatePagedOrders();
+      this.cdr.markForCheck();
     }
   }
 
@@ -246,6 +255,7 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
     if (this.currentPage < this.totalPages) {
       this.currentPage++;
       this.updatePagedOrders();
+      this.cdr.markForCheck();
     }
   }
 
@@ -260,6 +270,7 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
       this.selectedStatusFilter
     );
     this.updatePagedOrders();
+    this.cdr.markForCheck();
   }
 
   private applyStatusFilter(
@@ -339,6 +350,7 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
           this.allOrders.push(newOrder);
           this.applyAllFilters();
           console.log('New Purchase Order Created:', newOrder);
+          this.cdr.markForCheck();
         }
       }
     );
@@ -375,6 +387,7 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
               ...updated
             };
             this.applyAllFilters();
+            this.cdr.markForCheck();
           }
         }
       }
@@ -386,6 +399,7 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
       if (confirmed) {
         this.allOrders = this.allOrders.filter(o => o.id !== order.id);
         this.applyAllFilters();
+        this.cdr.markForCheck();
       }
     });
   }
