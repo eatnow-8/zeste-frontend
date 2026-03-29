@@ -125,7 +125,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
       roles: ['SUPER_ADMIN', 'CEO'],
       items: [
         { title: 'NAV.CLIENTS', route: '/core/outlet-getAll' },
-        { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll' }
+        { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll' },
+        { title: 'NAV.BRANCHES', route: '/core/branches-management' }
       ]
     },
     {
