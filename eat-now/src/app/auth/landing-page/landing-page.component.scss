@@ -2,20 +2,20 @@
 // EXACT FINPAY LANDING PAGE REPLICA
 // ===================================
 
-// Design System Tokens – Pixel-accurate from screenshot
-$navy: #1A365D;
-$teal: #12B393;
-$dark-bg: #022C35;
-$premium-teal: #278E9B;
-$text-black: #060606;
-$text-dark: #0F172A;
-$text-gray: #71717A;
-$text-light-gray: #9CA3AF;
-$bg-white: #FFFFFF;
-$bg-light: #F8FAFC;
-$bg-card: #F1F5F9;
-$border-light: #E2E8F0;
-$border-input: #E5E7EB;
+// Design System Tokens – Pixel-accurate from brand guidelines
+$navy: var(--brand-primary);
+$teal: var(--brand-secondary);
+$dark-bg: var(--brand-primary-dark);
+$premium-teal: var(--brand-secondary-dark);
+$text-black: var(--text-color);
+$text-dark: var(--text-color);
+$text-gray: var(--text-secondary);
+$text-light-gray: var(--text-muted);
+$bg-white: var(--card-background);
+$bg-light: var(--bg-page);
+$bg-card: var(--slate-100);
+$border-light: var(--card-border);
+$border-input: var(--card-border);
 
 :host {
   display: block;

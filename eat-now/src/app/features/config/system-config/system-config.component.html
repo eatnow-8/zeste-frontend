@@ -554,7 +554,7 @@
                             <div class="emergency-box mb-4">
                                 <div class="d-flex align-items-center justify-content-between">
                                     <div class="d-flex align-items-center gap-3">
-                                        <div class="banner-icon" style="color: #0369a1;">
+                                        <div class="banner-icon" style="color: var(--brand-primary);">
                                             <mat-icon>g_translate</mat-icon>
                                         </div>
                                         <div>
@@ -588,7 +588,7 @@
 
                                 <!-- Add Language Selection Form -->
                                 <div class="emergency-box mb-4 bg-light border-dashed" *ngIf="showAddLangForm"
-                                    style="border: 2px dashed #cbd5e1; background: #f8fafc !important; animation: slideUp 0.3s ease-out;">
+                                    style="border: 2px dashed var(--card-border); background: var(--bg-page) !important; animation: slideUp 0.3s ease-out;">
                                     <div class="p-2">
                                         <label class="field-label mb-2" style="display: block;">Select Language to
                                             Add</label>
@@ -618,13 +618,13 @@
                                 <div class="languages-list">
                                     <div *ngFor="let lang of languageSettings.supportedLanguages"
                                         class="d-flex align-items-center justify-content-between p-3 border rounded-3 mb-2 bg-white"
-                                        style="border-color: #e2e8f0 !important;">
+                                        style="border-color: var(--card-border) !important;">
                                         <div class="d-flex align-items-center gap-3">
                                             <div class="lang-code-box"
-                                                style="width: 44px; height: 44px; background: #f1f5f9; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #475569; font-size: 13px;">
+                                                style="width: 44px; height: 44px; background: var(--slate-100); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text-secondary); font-size: 13px;">
                                                 {{lang.code | uppercase}}</div>
                                             <div>
-                                                <div class="fw-bold" style="color: #1e293b;">{{lang.name}}</div>
+                                                <div class="fw-bold" style="color: var(--text-color);">{{lang.name}}</div>
                                                 <div class="text-muted small" *ngIf="lang.isDefault">Primary System
                                                     Language</div>
                                                 <div class="text-muted small" *ngIf="!lang.isDefault">Secondary Language
@@ -632,8 +632,8 @@
                                             </div>
                                         </div>
                                         <div class="d-flex align-items-center gap-2">
-                                            <span [style.background]="lang.status === 'active' ? '#ecfdf5' : '#fff7ed'"
-                                                [style.color]="lang.status === 'active' ? '#059669' : '#d97706'"
+                                            <span [style.background]="lang.status === 'active' ? 'var(--status-success-bg)' : 'var(--status-warning-bg)'"
+                                                [style.color]="lang.status === 'active' ? 'var(--status-success-color)' : 'var(--status-warning-color)'"
                                                 style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">{{lang.status}}</span>
                                             <button mat-icon-button color="warn" *ngIf="!lang.isDefault"
                                                 (click)="removeLanguage(lang.code)">

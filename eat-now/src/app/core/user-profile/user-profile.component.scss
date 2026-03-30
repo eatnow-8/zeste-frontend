@@ -49,7 +49,7 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                color: #ffffff;
+                color: var(--button-text);
                 font-size: 26px;
                 font-weight: 700;
                 box-shadow: 0 6px 12px rgba(0, 43, 97, 0.15);
@@ -62,7 +62,7 @@
                 width: 26px;
                 height: 26px;
                 border-radius: 50%;
-                background: #ffffff;
+                background: var(--card-background);
                 border: 1px solid var(--card-border);
                 display: flex;
                 align-items: center;
@@ -74,7 +74,7 @@
 
                 &:hover {
                     background: var(--brand-primary);
-                    color: #ffffff;
+                    color: var(--button-text);
                     transform: scale(1.1);
                 }
 

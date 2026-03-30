@@ -55,8 +55,8 @@ mat-label.required::after {
 
 /* Upload Container */
 .upload-container {
-  background: var(--input-background, #fafafa);
-  border: 2px dashed var(--card-border, #e0e0e0);
+  background: var(--input-background);
+  border: 2px dashed var(--card-border);
   border-radius: 12px;
   padding: 24px;
   transition: all 0.3s ease;
@@ -64,7 +64,7 @@ mat-label.required::after {
 }
 
 .upload-container:hover {
-  border-color: var(--brand-primary, #1976d2);
+  border-color: var(--brand-primary);
   background: rgba(25, 118, 210, 0.04);
 }
 
@@ -89,7 +89,7 @@ mat-label.required::after {
 
 .desktop-upload .upload-icon-wrapper i {
   font-size: 36px;
-  color: var(--brand-primary, #1976d2);
+  color: var(--brand-primary);
 }
 
 .desktop-upload .upload-title {
@@ -125,8 +125,8 @@ mat-label.required::after {
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
-  background: var(--card-background, #fff);
-  border: 1px solid var(--card-border, #e0e0e0);
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -159,11 +159,11 @@ mat-label.required::after {
 }
 
 .mobile-upload .option-icon.file-icon {
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
 }
 
 .mobile-upload .option-icon.camera-icon {
-  background: linear-gradient(135deg, #11998e, #38ef7d);
+  background: linear-gradient(135deg, var(--status-success-color), var(--brand-secondary));
 }
 
 .mobile-upload .option-label {
@@ -203,7 +203,7 @@ mat-label.required::after {
     content: '';
     flex: 1;
     height: 1px;
-    background: var(--card-border, #e0e0e0);
+    background: var(--card-border);
     margin: 0 12px;
   }
 }
@@ -427,12 +427,13 @@ mat-label.required::after {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background: #ecfdf5; // Emerald-50
-    color: #10b981; // Emerald-500
+    background: var(--status-success-bg);
+    color: var(--status-success-color);
     padding: 0 16px;
     height: 46px;
     border-radius: 8px;
-    border: 1px solid #d1fae5; // Emerald-100
+    border: 1px solid var(--status-success-color);
+    opacity: 0.9;
     font-weight: 600;
     font-size: 14px;
     white-space: nowrap;

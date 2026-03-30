@@ -33,9 +33,9 @@ $tablet-breakpoint: 1024px;
   left: 260px; // Default sidenav width
   right: 0;
   height: $breadcrumb-height;
-  background: #ffffff; // Force white background for premium look
-  border-bottom: 1px solid var(--slate-100);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02); // Very subtle shadow
+  background: var(--card-background); // Force white background for premium look
+  border-bottom: 1px solid var(--card-border);
+  box-shadow: var(--shadow-sm); // Very subtle shadow
   z-index: 998;
   display: flex;
   align-items: center;
@@ -84,7 +84,7 @@ $tablet-breakpoint: 1024px;
 .breadcrumb-title {
   font-size: 19px; // Prominent size
   font-weight: 600; // Reduced from 700 to 600
-  color: #1e293b; // Slate 800 (Softer than Deep Navy)
+  color: var(--text-color); // Slate 800 (Softer than Deep Navy)
   margin: 0;
   padding-right: 16px;
   white-space: nowrap;
@@ -99,7 +99,7 @@ $tablet-breakpoint: 1024px;
 .breadcrumb-separator-line {
   width: 1px;
   height: 24px;
-  background-color: #cbd5e1; // Slate 200 (More visible separator)
+  background-color: var(--card-border); // Slate 200 (More visible separator)
   margin-right: 16px;
   flex-shrink: 0;
 
@@ -136,7 +136,7 @@ $tablet-breakpoint: 1024px;
 
 .breadcrumb-link {
   text-decoration: none;
-  color: #475569; // Slate 600 (Darker Slate for better visibility)
+  color: var(--text-secondary); // Slate 600 (Darker Slate for better visibility)
   font-size: 14.5px;
   font-weight: 500; // Medium
   transition: all 0.2s ease;
@@ -150,7 +150,7 @@ $tablet-breakpoint: 1024px;
 }
 
 .breadcrumb-current-item {
-  color: #1e293b; // Slate 800 (Balanced with title)
+  color: var(--text-color); // Slate 800 (Balanced with title)
   font-size: 14.5px;
   font-weight: 600; // Reduced from 700 to 600
   line-height: normal;
@@ -159,7 +159,7 @@ $tablet-breakpoint: 1024px;
 .breadcrumb-chevron {
   font-size: 15px; // Significant increase for "height"
   font-weight: 200; // Light and elegant
-  color: #64748b; // Slate 500 (More visible chevron)
+  color: var(--text-muted); // Slate 500 (More visible chevron)
   margin: 0 10px; // Reduced spacing
   display: flex;
   align-items: center;

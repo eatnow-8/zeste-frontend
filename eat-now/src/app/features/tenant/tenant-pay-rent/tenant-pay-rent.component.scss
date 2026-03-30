@@ -3,7 +3,7 @@
         background: linear-gradient(135deg, var(--brand-primary), var(--brand-primary-dark));
         border-radius: 28px;
         padding: 32px 24px;
-        color: #fff;
+        color: var(--button-text);
         margin-bottom: 24px;
         display: flex;
         flex-direction: column;
@@ -65,7 +65,7 @@
 
             &.pending {
                 background: rgba(255, 255, 255, 0.25);
-                color: #fff;
+                color: var(--button-text);
                 border: 1px solid rgba(255, 255, 255, 0.3);
             }
         }
@@ -202,12 +202,13 @@
         align-items: center;
         gap: 12px;
         padding: 16px;
-        background: rgba(14, 145, 119, 0.05);
-        border: 1px solid rgba(14, 145, 119, 0.1);
+        background: var(--status-success-bg);
+        border: 1px solid var(--status-success-color);
         border-radius: 16px;
-        color: #0e9177;
+        color: var(--status-success-color);
         font-size: 0.8125rem;
         font-weight: 500;
+        opacity: 0.9;
 
         i {
             font-size: 1.25rem;

@@ -4,8 +4,8 @@ $sidenav-width-tablet: 240px;
 $collapsed-width: 72px;
 $mobile-sidenav-width: 280px;
 $primary-color: var(--brand-primary);
-$active-bg: var(--brand-secondary-light, #f0fdfa);
-$active-text: var(--brand-secondary-dark, #0e9177);
+$active-bg: var(--brand-secondary-light);
+$active-text: var(--brand-secondary-dark);
 $hover-bg: var(--surface-hover);
 $border-color: var(--card-border);
 $text-primary: var(--text-color);
@@ -293,12 +293,12 @@ $desktop-breakpoint: 1280px;
   }
 
   &.active {
-    background-color: var(--brand-secondary-light, #f0fdfa) !important;
-    color: var(--brand-secondary-dark, #0e9177) !important;
+    background-color: var(--brand-secondary-light) !important;
+    color: var(--brand-secondary-dark) !important;
     font-weight: 600;
 
     i {
-      color: var(--brand-secondary-dark, #0e9177) !important;
+      color: var(--brand-secondary-dark) !important;
     }
   }
 }

@@ -73,18 +73,18 @@
 /* Confirm button variants */
 .btn-confirm-danger {
   background: var(--status-error-color);
-  color: #fff;
+  color: var(--button-text);
   &:hover { opacity: 0.88; }
 }
 
 .btn-confirm-warning {
   background: var(--status-warning-color);
-  color: #fff;
+  color: var(--button-text);
   &:hover { opacity: 0.88; }
 }
 
 .btn-confirm-info {
   background: var(--brand-primary);
-  color: #fff;
+  color: var(--button-text);
   &:hover { opacity: 0.88; }
 }

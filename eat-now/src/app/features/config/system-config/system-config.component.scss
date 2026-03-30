@@ -140,7 +140,7 @@
 
         .step-icon-box {
             background: var(--brand-primary);
-            color: #ffffff;
+            color: var(--button-text);
             border-color: var(--brand-primary);
         }
 
@@ -152,7 +152,7 @@
     &.completed {
         .step-icon-box {
             background: var(--brand-secondary);
-            color: #ffffff;
+            color: var(--button-text);
             border-color: var(--brand-secondary);
         }
 
@@ -377,7 +377,7 @@
 
             .card-icon-main {
                 background: var(--brand-primary);
-                color: #ffffff;
+                color: var(--button-text);
             }
 
             mat-card-title {
@@ -646,7 +646,7 @@
 
         .btn.btn-primary {
             background: var(--brand-primary) !important;
-            color: #ffffff !important;
+            color: var(--button-text) !important;
             padding: 0 24px;
 
             &:hover {

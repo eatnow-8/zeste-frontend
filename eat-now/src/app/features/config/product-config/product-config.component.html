@@ -255,12 +255,12 @@
                                     <div class="d-flex align-items-center gap-2 flex-grow-1 min-width-0">
                                         <!-- Bed icon for beds-management -->
                                         <div *ngIf="selectedSubItem === 'beds-management'"
-                                            class="item-icon-box" style="background:#fffbeb; color:#f59e0b;">
+                                            class="item-icon-box" style="background:var(--status-warning-bg); color:var(--status-warning-color);">
                                             <i class="bi bi-bed"></i>
                                         </div>
                                         <!-- Room icon for room-management -->
                                         <div *ngIf="selectedSubItem === 'room-management'"
-                                            class="item-icon-box" style="background:#f5f3ff; color:#8b5cf6;">
+                                            class="item-icon-box" style="background:var(--brand-secondary-light); color:var(--brand-secondary-dark);">
                                             <i class="bi bi-door-closed"></i>
                                         </div>
                                         <!-- Generic icon for others -->
@@ -300,7 +300,7 @@
                                     <div class="info-row f-13-r">
                                         <span class="info-label text-muted">Beds per room</span>
                                         <span class="info-value d-flex align-items-center gap-1">
-                                            <i class="bi bi-bed" style="color:#f59e0b;"></i> {{ element.extra }}
+                                            <i class="bi bi-bed" style="color:var(--status-warning-color);"></i> {{ element.extra }}
                                         </span>
                                     </div>
                                 </div>

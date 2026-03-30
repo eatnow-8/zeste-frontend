@@ -23,43 +23,43 @@
 }
 
 .badge-role-ceo {
-  background-color: #f0f4ff;
-  color: #3b82f6;
-  border-color: #dbeafe;
+  background-color: var(--status-info-bg);
+  color: var(--status-info-color);
+  border-color: var(--color-primary-100);
 }
 
 .badge-role-super-admin {
-  background-color: #f5f3ff;
-  color: #8b5cf6;
-  border-color: #ede9fe;
+  background-color: var(--brand-secondary-light);
+  color: var(--brand-secondary-dark);
+  border-color: var(--color-secondary-100);
 }
 
 .badge-role-admin {
-  background-color: #fff7ed;
-  color: #f59e0b;
-  border-color: #ffedd5;
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning-color);
+  border-color: var(--status-warning-bg);
 }
 
 .badge-role-manager {
-  background-color: #f0fdf4;
-  color: #22c55e;
-  border-color: #dcfce7;
+  background-color: var(--status-success-bg);
+  color: var(--status-success-color);
+  border-color: var(--status-success-bg);
 }
 
 .badge-role-user {
-  background-color: #f8fafc;
-  color: #64748b;
-  border-color: #e2e8f0;
+  background-color: var(--slate-100);
+  color: var(--slate-500);
+  border-color: var(--slate-200);
 }
 
 .badge-role-staff {
-  background-color: #ecfeff;
-  color: #06b6d4;
-  border-color: #cffafe;
+  background-color: var(--status-info-bg);
+  color: var(--color-primary-400);
+  border-color: var(--color-primary-100);
 }
 
 .badge-role-default {
-  background-color: #f9fafb;
-  color: #6b7280;
-  border-color: #f3f4f6;
+  background-color: var(--slate-100);
+  color: var(--slate-400);
+  border-color: var(--slate-200);
 }

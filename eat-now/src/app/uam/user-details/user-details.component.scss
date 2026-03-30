@@ -217,10 +217,10 @@
       }
 
       &.selected-row {
-        background-color: #EBF5FF !important;
+        background-color: var(--brand-primary-light) !important;
 
         &:hover {
-          background-color: #E1EFFE !important;
+          background-color: var(--slate-100) !important;
         }
       }
     }
@@ -276,7 +276,7 @@
     width: 100%;
 
     .mat-mdc-header-row {
-      background-color: #f8fafc; // Light gray header as in image
+      background-color: var(--bg-page); // Light gray header as in image
     }
 
     .mat-mdc-header-cell {

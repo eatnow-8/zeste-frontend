@@ -30,7 +30,7 @@
 
       &.active {
         background: var(--brand-primary);
-        color: #fff;
+        color: var(--button-text);
       }
     }
   }
@@ -181,14 +181,14 @@
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            border: 1px solid #fff;
+            border: 1px solid var(--card-background);
 
             &.veg {
-              background: #10b981;
+              background: var(--status-success-color);
             }
 
             &.non-veg {
-              background: #ef4444;
+              background: var(--status-error-color);
             }
           }
         }
@@ -233,7 +233,7 @@
           .badge {
             padding: 2px 8px;
             background: var(--brand-primary);
-            color: #fff;
+            color: var(--button-text);
             font-size: 0.625rem;
             border-radius: 4px;
           }

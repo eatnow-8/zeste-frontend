@@ -104,12 +104,12 @@
    ======================================== */
 
 .status-pending {
-  background: rgba(245, 158, 11, 0.2);
-  color: #f59e0b;
+  background: var(--status-warning-bg);
+  color: var(--status-warning-color);
 }
 
 .status-pending .status-dot {
-  background: #f59e0b;
+  background: var(--status-warning-color);
 }
 
 /* ========================================
@@ -144,7 +144,7 @@
   padding: 4px 12px;
   border-radius: 7px;
   background: var(--brand-primary);
-  color: #ffffff;
+  color: var(--button-text);
   border: none;
   font-size: 12px;
   font-weight: 600;
@@ -157,7 +157,7 @@
   i { font-size: 13px; }
 
   &:active {
-    background: var(--brand-primary-dark, #001f4d);
+    background: var(--brand-primary-dark);
   }
 }
 
@@ -269,9 +269,9 @@
   .chip-dot {
     font-size: 7px;
 
-    &--active   { color: #22c55e; }
-    &--inactive { color: #ef4444; }
-    &--pending  { color: #f59e0b; }
+    &--active   { color: var(--status-success-color); }
+    &--inactive { color: var(--status-error-color); }
+    &--pending  { color: var(--status-warning-color); }
   }
 
   .chip-remove {
