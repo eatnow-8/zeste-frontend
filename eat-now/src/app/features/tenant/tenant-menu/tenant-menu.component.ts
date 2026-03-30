@@ -1,6 +1,12 @@
 // tenant-menu.component.ts
 import { ChangeDetectionStrategy, Component, OnInit, OnDestroy } from '@angular/core';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, firstValueFrom } from 'rxjs';
+import { HostelMenuService } from '../../../core/menu/services/hostel-menu.service';
+import { MenuItemService } from '../../../core/menu/services/menu-item.service';
+import { MealTypeService } from '../../../core/menu/services/meal-type.service';
+import { FileService } from '../../../shared/services/file.service';
+import { DomSanitizer } from '@angular/platform-browser';
+import { ChangeDetectorRef } from '@angular/core';
 
 interface MenuItem {
   id: string;
@@ -66,6 +72,15 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
   // Default image
   defaultImage = 'assets/images/default-food.jpg';
 
+  constructor(
+    private hostelMenuService: HostelMenuService,
+    private menuItemService: MenuItemService,
+    private mealTypeService: MealTypeService,
+    private fileService: FileService,
+    private sanitizer: DomSanitizer,
+    private cdr: ChangeDetectorRef
+  ) { }
+
   ngOnInit(): void {
     this.loadTodayMenus();
     this.loadWeeklyMenus();
@@ -80,207 +95,120 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  loadTodayMenus(): void {
+  async loadTodayMenus() {
     this.isLoading = true;
+    try {
+      const res: any = await firstValueFrom(this.hostelMenuService.listMenu(0, 100));
+      if (res && res.success && res.data) {
+        const records = res.data.records || [];
+        
+        // Fetch meal types and items for mapping
+        const mealTypesRes: any = await firstValueFrom(this.mealTypeService.listMealType(0, 100));
+        const allMealTypes = mealTypesRes?.data?.records || [];
 
-    // Simulated API call - Replace with actual service
-    setTimeout(() => {
-      this.todayMenus = this.getMockTodayMenus();
+        const mappedMenus = await Promise.all(records.map(async (rec: any) => {
+          // Get items for this menu
+          const items = await this.fetchMenuItems(rec.itemIds);
+          
+          return {
+            id: rec.id,
+            mealType: allMealTypes.find((t: any) => t.id === rec.mealTypeId)?.name || 'Unknown',
+            date: rec.menuDate ? new Date(rec.menuDate) : undefined,
+            dayOfWeek: this.mapDayOfWeekToNumber(rec.dayOfWeek),
+            serveFrom: rec.fromTime?.substring(0, 5),
+            serveTo: rec.tillTime?.substring(0, 5),
+            status: rec.active ? 'AVAILABLE' : 'COMPLETED',
+            items: items,
+            menuMode: rec.menuType === 'WEEKLY' ? 'DAY_OF_WEEK' : 'DATE',
+            recurrence: rec.menuType
+          } as Menu;
+        }));
+
+        const today = new Date().toDateString();
+        this.todayMenus = mappedMenus.filter(m => {
+          if (m.menuMode === 'DATE') {
+            return m.date?.toDateString() === today;
+          }
+          return m.dayOfWeek === this.currentDayOfWeek;
+        });
+
+        this.weeklyMenus = mappedMenus.filter(m => m.menuMode === 'DAY_OF_WEEK');
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      }
+    } catch (error) {
+      console.error('Failed to load menus:', error);
       this.isLoading = false;
-    }, 800);
+      this.cdr.markForCheck();
+    }
+  }
+
+  private async fetchMenuItems(itemIds: string[]): Promise<MenuItem[]> {
+    if (!itemIds || itemIds.length === 0) return [];
+    
+    // In a real scenario, we might want an 'findByIds' endpoint. 
+    // For now, we list all and filter or fetch one by one.
+    try {
+      const itemsRes: any = await firstValueFrom(this.menuItemService.listMenuItem(0, 1000));
+      const allItems = itemsRes?.data?.records || [];
+      const filtered = allItems.filter((i: any) => itemIds.includes(i.id));
+
+      const mappedItems = await Promise.all(filtered.map(async (i: any) => {
+        let imageUrl = i.imageUrl;
+        if (imageUrl && !imageUrl.startsWith('data:') && !imageUrl.startsWith('http')) {
+          try {
+            const fileRes: any = await firstValueFrom(this.fileService.downloadFile(imageUrl));
+            if (fileRes?.success && fileRes?.data?.content) {
+              imageUrl = `data:image/png;base64,${fileRes.data.content}`;
+            }
+          } catch (e) {
+            console.warn('Failed to download image', e);
+          }
+        }
+
+        return {
+          id: i.id,
+          itemName: i.itemNameEn,
+          description: i.descriptionEn,
+          itemType: i.itemType,
+          imageUrl: imageUrl,
+          status: i.available ? 'AVAILABLE' : 'COMPLETED'
+        } as MenuItem;
+      }));
+
+      return mappedItems;
+    } catch (e) {
+      console.error('Failed to fetch menu items:', e);
+      return [];
+    }
+  }
+
+  private mapDayOfWeekToNumber(day: string): number {
+    const days: any = {
+      'SUNDAY': 0, 'MONDAY': 1, 'TUESDAY': 2, 'WEDNESDAY': 3,
+      'THURSDAY': 4, 'FRIDAY': 5, 'SATURDAY': 6
+    };
+    return days[day?.toUpperCase()] ?? 0;
   }
 
   loadWeeklyMenus(): void {
-    this.weeklyMenus = this.getMockWeeklyMenus();
+    // Already handled in loadTodayMenus in this implementation
   }
 
-  getMockTodayMenus(): Menu[] {
-    return [
-      {
-        id: '1',
-        mealType: 'Breakfast',
-        date: new Date(),
-        serveFrom: '07:00',
-        serveTo: '10:00',
-        status: 'AVAILABLE',
-        menuMode: 'DATE',
-        items: [
-          {
-            id: 'i1',
-            itemName: 'Idli Sambhar',
-            description: 'Soft steamed rice cakes with lentil curry',
-            itemType: 'VEG',
-            imageUrl: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=400',
-            status: 'AVAILABLE'
-          },
-          {
-            id: 'i2',
-            itemName: 'Masala Dosa',
-            description: 'Crispy rice crepe with potato filling',
-            itemType: 'VEG',
-            imageUrl: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=400',
-            status: 'AVAILABLE'
-          },
-          {
-            id: 'i3',
-            itemName: 'Coffee',
-            description: 'Hot filter coffee',
-            itemType: 'VEG',
-            status: 'AVAILABLE'
-          }
-        ]
-      },
-      {
-        id: '2',
-        mealType: 'Lunch',
-        date: new Date(),
-        serveFrom: '12:30',
-        serveTo: '15:00',
-        status: 'AVAILABLE',
-        menuMode: 'DATE',
-        items: [
-          {
-            id: 'i4',
-            itemName: 'Dal Tadka',
-            description: 'Tempered yellow lentils',
-            itemType: 'VEG',
-            imageUrl: 'https://images.unsplash.com/photo-1546833998-877b37c2e5c6?w=400',
-            status: 'AVAILABLE'
-          },
-          {
-            id: 'i5',
-            itemName: 'Chicken Curry',
-            description: 'Spicy chicken curry with gravy',
-            itemType: 'NON_VEG',
-            imageUrl: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400',
-            status: 'AVAILABLE'
-          },
-          {
-            id: 'i6',
-            itemName: 'Jeera Rice',
-            description: 'Cumin flavored basmati rice',
-            itemType: 'VEG',
-            status: 'AVAILABLE'
-          },
-          {
-            id: 'i7',
-            itemName: 'Chapati',
-            description: 'Whole wheat flatbread',
-            itemType: 'VEG',
-            status: 'AVAILABLE'
-          },
-          {
-            id: 'i8',
-            itemName: 'Curd',
-            description: 'Fresh yogurt',
-            itemType: 'VEG',
-            status: 'AVAILABLE'
-          }
-        ]
-      },
-      {
-        id: '3',
-        mealType: 'Dinner',
-        date: new Date(),
-        serveFrom: '19:30',
-        serveTo: '22:00',
-        status: 'AVAILABLE',
-        menuMode: 'DATE',
-        items: [
-          {
-            id: 'i9',
-            itemName: 'Paneer Butter Masala',
-            description: 'Cottage cheese in creamy tomato gravy',
-            itemType: 'VEG',
-            imageUrl: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=400',
-            status: 'AVAILABLE'
-          },
-          {
-            id: 'i10',
-            itemName: 'Naan',
-            description: 'Leavened flatbread',
-            itemType: 'VEG',
-            status: 'AVAILABLE'
-          },
-          {
-            id: 'i11',
-            itemName: 'Mixed Vegetable',
-            description: 'Seasonal vegetables curry',
-            itemType: 'VEG',
-            status: 'AVAILABLE'
-          }
-        ]
-      }
-    ];
-  }
-
-  getMockWeeklyMenus(): Menu[] {
-    return [
-      {
-        id: 'w1',
-        mealType: 'Breakfast',
-        dayOfWeek: 1, // Monday
-        serveFrom: '07:00',
-        serveTo: '10:00',
-        status: 'AVAILABLE',
-        menuMode: 'DAY_OF_WEEK',
-        items: [
-          {
-            id: 'wi1',
-            itemName: 'Poha',
-            description: 'Flattened rice with spices',
-            itemType: 'VEG',
-            status: 'AVAILABLE'
-          },
-          {
-            id: 'wi2',
-            itemName: 'Tea',
-            description: 'Hot masala tea',
-            itemType: 'VEG',
-            status: 'AVAILABLE'
-          }
-        ]
-      },
-      {
-        id: 'w2',
-        mealType: 'Lunch',
-        dayOfWeek: 1,
-        serveFrom: '12:30',
-        serveTo: '15:00',
-        status: 'AVAILABLE',
-        menuMode: 'DAY_OF_WEEK',
-        items: [
-          {
-            id: 'wi3',
-            itemName: 'Rajma Curry',
-            description: 'Red kidney beans curry',
-            itemType: 'VEG',
-            status: 'AVAILABLE'
-          },
-          {
-            id: 'wi4',
-            itemName: 'Rice',
-            description: 'Steamed basmati rice',
-            itemType: 'VEG',
-            status: 'AVAILABLE'
-          }
-        ]
-      }
-    ];
+  refreshMenus(): void {
+    this.loadTodayMenus();
   }
 
   // View mode changes
   changeViewMode(mode: 'today' | 'week' | 'calendar'): void {
     this.viewMode = mode;
-
-    if (mode === 'today') {
-      this.loadTodayMenus();
-    }
+    this.loadTodayMenus();
   }
 
   // Filter
   filterByMealType(mealType: string): void {
     this.selectedMealFilter = mealType;
+    this.cdr.markForCheck();
   }
 
   getFilteredMenus(menus: Menu[]): Menu[] {
@@ -318,7 +246,7 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
   }
 
   getItemTypeClass(itemType: string): string {
-    return itemType.toLowerCase().replace('_', '-');
+    return (itemType || '').toLowerCase().replace('_', '-');
   }
 
   getItemTypeDot(itemType: string): string {
@@ -329,14 +257,11 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
     if (menu.status !== 'AVAILABLE') return false;
 
     if (menu.menuMode === 'DATE') {
-      // Check if menu is for today
       const today = new Date();
       const menuDate = menu.date ? new Date(menu.date) : null;
       if (!menuDate) return false;
-
       return menuDate.toDateString() === today.toDateString();
     }
-
     return true;
   }
 
@@ -355,7 +280,6 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
 
       return currentTime >= fromTime && currentTime <= toTime;
     }
-
     return false;
   }
 
@@ -376,18 +300,12 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
       if (currentTime >= fromTime && currentTime <= toTime) return 'serving';
       return 'completed';
     }
-
     return 'upcoming';
   }
 
   getDayLabel(dayValue: number): string {
     const day = this.daysOfWeek.find(d => d.value === dayValue);
     return day ? day.label : '';
-  }
-
-  refreshMenus(): void {
-    this.loadTodayMenus();
-    this.loadWeeklyMenus();
   }
 
   trackByMenuId(index: number, menu: Menu): string {

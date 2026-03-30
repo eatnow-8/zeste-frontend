@@ -80,4 +80,25 @@ export class StaffService {
     };
     return this.apiService.doPost(APIPath.STAFF_SEARCH, payload);
   }
+
+  sendOtp(email: string, purpose: string = 'STAFF_EMAIL_VERIFY'): Observable<any> {
+    const payload = {
+      requestObject: {
+        email: email,
+        purpose: purpose
+      }
+    };
+    return this.apiService.doPost(APIPath.OTP_SEND, payload);
+  }
+
+  validateOtp(email: string, otp: string, purpose: string = 'STAFF_EMAIL_VERIFY'): Observable<any> {
+    const payload = {
+      requestObject: {
+        email: email,
+        purpose: purpose,
+        otp: otp
+      }
+    };
+    return this.apiService.doPost(APIPath.OTP_VALIDATE, payload);
+  }
 }
