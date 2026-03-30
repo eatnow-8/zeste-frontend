@@ -10,6 +10,8 @@ import { firstValueFrom } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import { DatePipe } from '@angular/common';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import { DomSanitizer } from '@angular/platform-browser';
+import { FileService } from '../../shared/services/file.service';
 
 export type MenuRecurrence = 'ONE_TIME' | 'DAILY' | 'WEEKLY' | 'MONTHLY';
 export type MenuStatus = 'AVAILABLE' | 'COMPLETED';
@@ -25,6 +27,7 @@ export interface MenuItem {
   itemType: ItemType;
   isAvailable: boolean;
   imageUrl?: string;
+  originalImageUrl?: string;
 }
 
 export interface DayOfWeekOption {
@@ -154,9 +157,11 @@ export class MenuListComponent implements OnInit {
     private hostelMenuService: HostelMenuService,
     private menuItemService: MenuItemService,
     private mealTypeService: MealTypeService,
+    private fileService: FileService,
     private apiService: ApiService,
     private datePipe: DatePipe,
     private confirmService: ConfirmService,
+    private sanitizer: DomSanitizer,
     private cdr: ChangeDetectorRef
   ) { }
 
@@ -230,8 +235,11 @@ export class MenuListComponent implements OnInit {
           mealType: rec.mealTypeName || 'Not Assigned',
           itemType: rec.itemType,
           isAvailable: rec.active,
+          originalImageUrl: rec.imageUrl,
           imageUrl: rec.imageUrl
         }));
+        // Load actual image data for each item
+        this.downloadImagesForItems(this.allMenuItems);
       }
 
       // 2. Load Published Menus
@@ -244,6 +252,24 @@ export class MenuListComponent implements OnInit {
       this.isLoading = false;
       this.applyFilters();
       this.cdr.markForCheck();
+    }
+  }
+
+  async downloadImagesForItems(items: MenuItem[]) {
+    for (const item of items) {
+      if (!item.imageUrl || item.imageUrl.startsWith('data:') || item.imageUrl.startsWith('blob:') || item.imageUrl.startsWith('http')) {
+        continue;
+      }
+
+      try {
+        const res: any = await firstValueFrom(this.fileService.downloadFile(item.imageUrl));
+        if (res && res.success && res.data && res.data.content) {
+          item.imageUrl = `data:image/png;base64,${res.data.content}`;
+          this.cdr.markForCheck();
+        }
+      } catch (error) {
+        console.error(`Failed to download image for ${item.itemName}:`, error);
+      }
     }
   }
 
