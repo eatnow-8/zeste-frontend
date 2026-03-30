@@ -57,6 +57,16 @@
           </mat-expansion-panel-header>
 
           <div class="p-3">
+            <!-- Select All Checkbox -->
+            <div class="select-all-container">
+              <mat-checkbox 
+                [checked]="isAllSelected(group.module)"
+                [indeterminate]="isIndeterminate(group.module)"
+                (change)="toggleSelectAll(group.module, $event.checked)">
+                <span class="select-all-text">Select All Module Privileges</span>
+              </mat-checkbox>
+            </div>
+
             <div class="privileges-grid">
               <div class="privilege-item" *ngFor="let p of group.privileges; trackBy: trackByPrivilege">
                 <mat-checkbox [checked]="isSelected(p.privilegeId)"

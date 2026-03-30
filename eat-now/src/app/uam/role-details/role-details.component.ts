@@ -151,6 +151,35 @@ export class RoleDetailsComponent implements OnInit {
   onPermissionChange(id: string, checked: boolean): void {
     if (checked) this.permissionsSelection.add(id);
     else this.permissionsSelection.delete(id);
+    this.cdr.markForCheck();
+  }
+
+  // Select All Logic
+  isAllSelected(moduleName: string): boolean {
+    const group = this.groupedPrivileges.find(g => g.module === moduleName);
+    if (!group || group.privileges.length === 0) return false;
+    return group.privileges.every(p => this.permissionsSelection.has(p.privilegeId));
+  }
+
+  isIndeterminate(moduleName: string): boolean {
+    const group = this.groupedPrivileges.find(g => g.module === moduleName);
+    if (!group || group.privileges.length === 0) return false;
+    const selectedCount = group.privileges.filter(p => this.permissionsSelection.has(p.privilegeId)).length;
+    return selectedCount > 0 && selectedCount < group.privileges.length;
+  }
+
+  toggleSelectAll(moduleName: string, checked: boolean): void {
+    const group = this.groupedPrivileges.find(g => g.module === moduleName);
+    if (!group) return;
+
+    group.privileges.forEach(p => {
+      if (checked) {
+        this.permissionsSelection.add(p.privilegeId);
+      } else {
+        this.permissionsSelection.delete(p.privilegeId);
+      }
+    });
+    this.cdr.markForCheck();
   }
 
   // Actions
