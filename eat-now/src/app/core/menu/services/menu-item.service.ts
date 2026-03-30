@@ -39,7 +39,9 @@ export class MenuItemService {
      * @param menuItem MenuItem data with ID
      */
     updateMenuItem(menuItem: Partial<MenuItemRequest>): Observable<any> {
-        const request = { requestObject: menuItem };
+        // According to API contract, 'available' should not be sent in update payload
+        const { available, ...updateData } = menuItem;
+        const request = { requestObject: updateData };
         return this.apiService.doPost(APIPath.MENU_ITEM_UPDATE, request);
     }
 
