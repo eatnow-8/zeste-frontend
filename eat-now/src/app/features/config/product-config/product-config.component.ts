@@ -64,7 +64,7 @@ export class ProductConfigComponent implements OnInit {
             items: [
                 { id: 'floors-management', label: 'Floors', icon: 'bi-layers', color: '#6366f1', bgColor: '#eef2ff' },
                 { id: 'room-type-management', label: 'Room Types', icon: 'bi-house-gear', color: '#10b981', bgColor: '#ecfdf5' },
-                { id: 'beds-management', label: 'Beds', icon: 'bi-bed', color: '#f59e0b', bgColor: '#fffbeb' },
+                { id: 'beds-management', label: 'Beds', icon: 'bed', color: '#f59e0b', bgColor: '#fffbeb' },
                 { id: 'amenities-management', label: 'Amenities', icon: 'bi-stars', color: '#f43f5e', bgColor: '#fff1f2' },
                 { id: 'room-management', label: 'Room Details', icon: 'bi-door-closed', color: '#8b5cf6', bgColor: '#f5f3ff' }
             ]

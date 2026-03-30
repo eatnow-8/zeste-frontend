@@ -46,7 +46,8 @@
         <div class="d-flex gap-3 overflow-auto pb-3 custom-scrollbar">
             <button *ngFor="let section of configSections" (click)="setActiveSection(section.id)" class="tab-btn"
                 [class.active]="activeSection === section.id">
-                <i class="bi {{section.icon}} me-2"></i>
+                <mat-icon *ngIf="section.icon && !section.icon.startsWith('bi-')" class="me-2">{{section.icon}}</mat-icon>
+                <i *ngIf="section.icon.startsWith('bi-')" class="bi {{section.icon}} me-2"></i>
                 <span>{{section.label || section.title}}</span>
             </button>
         </div>
@@ -67,7 +68,8 @@
                                 <mat-card-content class="w-100 p-0">
                                     <div class="sub-icon-box mb-2" [style.color]="item.color"
                                         [style.background-color]="item.bgColor">
-                                        <i class="bi" [ngClass]="item.icon"></i>
+                                        <mat-icon *ngIf="!item.icon.startsWith('bi-')">{{item.icon}}</mat-icon>
+                                        <i *ngIf="item.icon.startsWith('bi-')" class="bi" [ngClass]="item.icon"></i>
                                     </div>
                                     <h3 class="f-16-b mb-1">{{item.label}}</h3>
                                     <p class="f-12-r text-muted mb-2">Manage and update all {{item.label}} records.</p>
@@ -97,7 +99,8 @@
                                 <div class="d-flex align-items-center">
                                     <div class="sum-icon me-3" [style.color]="currentSubItem?.color"
                                         [style.background-color]="currentSubItem?.bgColor">
-                                        <i class="bi" [ngClass]="currentSubItemIcon"></i>
+                                        <mat-icon *ngIf="currentSubItemIcon && !currentSubItemIcon.startsWith('bi-')">{{currentSubItemIcon}}</mat-icon>
+                                        <i *ngIf="currentSubItemIcon?.startsWith('bi-')" class="bi" [ngClass]="currentSubItemIcon"></i>
                                     </div>
                                     <div class="sum-details">
                                         <p class="f-12-r text-muted mb-0">Total {{currentSubItemLabel}}</p>
@@ -256,7 +259,7 @@
                                         <!-- Bed icon for beds-management -->
                                         <div *ngIf="selectedSubItem === 'beds-management'"
                                             class="item-icon-box" style="background:var(--status-warning-bg); color:var(--status-warning-color);">
-                                            <i class="bi bi-bed"></i>
+                                            <mat-icon>bed</mat-icon>
                                         </div>
                                         <!-- Room icon for room-management -->
                                         <div *ngIf="selectedSubItem === 'room-management'"
@@ -268,7 +271,8 @@
                                             class="item-icon-box"
                                             [style.background]="currentSubItem?.bgColor"
                                             [style.color]="currentSubItem?.color">
-                                            <i class="bi" [ngClass]="currentSubItemIcon"></i>
+                                            <mat-icon *ngIf="currentSubItemIcon && !currentSubItemIcon.startsWith('bi-')">{{currentSubItemIcon}}</mat-icon>
+                                            <i *ngIf="currentSubItemIcon?.startsWith('bi-')" class="bi" [ngClass]="currentSubItemIcon"></i>
                                         </div>
                                         <div class="flex-grow-1 min-width-0">
                                             <ng-container *ngIf="selectedSubItem === 'beds-management'">
@@ -300,7 +304,7 @@
                                     <div class="info-row f-13-r">
                                         <span class="info-label text-muted">Beds per room</span>
                                         <span class="info-value d-flex align-items-center gap-1">
-                                            <i class="bi bi-bed" style="color:var(--status-warning-color);"></i> {{ element.extra }}
+                                            <mat-icon style="color:var(--status-warning-color); font-size: 18px; width: 18px; height: 18px;">bed</mat-icon> {{ element.extra }}
                                         </span>
                                     </div>
                                 </div>
