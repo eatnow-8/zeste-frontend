@@ -3,7 +3,7 @@
   <div class="banner-content">
     <img src="assets/icons/icon-72x72.png" alt="Logo" class="mini-logo">
     <div class="text">
-      <strong>Zeste Enterprise</strong>
+      <strong>OneHostel </strong>
       <span>Install app for a better experience</span>
     </div>
   </div>
@@ -18,8 +18,7 @@
   [class.tenant-mode]="isTenantView && showMainLayout">
 
   <!-- Admin Sidenav (slide-in overlay on mobile, fixed rail on desktop) -->
-  <app-sidenav *ngIf="showMainLayout && !isTenantView" [isCollapsed]="sidebarCollapsed"
-    (toggle)="onSidebarToggle()">
+  <app-sidenav *ngIf="showMainLayout && !isTenantView" [isCollapsed]="sidebarCollapsed" (toggle)="onSidebarToggle()">
   </app-sidenav>
 
   <!-- Main Content Area -->

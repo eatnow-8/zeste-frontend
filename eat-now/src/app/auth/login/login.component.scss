@@ -18,16 +18,16 @@
   top: 0;
   left: 0;
   bottom: 0;
-  width: 50vw;
+  width: 62vw;
   background: var(--brand-primary);
   /* #1A365D */
-  clip-path: polygon(0 0, 75% 0, 60% 100%, 0 100%);
+  clip-path: polygon(0 0, 82% 0, 68% 100%, 0 100%);
   z-index: 0;
 }
 
 /* LEFT HERO ------------------------------------------------------ */
 .hero-wrapper {
-  flex: 0 0 40%;
+  flex: 0 0 45%;
   position: relative;
   z-index: 1;
   display: flex;

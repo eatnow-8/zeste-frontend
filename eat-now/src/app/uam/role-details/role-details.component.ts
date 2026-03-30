@@ -125,8 +125,10 @@ export class RoleDetailsComponent implements OnInit {
       let moduleName = 'General';
 
       if (parts.length >= 4) {
-        // e.g. PRIV, POST, MODA, MODB, ACTION
-        moduleName = parts.slice(2, -1).join(' ').replace(/_/g, ' ');
+        // e.g. PRIV_POST_ZESTECORE_ONBOARDING_GET -> ONEHOSTEL CORE ONBOARDING
+        moduleName = parts.slice(2, -1).join(' ').replace(/_/g, ' ')
+          .replace(/ZESTECORE/gi, 'OneHostel Core')
+          .replace(/ZESTE/gi, 'OneHostel');
       }
 
       if (!groups[moduleName]) groups[moduleName] = [];
