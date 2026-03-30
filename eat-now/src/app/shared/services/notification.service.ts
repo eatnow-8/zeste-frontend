@@ -45,35 +45,68 @@ export class NotificationService implements OnDestroy {
   }
 
   private initWebSocket() {
+    if (!this.userName) return;
+
     try {
+      // Prevent duplicate activation
+      if (this.stompClient && this.stompClient.active) {
+        console.log('WebSocket already active for:', this.userName);
+        return;
+      }
+
+      // Deactivate existing if any stale instance exists
+      if (this.stompClient) {
+        this.stompClient.deactivate();
+      }
+
       this.stompClient = new Client({
-        webSocketFactory: () => new SockJS(environment.wsBaseUrl),
-        debug: (msg: string) => console.log('STOMP DEBUG:', msg),
-        reconnectDelay: 5000,
+        // Priority change: use native WebSockets to bypass SockJS CORS/Gateway issues
+        brokerURL: environment.wsBaseUrl.replace('http', 'ws'),
+        debug: (msg: string) => {
+          // Keep console clean: only log essential connection info
+          if (msg.includes('CONNECTED') || msg.includes('ERROR')) {
+            console.log('STOMP INFO:', msg);
+          }
+        },
+        reconnectDelay: 10000, // Increase delay to reduce console noise during outages
         heartbeatIncoming: 4000,
         heartbeatOutgoing: 4000,
         connectHeaders: {
           'ngrok-skip-browser-warning': 'true'
+        },
+        onWebSocketError: (event) => {
+          // Log only once as a single warning to keep console clean
+          console.warn('📡 Notification WebSocket currently unavailable. Service will retry automatically.');
+        },
+        onWebSocketClose: () => {
+          // No log here to prevent continuous retry spam in console
         }
       });
 
-      console.log('Attempting WebSocket connection via ngrok for userName:', this.userName);
+      console.log(`🔗 Initializing WebSocket for user: [${this.userName}]`);
 
       this.stompClient.onConnect = (frame: any) => {
-        console.log('✅ Connected to STOMP Broker. Frame:', frame);
-        const path = `/topic/notifications/${this.userName || ''}`;
-        console.log('Subscribing to:', path);
+        console.log('✅ WebSocket Connected Successfully');
+        
+        // Subscribe to user-specific notification topic
+        const path = `/topic/notifications/${this.userName}`;
+        console.log(`📡 Subscribing to topic: ${path}`);
+        
         this.stompClient.subscribe(path, (message: any) => {
-          console.log('📩 Notification Body:', message.body);
           if (message.body) {
-            this.handleIncomingNotification(JSON.parse(message.body));
+            console.log('📩 New Notification Received:', message.body);
+            try {
+              this.handleIncomingNotification(JSON.parse(message.body));
+            } catch (err) {
+              console.error('Error parsing notification body:', err);
+            }
           }
         });
       };
 
       this.stompClient.onStompError = (frame: any) => {
-        console.error('❌ STOMP error', frame.headers['message']);
-        console.log('STOMP details', frame.body);
+        console.error('❌ STOMP Protocol Error:', frame.headers['message']);
+        console.log('Error Details:', frame.body);
       };
 
       this.stompClient.activate();

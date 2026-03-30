@@ -7,6 +7,7 @@ import { ComplaintService } from '../../../shared/services/complaint.service';
 import { Complaint } from '../../../common-library/model';
 import { ApiService } from '../../../common-library/services/api.service';
 import { ConfirmService } from '../../../shared/services/confirm.service';
+import { NotificationService } from '../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-complaints-management',
@@ -35,6 +36,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
     private complaintService: ComplaintService,
     private apiService: ApiService,
     private confirmService: ConfirmService,
+    private notificationService: NotificationService,
     private cdr: ChangeDetectorRef
   ) { }
 
@@ -185,6 +187,20 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
           next: (res) => {
             if (res.success) {
               this.apiService.openSnackBar('Complaint created successfully', 'SUCCESS');
+              
+              // Trigger WebSocket Notifications for Assigned Admins/Owners
+              if (res.data && res.data.assignedUsernames) {
+                res.data.assignedUsernames.forEach((receiver: string) => {
+                  this.notificationService.sendManualNotification({
+                    clientId: res.data.clientId,
+                    receiverId: receiver.toLowerCase(),
+                    title: 'New Complaint Reported',
+                    message: `New complaint #${res.data.complaintNumber} reported by ${res.data.raisedByUsername} for room ${res.data.roomNumber}`,
+                    type: 'info'
+                  }).subscribe();
+                });
+              }
+
               this.loadComplaints();
             } else {
               this.apiService.openSnackBar(res.message || 'Failed to create complaint', 'ERROR');
