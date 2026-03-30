@@ -164,8 +164,8 @@
   }
 
   .mat-expansion-panel-header {
-    background: var(--brand-primary-light) !important; // Light blue matching user image
-    border-bottom: 1px solid transparent; // Hidden by default
+    background: var(--brand-primary) !important;
+    border-bottom: 1px solid transparent;
     height: 54px !important;
     padding: 0 24px;
     border-radius: 8px !important;
@@ -177,12 +177,16 @@
     }
 
     &:hover {
-      background: var(--brand-primary-soft) !important; // Slightly darker on hover
+      background: var(--brand-primary-dark) !important;
+    }
+
+    ::ng-deep .mat-expansion-indicator::after {
+      color: #ffffff !important;
     }
   }
 
   .module-title {
-    color: var(--text-color) !important;
+    color: #ffffff !important;
     font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;
