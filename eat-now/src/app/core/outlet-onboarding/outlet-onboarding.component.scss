@@ -799,7 +799,7 @@
       box-sizing: border-box;
 
       .search-icon {
-        color: #000000 !important;
+        color: $color-neutral-100 !important;
         font-size: 24px;
         width: 24px;
         height: 24px;
@@ -815,7 +815,7 @@
         outline: none !important;
         background: transparent !important;
         font-size: 15px;
-        color: #000000 !important;
+        color: $color-neutral-100 !important;
         font-weight: 500;
         flex: 1;
         padding: 10px 0;
@@ -823,7 +823,7 @@
         opacity: 1 !important;
 
         &::placeholder {
-          color: #94a3b8;
+          color: $color-neutral-500;
         }
       }
 
@@ -840,7 +840,7 @@
           display: flex;
           align-items: center;
           justify-content: center;
-          background: #f1f5f9;
+          background: $color-primary-50;
           color: $color-neutral-100 !important;
           transition: all 0.2s ease;
           padding: 0 !important;
@@ -856,11 +856,11 @@
             margin: 0 !important;
             font-weight: 700;
             opacity: 1 !important;
-            color: #000000 !important;
+            color: $color-neutral-100 !important;
           }
 
           &:hover {
-            background: #e2e8f0;
+            background: $color-primary-100;
             color: $color-neutral-100 !important;
           }
         }
