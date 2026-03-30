@@ -268,7 +268,8 @@ export class ClientOnboardingService {
         ownerData: any,
         hostelData: any,
         licenseData: any,
-        photoUrls: string[] = []
+        photoUrls: string[] = [],
+        parentClientId?: string
     ): ClientOnboardingRequest {
         return {
             requestObject: {
@@ -278,7 +279,7 @@ export class ClientOnboardingService {
                 ownerPhone: ownerData.phone,
                 aadharNumber: ownerData.aadharNumber?.replace(/\s/g, ''), // Remove spaces
                 panNumber: ownerData.panNumber?.toUpperCase(),
-
+ 
                 // Hostel Details
                 hostelName: hostelData.hostelName,
                 hostelType: hostelData.hostelType,
@@ -287,16 +288,14 @@ export class ClientOnboardingService {
                 state: hostelData.state,
                 pincode: hostelData.pincode,
                 hostelPhotos: photoUrls,
-
-                // Branch Configuration - TODO: Add when backend supports it
-                // hasBranches: hostelData.hasBranches || false,
-                // NOTE: The UI toggle is kept for future use, but value is stored in sessionStorage
-                // and will be sent to backend once the API is updated to accept this field
-
+ 
+                // Parent Account (for branches)
+                parentClientId: parentClientId,
+ 
                 // Property & License
                 propertyOwnership: licenseData.propertyType,
                 foodLicenseFssai: licenseData.hasFoodLicense ? licenseData.fssaiNumber : undefined,
-
+ 
                 // Terms
                 termsAndConditionsAccepted: licenseData.termsAccepted
             }

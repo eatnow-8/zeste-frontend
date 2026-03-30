@@ -1,337 +1,407 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatRippleModule } from '@angular/material/core';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
-import { BranchService } from '../../common-library/services/branch.service';
-import { PreferenceService } from '../../common-library/services/preference.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Router, ActivatedRoute } from '@angular/router';
+import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Subject, forkJoin, of } from 'rxjs';
+import { takeUntil, take, map, catchError } from 'rxjs/operators';
+import { HostelService } from '../../shared/services/hostel.service';
+import { ClientOnboardingService } from '../outlet-onboarding/services/client-onboarding.service';
+import { ClientOnboardingRequest } from '../outlet-onboarding/models/onboarding.models';
 import { ValidationPatternsService } from '../../common-library/services/validation-patterns.service';
 import { ErrorMessagesService } from '../../common-library/services/error-messages.service';
-import { BranchOnboardingRequest } from '../../common-library/models/branch.models';
-import { ClientOnboardingService } from '../outlet-onboarding/services/client-onboarding.service';
 import { OtpDialogComponent } from '../outlet-onboarding/otp-dialog/otp-dialog.component';
+import { PreferenceService } from '../../common-library/services/preference.service';
+import { CommonModule } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatRippleModule } from '@angular/material/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 interface PhotoUpload {
-    file: File;
-    preview: string;
+  file: File;
+  preview: string;
 }
 
 @Component({
-    selector: 'app-branch-onboarding',
-    templateUrl: './branch-onboarding.component.html',
-    styleUrls: ['./branch-onboarding.component.scss'],
-    standalone: true,
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [
-        CommonModule,
-        ReactiveFormsModule,
-        MatCardModule,
-        MatButtonModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        MatIconModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatDialogModule
-    ]
+  selector: 'app-branch-onboarding',
+  templateUrl: './branch-onboarding.component.html',
+  styleUrl: './branch-onboarding.component.scss',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatSlideToggleModule,
+    MatCheckboxModule,
+    MatRippleModule,
+    MatProgressSpinnerModule,
+    MatDialogModule
+  ]
 })
 export class BranchOnboardingComponent implements OnInit, OnDestroy {
+  activeStep: number = 1;
 
-    activeStep = 1;
+  steps = [
+    { id: 1, title: 'Owner Details', subtitle: 'Personal information', icon: 'bi bi-person-fill', status: 'active' },
+    { id: 2, title: 'Branch Details', subtitle: 'Basic branch info', icon: 'bi bi-building-fill', status: 'pending' },
+    { id: 3, title: 'License & Property', subtitle: 'Legal certifications', icon: 'bi bi-file-earmark-check-fill', status: 'pending' }
+  ];
 
-    steps = [
-        { id: 1, title: 'Branch Details', subtitle: 'Name & type', icon: 'bi bi-building-fill', status: 'active' },
-        { id: 2, title: 'Location', subtitle: 'Address details', icon: 'bi bi-geo-alt-fill', status: 'pending' },
-        { id: 3, title: 'Manager', subtitle: 'Optional manager info', icon: 'bi bi-person-badge-fill', status: 'pending' }
-    ];
+  ownerForm!: FormGroup;
+  hostelForm!: FormGroup;
+  licenseForm!: FormGroup;
 
-    branchDetailsForm!: FormGroup;
-    locationForm!: FormGroup;
-    managerForm!: FormGroup;
+  saving = false;
+  isEmailVerified = false;
+  verifyingEmail = false;
+  hostelPhotos: PhotoUpload[] = [];
+  fssaiDocument: File | null = null;
+  parentClientId: string | null = null;
 
-    saving = false;
-    isEmailVerified = false;
-    verifyingEmail = false;
-    parentClientId: string | null = null;
-    branchPhotos: PhotoUpload[] = [];
+  // Subscription cleanup
+  private destroy$ = new Subject<void>();
 
-    private destroy$ = new Subject<void>();
+  indianStates = [
+    'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+    'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka',
+    'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram',
+    'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu',
+    'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
+    'Delhi', 'Jammu & Kashmir', 'Ladakh', 'Puducherry', 'Chandigarh'
+  ];
 
-    indianStates = [
-        'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
-        'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka',
-        'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram',
-        'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu',
-        'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
-        'Delhi', 'Jammu & Kashmir', 'Ladakh', 'Puducherry', 'Chandigarh'
-    ];
+  filteredIndianStates = [...this.indianStates];
+  stateSearchQuery = '';
 
-    constructor(
-        private fb: FormBuilder,
-        private branchService: BranchService,
-        private preferenceService: PreferenceService,
-        private clientOnboardingService: ClientOnboardingService,
-        private dialog: MatDialog,
-        private snackBar: MatSnackBar,
-        public router: Router,
-        public validationPatterns: ValidationPatternsService,
-        public errorMessages: ErrorMessagesService,
-        private cdr: ChangeDetectorRef
-    ) { }
+  constructor(
+    private fb: FormBuilder,
+    private snackBar: MatSnackBar,
+    private dialog: MatDialog,
+    public router: Router,
+    private route: ActivatedRoute,
+    private hostelService: HostelService,
+    private clientOnboardingService: ClientOnboardingService,
+    private preferenceService: PreferenceService,
+    public validationPatterns: ValidationPatternsService,
+    public errorMessages: ErrorMessagesService,
+    private cdr: ChangeDetectorRef
+  ) { }
 
-    ngOnInit(): void {
-        this.parentClientId = this.preferenceService.getClientId();
+  ngOnInit(): void {
+    this.parentClientId = this.preferenceService.getClientId();
+    if (!this.parentClientId) {
+      this.snackBar.open('Session expired. Please login again.', 'Close', { duration: 3000 });
+      this.router.navigate(['/auth/login']);
+      return;
+    }
+    this.initForms();
+  }
 
-        if (!this.parentClientId) {
-            this.snackBar.open('Client ID not found. Please login again.', 'Close', { duration: 3000 });
-            this.router.navigate(['/auth/login']);
-            return;
-        }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
-        if (!this.preferenceService.isParentAccount()) {
-            this.snackBar.open('You do not have permission to add branches.', 'Close', { duration: 3000 });
-            this.router.navigate(['/core/dashboard']);
-            return;
-        }
+  setStep(stepId: number) {
+    if (stepId < this.activeStep || this.isStepValid(stepId - 1)) {
+      this.activeStep = stepId;
+      this.updateStepStatus();
+      this.cdr.markForCheck();
+    }
+  }
 
-        this.initForms();
+  isStepValid(stepId: number): boolean {
+    if (stepId === 1) return this.ownerForm.valid;
+    if (stepId === 2) return this.hostelForm.valid;
+    if (stepId === 3) return this.licenseForm.valid;
+    return true;
+  }
+
+  verifyEmail() {
+    const email = this.ownerForm.get('email')?.value;
+    if (this.ownerForm.get('email')?.invalid || !email) {
+      this.snackBar.open('Please enter a valid email address first', 'Close', { duration: 3000 });
+      return;
     }
 
-    ngOnDestroy(): void {
-        this.destroy$.next();
-        this.destroy$.complete();
-    }
+    this.verifyingEmail = true;
+    this.cdr.markForCheck();
+    this.clientOnboardingService.sendOtp(email, 'EMAIL_VERIFY').subscribe({
+      next: (res) => {
+        this.verifyingEmail = false;
+        if (res.success) {
+          const dialogRef = this.dialog.open(OtpDialogComponent, {
+            width: '500px',
+            maxWidth: '98vw',
+            disableClose: true,
+            data: { email: email, purpose: 'EMAIL_VERIFY' }
+          });
 
-    private initForms(): void {
-        this.branchDetailsForm = this.fb.group({
-            hostelName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100),
-                Validators.pattern(this.validationPatterns.NAME.BUSINESS_NAME)]],
-            hostelType: ['', Validators.required],
-            contactEmail: ['', [Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]]
-        });
-
-        // Reset verification whenever the email value changes
-        this.branchDetailsForm.get('contactEmail')?.valueChanges
-            .pipe(takeUntil(this.destroy$))
-            .subscribe(() => {
-                if (this.isEmailVerified) {
-                    this.isEmailVerified = false;
-                    this.branchDetailsForm.get('contactEmail')?.enable({ emitEvent: false });
-                }
-            });
-
-        this.locationForm = this.fb.group({
-            addressLine1: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(200)]],
-            addressLine2: ['', [Validators.maxLength(200)]],
-            landmark: ['', [Validators.maxLength(100)]],
-            city: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50),
-                Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
-            state: ['', Validators.required],
-            pincode: ['', [Validators.required, Validators.pattern(this.validationPatterns.ADDRESS.PINCODE)]],
-            googleMapsLink: ['', [Validators.pattern(this.validationPatterns.URL.GOOGLE_MAPS)]]
-        });
-
-        this.managerForm = this.fb.group({
-            managerName: ['', [Validators.minLength(3), Validators.maxLength(100),
-                Validators.pattern(this.validationPatterns.NAME.FULL_NAME)]],
-            managerPhone: ['', [Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
-            managerEmail: ['', [Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]]
-        });
-    }
-
-    verifyEmail(): void {
-        const email = this.branchDetailsForm.get('contactEmail')?.value;
-        if (this.branchDetailsForm.get('contactEmail')?.invalid || !email) {
-            this.snackBar.open('Please enter a valid email address first', 'Close', { duration: 3000 });
-            return;
-        }
-
-        this.verifyingEmail = true;
-        this.cdr.markForCheck();
-
-        this.clientOnboardingService.sendOtp(email, 'EMAIL_VERIFY').subscribe({
-            next: (res) => {
-                this.verifyingEmail = false;
-                if (res.success) {
-                    const dialogRef = this.dialog.open(OtpDialogComponent, {
-                        width: '500px',
-                        maxWidth: '98vw',
-                        disableClose: true,
-                        data: { email, purpose: 'EMAIL_VERIFY' }
-                    });
-
-                    dialogRef.afterClosed().subscribe(result => {
-                        if (result?.verified) {
-                            this.isEmailVerified = true;
-                            this.branchDetailsForm.get('contactEmail')?.disable({ emitEvent: false });
-                            this.snackBar.open(result.message || 'Email verified successfully!', 'Close', { duration: 3000 });
-                        }
-                        this.cdr.detectChanges();
-                    });
-                } else {
-                    this.snackBar.open(res.message || 'Failed to send OTP', 'Close', { duration: 3000 });
-                }
-                this.cdr.markForCheck();
-            },
-            error: (err) => {
-                this.verifyingEmail = false;
-                this.snackBar.open(err.message || 'Failed to send OTP', 'Close', { duration: 3000 });
-                this.cdr.markForCheck();
+          dialogRef.afterClosed().subscribe(result => {
+            if (result?.verified) {
+              this.isEmailVerified = true;
+              this.ownerForm.get('email')?.disable({ emitEvent: false });
+              this.snackBar.open(result.message || 'Email verified successfully!', 'Close', { duration: 3000 });
             }
-        });
-    }
-
-    setStep(stepId: number): void {
-        if (stepId < this.activeStep || this.isStepValid(stepId - 1)) {
-            this.activeStep = stepId;
-            this.updateStepStatus();
-        }
-    }
-
-    isStepValid(stepId: number): boolean {
-        if (stepId === 1) return this.branchDetailsForm?.valid ?? false;
-        if (stepId === 2) return this.locationForm?.valid ?? false;
-        if (stepId === 3) return this.managerForm?.valid ?? false;
-        return true;
-    }
-
-    nextStep(): void {
-        if (this.isStepValid(this.activeStep)) {
-            if (this.activeStep < this.steps.length) {
-                this.steps[this.activeStep - 1].status = 'completed';
-                this.activeStep++;
-                this.steps[this.activeStep - 1].status = 'active';
-            } else {
-                this.submitBranch();
-            }
+            this.cdr.detectChanges();
+          });
         } else {
-            this.markCurrentFormAsTouched();
-            this.snackBar.open('Please fill all required fields.', 'Close', { duration: 3000 });
+          this.snackBar.open(res.message || 'Failed to send OTP', 'Close', { duration: 3000 });
         }
-    }
-
-    prevStep(): void {
-        if (this.activeStep > 1) {
-            this.activeStep--;
-            this.updateStepStatus();
-        }
-    }
-
-    updateStepStatus(): void {
-        this.steps.forEach(step => {
-            if (step.id < this.activeStep) step.status = 'completed';
-            else if (step.id === this.activeStep) step.status = 'active';
-            else step.status = 'pending';
-        });
-    }
-
-    private markCurrentFormAsTouched(): void {
-        let currentForm: FormGroup | null = null;
-        if (this.activeStep === 1) currentForm = this.branchDetailsForm;
-        else if (this.activeStep === 2) currentForm = this.locationForm;
-        else if (this.activeStep === 3) currentForm = this.managerForm;
-
-        if (currentForm) {
-            Object.keys(currentForm.controls).forEach(key => {
-                currentForm!.get(key)?.markAsTouched();
-            });
-        }
-    }
-
-    onPhotosSelect(event: Event): void {
-        const input = event.target as HTMLInputElement;
-        if (input.files) {
-            const remainingSlots = 5 - this.branchPhotos.length;
-            const filesToAdd = Array.from(input.files).slice(0, remainingSlots);
-            filesToAdd.forEach(file => {
-                if (file.type.startsWith('image/')) {
-                    const reader = new FileReader();
-                    reader.onload = (e: ProgressEvent<FileReader>) => {
-                        this.branchPhotos.push({ file, preview: e.target?.result as string });
-                        this.cdr.markForCheck();
-                    };
-                    reader.readAsDataURL(file);
-                }
-            });
-        }
-        input.value = '';
-    }
-
-    removePhoto(index: number): void {
-        this.branchPhotos.splice(index, 1);
-    }
-
-    submitBranch(): void {
-        if (!this.parentClientId) {
-            this.snackBar.open('Parent client ID not found', 'Close', { duration: 3000 });
-            return;
-        }
-
-        this.saving = true;
         this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.verifyingEmail = false;
+        this.snackBar.open(err.message || 'Failed to send OTP', 'Close', { duration: 3000 });
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
-        const b = this.branchDetailsForm.getRawValue();
-        const l = this.locationForm.value;
-        const m = this.managerForm.value;
-
-        const request: BranchOnboardingRequest = {
-            requestObject: {
-                parentClientId: this.parentClientId,
-                hostelName: b.hostelName,
-                hostelType: b.hostelType,
-                addressLine1: l.addressLine1,
-                addressLine2: l.addressLine2 || undefined,
-                landmark: l.landmark || undefined,
-                city: l.city,
-                state: l.state,
-                pincode: l.pincode,
-                contactEmail: b.contactEmail || undefined,
-                googleMapsLink: l.googleMapsLink || undefined,
-                managerName: m.managerName || undefined,
-                managerPhone: m.managerPhone || undefined,
-                managerEmail: m.managerEmail || undefined
-            }
-        };
-
-        this.branchService.submitBranchOnboarding(request)
-            .pipe(takeUntil(this.destroy$))
-            .subscribe({
-                next: (response) => {
-                    this.saving = false;
-                    if (response.success) {
-                        this.snackBar.open('Branch added successfully!', 'Close', {
-                            duration: 3000,
-                            panelClass: ['success-snackbar']
-                        });
-                        this.router.navigate(['/core/branches-management']);
-                    } else {
-                        this.snackBar.open(response.message || 'Failed to add branch', 'Close', {
-                            duration: 3000,
-                            panelClass: ['error-snackbar']
-                        });
-                    }
-                    this.cdr.markForCheck();
-                },
-                error: (error) => {
-                    this.saving = false;
-                    this.snackBar.open(error.message || 'Failed to add branch. Please try again.', 'Close', {
-                        duration: 4000,
-                        panelClass: ['error-snackbar']
-                    });
-                    this.cdr.markForCheck();
-                }
-            });
+  nextStep() {
+    if (this.isStepValid(this.activeStep)) {
+      if (this.activeStep < this.steps.length) {
+        this.steps[this.activeStep - 1].status = 'completed';
+        this.activeStep++;
+        this.steps[this.activeStep - 1].status = 'active';
+        this.cdr.markForCheck();
+      } else {
+        this.submitOnboarding();
+      }
+    } else {
+      this.markCurrentFormAsTouched();
+      this.snackBar.open(this.errorMessages.REQUIRED.DEFAULT + ' Please check all required fields.', 'Close', { duration: 3000 });
+      this.cdr.markForCheck();
     }
+  }
+
+  private markCurrentFormAsTouched(): void {
+    let currentForm: FormGroup | null = null;
+    switch (this.activeStep) {
+      case 1: currentForm = this.ownerForm; break;
+      case 2: currentForm = this.hostelForm; break;
+      case 3: currentForm = this.licenseForm; break;
+    }
+    if (currentForm) {
+      Object.keys(currentForm.controls).forEach(key => {
+        currentForm!.get(key)?.markAsTouched();
+      });
+    }
+  }
+
+  prevStep() {
+    if (this.activeStep > 1) {
+      this.activeStep--;
+      this.updateStepStatus();
+      this.cdr.markForCheck();
+    }
+  }
+
+  updateStepStatus() {
+    this.steps.forEach(step => {
+      if (step.id < this.activeStep) step.status = 'completed';
+      else if (step.id === this.activeStep) step.status = 'active';
+      else step.status = 'pending';
+    });
+  }
+
+  /**
+   * Filter states based on search query
+   */
+  filterStates(event: Event): void {
+    const query = (event.target as HTMLInputElement).value.toLowerCase();
+    this.stateSearchQuery = query;
+    this.filteredIndianStates = this.indianStates.filter(state =>
+      state.toLowerCase().includes(query)
+    );
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Clear state search and reset list
+   */
+  clearStateSearch(event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.stateSearchQuery = '';
+    this.filteredIndianStates = [...this.indianStates];
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Clear the selected state
+   */
+  clearStateSelection(event: Event): void {
+    event.stopPropagation();
+    this.hostelForm.get('state')?.setValue('');
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Handle dropdown opening for focus
+   */
+  onSearchOpened(opened: boolean, inputElement: HTMLInputElement): void {
+    if (opened) {
+      setTimeout(() => inputElement.focus(), 0);
+    } else {
+      this.clearStateSearch();
+    }
+  }
+
+  private initForms(): void {
+    // Owner Form
+    this.ownerForm = this.fb.group({
+      fullName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(this.validationPatterns.NAME.FULL_NAME)]],
+      email: ['', [Validators.required, Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]],
+      phone: ['', [Validators.required, Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
+      aadharNumber: ['', [Validators.pattern(this.validationPatterns.IDENTITY.AADHAR)]],
+      panNumber: ['', [Validators.pattern(this.validationPatterns.IDENTITY.PAN)]]
+    });
+
+    // Branch Details Form
+    this.hostelForm = this.fb.group({
+      hostelName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(this.validationPatterns.NAME.BUSINESS_NAME)]],
+      hostelType: ['', Validators.required],
+      addressLine1: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(200)]],
+      city: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
+      state: ['', Validators.required],
+      pincode: ['', [Validators.required, Validators.pattern(this.validationPatterns.ADDRESS.PINCODE)]]
+    });
+
+    this.ownerForm.get('email')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      if (this.isEmailVerified) {
+        this.isEmailVerified = false;
+      }
+    });
+
+    // License Form
+    this.licenseForm = this.fb.group({
+      propertyType: ['', Validators.required],
+      hasFoodLicense: [false],
+      fssaiNumber: [''],
+      termsAccepted: [false, Validators.requiredTrue]
+    });
+
+    this.licenseForm.get('hasFoodLicense')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(hasFoodLicense => {
+        const fssaiNumberControl = this.licenseForm.get('fssaiNumber');
+        if (hasFoodLicense) {
+          fssaiNumberControl?.setValidators([Validators.required, Validators.minLength(14), Validators.maxLength(14), Validators.pattern(this.validationPatterns.LICENSE.FSSAI)]);
+        } else {
+          fssaiNumberControl?.clearValidators();
+          fssaiNumberControl?.setValue('');
+        }
+        fssaiNumberControl?.updateValueAndValidity();
+      });
+  }
+
+  onPhotosSelect(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files) {
+      const remainingSlots = 5 - this.hostelPhotos.length;
+      const filesToAdd = Array.from(input.files).slice(0, remainingSlots);
+      filesToAdd.forEach(file => {
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = (e: ProgressEvent<FileReader>) => {
+            this.hostelPhotos.push({ file: file, preview: e.target?.result as string });
+            this.cdr.markForCheck();
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+    input.value = '';
+  }
+
+  removePhoto(index: number): void {
+    this.hostelPhotos.splice(index, 1);
+  }
+
+  onFssaiDocSelect(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.fssaiDocument = input.files[0];
+    }
+  }
+
+  submitOnboarding(): void {
+    if (this.saving) return;
+
+    if (!this.isEmailVerified) {
+      this.snackBar.open('Please verify your email address before submitting.', 'Close', { duration: 4000 });
+      this.activeStep = 1;
+      this.updateStepStatus();
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.saving = true;
+    this.cdr.markForCheck();
+
+    const photoFiles = this.hostelPhotos.map(p => p.file);
+    const photoUpload$ = photoFiles.length > 0
+      ? this.clientOnboardingService.uploadHostelPhotos(photoFiles).pipe(
+          map(res => res.map(r => r.data?.fileName).filter(n => !!n) as string[]),
+          catchError(() => of([]))
+        )
+      : of([]);
+
+    const fssaiUpload$ = (this.fssaiDocument && this.licenseForm.get('hasFoodLicense')?.value)
+      ? this.clientOnboardingService.uploadFssaiDocument(this.fssaiDocument).pipe(
+          map(res => res.data?.fileName || ''),
+          catchError(() => of(''))
+        )
+      : of('');
+
+    forkJoin({
+      photos: photoUpload$,
+      fssaiDoc: fssaiUpload$
+    }).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe(({ photos, fssaiDoc }) => {
+      const onboardingRequest = this.clientOnboardingService.buildOnboardingRequest(
+        this.ownerForm.getRawValue(),
+        this.hostelForm.getRawValue(),
+        this.licenseForm.getRawValue(),
+        photos,
+        this.parentClientId || undefined
+      );
+
+      this.clientOnboardingService.submitOnboarding(onboardingRequest)
+        .pipe(take(1), takeUntil(this.destroy$))
+        .subscribe({
+          next: (response) => {
+            this.saving = false;
+            if (response.success) {
+              this.snackBar.open('Branch added successfully!', 'Close', { duration: 3000, panelClass: ['success-snackbar'] });
+              this.router.navigate(['/core/branches-management']);
+            } else {
+              this.snackBar.open(response.message || 'Submission failed.', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
+            }
+            this.cdr.markForCheck();
+          },
+          error: (error) => {
+            this.saving = false;
+            this.snackBar.open(error.message || 'Failed to submit. Please try again.', 'Close', { duration: 4000, panelClass: ['error-snackbar'] });
+            this.cdr.markForCheck();
+          }
+        });
+    });
+  }
 }

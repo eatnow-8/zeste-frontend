@@ -209,9 +209,38 @@
                                 <div class="form-item flex-1">
                                     <label class="field-label">State <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="full-width">
-                                        <mat-select formControlName="state" placeholder="Select state">
-                                            <mat-option *ngFor="let state of indianStates"
-                                                [value]="state">{{state}}</mat-option>
+                                        <mat-select formControlName="state" placeholder="Select state" 
+                                            (openedChange)="onSearchOpened($event, stateSearchInput)">
+                                            <mat-select-trigger>
+                                                {{ hostelForm.get('state')?.value }}
+                                            </mat-select-trigger>
+
+                                            <!-- Search Box inside Select -->
+                                            <mat-option disabled class="state-search-option">
+                                                <div class="search-box-container" (click)="$event.stopPropagation()">
+                                                    <mat-icon matPrefix class="search-icon">search</mat-icon>
+                                                    <input matInput #stateSearchInput [value]="stateSearchQuery"
+                                                        (input)="filterStates($event)" placeholder="Search state..."
+                                                        class="search-input" (keydown)="$event.stopPropagation()">
+                                                    
+                                                    <div class="search-actions">
+                                                        <button mat-icon-button *ngIf="stateSearchQuery || hostelForm.get('state')?.value" 
+                                                            (click)="clearStateSearch(); clearStateSelection($event); stateSearchInput.value = ''"
+                                                            matTooltip="Clear Selection" class="clear-selection-btn-inner">
+                                                            <mat-icon>close</mat-icon>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </mat-option>
+
+                                            <mat-option *ngFor="let state of filteredIndianStates" [value]="state">
+                                                {{state}}
+                                            </mat-option>
+
+                                            <!-- No Results Found -->
+                                            <mat-option disabled *ngIf="filteredIndianStates.length === 0">
+                                                No states matching "{{stateSearchQuery}}"
+                                            </mat-option>
                                         </mat-select>
                                         <mat-error *ngIf="hostelForm.get('state')?.hasError('required')">
                                             {{ errorMessages.BUSINESS.STATE }}

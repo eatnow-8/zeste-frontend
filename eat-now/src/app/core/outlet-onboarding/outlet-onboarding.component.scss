@@ -1,3 +1,5 @@
+@use '../../../styles/variables' as *;
+
 .wizard-wrapper {
   display: flex;
   justify-content: center;
@@ -126,7 +128,7 @@
     }
 
     .banner-icon {
-      color: var(--brand-primary-light);
+      color: #1e3a8a;
       display: flex;
       align-items: center;
       margin-top: 2px;
@@ -148,7 +150,7 @@
 
       p {
         font-size: 12px;
-        color: var(--brand-primary-light);
+        color: #1e3a8a;
         margin: 4px 0 0 0;
         line-height: 1.4;
       }
@@ -213,18 +215,18 @@
 
     &.active {
       background: #ffffff;
-      border: 1px solid var(--color-primary-500) !important;
-      box-shadow: 0 4px 12px rgba(0, 43, 97, 0.12) !important;
+      border: 1px solid #1a365d !important;
+      box-shadow: 0 4px 12px rgba(26, 54, 93, 0.12) !important;
 
       .step-icon-box {
-        background: var(--color-primary-600);
+        background: #1a365d;
         color: #ffffff;
-        border-color: var(--color-primary-600);
-        box-shadow: 0 4px 10px rgba(22, 46, 80, 0.2);
+        border-color: #1a365d;
+        box-shadow: 0 4px 10px rgba(26, 54, 93, 0.2);
       }
 
       .step-title {
-        color: var(--color-primary-600);
+        color: #1a365d;
       }
     }
 
@@ -445,6 +447,25 @@
     .field-success-icon {
       color: #10b981;
     }
+
+    .clear-selection-btn {
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+      margin-left: 8px;
+      color: #64748b;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+      }
+
+      &:hover {
+        background: #f1f5f9;
+        color: #ef4444;
+      }
+    }
   }
 
   .license-toggle-box {
@@ -578,6 +599,11 @@
     .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-text-field__input {
       font-size: 14px;
       color: #1e293b;
+      padding-left: 14px !important;
+    }
+
+    .mat-mdc-select-trigger {
+      padding-left: 14px !important;
     }
   }
 }
@@ -743,6 +769,122 @@
     }
   }
 }
+
+/* Dropdown Search Specific Styling */
+::ng-deep {
+  .state-search-option {
+    height: 56px !important;
+    position: sticky !important;
+    top: 0;
+    z-index: 100;
+    background: #ffffff !important;
+    border-bottom: 1px solid #f1f5f9;
+    opacity: 1 !important;
+    padding: 0 !important;
+
+    &.mat-mdc-option-disabled {
+      opacity: 1 !important;
+      cursor: default !important;
+    }
+
+    .search-box-container {
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      height: 100%;
+      gap: 12px;
+      pointer-events: auto !important;
+      cursor: text;
+      width: 100%;
+      box-sizing: border-box;
+
+      .search-icon {
+        color: #000000 !important;
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 1 !important;
+      }
+
+      .search-input {
+        border: none !important;
+        outline: none !important;
+        background: transparent !important;
+        font-size: 15px;
+        color: #000000 !important;
+        font-weight: 500;
+        flex: 1;
+        padding: 10px 0;
+        cursor: text;
+        opacity: 1 !important;
+
+        &::placeholder {
+          color: #94a3b8;
+        }
+      }
+
+      .search-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        button {
+          width: 24px;
+          height: 24px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: #f1f5f9;
+          color: $color-neutral-100 !important;
+          transition: all 0.2s ease;
+          padding: 0 !important;
+          border: none;
+
+          mat-icon {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 !important;
+            font-weight: 700;
+            opacity: 1 !important;
+            color: #000000 !important;
+          }
+
+          &:hover {
+            background: #e2e8f0;
+            color: $color-neutral-100 !important;
+          }
+        }
+      }
+    }
+  }
+
+  /* Match Hostinger Card Style */
+  .mat-mdc-select-panel {
+    border-radius: 12px !important;
+    padding: 0 !important;
+    margin-top: 4px !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+    overflow: hidden !important;
+
+    /* Override internal material padding for search option */
+    .state-search-option .mdc-list-item__primary-text {
+      width: 100%;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+  }
+}
+
 @keyframes fadeInScale {
   from {
     opacity: 0;

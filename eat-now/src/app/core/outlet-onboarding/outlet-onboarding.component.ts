@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -102,6 +102,9 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
     'Delhi', 'Jammu & Kashmir', 'Ladakh', 'Puducherry', 'Chandigarh'
   ];
+
+  filteredIndianStates = [...this.indianStates];
+  stateSearchQuery = '';
 
   constructor(
     private fb: FormBuilder,
@@ -247,6 +250,50 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       else if (step.id === this.activeStep) step.status = 'active';
       else step.status = 'pending';
     });
+  }
+
+  /**
+   * Filter states based on search query
+   */
+  filterStates(event: Event): void {
+    const query = (event.target as HTMLInputElement).value.toLowerCase();
+    this.stateSearchQuery = query;
+    this.filteredIndianStates = this.indianStates.filter(state =>
+      state.toLowerCase().includes(query)
+    );
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Clear state search and reset list
+   */
+  clearStateSearch(event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.stateSearchQuery = '';
+    this.filteredIndianStates = [...this.indianStates];
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Clear the selected state
+   */
+  clearStateSelection(event: Event): void {
+    event.stopPropagation();
+    this.hostelForm.get('state')?.setValue('');
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Handle dropdown opening for focus
+   */
+  onSearchOpened(opened: boolean, inputElement: HTMLInputElement): void {
+    if (opened) {
+      setTimeout(() => inputElement.focus(), 0);
+    } else {
+      this.clearStateSearch();
+    }
   }
 
   ngOnInit(): void {
