@@ -47,6 +47,7 @@
                    [formControlName]="'digit' + i"
                    (input)="onDigitInput($event, i)"
                    (keydown)="onKeyDown($event, i)"
+                   (keyup.enter)="verifyOtp()"
                    autocomplete="one-time-code"
                    inputmode="numeric">
         </div>

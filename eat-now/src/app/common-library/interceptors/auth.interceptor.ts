@@ -11,6 +11,8 @@ import { catchError } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { TokenService } from '../services/token.service';
 
+import { MatDialog } from '@angular/material/dialog';
+
 /**
  * Auth Interceptor
  * Automatically injects authentication headers to all outgoing HTTP requests
@@ -36,7 +38,8 @@ export class AuthInterceptor implements HttpInterceptor {
 
     constructor(
         private tokenService: TokenService,
-        private router: Router
+        private router: Router,
+        private dialog: MatDialog
     ) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
@@ -90,6 +93,7 @@ export class AuthInterceptor implements HttpInterceptor {
      * Clears tokens and redirects to login
      */
     private handleUnauthorizedError(): void {
+        this.dialog.closeAll();
         this.tokenService.clearAllTokens();
         this.router.navigate(['/auth/login']);
     }

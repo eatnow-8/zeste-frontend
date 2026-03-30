@@ -15,6 +15,8 @@ import {
 } from './models/auth.models';
 import { StorageKeys } from '../common-library/constants/storage-keys.constants';
 
+import { MatDialog } from '@angular/material/dialog';
+
 /**
  * Authentication Service
  * Handles user authentication, session management, and token operations
@@ -38,7 +40,8 @@ export class LoginService {
 
   constructor(
     private http: HttpClient,
-    private router: Router
+    private router: Router,
+    private dialog: MatDialog
   ) {
     // Start monitoring on service initialization if user is already logged in
     this.startTokenMonitoring();
@@ -270,6 +273,9 @@ export class LoginService {
       clearTimeout(this.expirationTimer);
       this.expirationTimer = null;
     }
+
+    // Close all open dialogs
+    this.dialog.closeAll();
 
     // Clear all session storage
     sessionStorage.removeItem(StorageKeys.ACCESS_TOKEN);

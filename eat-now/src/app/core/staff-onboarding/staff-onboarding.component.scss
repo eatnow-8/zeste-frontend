@@ -112,9 +112,12 @@
       color: var(--text-muted);
 
       mat-icon {
-        font-size: 14px;
-        width: 14px;
-        height: 14px;
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
     }
 
@@ -257,6 +260,15 @@
       font-size: 16px;
       transition: all 0.3s;
       border: 1px solid var(--card-border);
+
+      mat-icon {
+        font-size: 22px;
+        width: 22px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
     }
 
     .step-text {
@@ -604,13 +616,24 @@
     }
 
     .mat-mdc-form-field-flex {
-      background: var(--card-background) !important;
+      background: transparent !important;
       border-radius: 8px !important;
     }
 
     .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-text-field__input {
       font-size: 14px;
       color: var(--text-color);
+    }
+
+    .mat-mdc-form-field-icon-prefix,
+    .mat-mdc-form-field-prefix,
+    [matPrefix] {
+      padding-right: 12px !important;
+      padding-left: 8px !important;
+      color: var(--text-secondary);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
     }
   }
 }
