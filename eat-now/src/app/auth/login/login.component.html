@@ -1,20 +1,41 @@
 <div class="login-screen">
-  <!-- LEFT HERO (diagonal blue area) -->
+  <!-- LEFT SECTION (Hero & Features) -->
   <div class="hero-wrapper d-none d-lg-flex">
     <div class="hero-content">
       <div class="hero-logo-container">
-        <img src="assets/Images/Zeste Logo White Text 1.jpg" alt="Zeste Logo" class="hero-logo" />
+        <img src="assets/Images/Zeste Logo White Text 1.jpg" alt="OneHostel Logo" class="hero-logo" />
       </div>
-      <h1 class="hero-title">Digitalize your hostel,<br />go paperless!</h1>
-      <p class="hero-subtitle">The most powerful management platform,<br />eliminating paperwork and simplifying every
-        task.</p>
+
+      <div class="hero-text">
+        <h1 class="hero-title">Smart Hostel & PG<br />Management System</h1>
+        <p class="hero-subtitle">The ultimate digital solution for managing hostels and PG accommodations with ease.</p>
+
+        <div class="features-list">
+          <div class="feature-item">
+            <i class="bi bi-people-fill"></i>
+            <span>Manage & Search Residents</span>
+          </div>
+          <div class="feature-item">
+            <i class="bi bi-cash-stack"></i>
+            <span>Rent & Financial Tracking</span>
+          </div>
+          <div class="feature-item">
+            <i class="bi bi-chat-left-dots-fill"></i>
+            <span>Integrated Complaint System</span>
+          </div>
+          <div class="feature-item">
+            <i class="bi bi-speedometer2"></i>
+            <span>Advanced Admin Dashboard</span>
+          </div>
+        </div>
+      </div>
 
       <div class="hero-illustration">
-        <!-- Using a placeholder/placeholder container for the 3D illustration -->
         <div class="illustration-container">
-          <img src="assets/Images/hostel-illustration.png" alt="Hostel Management Illustration"
+          <img src="assets/Images/hostel-illustration.svg" alt="Hostel Management Illustration"
             class="main-illustration" />
         </div>
+
       </div>
     </div>
   </div>
@@ -49,7 +70,7 @@
             <label class="form-label">User name</label>
             <mat-form-field appearance="outline" class="w-100">
               <input matInput formControlName="username" autocomplete="username" required placeholder="superadmin" />
-              <mat-error *ngIf="f.username?.hasError('required')">User name is required</mat-error>
+              <mat-error *ngIf="loginForm.get('username')!.hasError('required')">User name is required</mat-error>
             </mat-form-field>
           </div>
 
@@ -61,7 +82,7 @@
               <button mat-icon-button type="button" matSuffix class="visibility-btn" (click)="togglePassword('hide')">
                 <i class="bi" [ngClass]="hide ? 'bi-eye-slash-fill' : 'bi-eye-fill'"></i>
               </button>
-              <mat-error *ngIf="f.password?.hasError('required')">Password is required</mat-error>
+              <mat-error *ngIf="loginForm.get('password')!.hasError('required')">Password is required</mat-error>
             </mat-form-field>
           </div>
 
@@ -93,8 +114,8 @@
             <label class="form-label">Email Address</label>
             <mat-form-field appearance="outline" class="login-form-field w-100">
               <input matInput formControlName="email" required placeholder="name@example.com" />
-              <mat-error *ngIf="forgotF.email?.hasError('required')">Email is required</mat-error>
-              <mat-error *ngIf="forgotF.email?.hasError('email')">Enter a valid email</mat-error>
+              <mat-error *ngIf="forgotForm.get('email')!.hasError('required')">Email is required</mat-error>
+              <mat-error *ngIf="forgotForm.get('email')!.hasError('email')">Enter a valid email</mat-error>
             </mat-form-field>
           </div>
 
@@ -118,7 +139,8 @@
             <label class="form-label">Temporary Password</label>
             <mat-form-field appearance="outline" class="login-form-field w-100">
               <input matInput formControlName="tempPassword" required placeholder="Check your email" />
-              <mat-error *ngIf="resetF.tempPassword?.hasError('required')">Temp password is required</mat-error>
+              <mat-error *ngIf="resetForm.get('tempPassword')!.hasError('required')">Temp password is
+                required</mat-error>
             </mat-form-field>
           </div>
 
@@ -130,7 +152,7 @@
                 (click)="togglePassword('hideNew')">
                 <i class="bi" [ngClass]="hideNew ? 'bi-eye-slash-fill' : 'bi-eye-fill'"></i>
               </button>
-              <mat-error *ngIf="resetF.newPassword?.hasError('required')">New password is required</mat-error>
+              <mat-error *ngIf="resetForm.get('newPassword')!.hasError('required')">New password is required</mat-error>
             </mat-form-field>
           </div>
 
