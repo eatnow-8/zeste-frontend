@@ -13,6 +13,7 @@ import { ErrorMessagesService } from '../../common-library/services/error-messag
 import { OtpDialogComponent } from './otp-dialog/otp-dialog.component';
 import { AcknowledgementDialogComponent } from './acknowledgement-dialog/acknowledgement-dialog.component';
 import { LoginService } from '../../auth/login.service';
+import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 
 
 
@@ -124,6 +125,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     public validationPatterns: ValidationPatternsService,
     public errorMessages: ErrorMessagesService,
     private loginService: LoginService,
+    private breadcrumbService: BreadcrumbService,
     private cdr: ChangeDetectorRef
 
   ) { }
@@ -137,6 +139,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     if (stepId < this.activeStep || this.isStepValid(stepId - 1)) {
       this.activeStep = stepId;
       this.updateStepStatus();
+      this.updateBreadcrumbs();
     }
   }
 
@@ -198,6 +201,8 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
         this.steps[this.activeStep - 1].status = 'completed';
         this.activeStep++;
         this.steps[this.activeStep - 1].status = 'active';
+        this.updateStepStatus();
+        this.updateBreadcrumbs();
       } else {
         // On last step - submit the form
         this.submitOnboarding();
@@ -251,6 +256,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     if (this.activeStep > 1) {
       this.activeStep--;
       this.updateStepStatus();
+      this.updateBreadcrumbs();
     }
   }
 
@@ -260,6 +266,21 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       else if (step.id === this.activeStep) step.status = 'active';
       else step.status = 'pending';
     });
+  }
+
+  /**
+   * Update breadcrumbs to show current module and step
+   */
+  private updateBreadcrumbs(): void {
+    const currentStepTitle = this.steps.find(s => s.id === this.activeStep)?.title || '';
+    const moduleTitle = this.isEditMode ? 'Update Onboarding' : 'Outlet Onboarding';
+    
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Outlets', url: '/core/outlet-getAll' },
+      { label: moduleTitle, url: this.router.url },
+      { label: currentStepTitle, url: this.router.url }
+    ]);
   }
 
   /**
@@ -318,6 +339,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       } else {
         this.loadDraft();
       }
+      this.updateBreadcrumbs();
       this.cdr.markForCheck();
     });
 
