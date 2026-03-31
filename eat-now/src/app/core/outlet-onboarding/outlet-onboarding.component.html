@@ -18,6 +18,16 @@
             <aside class="wizard-sidebar">
                 <mat-card class="sidebar-stepper-card">
                     <div class="steps-container">
+                        <!-- Super Admin Role Policy Note -->
+                        <div class="role-policy-banner" *ngIf="isSuperAdmin">
+                            <div class="banner-icon">
+                                <mat-icon>info</mat-icon>
+                            </div>
+                            <div class="banner-content">
+                                <h4 class="banner-title">Update Policy Note</h4>
+                                <p class="banner-text">As a <strong>Super Admin</strong>, you are authorized to update <strong>hostel photos</strong>, <strong>license documents</strong>, and <strong>FSSAI/Food license details</strong>. Core registration data and owner details are locked for editing.</p>
+                            </div>
+                        </div>
                         <mat-card *ngFor="let step of steps" class="step-card" [class.active]="activeStep === step.id"
                             [class.completed]="step.status === 'completed'" (click)="setStep(step.id)" matRipple>
                             <div class="step-card-content">
@@ -356,7 +366,8 @@
                             </div>
 
                             <div class="terms-acceptance mt-5">
-                                <mat-checkbox formControlName="termsAccepted" color="primary">
+                                <mat-checkbox formControlName="termsAccepted" color="primary" 
+                                    (click)="$event.preventDefault(); onTermsClick()" [disabled]="isSuperAdmin">
                                     <span class="f-14-r">I agree to the <a href="javascript:void(0)"
                                             class="branded-link">Terms & Conditions</a> and <a href="javascript:void(0)"
                                             class="branded-link">Privacy Policy</a></span>
@@ -384,7 +395,9 @@
                             [disabled]="activeStep === 1 || saving">
                             <mat-icon>chevron_left</mat-icon> Previous
                         </button>
-                        <button mat-flat-button class="btn btn-primary btn-sm" (click)="nextStep()" [disabled]="saving || isCeo || 
+                        <button mat-flat-button class="btn btn-primary btn-sm" (click)="nextStep()" 
+                                [disabled]="saving || 
+                                       (activeStep === steps.length && isCeo) ||
                                        (!isSuperAdmin && (
                                            (activeStep === 1 && (ownerForm.invalid || !isEmailVerified)) || 
                                            (activeStep === 2 && hostelForm.invalid) || 

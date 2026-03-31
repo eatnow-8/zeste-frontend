@@ -11,7 +11,9 @@ import { ClientOnboardingRequest, ClientOnboardingResponse } from './models/onbo
 import { ValidationPatternsService } from '../../common-library/services/validation-patterns.service';
 import { ErrorMessagesService } from '../../common-library/services/error-messages.service';
 import { OtpDialogComponent } from './otp-dialog/otp-dialog.component';
+import { AcknowledgementDialogComponent } from './acknowledgement-dialog/acknowledgement-dialog.component';
 import { LoginService } from '../../auth/login.service';
+
 
 
 
@@ -68,6 +70,7 @@ import { MaskInputDirective } from '../../shared/pipes/mask-input.directive';
     MatProgressSpinnerModule,
     MatDialogModule,
     MaskInputDirective
+
   ]
 })
 
@@ -331,17 +334,14 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
   private checkRoleRestrictions(): void {
     if (this.isSuperAdmin) {
-      // Disable all forms for Super Admin
       this.ownerForm.disable({ emitEvent: false });
       this.hostelForm.disable({ emitEvent: false });
-      
-      // Specifically keep only the license document related fields if needed, 
-      // but the requirement says "can change only file uploads".
-      // We will handle the file upload inputs separately in the template or via specific control enablement.
       this.licenseForm.disable({ emitEvent: false });
-      
-      // If we want to allow FSSAI Doc selection even if form is disabled, 
-      // we might need to keep specific controls enabled or handle via template.
+
+      // Partially re-enable FSSAI section for Super Admin
+      this.licenseForm.get('hasFoodLicense')?.enable({ emitEvent: false });
+      this.licenseForm.get('fssaiNumber')?.enable({ emitEvent: false });
+      this.licenseForm.get('fssaiDocument')?.enable({ emitEvent: false });
     }
   }
 
@@ -497,6 +497,34 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       this.licenseForm.patchValue({ fssaiDocument: this.fssaiDocument.name });
     }
   }
+
+  /**
+   * Handle the Terms & Conditions checkbox interaction
+   * Opens the acknowledgement dialog before checking the box
+   */
+  onTermsClick(): void {
+    // If it's already checked, allow unticking? No, user wants it to open on click.
+    const dialogRef = this.dialog.open(AcknowledgementDialogComponent, {
+      width: '600px',
+      maxWidth: '95vw',
+      disableClose: true,
+      panelClass: 'acknowledgement-dialog-panel'
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        // User agreed, check the box and ensure immediate UI update
+        this.licenseForm.patchValue({ termsAccepted: true }, { emitEvent: true });
+        this.cdr.detectChanges();
+      } else {
+        // User cancelled, keep it unchecked
+        this.licenseForm.patchValue({ termsAccepted: false }, { emitEvent: true });
+        this.cdr.detectChanges();
+      }
+      this.cdr.markForCheck();
+    });
+  }
+
 
   // Form Validation
   canSubmit(): boolean {

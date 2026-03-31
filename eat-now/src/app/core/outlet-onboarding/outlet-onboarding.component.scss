@@ -111,6 +111,63 @@
     gap: 8px;
   }
 
+  .role-policy-banner {
+    margin: 0 16px 16px;
+    padding: 16px;
+    background: #fff9db; // Light warning-like yellow
+    border: 1px solid #fab005;
+    border-radius: 8px;
+    display: flex;
+    gap: 12px;
+    animation: slideDownFade 0.4s ease-out;
+
+    .banner-icon {
+      color: #f08c00;
+      margin-top: 2px;
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    .banner-content {
+      flex: 1;
+
+      .banner-title {
+        margin: 0 0 4px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #862e00;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .banner-text {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #5c2b00;
+        
+        strong {
+          font-weight: 700;
+          color: #f08c00;
+        }
+      }
+    }
+  }
+
+  @keyframes slideDownFade {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   .auto-save-section {
     padding: 24px;
     background: var(--card-background);

@@ -1,0 +1,43 @@
+<div class="acknowledgement-container">
+    <div class="header">
+        <div class="icon-box">
+            <mat-icon>verified_user</mat-icon>
+        </div>
+        <div class="title-box">
+            <h2 class="main-title">Business Acknowledgement</h2>
+            <p class="subtitle">Terms of Service & Data Privacy Declaration</p>
+        </div>
+        <button mat-icon-button (click)="onCancel()" class="close-btn">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <mat-dialog-content class="content-scroll">
+        <section class="section">
+            <h3 class="section-title">1. Compliance & Authenticity</h3>
+            <p>I hereby declare that all information provided regarding the hostel facility, locations, ownership, and certifications (including FSSAI and Property ownership) is accurate and legally binding. I understand that misrepresentation may lead to immediate suspension from the Zeste platform.</p>
+        </section>
+
+        <section class="section">
+            <h3 class="section-title">2. Operational Commitment</h3>
+            <p>By registering on Zeste, I agree to maintain high standards of hygiene, safety, and service for all residents as outlined in the Zeste Quality Assurance manual. Any structural changes to the property must be reported to the platform immediately.</p>
+        </section>
+
+        <section class="section">
+            <h3 class="section-title">3. Data Privacy & Financials</h3>
+            <p>I acknowledge that Zeste will securely process resident and payment data on behalf of my hostel. Financial settlements will be handled according to the pre-agreed service fee structure. I have reviewed and accepted the full <a href="javascript:void(0)">Terms & Conditions</a>.</p>
+        </section>
+
+        <div class="declaration-banner">
+            <mat-icon>info</mat-icon>
+            <span>Clicking 'Agree & Proceed' constitutes an electronic signature on this business declaration.</span>
+        </div>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end" class="actions-footer">
+        <button mat-button (click)="onCancel()" class="btn-cancel">Cancel</button>
+        <button mat-flat-button color="primary" (click)="onAgree()" class="btn-agree">
+            Agree & Proceed <mat-icon>chevron_right</mat-icon>
+        </button>
+    </mat-dialog-actions>
+</div>
