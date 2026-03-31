@@ -784,6 +784,11 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
     opacity: 0.15 !important;
     background: var(--brand-primary) !important;
   }
+
+  .login-screen::before {
+    background: linear-gradient(135deg, var(--bg-page) 0%, var(--brand-primary-dark) 100%) !important;
+    opacity: 0.8 !important;
+  }
 }
 
 /* ---------------------------------------------------------------
