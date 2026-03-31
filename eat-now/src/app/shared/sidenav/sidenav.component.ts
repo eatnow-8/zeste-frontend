@@ -128,7 +128,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       icon: 'shield-lock',
       roles: ['SUPER_ADMIN', 'CEO'],
       items: [
-        { title: 'NAV.CLIENTS', route: '/core/outlet-getAll', roles: ['CEO'] },
+        { title: 'NAV.CLIENTS', route: '/core/outlet-getAll', roles: ['CEO', 'SUPER_ADMIN'] },
         { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll' },
         { title: 'NAV.BRANCHES', route: '/core/branches-management', roles: ['SUPER_ADMIN'], requiresBranches: true }
       ]
@@ -229,6 +229,22 @@ export class SidenavComponent implements OnInit, OnDestroy {
 
         // Only show group if it has accessible items
         if (filteredItems.length > 0) {
+          // If SUPER_ADMIN, change "Clients" title to "Hostel Details"
+          if (userRoles.includes('SUPER_ADMIN')) {
+            filteredItems.forEach(item => {
+              if (item.route === '/core/outlet-getAll') {
+                item.title = 'Hostel Details';
+              }
+            });
+            
+            // Also change group title if needed? User specifically said "in sidenav chnage name as hostel details"
+            // Usually "Clients" is under "Onboarding" group.
+            if (group.key === 'onboarding') {
+              // group.title = 'Hostel Details'; // User might mean the item specifically or the group. 
+              // Given the context of "client onboarding screen", it's likely the item.
+            }
+          }
+          
           group.items = filteredItems;
           return true;
         }

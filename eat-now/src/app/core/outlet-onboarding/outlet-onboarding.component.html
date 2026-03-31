@@ -384,10 +384,12 @@
                             [disabled]="activeStep === 1 || saving">
                             <mat-icon>chevron_left</mat-icon> Previous
                         </button>
-                        <button mat-flat-button class="btn btn-primary btn-sm" (click)="nextStep()" [disabled]="saving || 
-                                       (activeStep === 1 && (ownerForm.invalid || !isEmailVerified)) || 
-                                       (activeStep === 2 && hostelForm.invalid) || 
-                                       (activeStep === 3 && licenseForm.invalid)">
+                        <button mat-flat-button class="btn btn-primary btn-sm" (click)="nextStep()" [disabled]="saving || isCeo || 
+                                       (!isSuperAdmin && (
+                                           (activeStep === 1 && (ownerForm.invalid || !isEmailVerified)) || 
+                                           (activeStep === 2 && hostelForm.invalid) || 
+                                           (activeStep === 3 && licenseForm.invalid)
+                                       ))">
                             <span *ngIf="!saving">
                                 {{ activeStep === steps.length 
                                     ? (isEditMode ? 'Update Onboarding' : 'Submit Onboarding') 

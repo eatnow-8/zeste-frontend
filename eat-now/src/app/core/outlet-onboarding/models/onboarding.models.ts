@@ -145,6 +145,8 @@ export interface ClientOnboardingUpdateRequest {
         aadharNumber?: string;
         panNumber?: string;
         addressLine1: string;
+        hostelPhotos?: string[];
+        foodLicenseFssai?: string;
     };
 }
 

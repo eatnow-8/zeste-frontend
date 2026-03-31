@@ -11,6 +11,8 @@ import { ClientOnboardingRequest, ClientOnboardingResponse } from './models/onbo
 import { ValidationPatternsService } from '../../common-library/services/validation-patterns.service';
 import { ErrorMessagesService } from '../../common-library/services/error-messages.service';
 import { OtpDialogComponent } from './otp-dialog/otp-dialog.component';
+import { LoginService } from '../../auth/login.service';
+
 
 
 
@@ -118,7 +120,9 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     private clientOnboardingService: ClientOnboardingService,
     public validationPatterns: ValidationPatternsService,
     public errorMessages: ErrorMessagesService,
+    private loginService: LoginService,
     private cdr: ChangeDetectorRef
+
   ) { }
 
   ngOnDestroy(): void {
@@ -134,6 +138,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   }
 
   isStepValid(stepId: number): boolean {
+    if (this.isSuperAdmin) return true;
     if (stepId === 1) return this.ownerForm.valid;
     if (stepId === 2) return this.hostelForm.valid;
     if (stepId === 3) return this.licenseForm.valid;
@@ -312,7 +317,34 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       }
       this.cdr.markForCheck();
     });
+
+    this.checkRoleRestrictions();
   }
+
+  get isCeo(): boolean {
+    return this.loginService.hasAnyRole(['CEO']);
+  }
+
+  get isSuperAdmin(): boolean {
+    return this.loginService.hasAnyRole(['SUPER_ADMIN']);
+  }
+
+  private checkRoleRestrictions(): void {
+    if (this.isSuperAdmin) {
+      // Disable all forms for Super Admin
+      this.ownerForm.disable({ emitEvent: false });
+      this.hostelForm.disable({ emitEvent: false });
+      
+      // Specifically keep only the license document related fields if needed, 
+      // but the requirement says "can change only file uploads".
+      // We will handle the file upload inputs separately in the template or via specific control enablement.
+      this.licenseForm.disable({ emitEvent: false });
+      
+      // If we want to allow FSSAI Doc selection even if form is disabled, 
+      // we might need to keep specific controls enabled or handle via template.
+    }
+  }
+
 
   private loadOnboardingData(id: string): void {
     this.isLoadingData = true;
@@ -468,6 +500,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
   // Form Validation
   canSubmit(): boolean {
+    if (this.isSuperAdmin) return true;
     return this.ownerForm.valid &&
       this.hostelForm.valid &&
       this.licenseForm.valid;
@@ -541,7 +574,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (!this.isEmailVerified) {
+    if (!this.isSuperAdmin && !this.isEmailVerified) {
       this.snackBar.open('Please verify your email address before submitting.', 'Close', {
         duration: 4000,
         panelClass: ['warning-snackbar']
@@ -554,7 +587,9 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     this.saving = true;
     this.snackBar.open('Uploading documents and submitting...', 'Close', { duration: 2000 });
 
-    const photoFiles = this.hostelPhotos.map(p => p.file);
+    const photoFiles = this.hostelPhotos.filter(p => !!p.file).map(p => p.file);
+    const existingPhotoUrls = this.hostelPhotos.filter(p => !p.file).map(p => p.preview);
+
     const photoUpload$ = photoFiles.length > 0
       ? this.clientOnboardingService.uploadHostelPhotos(photoFiles).pipe(
           map(res => res.map(r => r.data?.fileName).filter(n => !!n) as string[]),
@@ -581,16 +616,16 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     }).pipe(
       takeUntil(this.destroy$)
     ).subscribe(({ photos, fssaiDoc }) => {
+      // Combine existing URLs and new uploaded filenames
+      const allPhotoUrls = [...existingPhotoUrls, ...photos];
+
       // Build the request object with uploaded filenames
       const onboardingRequest = this.clientOnboardingService.buildOnboardingRequest(
         this.ownerForm.getRawValue(),
         this.hostelForm.getRawValue(),
         this.licenseForm.getRawValue(),
-        photos
+        allPhotoUrls
       );
-
-      // Note: If the backend supports fssai file name, we would add it here
-      // Currently the model only has foodLicenseFssai which is the number
 
       // Submit or Update to API
       const request$ = this.isEditMode
@@ -606,7 +641,9 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
               ownerPhone: this.ownerForm.get('phone')?.value,
               aadharNumber: this.ownerForm.get('aadharNumber')?.value?.replace(/\s/g, ''),
               panNumber: this.ownerForm.get('panNumber')?.value?.toUpperCase(),
-              addressLine1: this.hostelForm.get('addressLine1')?.value
+              addressLine1: this.hostelForm.get('addressLine1')?.value,
+              hostelPhotos: allPhotoUrls,
+              foodLicenseFssai: this.licenseForm.get('hasFoodLicense')?.value ? this.licenseForm.get('fssaiNumber')?.value : undefined
             }
           })
         : this.clientOnboardingService.submitOnboarding(onboardingRequest);

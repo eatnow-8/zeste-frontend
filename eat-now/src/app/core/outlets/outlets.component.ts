@@ -7,6 +7,8 @@ import { ClientOnboardingService } from '../outlet-onboarding/services/client-on
 import { ClientOnboardingResponseData } from '../outlet-onboarding/models/onboarding.models';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import { LoginService } from '../../auth/login.service';
+
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -61,7 +63,9 @@ export class OutletsComponent implements OnInit, OnDestroy {
     private onboardingService: ClientOnboardingService,
     private snackBar: MatSnackBar,
     private confirmService: ConfirmService,
+    private loginService: LoginService,
     private cdr: ChangeDetectorRef
+
   ) { }
 
   ngOnInit(): void {
@@ -227,5 +231,13 @@ export class OutletsComponent implements OnInit, OnDestroy {
         this.snackBar.open('Delete functionality coming soon', 'Close', { duration: 2000 });
       }
     });
+  }
+
+  get isCeo(): boolean {
+    return this.loginService.hasAnyRole(['CEO']);
+  }
+
+  get isSuperAdmin(): boolean {
+    return this.loginService.hasAnyRole(['SUPER_ADMIN']);
   }
 }
