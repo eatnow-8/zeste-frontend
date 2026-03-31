@@ -112,7 +112,7 @@
             }
 
             &:hover:not([disabled]) {
-                background-color: #f8f9fa;
+                background-color: var(--bg-page);
                 color: var(--brand-primary);
             }
         }

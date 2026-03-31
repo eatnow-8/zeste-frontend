@@ -46,8 +46,8 @@
       <mat-card class="stat-card-modern">
         <mat-card-content>
           <div class="d-flex align-items-center gap-3">
-            <div class="stat-icon-wrapper bg-primary-light">
-              <i class="bi bi-collection text-primary"></i>
+            <div class="stat-icon-wrapper theme-primary">
+              <i class="bi bi-collection"></i>
             </div>
             <div class="stat-info">
               <h3 class="f-18-b mb-1">{{ stats.total }}</h3>
@@ -61,8 +61,8 @@
       <mat-card class="stat-card-modern">
         <mat-card-content>
           <div class="d-flex align-items-center gap-3">
-            <div class="stat-icon-wrapper bg-success-light">
-              <i class="bi bi-broadcast text-success"></i>
+            <div class="stat-icon-wrapper theme-success">
+              <i class="bi bi-broadcast"></i>
             </div>
             <div class="stat-info">
               <h3 class="f-18-b mb-1">{{ stats.active }}</h3>
@@ -76,8 +76,8 @@
       <mat-card class="stat-card-modern">
         <mat-card-content>
           <div class="d-flex align-items-center gap-3">
-            <div class="stat-icon-wrapper bg-danger-light">
-              <i class="bi bi-exclamation-circle text-danger"></i>
+            <div class="stat-icon-wrapper theme-error">
+              <i class="bi bi-exclamation-circle"></i>
             </div>
             <div class="stat-info">
               <h3 class="f-18-b mb-1">{{ stats.urgent }}</h3>
@@ -91,8 +91,8 @@
       <mat-card class="stat-card-modern">
         <mat-card-content>
           <div class="d-flex align-items-center gap-3">
-            <div class="stat-icon-wrapper bg-warning-light">
-              <i class="bi bi-clock-history text-warning"></i>
+            <div class="stat-icon-wrapper theme-warning">
+              <i class="bi bi-clock-history"></i>
             </div>
             <div class="stat-info">
               <h3 class="f-18-b mb-1">{{ stats.expiringSoon }}</h3>
@@ -113,7 +113,7 @@
           <ng-container matColumnDef="type">
             <th mat-header-cell *matHeaderCellDef mat-sort-header> TYPE </th>
             <td mat-cell *matCellDef="let row">
-              <span class="type-badge" [ngClass]="'type-' + (getTypeInfo(row.type)?.label | uppercase)">
+              <span class="type-badge" [ngClass]="'theme-' + getTypeInfo(row.type)?.theme">
                 <i class="bi {{ getTypeInfo(row.type)?.icon }}"></i>
                 {{ getTypeInfo(row.type)?.label }}
               </span>
@@ -255,7 +255,7 @@
         <!-- Body -->
         <div class="mobile-card-body">
           <div class="d-flex align-items-center gap-2 mb-2">
-            <span class="type-badge" [ngClass]="'type-' + (getTypeInfo(row.type)?.label | uppercase)">
+            <span class="type-badge" [ngClass]="'theme-' + getTypeInfo(row.type)?.theme">
               <i class="bi {{ getTypeInfo(row.type)?.icon }}"></i>
               {{ getTypeInfo(row.type)?.label }}
             </span>

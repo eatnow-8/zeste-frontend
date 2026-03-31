@@ -25,8 +25,8 @@
             <mat-card *ngFor="let type of communicationTypes" class="channel-card" (click)="selectType(type)"
                 matRipple>
                 <div class="channel-card-inner">
-                    <div class="channel-icon-box" [style.background]="type.bgColor">
-                        <i class="bi" [ngClass]="type.icon" [style.color]="type.color"></i>
+                    <div class="channel-icon-box" [ngClass]="'theme-' + type.theme">
+                        <i class="bi" [ngClass]="type.icon"></i>
                     </div>
                     <div class="channel-label">{{ type.label }}</div>
                     <div class="channel-desc">{{ type.description }}</div>
@@ -169,8 +169,8 @@
                         <tr class="mat-row" *matNoDataRow>
                             <td class="mat-cell text-center py-5 text-muted" colspan="4">
                                 <div class="no-records-container py-5">
-                                    <i class="bi" [ngClass]="selectedType.icon"
-                                        style="font-size: 3rem; opacity: 0.2;" [style.color]="selectedType.color"></i>
+                                    <i class="bi" [ngClass]="[selectedType.icon, 'theme-' + selectedType.theme]"
+                                        style="font-size: 3rem; opacity: 0.2;"></i>
                                     <p class="f-16-m mb-1 mt-3 text-high-contrast">No {{ selectedType.label }}
                                         templates found.</p>
                                     <button mat-stroked-button class="mt-2" (click)="onAddNewTemplate()">
@@ -206,8 +206,7 @@
                 </div>
                 <div *ngIf="pagedTemplates.length === 0 && !loading"
                     class="no-records-container text-center py-5 text-muted">
-                    <i class="bi" [ngClass]="selectedType.icon" style="font-size: 2.5rem; opacity: 0.2;"
-                        [style.color]="selectedType.color"></i>
+                    <i class="bi" [ngClass]="[selectedType.icon, 'theme-' + selectedType.theme]" style="font-size: 2.5rem; opacity: 0.2;"></i>
                     <p class="f-16-m mb-0 mt-3 text-high-contrast">No {{ selectedType.label }} templates found.</p>
                 </div>
             </div>

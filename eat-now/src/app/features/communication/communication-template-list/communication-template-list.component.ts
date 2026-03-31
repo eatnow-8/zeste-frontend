@@ -9,8 +9,7 @@ interface CommunicationType {
     label: string;
     description: string;
     icon: string;
-    color: string;
-    bgColor: string;
+    theme: string;
 }
 
 @Component({
@@ -27,32 +26,28 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
             label: 'Email',
             description: 'Manage email notification and alert templates',
             icon: 'bi-envelope-fill',
-            color: '#1565c0',
-            bgColor: '#e3f2fd'
+            theme: 'primary'
         },
         {
             id: 'SMS',
             label: 'SMS',
             description: 'Manage SMS alert and reminder templates',
             icon: 'bi-chat-text-fill',
-            color: '#6a1b9a',
-            bgColor: '#f3e5f5'
+            theme: 'secondary'
         },
         {
             id: 'NOTIFICATION',
             label: 'Push Notification',
             description: 'Manage in-app push notification templates',
             icon: 'bi-bell-fill',
-            color: '#e65100',
-            bgColor: '#fff3e0'
+            theme: 'warning'
         },
         {
             id: 'WHATSAPP',
             label: 'WhatsApp',
             description: 'Manage WhatsApp message and campaign templates',
             icon: 'bi-whatsapp',
-            color: '#1b5e20',
-            bgColor: '#e8f5e9'
+            theme: 'success'
         }
     ];
 

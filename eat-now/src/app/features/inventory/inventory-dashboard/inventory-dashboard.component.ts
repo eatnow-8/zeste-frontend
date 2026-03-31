@@ -258,8 +258,8 @@ export class InventoryDashboardComponent implements OnInit {
       datasets: [
         {
           data: categoryStock,
-          backgroundColor: '#002B61',
-          hoverBackgroundColor: '#002B61',
+          backgroundColor: '#6366F1', // Primary
+          hoverBackgroundColor: '#4F46E5',
           borderRadius: 6,
           maxBarThickness: 40,
         },
@@ -277,8 +277,8 @@ export class InventoryDashboardComponent implements OnInit {
       datasets: [
         {
           data: [okCount, lowCount, outCount],
-          backgroundColor: ['#16a34a', '#d97706', '#dc2626'],
-          hoverBackgroundColor: ['#15803d', '#b45309', '#b91c1c'],
+          backgroundColor: ['#10B981', '#F59E0B', '#EF4444'], // success, warning, error
+          hoverBackgroundColor: ['#059669', '#D97706', '#DC2626'],
         },
       ],
     };

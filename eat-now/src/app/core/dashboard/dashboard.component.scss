@@ -50,7 +50,7 @@
       width: 46px;
       height: 46px;
       flex-shrink: 0;
-      background: rgba(0, 43, 97, 0.07);
+      background: color-mix(in srgb, var(--brand-primary), transparent 93%);
       border-radius: 14px;
       display: flex;
       align-items: center;
@@ -61,7 +61,7 @@
 
       [data-theme='dark'] & {
         background: rgba(255, 255, 255, 0.05);
-        color: #60a5fa;
+        color: var(--brand-primary);
       }
     }
 
@@ -433,7 +433,7 @@
         flex-shrink: 0;
 
         &.prepaid {
-          background-color: #0e9177;
+          background-color: var(--status-success-color);
         }
 
         &.credit {
@@ -441,7 +441,7 @@
         }
 
         &.debit {
-          background-color: #e11d48;
+          background-color: var(--status-error-color);
         }
       }
 
@@ -531,7 +531,7 @@
       align-items: center;
       justify-content: center;
       font-size: 20px;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 4px 8px var(--shadow-color);
       margin-bottom: 4px;
 
       i {
@@ -596,7 +596,7 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #e2e8f0;
+    background: var(--scrollbar-thumb);
     border-radius: 4px;
   }
 }
@@ -611,7 +611,7 @@
     font-size: 12px;
     color: var(--text-muted);
     padding: 12px 8px;
-    border-bottom: 1px solid var(--table-border);
+    border-bottom: 1px solid var(--card-border);
     white-space: nowrap;
   }
 
@@ -667,7 +667,7 @@
 
 .tx-amount {
   font-weight: 700;
-  color: #0E9177;
+  color: var(--status-success-color);
 }
 
 [data-theme='dark'] {

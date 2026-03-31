@@ -198,7 +198,8 @@
       background: var(--status-info-bg);
       padding: 16px;
       border-radius: 4px;
-      border: 1px solid var(--color-primary-100);
+      border: 1px solid var(--status-info-color);
+      opacity: 0.9;
     }
 
     .banner-icon {
@@ -550,7 +551,7 @@
 
     &:hover {
       border-color: var(--brand-primary);
-      background: var(--slate-100);
+      background: var(--surface-hover);
     }
 
     .upload-icon-box {

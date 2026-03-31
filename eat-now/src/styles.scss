@@ -597,6 +597,41 @@ main,
 }
 
 /* ---------------------------------------------------------------
+   THEME UTILITY CLASSES
+--------------------------------------------------------------- */
+
+.theme-primary {
+  background: var(--brand-primary-light) !important;
+  color: var(--brand-primary) !important;
+}
+
+.theme-success {
+  background: var(--status-success-bg) !important;
+  color: var(--status-success-color) !important;
+}
+
+.theme-warning {
+  background: var(--status-warning-bg) !important;
+  color: var(--status-warning-color) !important;
+}
+
+.theme-error,
+.theme-danger {
+  background: var(--status-error-bg) !important;
+  color: var(--status-error-color) !important;
+}
+
+.theme-secondary {
+  background: var(--brand-secondary-light) !important;
+  color: var(--brand-secondary-dark) !important;
+}
+
+.theme-info {
+  background: var(--status-info-bg) !important;
+  color: var(--status-info-color) !important;
+}
+
+/* ---------------------------------------------------------------
   SCROLLBAR
 --------------------------------------------------------------- */
 
@@ -1294,6 +1329,14 @@ mat-divider:has(+ .custom-pagination-container) {
   gap: 12px;
   margin-top: 12px;
   color: var(--text-secondary);
+
+  /* Ensure labels are visible in dark mode */
+  .footer-left,
+  .f-12-r,
+  .pagination-label {
+    color: var(--text-secondary) !important;
+    opacity: 1 !important;
+  }
 }
 
 .footer-left {
@@ -1413,6 +1456,11 @@ mat-divider:has(+ .custom-pagination-container) {
   position: relative;
   display: flex;
   align-items: center;
+
+  [data-theme='dark'] & {
+    background: var(--slate-50);
+    border-right: 1px solid var(--card-border);
+  }
 }
 
 .left-content {

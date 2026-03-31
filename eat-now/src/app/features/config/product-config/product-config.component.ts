@@ -62,11 +62,11 @@ export class ProductConfigComponent implements OnInit {
             icon: 'bi-door-open',
             description: 'Manage floors, room types, beds, and standard amenities.',
             items: [
-                { id: 'floors-management', label: 'Floors', icon: 'bi-layers', color: '#6366f1', bgColor: '#eef2ff' },
-                { id: 'room-type-management', label: 'Room Types', icon: 'bi-house-gear', color: '#10b981', bgColor: '#ecfdf5' },
-                { id: 'beds-management', label: 'Beds', icon: 'bed', color: '#f59e0b', bgColor: '#fffbeb' },
-                { id: 'amenities-management', label: 'Amenities', icon: 'bi-stars', color: '#f43f5e', bgColor: '#fff1f2' },
-                { id: 'room-management', label: 'Room Details', icon: 'bi-door-closed', color: '#8b5cf6', bgColor: '#f5f3ff' }
+                { id: 'floors-management', label: 'Floors', icon: 'bi-layers', theme: 'primary' },
+                { id: 'room-type-management', label: 'Room Types', icon: 'bi-house-gear', theme: 'success' },
+                { id: 'beds-management', label: 'Beds', icon: 'bed', theme: 'warning' },
+                { id: 'amenities-management', label: 'Amenities', icon: 'bi-stars', theme: 'error' },
+                { id: 'room-management', label: 'Room Details', icon: 'bi-door-closed', theme: 'secondary' }
             ]
         },
         {
@@ -74,8 +74,8 @@ export class ProductConfigComponent implements OnInit {
             label: 'Maintenance',
             icon: 'bi-tools',
             items: [
-                { id: 'complaints-category', label: 'Complaint Categories', icon: 'bi-chat-left-dots', color: '#6d28d9', bgColor: '#f5f3ff' },
-                { id: 'maintenance-category', label: 'Maintenance Categories', icon: 'bi-clipboard-check', color: '#f97316', bgColor: '#fff7ed' }
+                { id: 'complaints-category', label: 'Complaint Categories', icon: 'bi-chat-left-dots', theme: 'secondary' },
+                { id: 'maintenance-category', label: 'Maintenance Categories', icon: 'bi-clipboard-check', theme: 'warning' }
             ]
         },
         {
@@ -83,7 +83,7 @@ export class ProductConfigComponent implements OnInit {
             label: 'Expenses',
             icon: 'bi-wallet2',
             items: [
-                { id: 'expenses-category', label: 'Expense Categories', icon: 'bi-cash-coin', color: '#06b6d4', bgColor: '#ecfeff' }
+                { id: 'expenses-category', label: 'Expense Categories', icon: 'bi-cash-coin', theme: 'info' }
             ]
         }
     ];

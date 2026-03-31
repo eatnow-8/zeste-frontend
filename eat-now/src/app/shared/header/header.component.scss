@@ -50,6 +50,8 @@ $border-color: var(--card-border);
 
   padding: 0 24px !important; // right padding fixed, left overridden below
   background: $header-bg !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: $text-primary !important;
   border-bottom: 1px solid $header-border;
   display: flex !important;
@@ -59,7 +61,7 @@ $border-color: var(--card-border);
   box-sizing: border-box !important;
   z-index: 900 !important; // sidenav is 1000 -> sits above header background
   overflow: visible !important;
-  transition: padding 0.3s ease;
+  transition: padding 0.3s ease, background 0.3s ease;
 }
 
 // -------- DESKTOP / LAPTOP (>= 1024px) --------

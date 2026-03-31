@@ -66,8 +66,7 @@
                             <mat-card class="sub-item-card h-100 d-flex flex-column align-items-start"
                                 (click)="selectSubItem(item.id)" appearance="outlined">
                                 <mat-card-content class="w-100 p-0">
-                                    <div class="sub-icon-box mb-2" [style.color]="item.color"
-                                        [style.background-color]="item.bgColor">
+                                    <div class="sub-icon-box mb-2" [ngClass]="'theme-' + item.theme">
                                         <mat-icon *ngIf="!item.icon.startsWith('bi-')">{{item.icon}}</mat-icon>
                                         <i *ngIf="item.icon.startsWith('bi-')" class="bi" [ngClass]="item.icon"></i>
                                     </div>
@@ -97,8 +96,7 @@
                         <mat-card class="summary-card h-100" appearance="outlined">
                             <mat-card-content class="p-3">
                                 <div class="d-flex align-items-center">
-                                    <div class="sum-icon me-3" [style.color]="currentSubItem?.color"
-                                        [style.background-color]="currentSubItem?.bgColor">
+                                    <div class="sum-icon me-3" [ngClass]="'theme-' + currentSubItem?.theme">
                                         <mat-icon *ngIf="currentSubItemIcon && !currentSubItemIcon.startsWith('bi-')">{{currentSubItemIcon}}</mat-icon>
                                         <i *ngIf="currentSubItemIcon?.startsWith('bi-')" class="bi" [ngClass]="currentSubItemIcon"></i>
                                     </div>
@@ -258,19 +256,18 @@
                                     <div class="d-flex align-items-center gap-2 flex-grow-1 min-width-0">
                                         <!-- Bed icon for beds-management -->
                                         <div *ngIf="selectedSubItem === 'beds-management'"
-                                            class="item-icon-box" style="background:var(--status-warning-bg); color:var(--status-warning-color);">
+                                            class="item-icon-box theme-warning">
                                             <mat-icon>bed</mat-icon>
                                         </div>
                                         <!-- Room icon for room-management -->
                                         <div *ngIf="selectedSubItem === 'room-management'"
-                                            class="item-icon-box" style="background:var(--brand-secondary-light); color:var(--brand-secondary-dark);">
+                                            class="item-icon-box theme-secondary">
                                             <i class="bi bi-door-closed"></i>
                                         </div>
                                         <!-- Generic icon for others -->
                                         <div *ngIf="selectedSubItem !== 'beds-management' && selectedSubItem !== 'room-management'"
                                             class="item-icon-box"
-                                            [style.background]="currentSubItem?.bgColor"
-                                            [style.color]="currentSubItem?.color">
+                                            [ngClass]="'theme-' + currentSubItem?.theme">
                                             <mat-icon *ngIf="currentSubItemIcon && !currentSubItemIcon.startsWith('bi-')">{{currentSubItemIcon}}</mat-icon>
                                             <i *ngIf="currentSubItemIcon?.startsWith('bi-')" class="bi" [ngClass]="currentSubItemIcon"></i>
                                         </div>
@@ -618,8 +615,8 @@
                         </form>
 
                         <div class="mt-4 p-3 info-box d-flex align-items-start"
-                            [style.background-color]="currentSubItem?.bgColor" [style.color]="currentSubItem?.color">
-                            <mat-icon class="me-2" [style.color]="currentSubItem?.color">info</mat-icon>
+                            [ngClass]="'theme-' + currentSubItem?.theme">
+                            <mat-icon class="me-2">info</mat-icon>
                             <div>
                                 <p class="f-12-b mb-1">{{currentSubItemLabel}} Info</p>
                                 <p class="f-12-r mb-0 opacity-75">Ensure data is accurate for billing and reporting.</p>

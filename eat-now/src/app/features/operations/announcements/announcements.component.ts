@@ -93,37 +93,37 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
       value: AnnouncementType.GENERAL,
       label: 'General',
       icon: 'bi-info-circle',
-      color: '#6c757d'
+      theme: 'info'
     },
     {
       value: AnnouncementType.MAINTENANCE,
       label: 'Maintenance',
       icon: 'bi-tools',
-      color: '#17a2b8'
+      theme: 'warning'
     },
     {
       value: AnnouncementType.EMERGENCY,
       label: 'Emergency',
       icon: 'bi-exclamation-triangle',
-      color: '#dc3545'
+      theme: 'error'
     },
     {
       value: AnnouncementType.EVENT,
       label: 'Event',
       icon: 'bi-calendar-event',
-      color: '#6f42c1'
+      theme: 'secondary'
     },
     {
       value: AnnouncementType.PAYMENT,
       label: 'Payment',
       icon: 'bi-credit-card',
-      color: '#28a745'
+      theme: 'success'
     },
     {
       value: AnnouncementType.RULES,
       label: 'Rules',
       icon: 'bi-journal-text',
-      color: '#fd7e14'
+      theme: 'primary'
     }
   ];
 

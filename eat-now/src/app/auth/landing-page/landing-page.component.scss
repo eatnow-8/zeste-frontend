@@ -101,7 +101,7 @@ $border-input: var(--card-border);
     transition: background 0.2s;
 
     &:hover {
-      background: darken($bg-card, 4%);
+      background: var(--slate-200);
     }
   }
 
@@ -117,7 +117,7 @@ $border-input: var(--card-border);
     transition: background 0.2s;
 
     &:hover {
-      background: darken($teal, 5%);
+      background: var(--brand-secondary-dark);
     }
   }
 }
@@ -192,7 +192,7 @@ $border-input: var(--card-border);
       transition: background 0.2s;
 
       &:hover {
-        background: darken($teal, 5%);
+        background: var(--brand-secondary-dark);
       }
     }
   }
@@ -299,7 +299,7 @@ $border-input: var(--card-border);
 
         .bal-badge {
           font-size: 10px;
-          background: rgba($teal, 0.2);
+          background: color-mix(in srgb, var(--brand-secondary), transparent 80%);
           color: $teal;
           padding: 2px 8px;
           border-radius: 20px;
@@ -370,7 +370,7 @@ $border-input: var(--card-border);
       transition: background 0.2s;
 
       &:hover {
-        background: darken($teal, 5%);
+        background: var(--brand-secondary-dark);
       }
     }
   }
@@ -671,7 +671,7 @@ $border-input: var(--card-border);
   .step-tag {
     font-size: 10px;
     font-weight: 800;
-    color: rgba($teal, 0.8);
+    color: color-mix(in srgb, var(--brand-secondary), transparent 20%);
     text-transform: uppercase;
     letter-spacing: 2px;
     display: block;
@@ -948,7 +948,7 @@ $border-input: var(--card-border);
         transition: background 0.2s;
 
         &:hover {
-          background: darken($teal, 5%);
+          background: var(--brand-secondary-dark);
         }
       }
 
