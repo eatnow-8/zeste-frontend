@@ -365,9 +365,9 @@
                                 </div>
                             </div>
 
-                            <div class="terms-acceptance mt-5">
-                                <mat-checkbox formControlName="termsAccepted" color="primary" 
-                                    (click)="onTermsClick($event)" [disabled]="isSuperAdmin">
+                            <div class="terms-acceptance mt-5" (click)="onTermsClick($event)" style="cursor: pointer; position: relative;">
+                                <mat-checkbox [checked]="isTermsAccepted" color="primary" 
+                                    style="pointer-events: none;" [disabled]="isSuperAdmin">
                                     <span class="f-14-r">I agree to the <a href="javascript:void(0)"
                                             class="branded-link">Terms & Conditions</a> and <a href="javascript:void(0)"
                                             class="branded-link">Privacy Policy</a></span>

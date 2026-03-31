@@ -40,7 +40,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatCheckbox, MatCheckboxModule } from '@angular/material/checkbox';
 import { MatRippleModule } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -71,12 +71,13 @@ import { MaskInputDirective } from '../../shared/pipes/mask-input.directive';
     MatProgressSpinnerModule,
     MatDialogModule,
     MaskInputDirective
-
   ]
 })
 
 export class OutletOnboardingComponent implements OnInit, OnDestroy {
   activeStep: number = 1;
+
+  isTermsAccepted = false;
 
   steps = [
     { id: 1, title: 'Owner Details', subtitle: 'Personal information', icon: 'bi bi-person-fill', status: 'active' },
@@ -136,16 +137,14 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   }
 
   setStep(stepId: number) {
-    if (stepId < this.activeStep || this.isStepValid(stepId - 1)) {
-      this.activeStep = stepId;
-      this.updateStepStatus();
-      this.updateBreadcrumbs();
-    }
+    this.activeStep = stepId;
+    this.updateStepStatus();
+    this.updateBreadcrumbs();
   }
 
   isStepValid(stepId: number): boolean {
     if (this.isSuperAdmin) return true;
-    if (stepId === 1) return this.ownerForm.valid;
+    if (stepId === 1) return this.ownerForm.valid && this.isEmailVerified;
     if (stepId === 2) return this.hostelForm.valid;
     if (stepId === 3) return this.licenseForm.valid;
     return true;
@@ -262,9 +261,13 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
   updateStepStatus() {
     this.steps.forEach(step => {
-      if (step.id < this.activeStep) step.status = 'completed';
-      else if (step.id === this.activeStep) step.status = 'active';
-      else step.status = 'pending';
+      if (step.id < this.activeStep) {
+        step.status = this.isStepValid(step.id) ? 'completed' : 'pending';
+      } else if (step.id === this.activeStep) {
+        step.status = 'active';
+      } else {
+        step.status = 'pending';
+      }
     });
   }
 
@@ -415,6 +418,9 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       fssaiNumber: data.foodLicenseFssai,
       termsAccepted: data.termsAndConditionsAccepted
     });
+    
+    // Sync local checkbox property
+    this.isTermsAccepted = !!data.termsAndConditionsAccepted;
 
     // Photos
     if (data.hostelPhotos && data.hostelPhotos.length > 0) {
@@ -526,15 +532,26 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
    * Opens the acknowledgement dialog before checking the box
    */
   onTermsClick(event?: Event): void {
+    if (this.isSuperAdmin) return;
+
     if (event) {
       event.preventDefault();
       event.stopPropagation();
     }
 
-    // Check if dialog is already open to prevent double-opening
-    const isDialogOpen = this.dialog.openDialogs.some(d => d.componentInstance instanceof AcknowledgementDialogComponent);
-    if (isDialogOpen) return;
+    const control = this.licenseForm.get('termsAccepted');
+    if (!control) return;
 
+    // IF ATTEMPTING TO UNCHECK: toggle immediately
+    if (this.isTermsAccepted) {
+      this.isTermsAccepted = false;
+      control.setValue(false);
+      this.cdr.markForCheck();
+      this.cdr.detectChanges();
+      return;
+    }
+
+    // IF ATTEMPTING TO CHECK: open acknowledgment dialog
     const dialogRef = this.dialog.open(AcknowledgementDialogComponent, {
       width: '600px',
       maxWidth: '95vw',
@@ -543,15 +560,24 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     });
 
     dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        // User agreed, check the box and ensure immediate UI update
-        this.licenseForm.patchValue({ termsAccepted: true }, { emitEvent: true });
+      if (result === true) {
+        // Toggle both local state and form control for maximum reliability
+        // We use a small delay to ensure the dialog overlay is fully detached.
+        setTimeout(() => {
+          this.isTermsAccepted = true;
+          control.setValue(true);
+          control.markAsDirty();
+          control.markAsTouched();
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
+        }, 50);
       } else {
-        // User cancelled, keep it unchecked
-        this.licenseForm.patchValue({ termsAccepted: false }, { emitEvent: true });
+        // Uncheck on cancel
+        this.isTermsAccepted = false;
+        control.setValue(false);
+        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       }
-      this.cdr.markForCheck();
-      this.cdr.detectChanges();
     });
   }
 
