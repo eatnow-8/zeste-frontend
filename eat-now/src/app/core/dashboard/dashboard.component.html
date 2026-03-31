@@ -84,7 +84,8 @@
       </mat-card-header>
       <mat-card-content>
         <div class="status-grid">
-          <mat-card class="status-box" *ngFor="let stat of applicationStatus" [style.--card-bg]="stat.bgColor">
+          <mat-card class="status-box" *ngFor="let stat of applicationStatus" [style.--card-bg]="stat.bgColor"
+            [class.highlight-card]="stat.isHighlight">
             <mat-card-content>
               <div class="status-icon" [style.background-color]="stat.iconBg" [style.color]="stat.color">
                 <i class="bi {{ stat.icon }}"></i>

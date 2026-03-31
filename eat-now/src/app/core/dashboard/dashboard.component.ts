@@ -69,7 +69,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       icon: 'bi-door-closed-fill',
       color: '#ffffff',
       iconBg: 'var(--color-primary-600)',
-      bgColor: 'var(--color-primary-50)'
+      bgColor: 'var(--color-primary-50)',
+      isHighlight: true
     }
   ];
 
