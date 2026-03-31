@@ -62,7 +62,7 @@
       <div *ngIf="currentMode === 'login'">
         <div class="login-header text-start">
           <h2 class="login-heading">Let's Get Started</h2>
-          <p class="login-subtitle text-muted">Your Admin Dashboard</p>
+          <p class="login-subtitle">Your Admin Dashboard</p>
         </div>
 
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="mt-4">
@@ -174,7 +174,7 @@
       </div>
 
       <div class="powered-by text-center mt-5">
-        <span class="text-muted small">Powered by</span>
+        <span class="powered-label">Powered by</span>
         <div class="mt-1">
           <img src="assets/Images/zeste logo.png" alt="Toucan Logo" class="powered-logo" />
         </div>

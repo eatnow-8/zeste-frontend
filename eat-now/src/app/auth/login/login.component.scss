@@ -168,6 +168,13 @@
   right: -55px;
   pointer-events: none;
   opacity: 0.6;
+
+  [data-theme='dark'] & {
+    border-color: var(--brand-primary);
+    filter: blur(40px);
+    opacity: 0.15;
+    background: var(--brand-primary);
+  }
 }
 
 .login-header {
@@ -180,6 +187,14 @@
   color: var(--brand-primary);
   margin-bottom: 4px;
 }
+
+.login-subtitle {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  /* Professional muted gray */
+  font-weight: 500;
+}
+
 
 .login-subtitle {
   font-size: 0.875rem;
@@ -231,6 +246,11 @@
       font-size: 0.95rem !important;
       color: var(--text-color) !important;
       padding: 8px !important;
+
+      &::placeholder {
+        color: var(--text-secondary) !important;
+        opacity: 0.6 !important;
+      }
     }
 
     .mat-mdc-form-field-subscript-wrapper {
@@ -332,6 +352,19 @@
   height: 20px;
   width: auto;
   opacity: 0.8;
+
+  [data-theme='dark'] & {
+    filter: brightness(0) invert(1);
+  }
+}
+
+.powered-by {
+  span {
+    [data-theme='dark'] & {
+      color: var(--text-color) !important;
+      opacity: 0.6 !important;
+    }
+  }
 }
 
 .alert {

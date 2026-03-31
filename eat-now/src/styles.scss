@@ -758,6 +758,32 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
 
 [data-theme='dark'] {
   @include mat.all-component-themes($app-theme-dark);
+
+  .login-heading {
+    color: #ffffff !important;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+  }
+
+  .login-subtitle {
+    color: #ffffff !important;
+    opacity: 0.9 !important;
+  }
+
+  .form-label {
+    color: #ffffff !important;
+  }
+
+  .powered-label {
+    color: #ffffff !important;
+    opacity: 0.6 !important;
+  }
+
+  .card-decoration {
+    border-color: var(--brand-primary) !important;
+    filter: blur(40px) !important;
+    opacity: 0.15 !important;
+    background: var(--brand-primary) !important;
+  }
 }
 
 /* ---------------------------------------------------------------
