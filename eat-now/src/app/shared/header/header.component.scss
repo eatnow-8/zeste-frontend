@@ -236,6 +236,11 @@ $border-color: var(--card-border);
 
       .mat-mdc-select-value {
         max-width: none !important;
+        color: var(--text-color) !important;
+      }
+
+      .mat-mdc-select-arrow {
+        color: var(--text-muted) !important;
       }
 
       .mat-mdc-select-arrow-wrapper {
@@ -253,45 +258,18 @@ $border-color: var(--card-border);
     .pref-icon {
       font-size: 16px;
       color: var(--brand-primary) !important;
-      
-      [data-theme='dark'] & {
-        color: var(--white) !important;
-      }
     }
 
     .pref-text {
       color: var(--text-color);
-      
-      [data-theme='dark'] & {
-        color: var(--white) !important;
-      }
     }
   }
 }
 
-::ng-deep .preference-panel {
-  margin-top: 8px !important;
-  border-radius: 12px !important;
-  overflow: hidden !important;
-  border: 1px solid var(--card-border) !important;
-
-  .mat-mdc-option {
-    min-height: 44px !important;
-    font-size: 13px !important;
-
-    &:hover {
-      background: var(--surface-hover) !important;
-    }
-
-    &.mdc-list-item--selected {
-      background: var(--surface-active) !important;
-      .mdc-list-item__primary-text {
-        color: var(--brand-primary) !important;
-        font-weight: 600 !important;
-      }
-    }
-  }
-}
+// -----------------------------------------------------------------------------
+// NOTE: Dark Mode Overrides for overlays (like .preference-panel) 
+// are located in global styles.scss to ensure they apply to the overlay container.
+// -----------------------------------------------------------------------------
 
 // ======================================================
 // Circular icon buttons (quick action + notification + toggle)

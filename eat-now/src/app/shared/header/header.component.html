@@ -18,20 +18,20 @@
             panelClass="preference-panel" [title]="'Change View Context'">
             <mat-select-trigger>
               <div class="pref-trigger">
-                <i class="bi pref-icon"
+                <i class="bi pref-icon trigger-icon"
                   [ngClass]="preferenceConfig.preferenceValue === 'ALL' ? 'bi-buildings' : 'bi-building'"></i>
                 <span class="d-none d-lg-inline ms-2 pref-text">
                   {{ preferenceConfig.preferenceValue === 'ALL' ? 'All Hostels' : 'Current' }}
                 </span>
               </div>
             </mat-select-trigger>
-            <mat-option value="ALL">
-              <i class="bi bi-buildings me-2 text-primary"></i>
-              All Hostels (Admin)
+            <mat-option value="ALL" class="preference-option">
+              <i class="bi bi-buildings me-2 pref-option-icon admin-icon"></i>
+              <span class="pref-option-text">All Hostels (Admin)</span>
             </mat-option>
-            <mat-option value="YOURS">
-              <i class="bi bi-building me-2 text-success"></i>
-              Current Hostel
+            <mat-option value="YOURS" class="preference-option">
+              <i class="bi bi-building me-2 pref-option-icon current-icon"></i>
+              <span class="pref-option-text">Current Hostel</span>
             </mat-option>
           </mat-select>
         </mat-form-field>

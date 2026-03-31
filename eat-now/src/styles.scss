@@ -4476,3 +4476,72 @@ mat-button-toggle.mat-button-toggle-checked {
     }
   }
 }
+
+/* ---------------------------------------------------------------
+   GLOBAL HEADER & PREFERENCE DROPDOWN DARK MODE FIXES
+   --------------------------------------------------------------- */
+body[data-theme='dark'], body.dark-theme, [data-theme='dark'] body {
+    /* 1. Header Hostels Trigger (Absolute Override) */
+    .pref-icon.trigger-icon, 
+    .preference-field i.trigger-icon {
+        color: var(--status-info-color) !important;
+        opacity: 1 !important;
+    }
+    
+    .pref-text {
+        color: var(--pure-white) !important;
+    }
+    
+    .mat-mdc-select-arrow {
+        color: var(--pure-white) !important;
+    }
+    
+    .mat-mdc-text-field-wrapper {
+        background: var(--slate-100) !important;
+        border-color: var(--card-border) !important;
+    }
+
+    /* 2. Hostel Selection Dropdown (Aggressive Override) */
+    .preference-panel {
+        background: var(--card-background) !important;
+        border-color: var(--card-border) !important;
+        
+        .mat-mdc-option {
+            color: var(--pure-white) !important;
+
+            .mdc-list-item__primary-text,
+            .pref-option-text {
+                color: var(--pure-white) !important;
+            }
+            
+            /* The Tick Mark (Selection Indicator) */
+            &.mdc-list-item--selected {
+                background: var(--surface-active) !important;
+
+                .mdc-list-item__primary-text,
+                .pref-option-text {
+                    color: var(--pure-white) !important;
+                }
+
+                // Force visibility of any internal check mark icons/SVGs
+                &::after, 
+                .mdc-list-item__metadata,
+                .mat-mdc-option-pseudo-checkbox {
+                    color: var(--status-info-color) !important;
+                    opacity: 1 !important;
+                }
+            }
+            
+            /* Option Icons */
+            .pref-option-icon {
+                opacity: 1 !important;
+                &.admin-icon {
+                    color: var(--status-info-color) !important;
+                }
+                &.current-icon {
+                    color: var(--brand-secondary) !important;
+                }
+            }
+        }
+    }
+}
