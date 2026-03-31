@@ -136,19 +136,24 @@ export interface ClientOnboardingUpdateRequest {
     requestObject: {
         clientId: string;
         hostelName: string;
-        city: string;
-        state: string;
-        pincode: string;
+        hostelType: HostelType;
         ownerFullName: string;
         ownerEmail: string;
         ownerPhone: string;
         aadharNumber?: string;
         panNumber?: string;
         addressLine1: string;
-        hostelPhotos?: string[];
+        addressLine2?: string;
+        city: string;
+        state: string;
+        pincode: string;
+        propertyOwnership: PropertyOwnership;
         foodLicenseFssai?: string;
+        hostelPhotos?: string[];
+        termsAndConditionsAccepted: boolean;
     };
 }
+
 
 /**
  * Client Onboarding Inquiry Request

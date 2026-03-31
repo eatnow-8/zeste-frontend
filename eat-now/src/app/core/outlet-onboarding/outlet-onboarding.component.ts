@@ -496,6 +496,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       this.fssaiDocument = input.files[0];
       this.licenseForm.patchValue({ fssaiDocument: this.fssaiDocument.name });
     }
+    this.cdr.markForCheck();
   }
 
   /**
@@ -666,8 +667,9 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       const request$ = this.isEditMode
         ? this.clientOnboardingService.updateOnboarding({
             requestObject: {
-              clientId: this.onboardingId!, // Currently using ID as clientId for update
+              clientId: this.onboardingId!,
               hostelName: this.hostelForm.get('hostelName')?.value,
+              hostelType: this.hostelForm.get('hostelType')?.value,
               city: this.hostelForm.get('city')?.value,
               state: this.hostelForm.get('state')?.value,
               pincode: this.hostelForm.get('pincode')?.value,
@@ -677,8 +679,11 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
               aadharNumber: this.ownerForm.get('aadharNumber')?.value?.replace(/\s/g, ''),
               panNumber: this.ownerForm.get('panNumber')?.value?.toUpperCase(),
               addressLine1: this.hostelForm.get('addressLine1')?.value,
+              addressLine2: this.hostelForm.get('addressLine2')?.value,
               hostelPhotos: allPhotoUrls,
-              foodLicenseFssai: this.licenseForm.get('hasFoodLicense')?.value ? this.licenseForm.get('fssaiNumber')?.value : undefined
+              propertyOwnership: this.licenseForm.get('propertyType')?.value,
+              foodLicenseFssai: this.licenseForm.get('hasFoodLicense')?.value ? this.licenseForm.get('fssaiNumber')?.value : undefined,
+              termsAndConditionsAccepted: this.licenseForm.get('termsAccepted')?.value
             }
           })
         : this.clientOnboardingService.submitOnboarding(onboardingRequest);
