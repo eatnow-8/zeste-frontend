@@ -137,9 +137,39 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   }
 
   setStep(stepId: number) {
+    // If trying to go to a future step, check if all steps before it are valid
+    if (stepId > this.activeStep) {
+      // Check current step first
+      if (!this.isStepValid(this.activeStep)) {
+        this.markCurrentFormAsTouched();
+        let errorMsg = 'Please fill all required fields in the current step first.';
+        if (this.activeStep === 1 && !this.isEmailVerified && !this.isSuperAdmin) {
+          errorMsg = 'Please verify your email address first.';
+        }
+        this.snackBar.open(errorMsg, 'Close', { duration: 3000 });
+        this.cdr.markForCheck();
+        return;
+      }
+
+      // Check all intermediate steps
+      for (let i = 1; i < stepId; i++) {
+        if (!this.isStepValid(i)) {
+          this.activeStep = i; // Move to the first invalid step
+          this.markCurrentFormAsTouched();
+          this.updateStepStatus();
+          this.updateBreadcrumbs();
+          this.snackBar.open(`Please complete ${this.steps[i - 1].title} first.`, 'Close', { duration: 3000 });
+          this.cdr.markForCheck();
+          return;
+        }
+      }
+    }
+
+    // Allow going to previous steps always, or future steps if valid
     this.activeStep = stepId;
     this.updateStepStatus();
     this.updateBreadcrumbs();
+    this.cdr.markForCheck();
   }
 
   isStepValid(stepId: number): boolean {
@@ -209,7 +239,14 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     } else {
       // Mark all fields as touched to show validation errors
       this.markCurrentFormAsTouched();
-      this.snackBar.open(this.errorMessages.REQUIRED.DEFAULT + ' Please check all required fields.', 'Close', { duration: 3000 });
+      let errorMsg = this.errorMessages.REQUIRED.DEFAULT + ' Please check all required fields.';
+      
+      if (this.activeStep === 1 && !this.isEmailVerified && !this.isSuperAdmin) {
+        errorMsg = 'Please verify your email address first.';
+      }
+      
+      this.snackBar.open(errorMsg, 'Close', { duration: 3000 });
+      this.cdr.markForCheck();
     }
   }
 
@@ -586,6 +623,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   canSubmit(): boolean {
     if (this.isSuperAdmin) return true;
     return this.ownerForm.valid &&
+      this.isEmailVerified &&
       this.hostelForm.valid &&
       this.licenseForm.valid;
   }

@@ -397,7 +397,6 @@
                         </button>
                         <button mat-flat-button class="btn btn-primary btn-sm" (click)="nextStep()" 
                                 [disabled]="saving || 
-                                       (activeStep === steps.length && isCeo) ||
                                        (!isSuperAdmin && (
                                            (activeStep === 1 && (ownerForm.invalid || !isEmailVerified)) || 
                                            (activeStep === 2 && hostelForm.invalid) || 
