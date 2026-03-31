@@ -367,7 +367,7 @@
 
                             <div class="terms-acceptance mt-5">
                                 <mat-checkbox formControlName="termsAccepted" color="primary" 
-                                    (click)="$event.preventDefault(); onTermsClick()" [disabled]="isSuperAdmin">
+                                    (click)="onTermsClick($event)" [disabled]="isSuperAdmin">
                                     <span class="f-14-r">I agree to the <a href="javascript:void(0)"
                                             class="branded-link">Terms & Conditions</a> and <a href="javascript:void(0)"
                                             class="branded-link">Privacy Policy</a></span>

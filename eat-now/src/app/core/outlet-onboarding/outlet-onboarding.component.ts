@@ -502,8 +502,16 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
    * Handle the Terms & Conditions checkbox interaction
    * Opens the acknowledgement dialog before checking the box
    */
-  onTermsClick(): void {
-    // If it's already checked, allow unticking? No, user wants it to open on click.
+  onTermsClick(event?: Event): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    // Check if dialog is already open to prevent double-opening
+    const isDialogOpen = this.dialog.openDialogs.some(d => d.componentInstance instanceof AcknowledgementDialogComponent);
+    if (isDialogOpen) return;
+
     const dialogRef = this.dialog.open(AcknowledgementDialogComponent, {
       width: '600px',
       maxWidth: '95vw',
@@ -515,13 +523,12 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       if (result) {
         // User agreed, check the box and ensure immediate UI update
         this.licenseForm.patchValue({ termsAccepted: true }, { emitEvent: true });
-        this.cdr.detectChanges();
       } else {
         // User cancelled, keep it unchecked
         this.licenseForm.patchValue({ termsAccepted: false }, { emitEvent: true });
-        this.cdr.detectChanges();
       }
       this.cdr.markForCheck();
+      this.cdr.detectChanges();
     });
   }
 
