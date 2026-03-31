@@ -157,8 +157,10 @@ export class UserProfileComponent implements OnInit {
                 next: (res) => {
                     this.isLoading = false;
                     if (res.success) {
-                        this.apiService.openSnackBar('Password updated successfully', 'SUCCESS');
+                        this.apiService.openSnackBar('Password updated successfully. Logging out...', 'SUCCESS');
                         this.passwordForm.reset();
+                        // Logout and navigate to login as requested by user for security
+                        this.loginService.logout();
                     } else {
                         this.apiService.openSnackBar(res.message || 'Failed to update password', 'ERROR');
                     }
