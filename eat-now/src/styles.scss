@@ -760,21 +760,21 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   @include mat.all-component-themes($app-theme-dark);
 
   .login-heading {
-    color: #ffffff !important;
+    color: var(--login-header-text) !important;
     text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
   }
 
   .login-subtitle {
-    color: #ffffff !important;
+    color: var(--pure-white) !important;
     opacity: 0.9 !important;
   }
 
   .form-label {
-    color: #ffffff !important;
+    color: var(--pure-white) !important;
   }
 
   .powered-label {
-    color: #ffffff !important;
+    color: var(--pure-white) !important;
     opacity: 0.6 !important;
   }
 

@@ -166,6 +166,11 @@
     --status-maintenance-bg: var(--color-neutral-900);
     --status-occupied-color: #f59e0b;
     --status-occupied-bg: rgba(245, 158, 11, 0.16);
+    
+    /* Branding Helpers */
+    --pure-white: #ffffff;
+    --login-hero-text: var(--pure-white);
+    --login-header-text: var(--brand-primary);
 }
 
 /* ---------------------------------------------------------------
@@ -188,6 +193,7 @@
     --text-color: #f8fafc;
     --text-secondary: #cbd5e1;
     --text-muted: #64748b;
+    --login-header-text: var(--pure-white);
 
     --brand-primary: #38bdf8; // Lighter Cyan-Blue for primary in dark mode
     --brand-primary-700: #0ea5e9;

@@ -19,10 +19,15 @@
   left: 0;
   bottom: 0;
   width: 65vw;
-  background: linear-gradient(135deg, var(--brand-primary) 0%, #1a3a6d 100%);
-  /* Professional Navy Gradient */
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-dark) 100%);
   clip-path: polygon(0 0, 85% 0, 70% 100%, 0 100%);
   z-index: 0;
+  transition: all 0.3s ease;
+
+  [data-theme='dark'] & {
+    background: linear-gradient(135deg, var(--bg-page) 0%, var(--brand-primary-dark) 100%);
+    opacity: 0.8;
+  }
 }
 
 /* LEFT HERO ------------------------------------------------------ */
@@ -39,11 +44,9 @@
 }
 
 .hero-content {
-  color: #ffffff;
+  color: var(--login-hero-text);
   max-width: 600px;
-  /* Control width for better readability */
   text-align: left;
-  /* Align text to left for feature list */
   width: 100%;
 }
 
@@ -64,7 +67,7 @@
   line-height: 1.2;
   font-weight: 700;
   margin-bottom: 20px;
-  color: #ffffff; /* White title for better contrast on dark blue */
+  color: var(--login-hero-text);
 }
 
 .hero-subtitle {
@@ -72,7 +75,8 @@
   line-height: 1.6;
   font-weight: 400;
   margin-bottom: 32px;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--login-hero-text);
+  opacity: 0.85;
 }
 
 .features-list {
@@ -88,7 +92,7 @@
   gap: 12px;
   font-size: 1rem;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--login-hero-text);
 
   .bi {
     color: var(--brand-secondary);
@@ -107,7 +111,7 @@
   max-width: 500px;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.2));
+  filter: drop-shadow(0 20px 40px var(--shadow-color));
   transition: transform 0.3s ease;
 
   &:hover {
@@ -117,15 +121,18 @@
 
 .illustration-credit {
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--login-hero-text);
+  opacity: 0.5;
   margin-top: 16px;
   text-align: center;
 
   a {
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--login-hero-text);
+    opacity: 0.7;
     text-decoration: underline;
     &:hover {
-      color: #ffffff;
+      color: var(--pure-white);
+      opacity: 1;
     }
   }
 }
@@ -152,7 +159,7 @@
   border: 1px solid var(--card-border);
   border-radius: 12px;
   padding: 40px 48px 32px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
 
@@ -187,14 +194,6 @@
   color: var(--brand-primary);
   margin-bottom: 4px;
 }
-
-.login-subtitle {
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-  /* Professional muted gray */
-  font-weight: 500;
-}
-
 
 .login-subtitle {
   font-size: 0.875rem;
@@ -320,7 +319,7 @@
   height: 48px;
   border-radius: 6px;
   background-color: var(--brand-primary) !important;
-  color: #ffffff;
+  color: var(--pure-white);
   font-size: 1rem;
   font-weight: 700;
   text-transform: none;
@@ -390,6 +389,6 @@
 
   .login-card {
     padding: 32px 24px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-md);
   }
 }
