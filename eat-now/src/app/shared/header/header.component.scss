@@ -247,13 +247,24 @@ $border-color: var(--card-border);
   .pref-trigger {
     display: flex;
     align-items: center;
-    color: var(--slate-800);
     font-size: 13px;
     font-weight: 600;
 
-    i {
+    .pref-icon {
       font-size: 16px;
-      color: var(--brand-primary);
+      color: var(--brand-primary) !important;
+      
+      [data-theme='dark'] & {
+        color: var(--white) !important;
+      }
+    }
+
+    .pref-text {
+      color: var(--text-color);
+      
+      [data-theme='dark'] & {
+        color: var(--white) !important;
+      }
     }
   }
 }

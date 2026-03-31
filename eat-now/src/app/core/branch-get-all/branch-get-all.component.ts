@@ -15,6 +15,7 @@ import { BranchService } from '../../common-library/services/branch.service';
 import { PreferenceService } from '../../common-library/services/preference.service';
 import { BranchData } from '../../common-library/models/branch.models';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import { MaskPipe } from '../../shared/pipes/mask.pipe';
 
 @Component({
     selector: 'app-branch-get-all',
@@ -30,7 +31,8 @@ import { ConfirmService } from '../../shared/services/confirm.service';
         MatIconModule,
         MatTableModule,
         MatProgressSpinnerModule,
-        MatTooltipModule
+        MatTooltipModule,
+        MaskPipe
     ]
 })
 export class BranchGetAllComponent implements OnInit, OnDestroy {

@@ -68,15 +68,15 @@
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="mt-4">
           <div class="field-container">
             <label class="form-label">User name</label>
-            <mat-form-field appearance="outline" class="w-100">
-              <input matInput formControlName="username" autocomplete="username" required placeholder="superadmin" />
+            <mat-form-field appearance="outline" class="w-100 login-form-field">
+              <input matInput formControlName="username" autocomplete="username" required placeholder="User name" />
               <mat-error *ngIf="loginForm.get('username')!.hasError('required')">User name is required</mat-error>
             </mat-form-field>
           </div>
 
           <div class="field-container">
             <label class="form-label">Password</label>
-            <mat-form-field appearance="outline" class="w-100">
+            <mat-form-field appearance="outline" class="w-100 login-form-field">
               <input matInput [type]="hide ? 'password' : 'text'" formControlName="password"
                 autocomplete="current-password" required placeholder="••••••••" />
               <button mat-icon-button type="button" matSuffix class="visibility-btn" (click)="togglePassword('hide')">

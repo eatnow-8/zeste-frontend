@@ -84,35 +84,35 @@
    ======================================== */
 
 .status-paid {
-  background: rgba(32, 201, 151, 0.2);
-  color: #20c997;
+  background: var(--status-success-bg);
+  color: var(--status-success-color);
 }
 .status-paid .status-dot {
-  background: #20c997;
+  background: var(--status-success-color);
 }
 
 .status-pending {
-  background: rgba(245, 158, 11, 0.2);
-  color: #f59e0b;
+  background: var(--status-warning-bg);
+  color: var(--status-warning-color);
 }
 .status-pending .status-dot {
-  background: #f59e0b;
+  background: var(--status-warning-color);
 }
 
 .status-overdue {
-  background: #f8bcbc;
-  color: #ef4444;
+  background: var(--status-error-bg);
+  color: var(--status-error-color);
 }
 .status-overdue .status-dot {
-  background: #ef4444;
+  background: var(--status-error-color);
 }
 
 .status-waived {
-  background: rgba(148, 163, 184, 0.2);
-  color: #94a3b8;
+  background: var(--status-info-bg);
+  color: var(--status-info-color);
 }
 .status-waived .status-dot {
-  background: #94a3b8;
+  background: var(--status-info-color);
 }
 
 /* ========================================
@@ -141,6 +141,20 @@
   font-size: 16px;
   font-weight: 600;
   color: var(--text-color);
+}
+
+.btn-sm {
+    line-height: 28px;
+    height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+
+    mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        margin-right: 4px;
+    }
 }
 
 .mobile-card-body {

@@ -69,7 +69,7 @@
             border-radius: 50% !important;
 
             &:hover {
-                background: var(--slate-100);
+                background: var(--surface-hover);
                 color: var(--brand-primary);
                 transform: scale(1.05);
                 box-shadow: var(--shadow-md);
@@ -101,7 +101,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
+            color: var(--pure-white);
             box-shadow: 0 4px 10px color-mix(in srgb, var(--status-success-color), transparent 80%);
         }
 
@@ -123,7 +123,8 @@
             }
 
             .hint-subtitle {
-                color: rgba(255, 255, 255, 0.95) !important;
+                color: var(--pure-white) !important;
+                opacity: 0.95 !important;
             }
         }
     }
@@ -272,7 +273,7 @@
             align-items: center;
             justify-content: center;
             font-size: 1.4rem;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            box-shadow: var(--shadow-sm);
         }
 
         .sum-details {
@@ -322,7 +323,8 @@
             }
 
             .info-card-subtitle {
-                color: rgba(255, 255, 255, 0.95) !important;
+                color: var(--pure-white) !important;
+                opacity: 0.95 !important;
             }
         }
     }
@@ -348,7 +350,7 @@
             align-items: center;
             justify-content: center;
             font-size: 1.1rem;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+            box-shadow: var(--shadow-sm);
             animation: bounce-in 0.5s ease;
         }
 
@@ -393,7 +395,7 @@
 
             [data-theme='dark'] & {
                 .info-box-title, .info-box-subtitle {
-                    color: white !important;
+                    color: var(--pure-white) !important;
                     opacity: 0.95 !important;
                 }
             }

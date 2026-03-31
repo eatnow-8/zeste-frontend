@@ -11,6 +11,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MaskInputDirective } from '../../shared/pipes/mask-input.directive';
 
 @Component({
     selector: 'app-user-profile',
@@ -25,7 +26,8 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
         MatInputModule,
         MatButtonModule,
         MatIconModule,
-        MatSlideToggleModule
+        MatSlideToggleModule,
+        MaskInputDirective
     ]
 })
 export class UserProfileComponent implements OnInit {

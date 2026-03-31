@@ -18,9 +18,9 @@
             panelClass="preference-panel" [title]="'Change View Context'">
             <mat-select-trigger>
               <div class="pref-trigger">
-                <i class="bi"
+                <i class="bi pref-icon"
                   [ngClass]="preferenceConfig.preferenceValue === 'ALL' ? 'bi-buildings' : 'bi-building'"></i>
-                <span class="d-none d-lg-inline ms-2">
+                <span class="d-none d-lg-inline ms-2 pref-text">
                   {{ preferenceConfig.preferenceValue === 'ALL' ? 'All Hostels' : 'Current' }}
                 </span>
               </div>
@@ -125,7 +125,7 @@
     </div>
     <div class="profile-details">
       <span class="name">{{ userName }}</span>
-      <span class="email">{{ userEmail }}</span>
+      <span class="email">{{ userEmail | mask:'email' }}</span>
     </div>
   </div>
 

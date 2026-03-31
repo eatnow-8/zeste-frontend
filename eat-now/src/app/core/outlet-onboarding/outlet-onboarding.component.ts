@@ -43,6 +43,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MaskInputDirective } from '../../shared/pipes/mask-input.directive';
 
 @Component({
   selector: 'app-outlet-onboarding',
@@ -63,7 +64,8 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
     MatCheckboxModule,
     MatRippleModule,
     MatProgressSpinnerModule,
-    MatDialogModule
+    MatDialogModule,
+    MaskInputDirective
   ]
 })
 
@@ -376,7 +378,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       email: ['', [Validators.required, Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]],
       phone: ['', [Validators.required, Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
       alternatePhone: ['', [Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
-      aadharNumber: ['', [Validators.pattern(this.validationPatterns.IDENTITY.AADHAR)]],
+      aadharNumber: ['', [Validators.pattern(this.validationPatterns.IDENTITY.AADHAR_PLAIN)]],
       panNumber: ['', [Validators.pattern(this.validationPatterns.IDENTITY.PAN)]]
     });
 
@@ -602,6 +604,8 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
               ownerFullName: this.ownerForm.get('fullName')?.value,
               ownerEmail: this.ownerForm.get('email')?.value,
               ownerPhone: this.ownerForm.get('phone')?.value,
+              aadharNumber: this.ownerForm.get('aadharNumber')?.value?.replace(/\s/g, ''),
+              panNumber: this.ownerForm.get('panNumber')?.value?.toUpperCase(),
               addressLine1: this.hostelForm.get('addressLine1')?.value
             }
           })

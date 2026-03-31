@@ -126,9 +126,15 @@ h6 {
   }
 }
 
+.btn-primary, .btn-secondary {
+  & > * {
+    color: inherit;
+  }
+}
+
 /* ---------------------------------------------------------------
   TYPOGRAPHY SCALE & UTILITIES
---------------------------------------------------------------- */
+ --------------------------------------------------------------- */
 
 h1 {
   font-size: 3rem;
@@ -674,18 +680,18 @@ $app-primary-palette: (
   A700: $color-primary-700,
   contrast: (50: $color-neutral-100,
     100: $color-neutral-100,
-    200: #ffffff,
-    300: #ffffff,
-    400: #ffffff,
-    500: #ffffff,
-    600: #ffffff,
-    700: #ffffff,
-    800: #ffffff,
-    900: #ffffff,
+    200: $white,
+    300: $white,
+    400: $white,
+    500: $white,
+    600: $white,
+    700: $white,
+    800: $white,
+    900: $white,
     A100: $color-neutral-100,
-    A200: #ffffff,
-    A400: #ffffff,
-    A700: #ffffff)
+    A200: $white,
+    A400: $white,
+    A700: $white)
 );
 
 $app-accent-palette: (
@@ -705,18 +711,18 @@ $app-accent-palette: (
   A700: $color-secondary-700,
   contrast: (50: $color-neutral-100,
     100: $color-neutral-100,
-    200: #ffffff,
-    300: #ffffff,
-    400: #ffffff,
-    500: #ffffff,
-    600: #ffffff,
-    700: #ffffff,
-    800: #ffffff,
-    900: #ffffff,
+    200: $white,
+    300: $white,
+    400: $white,
+    500: $white,
+    600: $white,
+    700: $white,
+    800: $white,
+    900: $white,
     A100: $color-neutral-100,
-    A200: #ffffff,
-    A400: #ffffff,
-    A700: #ffffff)
+    A200: $white,
+    A400: $white,
+    A700: $white)
 );
 
 $app-primary: mat.define-palette($app-primary-palette, 500);
@@ -761,7 +767,7 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
 
   .login-heading {
     color: var(--login-header-text) !important;
-    text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+    text-shadow: none;
   }
 
   .login-subtitle {
@@ -936,10 +942,10 @@ mat-divider:has(+ .custom-pagination-container) {
 
 /* Slide Toggle (Switch) Styling to match image */
 .mat-mdc-slide-toggle {
-  --mdc-switch-selected-handle-color: #FFFFFF;
+  --mdc-switch-selected-handle-color: var(--pure-white);
   --mdc-switch-selected-track-color: var(--brand-secondary);
   /* Green from image */
-  --mdc-switch-unselected-handle-color: #FFFFFF;
+  --mdc-switch-unselected-handle-color: var(--pure-white);
   --mdc-switch-unselected-track-color: var(--slate-200);
 
   &.mat-checked {
@@ -1020,28 +1026,27 @@ mat-divider:has(+ .custom-pagination-container) {
   box-shadow: none;
 }
 
-.btn-primary,
-.btn-create,
-.btn-login,
-.btn-primary-action {
-  height: 40px !important;
-  background-color: var(--brand-primary) !important;
-  color: #ffffff !important;
-  border-color: var(--brand-primary) !important;
-  font-weight: 600 !important;
+.btn-primary {
+  background: var(--brand-primary) !important;
+  color: var(--pure-white) !important;
+  border: 1px solid var(--brand-primary) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 
-  /* Ensure nested spans or icons are also white */
-  span,
-  i,
-  .btn-text,
-  .btn-text-primary {
-    color: #ffffff !important;
+  &:hover:not(:disabled) {
+    background: var(--color-primary-800) !important;
+    border-color: var(--color-primary-800) !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
   }
 
-  &:hover {
-    background-color: var(--brand-primary-dark) !important;
-    box-shadow: 0 4px 12px rgba(26, 54, 93, 0.2) !important;
-    transform: translateY(-1px);
+  &:disabled {
+    background: var(--slate-200) !important;
+    color: var(--text-muted) !important;
+    border-color: var(--slate-200) !important;
+    cursor: not-allowed;
+  }
+
+  mat-icon, i, span {
+    color: inherit !important;
   }
 }
 
@@ -1059,7 +1064,7 @@ mat-divider:has(+ .custom-pagination-container) {
 
 .btn-text-primary {
   background-color: transparent !important;
-  color: var(--brand-primary);
+  color: var(--brand-primary) !important;
   border: none !important;
   font-weight: 600 !important;
   padding-left: 0.5rem;
@@ -1067,28 +1072,34 @@ mat-divider:has(+ .custom-pagination-container) {
   cursor: pointer;
 
   &:hover {
-    color: #FFFFFF !important;
+    color: var(--pure-white) !important;
   }
 }
 
 
 
-/* Secondary / outlined */
+/* Secondary / outlined (Filter/Reset style from Image 2) */
 .btn-secondary {
-  height: 40px !important;
-  background-color: var(--background) !important;
-  color: var(--text-color) !important;
-  border-color: var(--card-border) !important;
-}
+  background: var(--pure-white) !important;
+  color: var(--brand-primary) !important;
+  border: 1px solid var(--slate-300) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 
-.btn-secondary:hover:not(:disabled) {
-  background-color: var(--input-background) !important;
-  border-color: var(--brand-primary-light) !important;
-}
+  &:hover:not(:disabled) {
+    background: var(--slate-50) !important;
+    border-color: var(--slate-400) !important;
+    color: var(--brand-primary-700) !important;
+  }
 
-.btn-secondary:active:not(:disabled) {
-  background-color: var(--background) !important;
-  border-color: var(--brand-primary) !important;
+  &:disabled {
+    background: var(--slate-50) !important;
+    color: var(--text-muted) !important;
+    border-color: var(--slate-200) !important;
+  }
+
+  mat-icon, i, span {
+    color: inherit !important;
+  }
 }
 
 /* Common Cancel Button Utility */
@@ -1122,7 +1133,7 @@ mat-divider:has(+ .custom-pagination-container) {
 
   &:hover:not(:disabled) {
     background-color: var(--brand-secondary) !important;
-    color: #ffffff !important;
+    color: var(--pure-white) !important;
     border-color: var(--brand-secondary) !important;
   }
 
@@ -1190,10 +1201,11 @@ mat-divider:has(+ .custom-pagination-container) {
 }
 
 .case-card {
-  border: 1px solid var(--card-border);
   background: var(--card-background);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-sm);
   border-radius: 4px;
-  padding: 16px;
+  padding: 24px;
 
   /* Divider touches card edges by cancelling out card padding */
   mat-divider,
@@ -1239,8 +1251,8 @@ mat-divider:has(+ .custom-pagination-container) {
 
 .toolbar-divider {
   height: 1px;
-  background: var(--card-border);
-  margin: 16px 0;
+  background-color: var(--card-border);
+  width: 100%;
 }
 
 .table-container {
@@ -1264,7 +1276,7 @@ mat-divider:has(+ .custom-pagination-container) {
 
 .case-table thead th,
 .table-data thead th {
-  color: #fff !important;
+  color: var(--pure-white) !important;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   font-weight: 600;
@@ -1421,7 +1433,7 @@ mat-divider:has(+ .custom-pagination-container) {
 
 .page-item.active .page-link,
 .page-item.active .page-link:visited {
-  color: #fff !important;
+  color: var(--pure-white) !important;
   background-color: var(--brand-primary) !important;
   border-color: var(--brand-primary) !important;
   font-weight: 600;
@@ -1611,7 +1623,7 @@ mat-divider:has(+ .custom-pagination-container) {
 }
 
 .left-pane .bi {
-  color: #fff;
+  color: var(--pure-white);
 }
 
 .mat-drawer-container {
@@ -2314,13 +2326,13 @@ app-breadcrumb,
 .edit-btn:hover {
   background: var(--brand-primary);
   border-color: var(--brand-primary);
-  color: #fff;
+  color: var(--pure-white);
 }
 
 .delete-btn:hover {
-  background: #ef4444;
-  border-color: #ef4444;
-  color: #fff;
+  background: var(--status-error-color);
+  border-color: var(--status-error-color);
+  color: var(--pure-white);
 }
 
 /* Prev/next text for pagination */
@@ -2690,7 +2702,7 @@ app-breadcrumb,
   .pagination .page-item:last-child:not(.disabled) .page-link:active {
     background: var(--brand-primary) !important;
     border-color: var(--brand-primary) !important;
-    color: #fff !important;
+    color: var(--pure-white) !important;
   }
 
   .pagination .page-item.disabled .page-link {
@@ -2750,7 +2762,7 @@ app-breadcrumb,
   padding: 4px 12px;
   border-radius: 7px;
   background: var(--brand-primary);
-  color: #ffffff;
+  color: var(--pure-white);
   border: none;
   font-size: 12px;
   font-weight: 600;
@@ -2920,14 +2932,14 @@ app-breadcrumb,
 .mat-mdc-flat-button {
   &.mat-primary {
     background-color: var(--brand-primary) !important;
-    color: #ffffff !important;
+    color: var(--pure-white) !important;
 
     span,
     mat-icon,
     i,
     .btn-text,
     .btn-text-primary {
-      color: #ffffff !important;
+      color: var(--pure-white) !important;
     }
 
     &:hover {
@@ -2938,14 +2950,14 @@ app-breadcrumb,
 
   &.mat-accent {
     background-color: var(--brand-secondary) !important;
-    color: #ffffff !important;
+    color: var(--pure-white) !important;
 
     span,
     mat-icon,
     i,
     .btn-text,
     .btn-text-primary {
-      color: #ffffff !important;
+      color: var(--pure-white) !important;
     }
 
     &:hover {
@@ -2993,7 +3005,7 @@ app-breadcrumb,
       font-family: var(--font-family);
       color: var(--text-color);
       background-color: transparent !important;
-      border: 1px solid #E2E8F0 !important;
+      border: 1px solid var(--card-border) !important;
       border-radius: 2px !important;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -3002,8 +3014,8 @@ app-breadcrumb,
       height: 40px;
 
       &:hover:not(:disabled) {
-        background-color: #f8fafc !important;
-        border-color: #cbd5e1 !important;
+        background-color: var(--input-background) !important;
+        border-color: var(--text-muted) !important;
         color: var(--brand-primary) !important;
       }
 
@@ -3180,7 +3192,7 @@ app-breadcrumb,
 
     &:hover {
       background-color: var(--brand-secondary);
-      color: #ffffff;
+      color: var(--pure-white);
     }
   }
 
@@ -3190,7 +3202,7 @@ app-breadcrumb,
 
     &:hover {
       background-color: var(--status-danger-color);
-      color: #ffffff;
+      color: var(--pure-white);
     }
   }
 
@@ -3200,7 +3212,7 @@ app-breadcrumb,
 
     &:hover {
       background-color: var(--brand-primary);
-      color: #ffffff;
+      color: var(--pure-white);
     }
   }
 }
@@ -3536,7 +3548,7 @@ select.form-select,
   }
 
   &.mat-focused .mat-mdc-text-field-wrapper {
-    background-color: #ffffff !important;
+    background-color: var(--pure-white) !important;
   }
 
   .mat-mdc-form-field-subscript-wrapper {
@@ -3567,8 +3579,8 @@ select.form-select,
   --mdc-switch-selected-focus-handle-color: var(--brand-secondary) !important;
   --mdc-switch-selected-hover-handle-color: var(--brand-secondary) !important;
   --mdc-switch-selected-pressed-handle-color: var(--brand-secondary) !important;
-  --mdc-switch-unselected-track-color: #e0e0e0 !important;
-  --mdc-switch-unselected-handle-color: #ffffff !important;
+  --mdc-switch-unselected-track-color: var(--card-border) !important;
+  --mdc-switch-unselected-handle-color: var(--pure-white) !important;
 }
 
 /* Secondary Action Button (Neutral/Teal contrast for Cancel/Back) */
@@ -3581,7 +3593,7 @@ select.form-select,
 
   &:hover {
     background-color: var(--brand-secondary) !important;
-    color: #ffffff !important;
+    color: var(--pure-white) !important;
     box-shadow: 0 4px 12px rgba(18, 179, 147, 0.2) !important;
     transform: translateY(-1px);
   }
@@ -3589,7 +3601,7 @@ select.form-select,
 
 .mat-mdc-raised-button.mat-accent {
   background-color: var(--brand-secondary) !important;
-  color: #ffffff !important;
+  color: var(--pure-white) !important;
 
   &:hover {
     background-color: var(--brand-secondary-dark) !important;
@@ -3609,9 +3621,9 @@ select.form-select,
 
 /* Global Back Button Styling (Matches Onboarding) */
 .back-icon-btn {
-  background: #f8fafc !important; // Exact standard from Hostel Onboarding
-  color: #475569 !important; // Standard Slate color
-  border: 1px solid #e2e8f0 !important;
+  background: var(--input-background) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--card-border) !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   width: 40px !important;
   height: 40px !important;
@@ -3623,10 +3635,10 @@ select.form-select,
   padding: 0 !important;
 
   &:hover {
-    background: #f1f5f9 !important;
+    background: var(--surface-hover) !important;
     color: var(--brand-primary) !important;
     transform: scale(1.05);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-sm) !important;
   }
 
   mat-icon {
@@ -3705,8 +3717,8 @@ select.form-select,
     font-size: 18px !important;
     padding: 16px 24px !important;
     margin: 0 !important;
-    background-color: #f8f9fa;
-    border-bottom: 1px solid #e5e7eb;
+    background-color: var(--bg-page);
+    border-bottom: 1px solid var(--card-border);
   }
 
   .mat-mdc-dialog-content {
@@ -3721,8 +3733,8 @@ select.form-select,
   .mat-mdc-dialog-actions {
     padding: 16px 24px !important;
     gap: 12px;
-    border-top: 1px solid #e5e7eb;
-    background-color: #f8f9fa;
+    border-top: 1px solid var(--card-border);
+    background-color: var(--bg-page);
     margin: 0 !important;
   }
 }
@@ -3741,8 +3753,8 @@ select.form-select,
 /* Custom Dialog Header & Footer Styles */
 
 .dialog-header {
-  background-color: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
+  background-color: var(--pure-white);
+  border-bottom: 1px solid var(--card-border);
 
   .f-16-m {
     font-weight: 600;
@@ -3756,8 +3768,8 @@ select.form-select,
 }
 
 .dialog-footer {
-  background-color: #ffffff;
-  border-top: 1px solid #e5e7eb;
+  background-color: var(--pure-white);
+  border-top: 1px solid var(--card-border);
 
   mat-divider {
     display: none;
@@ -3982,19 +3994,23 @@ mat-label,
       background-color: transparent !important;
       opacity: 0 !important;
     }
+    
+    ::ng-deep .mat-mdc-text-field-wrapper {
+        background-color: var(--input-background) !important;
+    }
   }
 }
 
 /* Select dropdown panel */
 .mat-mdc-select-panel {
   border-radius: 4px !important;
-  background-color: #ffffff !important;
+  background-color: var(--pure-white) !important;
 }
 
 /* Autocomplete panel */
 .mat-mdc-autocomplete-panel {
   border-radius: 4px !important;
-  background-color: #ffffff !important;
+  background-color: var(--pure-white) !important;
 }
 
 /* Datepicker popup */
@@ -4053,7 +4069,7 @@ mat-label,
   background: var(--bg-page);
   position: relative;
   overflow: hidden;
-  box-shadow: 0 0 40px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
   font-family: 'Poppins', sans-serif;
 
   @media (max-width: 480px) {
@@ -4073,13 +4089,17 @@ mat-label,
     top: 0;
     z-index: 100;
     backdrop-filter: blur(10px);
-    background: rgba(var(--card-background-rgb), 0.8);
+    background: var(--header-bg);
 
-    .app-title {
-      font-size: 1.125rem;
-      font-weight: 600;
-      color: var(--text-color);
-      margin: 0;
+    .page-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-color);
+    }
+
+    .subtitle {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
     }
 
     .icon-btn {
@@ -4148,7 +4168,7 @@ mat-label,
     border-radius: 4px !important;
     border: none;
     background: var(--brand-primary);
-    color: #fff;
+    color: var(--pure-white);
     font-size: 1rem;
     font-weight: 600;
     display: flex;
@@ -4176,7 +4196,7 @@ mat-label,
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--overlay-bg);
   backdrop-filter: blur(4px);
   z-index: 1000;
   display: flex;
@@ -4202,7 +4222,7 @@ mat-label,
   border-radius: 12px;
   padding: 16px;
   border: 1px solid var(--card-border);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-sm);
   margin-bottom: 12px;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -4310,18 +4330,18 @@ mat-label,
   directly so the checkmark tick is white on dark (brand-primary) backgrounds.
 --------------------------------------------------------------- */
 mat-button-toggle.mat-button-toggle-checked {
-  --mat-standard-button-toggle-selected-state-text-color: #ffffff;
+  --mat-standard-button-toggle-selected-state-text-color: var(--pure-white);
 
   .mat-mdc-button-toggle-checked-indicator {
-    border-color: #ffffff !important;
-    color: #ffffff !important;
+    border-color: var(--pure-white) !important;
+    color: var(--pure-white) !important;
     background: transparent !important;
 
     &::before,
     &::after {
-      border-color: #ffffff !important;
-      background-color: #ffffff !important;
-      color: #ffffff !important;
+      border-color: var(--pure-white) !important;
+      background-color: var(--pure-white) !important;
+      color: var(--pure-white) !important;
     }
   }
 
@@ -4330,7 +4350,7 @@ mat-button-toggle.mat-button-toggle-checked {
   .mat-mdc-button-toggle-label-content,
   .mat-button-toggle-label-content *,
   .mat-mdc-button-toggle-label-content * {
-    color: #ffffff !important;
+    color: var(--pure-white) !important;
   }
 }
 
@@ -4347,4 +4367,112 @@ mat-button-toggle.mat-button-toggle-checked {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='3' width='4' height='12' rx='1.5'/%3E%3Crect x='6' y='7' width='16' height='8' rx='1.5'/%3E%3Crect x='2' y='15' width='20' height='4' rx='1'/%3E%3Crect x='2.5' y='19' width='3' height='3' rx='.5'/%3E%3Crect x='18.5' y='19' width='3' height='3' rx='.5'/%3E%3Crect x='8' y='9' width='5.5' height='4' rx='1'/%3E%3C/svg%3E") no-repeat center / contain;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='3' width='4' height='12' rx='1.5'/%3E%3Crect x='6' y='7' width='16' height='8' rx='1.5'/%3E%3Crect x='2' y='15' width='20' height='4' rx='1'/%3E%3Crect x='2.5' y='19' width='3' height='3' rx='.5'/%3E%3Crect x='18.5' y='19' width='3' height='3' rx='.5'/%3E%3Crect x='8' y='9' width='5.5' height='4' rx='1'/%3E%3C/svg%3E") no-repeat center / contain;
   vertical-align: -0.125em;
+}
+/* ---------------------------------------------------------------
+  GLOBAL EMPTY STATE: NO RECORDS FOUND
+  Ensures consistent visibility and styling for all tables/lists
+  that use the .no-records-container pattern.
+--------------------------------------------------------------- */
+.no-records-container {
+    padding: 60px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--text-secondary);
+    width: 100%;
+
+    .no-records-icon {
+        font-size: 4rem;
+        margin-bottom: 16px;
+        opacity: 0.4;
+        display: block;
+    }
+
+    .no-records-text {
+        font-size: 1.25rem;
+        font-weight: 500;
+        margin-bottom: 4px;
+        color: var(--text-color);
+    }
+
+     p:not(.no-records-text) {
+        font-size: 0.875rem;
+        opacity: 0.7;
+        margin: 0;
+        color: var(--text-secondary);
+    }
+}
+
+/* ---------------------------------------------------------------
+  GLOBAL TABLE FOOTER: PAGINATION & RANGE
+  Ensures consistent separation and styling for all tables.
+--------------------------------------------------------------- */
+.table-footer {
+  border-top: 1px solid var(--card-border);
+  background: var(--card-background);
+  padding: 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+
+  .footer-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .pagination {
+    margin: 0;
+    display: flex;
+    list-style: none;
+    padding: 0;
+    gap: 8px;
+
+    .page-item {
+      .page-link {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-color);
+        background: var(--card-background);
+        border: 1px solid var(--card-border);
+        border-radius: 6px;
+        transition: all 0.2s;
+        cursor: pointer;
+        text-decoration: none;
+
+        i {
+          font-size: 14px;
+        }
+
+        &:hover:not([disabled]) {
+          background: var(--brand-primary-light);
+          border-color: var(--brand-primary);
+          color: var(--brand-primary);
+        }
+      }
+
+      &.active .page-link {
+        background: var(--brand-primary);
+        color: var(--pure-white);
+        border-color: var(--brand-primary);
+      }
+
+      &.disabled .page-link,
+      .page-link[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+        color: var(--text-muted);
+        border-color: var(--card-border);
+        background: var(--card-background);
+        pointer-events: none;
+      }
+    }
+  }
 }

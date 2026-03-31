@@ -171,11 +171,11 @@
 
           <!-- No Data View -->
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-5 text-muted" colspan="10">
-              <div class="no-records-container py-5">
-                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
-                <p class="f-16-m mb-1 text-high-contrast">No complaints found.</p>
-                <p class="f-12-r text-muted">Awaiting your first service request.</p>
+            <td class="mat-cell text-center" colspan="10">
+              <div class="no-records-container">
+                <i class="bi bi-inbox-fill no-records-icon"></i>
+                <h3 class="no-records-text">No complaints found.</h3>
+                <p>Awaiting your first service request.</p>
               </div>
             </td>
           </tr>
@@ -230,9 +230,9 @@
         </div>
       </div>
 
-      <div *ngIf="filteredCases.length === 0" class="no-records-container text-center py-5 text-muted">
-        <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
-        <p class="f-16-m mb-1 text-high-contrast">No complaints found.</p>
+      <div *ngIf="filteredCases.length === 0" class="no-records-container">
+        <i class="bi bi-inbox-fill no-records-icon"></i>
+        <h3 class="no-records-text">No complaints found.</h3>
       </div>
     </div>
 

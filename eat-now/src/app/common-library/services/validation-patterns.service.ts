@@ -41,13 +41,13 @@ export class ValidationPatternsService {
         // Aadhar without spaces
         AADHAR_PLAIN: /^\d{12}$/,
         // PAN: 5 letters, 4 digits, 1 letter (ABCDE1234F)
-        PAN: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
+        PAN: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/i,
         // GSTIN: 15 alphanumeric characters
-        GSTIN: /^\d{2}[A-Z]{5}\d{4}[A-Z]{1}[A-Z\d]{1}[Z]{1}[A-Z\d]{1}$/,
+        GSTIN: /^\d{2}[A-Z]{5}\d{4}[A-Z]{1}[A-Z\d]{1}[Z]{1}[A-Z\d]{1}$/i,
         // Passport: 1 letter, 7 digits
-        PASSPORT: /^[A-Z]{1}\d{7}$/,
+        PASSPORT: /^[A-Z]{1}\d{7}$/i,
         // Voter ID
-        VOTER_ID: /^[A-Z]{3}\d{7}$/
+        VOTER_ID: /^[A-Z]{3}\d{7}$/i
     };
 
     /**

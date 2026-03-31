@@ -213,10 +213,12 @@
     width: 100%;
 
     .mat-mdc-text-field-wrapper {
-      background-color: var(--input-bg) !important;
+      background-color: var(--input-background) !important;
       border-radius: 6px !important;
-      padding: 0 4px !important;
       height: 48px !important;
+      display: flex !important;
+      align-items: center !important;
+      padding: 0 12px !important;
     }
 
     .mdc-notched-outline__leading,
@@ -227,7 +229,6 @@
     }
 
     &.mat-focused {
-
       .mdc-notched-outline__leading,
       .mdc-notched-outline__notch,
       .mdc-notched-outline__trailing {
@@ -236,10 +237,27 @@
       }
     }
 
+    .mat-mdc-form-field-flex {
+      display: flex !important;
+      align-items: center !important;
+      width: 100% !important;
+      height: 100% !important;
+      margin-top: -6px !important; // Correct for MDC notch vertical offset
+    }
+
+    .mat-mdc-form-field-infix {
+      padding: 0 !important;
+      min-height: unset !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+
     input.mat-mdc-input-element {
       font-size: 0.95rem !important;
       color: var(--text-color) !important;
-      padding: 8px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      height: auto !important;
 
       &::placeholder {
         color: var(--text-secondary) !important;

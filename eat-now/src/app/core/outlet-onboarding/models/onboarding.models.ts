@@ -142,6 +142,8 @@ export interface ClientOnboardingUpdateRequest {
         ownerFullName: string;
         ownerEmail: string;
         ownerPhone: string;
+        aadharNumber?: string;
+        panNumber?: string;
         addressLine1: string;
     };
 }

@@ -23,6 +23,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MaskInputDirective } from '../../shared/pipes/mask-input.directive';
 
 interface PhotoUpload {
   file: File;
@@ -48,7 +49,8 @@ interface PhotoUpload {
     MatCheckboxModule,
     MatRippleModule,
     MatProgressSpinnerModule,
-    MatDialogModule
+    MatDialogModule,
+    MaskInputDirective
   ]
 })
 export class BranchOnboardingComponent implements OnInit, OnDestroy {
@@ -268,7 +270,7 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
       fullName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(this.validationPatterns.NAME.FULL_NAME)]],
       email: ['', [Validators.required, Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]],
       phone: ['', [Validators.required, Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
-      aadharNumber: ['', [Validators.pattern(this.validationPatterns.IDENTITY.AADHAR)]],
+      aadharNumber: ['', [Validators.pattern(this.validationPatterns.IDENTITY.AADHAR_PLAIN)]],
       panNumber: ['', [Validators.pattern(this.validationPatterns.IDENTITY.PAN)]]
     });
 

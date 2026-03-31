@@ -131,6 +131,10 @@ $desktop-breakpoint: 1280px;
     border-radius: 8px;
     object-fit: contain;
 
+    [data-theme='dark'] & {
+      filter: brightness(0) invert(1);
+    }
+
     @include mobile {
       width: 32px;
       height: 32px;

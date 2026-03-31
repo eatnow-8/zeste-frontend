@@ -38,10 +38,10 @@
     --color-neutral-900: #{$color-neutral-900};
 
     /* Semantic aliases */
-    --brand-primary: var(--color-primary-500);
-    /* Primary Branding Color #1A365D */
-    --brand-primary-700: var(--color-primary-700);
-    --brand-primary-dark: var(--color-primary-800);
+    --brand-primary: var(--color-primary-900);
+    /* Primary Branding Color (Deep Navy from Image 1) */
+    --brand-primary-700: var(--color-primary-800);
+    --brand-primary-dark: var(--color-primary-900);
     --brand-primary-light: var(--color-primary-50);
     --brand-primary-soft: var(--color-primary-100);
 
@@ -195,7 +195,7 @@
     --text-muted: #64748b;
     --login-header-text: var(--pure-white);
 
-    --brand-primary: #38bdf8; // Lighter Cyan-Blue for primary in dark mode
+    --brand-primary: var(--color-primary-900); // Brand Navy from Image 1
     --brand-primary-700: #0ea5e9;
     --brand-primary-dark: #0369a1;
     --brand-primary-light: rgba(56, 189, 248, 0.08);

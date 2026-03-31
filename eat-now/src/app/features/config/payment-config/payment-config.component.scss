@@ -4,9 +4,9 @@
 }
 
 .case-card {
-    background: #ffffff;
-    border: 1px solid #EAECF0;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+    background: var(--card-background);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-sm);
     border-radius: 4px;
     padding: 24px;
 
@@ -30,11 +30,11 @@
     .page-title {
         font-size: 1.25rem;
         font-weight: 600;
-        color: #101828;
+        color: var(--text-color);
     }
 
     .subtitle {
-        color: #667085;
+        color: var(--text-secondary);
         font-size: 0.875rem;
     }
 }
@@ -46,21 +46,22 @@
 }
 
 .gateway-card {
+    background: var(--card-background);
     border-radius: 4px !important;
-    border: 1px solid #EAECF0;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-sm);
     transition: all 0.2s;
     overflow: hidden;
     padding: 0 !important;
 
     &:hover {
-        box-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.12);
+        box-shadow: var(--shadow-md);
         transform: translateY(-1px);
     }
 
     &.connected {
-        border-color: #ABEFC6;
-        border-top: 3px solid #027A48;
+        border-color: var(--status-success-color);
+        border-top: 3px solid var(--status-success-color);
     }
 
     mat-card-content {
@@ -75,21 +76,27 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #ffffff;
-    border-bottom: 1px solid #EAECF0;
+    background: var(--card-background);
+    border-bottom: 1px solid var(--card-border);
     border-radius: 4px 4px 0 0;
-    padding: 16px 24px;
+    padding: 24px;
 
     .gateway-logo-img {
         max-height: 40px;
         max-width: 180px;
         width: auto;
         object-fit: contain;
+        transition: filter 0.3s ease;
+
+        [data-theme='dark'] & {
+            filter: brightness(0) invert(1) contrast(0.8) brightness(1.2);
+            /* This turns navy/black logo into a clean white/light variant */
+        }
     }
 
     .gateway-logo-placeholder {
         font-size: 40px;
-        color: #98A2B3;
+        color: var(--text-muted);
         display: flex;
         align-items: center;
     }
@@ -105,12 +112,12 @@
 .gateway-name-text {
     font-size: 15px;
     font-weight: 600;
-    color: #101828;
+    color: var(--text-color);
 }
 
 .gateway-desc-text {
     font-size: 13px;
-    color: #667085;
+    color: var(--text-secondary);
     line-height: 1.5;
     margin-bottom: 0;
     min-height: 38px;
@@ -137,32 +144,32 @@
     border-radius: 16px;
     font-size: 12px;
     font-weight: 500;
-    background: #F2F4F7;
-    color: #344054;
+    background: var(--status-info-bg);
+    color: var(--status-info-color);
     white-space: nowrap;
 
     &.active {
-        background: #ECFDF3;
-        color: #027A48;
+        background: var(--status-success-bg);
+        color: var(--status-success-color);
     }
 }
 
 .toolbar-divider {
     height: 1px;
-    background-color: #EAECF0;
+    background-color: var(--card-border);
     width: 100%;
 }
 
 .required::after {
     content: " *";
-    color: #dc3545;
+    color: var(--status-error-color);
 }
 
 mat-form-field {
     width: 100%;
 
     ::ng-deep .mat-mdc-text-field-wrapper {
-        background-color: #ffffff !important;
+        background-color: var(--input-background) !important;
     }
 
     ::ng-deep .mat-mdc-form-field-flex {
@@ -203,12 +210,12 @@ mat-form-field {
 }
 
 .btn-primary {
-    background: #002D5C;
-    color: white !important;
+    background: var(--brand-primary);
+    color: var(--pure-white) !important;
     border: none;
 
     &:hover:not(:disabled) {
-        background: #002142;
+        background: var(--brand-primary-700);
     }
 
     &:disabled {
@@ -218,17 +225,17 @@ mat-form-field {
 }
 
 .btn-secondary {
-    background: #ffffff;
-    color: #344054 !important;
-    border: 1px solid #D0D5DD;
+    background: var(--card-background);
+    color: var(--text-color) !important;
+    border: 1px solid var(--card-border);
 
     &:hover:not(:disabled) {
-        background: #F9FAFB;
+        background: var(--surface-hover);
     }
 }
 
 .text-high-contrast {
-    color: #101828;
+    color: var(--text-color);
 }
 
 .f-18-m {
@@ -247,17 +254,17 @@ mat-form-field {
 }
 
 .verification-box {
-    border: 1px solid #EAECF0;
+    border: 1px solid var(--card-border);
     transition: all 0.3s ease;
 
     &.verified-bg {
-        background-color: #ECFDF3;
-        border-color: #ABEFC6;
+        background-color: var(--status-success-bg);
+        border-color: var(--status-success-color);
     }
 
     &.unverified-bg {
-        background-color: #FFFAEB;
-        border-color: #FEDF89;
+        background-color: var(--status-warning-bg);
+        border-color: var(--status-warning-color);
     }
 
     .status-icon {
@@ -266,21 +273,22 @@ mat-form-field {
 }
 
 .btn-success {
-    background-color: #027A48;
-    color: white !important;
+    background-color: var(--status-success-color);
+    color: var(--pure-white) !important;
     border: none;
 
     &:hover {
-        background-color: #026b3f;
+        background-color: var(--status-success-color);
+        opacity: 0.9;
     }
 }
 
 .btn-outline-primary {
-    border: 1px solid #002D5C;
-    color: #002D5C !important;
+    border: 1px solid var(--brand-primary);
+    color: var(--brand-primary) !important;
     background: transparent;
 
     &:hover {
-        background: #F9FAFB;
+        background: var(--brand-primary-light);
     }
 }

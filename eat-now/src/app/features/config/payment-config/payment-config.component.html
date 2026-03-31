@@ -4,7 +4,7 @@
         <div class="page-header no-border d-flex align-items-center justify-content-between">
             <div class="page-header-title">
                 <h1 class="page-title mb-0 f-18-m text-high-contrast">Payment Configuration</h1>
-                <p class="subtitle f-12-r-07 text-muted mb-0">Manage third-party payment gateways and API keys</p>
+                <p class="subtitle f-12-r-07 text-secondary mb-0">Manage third-party payment gateways and API keys</p>
             </div>
         </div>
     </section>
@@ -25,7 +25,7 @@
                         {{ gw.connected ? 'Connected' : 'Not connected' }}
                     </span>
                 </div>
-                <p class="gateway-desc-text">{{gw.description}}</p>
+                <p class="gateway-desc-text text-secondary">{{gw.description}}</p>
                 <button type="button" class="btn btn-sm gateway-action-btn" (click)="connect(gw)"
                     [class.btn-primary]="!gw.connected" [class.btn-secondary]="gw.connected">
                     <i class="bi" [class.bi-plug-fill]="!gw.connected" [class.bi-gear-fill]="gw.connected"></i>

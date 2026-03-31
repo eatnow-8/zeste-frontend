@@ -9,6 +9,8 @@ import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CleanBreadcrumbPipe } from './breadcrumb/clean-breadcrumb.pipe';
+import { MaskPipe } from './pipes/mask.pipe';
+import { MaskInputDirective } from './pipes/mask-input.directive';
 
 
 @NgModule({
@@ -25,7 +27,9 @@ import { CleanBreadcrumbPipe } from './breadcrumb/clean-breadcrumb.pipe';
     MaterialModule,
     TranslateModule,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    MaskPipe,
+    MaskInputDirective
   ],
   exports: [
     SidenavComponent,
@@ -34,7 +38,9 @@ import { CleanBreadcrumbPipe } from './breadcrumb/clean-breadcrumb.pipe';
     TranslateModule,
     FormsModule,
     ReactiveFormsModule,
-    CleanBreadcrumbPipe
+    CleanBreadcrumbPipe,
+    MaskPipe,
+    MaskInputDirective
   ]
 })
 export class SharedModule { }
