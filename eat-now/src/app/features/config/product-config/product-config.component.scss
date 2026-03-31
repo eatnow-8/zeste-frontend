@@ -105,17 +105,25 @@
             box-shadow: 0 4px 10px color-mix(in srgb, var(--status-success-color), transparent 80%);
         }
 
-        .text-primary {
+        .hint-title {
             color: var(--status-success-color) !important;
             letter-spacing: 0.05em;
         }
 
+        .hint-subtitle {
+            color: var(--text-secondary);
+        }
+
         [data-theme='dark'] & {
             background: color-mix(in srgb, var(--status-success-color), transparent 90%);
+            border-color: color-mix(in srgb, var(--status-success-color), transparent 50%);
 
-            .text-muted {
-                color: var(--text-secondary) !important;
-                opacity: 1 !important;
+            .hint-title {
+                color: var(--status-success-color) !important;
+            }
+
+            .hint-subtitle {
+                color: rgba(255, 255, 255, 0.95) !important;
             }
         }
     }
@@ -294,12 +302,28 @@
             animation: pulse-soft 2s infinite;
         }
 
-        .text-primary {
+        .info-card-icon {
             color: var(--status-warning-color) !important;
         }
 
+        .info-card-title {
+            color: var(--status-warning-color) !important;
+        }
+
+        .info-card-subtitle {
+            color: var(--text-secondary);
+        }
+
         [data-theme='dark'] & {
-            background: color-mix(in srgb, var(--status-warning-color), transparent 90%);
+            background: color-mix(in srgb, var(--status-warning-color), transparent 92%);
+
+            .info-card-title {
+                color: var(--status-warning-color) !important;
+            }
+
+            .info-card-subtitle {
+                color: rgba(255, 255, 255, 0.95) !important;
+            }
         }
     }
 
@@ -356,15 +380,22 @@
                 background-color: var(--card-background);
             }
 
-            mat-icon {
-                font-size: 1.4rem;
-                width: 24px;
-                height: 24px;
+            .info-box-title {
+                margin: 0 !important;
+                font-weight: 700;
             }
 
-            p.text-muted {
-                color: var(--text-secondary) !important;
-                opacity: 1 !important;
+            .info-box-subtitle {
+                margin: 0 !important;
+                opacity: 0.8;
+                font-size: 0.8rem;
+            }
+
+            [data-theme='dark'] & {
+                .info-box-title, .info-box-subtitle {
+                    color: white !important;
+                    opacity: 0.95 !important;
+                }
             }
         }
 
