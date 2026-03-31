@@ -342,18 +342,18 @@
                                 </div>
                             </div>
 
-                            <div class="terms-acceptance mt-5">
-                                <mat-checkbox formControlName="termsAccepted" color="primary">
-                                    <span class="f-14-r">I agree to the <a href="javascript:void(0)"
-                                            class="branded-link">Terms & Conditions</a> and <a href="javascript:void(0)"
-                                            class="branded-link">Privacy Policy</a></span>
-                                </mat-checkbox>
-                                <mat-error
-                                    *ngIf="licenseForm.get('termsAccepted')?.invalid && licenseForm.get('termsAccepted')?.touched"
-                                    class="f-12 mt-1">
-                                    {{ errorMessages.REQUIRED.TERMS }}
-                                </mat-error>
-                            </div>
+                            <div class="terms-acceptance mt-5" (click)="onTermsClick($event)" style="cursor: pointer; position: relative;">
+                                <mat-checkbox [checked]="isTermsAccepted" color="primary" style="pointer-events: none;">
+                                     <span class="f-14-r">I agree to the <a href="javascript:void(0)"
+                                             class="branded-link">Terms & Conditions</a> and <a href="javascript:void(0)"
+                                             class="branded-link">Privacy Policy</a></span>
+                                 </mat-checkbox>
+                                 <mat-error
+                                     *ngIf="licenseForm.get('termsAccepted')?.invalid && licenseForm.get('termsAccepted')?.touched"
+                                     class="f-12 mt-1">
+                                     {{ errorMessages.REQUIRED.TERMS }}
+                                 </mat-error>
+                             </div>
                         </form>
                     </div>
                 </mat-card>

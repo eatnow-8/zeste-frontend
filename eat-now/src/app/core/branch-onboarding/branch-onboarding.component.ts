@@ -11,6 +11,7 @@ import { ClientOnboardingRequest } from '../outlet-onboarding/models/onboarding.
 import { ValidationPatternsService } from '../../common-library/services/validation-patterns.service';
 import { ErrorMessagesService } from '../../common-library/services/error-messages.service';
 import { OtpDialogComponent } from '../outlet-onboarding/otp-dialog/otp-dialog.component';
+import { AcknowledgementDialogComponent } from '../outlet-onboarding/acknowledgement-dialog/acknowledgement-dialog.component';
 import { PreferenceService } from '../../common-library/services/preference.service';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
@@ -55,6 +56,7 @@ interface PhotoUpload {
 })
 export class BranchOnboardingComponent implements OnInit, OnDestroy {
   activeStep: number = 1;
+  isTermsAccepted = false;
 
   steps = [
     { id: 1, title: 'Owner Details', subtitle: 'Personal information', icon: 'bi bi-person-fill', status: 'active' },
@@ -118,15 +120,41 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
   }
 
   setStep(stepId: number) {
-    if (stepId < this.activeStep || this.isStepValid(stepId - 1)) {
-      this.activeStep = stepId;
-      this.updateStepStatus();
-      this.cdr.markForCheck();
+    // If trying to go to a future step, check if all steps before it are valid
+    if (stepId > this.activeStep) {
+      // Check current step first
+      if (!this.isStepValid(this.activeStep)) {
+        this.markCurrentFormAsTouched();
+        let errorMsg = 'Please fill all required fields in the current step first.';
+        if (this.activeStep === 1 && !this.isEmailVerified) {
+          errorMsg = 'Please verify your email address first.';
+        }
+        this.snackBar.open(errorMsg, 'Close', { duration: 3000 });
+        this.cdr.markForCheck();
+        return;
+      }
+
+      // Check all intermediate steps
+      for (let i = 1; i < stepId; i++) {
+        if (!this.isStepValid(i)) {
+          this.activeStep = i; // Move to the first invalid step
+          this.markCurrentFormAsTouched();
+          this.updateStepStatus();
+          this.snackBar.open(`Please complete ${this.steps[i - 1].title} first.`, 'Close', { duration: 3000 });
+          this.cdr.markForCheck();
+          return;
+        }
+      }
     }
+
+    // Allow navigation
+    this.activeStep = stepId;
+    this.updateStepStatus();
+    this.cdr.markForCheck();
   }
 
   isStepValid(stepId: number): boolean {
-    if (stepId === 1) return this.ownerForm.valid;
+    if (stepId === 1) return this.ownerForm.valid && this.isEmailVerified;
     if (stepId === 2) return this.hostelForm.valid;
     if (stepId === 3) return this.licenseForm.valid;
     return true;
@@ -179,13 +207,20 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
         this.steps[this.activeStep - 1].status = 'completed';
         this.activeStep++;
         this.steps[this.activeStep - 1].status = 'active';
+        this.updateStepStatus();
         this.cdr.markForCheck();
       } else {
         this.submitOnboarding();
       }
     } else {
       this.markCurrentFormAsTouched();
-      this.snackBar.open(this.errorMessages.REQUIRED.DEFAULT + ' Please check all required fields.', 'Close', { duration: 3000 });
+      let errorMsg = this.errorMessages.REQUIRED.DEFAULT + ' Please check all required fields.';
+      
+      if (this.activeStep === 1 && !this.isEmailVerified) {
+        errorMsg = 'Please verify your email address first.';
+      }
+      
+      this.snackBar.open(errorMsg, 'Close', { duration: 3000 });
       this.cdr.markForCheck();
     }
   }
@@ -214,9 +249,13 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
 
   updateStepStatus() {
     this.steps.forEach(step => {
-      if (step.id < this.activeStep) step.status = 'completed';
-      else if (step.id === this.activeStep) step.status = 'active';
-      else step.status = 'pending';
+      if (step.id < this.activeStep) {
+        step.status = this.isStepValid(step.id) ? 'completed' : 'pending';
+      } else if (step.id === this.activeStep) {
+        step.status = 'active';
+      } else {
+        step.status = 'pending';
+      }
     });
   }
 
@@ -310,6 +349,55 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
         }
         fssaiNumberControl?.updateValueAndValidity();
       });
+  }
+
+  /**
+   * Handle the Terms & Conditions checkbox interaction
+   * Opens the acknowledgement dialog before checking the box
+   */
+  onTermsClick(event?: Event): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    const control = this.licenseForm.get('termsAccepted');
+    if (!control) return;
+
+    // IF ATTEMPTING TO UNCHECK: toggle immediately
+    if (this.isTermsAccepted) {
+      this.isTermsAccepted = false;
+      control.setValue(false);
+      this.cdr.markForCheck();
+      this.cdr.detectChanges();
+      return;
+    }
+
+    // IF ATTEMPTING TO CHECK: open acknowledgment dialog
+    const dialogRef = this.dialog.open(AcknowledgementDialogComponent, {
+      width: '600px',
+      maxWidth: '95vw',
+      disableClose: true,
+      panelClass: 'acknowledgement-dialog-panel'
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === true) {
+        setTimeout(() => {
+          this.isTermsAccepted = true;
+          control.setValue(true);
+          control.markAsDirty();
+          control.markAsTouched();
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
+        }, 50);
+      } else {
+        this.isTermsAccepted = false;
+        control.setValue(false);
+        this.cdr.markForCheck();
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   onPhotosSelect(event: Event): void {
