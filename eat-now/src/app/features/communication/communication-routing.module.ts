@@ -9,6 +9,10 @@ const routes: Routes = [
         component: CommunicationTemplateListComponent
     },
     {
+        path: 'templates/all',
+        component: CommunicationTemplateListComponent
+    },
+    {
         path: 'templates/new',
         component: CommunicationTemplateDetailComponent
     },

@@ -1,47 +1,35 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../common-library/services/api.service';
 import { APIPath } from '../../common-library/api-enum';
+import { PreferenceService } from '../../common-library/services/preference.service';
 
 @Injectable({
     providedIn: 'root'
 })
 export class CommunicationTemplateService {
-
-    private clientId = 'zeste07as';
-
     constructor(
         private apiService: ApiService,
-        private http: HttpClient
+        private preferenceService: PreferenceService
     ) { }
 
-    private getAuthHeaders(): HttpHeaders {
-        let token = sessionStorage.getItem('zeste_access_token');
-        let headers = new HttpHeaders({
-            'Content-Type': 'application/json',
-            'clientId': this.clientId
-        });
-        if (token) {
-            headers = headers.set('Authorization', `Bearer ${token}`);
-        }
-        return headers;
+    getAllCommunication(): Observable<any> {
+        console.log('Communication Service: Calling getAllCommunication...');
+        const payload = {
+            preference: this.preferenceService.getPreferenceValue(),
+            requestObject: { page: 0, size: 100 }
+        };
+        return this.apiService.doPost(APIPath.GETALL_COMMUNICATION, payload);
     }
 
-    getAllTemplates(): Observable<any> {
-        const url = this.apiService.getBaseURL() + APIPath.COMMUNICATION_TEMPLATE_GET_ALL;
-        return this.http.post(url, {}, { headers: this.getAuthHeaders() });
+    saveCommunication(template: any): Observable<any> {
+        return this.apiService.doPost(APIPath.SAVE_COMMUNICATION, { ...template });
     }
 
-    saveTemplate(template: any): Observable<any> {
-        const url = this.apiService.getBaseURL() + APIPath.COMMUNICATION_TEMPLATE_SAVE;
-        const payload = { ...template, clientId: this.clientId };
-        return this.http.post(url, payload, { headers: this.getAuthHeaders() });
-    }
-
-    getTemplateById(id: string): Observable<any> {
-        const url = this.apiService.getBaseURL() + APIPath.COMMUNICATION_TEMPLATE_INQUIRY;
-        const payload = { id };
-        return this.http.post(url, payload, { headers: this.getAuthHeaders() });
+    inquiryCommunication(id: string): Observable<any> {
+        const payload = {
+            requestObject: { id }
+        };
+        return this.apiService.doPost(APIPath.INQUIRY_COMMUNICATION, payload);
     }
 }

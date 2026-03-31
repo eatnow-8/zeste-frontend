@@ -117,9 +117,9 @@ export enum APIPath {
     TENANT_SEARCH = "/zestecore/tenants/search",
 
     // COMMUNICATION TEMPLATES
-    COMMUNICATION_TEMPLATE_SAVE = "/communication/templates/save",
-    COMMUNICATION_TEMPLATE_GET_ALL = "/communication/templates/all",
-    COMMUNICATION_TEMPLATE_INQUIRY = "/communication/templates/by-id",
+    SAVE_COMMUNICATION = "/communication/templates/save",
+    GETALL_COMMUNICATION = "/communication/templates/all",
+    INQUIRY_COMMUNICATION = "/communication/templates/by-id",
     OTP_SEND = "/zestecore/otp/send",
     OTP_VALIDATE = "/zestecore/otp/validate",
 
@@ -161,6 +161,7 @@ export enum APIPath {
     STAFF_UPDATE = "/zestecore/staff/update",
     STAFF_GET_ALL = "/zestecore/staff/all",
     STAFF_SEARCH = "/zestecore/staff/search",
+    STAFF_INQUIRY = "/zestecore/staff/inq",
     PAYMENT_GATEWAY_CREATE = "/zestecore/payment-gateway/create",
     PAYMENT_GATEWAY_GET = "/zestecore/payment-gateway/get",
     PAYMENT_GATEWAY_UPDATE = "/zestecore/payment-gateway/update",

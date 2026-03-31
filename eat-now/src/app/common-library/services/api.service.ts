@@ -54,6 +54,12 @@ export class ApiService {
       if (token) {
         headers = headers.set('Authorization', `Bearer ${token}`);
       }
+      const clientId = this.tokenService.getClientId();
+      if (clientId) {
+        headers = headers.set('clientId', clientId);
+        headers = headers.set('clientid', clientId);
+        headers = headers.set('client-id', clientId); // Common naming convention
+      }
     }
     return headers;
   }

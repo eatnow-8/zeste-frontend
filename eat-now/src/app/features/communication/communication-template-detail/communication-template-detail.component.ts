@@ -66,7 +66,7 @@ export class CommunicationTemplateDetailComponent implements OnInit {
     }
 
     loadTemplate(id: string): void {
-        this.communicationService.getTemplateById(id).subscribe(data => {
+        this.communicationService.inquiryCommunication(id).subscribe((data: any) => {
             const template = data?.data || data; // Handle wrapped or direct response
             if (template) {
                 this.templateForm.patchValue({
@@ -100,14 +100,14 @@ export class CommunicationTemplateDetailComponent implements OnInit {
             id: this.templateId !== 'new' ? this.templateId : undefined
         };
 
-        this.communicationService.saveTemplate(payload).subscribe({
-            next: (res) => {
+        this.communicationService.saveCommunication(payload).subscribe({
+            next: (res: any) => {
                 console.log('Template saved successfully', res);
                 const queryParams = this.returnType ? { type: this.returnType } : {};
                 this.router.navigate(['/communication/templates'], { queryParams });
                 this.cdr.markForCheck();
             },
-            error: (err) => {
+            error: (err: any) => {
                 console.error('Error saving template', err);
                 this.cdr.markForCheck();
             }

@@ -78,6 +78,7 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
     ) { }
 
     ngOnInit(): void {
+        console.log('Communication List: ngOnInit fired');
         this.searchSubject.pipe(
             debounceTime(300),
             distinctUntilChanged(),
@@ -89,13 +90,15 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
         });
 
         // Restore selected type from query param (e.g. returning from detail page)
-        const typeParam = this.route.snapshot.queryParamMap.get('type');
-        if (typeParam) {
-            const found = this.communicationTypes.find(t => t.id === typeParam);
-            if (found) this.selectedType = found;
+        const typeId = this.route.snapshot.queryParamMap.get('type');
+        if (typeId) {
+            const foundType = this.communicationTypes.find(t => t.id === typeId);
+            if (foundType) {
+                this.selectedType = foundType;
+                this.loadTemplates(); // Only load if a type is selected via URL
+            }
         }
-
-        this.loadTemplates();
+        this.cdr.markForCheck();
     }
 
     ngOnDestroy(): void {
@@ -104,57 +107,59 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
     }
 
     loadTemplates(): void {
+        console.log('Communication List: Calling loadTemplates...');
         this.loading = true;
         this.cdr.markForCheck();
-        this.communicationService.getAllTemplates()
+        this.communicationService.getAllCommunication()
             .pipe(takeUntil(this.destroy$))
             .subscribe({
-                next: (data) => {
+                next: (res: any) => {
+                    console.log('Communication List: Response received', res);
                     this.loading = false;
-                    const results = Array.isArray(data) ? data : (data?.data?.records || []);
-                    this.allTemplates = results;
+                    // Handle the specific array format provided or the standard wrapped format
+                    const data = res?.data || res;
+                    this.allTemplates = Array.isArray(data) ? data : (data?.records || data?.content || []);
+                    console.log('Communication List: Parsed templates count', this.allTemplates.length);
                     this.applyFilterAndPaginate();
                     this.cdr.markForCheck();
                 },
-                error: (err) => {
+                error: (err: any) => {
+                    console.error('Communication List: Error loading templates', err);
                     this.loading = false;
-                    console.error('Error loading templates', err);
                     this.cdr.markForCheck();
                 }
             });
     }
 
-    private applyFilterAndPaginate(): void {
-        let filtered = this.allTemplates;
+    applyFilterAndPaginate(): void {
+        if (!this.allTemplates) return;
 
-        // Filter by selected channel type
-        if (this.selectedType) {
-            filtered = filtered.filter(t =>
-                (t.type || t.templateType || '').toUpperCase() === this.selectedType!.id
-            );
-        }
+        this.templates = this.allTemplates.filter(t => {
+            const matchesSearch = !this.searchText || 
+                t.templateCode?.toLowerCase().includes(this.searchText.toLowerCase()) ||
+                t.subject?.toLowerCase().includes(this.searchText.toLowerCase());
+            
+            // If the template object is missing a 'type' field, we show it in the currently selected view
+            // to ensure "patched" data without type info still appears properly.
+            const matchesType = !this.selectedType || !t.type || t.type === this.selectedType.id;
+            
+            return matchesSearch && matchesType;
+        });
 
-        // Filter by search text
-        if (this.searchText.trim()) {
-            const q = this.searchText.trim().toLowerCase();
-            filtered = filtered.filter(t =>
-                (t.templateCode || '').toLowerCase().includes(q) ||
-                (t.subject || '').toLowerCase().includes(q)
-            );
-        }
-
-        this.templates = filtered;
-        this.totalItems = filtered.length;
+        this.totalItems = this.templates.length;
         this.totalPages = Math.ceil(this.totalItems / this.pageSize);
-        this.currentPage = 1;
-        this.pagedTemplates = filtered.slice(0, this.pageSize);
+
+        if (this.currentPage > this.totalPages) this.currentPage = 1;
+
+        const start = (this.currentPage - 1) * this.pageSize;
+        this.pagedTemplates = this.templates.slice(start, start + this.pageSize);
     }
 
     selectType(type: CommunicationType): void {
         this.selectedType = type;
         this.searchText = '';
         this.currentPage = 1;
-        this.applyFilterAndPaginate();
+        this.loadTemplates(); // Trigger fresh fetch on channel selection
         this.cdr.markForCheck();
     }
 

@@ -81,6 +81,15 @@ export class StaffService {
     return this.apiService.doPost(APIPath.STAFF_SEARCH, payload);
   }
 
+  getStaffById(id: string): Observable<any> {
+    const payload = {
+      requestObject: {
+        id: id
+      }
+    };
+    return this.apiService.doPost(APIPath.STAFF_INQUIRY, payload);
+  }
+
   sendOtp(email: string, purpose: string = 'STAFF_EMAIL_VERIFY'): Observable<any> {
     const payload = {
       requestObject: {

@@ -127,12 +127,11 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
     if (!this.staffId) return;
 
     this.isLoading = true;
-    // We'll use search API with id since findById is not provided
-    this.staffService.searchStaff({ id: this.staffId }, 0, 1).subscribe({
+    this.staffService.getStaffById(this.staffId).subscribe({
       next: (res) => {
         this.isLoading = false;
-        if (res.success && res.data && res.data.records && res.data.records.length > 0) {
-          this.patchStaffData(res.data.records[0]);
+        if (res.success && res.data) {
+          this.patchStaffData(res.data);
         } else {
           this.apiService.openSnackBar('Staff record not found', 'ERROR');
         }

@@ -306,7 +306,7 @@
     background: transparent;
     cursor: pointer;
 
-    i { font-size: 15px; }
+    i { font-size: 16px; }
 
     &.edit-btn {
         color: var(--status-success-color);
@@ -326,12 +326,7 @@
 
 .text-high-contrast { color: var(--text-color); }
 
-.no-records-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
+/* Empty state styling taken from global styles.scss */
 
 /* ========================================
    PAGINATION FOOTER
