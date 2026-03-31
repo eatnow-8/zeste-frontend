@@ -208,6 +208,10 @@
   margin-bottom: 8px;
 }
 
+.field-container {
+  margin-bottom: 8px;
+}
+
 ::ng-deep {
   .login-form-field.mat-mdc-form-field {
     width: 100%;
@@ -224,7 +228,7 @@
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
-      border-color: var(--input-border) !important;
+      border-color: rgba(0, 0, 0, 0.12) !important; // Subtle default border
       border-width: 1px !important;
     }
 
@@ -317,7 +321,7 @@
   color: var(--brand-secondary);
   font-weight: 600;
   text-decoration: none;
-  margin-top: -8px;
+  margin-top: 0;
   cursor: pointer;
   display: block;
 
