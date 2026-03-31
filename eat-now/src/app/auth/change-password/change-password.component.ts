@@ -5,6 +5,8 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LoginService } from '../login.service';
 import { ChangePasswordResponse } from '../models/auth.models';
+import { MatSnackBar } from '@angular/material/snack-bar';
+
 
 @Component({
     selector: 'app-change-password',
@@ -37,7 +39,8 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
         private fb: FormBuilder,
         private router: Router,
         private loginService: LoginService,
-        private cdr: ChangeDetectorRef
+        private cdr: ChangeDetectorRef,
+        private snackBar: MatSnackBar
     ) {
         this.changePasswordForm = this.fb.group({
             tempPassword: ['', [Validators.required, Validators.minLength(4)]],
@@ -160,16 +163,25 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
     private handleSuccess(response: ChangePasswordResponse): void {
         this.successMessage = response.message || 'Password changed successfully!';
 
+        // Show snackbar for persistent feedback across navigation
+        this.snackBar.open(this.successMessage, 'Close', {
+            duration: 3000,
+            horizontalPosition: 'right',
+            verticalPosition: 'top'
+        });
+
         // Clear the patched login password from storage now that it's consumed
         this.loginService.clearLoginPassword();
 
-        // Reset form
+        // Reset form (though we are navigating)
         this.changePasswordForm.reset();
 
-        // Navigate to main application after a short delay
-        setTimeout(() => {
-            this.router.navigate(['/core/dashboard']);
-        }, 2000);
+        // Ensure UI updates properly before navigation
+        this.isLoading = false;
+        this.cdr.detectChanges();
+
+        // Navigate to main application immediately as requested by user
+        this.router.navigate(['/core/dashboard']);
     }
 
     /**

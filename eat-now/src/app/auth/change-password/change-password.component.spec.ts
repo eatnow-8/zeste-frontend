@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { ChangePasswordComponent } from './change-password.component';
 import { LoginService } from '../login.service';
 import { of, Subject } from 'rxjs';
@@ -14,6 +15,7 @@ describe('ChangePasswordComponent', () => {
   let component: ChangePasswordComponent;
   let fixture: ComponentFixture<ChangePasswordComponent>;
   let loginServiceSpy: jasmine.SpyObj<LoginService>;
+  let snackBarSpy: jasmine.SpyObj<MatSnackBar>;
   const loadingSubject = new Subject<boolean>();
 
   beforeEach(async () => {
@@ -21,6 +23,7 @@ describe('ChangePasswordComponent', () => {
       'getUsername', 'isUserLoggedIn', 'getLoginPassword',
       'changePassword', 'logout', 'clearLoginPassword'
     ]);
+    snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
     (loginServiceSpy as any).loading$ = loadingSubject.asObservable();
     loginServiceSpy.isUserLoggedIn.and.returnValue(true);
     loginServiceSpy.getUsername.and.returnValue('testuser');
@@ -35,9 +38,12 @@ describe('ChangePasswordComponent', () => {
         MatFormFieldModule,
         MatInputModule,
         MatButtonModule,
-        MatIconModule
+        MatSnackBarModule
       ],
-      providers: [{ provide: LoginService, useValue: loginServiceSpy }]
+      providers: [
+        { provide: LoginService, useValue: loginServiceSpy },
+        { provide: MatSnackBar, useValue: snackBarSpy }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ChangePasswordComponent);
@@ -120,7 +126,7 @@ describe('ChangePasswordComponent', () => {
   });
 
   it('should call loginService.changePassword when form is valid', () => {
-    loginServiceSpy.changePassword.and.returnValue(of({ success: true, message: 'OK' }));
+    loginServiceSpy.changePassword.and.returnValue(of({ success: true, message: 'OK', data: null, status: 200 }));
     component.changePasswordForm.setValue({
       tempPassword: 'temp123',
       newPassword: 'NewPass1@',
