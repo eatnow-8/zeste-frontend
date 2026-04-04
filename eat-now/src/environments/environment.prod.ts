@@ -25,7 +25,7 @@ export const environment: AppEnvironment = {
     apiBaseUrl: API_HOST,
     uamApiBaseUrl: `${API_HOST}/uam`,
     zesteApiBaseUrl: API_HOST,
-    wsBaseUrl: `${API_HOST}/ws`,
+    wsBaseUrl: `${API_HOST}/ws`, // TODO: update to wss:// for production domain
     // TODO: Replace with your real Sentry DSN from https://sentry.io/settings/<org>/projects/<project>/keys/
     sentryDsn: ''
 };

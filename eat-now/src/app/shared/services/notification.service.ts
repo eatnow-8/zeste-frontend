@@ -1,17 +1,19 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { environment } from '../../../environments/environment';
 import { LoginService } from '../../auth/login.service';
 import { Notification, NotificationRequest } from '../models/notification.model';
 import { HttpClient } from '@angular/common/http';
-import SockJS from 'sockjs-client';
-import { Client } from '@stomp/stompjs';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationService implements OnDestroy {
-  private stompClient: any;
+  private ws: WebSocket | null = null;
+  private reconnectTimer: any = null;
+  private isDestroyed = false;
+  private isConnecting = false;
+
   private notificationSubject = new Subject<Notification>();
   public notifications$ = this.notificationSubject.asObservable();
 
@@ -29,7 +31,7 @@ export class NotificationService implements OnDestroy {
       if (isLoggedIn) {
         this.userName = this.loginService.getUsername() || null;
         if (this.userName) {
-          this.initWebSocket();
+          this.connect();
         }
       } else {
         this.disconnect();
@@ -37,121 +39,123 @@ export class NotificationService implements OnDestroy {
     });
   }
 
-  private disconnect() {
-    if (this.stompClient) {
-      this.stompClient.deactivate();
-      this.stompClient = null;
-    }
+  private getWsUrl(): string {
+    // Native WebSocket can't send Authorization headers from browsers,
+    // so we connect to the bare endpoint and authenticate via first message.
+    const base = environment.wsBaseUrl
+      .replace(/^http:\/\//i, 'ws://')
+      .replace(/^https:\/\//i, 'wss://');
+    return base;
   }
 
-  private initWebSocket() {
-    if (!this.userName) return;
+  private connect(): void {
+    if (this.isDestroyed || this.isConnecting) return;
+    if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
+      return;
+    }
+
+    this.isConnecting = true;
+    const url = this.getWsUrl();
+    console.log(`[WS] Connecting to: ${url} as ${this.userName}`);
 
     try {
-      // Prevent duplicate activation
-      if (this.stompClient && this.stompClient.active) {
-        console.log('WebSocket already active for:', this.userName);
-        return;
+      this.ws = new WebSocket(url);
+    } catch (err) {
+      console.error('[WS] Failed to create WebSocket:', err);
+      this.isConnecting = false;
+      this.scheduleReconnect();
+      return;
+    }
+
+    this.ws.onopen = () => {
+      this.isConnecting = false;
+      console.log('[WS] Connected — sending auth');
+      if (this.reconnectTimer) {
+        clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = null;
       }
-
-      // Deactivate existing if any stale instance exists
-      if (this.stompClient) {
-        this.stompClient.deactivate();
+      // Send Bearer token as first message (browser WebSocket cannot set Authorization header)
+      const token = this.loginService.getToken();
+      if (token && this.ws) {
+        this.ws.send(JSON.stringify({
+          Authorization: `Bearer ${token}`,
+          username: this.userName
+        }));
       }
+    };
 
-      this.stompClient = new Client({
-        // Use SockJS for WebSocket connection (required for Spring Boot STOMP endpoints with .withSockJS())
-        webSocketFactory: () => new SockJS(environment.wsBaseUrl),
-        debug: (msg: string) => {
-          // Keep console clean: only log essential connection info
-          if (msg.includes('CONNECTED') || msg.includes('ERROR')) {
-            console.log('STOMP INFO:', msg);
-          }
-        },
-        reconnectDelay: 10000, // Increase delay to reduce console noise during outages
-        heartbeatIncoming: 4000,
-        heartbeatOutgoing: 4000,
-        connectHeaders: {
-          'ngrok-skip-browser-warning': 'true',
-          'Authorization': `Bearer ${this.loginService.getToken()}`,
-          'login': this.userName,
-          'username': this.userName // Redundant for some backend configurations
-        },
-        onWebSocketError: (event) => {
-          // Log only once as a single warning to keep console clean
-          console.warn('📡 Notification WebSocket currently unavailable. Service will retry automatically.');
-        },
-        onWebSocketClose: () => {
-          // No log here to prevent continuous retry spam in console
-        }
-      });
+    this.ws.onmessage = (event: MessageEvent) => {
+      try {
+        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        this.handleIncomingNotification(data);
+      } catch (err) {
+        console.error('[WS] Failed to parse message:', err, event.data);
+      }
+    };
 
-      console.log(`🔗 Initializing WebSocket for user: [${this.userName}]`);
+    this.ws.onerror = () => {
+      this.isConnecting = false;
+      console.warn('[WS] Connection error — will retry automatically');
+    };
 
-      this.stompClient.onConnect = (frame: any) => {
-        console.log('✅ WebSocket Connected Successfully');
-        
-        // Subscribe to user-specific notification topic
-        const path = `/topic/notifications/${this.userName}`;
-        console.log(`📡 Subscribing to topic: ${path}`);
-        
-        this.stompClient.subscribe(path, (message: any) => {
-          if (message.body) {
-            console.log('📩 New Notification Received:', message.body);
-            try {
-              this.handleIncomingNotification(JSON.parse(message.body));
-            } catch (err) {
-              console.error('Error parsing notification body:', err);
-            }
-          }
-        });
-      };
+    this.ws.onclose = (event: CloseEvent) => {
+      this.isConnecting = false;
+      this.ws = null;
+      if (!this.isDestroyed && this.userName) {
+        console.log(`[WS] Connection closed (code=${event.code}), reconnecting in 5s...`);
+        this.scheduleReconnect();
+      }
+    };
+  }
 
-      this.stompClient.onStompError = (frame: any) => {
-        console.error('❌ STOMP Protocol Error:', frame.headers['message']);
-        console.log('Error Details:', frame.body);
-      };
+  private scheduleReconnect(): void {
+    if (this.reconnectTimer || this.isDestroyed) return;
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
+      this.connect();
+    }, 5000);
+  }
 
-      this.stompClient.activate();
-    } catch (e) {
-      console.error('Failed to initialize STOMP client.', e);
+  private disconnect(): void {
+    this.userName = null;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    if (this.ws) {
+      this.ws.onclose = null; // prevent reconnect trigger
+      this.ws.close();
+      this.ws = null;
     }
   }
 
-  private handleIncomingNotification(notification: any) {
-    console.log('🔔 Received Notification Object:', notification);
-    
-    // Map backend property 'read' to frontend 'isRead' if necessary
-    const mappedNotif: Notification = {
+  private handleIncomingNotification(notification: any): void {
+    console.log('[WS] Notification received:', notification);
+    const mapped: Notification = {
       ...notification,
-      isRead: notification.isRead !== undefined ? notification.isRead : (notification.read || false)
+      isRead: notification.isRead !== undefined ? notification.isRead : (notification.read ?? false)
     };
-    
-    this.notifications.unshift(mappedNotif);
-    this.notificationSubject.next(mappedNotif);
+    this.notifications.unshift(mapped);
+    this.notificationSubject.next(mapped);
     this.unreadCountSubject.next(this.unreadCountSubject.value + 1);
   }
 
-  /**
-   * Send a manual notification trigger (calls the backend POST endpoint)
-   */
   sendManualNotification(req: NotificationRequest): Observable<any> {
     const url = `${environment.apiBaseUrl}/communication/notify`;
     return this.http.post(url, req);
   }
 
-  /** Returns the current in-memory list of received notifications. */
-  getNotifications() {
+  getNotifications(): Notification[] {
     return this.notifications;
   }
 
-  /** Resets the unread counter to zero and marks all cached notifications as read. */
-  markAllAsRead() {
+  markAllAsRead(): void {
     this.unreadCountSubject.next(0);
-    this.notifications.forEach(n => n.isRead = true);
+    this.notifications.forEach(n => (n.isRead = true));
   }
 
-  ngOnDestroy() {
+  ngOnDestroy(): void {
+    this.isDestroyed = true;
     this.disconnect();
   }
 }
