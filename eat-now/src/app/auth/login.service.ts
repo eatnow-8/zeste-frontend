@@ -89,7 +89,7 @@ export class LoginService {
         if (response.success && response.data) {
           // Store the password used for login to auto-patch in change password screen if needed
           sessionStorage.setItem(StorageKeys.LOGIN_PWD, password);
-          this.handleSuccessfulLogin(response.data);
+          this.handleSuccessfulLogin(response.data, username);
         }
       }),
       catchError(error => this.handleLoginError(error))
@@ -100,7 +100,7 @@ export class LoginService {
    * Handle successful login response
    * @param data - Login response data containing token and user info
    */
-  private handleSuccessfulLogin(data: LoginResponseData): void {
+  private handleSuccessfulLogin(data: LoginResponseData, loginUsername?: string): void {
     // Store token
     sessionStorage.setItem(StorageKeys.ACCESS_TOKEN, data.token);
     sessionStorage.setItem(StorageKeys.TEMP_TOKEN, data.token);
@@ -127,7 +127,7 @@ export class LoginService {
       }
 
       const userSession: UserSession = {
-        username: decodedToken.sub,
+        username: decodedToken.sub || (decodedToken as any).username || loginUsername || '',
         token: data.token,
         roles: userRoles,
         clientId: decodedToken.clientId,

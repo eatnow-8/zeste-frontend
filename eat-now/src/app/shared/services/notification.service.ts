@@ -27,7 +27,7 @@ export class NotificationService implements OnDestroy {
   ) {
     this.loginService.authState$.subscribe(isLoggedIn => {
       if (isLoggedIn) {
-        this.userName = this.loginService.getUsername()?.toLowerCase() || null;
+        this.userName = this.loginService.getUsername() || null;
         if (this.userName) {
           this.initWebSocket();
         }
@@ -60,8 +60,8 @@ export class NotificationService implements OnDestroy {
       }
 
       this.stompClient = new Client({
-        // Priority change: use native WebSockets to bypass SockJS CORS/Gateway issues
-        brokerURL: environment.wsBaseUrl.replace('http', 'ws'),
+        // Use SockJS for WebSocket connection (required for Spring Boot STOMP endpoints with .withSockJS())
+        webSocketFactory: () => new SockJS(environment.wsBaseUrl),
         debug: (msg: string) => {
           // Keep console clean: only log essential connection info
           if (msg.includes('CONNECTED') || msg.includes('ERROR')) {
@@ -72,7 +72,10 @@ export class NotificationService implements OnDestroy {
         heartbeatIncoming: 4000,
         heartbeatOutgoing: 4000,
         connectHeaders: {
-          'ngrok-skip-browser-warning': 'true'
+          'ngrok-skip-browser-warning': 'true',
+          'Authorization': `Bearer ${this.loginService.getToken()}`,
+          'login': this.userName,
+          'username': this.userName // Redundant for some backend configurations
         },
         onWebSocketError: (event) => {
           // Log only once as a single warning to keep console clean
@@ -149,8 +152,6 @@ export class NotificationService implements OnDestroy {
   }
 
   ngOnDestroy() {
-    if (this.stompClient) {
-      this.stompClient.disconnect();
-    }
+    this.disconnect();
   }
 }

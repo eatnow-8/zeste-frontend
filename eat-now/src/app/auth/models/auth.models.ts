@@ -46,7 +46,8 @@ export type LoginResponse = ApiResponse<LoginResponseData>;
  * Structure of the decoded JWT token payload
  */
 export interface DecodedToken {
-    sub: string;                // Username/Subject
+    sub: string;                // Username (usually default)
+    username?: string;          // Username (alternative field)
     roles: string[];            // User roles
     clientId: string;           // Client identifier
     childId?: string;           // Child hostel identifier (for branch management)
