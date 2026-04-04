@@ -3,6 +3,7 @@ import { DynamicFieldService, DynamicField } from '../../../shared/services/dyna
 import { ThemeService } from '../../../shared/services/theme.service';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { APP_VERSION } from '../../../common-library/constants/app-version';
 
 interface ConfigStep {
   id: number;
@@ -38,7 +39,7 @@ export class SystemConfigComponent implements OnInit {
   // IDENTITY SETTINGS
   identitySettings = {
     appName: 'Zeste SaaS',
-    version: '2.4.0',
+    version: APP_VERSION,
     aboutUs: 'Zeste is a leading Hostel Management SaaS providing end-to-end automation for property owners and tenants.',
     companyName: 'Zeste Technologies Pvt Ltd',
     supportEmail: 'support@zeste.io',

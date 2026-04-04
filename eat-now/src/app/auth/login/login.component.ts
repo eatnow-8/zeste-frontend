@@ -5,6 +5,8 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LoginService } from '../login.service';
 import { LoginResponse } from '../models/auth.models';
+import { APP_VERSION } from '../../common-library/constants/app-version';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -25,6 +27,9 @@ export class LoginComponent implements OnInit, OnDestroy {
   currentMode: 'login' | 'forgot' | 'reset' = 'login';
   successMessage: string | null = null;
   errorMessage: string | null = null;
+
+  readonly appVersion = APP_VERSION;
+  readonly envName = environment.envName;
 
   // Subscription cleanup
   private destroy$ = new Subject<void>();

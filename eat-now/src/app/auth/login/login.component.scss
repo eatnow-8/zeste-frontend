@@ -391,6 +391,79 @@
   font-weight: 500;
 }
 
+/* APP VERSION BADGE ---------------------------------------------- */
+.app-version-badge {
+  position: absolute;
+  bottom: 14px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.version-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  opacity: 0.55;
+  letter-spacing: 0.03em;
+  font-family: 'Courier New', monospace;
+}
+
+.env-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 4px;
+  line-height: 1.6;
+
+  &--dev {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffc107;
+  }
+
+  &--qa {
+    background-color: #cff4fc;
+    color: #0a6680;
+    border: 1px solid #0dcaf0;
+  }
+
+  &--uat {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #17a2b8;
+  }
+
+  &--prod {
+    display: none; // Hide env label in production — version only
+  }
+
+  [data-theme='dark'] & {
+    &--dev {
+      background-color: rgba(255, 193, 7, 0.15);
+      color: #ffc107;
+      border-color: rgba(255, 193, 7, 0.3);
+    }
+
+    &--qa {
+      background-color: rgba(13, 202, 240, 0.15);
+      color: #0dcaf0;
+      border-color: rgba(13, 202, 240, 0.3);
+    }
+
+    &--uat {
+      background-color: rgba(23, 162, 184, 0.15);
+      color: #17a2b8;
+      border-color: rgba(23, 162, 184, 0.3);
+    }
+  }
+}
+
 /* RESPONSIVE ----------------------------------------------------- */
 @media (max-width: 991.98px) {
 

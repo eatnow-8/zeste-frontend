@@ -42,6 +42,11 @@
 
   <!-- RIGHT LOGIN CARD -->
   <div class="login-wrapper">
+    <!-- App version badge — bottom-right of the login panel -->
+    <div class="app-version-badge">
+      <span class="version-tag">v{{ appVersion }}</span>
+      <span class="env-tag env-tag--{{ envName | lowercase }}">{{ envName }}</span>
+    </div>
     <div class="login-card">
       <!-- Decoration Ring -->
       <div class="card-decoration"></div>
