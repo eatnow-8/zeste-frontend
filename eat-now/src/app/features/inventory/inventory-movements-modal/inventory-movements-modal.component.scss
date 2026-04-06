@@ -51,8 +51,8 @@
 
 /* Help box */
 .help-box {
-  background: #e8f4fd;
-  border-left: 4px solid #2196f3;
+  background: var(--status-info-bg);
+  border-left: 4px solid var(--type-info-color);
   border-radius: 8px;
   padding: 16px;
 }
@@ -66,7 +66,7 @@
 .type-toggle .toggle-btn {
   flex: 1;
   padding: 20px;
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--card-border);
   border-radius: 12px;
   text-align: center;
   cursor: pointer;
@@ -85,30 +85,30 @@
 }
 
 .type-toggle .toggle-btn small {
-  color: #666666;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
 .type-toggle .toggle-btn.in.active,
 .type-toggle .toggle-btn.in:hover {
-  border-color: #4caf50;
-  background: #e8f5e9;
+  border-color: var(--status-success-color);
+  background: var(--status-success-bg);
 }
 
 .type-toggle .toggle-btn.in.active i,
 .type-toggle .toggle-btn.in:hover i {
-  color: #4caf50;
+  color: var(--status-success-color);
 }
 
 .type-toggle .toggle-btn.out.active,
 .type-toggle .toggle-btn.out:hover {
-  border-color: #f44336;
-  background: #ffebee;
+  border-color: var(--status-error-color);
+  background: var(--status-error-bg);
 }
 
 .type-toggle .toggle-btn.out.active i,
 .type-toggle .toggle-btn.out:hover i {
-  color: #f44336;
+  color: var(--status-error-color);
 }
 
 /* Current / New stock display */
@@ -118,7 +118,7 @@
   justify-content: center;
   gap: 20px;
   padding: 20px;
-  background: #f8f9fa;
+  background: var(--bg-page);
   border-radius: 12px;
 }
 
@@ -130,20 +130,20 @@
 }
 
 .current-stock-display .stock-box.current {
-  background: #ffffff;
-  border: 1px solid #dddddd;
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
 }
 
 .current-stock-display .stock-box.new.increased {
-  background: #e8f5e9;
-  border: 2px solid #4caf50;
-  color: #2e7d32;
+  background: var(--status-success-bg);
+  border: 2px solid var(--status-success-color);
+  color: var(--status-success-color);
 }
 
 .current-stock-display .stock-box.new.decreased {
-  background: #ffebee;
-  border: 2px solid #f44336;
-  color: #c62828;
+  background: var(--status-error-bg);
+  border: 2px solid var(--status-error-color);
+  color: var(--status-error-color);
 }
 
 .current-stock-display .stock-box .value {
@@ -159,7 +159,7 @@
 
 .current-stock-display .arrow i {
   font-size: 28px;
-  color: #999999;
+  color: var(--text-muted);
 }
 
 .current-stock-display .arrow span {
@@ -172,7 +172,7 @@
 /* Required asterisk */
 mat-label.required::after {
   content: ' *';
-  color: #d32f2f;
+  color: var(--status-error-color);
   margin-left: 4px;
   font-weight: bold;
 }

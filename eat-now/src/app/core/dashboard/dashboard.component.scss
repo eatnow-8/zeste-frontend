@@ -60,7 +60,7 @@
       transition: all 0.2s ease;
 
       [data-theme='dark'] & {
-        background: rgba(255, 255, 255, 0.05);
+        background: var(--surface-hover);
         color: var(--brand-primary);
       }
     }
@@ -82,7 +82,7 @@
 
     &:active .action-icon {
       background: var(--brand-primary);
-      color: #ffffff;
+      color: var(--pure-white);
     }
   }
 }
@@ -560,8 +560,8 @@
 
     // Force readability when background is a light shade (like the Total Capacity card)
     &.highlight-card {
-      .status-title { color: #64748b !important; }
-      .status-value { color: #020617 !important; }
+      .status-title { color: var(--text-muted) !important; }
+      .status-value { color: var(--text-color) !important; }
     }
   }
 }

@@ -228,7 +228,7 @@
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
-      border-color: rgba(0, 0, 0, 0.12) !important; // Subtle default border
+      border-color: var(--input-border) !important;
       border-width: 1px !important;
     }
 
@@ -236,7 +236,7 @@
       .mdc-notched-outline__leading,
       .mdc-notched-outline__notch,
       .mdc-notched-outline__trailing {
-        border-color: var(--brand-primary) !important;
+        border-color: var(--input-focus) !important;
         border-width: 1.5px !important;
       }
     }
@@ -422,45 +422,25 @@
   line-height: 1.6;
 
   &--dev {
-    background-color: #fff3cd;
-    color: #856404;
-    border: 1px solid #ffc107;
+    background-color: var(--env-dev-bg);
+    color: var(--env-dev-color);
+    border: 1px solid var(--env-dev-border);
   }
 
   &--qa {
-    background-color: #cff4fc;
-    color: #0a6680;
-    border: 1px solid #0dcaf0;
+    background-color: var(--env-qa-bg);
+    color: var(--env-qa-color);
+    border: 1px solid var(--env-qa-border);
   }
 
   &--uat {
-    background-color: #d1ecf1;
-    color: #0c5460;
-    border: 1px solid #17a2b8;
+    background-color: var(--env-uat-bg);
+    color: var(--env-uat-color);
+    border: 1px solid var(--env-uat-border);
   }
 
   &--prod {
     display: none; // Hide env label in production — version only
-  }
-
-  [data-theme='dark'] & {
-    &--dev {
-      background-color: rgba(255, 193, 7, 0.15);
-      color: #ffc107;
-      border-color: rgba(255, 193, 7, 0.3);
-    }
-
-    &--qa {
-      background-color: rgba(13, 202, 240, 0.15);
-      color: #0dcaf0;
-      border-color: rgba(13, 202, 240, 0.3);
-    }
-
-    &--uat {
-      background-color: rgba(23, 162, 184, 0.15);
-      color: #17a2b8;
-      border-color: rgba(23, 162, 184, 0.3);
-    }
   }
 }
 

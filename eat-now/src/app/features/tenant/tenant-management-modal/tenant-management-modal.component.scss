@@ -307,7 +307,8 @@ mat-label.required::after {
   position: absolute;
   top: 8px;
   right: 8px;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--card-background);
+  color: var(--text-color);
   padding: 4px 10px;
   border-radius: 20px;
   display: flex;

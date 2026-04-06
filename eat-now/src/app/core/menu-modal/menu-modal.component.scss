@@ -31,7 +31,7 @@
 /* Required asterisk */
 mat-label.required::after {
   content: ' *';
-  color: #d32f2f;
+  color: var(--status-error-color);
   margin-left: 4px;
   font-weight: bold;
 }
@@ -52,7 +52,7 @@ mat-label.required::after {
     .divider {
       width: 1px;
       height: 28px;
-      background: #dee2e6;
+      background: var(--card-border);
       margin: 0 4px 0 8px;
     }
 
@@ -75,15 +75,14 @@ mat-label.required::after {
 /* Dropdown Setup Option Styling */
 .setup-dropdown-option {
   height: 44px !important;
-  background-color: #f0f7ff !important;
-  /* Premium Light Blue from image 2 */
+  background-color: var(--status-info-bg) !important;
   position: sticky;
   bottom: 0;
   z-index: 10;
-  border-top: 1px solid #dbeafe;
+  border-top: 1px solid var(--type-info-bg);
 
   &:hover {
-    background-color: #e0f2fe !important;
+    background-color: var(--brand-primary-soft) !important;
   }
 
   .dropdown-setup-icon {
@@ -93,9 +92,9 @@ mat-label.required::after {
     width: 28px;
     height: 28px;
     border-radius: 6px;
-    background: #ffffff;
+    background: var(--card-background);
     color: var(--brand-primary);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-sm);
 
     i {
       font-size: 14px;
@@ -103,8 +102,7 @@ mat-label.required::after {
   }
 
   .text-primary {
-    color: #1e40af !important;
-    /* Slightly darker blue for better readability */
+    color: var(--brand-primary) !important;
     font-weight: 600;
   }
 }
@@ -117,7 +115,7 @@ mat-label.required::after {
 .meal-config-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--overlay-bg);
   z-index: 999;
 }
 
@@ -147,7 +145,7 @@ mat-label.required::after {
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #e2e8f0;
+    background: var(--scrollbar-thumb);
     border-radius: 10px;
   }
 }
@@ -195,7 +193,7 @@ mat-label.required::after {
     color: var(--brand-primary-700);
 
     &:disabled {
-      color: #6c757d;
+      color: var(--text-muted);
       opacity: 0.6;
     }
   }

@@ -4,7 +4,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 16px 20px;
-    background: #fff;
+    background: var(--card-background);
     border-bottom: 1px solid var(--card-border);
     position: sticky;
     top: 0;
@@ -77,7 +77,7 @@
       }
 
       &.total {
-        background: #fff;
+        background: var(--card-background);
 
         .val {
           color: var(--text-color);
@@ -86,20 +86,20 @@
 
       &.pending {
         .val {
-          color: #f59e0b;
+          color: var(--status-warning-color);
         }
 
-        background: #fffbeb;
-        border-color: #fef3c7;
+        background: var(--status-warning-bg);
+        border-color: var(--status-warning-bg);
       }
 
       &.resolved {
         .val {
-          color: #10b981;
+          color: var(--status-success-color);
         }
 
-        background: #f0fdf4;
-        border-color: #dcfce7;
+        background: var(--status-success-bg);
+        border-color: var(--status-success-bg);
       }
     }
   }

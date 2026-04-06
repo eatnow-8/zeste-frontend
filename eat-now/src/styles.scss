@@ -798,6 +798,325 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
 }
 
 /* ---------------------------------------------------------------
+   DARK MODE COMPONENT OVERRIDES
+--------------------------------------------------------------- */
+
+[data-theme='dark'] {
+
+  /* ── Buttons ─────────────────────────────────────────────── */
+
+  // btn-primary: use bright button-background instead of dark brand-primary
+  .btn-primary {
+    background: var(--button-background) !important;
+    border-color: var(--button-background) !important;
+
+    &:hover:not(:disabled) {
+      background: var(--button-hover) !important;
+      border-color: var(--button-hover) !important;
+      box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.25), 0 2px 4px -2px rgba(14, 165, 233, 0.15) !important;
+    }
+
+    &:disabled {
+      background: var(--slate-200) !important;
+      border-color: var(--slate-200) !important;
+    }
+  }
+
+  // btn-secondary: white bg is invisible on dark theme
+  .btn-secondary {
+    background: var(--card-background) !important;
+    color: var(--brand-primary-700) !important;
+    border-color: var(--slate-300) !important;
+
+    &:hover:not(:disabled) {
+      background: var(--surface-hover) !important;
+      border-color: var(--slate-400) !important;
+      color: var(--brand-primary-700) !important;
+    }
+
+    &:disabled {
+      background: var(--card-background) !important;
+      border-color: var(--slate-200) !important;
+      color: var(--text-muted) !important;
+    }
+  }
+
+  // btn-outline-primary: dark navy border invisible on dark bg
+  .btn-outline-primary {
+    color: var(--brand-primary-700) !important;
+    border-color: var(--brand-primary-700) !important;
+
+    &:hover {
+      background-color: rgba(56, 189, 248, 0.1) !important;
+      border-color: var(--brand-primary-700) !important;
+    }
+  }
+
+  // btn-text-primary
+  .btn-text-primary {
+    color: var(--brand-primary-700) !important;
+
+    &:hover {
+      color: var(--brand-primary-700) !important;
+      background-color: rgba(56, 189, 248, 0.1) !important;
+    }
+  }
+
+  // btn-cancel: brand-secondary-light is light teal (#E0F6F3) in light mode
+  .btn-cancel {
+    border-color: var(--brand-secondary-light) !important;
+    background-color: var(--brand-secondary-light) !important;
+    color: var(--brand-secondary) !important;
+
+    &:hover:not(:disabled) {
+      background-color: var(--brand-secondary) !important;
+      border-color: var(--brand-secondary) !important;
+      color: var(--card-background) !important;
+    }
+  }
+
+  /* ── Status Pill Colors ───────────────────────────────────── */
+
+  .status-active {
+    background: rgba(34, 197, 94, 0.18) !important;
+    color: #4ade80 !important;
+
+    .status-dot { background: #4ade80 !important; }
+  }
+
+  .status-inactive {
+    background: rgba(148, 163, 184, 0.18) !important;
+    color: #94a3b8 !important;
+
+    .status-dot { background: #94a3b8 !important; }
+  }
+
+  .status-on-leave {
+    background: rgba(234, 179, 8, 0.18) !important;
+    color: #fbbf24 !important;
+
+    .status-dot { background: #fbbf24 !important; }
+  }
+
+  .status-terminated {
+    background: rgba(248, 113, 113, 0.18) !important;
+    color: #f87171 !important;
+
+    .status-dot { background: #f87171 !important; }
+  }
+
+  /* ── Angular Material Form Fields ────────────────────────── */
+
+  .mat-mdc-form-field {
+    --mdc-outlined-text-field-outline-color: var(--input-border);
+    --mdc-outlined-text-field-hover-outline-color: var(--brand-primary-700);
+    --mdc-outlined-text-field-focus-outline-color: var(--brand-primary-700);
+    --mdc-outlined-text-field-label-text-color: var(--text-secondary);
+    --mdc-outlined-text-field-focus-label-text-color: var(--brand-primary-700);
+    --mdc-outlined-text-field-input-text-color: var(--text-color);
+    --mdc-outlined-text-field-caret-color: var(--brand-primary-700);
+    --mdc-outlined-text-field-container-shape: 4px;
+    --mat-form-field-enabled-select-arrow-color: var(--text-muted);
+    --mdc-outlined-text-field-disabled-outline-color: var(--slate-200);
+    --mdc-outlined-text-field-disabled-label-text-color: var(--text-muted);
+  }
+
+  .mat-mdc-text-field-wrapper {
+    background-color: var(--input-bg) !important;
+  }
+
+  /* ── Material Date Picker ────────────────────────────────── */
+
+  .mat-datepicker-popup .mat-calendar {
+    background: var(--card-background);
+    color: var(--text-color);
+  }
+
+  .mat-calendar-header,
+  .mat-calendar-body-cell-content {
+    color: var(--text-color) !important;
+  }
+
+  .mat-calendar-body-selected {
+    background: var(--button-background) !important;
+    color: #ffffff !important;
+  }
+
+  .mat-calendar-body-today:not(.mat-calendar-body-selected) {
+    border-color: var(--brand-primary-700) !important;
+  }
+
+  /* ── Material Paginator ──────────────────────────────────── */
+
+  .mat-mdc-paginator {
+    background: var(--card-background) !important;
+    color: var(--text-secondary) !important;
+    border-top: 1px solid var(--card-border) !important;
+  }
+
+  .mat-mdc-paginator-range-label,
+  .mat-mdc-paginator-page-size-label {
+    color: var(--text-secondary) !important;
+  }
+
+  /* ── Material Expansion Panel ────────────────────────────── */
+
+  .mat-expansion-panel {
+    background: var(--card-background) !important;
+    color: var(--text-color) !important;
+  }
+
+  .mat-expansion-panel-header {
+    color: var(--text-color) !important;
+
+    &:hover:not([aria-disabled='true']) {
+      background: var(--surface-hover) !important;
+    }
+
+    .mat-expansion-panel-header-title {
+      color: var(--text-color) !important;
+    }
+
+    .mat-expansion-panel-header-description {
+      color: var(--text-secondary) !important;
+    }
+
+    .mat-expansion-indicator::after {
+      color: var(--text-muted) !important;
+    }
+  }
+
+  /* ── Material Chips ──────────────────────────────────────── */
+
+  .mat-mdc-chip {
+    background: var(--slate-100) !important;
+    color: var(--text-color) !important;
+  }
+
+  /* ── Material Stepper ────────────────────────────────────── */
+
+  .mat-step-header {
+    .mat-step-icon {
+      background: var(--slate-200) !important;
+      color: var(--text-color) !important;
+    }
+
+    .mat-step-icon-selected,
+    .mat-step-icon-state-done {
+      background: var(--button-background) !important;
+      color: #ffffff !important;
+    }
+
+    .mat-step-label {
+      color: var(--text-secondary) !important;
+    }
+  }
+
+  .mat-stepper-horizontal-line,
+  .mat-stepper-vertical-line::before {
+    border-top-color: var(--card-border) !important;
+    border-left-color: var(--card-border) !important;
+  }
+
+  /* ── Material Tabs ───────────────────────────────────────── */
+
+  .mat-mdc-tab-header {
+    background: var(--card-background) !important;
+    border-bottom: 1px solid var(--card-border) !important;
+  }
+
+  .mdc-tab__text-label {
+    color: var(--text-secondary) !important;
+  }
+
+  .mdc-tab--active .mdc-tab__text-label {
+    color: var(--brand-primary-700) !important;
+  }
+
+  .mdc-tab-indicator__content--underline {
+    border-color: var(--brand-primary-700) !important;
+  }
+
+  /* ── Table Action Buttons ─────────────────────────────────── */
+
+  .table-action-btn {
+    border-color: var(--card-border) !important;
+    background: transparent !important;
+
+    &.edit-btn {
+      color: var(--status-success-color) !important;
+
+      &:hover {
+        background: var(--status-success-bg) !important;
+        border-color: var(--status-success-color) !important;
+      }
+    }
+
+    &.delete-btn {
+      color: var(--status-error-color) !important;
+
+      &:hover {
+        background: var(--status-error-bg) !important;
+        border-color: var(--status-error-color) !important;
+      }
+    }
+  }
+
+  /* ── Rows Per Page Select ─────────────────────────────────── */
+
+  .rows-per-page {
+    background: var(--card-background) !important;
+    color: var(--text-color) !important;
+    border-color: var(--card-border) !important;
+  }
+
+  /* ── Loading Shade Overlay ────────────────────────────────── */
+
+  .loading-shade::after {
+    background: rgba(2, 6, 23, 0.5) !important;
+  }
+
+  /* ── Page Link / Pagination ───────────────────────────────── */
+
+  .page-link,
+  .page-link:visited {
+    background-color: var(--card-background) !important;
+    border-color: var(--card-border) !important;
+    color: var(--text-color) !important;
+
+    &:hover {
+      background-color: var(--surface-hover) !important;
+      border-color: var(--brand-primary-700) !important;
+    }
+  }
+
+  .page-item.active .page-link {
+    background-color: var(--button-background) !important;
+    border-color: var(--button-background) !important;
+    color: #ffffff !important;
+  }
+
+  .page-item.disabled .page-link {
+    background-color: var(--card-background) !important;
+    border-color: var(--card-border) !important;
+    color: var(--text-muted) !important;
+  }
+
+  /* ── Dialog Container ─────────────────────────────────────── */
+
+  .custom-dialog-container .mat-mdc-dialog-container {
+    box-shadow: -2px 0 20px rgba(0, 0, 0, 0.4) !important;
+  }
+
+  /* ── Badge ────────────────────────────────────────────────── */
+
+  .mat-badge-content {
+    background: var(--button-background) !important;
+    color: #ffffff !important;
+  }
+}
+
+/* ---------------------------------------------------------------
    MATERIAL COMPONENT TWEAKS
 --------------------------------------------------------------- */
 
@@ -1999,7 +2318,7 @@ app-header {
   app-header {
     margin: 0 !important;
     padding: 0 !important;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--card-border);
   }
 
   app-breadcrumb {
@@ -4544,4 +4863,18 @@ body[data-theme='dark'], body.dark-theme, [data-theme='dark'] body {
             }
         }
     }
+}
+
+/* ---------------------------------------------------------------
+   DARK MODE SLIDE TOGGLE FIX
+   --------------------------------------------------------------- */
+[data-theme='dark'] {
+  .dark-mode-toggle-wrapper .mat-mdc-slide-toggle,
+  .mat-mdc-slide-toggle.dark-mode-toggle {
+    --mdc-switch-selected-handle-color: var(--button-background) !important;
+    --mdc-switch-selected-track-color: rgba(14, 165, 233, 0.35) !important;
+    --mdc-switch-selected-focus-handle-color: var(--button-background) !important;
+    --mdc-switch-selected-hover-handle-color: var(--button-background) !important;
+    --mdc-switch-selected-pressed-handle-color: var(--button-background) !important;
+  }
 }

@@ -47,11 +47,9 @@
 
   .btn-cancel {
     /* Cancel button style matching tenant onboarding (Teal style) */
-    background-color: #F0FDFA;
-    /* Teal 50 */
+    background-color: var(--brand-secondary-light);
     border: 1px solid transparent;
-    color: #0F766E;
-    /* Teal 700 */
+    color: var(--brand-secondary-dark);
     font-weight: 500;
     display: inline-flex;
     align-items: center;
@@ -62,9 +60,8 @@
     transition: all 0.2s ease;
 
     &:hover {
-      background-color: #CCFBF1;
-      /* Teal 100 */
-      color: #0F766E;
+      background-color: var(--brand-secondary);
+      color: var(--card-background);
     }
 
     i {

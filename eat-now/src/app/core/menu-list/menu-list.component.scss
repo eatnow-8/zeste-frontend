@@ -136,7 +136,7 @@
         background: var(--brand-primary) !important;
 
         // Use the MDC CSS variable — this is the primary way to color the indicator
-        --mat-standard-button-toggle-selected-state-text-color: #ffffff;
+        --mat-standard-button-toggle-selected-state-text-color: var(--pure-white);
 
         ::ng-deep {
 
@@ -145,36 +145,36 @@
           .mat-button-toggle-label-content *,
           .mat-mdc-button-toggle-label-content,
           .mat-mdc-button-toggle-label-content * {
-            color: #ffffff !important;
-            fill: #ffffff !important;
-            stroke: #ffffff !important;
+            color: var(--pure-white) !important;
+            fill: var(--pure-white) !important;
+            stroke: var(--pure-white) !important;
           }
 
           /* MDC checked indicator: border-color + CSS variable */
           .mat-mdc-button-toggle-checked-indicator {
-            border-color: #ffffff !important;
-            color: #ffffff !important;
+            border-color: var(--pure-white) !important;
+            color: var(--pure-white) !important;
             background: transparent !important;
 
             &::before,
             &::after {
-              border-color: #ffffff !important;
-              background-color: #ffffff !important;
-              color: #ffffff !important;
+              border-color: var(--pure-white) !important;
+              background-color: var(--pure-white) !important;
+              color: var(--pure-white) !important;
             }
           }
 
           /* Catch-all for pseudo-element checkmark shapes */
           .mat-button-toggle-label-content::after,
           .mat-button-toggle-label-content::before {
-            border-color: #ffffff !important;
-            color: #ffffff !important;
+            border-color: var(--pure-white) !important;
+            color: var(--pure-white) !important;
           }
 
           /* mat-icon font icons respond to color */
           mat-icon,
           .material-icons {
-            color: #ffffff !important;
+            color: var(--pure-white) !important;
           }
         }
       }
@@ -253,14 +253,12 @@
     align-items: center;
     gap: 10px;
     padding: 12px 16px;
-    background: #A8C6DF;
-    /* Primary 200 - Medium Blue from variables */
-    color: #002B61;
-    /* Primary 500 - Brand Deep Blue */
+    background: var(--brand-primary-soft);
+    color: var(--brand-primary);
     border-radius: 12px;
     font-size: 13.5px;
     font-weight: 600;
-    border: 1px solid rgba(0, 43, 97, 0.1);
+    border: 1px solid var(--brand-primary-light);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 
     mat-icon {
@@ -380,7 +378,7 @@
       border-radius: 8px;
       font-size: 10px;
       font-weight: 700;
-      background: #ffffff;
+      background: var(--card-background);
       box-shadow: var(--shadow-sm);
 
       &.veg {
@@ -490,9 +488,9 @@
       transition: all 0.2s;
 
       &.active-day {
-        background: var(--brand-primary);
-        color: #ffffff;
-        box-shadow: 0 4px 10px rgba(var(--brand-primary-rgb), 0.3);
+        background: var(--button-background);
+        color: var(--button-text);
+        box-shadow: 0 4px 10px rgba(14, 165, 233, 0.25);
       }
 
       .day-badge {
@@ -855,26 +853,26 @@
 
       /* WHITE text + icon + tickmark when checked (MDC variable + direct override) */
       ::ng-deep .mat-button-toggle.mat-button-toggle-checked {
-        --mat-standard-button-toggle-selected-state-text-color: #ffffff;
+        --mat-standard-button-toggle-selected-state-text-color: var(--pure-white);
 
         .mat-button-toggle-label-content,
         .mat-button-toggle-label-content *,
         .mat-mdc-button-toggle-label-content,
         .mat-mdc-button-toggle-label-content * {
-          color: #ffffff !important;
+          color: var(--pure-white) !important;
         }
 
         mat-icon,
         .material-icons {
-          color: #ffffff !important;
+          color: var(--pure-white) !important;
         }
 
         .mat-mdc-button-toggle-checked-indicator {
-          border-color: #ffffff !important;
-          color: #ffffff !important;
+          border-color: var(--pure-white) !important;
+          color: var(--pure-white) !important;
           &::before, &::after {
-            border-color: #ffffff !important;
-            background-color: #ffffff !important;
+            border-color: var(--pure-white) !important;
+            background-color: var(--pure-white) !important;
           }
         }
       }

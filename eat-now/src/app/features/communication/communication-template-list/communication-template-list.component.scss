@@ -223,7 +223,8 @@
 .loading-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(255, 255, 255, 0.7);
+    background: var(--card-background);
+    opacity: 0.85;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -355,7 +356,7 @@
 .pagination {
     .page-item {
         .page-link {
-            border: 1px solid #dee2e6;
+            border: 1px solid var(--card-border);
             color: var(--text-color);
             font-size: 13px;
             padding: 6px 12px;
@@ -369,7 +370,7 @@
             i { font-size: 14px; }
 
             &:hover:not([disabled]) {
-                background-color: #f8f9fa;
+                background-color: var(--surface-hover);
                 color: var(--brand-primary);
             }
         }

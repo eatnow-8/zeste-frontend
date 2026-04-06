@@ -167,6 +167,36 @@
     --status-occupied-color: #f59e0b;
     --status-occupied-bg: rgba(245, 158, 11, 0.16);
     
+    /* Gender Badge Colors */
+    --badge-boys-bg: rgba(25, 118, 210, 0.12);
+    --badge-boys-color: #1976d2;
+    --badge-girls-bg: rgba(194, 24, 91, 0.1);
+    --badge-girls-color: #c2185b;
+    --badge-coed-bg: rgba(123, 31, 162, 0.1);
+    --badge-coed-color: #7b1fa2;
+
+    /* Announcement / Event Type Badge Colors */
+    --type-info-bg: rgba(2, 132, 199, 0.12);
+    --type-info-color: #0284C7;
+    --type-event-bg: rgba(147, 51, 234, 0.12);
+    --type-event-color: #9333EA;
+    --type-rules-bg: rgba(234, 88, 12, 0.12);
+    --type-rules-color: #EA580C;
+
+    /* Environment Tag Colors */
+    --env-dev-bg: #fff3cd;
+    --env-dev-color: #856404;
+    --env-dev-border: #ffc107;
+    --env-qa-bg: #cff4fc;
+    --env-qa-color: #0a6680;
+    --env-qa-border: #0dcaf0;
+    --env-uat-bg: #d1ecf1;
+    --env-uat-color: #0c5460;
+    --env-uat-border: #17a2b8;
+
+    /* Loading overlay */
+    --loading-overlay-bg: rgba(255, 255, 255, 0.9);
+
     /* Branding Helpers */
     --pure-white: #ffffff;
     --login-hero-text: var(--pure-white);
@@ -275,6 +305,52 @@
     --status-available-bg: rgba(52, 211, 153, 0.2);
     --status-maintenance-bg: rgba(100, 116, 139, 0.25);
     --status-occupied-bg: rgba(251, 191, 36, 0.2);
+
+    /* Brand primary soft/light for dark backgrounds */
+    --brand-primary-soft: rgba(56, 189, 248, 0.12);
+
+    /* Brand secondary – brighter teal for dark backgrounds */
+    --brand-secondary: #2dd4bf;
+    --brand-secondary-dark: #14b8a6;
+    --brand-secondary-light: rgba(45, 212, 191, 0.12);
+    --brand-accent: #2dd4bf;
+    --brand-green: #2dd4bf;
+
+    /* Status color overrides for dark backgrounds */
+    --status-available-color: #34d399;
+    --status-maintenance-color: #94a3b8;
+    --status-occupied-color: #fbbf24;
+    --status-maintenance-bg: rgba(100, 116, 139, 0.2);
+
+    /* Gender Badge Colors */
+    --badge-boys-bg: rgba(56, 189, 248, 0.15);
+    --badge-boys-color: #38bdf8;
+    --badge-girls-bg: rgba(244, 114, 182, 0.15);
+    --badge-girls-color: #f472b6;
+    --badge-coed-bg: rgba(192, 132, 252, 0.15);
+    --badge-coed-color: #c084fc;
+
+    /* Announcement / Event Type Badge Colors */
+    --type-info-bg: rgba(56, 189, 248, 0.15);
+    --type-info-color: #38bdf8;
+    --type-event-bg: rgba(192, 132, 252, 0.15);
+    --type-event-color: #c084fc;
+    --type-rules-bg: rgba(251, 146, 60, 0.15);
+    --type-rules-color: #fb923c;
+
+    /* Environment Tag Colors */
+    --env-dev-bg: rgba(255, 193, 7, 0.15);
+    --env-dev-color: #ffc107;
+    --env-dev-border: rgba(255, 193, 7, 0.3);
+    --env-qa-bg: rgba(13, 202, 240, 0.15);
+    --env-qa-color: #0dcaf0;
+    --env-qa-border: rgba(13, 202, 240, 0.3);
+    --env-uat-bg: rgba(23, 162, 184, 0.15);
+    --env-uat-color: #17a2b8;
+    --env-uat-border: rgba(23, 162, 184, 0.3);
+
+    /* Loading overlay */
+    --loading-overlay-bg: rgba(15, 23, 42, 0.9);
 }
 
 /* ---------------------------------------------------------------

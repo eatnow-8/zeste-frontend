@@ -7,8 +7,8 @@
   /* Common Card Style (Case Card & Stats) */
   .case-card,
   mat-card.stat-card-modern {
-    background: #ffffff;
-    border: 1px solid #EAECF0;
+    background: var(--card-background);
+    border: 1px solid var(--card-border);
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
     /* Subtle shadow */
     border-radius: 4px !important;
@@ -57,7 +57,7 @@
 
     .stat-info {
       h3 {
-        color: #101828;
+        color: var(--text-color);
         font-weight: 600;
         font-size: 1.5rem;
         margin-bottom: 2px;
@@ -86,11 +86,11 @@
     .page-title {
       font-size: 1.25rem;
       font-weight: 600;
-      color: #101828;
+      color: var(--text-color);
     }
 
     .subtitle {
-      color: #667085;
+      color: var(--text-secondary);
       font-size: 0.875rem;
     }
 
@@ -105,23 +105,22 @@
         box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
 
         &.btn-secondary {
-          background: #FFFFFF;
-          border: 1px solid #D0D5DD;
-          color: #344054;
+          background: var(--card-background);
+          border: 1px solid var(--card-border);
+          color: var(--text-color);
 
           &:hover {
-            background: #F9FAFB;
+            background: var(--input-background);
           }
         }
 
         &.btn-primary {
-          background: #002D5C;
-          /* Dark Blue */
-          border: 1px solid #002D5C;
-          color: #FFFFFF;
+          background: var(--button-background);
+          border: 1px solid var(--button-background);
+          color: var(--button-text);
 
           &:hover {
-            background: #002142;
+            background: var(--button-hover);
           }
         }
       }
@@ -177,6 +176,7 @@
 
     .mat-mdc-header-row {
       height: 48px;
+      // Note: background/color handled by global dark theme override
       background: #002D5C !important;
       /* Dark Blue Header */
       border-bottom: none;
@@ -194,20 +194,20 @@
 
     .mat-mdc-row {
       height: 64px;
-      border-bottom: 1px solid #EAECF0;
+      border-bottom: 1px solid var(--card-border);
 
       &:last-child {
         border-bottom: none;
       }
 
       &:hover {
-        background-color: #F9FAFB !important;
+        background-color: var(--input-background) !important;
       }
     }
 
     .mat-mdc-cell {
       font-size: 0.875rem;
-      color: #101828;
+      color: var(--text-color);
       padding: 0 24px;
     }
   }
@@ -216,7 +216,6 @@
   .status-pill {
     padding: 2px 10px;
     border-radius: 16px;
-    /* Pills usually stay round, but can check if 4px requested here too? "only border radius only 4px". Usually pills are round. I will keep pills round as 'pill' implies round */
     font-size: 0.75rem;
     font-weight: 500;
     display: inline-flex;
@@ -230,20 +229,20 @@
     }
 
     &.status-active {
-      background: #ECFDF3;
-      color: #027A48;
+      background: var(--status-success-bg);
+      color: var(--status-success-color);
 
       .status-dot {
-        background: #12B76A;
+        background: var(--status-success-color);
       }
     }
 
     &.status-inactive {
-      background: #F2F4F7;
-      color: #344054;
+      background: var(--input-background);
+      color: var(--text-secondary);
 
       .status-dot {
-        background: #667085;
+        background: var(--text-muted);
       }
     }
   }
@@ -255,30 +254,29 @@
     font-weight: 600;
 
     &.priority-success {
-      background: #DCFCE7;
-      color: #16A34A;
+      background: var(--status-success-bg);
+      color: var(--status-success-color);
     }
 
     &.priority-info {
-      background: #E0F2FE;
+      background: rgba(2, 132, 199, 0.12);
       color: #0284C7;
     }
 
     &.priority-warning {
-      background: #FEF3C7;
-      color: #D97706;
+      background: var(--status-warning-bg, rgba(217, 119, 6, 0.12));
+      color: var(--status-warning-color, #D97706);
     }
 
     &.priority-danger {
-      background: #FEE2E2;
-      color: #DC2626;
+      background: var(--status-error-bg);
+      color: var(--status-error-color);
     }
   }
 
   .type-badge {
     padding: 4px 10px;
     border-radius: 4px;
-    /* Badges can be 4px */
     font-size: 0.75rem;
     font-weight: 500;
     display: inline-flex;
@@ -286,32 +284,32 @@
     gap: 6px;
 
     &.type-GENERAL {
-      background: #F1F5F9;
-      color: #64748B;
+      background: var(--input-background);
+      color: var(--text-secondary);
     }
 
     &.type-MAINTENANCE {
-      background: #E0F2FE;
+      background: rgba(2, 132, 199, 0.12);
       color: #0284C7;
     }
 
     &.type-EMERGENCY {
-      background: #FEE2E2;
-      color: #DC2626;
+      background: var(--status-error-bg);
+      color: var(--status-error-color);
     }
 
     &.type-EVENT {
-      background: #F3E8FF;
+      background: rgba(147, 51, 234, 0.12);
       color: #9333EA;
     }
 
     &.type-PAYMENT {
-      background: #DCFCE7;
-      color: #16A34A;
+      background: var(--status-success-bg);
+      color: var(--status-success-color);
     }
 
     &.type-RULES {
-      background: #FFEDD5;
+      background: rgba(234, 88, 12, 0.12);
       color: #EA580C;
     }
   }
@@ -355,40 +353,40 @@
 
   /* Footer */
   .table-footer {
-    border-top: 1px solid #EAECF0;
-    background: #fff;
+    border-top: 1px solid var(--card-border);
+    background: var(--card-background);
     padding: 12px 24px;
 
     .rows-per-page {
-      border: 1px solid #D0D5DD;
+      border: 1px solid var(--card-border);
       border-radius: 4px;
-      /* 4px radius */
       padding: 4px 8px;
-      color: #344054;
+      color: var(--text-color);
+      background: var(--card-background);
     }
 
     .pagination {
       .page-link {
-        border: 1px solid #D0D5DD;
-        color: #344054;
+        border: 1px solid var(--card-border);
+        color: var(--text-color);
+        background: var(--card-background);
         border-radius: 4px;
-        /* 4px radius */
         margin: 0 2px;
 
         &:hover {
-          background: #F9FAFB;
+          background: var(--input-background);
         }
       }
 
       .page-item.active .page-link {
-        background: #002D5C;
-        border-color: #002D5C;
-        color: #fff;
+        background: var(--button-background);
+        border-color: var(--button-background);
+        color: var(--button-text);
       }
 
       .page-item.disabled .page-link {
         opacity: 0.5;
-        background: #F2F4F7;
+        background: var(--input-background);
       }
     }
   }

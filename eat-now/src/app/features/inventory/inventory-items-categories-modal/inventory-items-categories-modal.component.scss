@@ -56,7 +56,7 @@
 /* Required star */
 mat-label.required::after {
   content: ' *';
-  color: #d32f2f;
+  color: var(--status-error-color);
   font-weight: bold;
 }
 
@@ -81,23 +81,23 @@ mat-label.required::after {
   display: flex;
   gap: 12px;
   padding: 16px;
-  background: #fff3e0;
+  background: var(--status-warning-bg);
   border-radius: 8px;
-  border-left: 4px solid #ff9800;
+  border-left: 4px solid var(--status-warning-color);
 }
 
 .help-box .help-icon {
   font-size: 24px;
-  color: #ff9800;
+  color: var(--status-warning-color);
 }
 
 .help-box .help-content strong {
-  color: #e65100;
+  color: var(--text-color);
 }
 
 .help-box .help-content p {
   font-size: 13px;
-  color: #424242;
+  color: var(--text-secondary);
   margin-top: 4px;
 }
 
@@ -121,44 +121,44 @@ mat-label.required::after {
   align-items: center;
   gap: 4px;
   padding: 12px 8px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--card-border);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--card-background);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .suggested-card .icon {
   font-size: 20px;
-  color: #666666;
+  color: var(--text-secondary);
 }
 
 .suggested-card .name {
   font-size: 11px;
   text-align: center;
-  color: #333333;
+  color: var(--text-color);
 }
 
 .suggested-card:hover {
-  background: #f5f5f5;
-  border-color: #2196f3;
+  background: var(--input-background);
+  border-color: var(--brand-primary-700);
 }
 
 .suggested-card.selected {
-  background: #e3f2fd;
-  border-color: #2196f3;
+  background: var(--brand-primary-soft);
+  border-color: var(--brand-primary-700);
 }
 
 .suggested-card.selected .icon {
-  color: #2196f3;
+  color: var(--brand-primary-700);
 }
 
 /* Example items box */
 .example-box {
   padding: 16px;
-  background: #fafafa;
+  background: var(--input-background);
   border-radius: 8px;
-  border: 1px dashed #dddddd;
+  border: 1px dashed var(--card-border);
 }
 
 .example-box .example-items {
@@ -170,9 +170,9 @@ mat-label.required::after {
 
 .example-box .example-item {
   padding: 4px 12px;
-  background: #ffffff;
-  border: 1px solid #e0e0e0;
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
   border-radius: 16px;
   font-size: 12px;
-  color: #666666;
+  color: var(--text-secondary);
 }

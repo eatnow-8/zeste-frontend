@@ -12,18 +12,18 @@
     display: inline-block;
 
     &.boys {
-        background: #e3f2fd;
-        color: #1976d2;
+        background: var(--badge-boys-bg);
+        color: var(--badge-boys-color);
     }
 
     &.girls {
-        background: #fce4ec;
-        color: #c2185b;
+        background: var(--badge-girls-bg);
+        color: var(--badge-girls-color);
     }
 
     &.co_ed {
-        background: #f3e5f5;
-        color: #7b1fa2;
+        background: var(--badge-coed-bg);
+        color: var(--badge-coed-color);
     }
 }
 
@@ -41,7 +41,7 @@
         content: '';
         position: absolute;
         top: 0; left: 0; right: 0; bottom: 0;
-        background: rgba(255, 255, 255, 0.6);
+        background: var(--loading-overlay-bg);
         z-index: 10;
     }
 }
@@ -53,7 +53,7 @@
 
 .mat-mdc-header-cell {
     background-color: var(--brand-primary) !important;
-    color: #ffffff !important;
+    color: var(--pure-white) !important;
 }
 
 .text-truncate-cell {
@@ -77,24 +77,24 @@
         border: 1px solid var(--card-border);
         border-radius: 4px;
         padding: 2px 8px;
-        background: #fff;
+        background: var(--card-background);
         color: var(--text-color);
         font-size: 12px;
         height: 32px;
         outline: none;
 
-        &:focus { border-color: var(--brand-primary); }
+        &:focus { border-color: var(--brand-primary-700); }
     }
 }
 
 .pagination {
     .page-item {
         .page-link {
-            border: 1px solid #dee2e6;
+            border: 1px solid var(--card-border);
             color: var(--text-color);
             font-size: 13px;
             padding: 6px 12px;
-            background: #fff;
+            background: var(--card-background);
             transition: all 0.2s;
             cursor: pointer;
             display: flex;
@@ -104,24 +104,26 @@
             i { font-size: 14px; }
 
             &:hover:not([disabled]) {
-                background-color: #f8f9fa;
-                color: var(--brand-primary);
+                background-color: var(--surface-hover);
+                border-color: var(--brand-primary-700);
+                color: var(--brand-primary-700);
             }
         }
 
         &.active .page-link {
-            background-color: #fff !important;
-            border: 1px solid #1a365d !important;
-            color: #1a365d !important;
+            background-color: var(--button-background) !important;
+            border-color: var(--button-background) !important;
+            color: #ffffff !important;
             font-weight: 600;
             z-index: 2;
         }
 
         &.disabled .page-link {
-            color: #adb5bd;
+            color: var(--text-muted);
             cursor: not-allowed;
             pointer-events: none;
-            background-color: #fff;
+            background-color: var(--card-background);
+            opacity: 0.6;
         }
     }
 }
@@ -170,20 +172,20 @@
     align-items: center;
     justify-content: center;
     border-radius: 6px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--card-border);
     transition: all 0.2s;
     background: transparent;
 
     i { font-size: 16px; }
 
     &.edit-btn {
-        color: #059669;
-        &:hover { background: #ecfdf5; border-color: #059669; }
+        color: var(--status-success-color);
+        &:hover { background: var(--status-success-bg); border-color: var(--status-success-color); }
     }
 
     &.delete-btn {
-        color: #dc2626;
-        &:hover { background: #fef2f2; border-color: #dc2626; }
+        color: var(--status-error-color);
+        &:hover { background: var(--status-error-bg); border-color: var(--status-error-color); }
     }
 }
 
