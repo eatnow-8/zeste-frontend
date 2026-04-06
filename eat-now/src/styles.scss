@@ -813,7 +813,7 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
     &:hover:not(:disabled) {
       background: var(--button-hover) !important;
       border-color: var(--button-hover) !important;
-      box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.25), 0 2px 4px -2px rgba(14, 165, 233, 0.15) !important;
+      box-shadow: var(--btn-primary-shadow-deep) !important;
     }
 
     &:disabled {
@@ -847,7 +847,7 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
     border-color: var(--brand-primary-700) !important;
 
     &:hover {
-      background-color: rgba(56, 189, 248, 0.1) !important;
+      background-color: var(--brand-primary-hover-bg) !important;
       border-color: var(--brand-primary-700) !important;
     }
   }
@@ -858,7 +858,7 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
 
     &:hover {
       color: var(--brand-primary-700) !important;
-      background-color: rgba(56, 189, 248, 0.1) !important;
+      background-color: var(--brand-primary-hover-bg) !important;
     }
   }
 
@@ -878,31 +878,31 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   /* ── Status Pill Colors ───────────────────────────────────── */
 
   .status-active {
-    background: rgba(34, 197, 94, 0.18) !important;
-    color: #4ade80 !important;
+    background: var(--status-success-bg) !important;
+    color: var(--status-success-color) !important;
 
-    .status-dot { background: #4ade80 !important; }
+    .status-dot { background: var(--status-success-color) !important; }
   }
 
   .status-inactive {
-    background: rgba(148, 163, 184, 0.18) !important;
-    color: #94a3b8 !important;
+    background: var(--status-maintenance-bg) !important;
+    color: var(--slate-400) !important;
 
-    .status-dot { background: #94a3b8 !important; }
+    .status-dot { background: var(--slate-400) !important; }
   }
 
   .status-on-leave {
-    background: rgba(234, 179, 8, 0.18) !important;
-    color: #fbbf24 !important;
+    background: var(--status-warning-bg) !important;
+    color: var(--status-warning-color) !important;
 
-    .status-dot { background: #fbbf24 !important; }
+    .status-dot { background: var(--status-warning-color) !important; }
   }
 
   .status-terminated {
-    background: rgba(248, 113, 113, 0.18) !important;
-    color: #f87171 !important;
+    background: var(--status-error-bg) !important;
+    color: var(--status-error-color) !important;
 
-    .status-dot { background: #f87171 !important; }
+    .status-dot { background: var(--status-error-color) !important; }
   }
 
   /* ── Angular Material Form Fields ────────────────────────── */
@@ -939,7 +939,7 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
 
   .mat-calendar-body-selected {
     background: var(--button-background) !important;
-    color: #ffffff !important;
+    color: var(--pure-white) !important;
   }
 
   .mat-calendar-body-today:not(.mat-calendar-body-selected) {
@@ -1004,7 +1004,7 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
     .mat-step-icon-selected,
     .mat-step-icon-state-done {
       background: var(--button-background) !important;
-      color: #ffffff !important;
+      color: var(--pure-white) !important;
     }
 
     .mat-step-label {
@@ -1073,7 +1073,7 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   /* ── Loading Shade Overlay ────────────────────────────────── */
 
   .loading-shade::after {
-    background: rgba(2, 6, 23, 0.5) !important;
+    background: var(--loading-shade-bg) !important;
   }
 
   /* ── Page Link / Pagination ───────────────────────────────── */
@@ -1093,7 +1093,7 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   .page-item.active .page-link {
     background-color: var(--button-background) !important;
     border-color: var(--button-background) !important;
-    color: #ffffff !important;
+    color: var(--pure-white) !important;
   }
 
   .page-item.disabled .page-link {
@@ -1105,14 +1105,14 @@ $app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
   /* ── Dialog Container ─────────────────────────────────────── */
 
   .custom-dialog-container .mat-mdc-dialog-container {
-    box-shadow: -2px 0 20px rgba(0, 0, 0, 0.4) !important;
+    box-shadow: var(--shadow-sidenav) !important;
   }
 
   /* ── Badge ────────────────────────────────────────────────── */
 
   .mat-badge-content {
     background: var(--button-background) !important;
-    color: #ffffff !important;
+    color: var(--pure-white) !important;
   }
 }
 
@@ -1349,12 +1349,12 @@ mat-divider:has(+ .custom-pagination-container) {
   background: var(--brand-primary) !important;
   color: var(--pure-white) !important;
   border: 1px solid var(--brand-primary) !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 2px var(--black-alpha-05);
 
   &:hover:not(:disabled) {
     background: var(--color-primary-800) !important;
     border-color: var(--color-primary-800) !important;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-md);
   }
 
   &:disabled {
@@ -1842,7 +1842,7 @@ mat-divider:has(+ .custom-pagination-container) {
 .left-desc {
   max-width: 380px;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--white-alpha-80);
 }
 
 .dots .dot {
@@ -1850,7 +1850,7 @@ mat-divider:has(+ .custom-pagination-container) {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.35);
+  background: var(--white-alpha-35);
   margin: 0 4px;
 }
 
@@ -1863,7 +1863,7 @@ mat-divider:has(+ .custom-pagination-container) {
 .help-divider .line {
   height: 1px;
   width: 80px;
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--white-alpha-25);
 }
 
 .right-pane {
@@ -2094,7 +2094,7 @@ app-header {
       var(--brand-primary) 56%);
   top: 45px;
   right: -1rem;
-  box-shadow: 0px 10px 50px 10px rgba(153, 159, 172, 0.2);
+  box-shadow: var(--shadow-card-glow);
 }
 
 .back-button.mat-mdc-button>.mat-icon {
@@ -2305,12 +2305,12 @@ app-header {
     padding: 0 !important;
     border-radius: 0 !important;
     overflow: hidden;
-    box-shadow: -2px 0 20px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-sidenav);
   }
 }
 
 .cdk-overlay-dark-backdrop {
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--black-alpha-40);
 }
 
 /* HEADER/BREADCRUMB MOBILE GAP REMOVAL */
@@ -2498,39 +2498,39 @@ app-breadcrumb,
 
 /* Staff/people statuses (generic) */
 .status-active {
-  background: rgba(34, 197, 94, 0.16);
-  color: #16a34a;
+  background: var(--status-success-bg);
+  color: var(--status-success-color);
 }
 
 .status-active .status-dot {
-  background: #22c55e;
+  background: var(--status-success-color);
 }
 
 .status-inactive {
-  background: rgba(148, 163, 184, 0.2);
-  color: #6b7280;
+  background: var(--status-maintenance-bg);
+  color: var(--text-secondary);
 }
 
 .status-inactive .status-dot {
-  background: #9ca3af;
+  background: var(--slate-400);
 }
 
 .status-on-leave {
-  background: rgba(234, 179, 8, 0.18);
-  color: #b45309;
+  background: var(--status-warning-bg);
+  color: var(--status-warning-color);
 }
 
 .status-on-leave .status-dot {
-  background: #eab308;
+  background: var(--status-warning-color);
 }
 
 .status-terminated {
-  background: rgba(248, 113, 113, 0.2);
-  color: #dc2626;
+  background: var(--status-error-bg);
+  color: var(--status-error-color);
 }
 
 .status-terminated .status-dot {
-  background: #ef4444;
+  background: var(--status-error-color);
 }
 
 /* Action icons */
@@ -2539,11 +2539,11 @@ app-breadcrumb,
 }
 
 .action-icons .bi-trash {
-  color: #ef4444;
+  color: var(--status-error-color);
 }
 
 .action-icons .bi-trash:hover {
-  color: #dc2626;
+  color: var(--status-error-color);
 }
 
 /* Mobile cards – reusable pattern */
@@ -2561,7 +2561,7 @@ app-breadcrumb,
   border-radius: 4px;
   padding: 14px;
   margin-bottom: 14px;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  box-shadow: var(--shadow-sm);
 }
 
 .staff-card-header {
@@ -2894,7 +2894,7 @@ app-breadcrumb,
     border-radius: 16px !important;
     padding: 14px !important;
     border: 1px solid var(--card-border) !important;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06) !important;
+    box-shadow: var(--shadow-sm) !important;
     margin-bottom: 12px !important;
     width: 100% !important;
     transition: transform 0.15s ease, box-shadow 0.15s ease !important;
@@ -2902,7 +2902,7 @@ app-breadcrumb,
 
   .mobile-card:active {
     transform: scale(0.99) !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 1px 4px var(--black-alpha-08) !important;
   }
 
   .mobile-card-header {
@@ -3092,7 +3092,7 @@ app-breadcrumb,
   transition: background 0.2s ease;
 
   i { font-size: 13px; }
-  &:active { background: var(--brand-primary-dark, #001f4d); }
+  &:active { background: var(--brand-primary-dark); }
 }
 
 .mobile-search-row {
@@ -3171,11 +3171,11 @@ app-breadcrumb,
   &:hover {
     border-color: var(--brand-primary);
     color: var(--brand-primary);
-    background: var(--brand-primary-light, #eef2ff);
+    background: var(--brand-primary-light);
   }
 
   &.mobile-icon-btn--active {
-    background: var(--brand-primary-light, #eef2ff);
+    background: var(--brand-primary-light);
     color: var(--brand-primary);
     border-color: var(--brand-primary);
   }
@@ -3193,19 +3193,19 @@ app-breadcrumb,
   gap: 6px;
   padding: 5px 10px;
   border-radius: 20px;
-  background: var(--brand-primary-light, #eef2ff);
+  background: var(--brand-primary-light);
   color: var(--brand-primary);
   font-size: 12px;
   font-weight: 600;
 
   .chip-dot {
     font-size: 7px;
-    &.chip-dot--active   { color: #22c55e; }
-    &.chip-dot--inactive { color: #ef4444; }
-    &.chip-dot--pending  { color: #f59e0b; }
-    &.chip-dot--open     { color: #20c997; }
-    &.chip-dot--closed   { color: #94a3b8; }
-    &.chip-dot--progress { color: #3b82f6; }
+    &.chip-dot--active   { color: var(--status-success-color); }
+    &.chip-dot--inactive { color: var(--status-error-color); }
+    &.chip-dot--pending  { color: var(--status-warning-color); }
+    &.chip-dot--open     { color: var(--status-open-color); }
+    &.chip-dot--closed   { color: var(--slate-400); }
+    &.chip-dot--progress { color: var(--status-progress-color); }
   }
 
   .chip-remove {
@@ -3447,7 +3447,7 @@ app-breadcrumb,
   }
 
   &:hover {
-    background-color: rgba(18, 179, 147, 0.1);
+    background-color: color-mix(in srgb, var(--brand-secondary), transparent 90%);
     transform: scale(1.1);
   }
 
@@ -3467,17 +3467,17 @@ app-breadcrumb,
     color: var(--brand-secondary);
 
     &:hover {
-      background-color: rgba(18, 179, 147, 0.1);
+      background-color: color-mix(in srgb, var(--brand-secondary), transparent 90%);
     }
   }
 
   /* Variant for delete action - light red color */
   &.delete-btn,
   &.btn-delete {
-    color: #dc3545;
+    color: var(--status-error-color);
 
     &:hover {
-      background-color: rgba(220, 53, 69, 0.1);
+      background-color: color-mix(in srgb, var(--status-error-color), transparent 90%);
     }
   }
 
@@ -3487,7 +3487,7 @@ app-breadcrumb,
     color: var(--brand-secondary);
 
     &:hover {
-      background-color: rgba(18, 179, 147, 0.1);
+      background-color: color-mix(in srgb, var(--brand-secondary), transparent 90%);
     }
   }
 }
@@ -3837,7 +3837,7 @@ select.form-select,
   &.mat-primary {
     --mdc-chip-label-text-color: var(--brand-primary);
     --mdc-chip-elevated-container-color: var(--brand-primary-light);
-    border: 1px solid rgba(0, 61, 186, 0.1) !important;
+    border: 1px solid color-mix(in srgb, var(--brand-primary), transparent 90%) !important;
   }
 
   &.mat-accent {
@@ -3913,7 +3913,7 @@ select.form-select,
   &:hover {
     background-color: var(--brand-secondary) !important;
     color: var(--pure-white) !important;
-    box-shadow: 0 4px 12px rgba(18, 179, 147, 0.2) !important;
+    box-shadow: var(--btn-secondary-shadow) !important;
     transform: translateY(-1px);
   }
 }
@@ -3925,7 +3925,7 @@ select.form-select,
   &:hover {
     background-color: var(--brand-secondary-dark) !important;
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(14, 145, 119, 0.3) !important;
+    box-shadow: var(--btn-secondary-shadow-hover) !important;
   }
 }
 
@@ -4026,7 +4026,7 @@ select.form-select,
   .mdc-dialog__surface {
     border-radius: 0 !important;
     padding: 0 !important;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2) !important;
+    box-shadow: var(--shadow-dialog) !important;
     overflow: hidden !important;
   }
 
@@ -4109,7 +4109,7 @@ select.form-select,
 
 .mdc-dialog__surface {
   border-radius: 4px !important; // Align with new design
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15) !important;
+  box-shadow: 0 10px 40px var(--black-alpha-15) !important;
 }
 
 /* ---------------------------------------------------------------
@@ -4235,7 +4235,7 @@ mat-label,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
       border-radius: 4px !important;
-      border-color: #d1d5db !important;
+      border-color: var(--slate-300) !important;
     }
 
     .mdc-notched-outline__leading {
@@ -4872,7 +4872,7 @@ body[data-theme='dark'], body.dark-theme, [data-theme='dark'] body {
   .dark-mode-toggle-wrapper .mat-mdc-slide-toggle,
   .mat-mdc-slide-toggle.dark-mode-toggle {
     --mdc-switch-selected-handle-color: var(--button-background) !important;
-    --mdc-switch-selected-track-color: rgba(14, 165, 233, 0.35) !important;
+    --mdc-switch-selected-track-color: color-mix(in srgb, var(--button-background), transparent 65%) !important;
     --mdc-switch-selected-focus-handle-color: var(--button-background) !important;
     --mdc-switch-selected-hover-handle-color: var(--button-background) !important;
     --mdc-switch-selected-pressed-handle-color: var(--button-background) !important;

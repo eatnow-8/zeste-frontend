@@ -17,7 +17,7 @@
   background: var(--card-background);
   border: 1px solid var(--card-border);
   box-shadow: var(--shadow-lg),
-              0 2px 6px rgba(0, 0, 0, 0.08);
+              0 2px 6px var(--black-alpha-08);
 }
 
 /* ── Left accent stripe per type ── */

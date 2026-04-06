@@ -70,15 +70,15 @@
 }
 
 .type-veg {
-  color: #16a34a;
+  color: var(--type-veg-color);
 }
 
 .type-nonveg {
-  color: #dc2626;
+  color: var(--type-nonveg-color);
 }
 
 .type-egg {
-  color: #f59e0b;
+  color: var(--type-egg-color);
 }
 
 /* ========================================

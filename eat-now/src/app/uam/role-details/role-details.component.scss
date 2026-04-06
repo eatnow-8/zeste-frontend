@@ -181,12 +181,12 @@
     }
 
     ::ng-deep .mat-expansion-indicator::after {
-      color: #ffffff !important;
+      color: var(--pure-white) !important;
     }
   }
 
   .module-title {
-    color: #ffffff !important;
+    color: var(--pure-white) !important;
     font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;

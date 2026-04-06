@@ -13,15 +13,15 @@
 
 .upload-preview {
   object-fit: contain;
-  border: 1px dashed #ccc;
+  border: 1px dashed var(--card-border);
   border-radius: 12px;
   padding: 12px;
-//   width:100px; 
+//   width:100px;
 //   height:200px;
 }
 
 .change-icon-text {
-  color: #a0772d;
+  color: var(--brand-gold-dark);
   font-weight: 500;
   text-decoration: underline;
 }
@@ -39,8 +39,8 @@
     width: 100%;
     height: 100%;
     border-radius: 50% !important;
-    border: 2px solid #f0f0f0;
-    background: #f8f8f8;
+    border: 2px solid var(--card-border);
+    background: var(--slate-100);
 }
 
 .edit-btn {
@@ -54,7 +54,7 @@
 
 .edit-btn mat-icon {
     font-size: 24px;
-    color: blue;
+    color: var(--brand-primary);
 }
 .profile-section {
     margin-left: 50px;

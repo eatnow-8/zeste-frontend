@@ -200,7 +200,7 @@ $large-desktop-breakpoint: 1536px;
   display: flex;
   align-items: center;
   justify-content: space-around;
-  box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 -4px 25px var(--black-alpha-08);
   z-index: 1000;
   border-top: 1px solid var(--card-border);
   padding: 8px 10px calc(10px + env(safe-area-inset-bottom));

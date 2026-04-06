@@ -108,7 +108,7 @@ $border-input: var(--card-border);
   .btn-signup {
     font-size: 14px;
     font-weight: 600;
-    color: #fff;
+    color: var(--pure-white);
     background: $teal;
     border: none;
     padding: 10px 24px;
@@ -178,7 +178,7 @@ $border-input: var(--card-border);
 
     .btn-hero-cta {
       background: $teal;
-      color: #fff;
+      color: var(--pure-white);
       border: none;
       padding: 14px 24px;
       border-radius: 10px;
@@ -206,7 +206,7 @@ $border-input: var(--card-border);
     .brand-name {
       font-weight: 900;
       font-size: 18px;
-      color: #111;
+      color: var(--text-color);
       letter-spacing: -0.5px;
     }
 
@@ -231,15 +231,15 @@ $border-input: var(--card-border);
     border-radius: 20px;
     padding: 28px;
     width: 420px;
-    color: #fff;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.15);
+    color: var(--pure-white);
+    box-shadow: 0 30px 80px var(--black-alpha-15);
     position: relative;
 
     .dashboard-notif {
       display: flex;
       align-items: center;
       gap: 12px;
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--white-alpha-08);
       border-radius: 14px;
       padding: 14px 16px;
       margin-bottom: 20px;
@@ -256,12 +256,12 @@ $border-input: var(--card-border);
         .notif-title {
           font-size: 13px;
           font-weight: 700;
-          color: #fff;
+          color: var(--pure-white);
         }
 
         .notif-sub {
           font-size: 11px;
-          color: rgba(255, 255, 255, 0.5);
+          color: var(--white-alpha-50);
         }
       }
 
@@ -273,7 +273,7 @@ $border-input: var(--card-border);
           width: 8px;
           height: 8px;
           border-radius: 50%;
-          background: rgba(255, 255, 255, 0.2);
+          background: var(--white-alpha-20);
 
           &.green {
             background: $teal;
@@ -293,7 +293,7 @@ $border-input: var(--card-border);
 
         .bal-title {
           font-size: 12px;
-          color: rgba(255, 255, 255, 0.5);
+          color: var(--white-alpha-50);
           font-weight: 500;
         }
 
@@ -315,7 +315,7 @@ $border-input: var(--card-border);
       }
 
       .visa-card-mini {
-        background: linear-gradient(135deg, #1A365D 0%, #2D4A7A 100%);
+        background: linear-gradient(135deg, var(--color-primary-600) 0%, var(--color-primary-500) 100%);
         border-radius: 10px;
         padding: 16px 20px;
         display: flex;
@@ -326,7 +326,7 @@ $border-input: var(--card-border);
         .visa-chip {
           width: 28px;
           height: 20px;
-          background: linear-gradient(135deg, #FFD700, #FFA500);
+          background: linear-gradient(135deg, var(--brand-gold), var(--brand-gold-dark));
           border-radius: 4px;
         }
 
@@ -334,7 +334,7 @@ $border-input: var(--card-border);
           font-size: 16px;
           font-weight: 800;
           letter-spacing: 2px;
-          color: #fff;
+          color: var(--pure-white);
           font-style: italic;
         }
       }
@@ -349,7 +349,7 @@ $border-input: var(--card-border);
         width: 10px;
         height: 10px;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.15);
+        background: var(--white-alpha-15);
 
         &:first-child {
           background: $teal;
@@ -360,7 +360,7 @@ $border-input: var(--card-border);
     .dashboard-pay-btn {
       width: 100%;
       background: $teal;
-      color: #fff;
+      color: var(--pure-white);
       border: none;
       padding: 14px;
       border-radius: 12px;
@@ -505,7 +505,7 @@ $border-input: var(--card-border);
     background: $bg-light;
     border-radius: 24px;
     padding: 48px;
-    border: 1px solid rgba(0, 0, 0, 0.02);
+    border: 1px solid var(--black-alpha-02);
     transition: transform 0.3s ease;
 
     &:hover {
@@ -563,7 +563,7 @@ $border-input: var(--card-border);
       .t-icon-box {
         width: 48px;
         height: 48px;
-        background: #fff;
+        background: var(--card-background);
         border-radius: 12px;
         display: flex;
         align-items: center;
@@ -575,7 +575,7 @@ $border-input: var(--card-border);
       }
 
       .t-arrow {
-        color: #CBD5E1;
+        color: var(--slate-300);
         font-size: 20px;
       }
     }
@@ -594,7 +594,7 @@ $border-input: var(--card-border);
     grid-template-columns: 1fr 1.2fr;
     gap: 40px;
     align-items: center;
-    border: 1px solid rgba(0, 0, 0, 0.02);
+    border: 1px solid var(--black-alpha-02);
     transition: transform 0.3s ease;
 
     &:hover {
@@ -616,7 +616,7 @@ $border-input: var(--card-border);
     }
 
     .graph-card {
-      background: #fff;
+      background: var(--card-background);
       border-radius: 16px;
       padding: 28px;
 
@@ -665,7 +665,7 @@ $border-input: var(--card-border);
 // ===================================
 .dark-step-section {
   background: $dark-bg;
-  color: #fff;
+  color: var(--pure-white);
   padding: 100px 0;
 
   .step-tag {
@@ -694,14 +694,14 @@ $border-input: var(--card-border);
   }
 
   .step-card-item {
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--white-alpha-03);
     border-radius: 20px;
     padding: 40px 32px;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--white-alpha-06);
     transition: all 0.3s ease;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--white-alpha-06);
       transform: translateY(-4px);
     }
 
@@ -710,7 +710,7 @@ $border-input: var(--card-border);
       font-weight: 800;
       line-height: 1;
       margin-bottom: 28px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.06) 100%);
+      background: linear-gradient(135deg, var(--white-alpha-45) 0%, var(--white-alpha-06) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -719,13 +719,13 @@ $border-input: var(--card-border);
     .step-name {
       font-size: 17px;
       font-weight: 700;
-      color: #fff;
+      color: var(--pure-white);
       margin: 0 0 14px 0;
     }
 
     .step-desc {
       font-size: 13px;
-      color: rgba(255, 255, 255, 0.45);
+      color: var(--text-on-dark-faint);
       line-height: 1.7;
       margin: 0;
     }
@@ -827,14 +827,14 @@ $border-input: var(--card-border);
     justify-content: space-between;
     height: 200px;
     cursor: pointer;
-    border: 1px solid rgba(0, 0, 0, 0.01);
+    border: 1px solid var(--black-alpha-01);
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
 
     &:hover {
       transform: translateY(-6px);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 16px 40px var(--black-alpha-08);
     }
 
     .plan-name {
@@ -865,7 +865,7 @@ $border-input: var(--card-border);
     // Premium card styling
     &.premium {
       background: $premium-teal;
-      color: #fff;
+      color: var(--pure-white);
 
       // Decorative shape 1
       &::before {
@@ -875,7 +875,7 @@ $border-input: var(--card-border);
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(255, 255, 255, 0.08);
+        background: var(--white-alpha-08);
         clip-path: polygon(0 0, 48% 0, 18% 100%, 0 100%);
         pointer-events: none;
       }
@@ -888,7 +888,7 @@ $border-input: var(--card-border);
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(255, 255, 255, 0.12);
+        background: var(--white-alpha-12);
         clip-path: polygon(62% 0, 78% 0, 63% 35%, 63% 65%, 85% 100%, 65% 100%, 48% 65%, 48% 35%);
         pointer-events: none;
       }
@@ -896,7 +896,7 @@ $border-input: var(--card-border);
       .plan-name,
       .plan-price,
       .plan-arrow {
-        color: #fff;
+        color: var(--pure-white);
         position: relative;
         z-index: 2;
       }
@@ -914,7 +914,7 @@ $border-input: var(--card-border);
     background: $navy;
     border-radius: 28px;
     padding: 72px;
-    color: #fff;
+    color: var(--pure-white);
 
     .cta-title {
       font-size: 42px;
@@ -926,7 +926,7 @@ $border-input: var(--card-border);
 
     .cta-desc {
       font-size: 16px;
-      color: rgba(255, 255, 255, 0.65);
+      color: var(--white-alpha-65);
       margin: 0 0 36px 0;
       max-width: 560px;
       line-height: 1.6;
@@ -938,7 +938,7 @@ $border-input: var(--card-border);
 
       .btn-cta-primary {
         background: $teal;
-        color: #fff;
+        color: var(--pure-white);
         border: none;
         padding: 14px 32px;
         border-radius: 10px;
@@ -954,8 +954,8 @@ $border-input: var(--card-border);
 
       .btn-cta-secondary {
         background: transparent;
-        color: #fff;
-        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: var(--pure-white);
+        border: 1px solid var(--white-alpha-30);
         padding: 14px 32px;
         border-radius: 10px;
         font-weight: 700;
@@ -964,8 +964,8 @@ $border-input: var(--card-border);
         transition: all 0.2s;
 
         &:hover {
-          border-color: rgba(255, 255, 255, 0.6);
-          background: rgba(255, 255, 255, 0.05);
+          border-color: var(--white-alpha-60);
+          background: var(--white-alpha-03);
         }
       }
     }
@@ -1031,7 +1031,7 @@ $border-input: var(--card-border);
   .footer-bottom {
     border-top: 1px solid $bg-card;
     padding-top: 32px;
-    color: #94A3B8;
+    color: var(--slate-400);
     font-size: 13px;
     text-align: center;
   }
@@ -1127,7 +1127,7 @@ $border-input: var(--card-border);
 
     .btn-signup {
       background: $teal;
-      color: #fff;
+      color: var(--pure-white);
     }
   }
 }

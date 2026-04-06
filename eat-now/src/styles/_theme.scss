@@ -201,6 +201,80 @@
     --pure-white: #ffffff;
     --login-hero-text: var(--pure-white);
     --login-header-text: var(--brand-primary);
+
+    /* White alpha overlays – for elements on dark backgrounds */
+    --white-alpha-03: rgba(255, 255, 255, 0.03);
+    --white-alpha-25: rgba(255, 255, 255, 0.25);
+    --white-alpha-35: rgba(255, 255, 255, 0.35);
+    --white-alpha-80: rgba(255, 255, 255, 0.80);
+    --white-alpha-06: rgba(255, 255, 255, 0.06);
+    --white-alpha-08: rgba(255, 255, 255, 0.08);
+    --white-alpha-10: rgba(255, 255, 255, 0.10);
+    --white-alpha-12: rgba(255, 255, 255, 0.12);
+    --white-alpha-15: rgba(255, 255, 255, 0.15);
+    --white-alpha-20: rgba(255, 255, 255, 0.20);
+    --white-alpha-30: rgba(255, 255, 255, 0.30);
+    --white-alpha-45: rgba(255, 255, 255, 0.45);
+    --white-alpha-50: rgba(255, 255, 255, 0.50);
+    --white-alpha-60: rgba(255, 255, 255, 0.60);
+    --white-alpha-65: rgba(255, 255, 255, 0.65);
+
+    /* Black alpha overlays – for shadows and scrim overlays */
+    --black-alpha-01: rgba(0, 0, 0, 0.01);
+    --black-alpha-02: rgba(0, 0, 0, 0.02);
+    --black-alpha-05: rgba(0, 0, 0, 0.05);
+    --black-alpha-08: rgba(0, 0, 0, 0.08);
+    --black-alpha-10: rgba(0, 0, 0, 0.10);
+    --black-alpha-12: rgba(0, 0, 0, 0.12);
+    --black-alpha-15: rgba(0, 0, 0, 0.15);
+    --black-alpha-20: rgba(0, 0, 0, 0.20);
+    --black-alpha-40: rgba(0, 0, 0, 0.40);
+
+    /* Status extras */
+    --status-open-color: #20c997;
+    --status-progress-color: #3b82f6;
+
+    /* Brand primary interactive hover background */
+    --brand-primary-hover-bg: var(--brand-primary-light);
+
+    /* Button secondary colored shadows */
+    --btn-secondary-shadow: 0 4px 12px rgba(18, 179, 147, 0.2);
+    --btn-secondary-shadow-hover: 0 6px 16px rgba(14, 145, 119, 0.3);
+
+    /* Deep button primary shadow (multi-layer, tinted for dark) */
+    --btn-primary-shadow-deep: var(--shadow-md);
+
+    /* Dialog & panel shadows */
+    --shadow-dialog: 0 10px 40px rgba(0, 0, 0, 0.2);
+    --shadow-sidenav: -2px 0 20px rgba(0, 0, 0, 0.1);
+    --shadow-card-glow: 0px 10px 50px 10px rgba(153, 159, 172, 0.2);
+
+    /* Loading shade overlay */
+    --loading-shade-bg: rgba(15, 23, 42, 0.5);
+
+    /* Menu item type indicator colors */
+    --type-veg-color: #16a34a;
+    --type-nonveg-color: #dc2626;
+    --type-egg-color: #f59e0b;
+
+    /* Decorative gold tones (visa chip, highlights) */
+    --brand-gold: #FFD700;
+    --brand-gold-dark: #FFA500;
+
+    /* Text helpers for use on dark backgrounds */
+    --text-on-dark: #ffffff;
+    --text-on-dark-muted: rgba(255, 255, 255, 0.5);
+    --text-on-dark-faint: rgba(255, 255, 255, 0.45);
+
+    /* Primary button colored shadow */
+    --btn-primary-shadow: 0 4px 12px rgba(0, 43, 97, 0.2);
+    --btn-primary-shadow-hover: 0 6px 16px rgba(0, 43, 97, 0.3);
+
+    /* Dialog header gradient */
+    --dialog-header-gradient: linear-gradient(135deg, var(--color-primary-600) 0%, var(--color-primary-800) 100%);
+
+    /* Surface card alias */
+    --surface-card: var(--card-background);
 }
 
 /* ---------------------------------------------------------------
@@ -351,6 +425,40 @@
 
     /* Loading overlay */
     --loading-overlay-bg: rgba(15, 23, 42, 0.9);
+
+    /* Status extras for dark */
+    --status-open-color: #34d399;
+    --status-progress-color: #60a5fa;
+
+    /* Brand primary interactive hover for dark */
+    --brand-primary-hover-bg: rgba(56, 189, 248, 0.10);
+
+    /* Deep button primary shadow for dark (sky-blue tinted) */
+    --btn-primary-shadow-deep: 0 4px 6px -1px rgba(14, 165, 233, 0.25), 0 2px 4px -2px rgba(14, 165, 233, 0.15);
+
+    /* Button secondary shadows for dark */
+    --btn-secondary-shadow: 0 4px 12px rgba(45, 212, 191, 0.2);
+    --btn-secondary-shadow-hover: 0 6px 16px rgba(20, 184, 166, 0.3);
+
+    /* Dialog & panel shadows for dark */
+    --shadow-dialog: 0 10px 40px rgba(0, 0, 0, 0.5);
+    --shadow-sidenav: -2px 0 20px rgba(0, 0, 0, 0.4);
+    --shadow-card-glow: 0px 10px 50px 10px rgba(30, 41, 59, 0.4);
+
+    /* Loading shade overlay for dark */
+    --loading-shade-bg: rgba(2, 6, 23, 0.5);
+
+    /* Menu type indicator colors – brighter for dark backgrounds */
+    --type-veg-color: #4ade80;
+    --type-nonveg-color: #f87171;
+    --type-egg-color: #fbbf24;
+
+    /* Primary button colored shadow for dark */
+    --btn-primary-shadow: 0 4px 12px rgba(14, 165, 233, 0.2);
+    --btn-primary-shadow-hover: 0 6px 16px rgba(14, 165, 233, 0.3);
+
+    /* Dialog header gradient for dark */
+    --dialog-header-gradient: linear-gradient(135deg, var(--color-primary-800) 0%, var(--brand-primary-700) 100%);
 }
 
 /* ---------------------------------------------------------------

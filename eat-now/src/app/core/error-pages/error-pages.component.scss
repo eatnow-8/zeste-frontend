@@ -37,7 +37,7 @@
             transform: translateX(-50%);
             width: 120px;
             height: 20px;
-            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+            background: radial-gradient(ellipse at center, var(--black-alpha-10) 0%, transparent 70%);
             border-radius: 50%;
         }
 
@@ -45,7 +45,7 @@
             width: 100%;
             max-width: 400px;
             height: auto;
-            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.15));
+            filter: drop-shadow(0 10px 20px var(--black-alpha-15));
             animation: float 4s ease-in-out infinite;
         }
     }
@@ -106,7 +106,7 @@
 
         &:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(45, 212, 191, 0.2);
+            box-shadow: 0 4px 12px var(--brand-secondary-light);
         }
     }
 
@@ -129,7 +129,7 @@
         .circle-1 {
             width: 300px;
             height: 300px;
-            background: rgba(45, 212, 191, 0.1);
+            background: color-mix(in srgb, var(--brand-secondary), transparent 90%);
             top: 10%;
             left: 5%;
         }
@@ -137,7 +137,7 @@
         .circle-2 {
             width: 400px;
             height: 400px;
-            background: rgba(26, 54, 93, 0.05);
+            background: color-mix(in srgb, var(--brand-primary), transparent 95%);
             bottom: 5%;
             right: 10%;
         }
@@ -145,7 +145,7 @@
         .circle-3 {
             width: 200px;
             height: 200px;
-            background: rgba(244, 63, 94, 0.05);
+            background: color-mix(in srgb, var(--status-error-color), transparent 95%);
             top: 40%;
             right: 20%;
         }
