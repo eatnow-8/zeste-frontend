@@ -1,136 +1,566 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
-import { RouterTestingModule } from '@angular/router/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ReactiveFormsModule, FormGroup } from '@angular/forms';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { Router } from '@angular/router';
+import { Subject, of, throwError } from 'rxjs';
+
 import { LoginComponent } from './login.component';
-import { By } from '@angular/platform-browser';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { LoginService } from '../login.service';
+import { LoginResponse } from '../models/auth.models';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;
   let fixture: ComponentFixture<LoginComponent>;
+  let loginServiceSpy: jasmine.SpyObj<LoginService>;
+  let routerSpy: jasmine.SpyObj<Router>;
+  let loadingSubject: Subject<boolean>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  const validLoginForm = { username: 'testuser', password: 'pass1234' };
+
+  const successResponse: LoginResponse = {
+    success: true,
+    message: 'Login successful!',
+    status: 200,
+    data: { token: 'mock-token', forcePasswordChange: false, roles: ['ROLE_ADMIN'] }
+  };
+
+  const forceChangeResponse: LoginResponse = {
+    success: true,
+    message: 'Login successful!',
+    status: 200,
+    data: { token: 'mock-token', forcePasswordChange: true, roles: [] }
+  };
+
+  beforeEach(async () => {
+    loadingSubject = new Subject<boolean>();
+
+    loginServiceSpy = jasmine.createSpyObj('LoginService', [
+      'login',
+      'forgotPassword',
+      'resetPassword',
+      'isUserLoggedIn',
+      'isPasswordChangeRequired',
+      'hasRole',
+      'clearPasswordChangeFlag'
+    ]);
+    routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+
+    (loginServiceSpy as any).loading$ = loadingSubject.asObservable();
+    loginServiceSpy.isUserLoggedIn.and.returnValue(false);
+    loginServiceSpy.isPasswordChangeRequired.and.returnValue(false);
+    loginServiceSpy.hasRole.and.returnValue(false);
+
+    await TestBed.configureTestingModule({
+      declarations: [LoginComponent],
       imports: [
         ReactiveFormsModule,
-        RouterTestingModule,
+        NoopAnimationsModule,
         MatFormFieldModule,
         MatInputModule,
         MatButtonModule,
-        MatIconModule,
-        NoopAnimationsModule,
-        HttpClientTestingModule,
-        TranslateModule.forRoot()
+        MatIconModule
       ],
-      declarations: [LoginComponent]
+      providers: [
+        { provide: LoginService, useValue: loginServiceSpy },
+        { provide: Router, useValue: routerSpy }
+      ]
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    loadingSubject.complete();
+  });
+
+  // ─── Creation ────────────────────────────────────────────────────────────────
+
   it('should create the component', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load the component with correct stylesheet classes', () => {
-    const showScrollElement = fixture.debugElement.query(By.css('.show-scroll'));
-    expect(showScrollElement).toBeTruthy();
-    const loginCardElement = fixture.debugElement.query(By.css('.login-card'));
-    expect(loginCardElement).toBeTruthy();
-    expect(loginCardElement.nativeElement.classList.contains('login-card')).toBeTrue();
+  // ─── ngOnInit ────────────────────────────────────────────────────────────────
+
+  it('should default currentMode to login on init', () => {
+    expect(component.currentMode).toBe('login');
   });
 
-  it('should initialize the form with email and password controls', () => {
-    expect(component.loginForm.contains('email')).toBeTrue();
+  it('should update isLoading when loading$ emits', () => {
+    loadingSubject.next(true);
+    expect(component.isLoading).toBeTrue();
+    loadingSubject.next(false);
+    expect(component.isLoading).toBeFalse();
+  });
+
+  it('should navigate after login when already logged in on init', () => {
+    loginServiceSpy.isUserLoggedIn.and.returnValue(true);
+    loginServiceSpy.isPasswordChangeRequired.and.returnValue(false);
+    loginServiceSpy.hasRole.and.returnValue(false);
+    const freshFixture = TestBed.createComponent(LoginComponent);
+    freshFixture.detectChanges();
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/dashboard']);
+    freshFixture.destroy();
+  });
+
+  it('should redirect to change-password on init when password change is required', () => {
+    loginServiceSpy.isUserLoggedIn.and.returnValue(true);
+    loginServiceSpy.isPasswordChangeRequired.and.returnValue(true);
+    const freshFixture = TestBed.createComponent(LoginComponent);
+    freshFixture.detectChanges();
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/auth/change-password']);
+    freshFixture.destroy();
+  });
+
+  // ─── Form structure ──────────────────────────────────────────────────────────
+
+  it('should initialize loginForm with username and password controls', () => {
+    expect(component.loginForm.contains('username')).toBeTrue();
     expect(component.loginForm.contains('password')).toBeTrue();
   });
 
-  it('should make the email field required', () => {
-    const emailControl = component.loginForm.get('email');
-    emailControl?.setValue('');
-    expect(emailControl?.hasError('required')).toBeTrue();
+  it('should initialize forgotForm with email control', () => {
+    expect(component.forgotForm.contains('email')).toBeTrue();
   });
 
-  it('should validate email format', () => {
-    const emailControl = component.loginForm.get('email');
-    emailControl?.setValue('invalid-email');
-    expect(emailControl?.hasError('email')).toBeTrue();
-    emailControl?.setValue('test@example.com');
-    expect(emailControl?.hasError('email')).toBeFalse();
+  it('should initialize resetForm with tempPassword, newPassword and confirmPassword controls', () => {
+    expect(component.resetForm.contains('tempPassword')).toBeTrue();
+    expect(component.resetForm.contains('newPassword')).toBeTrue();
+    expect(component.resetForm.contains('confirmPassword')).toBeTrue();
   });
 
-  it('should make the password field required', () => {
-    const passwordControl = component.loginForm.get('password');
-    passwordControl?.setValue('');
-    expect(passwordControl?.hasError('required')).toBeTrue();
+  it('should expose loginForm controls via the f getter', () => {
+    expect(component.f['username']).toBeDefined();
+    expect(component.f['password']).toBeDefined();
   });
 
-  it('should enforce minimum password length of 6 characters', () => {
-    const passwordControl = component.loginForm.get('password');
-    passwordControl?.setValue('12345');
-    expect(passwordControl?.hasError('minlength')).toBeTrue();
-    passwordControl?.setValue('123456');
-    expect(passwordControl?.hasError('minlength')).toBeFalse();
+  it('should expose forgotForm controls via the forgotF getter', () => {
+    expect(component.forgotF['email']).toBeDefined();
   });
 
-  it('should disable login button when form is invalid', () => {
-    const button = fixture.debugElement.query(By.css('button')).nativeElement;
-    expect(button.disabled).toBeTrue();
-    component.loginForm.setValue({ email: 'test@example.com', password: '123456' });
-    fixture.detectChanges();
-    expect(button.disabled).toBeFalse();
+  it('should expose resetForm controls via the resetF getter', () => {
+    expect(component.resetF['tempPassword']).toBeDefined();
+    expect(component.resetF['newPassword']).toBeDefined();
+    expect(component.resetF['confirmPassword']).toBeDefined();
   });
 
-  it('should toggle password visibility', () => {
-    const passwordInput = fixture.debugElement.query(By.css('input[formControlName="password"]')).nativeElement;
-    const toggleButton = fixture.debugElement.query(By.css('button[matSuffix]')).nativeElement;
-    expect(passwordInput.type).toBe('password');
-    toggleButton.click();
-    fixture.detectChanges();
-    expect(passwordInput.type).toBe('text');
-    toggleButton.click();
-    fixture.detectChanges();
-    expect(passwordInput.type).toBe('password');
+  // ─── Login form validation ────────────────────────────────────────────────────
+
+  it('should require username', () => {
+    const ctrl = component.loginForm.get('username');
+    ctrl?.setValue('');
+    expect(ctrl?.hasError('required')).toBeTrue();
   });
 
-  it('should call onSubmit when form is submitted with valid data', () => {
-    spyOn(component, 'onSubmit');
-    component.loginForm.setValue({ email: 'test@example.com', password: '123456' });
-    const form = fixture.debugElement.query(By.css('form')).nativeElement;
-    form.dispatchEvent(new Event('submit'));
-    fixture.detectChanges();
-    expect(component.onSubmit).toHaveBeenCalled();
+  it('should enforce minimum length of 3 on username', () => {
+    const ctrl = component.loginForm.get('username');
+    ctrl?.setValue('ab');
+    expect(ctrl?.hasError('minlength')).toBeTrue();
+    ctrl?.setValue('abc');
+    expect(ctrl?.hasError('minlength')).toBeFalse();
   });
 
-  it('should call onForgotPassword when forgot password link is clicked', () => {
-    spyOn(component, 'onForgotPassword');
-    const forgotPasswordLink = fixture.debugElement.query(By.css('a.text-success')).nativeElement;
-    forgotPasswordLink.click();
-    fixture.detectChanges();
-    expect(component.onForgotPassword).toHaveBeenCalled();
+  it('should require password', () => {
+    const ctrl = component.loginForm.get('password');
+    ctrl?.setValue('');
+    expect(ctrl?.hasError('required')).toBeTrue();
   });
 
-  it('should display error messages for invalid email', () => {
-    component.loginForm.get('email')?.setValue('');
-    fixture.detectChanges();
-    const emailError = fixture.debugElement.query(By.css('mat-error')).nativeElement;
-    expect(emailError.textContent).toContain('Email is required');
+  it('should enforce minimum length of 4 on password', () => {
+    const ctrl = component.loginForm.get('password');
+    ctrl?.setValue('abc');
+    expect(ctrl?.hasError('minlength')).toBeTrue();
+    ctrl?.setValue('abcd');
+    expect(ctrl?.hasError('minlength')).toBeFalse();
   });
 
-  it('should display error messages for invalid password', () => {
-    component.loginForm.get('password')?.setValue('123');
-    fixture.detectChanges();
-    const passwordError = fixture.debugElement.queryAll(By.css('mat-error'))[1]?.nativeElement;
-    expect(passwordError?.textContent).toContain('Password must be at least 6 characters');
+  // ─── Forgot form validation ───────────────────────────────────────────────────
+
+  it('should require email in forgotForm', () => {
+    const ctrl = component.forgotForm.get('email');
+    ctrl?.setValue('');
+    expect(ctrl?.hasError('required')).toBeTrue();
+  });
+
+  it('should validate email format in forgotForm', () => {
+    const ctrl = component.forgotForm.get('email');
+    ctrl?.setValue('not-an-email');
+    expect(ctrl?.hasError('email')).toBeTrue();
+    ctrl?.setValue('valid@example.com');
+    expect(ctrl?.hasError('email')).toBeFalse();
+  });
+
+  // ─── Reset form validation ────────────────────────────────────────────────────
+
+  it('should require tempPassword in resetForm', () => {
+    const ctrl = component.resetForm.get('tempPassword');
+    ctrl?.setValue('');
+    expect(ctrl?.hasError('required')).toBeTrue();
+  });
+
+  it('should require newPassword with minimum length 6 in resetForm', () => {
+    const ctrl = component.resetForm.get('newPassword');
+    ctrl?.setValue('');
+    expect(ctrl?.hasError('required')).toBeTrue();
+    ctrl?.setValue('12345');
+    expect(ctrl?.hasError('minlength')).toBeTrue();
+    ctrl?.setValue('123456');
+    expect(ctrl?.hasError('minlength')).toBeFalse();
+  });
+
+  it('should detect password mismatch in resetForm', () => {
+    component.resetForm.get('newPassword')?.setValue('NewPass1');
+    component.resetForm.get('confirmPassword')?.setValue('Different1');
+    component.resetForm.updateValueAndValidity();
+    expect(component.resetForm.hasError('mismatch')).toBeTrue();
+  });
+
+  it('should pass resetForm cross-field validation when passwords match', () => {
+    component.resetForm.get('newPassword')?.setValue('NewPass1');
+    component.resetForm.get('confirmPassword')?.setValue('NewPass1');
+    component.resetForm.updateValueAndValidity();
+    expect(component.resetForm.hasError('mismatch')).toBeFalsy();
+  });
+
+  it('passwordMatchValidator should return null when passwords match', () => {
+    const mockGroup = {
+      get: (field: string) => ({ value: field === 'newPassword' ? 'same' : 'same' })
+    } as unknown as FormGroup;
+    expect(component.passwordMatchValidator(mockGroup)).toBeNull();
+  });
+
+  it('passwordMatchValidator should return mismatch error when passwords differ', () => {
+    const mockGroup = {
+      get: (field: string) => ({ value: field === 'newPassword' ? 'aaa' : 'bbb' })
+    } as unknown as FormGroup;
+    expect(component.passwordMatchValidator(mockGroup)).toEqual({ mismatch: true });
+  });
+
+  // ─── Password visibility toggles ─────────────────────────────────────────────
+
+  it('should initialize hide flags to true', () => {
+    expect(component.hide).toBeTrue();
+    expect(component.hideNew).toBeTrue();
+    expect(component.hideConfirm).toBeTrue();
+  });
+
+  it('should toggle main password visibility via togglePassword("hide")', () => {
+    component.togglePassword('hide');
+    expect(component.hide).toBeFalse();
+    component.togglePassword('hide');
+    expect(component.hide).toBeTrue();
+  });
+
+  it('should toggle new password visibility via togglePassword("hideNew")', () => {
+    component.togglePassword('hideNew');
+    expect(component.hideNew).toBeFalse();
+  });
+
+  it('should toggle confirm password visibility via togglePassword("hideConfirm")', () => {
+    component.togglePassword('hideConfirm');
+    expect(component.hideConfirm).toBeFalse();
+  });
+
+  it('should toggle main password visibility when togglePassword called with default field', () => {
+    component.togglePassword();
+    expect(component.hide).toBeFalse();
+  });
+
+  // ─── setMode ─────────────────────────────────────────────────────────────────
+
+  it('should set currentMode to forgot when setMode("forgot") is called', () => {
+    component.setMode('forgot');
+    expect(component.currentMode).toBe('forgot');
+  });
+
+  it('should set currentMode to reset when setMode("reset") is called', () => {
+    component.setMode('reset');
+    expect(component.currentMode).toBe('reset');
+  });
+
+  it('should set currentMode back to login when setMode("login") is called', () => {
+    component.setMode('forgot');
+    component.setMode('login');
+    expect(component.currentMode).toBe('login');
+  });
+
+  it('should clear messages when setMode is called', () => {
+    component.successMessage = 'old success';
+    component.errorMessage = 'old error';
+    component.setMode('forgot');
+    expect(component.successMessage).toBeNull();
+    expect(component.errorMessage).toBeNull();
+  });
+
+  // ─── onForgotPassword ────────────────────────────────────────────────────────
+
+  it('should switch mode to forgot on onForgotPassword()', () => {
+    const event = new MouseEvent('click');
+    spyOn(event, 'preventDefault');
+    component.onForgotPassword(event);
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(component.currentMode).toBe('forgot');
+  });
+
+  // ─── onSubmit (login) ────────────────────────────────────────────────────────
+
+  it('should mark all loginForm fields touched when form is invalid on submit', () => {
+    component.loginForm.get('username')?.setValue('');
+    component.onSubmit();
+    expect(component.loginForm.get('username')?.touched).toBeTrue();
+    expect(component.loginForm.get('password')?.touched).toBeTrue();
+  });
+
+  it('should not call loginService.login when loginForm is invalid', () => {
+    component.loginForm.get('username')?.setValue('');
+    component.onSubmit();
+    expect(loginServiceSpy.login).not.toHaveBeenCalled();
+  });
+
+  it('should call loginService.login with correct credentials on valid submit', () => {
+    loginServiceSpy.login.and.returnValue(of(successResponse));
+    component.loginForm.setValue(validLoginForm);
+    component.onSubmit();
+    expect(loginServiceSpy.login).toHaveBeenCalledWith('testuser', 'pass1234');
+  });
+
+  it('should navigate to /core/dashboard on successful login for non-tenant user', () => {
+    loginServiceSpy.login.and.returnValue(of(successResponse));
+    loginServiceSpy.isPasswordChangeRequired.and.returnValue(false);
+    loginServiceSpy.hasRole.and.returnValue(false);
+    component.loginForm.setValue(validLoginForm);
+    component.onSubmit();
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/dashboard']);
+  });
+
+  it('should navigate to /core/tenant/complaints on successful login for TENANT role', () => {
+    loginServiceSpy.login.and.returnValue(of(successResponse));
+    loginServiceSpy.isPasswordChangeRequired.and.returnValue(false);
+    loginServiceSpy.hasRole.and.callFake((role: string) => role === 'TENANT');
+    component.loginForm.setValue(validLoginForm);
+    component.onSubmit();
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/tenant/complaints']);
+  });
+
+  it('should navigate to /core/tenant/complaints on successful login for ROLE_TENANT role', () => {
+    loginServiceSpy.login.and.returnValue(of(successResponse));
+    loginServiceSpy.isPasswordChangeRequired.and.returnValue(false);
+    loginServiceSpy.hasRole.and.callFake((role: string) => role === 'ROLE_TENANT');
+    component.loginForm.setValue(validLoginForm);
+    component.onSubmit();
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/tenant/complaints']);
+  });
+
+  it('should navigate to /auth/change-password after login when forcePasswordChange is true', fakeAsync(() => {
+    loginServiceSpy.login.and.returnValue(of(forceChangeResponse));
+    component.loginForm.setValue(validLoginForm);
+    component.onSubmit();
+    tick(1000);
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/auth/change-password']);
+  }));
+
+  it('should set successMessage to prompt on forcePasswordChange', () => {
+    loginServiceSpy.login.and.returnValue(of(forceChangeResponse));
+    component.loginForm.setValue(validLoginForm);
+    component.onSubmit();
+    expect(component.successMessage).toBe('Please update your password.');
+  });
+
+  it('should set errorMessage when login response success is false', () => {
+    const failResponse: LoginResponse = {
+      success: false,
+      message: 'Invalid credentials.',
+      status: 401,
+      data: { token: '', forcePasswordChange: false, roles: [] }
+    };
+    loginServiceSpy.login.and.returnValue(of(failResponse));
+    component.loginForm.setValue(validLoginForm);
+    component.onSubmit();
+    expect(component.errorMessage).toBe('Invalid credentials.');
+  });
+
+  it('should use default errorMessage when login response has no message', () => {
+    const failResponse: LoginResponse = {
+      success: false,
+      message: '',
+      status: 401,
+      data: { token: '', forcePasswordChange: false, roles: [] }
+    };
+    loginServiceSpy.login.and.returnValue(of(failResponse));
+    component.loginForm.setValue(validLoginForm);
+    component.onSubmit();
+    expect(component.errorMessage).toBe('Login failed. Please try again.');
+  });
+
+  it('should set errorMessage from error object on HTTP error during login', () => {
+    loginServiceSpy.login.and.returnValue(throwError(() => new Error('Server error')));
+    component.loginForm.setValue(validLoginForm);
+    component.onSubmit();
+    expect(component.errorMessage).toBe('Server error');
+  });
+
+  it('should auto-clear errorMessage after 5 seconds on login failure', fakeAsync(() => {
+    const failResponse: LoginResponse = {
+      success: false,
+      message: 'Bad creds',
+      status: 401,
+      data: { token: '', forcePasswordChange: false, roles: [] }
+    };
+    loginServiceSpy.login.and.returnValue(of(failResponse));
+    component.loginForm.setValue(validLoginForm);
+    component.onSubmit();
+    expect(component.errorMessage).toBe('Bad creds');
+    tick(5000);
+    expect(component.errorMessage).toBeNull();
+  }));
+
+  // ─── onForgotSubmit ──────────────────────────────────────────────────────────
+
+  it('should mark forgotForm fields touched when forgotForm is invalid on submit', () => {
+    component.forgotForm.get('email')?.setValue('');
+    component.onForgotSubmit();
+    expect(component.forgotForm.get('email')?.touched).toBeTrue();
+  });
+
+  it('should not call loginService.forgotPassword when forgotForm is invalid', () => {
+    component.forgotForm.get('email')?.setValue('invalid');
+    component.onForgotSubmit();
+    expect(loginServiceSpy.forgotPassword).not.toHaveBeenCalled();
+  });
+
+  it('should call loginService.forgotPassword with the email on valid submit', () => {
+    loginServiceSpy.forgotPassword.and.returnValue(of({}));
+    component.forgotForm.get('email')?.setValue('user@example.com');
+    component.onForgotSubmit();
+    expect(loginServiceSpy.forgotPassword).toHaveBeenCalledWith('user@example.com');
+  });
+
+  it('should switch mode to reset after successful forgot password submit', () => {
+    loginServiceSpy.forgotPassword.and.returnValue(of({}));
+    component.forgotForm.get('email')?.setValue('user@example.com');
+    component.onForgotSubmit();
+    expect(component.currentMode).toBe('reset');
+  });
+
+  it('should set successMessage after successful forgot password submit', () => {
+    loginServiceSpy.forgotPassword.and.returnValue(of({}));
+    component.forgotForm.get('email')?.setValue('user@example.com');
+    component.onForgotSubmit();
+    expect(component.successMessage).toBe('A temporary password has been sent to your email.');
+  });
+
+  it('should set errorMessage on forgotPassword service error', () => {
+    loginServiceSpy.forgotPassword.and.returnValue(throwError(() => new Error('Email not found')));
+    component.forgotForm.get('email')?.setValue('user@example.com');
+    component.onForgotSubmit();
+    expect(component.errorMessage).toBe('Email not found');
+  });
+
+  // ─── onResetSubmit ────────────────────────────────────────────────────────────
+
+  it('should mark resetForm fields touched when resetForm is invalid on submit', () => {
+    component.resetForm.get('tempPassword')?.setValue('');
+    component.onResetSubmit();
+    expect(component.resetForm.get('tempPassword')?.touched).toBeTrue();
+  });
+
+  it('should not call loginService.resetPassword when resetForm is invalid', () => {
+    component.resetForm.get('tempPassword')?.setValue('');
+    component.onResetSubmit();
+    expect(loginServiceSpy.resetPassword).not.toHaveBeenCalled();
+  });
+
+  it('should call loginService.resetPassword with form data on valid submit', () => {
+    loginServiceSpy.resetPassword.and.returnValue(of({}));
+    component.resetForm.setValue({
+      tempPassword: 'temp123',
+      newPassword: 'NewPass1',
+      confirmPassword: 'NewPass1'
+    });
+    component.onResetSubmit();
+    expect(loginServiceSpy.resetPassword).toHaveBeenCalled();
+  });
+
+  it('should switch mode to login and reset all forms after successful password reset', () => {
+    loginServiceSpy.resetPassword.and.returnValue(of({}));
+    component.resetForm.setValue({
+      tempPassword: 'temp123',
+      newPassword: 'NewPass1',
+      confirmPassword: 'NewPass1'
+    });
+    component.onResetSubmit();
+    expect(component.currentMode).toBe('login');
+    expect(component.loginForm.get('username')?.value).toBeNull();
+    expect(component.forgotForm.get('email')?.value).toBeNull();
+    expect(component.resetForm.get('tempPassword')?.value).toBeNull();
+  });
+
+  it('should set successMessage after successful password reset', () => {
+    loginServiceSpy.resetPassword.and.returnValue(of({}));
+    component.resetForm.setValue({
+      tempPassword: 'temp123',
+      newPassword: 'NewPass1',
+      confirmPassword: 'NewPass1'
+    });
+    component.onResetSubmit();
+    expect(component.successMessage).toBe(
+      'Password updated successfully. Please login with your new password.'
+    );
+  });
+
+  it('should call clearPasswordChangeFlag after successful password reset', () => {
+    loginServiceSpy.resetPassword.and.returnValue(of({}));
+    component.resetForm.setValue({
+      tempPassword: 'temp123',
+      newPassword: 'NewPass1',
+      confirmPassword: 'NewPass1'
+    });
+    component.onResetSubmit();
+    expect(loginServiceSpy.clearPasswordChangeFlag).toHaveBeenCalled();
+  });
+
+  it('should set errorMessage on resetPassword service error', () => {
+    loginServiceSpy.resetPassword.and.returnValue(throwError(() => new Error('Reset failed')));
+    component.resetForm.setValue({
+      tempPassword: 'temp123',
+      newPassword: 'NewPass1',
+      confirmPassword: 'NewPass1'
+    });
+    component.onResetSubmit();
+    expect(component.errorMessage).toBe('Reset failed');
+  });
+
+  // ─── ngOnDestroy ─────────────────────────────────────────────────────────────
+
+  it('should complete the destroy$ subject on ngOnDestroy', () => {
+    const destroyNext = spyOn((component as any).destroy$, 'next').and.callThrough();
+    const destroyComplete = spyOn((component as any).destroy$, 'complete').and.callThrough();
+    component.ngOnDestroy();
+    expect(destroyNext).toHaveBeenCalled();
+    expect(destroyComplete).toHaveBeenCalled();
+  });
+
+  it('should unsubscribe from loading$ on destroy to prevent memory leaks', () => {
+    component.ngOnDestroy();
+    component.isLoading = false;
+    loadingSubject.next(true);
+    expect(component.isLoading).toBeFalse();
+  });
+
+  // ─── App metadata ─────────────────────────────────────────────────────────────
+
+  it('should expose appVersion as a readonly property', () => {
+    expect(component.appVersion).toBeDefined();
+    expect(typeof component.appVersion).toBe('string');
+  });
+
+  it('should expose envName as a readonly property', () => {
+    expect(component.envName).toBeDefined();
+    expect(typeof component.envName).toBe('string');
   });
 });

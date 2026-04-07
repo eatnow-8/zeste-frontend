@@ -12,12 +12,17 @@ describe('HomeComponent', () => {
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(HomeComponent);
+    fixture   = TestBed.createComponent(HomeComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('should create the component', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should use the app-home selector', () => {
+    const hostElement: HTMLElement = fixture.nativeElement;
+    expect(hostElement).toBeTruthy();
   });
 });

@@ -40,12 +40,11 @@ export class NotificationService implements OnDestroy {
   }
 
   private getWsUrl(): string {
-    // Native WebSocket can't send Authorization headers from browsers,
-    // so we connect to the bare endpoint and authenticate via first message.
     const base = environment.wsBaseUrl
       .replace(/^http:\/\//i, 'ws://')
       .replace(/^https:\/\//i, 'wss://');
-    return base;
+    // Pass username as query param — browser WebSocket cannot set custom headers
+    return this.userName ? `${base}?username=${encodeURIComponent(this.userName)}` : base;
   }
 
   private connect(): void {
@@ -69,18 +68,10 @@ export class NotificationService implements OnDestroy {
 
     this.ws.onopen = () => {
       this.isConnecting = false;
-      console.log('[WS] Connected — sending auth');
+      console.log('[WS] Connected');
       if (this.reconnectTimer) {
         clearTimeout(this.reconnectTimer);
         this.reconnectTimer = null;
-      }
-      // Send Bearer token as first message (browser WebSocket cannot set Authorization header)
-      const token = this.loginService.getToken();
-      if (token && this.ws) {
-        this.ws.send(JSON.stringify({
-          Authorization: `Bearer ${token}`,
-          username: this.userName
-        }));
       }
     };
 
