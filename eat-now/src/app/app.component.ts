@@ -17,7 +17,7 @@ import { TranslateService } from '@ngx-translate/core';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppComponent implements OnInit, OnDestroy {
-  title = 'zeste';
+  title = 'oneHostel';
 
   deferredPrompt: any;
   showInstallButton = false;

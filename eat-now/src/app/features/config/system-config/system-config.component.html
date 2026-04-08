@@ -37,7 +37,7 @@
                         <div class="banner-content">
                             <div class="banner-icon"><mat-icon>security</mat-icon></div>
                             <div class="banner-text">
-                                <strong>Zeste Sentinel</strong>
+                                <strong>oneHostel Sentinel</strong>
                                 <p>Global system parameters are encrypted and stored securely.</p>
                             </div>
                         </div>
@@ -58,7 +58,7 @@
                                     <mat-form-field appearance="outline" class="full-width">
                                         <input matInput [(ngModel)]="identitySettings.appName" name="appName"
                                             #appName="ngModel" required minlength="3" maxlength="50"
-                                            placeholder="e.g. Zeste SaaS">
+                                            placeholder="e.g. oneHostel">
                                         <mat-error *ngIf="appName.errors?.['required']">App name is required</mat-error>
                                         <mat-error *ngIf="appName.errors?.['minlength']">Min 3 characters
                                             required</mat-error>
@@ -351,7 +351,7 @@
                                 <mat-form-field appearance="outline" class="full-width">
                                     <input matInput [(ngModel)]="hostelSettings.propertyName" name="propertyName"
                                         #propertyName="ngModel" minlength="3" maxlength="100"
-                                        placeholder="e.g. Zeste Grand Residency">
+                                        placeholder="e.g. oneHostel Grand Residency">
                                     <mat-icon matPrefix>business</mat-icon>
                                     <mat-error *ngIf="propertyName.errors?.['minlength']">Min 3 characters
                                         required</mat-error>
@@ -659,7 +659,7 @@
                             <mat-icon>chevron_left</mat-icon> Previous
                         </button>
                         <button mat-flat-button class="btn btn-primary btn-sm" (click)="nextStep()">
-                            <span>{{activeStep === steps.length ? 'Finalize Zeste Config' : 'Next Step'}}</span>
+                            <span>{{activeStep === steps.length ? 'Finalize oneHostel Config' : 'Next Step'}}</span>
                             <mat-icon>chevron_right</mat-icon>
                         </button>
                     </div>

@@ -152,7 +152,7 @@ export class PaymentService {
                 key: rzpKey,
                 amount: orderData.amount * 100, // Razorpay takes amount in paise.
                 currency: orderData.currency || "INR",
-                name: "Zeste",
+                name: "oneHostel",
                 description: orderData.description || "Hostel Fee Payment",
                 order_id: orderData.orderId,
                 handler: (response: any) => {

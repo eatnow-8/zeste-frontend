@@ -38,12 +38,12 @@ export class SystemConfigComponent implements OnInit {
 
   // IDENTITY SETTINGS
   identitySettings = {
-    appName: 'Zeste SaaS',
+    appName: 'oneHostel',
     version: APP_VERSION,
-    aboutUs: 'Zeste is a leading Hostel Management SaaS providing end-to-end automation for property owners and tenants.',
-    companyName: 'Zeste Technologies Pvt Ltd',
-    supportEmail: 'support@zeste.io',
-    website: 'https://zeste.io'
+    aboutUs: 'oneHostel is a leading Hostel Management SaaS providing end-to-end automation for property owners and tenants.',
+    companyName: 'oneHostel by Zeste',
+    supportEmail: 'support@onehostel.io',
+    website: 'https://onehostel.io'
   };
 
   // FINANCE SETTINGS
@@ -54,7 +54,7 @@ export class SystemConfigComponent implements OnInit {
     gstNumber: '',
     taxPercentage: 18,
     financialYearStart: 'April',
-    invoicePrefix: 'ZST-'
+    invoicePrefix: 'OHL-'
   };
 
   // COMMUNICATION
@@ -62,8 +62,8 @@ export class SystemConfigComponent implements OnInit {
     emailProvider: 'smtp',
     smtpHost: 'smtp.gmail.com',
     smtpPort: 587,
-    senderName: 'Zeste Admin',
-    senderEmail: 'no-reply@zeste.io',
+    senderName: 'oneHostel Admin',
+    senderEmail: 'no-reply@onehostel.io',
     notifyOnNewBooking: true,
     notifyOnPayment: true,
     smsGatewayEnabled: false
@@ -75,7 +75,7 @@ export class SystemConfigComponent implements OnInit {
     razorpayKeyId: '',
     razorpaySecret: '',
     storageProvider: 's3',
-    s3Bucket: 'zeste-assets',
+    s3Bucket: 'onehostel-assets',
     s3Region: 'ap-south-1'
   };
 
@@ -92,16 +92,16 @@ export class SystemConfigComponent implements OnInit {
   distSettings = {
     pwaEnabled: true,
     pwaVersion: '1.0.2',
-    desktopAppWindows: 'https://get.zeste.io/win',
-    desktopAppMac: 'https://get.zeste.io/mac',
+    desktopAppWindows: 'https://get.onehostel.io/win',
+    desktopAppMac: 'https://get.onehostel.io/mac',
     appStoreLink: '',
     playStoreLink: ''
   };
 
   // HOSTEL SETTINGS
   hostelSettings = {
-    propertyName: 'Zeste Elite Residency',
-    hostelEmail: 'elite.residency@zeste.io',
+    propertyName: 'oneHostel Elite Residency',
+    hostelEmail: 'elite.residency@onehostel.io',
     hostelMobile: '9876543210',
     hostelAddress: '123, Jubilee Hills, Hyderabad, 500033',
     propertyType: 'Co-living / Hostel',
