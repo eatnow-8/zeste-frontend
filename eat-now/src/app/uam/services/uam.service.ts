@@ -259,6 +259,72 @@ export class UamService {
     }
 
     /**
+     * Search roles by filters
+     * @param filters Filters object (e.g. { roleName: 'ADMIN' })
+     * @param page Page number (0-indexed)
+     * @param size Number of records per page
+     */
+    searchRoles(filters: Record<string, any>, page: number, size: number): Observable<GetAllRolesResponse> {
+        const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_ROLES_SEARCH}`;
+        const requestBody = {
+            preference: this.preferenceService.getPreferenceValue(),
+            requestObject: { filters, page, size }
+        };
+
+        this.loadingSubject.next(true);
+        return this.http.post<GetAllRolesResponse>(apiUrl, requestBody, {
+            headers: this.createHttpHeaders()
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
+     * Search users by filters
+     * @param filters Filters object (e.g. { username: 'john' })
+     * @param page Page number (0-indexed)
+     * @param size Number of records per page
+     */
+    searchUsers(filters: Record<string, any>, page: number, size: number): Observable<GetAllUsersResponse> {
+        const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_USERS_SEARCH}`;
+        const requestBody = {
+            preference: this.preferenceService.getPreferenceValue(),
+            requestObject: { filters, page, size }
+        };
+
+        this.loadingSubject.next(true);
+        return this.http.post<GetAllUsersResponse>(apiUrl, requestBody, {
+            headers: this.createHttpHeaders()
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
+     * Search privileges by filters
+     * @param filters Filters object (e.g. { code: 'PRIV_POST' })
+     * @param page Page number (0-indexed)
+     * @param size Number of records per page
+     */
+    searchPrivileges(filters: Record<string, any>, page: number, size: number): Observable<UamPrivilegeResponse> {
+        const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_PRIVILEGES_SEARCH}`;
+        const requestBody = {
+            preference: this.preferenceService.getPreferenceValue(),
+            requestObject: { filters, page, size }
+        };
+
+        this.loadingSubject.next(true);
+        return this.http.post<UamPrivilegeResponse>(apiUrl, requestBody, {
+            headers: this.createHttpHeaders()
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
      * Fetch all privileges with pagination
      * @param page Page number
      * @param size Page size

@@ -7,6 +7,21 @@
       </p>
 
       <div class="page-header-actions d-flex align-items-center gap-2">
+        <!-- Quick Search -->
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
+          <mat-icon matPrefix class="text-muted">search</mat-icon>
+          <input matInput placeholder="Search complaints..." 
+            [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
+          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearchChange('')">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
+
+        <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearchChange(searchText)"
+          class="search-execute-btn">
+          Search
+        </button>
+
         <div class="filter-select hide-on-mobile" style="min-width: 160px;">
           <mat-form-field appearance="outline" subs="no-margin" class="status-filter-field w-100"
             subscriptSizing="dynamic">
@@ -24,6 +39,14 @@
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
           <span class="btn-text d-none d-sm-inline f-12-m">Reset</span>
+        </button>
+
+        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
+          [class.btn-secondary]="!hasActiveFilters"
+          [class.btn-primary]="hasActiveFilters"
+          (click)="onFilter()">
+          <i class="bi bi-funnel"></i>
+          <span class="btn-text d-none d-sm-inline f-12-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
         </button>
 
         <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2 border"
@@ -58,10 +81,13 @@
             <i class="bi bi-x-lg"></i>
           </button>
         </div>
-        <button type="button" class="mobile-icon-btn"
-          [class.mobile-icon-btn--active]="selectedCaseFilter !== 'All'"
-          (click)="onCycleFilter()">
+        <button type="button" class="mobile-icon-btn position-relative"
+          [class.mobile-icon-btn--active]="hasActiveFilters"
+          (click)="onFilter()">
           <i class="bi bi-funnel"></i>
+          <span *ngIf="hasActiveFilters" class="mobile-filter-badge">
+            {{ (activeFilters | keyvalue).length }}
+          </span>
         </button>
         <button type="button" class="mobile-icon-btn"
           *ngIf="selectedCaseFilter !== 'All' || searchText"

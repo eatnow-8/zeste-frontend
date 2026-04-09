@@ -5,6 +5,27 @@
                 Tenant Fee Ledger
             </p>
             <div class="page-header-actions d-flex align-items-center gap-2">
+                <!-- Quick Search -->
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
+                    <mat-icon matPrefix class="text-muted">search</mat-icon>
+                    <input matInput placeholder="Search fees by status or date..." 
+                        [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
+                    <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearchChange('')">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                </mat-form-field>
+
+                <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearchChange(searchText)"
+                    class="search-execute-btn">
+                    Search
+                </button>
+
+                <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+                    (click)="onReset()">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    <span class="btn-text f-12-m">Reset</span>
+                </button>
+
                 <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
                     (click)="loadLedgers()" [disabled]="isLoading">
                     <i class="bi bi-arrow-clockwise"></i>

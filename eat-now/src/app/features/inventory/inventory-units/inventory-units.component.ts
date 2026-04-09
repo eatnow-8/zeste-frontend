@@ -22,6 +22,7 @@ export interface InventoryUnit {
 export class InventoryUnitsComponent implements OnInit {
   // Toolbar filter
   public selectedStatusFilter: UnitStatusFilter = 'All';
+  public searchText: string = '';
   
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -133,8 +134,15 @@ export class InventoryUnitsComponent implements OnInit {
     this.onSelectStatusChange(order[(idx + 1) % order.length]);
   }
 
+  onSearchChange(text: string): void {
+    this.searchText = text;
+    this.currentPage = 1;
+    this.applyAllFilters();
+  }
+
   onReset(): void {
     this.selectedStatusFilter = 'All';
+    this.searchText = '';
     this.pageSize = this.pageSizeOptions[0];
     this.currentPage = 1;
     this.applyAllFilters();
@@ -172,10 +180,20 @@ export class InventoryUnitsComponent implements OnInit {
 
   /* ------------------- Core filtering + pagination ------------------- */
   private applyAllFilters(): void {
-    this.filteredUnits = this.applyStatusFilter(
+    let list = this.applyStatusFilter(
       this.allUnits,
       this.selectedStatusFilter
     );
+
+    if (this.searchText.trim()) {
+      const q = this.searchText.trim().toLowerCase();
+      list = list.filter(u =>
+        (u.name || '').toLowerCase().includes(q) ||
+        (u.shortName || '').toLowerCase().includes(q)
+      );
+    }
+
+    this.filteredUnits = list;
     this.updatePagedUnits();
     this.cdr.markForCheck();
   }

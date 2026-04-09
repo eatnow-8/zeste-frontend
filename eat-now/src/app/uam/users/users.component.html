@@ -18,10 +18,12 @@
             (click)="searchText=''; onSearch()"></i>
         </div>
 
-        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
+          [class.btn-secondary]="!hasActiveFilters"
+          [class.btn-primary]="hasActiveFilters"
           (click)="onFilter()">
-          <i class="bi bi-funnel"></i>
-          <span class="f-12-m">Filter</span>
+          <i class="bi bi-funnel-fill"></i>
+          <span class="f-12-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
         </button>
 
         <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"

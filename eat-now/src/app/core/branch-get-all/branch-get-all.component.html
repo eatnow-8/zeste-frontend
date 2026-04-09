@@ -7,15 +7,12 @@
         Registered Branches
       </p>
       <div class="d-flex align-items-center gap-2 page-header-actions">
-        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
+          [class.btn-secondary]="!hasActiveFilters"
+          [class.btn-primary]="hasActiveFilters"
           (click)="onFilter()">
-          <i class="bi bi-funnel"></i>
-          <span class="btn-text f-12-m">
-            Filter
-            <ng-container *ngIf="selectedStatusFilter !== 'All'">
-              ({{ selectedStatusFilter }})
-            </ng-container>
-          </span>
+          <i class="bi bi-funnel-fill"></i>
+          <span class="btn-text f-12-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
         </button>
         <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
@@ -49,21 +46,20 @@
           </button>
         </div>
         <button class="mobile-icon-btn" (click)="onFilter()"
-          [class.mobile-icon-btn--active]="selectedStatusFilter !== 'All'">
-          <i class="bi bi-funnel"></i>
+          [class.mobile-icon-btn--active]="hasActiveFilters">
+          <i class="bi bi-funnel-fill"></i>
         </button>
         <button class="mobile-icon-btn" (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
         </button>
       </div>
-      <div class="mobile-filter-chips" *ngIf="selectedStatusFilter !== 'All'">
-        <span class="mobile-chip">
-          <i class="bi bi-circle-fill chip-dot"
-            [class.chip-dot--active]="selectedStatusFilter === 'Active'"
-            [class.chip-dot--inactive]="selectedStatusFilter === 'Inactive'"></i>
-          {{ selectedStatusFilter }}
-          <button class="chip-remove" (click)="onReset()"><i class="bi bi-x"></i></button>
-        </span>
+      <div class="mobile-filter-chips" *ngIf="hasActiveFilters">
+        <ng-container *ngFor="let filter of activeFilters | keyvalue">
+          <span class="mobile-chip">
+            <span>{{ filter.key }}: {{ filter.value }}</span>
+            <button class="chip-remove" (click)="onReset()"><i class="bi bi-x"></i></button>
+          </span>
+        </ng-container>
       </div>
     </div>
 

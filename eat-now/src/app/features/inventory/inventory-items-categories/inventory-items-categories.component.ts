@@ -22,6 +22,7 @@ export interface InventoryCategory {
 export class InventoryItemsCategoriesComponent implements OnInit {
   // Toolbar filter
   public selectedStatusFilter: CategoryStatusFilter = 'All';
+  public searchText: string = '';
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -133,8 +134,15 @@ export class InventoryItemsCategoriesComponent implements OnInit {
     this.onSelectStatusChange(order[(idx + 1) % order.length]);
   }
 
+  onSearchChange(text: string): void {
+    this.searchText = text;
+    this.currentPage = 1;
+    this.applyAllFilters();
+  }
+
   onReset(): void {
     this.selectedStatusFilter = 'All';
+    this.searchText = '';
     this.pageSize = this.pageSizeOptions[0];
     this.currentPage = 1;
     this.applyAllFilters();
@@ -173,10 +181,20 @@ export class InventoryItemsCategoriesComponent implements OnInit {
 
   /* ------------------- Core filtering + pagination ------------------- */
   private applyAllFilters(): void {
-    this.filteredCategories = this.applyStatusFilter(
+    let list = this.applyStatusFilter(
       this.allCategories,
       this.selectedStatusFilter
     );
+
+    if (this.searchText.trim()) {
+      const q = this.searchText.trim().toLowerCase();
+      list = list.filter(c =>
+        (c.name || '').toLowerCase().includes(q) ||
+        (c.description || '').toLowerCase().includes(q)
+      );
+    }
+
+    this.filteredCategories = list;
     this.updatePagedCategories();
   }
 

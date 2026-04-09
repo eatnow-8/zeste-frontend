@@ -182,8 +182,31 @@ export class ClientOnboardingService {
     }
 
     /**
+     * Search onboarding records by filters
+     * @param filters - Filter criteria (hostelName, hostelType, city, etc.)
+     * @param page - Page number (0-indexed)
+     * @param size - Number of records per page
+     */
+    searchOnboardings(filters: Record<string, any>, page: number, size: number): Observable<GetAllOnboardingResponse> {
+        const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_SEARCH}`;
+
+        const requestBody = {
+            preference: this.preferenceService.getPreferenceValue(),
+            requestObject: { filters, page, size }
+        };
+
+        this.loadingSubject.next(true);
+        return this.http.post<GetAllOnboardingResponse>(apiUrl, requestBody, {
+            headers: this.createHttpHeaders()
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
      * Get all onboarding records (paginated)
-     * 
+     *
      * @param request - Pagination request (page and size)
      * @returns Observable with paginated onboarding list
      */

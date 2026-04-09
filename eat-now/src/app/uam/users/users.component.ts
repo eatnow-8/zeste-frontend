@@ -8,6 +8,11 @@ import { takeUntil, finalize } from 'rxjs/operators';
 import { UamService } from '../services/uam.service';
 import { UamUser } from '../models/uam.models';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import {
+  SearchFilterDialogComponent,
+  SearchFilterDialogData,
+  FilterField
+} from '../../shared/search-filter-dialog/search-filter-dialog.component';
 
 @Component({
   selector: 'app-users',
@@ -27,13 +32,23 @@ export class UsersComponent implements OnInit, OnDestroy {
   // Data
   public users: UamUser[] = [];
   public loading = false;
+
+  // Quick search text
   public searchText = '';
+
+  // Active filters
+  public activeFilters: Record<string, any> = {};
 
   // Table Columns
   public displayedColumns: string[] = ['username', 'email', 'roleNames', 'createdAt', 'active', 'actions'];
   public selection = new SelectionModel<UamUser>(true, []);
 
   private destroy$ = new Subject<void>();
+
+  private readonly filterFields: FilterField[] = [
+    { key: 'username', label: 'Username', type: 'text', placeholder: 'e.g. john', icon: 'bi-person' },
+    { key: 'email', label: 'Email', type: 'text', placeholder: 'e.g. john@example.com', icon: 'bi-envelope' }
+  ];
 
   constructor(
     private uamService: UamService,
@@ -55,29 +70,34 @@ export class UsersComponent implements OnInit, OnDestroy {
 
   loadUsers(): void {
     this.loading = true;
-    this.uamService.getAllUsers(this.currentPage - 1, this.pageSize)
-      .pipe(
-        takeUntil(this.destroy$),
-        finalize(() => {
-          this.loading = false;
+    const page = this.currentPage - 1;
+    const hasFilters = Object.keys(this.activeFilters).length > 0;
+
+    const request$ = hasFilters
+      ? this.uamService.searchUsers(this.activeFilters, page, this.pageSize)
+      : this.uamService.getAllUsers(page, this.pageSize);
+
+    request$.pipe(
+      takeUntil(this.destroy$),
+      finalize(() => {
+        this.loading = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.users = response.data.content || [];
+          this.totalItems = response.data.totalElements || 0;
+          this.totalPages = response.data.totalPages || Math.ceil(this.totalItems / this.pageSize);
           this.cdr.markForCheck();
-        })
-      )
-      .subscribe({
-        next: (response) => {
-          if (response.success && response.data) {
-            this.users = response.data.content || [];
-            this.totalItems = response.data.totalElements || 0;
-            this.totalPages = response.data.totalPages || Math.ceil(this.totalItems / this.pageSize);
-            this.cdr.markForCheck();
-          } else {
-            this.snackBar.open(response.message || 'Failed to load users', 'Close', { duration: 3000 });
-          }
-        },
-        error: (err) => {
-          this.snackBar.open(err.message || 'Error loading users. Please try again.', 'Close', { duration: 3000 });
+        } else {
+          this.snackBar.open(response.message || 'Failed to load users', 'Close', { duration: 3000 });
         }
-      });
+      },
+      error: (err) => {
+        this.snackBar.open(err.message || 'Error loading users. Please try again.', 'Close', { duration: 3000 });
+      }
+    });
   }
 
   /* -------------------  Pagination getters  ------------------- */
@@ -105,6 +125,10 @@ export class UsersComponent implements OnInit, OnDestroy {
     return pages;
   }
 
+  get hasActiveFilters(): boolean {
+    return Object.keys(this.activeFilters).length > 0;
+  }
+
   /* -------------------  UI Actions  ------------------- */
   onSearch(): void {
     this.currentPage = 1;
@@ -112,10 +136,36 @@ export class UsersComponent implements OnInit, OnDestroy {
   }
 
   onFilter(): void {
-    // Add filtering logic if needed
+    const data: SearchFilterDialogData = {
+      title: 'Filter Users',
+      fields: this.filterFields,
+      currentFilters: { ...this.activeFilters }
+    };
+
+    const dialogRef = this.dialog.open(SearchFilterDialogComponent, {
+      width: '420px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      hasBackdrop: true,
+      disableClose: false,
+      autoFocus: false,
+      data
+    });
+
+    dialogRef.afterClosed().subscribe((result: Record<string, any> | null) => {
+      if (result === null) return; // cancelled
+      this.activeFilters = result;
+      this.currentPage = 1;
+      this.loadUsers();
+    });
   }
 
   onReset(): void {
+    this.activeFilters = {};
+    this.searchText = '';
     this.pageSize = this.pageSizeOptions[1] || 10;
     this.currentPage = 1;
     this.loadUsers();
@@ -151,47 +201,32 @@ export class UsersComponent implements OnInit, OnDestroy {
     return user.id || user.username;
   }
 
-  /**
-   * Returns a specific CSS class for role badges to give them a "lit" themed color
-   */
   getRoleBadgeClass(role: string): string {
     if (!role) return 'badge-role-default';
 
     const normalizedRole = role.toUpperCase().replace(/\s+/g, '_');
 
     switch (normalizedRole) {
-      case 'CEO':
-        return 'badge-role-ceo';
-      case 'SUPER_ADMIN':
-        return 'badge-role-super-admin';
-      case 'ADMIN':
-        return 'badge-role-admin';
-      case 'MANAGER':
-        return 'badge-role-manager';
-      case 'USER':
-        return 'badge-role-user';
-      case 'STAFF':
-        return 'badge-role-staff';
-      default:
-        return 'badge-role-default';
+      case 'CEO':         return 'badge-role-ceo';
+      case 'SUPER_ADMIN': return 'badge-role-super-admin';
+      case 'ADMIN':       return 'badge-role-admin';
+      case 'MANAGER':     return 'badge-role-manager';
+      case 'USER':        return 'badge-role-user';
+      case 'STAFF':       return 'badge-role-staff';
+      default:            return 'badge-role-default';
     }
   }
 
-  /** Whether the number of selected elements matches the total number of rows. */
   isAllSelected() {
-    const numSelected = this.selection.selected.length;
-    const numRows = this.users.length;
-    return numSelected === numRows;
+    return this.selection.selected.length === this.users.length;
   }
 
-  /** Selects all rows if they are not all selected; otherwise clear selection. */
   masterToggle() {
-    this.isAllSelected() ?
-      this.selection.clear() :
-      this.users.forEach(row => this.selection.select(row));
+    this.isAllSelected()
+      ? this.selection.clear()
+      : this.users.forEach(row => this.selection.select(row));
   }
 
-  /** The label for the checkbox on the passed row */
   checkboxLabel(row?: UamUser): string {
     if (!row) {
       return `${this.isAllSelected() ? 'select' : 'deselect'} all`;
@@ -211,7 +246,6 @@ export class UsersComponent implements OnInit, OnDestroy {
   onDeleteUser(user: UamUser): void {
     this.confirmService.confirmDelete(user.username).subscribe(confirmed => {
       if (confirmed) {
-        // API call to delete coming soon
         this.snackBar.open('Delete functionality coming soon', 'Close', { duration: 2000 });
       }
     });

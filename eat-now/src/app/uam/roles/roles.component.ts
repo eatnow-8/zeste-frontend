@@ -7,6 +7,11 @@ import { takeUntil, finalize } from 'rxjs/operators';
 import { UamService } from '../services/uam.service';
 import { UamRole } from '../models/uam.models';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import {
+  SearchFilterDialogComponent,
+  SearchFilterDialogData,
+  FilterField
+} from '../../shared/search-filter-dialog/search-filter-dialog.component';
 
 @Component({
   selector: 'app-roles',
@@ -26,10 +31,17 @@ export class RolesComponent implements OnInit, OnDestroy {
   public roles: UamRole[] = [];
   public loading = false;
 
+  // Active filters
+  public activeFilters: Record<string, any> = {};
+
   // Table Columns
   public displayedColumns: string[] = ['roleName', 'description', 'privilegesCount', 'actions'];
 
   private destroy$ = new Subject<void>();
+
+  private readonly filterFields: FilterField[] = [
+    { key: 'roleName', label: 'Role Name', type: 'text', placeholder: 'e.g. ADMIN', icon: 'bi-shield' }
+  ];
 
   constructor(
     private uamService: UamService,
@@ -50,26 +62,30 @@ export class RolesComponent implements OnInit, OnDestroy {
 
   loadRoles(): void {
     this.loading = true;
+    const page = this.currentPage - 1;
+    const hasFilters = Object.keys(this.activeFilters).length > 0;
 
-    this.uamService.getAllRoles(this.currentPage - 1, this.pageSize)
-      .pipe(
-        takeUntil(this.destroy$),
-        finalize(() => this.loading = false)
-      )
-      .subscribe({
-        next: (response) => {
-          if (response.success && response.data) {
-            this.roles = response.data.content || [];
-            this.totalItems = response.data.totalElements || 0;
-            this.totalPages = response.data.totalPages || Math.ceil(this.totalItems / this.pageSize);
-          } else {
-            this.snackBar.open(response.message || 'Failed to load roles', 'Close', { duration: 3000 });
-          }
-        },
-        error: (err) => {
-          this.snackBar.open(err.message || 'Error loading roles. Please try again.', 'Close', { duration: 3000 });
+    const request$ = hasFilters
+      ? this.uamService.searchRoles(this.activeFilters, page, this.pageSize)
+      : this.uamService.getAllRoles(page, this.pageSize);
+
+    request$.pipe(
+      takeUntil(this.destroy$),
+      finalize(() => this.loading = false)
+    ).subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.roles = response.data.content || [];
+          this.totalItems = response.data.totalElements || 0;
+          this.totalPages = response.data.totalPages || Math.ceil(this.totalItems / this.pageSize);
+        } else {
+          this.snackBar.open(response.message || 'Failed to load roles', 'Close', { duration: 3000 });
         }
-      });
+      },
+      error: (err) => {
+        this.snackBar.open(err.message || 'Error loading roles. Please try again.', 'Close', { duration: 3000 });
+      }
+    });
   }
 
   /* -------------------  Pagination getters  ------------------- */
@@ -97,12 +113,41 @@ export class RolesComponent implements OnInit, OnDestroy {
     return pages;
   }
 
+  get hasActiveFilters(): boolean {
+    return Object.keys(this.activeFilters).length > 0;
+  }
+
   /* -------------------  UI Actions  ------------------- */
   onFilter(): void {
-    // Add filtering logic if needed
+    const data: SearchFilterDialogData = {
+      title: 'Filter Roles',
+      fields: this.filterFields,
+      currentFilters: { ...this.activeFilters }
+    };
+
+    const dialogRef = this.dialog.open(SearchFilterDialogComponent, {
+      width: '420px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      hasBackdrop: true,
+      disableClose: false,
+      autoFocus: false,
+      data
+    });
+
+    dialogRef.afterClosed().subscribe((result: Record<string, any> | null) => {
+      if (result === null) return; // cancelled
+      this.activeFilters = result;
+      this.currentPage = 1;
+      this.loadRoles();
+    });
   }
 
   onReset(): void {
+    this.activeFilters = {};
     this.pageSize = this.pageSizeOptions[1] || 10;
     this.currentPage = 1;
     this.loadRoles();

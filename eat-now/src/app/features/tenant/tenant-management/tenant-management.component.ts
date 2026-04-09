@@ -22,6 +22,13 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatChipsModule } from '@angular/material/chips';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import {
+  SearchFilterDialogComponent,
+  SearchFilterDialogData,
+  FilterField
+} from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 
 @Component({
   selector: 'app-tenant-management',
@@ -41,7 +48,9 @@ import { MatChipsModule } from '@angular/material/chips';
     MatTooltipModule,
     MatSnackBarModule,
     MatSlideToggleModule,
-    MatChipsModule
+    MatChipsModule,
+    MatFormFieldModule,
+    MatInputModule
   ]
 })
 export class TenantManagementComponent implements OnDestroy {
@@ -68,6 +77,26 @@ export class TenantManagementComponent implements OnDestroy {
   public currentPage = 1;
   public totalCount = 0;
   public loading = false;
+
+  // Active filters
+  public activeFilters: Record<string, any> = {};
+
+  private readonly filterFields: FilterField[] = [
+    { key: 'fullName', label: 'Full Name', type: 'text', placeholder: 'e.g. John Doe', icon: 'bi-person' },
+    { key: 'email', label: 'Email', type: 'text', placeholder: 'e.g. john@example.com', icon: 'bi-envelope' },
+    { key: 'roomNumber', label: 'Room Number', type: 'text', placeholder: 'e.g. 101', icon: 'bi-building' },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'select',
+      options: [
+        { value: 'ACTIVE', label: 'Active' },
+        { value: 'INACTIVE', label: 'Inactive' },
+        { value: 'PENDING', label: 'Pending' }
+      ],
+      icon: 'bi-check-circle'
+    }
+  ];
 
   constructor(
     private dialog: MatDialog,
@@ -99,12 +128,14 @@ export class TenantManagementComponent implements OnDestroy {
     const page = this.currentPage - 1;
     const hasSearch = this.searchText.trim().length > 0;
     const hasStatusFilter = this.selectedCaseFilter !== 'All';
+    const hasActiveFilters = Object.keys(this.activeFilters).length > 0;
 
-    const call$ = hasSearch || hasStatusFilter
+    const call$ = hasSearch || hasStatusFilter || hasActiveFilters
       ? this.tenantService.searchTenants(
           {
             ...(hasSearch ? { search: this.searchText.trim() } : {}),
-            ...(hasStatusFilter ? { status: this.selectedCaseFilter.toUpperCase() } : {})
+            ...(hasStatusFilter ? { status: this.selectedCaseFilter.toUpperCase() } : {}),
+            ...this.activeFilters
           },
           page,
           this.pageSize
@@ -155,6 +186,10 @@ export class TenantManagementComponent implements OnDestroy {
     return Array.from({ length: this.totalPages }, (_, i) => i + 1);
   }
 
+  get hasActiveFilters(): boolean {
+    return Object.keys(this.activeFilters).length > 0;
+  }
+
   // Filter & Pagination Logic
   private applyAllFilters(): void {
     let list = this.applyStatusFilter(this.allTenants, this.selectedCaseFilter);
@@ -189,18 +224,53 @@ export class TenantManagementComponent implements OnDestroy {
 
   // UI Actions
   onFilter(): void {
-    const order: Array<'All' | 'Active' | 'Inactive' | 'Pending'> = ['All', 'Active', 'Inactive', 'Pending'];
-    const idx = order.indexOf(this.selectedCaseFilter);
-    this.selectedCaseFilter = order[(idx + 1) % order.length];
-    this.currentPage = 1;
-    this.applyAllFilters();
+    const data: SearchFilterDialogData = {
+      title: 'Filter Tenants',
+      fields: this.filterFields,
+      currentFilters: { ...this.activeFilters }
+    };
+
+    if (this.selectedCaseFilter !== 'All') {
+      data.currentFilters['status'] = this.selectedCaseFilter.toUpperCase();
+    }
+
+    const dialogRef = this.dialog.open(SearchFilterDialogComponent, {
+      width: '420px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      hasBackdrop: true,
+      disableClose: false,
+      autoFocus: false,
+      data
+    });
+
+    dialogRef.afterClosed().subscribe((result: Record<string, any> | null) => {
+      if (result === null) return; // cancelled
+      this.activeFilters = result;
+
+      // Sync selectedCaseFilter if status is in activeFilters
+      if (result['status']) {
+        const status = result['status'].charAt(0) + result['status'].slice(1).toLowerCase();
+        this.selectedCaseFilter = status as any;
+      } else {
+        this.selectedCaseFilter = 'All';
+      }
+
+      this.currentPage = 1;
+      this.loadTenants();
+    });
   }
 
   onReset(): void {
+    this.activeFilters = {};
     this.selectedCaseFilter = 'All';
+    this.searchText = '';
     this.pageSize = this.pageSizeOptions[0];
     this.currentPage = 1;
-    this.applyAllFilters();
+    this.loadTenants();
   }
 
   onPageSizeChange(size: number): void {

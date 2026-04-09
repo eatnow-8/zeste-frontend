@@ -8,6 +8,11 @@ import { Complaint } from '../../../common-library/model';
 import { ApiService } from '../../../common-library/services/api.service';
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { NotificationService } from '../../../shared/services/notification.service';
+import {
+  SearchFilterDialogComponent,
+  SearchFilterDialogData,
+  FilterField
+} from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 
 @Component({
   selector: 'app-complaints-management',
@@ -30,6 +35,36 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   public complaints: Complaint[] = [];
   public pagedCases: Complaint[] = [];
   public displayedColumns: string[] = ['complaintNumber', 'roomNumber', 'floorName', 'raisedByUsername', 'complaintTypeName', 'priority', 'status', 'createdAt', 'actions'];
+
+  // Active filters
+  public activeFilters: Record<string, any> = {};
+
+  private readonly filterFields: FilterField[] = [
+    { key: 'search', label: 'Search Content', type: 'text', placeholder: 'e.g. water leakage', icon: 'bi-search' },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'select',
+      options: [
+        { value: 'OPEN', label: 'Open' },
+        { value: 'IN_PROGRESS', label: 'In Progress' },
+        { value: 'CLOSED', label: 'Closed' },
+        { value: 'ON_HOLD', label: 'On Hold' }
+      ],
+      icon: 'bi-check-circle'
+    },
+    {
+      key: 'priority',
+      label: 'Priority',
+      type: 'select',
+      options: [
+        { value: 'HIGH', label: 'High' },
+        { value: 'MEDIUM', label: 'Medium' },
+        { value: 'LOW', label: 'Low' }
+      ],
+      icon: 'bi-flag'
+    }
+  ];
 
   constructor(
     private dialog: MatDialog,
@@ -60,13 +95,15 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   loadComplaints(): void {
     const hasSearch = this.searchText.trim().length > 0;
     const hasStatusFilter = this.selectedCaseFilter !== 'All';
+    const hasActiveFilters = Object.keys(this.activeFilters).length > 0;
     const page = this.currentPage - 1;
 
     // Use search API when either a text query or status filter is active
-    const call$ = hasSearch || hasStatusFilter
+    const call$ = hasSearch || hasStatusFilter || hasActiveFilters
       ? this.complaintService.searchComplaints({
           ...(hasStatusFilter ? { status: this.selectedCaseFilter } : {}),
           ...(hasSearch ? { search: this.searchText.trim() } : {}),
+          ...this.activeFilters,
           page,
           size: this.pageSize
         })
@@ -102,6 +139,10 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
     });
   }
 
+  get hasActiveFilters(): boolean {
+    return Object.keys(this.activeFilters).length > 0;
+  }
+
   // UI Actions — results are now server-filtered; pagedCases reflects the current API response
   get filteredCases(): Complaint[] {
     return this.pagedCases;
@@ -111,12 +152,43 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
     this.searchSubject.next(text);
   }
 
-  onCycleFilter(): void {
-    const order: Array<'All' | 'OPEN' | 'IN_PROGRESS' | 'ON_HOLD' | 'CLOSED'> = ['All', 'OPEN', 'IN_PROGRESS', 'ON_HOLD', 'CLOSED'];
-    const idx = order.indexOf(this.selectedCaseFilter as any);
-    this.selectedCaseFilter = order[(idx + 1) % order.length];
-    this.currentPage = 1;
-    this.loadComplaints();
+  onFilter(): void {
+    const data: SearchFilterDialogData = {
+      title: 'Filter Complaints',
+      fields: this.filterFields,
+      currentFilters: { ...this.activeFilters }
+    };
+
+    if (this.selectedCaseFilter !== 'All') {
+      data.currentFilters['status'] = this.selectedCaseFilter;
+    }
+
+    const dialogRef = this.dialog.open(SearchFilterDialogComponent, {
+      width: '420px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      hasBackdrop: true,
+      disableClose: false,
+      autoFocus: false,
+      data
+    });
+
+    dialogRef.afterClosed().subscribe((result: Record<string, any> | null) => {
+      if (result === null) return; // cancelled
+      this.activeFilters = result;
+
+      if (result['status']) {
+        this.selectedCaseFilter = result['status'];
+      } else {
+        this.selectedCaseFilter = 'All';
+      }
+
+      this.currentPage = 1;
+      this.loadComplaints();
+    });
   }
 
   onSelectCasesChange(value: any): void {
@@ -126,7 +198,9 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   }
 
   onReset(): void {
+    this.activeFilters = {};
     this.selectedCaseFilter = 'All';
+    this.searchText = '';
     this.pageSize = 10;
     this.currentPage = 1;
     this.loadComplaints();

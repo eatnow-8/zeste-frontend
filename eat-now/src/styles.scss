@@ -2349,6 +2349,114 @@ app-breadcrumb,
   width: 100%;
 }
 
+/* Global Standard Header Search Styles */
+.search-form-field {
+  min-width: 320px;
+  margin: 0 !important;
+  
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: var(--card-border, #e2e8f0) !important;
+    border-width: 1px !important;
+  }
+  
+  .mat-mdc-text-field-wrapper {
+    background-color: #ffffff !important;
+    border-radius: 4px !important;
+    height: 40px !important;
+    padding: 0 12px !important;
+    box-shadow: none !important;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: var(--bg-page, #f8fafc) !important;
+    }
+  }
+
+  .mat-mdc-form-field-flex {
+    height: 40px !important;
+  }
+
+  .mat-mdc-form-field-infix {
+    padding: 0 !important;
+    min-height: auto !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  input.mat-mdc-input-element {
+    margin-top: 0 !important;
+    font-size: 14px !important;
+    height: 40px !important;
+    line-height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 !important;
+  }
+
+  .mat-mdc-form-field-icon-prefix,
+  .mat-mdc-form-field-icon-suffix {
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    background: transparent !important;
+
+    .mat-icon {
+      font-size: 16px !important;
+      width: 16px !important;
+      height: 16px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      line-height: normal !important;
+    }
+
+    .mat-mdc-icon-button {
+      background-color: var(--card-border, #f1f3f5) !important;
+      border-radius: 50% !important;
+      width: 22px !important;
+      height: 22px !important;
+      padding: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-shadow: none !important;
+      min-width: unset !important;
+    }
+  }
+
+  &.mat-form-field-should-float .mdc-notched-outline__notch {
+    border-top: 1px solid var(--card-border, #e2e8f0) !important;
+  }
+}
+
+.search-execute-btn {
+  height: 40px !important;
+  border-radius: 4px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  padding: 0 20px !important;
+}
+
+/* Standard Header Action Button Alignment */
+.page-header-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+
+  .btn {
+    height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    line-height: normal !important;
+    border-radius: 4px !important;
+    padding: 0 16px;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+}
+
 /* Global responsive base */
 @media (max-width: 767px) {
   html {

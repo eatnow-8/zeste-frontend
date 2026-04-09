@@ -19,6 +19,7 @@ export type MovementFilter = 'All' | 'IN' | 'OUT';
 export class InventoryMovementsComponent implements OnInit {
   // Filter by movement type
   public selectedTypeFilter: MovementFilter = 'All';
+  public searchText: string = '';
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -92,8 +93,15 @@ export class InventoryMovementsComponent implements OnInit {
     this.onSelectTypeChange(order[(idx + 1) % order.length]);
   }
 
+  onSearchChange(text: string): void {
+    this.searchText = text;
+    this.currentPage = 1;
+    this.applyAllFilters();
+  }
+
   onReset(): void {
     this.selectedTypeFilter = 'All';
+    this.searchText = '';
     this.pageSize = this.pageSizeOptions[0];
     this.currentPage = 1;
     this.applyAllFilters();
@@ -131,11 +139,23 @@ export class InventoryMovementsComponent implements OnInit {
 
   /* ------------------- Core filtering + pagination ------------------- */
   private applyAllFilters(): void {
-    this.filteredMovements = this.applyTypeFilter(
+    let list = this.applyTypeFilter(
       this.allMovements,
       this.selectedTypeFilter
     );
+
+    if (this.searchText.trim()) {
+      const q = this.searchText.trim().toLowerCase();
+      list = list.filter(m =>
+        (m.reference || '').toLowerCase().includes(q) ||
+        (this.getItemName(m.itemId) || '').toLowerCase().includes(q) ||
+        (m.reason || '').toLowerCase().includes(q)
+      );
+    }
+
+    this.filteredMovements = list;
     this.updatePagedMovements();
+    this.cdr.markForCheck();
   }
 
   private applyTypeFilter(

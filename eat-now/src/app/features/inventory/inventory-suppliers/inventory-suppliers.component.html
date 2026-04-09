@@ -7,28 +7,35 @@
         Suppliers Details
       </p>
 
-      <div class="page-header-actions d-flex align-items-center gap-3">
-        <!-- Filter & Reset buttons -->
-        <div class="d-flex gap-3">
-          <button type="button"
-            class="btn btn-secondary btn-sm d-inline-flex align-items-center justify-content-center gap-2"
-            (click)="onFilter()">
-            <i class="bi bi-funnel"></i>
-            <span class="btn-text f-12-m">
-              Filter ({{ selectedStatusFilter }})
-            </span>
+      <div class="page-header-actions d-flex align-items-center gap-2">
+        <!-- Quick Search -->
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
+          <mat-icon matPrefix class="text-muted">search</mat-icon>
+          <input matInput placeholder="Search suppliers by name, phone or email..." 
+            [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
+          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearchChange('')">
+            <mat-icon>close</mat-icon>
           </button>
-          <button type="button"
-            class="btn btn-secondary btn-sm d-inline-flex align-items-center justify-content-center gap-2"
-            (click)="onReset()">
-            <i class="bi bi-arrow-counterclockwise"></i>
-            <span class="btn-text f-12-m">Reset</span>
-          </button>
-        </div>
+        </mat-form-field>
 
-        <!-- Add New Supplier button -->
-        <button type="button"
-          class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center gap-2"
+        <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearchChange(searchText)"
+          class="search-execute-btn">
+          Search
+        </button>
+
+        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-12-m">Reset</span>
+        </button>
+
+        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="onFilter()">
+          <i class="bi bi-funnel"></i>
+          <span class="btn-text f-12-m">Filter {{ selectedStatusFilter !== 'All' ? '(' + selectedStatusFilter + ')' : '' }}</span>
+        </button>
+
+        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onAddNewSupplier()">
           <i class="bi bi-plus-circle"></i>
           <span class="btn-text-primary f-14-m">Add Supplier</span>

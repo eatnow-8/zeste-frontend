@@ -15,6 +15,9 @@ export enum APIPath {
     UAM_ROLES_UPDATE = "/roles/update",
     UAM_ROLES_INQUIRY = "/roles/inquiry",
     UAM_PRIVILEGES_GET_ALL = "/privileges/get-all",
+    UAM_PRIVILEGES_SEARCH = "/privileges/inquiry",
+    UAM_ROLES_SEARCH = "/roles/search",
+    UAM_USERS_SEARCH = "/users/search",
 
     // Client Onboarding - Zeste Core
     CLIENT_ONBOARDING_CREATE = "/zestecore/onboarding/create",
@@ -23,6 +26,7 @@ export enum APIPath {
     CLIENT_ONBOARDING_UPLOAD_PHOTOS = "/zestecore/onboarding/upload-photos",
     CLIENT_ONBOARDING_UPLOAD_DOCUMENT = "/zestecore/onboarding/upload-document",
     CLIENT_ONBOARDING_GET_ALL = "/zestecore/onboarding/all",
+    CLIENT_ONBOARDING_SEARCH = "/zestecore/onboarding/search",
 
     // CATEGORY
     CREATE_CATEGORY = "/zestecore/category/save",

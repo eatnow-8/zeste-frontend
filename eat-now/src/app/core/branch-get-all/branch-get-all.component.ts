@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRe
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -16,6 +17,11 @@ import { PreferenceService } from '../../common-library/services/preference.serv
 import { BranchData } from '../../common-library/models/branch.models';
 import { ConfirmService } from '../../shared/services/confirm.service';
 import { MaskPipe } from '../../shared/pipes/mask.pipe';
+import {
+    SearchFilterDialogComponent,
+    SearchFilterDialogData,
+    FilterField
+} from '../../shared/search-filter-dialog/search-filter-dialog.component';
 
 @Component({
     selector: 'app-branch-get-all',
@@ -32,12 +38,13 @@ import { MaskPipe } from '../../shared/pipes/mask.pipe';
         MatTableModule,
         MatProgressSpinnerModule,
         MatTooltipModule,
+        MatDialogModule,
         MaskPipe
     ]
 })
 export class BranchGetAllComponent implements OnInit, OnDestroy {
 
-    selectedStatusFilter: 'All' | 'Active' | 'Inactive' = 'All';
+    activeFilters: Record<string, any> = {};
     searchText = '';
 
     pageSizeOptions: number[] = [5, 10, 25];
@@ -54,8 +61,27 @@ export class BranchGetAllComponent implements OnInit, OnDestroy {
     private destroy$ = new Subject<void>();
     private searchSubject = new Subject<string>();
 
+    private readonly filterFields: FilterField[] = [
+        {
+            key: 'hostelType', label: 'Hostel Type', type: 'select', icon: 'bi-gender-ambiguous',
+            options: [
+                { value: 'BOYS', label: 'Boys' },
+                { value: 'GIRLS', label: 'Girls' },
+                { value: 'COED', label: 'Co-Ed' }
+            ]
+        },
+        {
+            key: 'status', label: 'Status', type: 'select', icon: 'bi-circle-half',
+            options: [
+                { value: 'active', label: 'Active' },
+                { value: 'inactive', label: 'Inactive' }
+            ]
+        }
+    ];
+
     constructor(
         public router: Router,
+        private dialog: MatDialog,
         private branchService: BranchService,
         private preferenceService: PreferenceService,
         private confirmService: ConfirmService,
@@ -125,12 +151,14 @@ export class BranchGetAllComponent implements OnInit, OnDestroy {
     get filteredBranches(): BranchData[] {
         let items = this.branches;
 
-        if (this.selectedStatusFilter !== 'All') {
-            items = items.filter(b =>
-                (this.selectedStatusFilter === 'Active'
-                    ? b.status?.toLowerCase() === 'active'
-                    : b.status?.toLowerCase() !== 'active')
-            );
+        const statusFilter = this.activeFilters['status'];
+        if (statusFilter) {
+            items = items.filter(b => b.status?.toLowerCase() === statusFilter.toLowerCase());
+        }
+
+        const typeFilter = this.activeFilters['hostelType'];
+        if (typeFilter) {
+            items = items.filter(b => b.hostelType?.toUpperCase() === typeFilter.toUpperCase());
         }
 
         const q = this.searchText.trim().toLowerCase();
@@ -143,19 +171,43 @@ export class BranchGetAllComponent implements OnInit, OnDestroy {
         );
     }
 
+    get hasActiveFilters(): boolean {
+        return Object.keys(this.activeFilters).length > 0;
+    }
+
     onSearchChange(text: string): void {
         this.searchSubject.next(text);
     }
 
     onFilter(): void {
-        const order: Array<'All' | 'Active' | 'Inactive'> = ['All', 'Active', 'Inactive'];
-        const idx = order.indexOf(this.selectedStatusFilter);
-        this.selectedStatusFilter = order[(idx + 1) % order.length];
-        this.cdr.markForCheck();
+        const data: SearchFilterDialogData = {
+            title: 'Filter Branches',
+            fields: this.filterFields,
+            currentFilters: { ...this.activeFilters }
+        };
+
+        const dialogRef = this.dialog.open(SearchFilterDialogComponent, {
+            width: '420px',
+            maxWidth: '100vw',
+            height: '100vh',
+            position: { right: '0', top: '0' },
+            panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+            backdropClass: 'cdk-overlay-dark-backdrop',
+            hasBackdrop: true,
+            disableClose: false,
+            autoFocus: false,
+            data
+        });
+
+        dialogRef.afterClosed().subscribe((result: Record<string, any> | null) => {
+            if (result === null) return;
+            this.activeFilters = result;
+            this.cdr.markForCheck();
+        });
     }
 
     onReset(): void {
-        this.selectedStatusFilter = 'All';
+        this.activeFilters = {};
         this.searchText = '';
         this.pageSize = this.pageSizeOptions[0];
         this.currentPage = 1;

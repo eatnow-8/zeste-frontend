@@ -1,0 +1,56 @@
+<div class="filter-panel shadow-sm">
+  <!-- Header -->
+  <div class="filter-header">
+    <div class="header-main">
+      <h2 class="filter-title">Filter By</h2>
+      <p class="filter-subtitle f-12-r text-muted">Refine your results</p>
+    </div>
+    <button type="button" class="filter-close-btn" (click)="onCancel()" aria-label="Close filters">
+      <i class="bi bi-x"></i>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="filter-body">
+    <form [formGroup]="filterForm" class="filter-form">
+      <div *ngFor="let field of data.fields" class="field-container">
+        <label [for]="field.key" class="field-label f-12-m text-high-contrast">
+          <i *ngIf="field.icon" [class]="'bi ' + field.icon + ' field-icon'"></i>
+          {{ field.label }}
+        </label>
+
+        <!-- Text / Number field -->
+        <div class="input-wrapper" *ngIf="field.type === 'text' || field.type === 'number'">
+          <input
+            [id]="field.key"
+            [type]="field.type === 'number' ? 'number' : 'text'"
+            class="filter-input-modern f-14-r"
+            [formControlName]="field.key"
+            [placeholder]="field.placeholder || 'Enter ' + field.label"
+          />
+        </div>
+
+        <!-- Select field -->
+        <div class="input-wrapper" *ngIf="field.type === 'select'">
+          <select [id]="field.key" class="filter-select-modern f-14-r" [formControlName]="field.key">
+            <option value="">All</option>
+            <option *ngFor="let opt of field.options" [value]="opt.value">
+              {{ opt.label }}
+            </option>
+          </select>
+          <i class="bi bi-chevron-down select-chevron"></i>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Footer -->
+  <div class="filter-footer-modern">
+    <button type="button" class="filter-btn-clear-modern f-14-m" (click)="onClearAll()">
+      <i class="bi bi-arrow-counterclockwise me-1"></i> Clear
+    </button>
+    <button type="button" class="filter-btn-apply-modern f-14-m" (click)="onApply()">
+      Apply Filters
+    </button>
+  </div>
+</div>

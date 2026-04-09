@@ -47,6 +47,7 @@ export interface PurchaseOrder {
 export class InventoryPurchaseOrdersComponent implements OnInit {
   // Toolbar filters
   public selectedStatusFilter: PurchaseOrderFilter = 'All';
+  public searchText: string = '';
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -222,8 +223,15 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
     this.onSelectStatusChange(order[(idx + 1) % order.length]);
   }
 
+  onSearchChange(text: string): void {
+    this.searchText = text;
+    this.currentPage = 1;
+    this.applyAllFilters();
+  }
+
   onReset(): void {
     this.selectedStatusFilter = 'All';
+    this.searchText = '';
     this.pageSize = this.pageSizeOptions[0];
     this.currentPage = 1;
     this.applyAllFilters();
@@ -265,10 +273,20 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
 
   /* ------------------- Core filtering + pagination ------------------- */
   private applyAllFilters(): void {
-    this.filteredOrders = this.applyStatusFilter(
+    let list = this.applyStatusFilter(
       this.allOrders,
       this.selectedStatusFilter
     );
+
+    if (this.searchText.trim()) {
+      const q = this.searchText.trim().toLowerCase();
+      list = list.filter(o =>
+        (o.orderNumber || '').toLowerCase().includes(q) ||
+        (this.getSupplierName(o.supplierId) || '').toLowerCase().includes(q)
+      );
+    }
+
+    this.filteredOrders = list;
     this.updatePagedOrders();
     this.cdr.markForCheck();
   }

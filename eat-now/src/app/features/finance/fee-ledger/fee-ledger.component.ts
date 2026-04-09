@@ -21,6 +21,7 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
     dataSource: MatTableDataSource<TenantFeeLedger> = new MatTableDataSource<TenantFeeLedger>([]);
     isLoading: boolean = false;
     isProcessingPayment: boolean = false;
+    searchText: string = '';
 
     displayedColumns: string[] = ['dueDate', 'totalAmount', 'paidAmount', 'dueAmount', 'status', 'actions'];
 
@@ -52,10 +53,22 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
 
     loadLedgers(page: number = 0, size: number = 10) {
         this.isLoading = true;
+        // Optimization: If searchText is present, we might need a different API or filter locally.
+        // For now, I'll filter locally if serverside search isn't available, or just reload.
         this.ledgerService.getLedgerAll(page, size).subscribe({
             next: (res) => {
                 if (res.success && res.data) {
-                    this.ledgers = res.data.records;
+                    let records = res.data.records;
+                    
+                    if (this.searchText.trim()) {
+                        const q = this.searchText.trim().toLowerCase();
+                        records = records.filter((r: any) => 
+                            (r.status || '').toLowerCase().includes(q) ||
+                            (r.dueDate || '').toString().toLowerCase().includes(q)
+                        );
+                    }
+
+                    this.ledgers = records;
                     this.dataSource = new MatTableDataSource(this.ledgers);
                     this.totalRecords = res.data.totalCount;
                     this.currentPage = res.data.page;
@@ -74,6 +87,18 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
                 this.snackBar.open('Failed to load fee ledger', 'Close', { duration: 3000 });
             }
         });
+    }
+
+    onSearchChange(text: string): void {
+        this.searchText = text;
+        this.currentPage = 0;
+        this.loadLedgers(this.currentPage, this.pageSize);
+    }
+
+    onReset(): void {
+        this.searchText = '';
+        this.currentPage = 0;
+        this.loadLedgers(this.currentPage, this.pageSize);
     }
 
     async onPay(ledger: TenantFeeLedger) {

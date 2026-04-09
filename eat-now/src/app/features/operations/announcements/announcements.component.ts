@@ -24,6 +24,13 @@ import {
 import { AnnouncementsService } from '../../../shared/services/announcements.service';
 import { AnnouncementsModalComponent } from '../announcements-modal/announcements-modal.component';
 import { ConfirmService } from '../../../shared/services/confirm.service';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import {
+  SearchFilterDialogComponent,
+  SearchFilterDialogData,
+  FilterField
+} from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 
 /** Custom labels: "Rows per page" + "Showing 1 to 5 of 7 entries" */
 export class AnnouncementPaginatorIntl extends MatPaginatorIntl {
@@ -76,6 +83,7 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
   selectedPriority: Priority | '' = '';
   selectedStatus: boolean | '' = '';
   searchTerm: string = '';
+  private searchSubject = new Subject<string>();
 
   // Stats
   stats = {
@@ -137,6 +145,48 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
+  private readonly filterFields: FilterField[] = [
+    { key: 'searchTerm', label: 'Title / Message', type: 'text', placeholder: 'e.g. outage', icon: 'bi-search' },
+    {
+      key: 'type',
+      label: 'Type',
+      type: 'select',
+      options: [
+        { value: AnnouncementType.GENERAL, label: 'General' },
+        { value: AnnouncementType.MAINTENANCE, label: 'Maintenance' },
+        { value: AnnouncementType.EMERGENCY, label: 'Emergency' },
+        { value: AnnouncementType.EVENT, label: 'Event' },
+        { value: AnnouncementType.PAYMENT, label: 'Payment' },
+        { value: AnnouncementType.RULES, label: 'Rules' }
+      ],
+      icon: 'bi-grid'
+    },
+    {
+      key: 'priority',
+      label: 'Priority',
+      type: 'select',
+      options: [
+        { value: Priority.LOW, label: 'Low' },
+        { value: Priority.MEDIUM, label: 'Medium' },
+        { value: Priority.HIGH, label: 'High' },
+        { value: Priority.URGENT, label: 'Urgent' }
+      ],
+      icon: 'bi-flag'
+    },
+    {
+      key: 'isActive',
+      label: 'Status',
+      type: 'select',
+      options: [
+        { value: 'true', label: 'Active' },
+        { value: 'false', label: 'Inactive' }
+      ],
+      icon: 'bi-check-circle'
+    }
+  ];
+
+  public activeFilters: Record<string, any> = {};
+
   constructor(
     private announcementService: AnnouncementsService,
     private dialog: MatDialog,
@@ -146,6 +196,13 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
   ) { }
 
   ngOnInit(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe(text => {
+      this.searchTerm = text;
+      this.loadAnnouncements();
+    });
     this.loadAnnouncements();
   }
 
@@ -154,6 +211,10 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
       this.dataSource.paginator = this.paginator;
       this.dataSource.sort = this.sort;
     }
+  }
+
+  onSearchChange(text: string): void {
+    this.searchSubject.next(text);
   }
 
   loadAnnouncements(): void {
@@ -411,10 +472,40 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
   }
 
   onFilter(): void {
-    // Placeholder for filter logic or modal
-    console.log('Filter clicked');
-    // For now, we can just reload or maybe toggle a simple filter if needed
-    // logic similar to applyFilter but maybe triggered differently
+    const data: SearchFilterDialogData = {
+      title: 'Filter Announcements',
+      fields: this.filterFields,
+      currentFilters: { ...this.activeFilters }
+    };
+
+    const dialogRef = this.dialog.open(SearchFilterDialogComponent, {
+      width: '420px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      hasBackdrop: true,
+      disableClose: false,
+      autoFocus: false,
+      data
+    });
+
+    dialogRef.afterClosed().subscribe((result: Record<string, any> | null) => {
+      if (result === null) return; // cancelled
+      this.activeFilters = result;
+      
+      this.selectedType = result['type'] || '';
+      this.selectedPriority = result['priority'] || '';
+      this.selectedStatus = result['isActive'] !== undefined ? (result['isActive'] === 'true') : '';
+      this.searchTerm = result['searchTerm'] || '';
+
+      this.loadAnnouncements();
+    });
+  }
+
+  get hasActiveFilters(): boolean {
+    return Object.keys(this.activeFilters).length > 0;
   }
 
   onReset(): void {

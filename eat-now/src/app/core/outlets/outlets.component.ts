@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
 import { takeUntil, finalize, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { ClientOnboardingService } from '../outlet-onboarding/services/client-onboarding.service';
@@ -8,8 +8,6 @@ import { ClientOnboardingResponseData } from '../outlet-onboarding/models/onboar
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ConfirmService } from '../../shared/services/confirm.service';
 import { LoginService } from '../../auth/login.service';
-
-
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -18,6 +16,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import {
+  SearchFilterDialogComponent,
+  SearchFilterDialogData,
+  FilterField
+} from '../../shared/search-filter-dialog/search-filter-dialog.component';
 
 @Component({
   selector: 'app-outlets',
@@ -33,14 +36,15 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     MatIconModule,
     MatTableModule,
     MatProgressSpinnerModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatDialogModule
   ]
 })
 export class OutletsComponent implements OnInit, OnDestroy {
 
   // Toolbar filters
-  public selectedStatusFilter: 'All' | 'Active' | 'Inactive' = 'All';
   public searchText: string = '';
+  public activeFilters: Record<string, any> = {};
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -57,6 +61,19 @@ export class OutletsComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private searchSubject = new Subject<string>();
 
+  private readonly filterFields: FilterField[] = [
+    { key: 'hostelName', label: 'Hostel Name', type: 'text', placeholder: 'e.g. Sunrise PG', icon: 'bi-building' },
+    {
+      key: 'hostelType', label: 'Hostel Type', type: 'select', icon: 'bi-gender-ambiguous',
+      options: [
+        { value: 'BOYS', label: 'Boys' },
+        { value: 'GIRLS', label: 'Girls' },
+        { value: 'COED', label: 'Co-Ed' }
+      ]
+    },
+    { key: 'city', label: 'City', type: 'text', placeholder: 'e.g. Hyderabad', icon: 'bi-geo-alt' }
+  ];
+
   constructor(
     private dialog: MatDialog,
     public router: Router,
@@ -65,7 +82,6 @@ export class OutletsComponent implements OnInit, OnDestroy {
     private confirmService: ConfirmService,
     private loginService: LoginService,
     private cdr: ChangeDetectorRef
-
   ) { }
 
   ngOnInit(): void {
@@ -88,39 +104,39 @@ export class OutletsComponent implements OnInit, OnDestroy {
   /* -------------------  Data Loading  ------------------- */
   loadOnboardings(): void {
     this.loading = true;
+    this.cdr.markForCheck();
 
-    const request = {
-      page: this.currentPage - 1, // API is 0-indexed
-      size: this.pageSize
-    };
+    const page = this.currentPage - 1;
+    const hasFilters = Object.keys(this.activeFilters).length > 0;
 
-    this.onboardingService.getAllOnboardings(request)
-      .pipe(
-        takeUntil(this.destroy$),
-        finalize(() => this.loading = false)
-      )
-      .subscribe({
-        next: (response) => {
-          if (response.success && response.data) {
-            console.log('Outlets loaded:', response.data);
-            // Assign a new array reference to trigger OnPush change detection
-            this.onboardings = [...(response.data.records || [])];
-            this.totalItems = response.data.totalCount || 0;
-            // Calculate total pages manually if not provided by backend
-            this.totalPages = Math.ceil(this.totalItems / this.pageSize) || 1;
-            this.cdr.markForCheck();
-          } else {
-            this.snackBar.open(response.message || 'Failed to load hostels', 'Close', { duration: 3000 });
-          }
-        },
-        error: (err) => {
-          this.snackBar.open('Error loading hostels. Please try again.', 'Close', { duration: 3000 });
-          console.error('Outlets load error:', err);
+    const request$ = hasFilters
+      ? this.onboardingService.searchOnboardings(this.activeFilters, page, this.pageSize)
+      : this.onboardingService.getAllOnboardings({ page, size: this.pageSize });
+
+    request$.pipe(
+      takeUntil(this.destroy$),
+      finalize(() => {
+        this.loading = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.onboardings = [...(response.data.records || [])];
+          this.totalItems = response.data.totalCount || 0;
+          this.totalPages = Math.ceil(this.totalItems / this.pageSize) || 1;
+          this.cdr.markForCheck();
+        } else {
+          this.snackBar.open(response.message || 'Failed to load hostels', 'Close', { duration: 3000 });
         }
-      });
+      },
+      error: () => {
+        this.snackBar.open('Error loading hostels. Please try again.', 'Close', { duration: 3000 });
+      }
+    });
   }
 
-  /* -------------------  Search  ------------------- */
+  /* -------------------  Search (client-side quick filter)  ------------------- */
   get filteredOnboardings(): ClientOnboardingResponseData[] {
     const q = this.searchText.trim().toLowerCase();
     if (!q) return this.onboardings;
@@ -133,6 +149,10 @@ export class OutletsComponent implements OnInit, OnDestroy {
 
   onSearchChange(text: string): void {
     this.searchSubject.next(text);
+  }
+
+  get hasActiveFilters(): boolean {
+    return Object.keys(this.activeFilters).length > 0;
   }
 
   /* -------------------  Pagination getters  ------------------- */
@@ -161,20 +181,37 @@ export class OutletsComponent implements OnInit, OnDestroy {
   }
 
   /* -------------------  UI Actions  ------------------- */
-  onSelectStatusChange(value: 'All' | 'Active' | 'Inactive'): void {
-    this.selectedStatusFilter = value;
-    this.currentPage = 1;
-    this.loadOnboardings(); // API should support filtering, if not we filter client-side
-  }
-
   onFilter(): void {
-    const order: Array<'All' | 'Active' | 'Inactive'> = ['All', 'Active', 'Inactive'];
-    const idx = order.indexOf(this.selectedStatusFilter);
-    this.onSelectStatusChange(order[(idx + 1) % order.length]);
+    const data: SearchFilterDialogData = {
+      title: 'Filter Hostels',
+      fields: this.filterFields,
+      currentFilters: { ...this.activeFilters }
+    };
+
+    const dialogRef = this.dialog.open(SearchFilterDialogComponent, {
+      width: '420px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      hasBackdrop: true,
+      disableClose: false,
+      autoFocus: false,
+      data
+    });
+
+    dialogRef.afterClosed().subscribe((result: Record<string, any> | null) => {
+      if (result === null) return;
+      this.activeFilters = result;
+      this.currentPage = 1;
+      this.loadOnboardings();
+    });
   }
 
   onReset(): void {
-    this.selectedStatusFilter = 'All';
+    this.activeFilters = {};
+    this.searchText = '';
     this.pageSize = this.pageSizeOptions[0];
     this.currentPage = 1;
     this.loadOnboardings();
@@ -220,14 +257,12 @@ export class OutletsComponent implements OnInit, OnDestroy {
   }
 
   onEditRoom(item: ClientOnboardingResponseData): void {
-    // Navigate with ID for editing (if supported by onboarding component)
     this.router.navigate(['/core/outlet-onboarding'], { queryParams: { id: item.id } });
   }
 
   onDeleteRoom(item: ClientOnboardingResponseData): void {
     this.confirmService.confirmDelete(item.hostelName ?? '').subscribe(confirmed => {
       if (confirmed) {
-        // API call to delete (not yet implemented in service, so just showing feedback)
         this.snackBar.open('Delete functionality coming soon', 'Close', { duration: 2000 });
       }
     });

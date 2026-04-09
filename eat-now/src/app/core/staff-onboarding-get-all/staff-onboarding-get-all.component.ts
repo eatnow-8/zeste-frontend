@@ -4,6 +4,7 @@ import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,8 +14,12 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { StaffService, StaffMember } from '../staff-onboarding/services/staff.service';
 import { ApiService } from '../../common-library/services/api.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import {
+  SearchFilterDialogComponent,
+  SearchFilterDialogData,
+  FilterField
+} from '../../shared/search-filter-dialog/search-filter-dialog.component';
 
-type StaffStatus = 'Active' | 'Inactive' | 'On Leave' | 'Terminated';
 
 @Component({
   selector: 'app-staff-onboarding-get-all',
@@ -30,16 +35,27 @@ type StaffStatus = 'Active' | 'Inactive' | 'On Leave' | 'Terminated';
     MatIconModule,
     MatTableModule,
     MatTooltipModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatDialogModule
   ]
 })
 export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
 
-  // Toolbar filter
-  public selectedStatusFilter: 'All' | StaffStatus = 'All';
+  public activeFilters: Record<string, any> = {};
   public searchText: string = '';
 
   private searchSubject = new Subject<string>();
+
+  private readonly filterFields: FilterField[] = [
+    { key: 'role', label: 'Role', type: 'text', placeholder: 'e.g. Cook', icon: 'bi-person-badge' },
+    {
+      key: 'shiftType', label: 'Shift', type: 'select', icon: 'bi-clock',
+      options: [
+        { value: 'DAY', label: 'Day' },
+        { value: 'NIGHT', label: 'Night' }
+      ]
+    }
+  ];
 
   // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
@@ -55,6 +71,7 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
   constructor(
     private staffService: StaffService,
     private apiService: ApiService,
+    private dialog: MatDialog,
     public router: Router,
     private confirmService: ConfirmService,
     private cdr: ChangeDetectorRef
@@ -77,7 +94,12 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
 
   loadStaff(): void {
     this.isLoading = true;
-    this.staffService.getAllStaff(this.currentPage - 1, this.pageSize).subscribe({
+    const hasFilters = Object.keys(this.activeFilters).length > 0;
+    const request$ = hasFilters
+      ? this.staffService.searchStaff(this.activeFilters, this.currentPage - 1, this.pageSize)
+      : this.staffService.getAllStaff(this.currentPage - 1, this.pageSize);
+
+    request$.subscribe({
       next: (res) => {
         this.isLoading = false;
         if (res.success && res.data) {
@@ -136,28 +158,41 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
 
   /* -------------------  Filter / Toolbar actions  ------------------- */
 
-  onSelectStatusChange(value: 'All' | StaffStatus): void {
-    this.selectedStatusFilter = value;
-    this.currentPage = 1;
-    // For demo, we just reload all. Ideally send filter to searchStaff
-    this.loadStaff();
+  get hasActiveFilters(): boolean {
+    return Object.keys(this.activeFilters).length > 0;
   }
 
-  // Demo: clicking Filter cycles through statuses
   onFilter(): void {
-    const order: Array<'All' | StaffStatus> = [
-      'All',
-      'Active',
-      'Inactive',
-      'On Leave',
-      'Terminated'
-    ];
-    const idx = order.indexOf(this.selectedStatusFilter);
-    this.onSelectStatusChange(order[(idx + 1) % order.length]);
+    const data: SearchFilterDialogData = {
+      title: 'Filter Staff',
+      fields: this.filterFields,
+      currentFilters: { ...this.activeFilters }
+    };
+
+    const dialogRef = this.dialog.open(SearchFilterDialogComponent, {
+      width: '420px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      hasBackdrop: true,
+      disableClose: false,
+      autoFocus: false,
+      data
+    });
+
+    dialogRef.afterClosed().subscribe((result: Record<string, any> | null) => {
+      if (result === null) return;
+      this.activeFilters = result;
+      this.currentPage = 1;
+      this.loadStaff();
+    });
   }
 
   onReset(): void {
-    this.selectedStatusFilter = 'All';
+    this.activeFilters = {};
+    this.searchText = '';
     this.pageSize = this.pageSizeOptions[0];
     this.currentPage = 1;
     this.loadStaff();
