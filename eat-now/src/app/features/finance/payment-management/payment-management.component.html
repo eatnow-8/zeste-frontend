@@ -1,12 +1,28 @@
-<!-- payment-list.component.html -->
 <div class="page-container">
+  <!-- Standardized Heading Card -->
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-credit-card-fill"></i>
+      </div>
+      <div class="heading-content">
+        <h1 class="heading-title">Payment Transactions</h1>
+        <p class="heading-subtitle">Monitor and record all tenant rent payments and security deposits.</p>
+      </div>
+      <div class="heading-actions">
+        <!-- Desktop Add Button -->
+        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+          (click)="onAddNewPayment()">
+          <i class="bi bi-plus-circle"></i>
+          <span class="btn-text-primary f-14-m">Add New Payment</span>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
   <section class="case-card">
     <!-- Header & Toolbar – Desktop only -->
-    <div class="page-header d-none d-md-flex align-items-center justify-content-between mb-3">
-      <p class="page-header-title mb-0 f-18-m text-high-contrast">
-        Payment Details
-      </p>
-
+    <div class="page-header d-none d-md-flex align-items-center">
       <div class="page-header-actions d-flex align-items-center gap-2">
         <!-- Quick Search -->
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
@@ -44,29 +60,21 @@
         </button>
 
         <mat-menu #uploadMenu="matMenu" class="upload-dropdown-menu">
-          <button mat-menu-item (click)="onExportCsv()">
-            <i class="bi bi-filetype-csv me-2 text-success"></i>
-            <span>CSV</span>
-          </button>
-          <button mat-menu-item (click)="onExportExcel()">
-            <i class="bi bi-file-earmark-excel me-2 text-success"></i>
-            <span>Excel</span>
-          </button>
-          <button mat-menu-item (click)="onExportPdf()">
-            <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>
-            <span>PDF</span>
-          </button>
+            <button mat-menu-item (click)="onExportCsv()">
+                <i class="bi bi-filetype-csv me-2 text-success"></i>
+                <span>CSV</span>
+            </button>
+            <button mat-menu-item (click)="onExportExcel()">
+                <i class="bi bi-file-earmark-excel me-2 text-success"></i>
+                <span>Excel</span>
+            </button>
+            <button mat-menu-item (click)="onExportPdf()">
+                <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>
+                <span>PDF</span>
+            </button>
         </mat-menu>
-
-        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onAddNewPayment()">
-          <i class="bi bi-plus-circle"></i>
-          <span class="btn-text-primary f-14-m">Add Payment</span>
-        </button>
       </div>
     </div>
-
-    <!-- Mobile Header -->
     <div class="mobile-page-header d-flex d-md-none flex-column">
       <div class="mobile-header-top">
         <h2 class="mobile-title">Payments</h2>

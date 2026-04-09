@@ -1,12 +1,28 @@
 <div class="page-container announcements-page">
-  <!-- Header Section -->
-  <section class="case-card mb-4">
-    <div class="page-header no-border d-none d-md-flex align-items-center justify-content-between">
-      <div class="page-header-title">
-        <h1 class="page-title mb-0 f-18-m text-high-contrast">Announcements</h1>
-        <p class="subtitle f-12-r-07 text-muted mb-0">Manage and send announcements to tenants</p>
+  <!-- Standardized Heading Card -->
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-megaphone-fill"></i>
       </div>
+      <div class="heading-content">
+        <h1 class="heading-title">Announcements</h1>
+        <p class="heading-subtitle">Send and manage platform-wide notifications and updates.</p>
+      </div>
+      <div class="heading-actions">
+        <!-- Desktop Add Button -->
+        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+          (click)="openCreateDialog()">
+          <i class="bi bi-plus-circle"></i>
+          <span class="btn-text-primary f-14-m">Create Announcement</span>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
 
+  <!-- Filter Bar -->
+  <section class="case-card mb-4" style="background: transparent; border: none; box-shadow: none; padding: 0;">
+    <div class="page-header d-none d-md-flex align-items-center justify-content-end">
       <div class="page-header-actions d-flex align-items-center gap-2">
         <!-- Quick Search -->
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
@@ -35,12 +51,6 @@
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
           <span class="btn-text f-12-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
-        </button>
-
-        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 ms-2"
-          (click)="openCreateDialog()">
-          <i class="bi bi-plus-circle"></i>
-          <span class="btn-text-primary f-14-m ms-1">Create Announcement</span>
         </button>
       </div>
     </div>

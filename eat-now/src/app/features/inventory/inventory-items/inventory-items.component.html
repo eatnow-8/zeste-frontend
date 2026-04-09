@@ -1,12 +1,28 @@
-<!-- inventory-item-list.component.html -->
 <div class="page-container">
+  <!-- Standardized Heading Card -->
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-archive-fill"></i>
+      </div>
+      <div class="heading-content">
+        <h1 class="heading-title">Inventory Items</h1>
+        <p class="heading-subtitle">Manage your hostel stock, categories, and tracking.</p>
+      </div>
+      <div class="heading-actions">
+        <!-- Desktop Add Button -->
+        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+          (click)="onAddNewItem()">
+          <i class="bi bi-plus-circle"></i>
+          <span class="btn-text-primary f-14-m">Add New Item</span>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
   <section class="case-card">
     <!-- Header & Toolbar – Desktop only -->
-    <div class="page-header d-none d-md-flex align-items-center justify-content-between mb-4">
-      <p class="page-header-title mb-0 f-18-m text-high-contrast">
-        Inventory Item Details
-      </p>
-
+    <div class="page-header d-none d-md-flex align-items-center">
       <div class="page-header-actions d-flex align-items-center gap-2">
         <!-- Quick Search -->
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
@@ -53,12 +69,6 @@
             <span class="btn-text f-12-m">PDF</span>
           </button>
         </div>
-
-        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onAddNewItem()">
-          <i class="bi bi-plus-circle"></i>
-          <span class="btn-text-primary f-14-m">Add Item</span>
-        </button>
       </div>
     </div>
 

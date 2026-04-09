@@ -1,12 +1,28 @@
-<!-- purchase-order-list.component.html -->
 <div class="page-container">
+  <!-- Standardized Heading Card -->
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-cart-check-fill"></i>
+      </div>
+      <div class="heading-content">
+        <h1 class="heading-title">Purchase Orders</h1>
+        <p class="heading-subtitle">Create and track inventory purchase orders from your suppliers.</p>
+      </div>
+      <div class="heading-actions">
+        <!-- Desktop Add Button -->
+        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+          (click)="onAddNewOrder()">
+          <i class="bi bi-plus-circle"></i>
+          <span class="btn-text-primary f-14-m">Add New Order</span>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
   <section class="case-card">
     <!-- Header & Toolbar -->
-    <div class="page-header d-none d-md-flex align-items-center justify-content-between mb-4">
-      <p class="page-header-title mb-0 f-18-m text-high-contrast">
-        Purchase Order Details
-      </p>
-
+    <div class="page-header d-none d-md-flex align-items-center">
       <div class="page-header-actions d-flex align-items-center gap-2">
         <!-- Quick Search -->
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
@@ -33,12 +49,6 @@
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
           <span class="btn-text f-12-m">Filter {{ selectedStatusFilter !== 'All' ? '(' + selectedStatusFilter + ')' : '' }}</span>
-        </button>
-
-        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onAddNewOrder()">
-          <i class="bi bi-plus-circle"></i>
-          <span class="btn-text-primary f-14-m">Add Order</span>
         </button>
       </div>
     </div>

@@ -1,12 +1,28 @@
-<!-- expenses-list.component.html -->
 <div class="page-container">
+  <!-- Standardized Heading Card -->
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-cash-coin"></i>
+      </div>
+      <div class="heading-content">
+        <h1 class="heading-title">Expense Management</h1>
+        <p class="heading-subtitle">Track and manage your hostel expenses, utilities and maintenance costs.</p>
+      </div>
+      <div class="heading-actions">
+        <!-- Desktop Add Button -->
+        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+          (click)="onAddNewExpenses()">
+          <i class="bi bi-plus-circle"></i>
+          <span class="btn-text-primary f-14-m">Add New Expense</span>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
   <section class="case-card">
     <!-- Header & Toolbar – Desktop only -->
-    <div class="page-header d-none d-md-flex align-items-center justify-content-between mb-3">
-      <p class="page-header-title mb-0 f-18-m text-high-contrast">
-        Expenses Details
-      </p>
-
+    <div class="page-header d-none d-md-flex align-items-center">
       <div class="page-header-actions d-flex align-items-center gap-2">
         <!-- Quick Search -->
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
@@ -33,12 +49,6 @@
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
           <span class="btn-text f-12-m">Filter {{ selectedCategoryFilter !== 'All' ? '(' + selectedCategoryFilter + ')' : '' }}</span>
-        </button>
-
-        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onAddNewExpenses()">
-          <i class="bi bi-plus-circle"></i>
-          <span class="btn-text-primary f-14-m">Add Expense</span>
         </button>
       </div>
     </div>

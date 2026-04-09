@@ -1,12 +1,26 @@
 <div class="page-container billing-history-page">
-    <!-- Header & Summary Section -->
-    <!-- Header Section -->
-    <section class="case-card mb-4">
-        <div class="page-header no-border d-none d-md-flex align-items-center justify-content-between">
-            <p class="page-header-title mb-0 f-18-m text-high-contrast">
-                Subscription Billing History
-            </p>
+    <!-- Standardized Heading Card -->
+    <mat-card class="heading-card">
+        <mat-card-content>
+            <div class="heading-icon-wrapper">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div class="heading-content">
+                <h1 class="heading-title">Billing History</h1>
+                <p class="heading-subtitle">View and management your plan subscription and payment history.</p>
+            </div>
+            <div class="heading-actions">
+                <button mat-stroked-button class="btn btn-secondary btn-sm d-none d-md-inline-flex align-items-center gap-2">
+                    <i class="bi bi-download"></i>
+                    <span class="btn-text f-12-m">Export CSV</span>
+                </button>
+            </div>
+        </mat-card-content>
+    </mat-card>
 
+    <!-- Filter Bar -->
+    <section class="case-card mb-4" style="background: transparent; border: none; box-shadow: none; padding: 0;">
+        <div class="page-header d-none d-md-flex align-items-center justify-content-end">
             <div class="page-header-actions d-flex align-items-center gap-2">
                 <!-- Quick Search -->
                 <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
@@ -33,11 +47,6 @@
                     (click)="onFilter()">
                     <i class="bi bi-funnel"></i>
                     <span class="btn-text f-12-m">Filter {{ statusFilter !== 'all' ? '(' + statusFilter + ')' : '' }}</span>
-                </button>
-
-                <button mat-stroked-button class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-download"></i>
-                    <span class="btn-text f-12-m ms-1">Export CSV</span>
                 </button>
             </div>
         </div>

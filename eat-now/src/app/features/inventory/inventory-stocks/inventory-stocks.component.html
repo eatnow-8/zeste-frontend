@@ -1,18 +1,21 @@
 <div class="inventory-stocks-page page-container">
-  <!-- Inner width -->
-  <div class="page-inner">
-    <!-- Page header -->
-    <div class="page-header">
-      <div>
-        <p class="page-title mb-0">
-          <i class="bi bi-boxes me-2"></i>
-          Stock Overview
-        </p>
-        <small class="text-muted">
-          See how much stock you have for each item
-        </small>
+  <!-- Standardized Heading Card -->
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-boxes"></i>
       </div>
-    </div>
+      <div class="heading-content">
+        <h1 class="heading-title">Stock Overview</h1>
+        <p class="heading-subtitle">Monitor real-time stock levels, available quantities, and low stock alerts.</p>
+      </div>
+      <div class="heading-actions">
+        <!-- Add button if needed, otherwise empty -->
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="page-inner mt-4">
 
     <!-- SUMMARY CARDS -->
     <section class="section summary-section">
@@ -89,15 +92,23 @@
 
     <!-- FILTERS (Angular Material) -->
     <section class="section">
-      <div class="filter-bar">
+      <div class="filter-bar d-flex align-items-center gap-2">
         <!-- Search -->
-        <mat-form-field appearance="outline" class="search-field">
-          <mat-icon matPrefix>search</mat-icon>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
+          <mat-icon matPrefix class="text-muted">search</mat-icon>
           <input matInput placeholder="Search items..." [(ngModel)]="searchTerm" (ngModelChange)="filterItems()" />
+          <button *ngIf="searchTerm" matSuffix mat-icon-button (click)="searchTerm=''; filterItems()">
+            <mat-icon>close</mat-icon>
+          </button>
         </mat-form-field>
 
+        <button *ngIf="searchTerm" mat-flat-button color="primary" (click)="filterItems()"
+          class="search-execute-btn">
+          Search
+        </button>
+
         <!-- Category filter -->
-        <mat-form-field appearance="outline" class="filter-select-field">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-select-field">
           <mat-label>Category</mat-label>
           <mat-select [(ngModel)]="filterCategory" (ngModelChange)="filterItems()">
             <mat-option [value]="''">All Categories</mat-option>
@@ -108,7 +119,7 @@
         </mat-form-field>
 
         <!-- Status filter -->
-        <mat-form-field appearance="outline" class="filter-select-field">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-select-field">
           <mat-label>Status</mat-label>
           <mat-select [(ngModel)]="filterStatus" (ngModelChange)="filterItems()">
             <mat-option value="all">All Status</mat-option>

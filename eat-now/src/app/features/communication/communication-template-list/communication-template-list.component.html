@@ -3,16 +3,20 @@
     <!-- ==================== DASHBOARD VIEW: Channel Type Cards ==================== -->
     <ng-container *ngIf="!selectedType">
 
-        <!-- Page Header -->
-        <div class="comm-page-header mb-4">
-            <div class="comm-header-icon-box">
+    <!-- Standardized Heading Card -->
+    <mat-card class="heading-card">
+        <mat-card-content>
+            <div class="heading-icon-wrapper">
                 <i class="bi bi-chat-dots-fill"></i>
             </div>
-            <div class="comm-header-text">
-                <h1 class="comm-main-title">Communication</h1>
-                <p class="comm-sub-title">Select a communication channel to manage its templates</p>
+            <div class="heading-content">
+                <h1 class="heading-title">Communication</h1>
+                <p class="heading-subtitle">Select a communication channel to manage its templates</p>
             </div>
-        </div>
+            <div class="heading-actions">
+            </div>
+        </mat-card-content>
+    </mat-card>
 
         <!-- Hint Card -->
         <div class="hint-card mb-4">
@@ -46,25 +50,30 @@
     <!-- ==================== MANAGEMENT VIEW: Template Table ==================== -->
     <ng-container *ngIf="selectedType">
 
-        <!-- Management Header Card -->
-        <div class="mgmt-header-card mb-4">
-            <div class="mgmt-header-content">
-                <button mat-icon-button class="back-icon-btn" (click)="deselectType()">
-                    <i class="bi bi-arrow-left f-20"></i>
+        <mat-card class="heading-card">
+            <mat-card-content>
+                <button type="button" class="btn-back-circle me-3" (click)="deselectType()" title="Back to Channels">
+                    <i class="bi bi-arrow-left"></i>
                 </button>
-                <div class="mgmt-header-info">
-                    <h2 class="mgmt-title">{{ selectedType.label }} Templates</h2>
-                    <p class="mgmt-subtitle">{{ selectedType.description }}</p>
+                <div class="heading-icon-wrapper">
+                    <i class="bi" [ngClass]="selectedType.icon"></i>
                 </div>
-            </div>
-        </div>
+                <div class="heading-content">
+                    <h1 class="heading-title">{{ selectedType.label }} Templates</h1>
+                    <p class="heading-subtitle">{{ selectedType.description }}</p>
+                </div>
+                <div class="heading-actions">
+                    <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+                        (click)="onAddNewTemplate()">
+                        <i class="bi bi-plus-circle"></i>
+                        <span class="btn-text-primary f-14-m">Add New Template</span>
+                    </button>
+                </div>
+            </mat-card-content>
+        </mat-card>
 
         <section class="case-card">
-            <div class="page-header no-border d-none d-md-flex align-items-center justify-content-between">
-                <p class="mb-0 f-18-m text-high-contrast page-header-title">
-                    {{ selectedType.label }} Templates
-                </p>
-
+            <div class="page-header d-none d-md-flex align-items-center">
                 <div class="page-header-actions d-flex align-items-center gap-2">
                     <!-- Quick Search -->
                     <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
@@ -90,12 +99,6 @@
                     <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2">
                         <i class="bi bi-funnel"></i>
                         <span class="btn-text f-12-m">Filter</span>
-                    </button>
-
-                    <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                        (click)="onAddNewTemplate()">
-                        <i class="bi bi-plus-circle"></i>
-                        <span class="btn-text-primary f-14-m">Add New Template</span>
                     </button>
                 </div>
             </div>

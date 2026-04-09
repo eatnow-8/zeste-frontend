@@ -1,9 +1,26 @@
 <div class="page-container">
+    <!-- Standardized Heading Card -->
+    <mat-card class="heading-card">
+        <mat-card-content>
+            <div class="heading-icon-wrapper">
+                <i class="bi bi-receipt"></i>
+            </div>
+            <div class="heading-content">
+                <h1 class="heading-title">Fee Ledger</h1>
+                <p class="heading-subtitle">View and track fee payments, outstanding balances, and ledger history.</p>
+            </div>
+            <div class="heading-actions">
+                <button type="button" class="btn btn-secondary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+                    (click)="loadLedgers()" [disabled]="isLoading">
+                    <i class="bi bi-arrow-clockwise"></i>
+                    <span class="btn-text f-12-m">Refresh Data</span>
+                </button>
+            </div>
+        </mat-card-content>
+    </mat-card>
+
     <section class="case-card">
-        <div class="page-header d-none d-md-flex align-items-center justify-content-between mb-3">
-            <p class="page-header-title mb-0 f-18-m text-high-contrast">
-                Tenant Fee Ledger
-            </p>
+        <div class="page-header d-none d-md-flex align-items-center justify-content-end mb-3">
             <div class="page-header-actions d-flex align-items-center gap-2">
                 <!-- Quick Search -->
                 <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
@@ -24,12 +41,6 @@
                     (click)="onReset()">
                     <i class="bi bi-arrow-counterclockwise"></i>
                     <span class="btn-text f-12-m">Reset</span>
-                </button>
-
-                <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
-                    (click)="loadLedgers()" [disabled]="isLoading">
-                    <i class="bi bi-arrow-clockwise"></i>
-                    <span class="btn-text f-12-m">Refresh</span>
                 </button>
             </div>
         </div>

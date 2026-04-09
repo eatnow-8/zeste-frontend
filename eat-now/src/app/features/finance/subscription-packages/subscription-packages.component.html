@@ -1,12 +1,28 @@
 <div class="page-container subscription-page">
-    <!-- Header & Statistics -->
-    <!-- Header Section -->
-    <section class="case-card mb-4">
-        <div class="page-header no-border d-none d-md-flex align-items-center justify-content-between">
-            <p class="page-header-title mb-0 f-18-m text-high-contrast">
-                Available Plans
-            </p>
+    <!-- Standardized Heading Card -->
+    <mat-card class="heading-card">
+        <mat-card-content>
+            <div class="heading-icon-wrapper">
+                <i class="bi bi-box-fill"></i>
+            </div>
+            <div class="heading-content">
+                <h1 class="heading-title">Subscription Packages</h1>
+                <p class="heading-subtitle">Manage your platform plans, pricing and features.</p>
+            </div>
+            <div class="heading-actions">
+                <!-- Desktop Add Button -->
+                <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+                    (click)="openCreateModal()">
+                    <i class="bi bi-plus-circle"></i>
+                    <span class="btn-text-primary f-14-m">Add New Package</span>
+                </button>
+            </div>
+        </mat-card-content>
+    </mat-card>
 
+    <!-- Header Section -->
+    <section class="case-card mb-4" style="background: transparent; border: none; box-shadow: none; padding: 0;">
+        <div class="page-header d-none d-md-flex align-items-center justify-content-end">
             <div class="page-header-actions d-flex align-items-center gap-2">
                 <!-- Quick Search -->
                 <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
@@ -32,12 +48,6 @@
                     (click)="onFilter()">
                     <i class="bi bi-funnel"></i>
                     <span class="btn-text f-12-m">Filter</span>
-                </button>
-
-                <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 ms-2"
-                    (click)="openCreateModal()">
-                    <i class="bi bi-plus-circle"></i>
-                    <span class="btn-text-primary f-14-m ms-1">Add New Package</span>
                 </button>
             </div>
         </div>

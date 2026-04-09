@@ -1403,6 +1403,11 @@ mat-divider:has(+ .custom-pagination-container) {
   color: var(--brand-primary) !important;
   border: 1px solid var(--slate-300) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  height: 40px !important; /* Match search field height */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px !important;
 
   &:hover:not(:disabled) {
     background: var(--slate-50) !important;
@@ -1419,6 +1424,12 @@ mat-divider:has(+ .custom-pagination-container) {
   mat-icon, i, span {
     color: inherit !important;
   }
+}
+
+.search-execute-btn {
+  height: 40px !important;
+  border-radius: 4px !important;
+  font-weight: 500 !important;
 }
 
 /* Common Cancel Button Utility */
@@ -1485,6 +1496,35 @@ mat-divider:has(+ .custom-pagination-container) {
   background-color: var(--brand-primary-light) !important;
 }
 
+.btn-back-circle {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  border-radius: 50% !important;
+  background: var(--slate-100) !important;
+  color: var(--text-secondary) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid var(--slate-200) !important;
+  padding: 0 !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+
+  i, mat-icon {
+    font-size: 18px !important;
+    color: inherit !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  &:hover {
+    background: var(--slate-200) !important;
+    transform: scale(1.05);
+  }
+}
+
 /* ---------------------------------------------------------------
    PAGE CONTAINER & CARD
 --------------------------------------------------------------- */
@@ -1530,25 +1570,25 @@ mat-divider:has(+ .custom-pagination-container) {
   mat-divider,
   .mat-divider,
   .toolbar-divider {
-    margin-left: -16px !important;
-    margin-right: -16px !important;
-    width: auto !important;
+    margin-left: -24px !important;
+    margin-right: -24px !important;
+    width: calc(100% + 48px) !important;
     display: block !important;
     border-top: 1px solid var(--card-border) !important;
     height: 1px !important;
     background: transparent !important;
-    margin-top: 16px !important;
-    margin-bottom: 16px !important;
+    margin-top: 0 !important;
+    margin-bottom: 8px !important;
   }
 
   /* Global Page Header Style for Listing Screens */
   .page-header {
-    margin: -16px -16px 16px -16px !important; // Pull to edges of card
-    padding: 32px 24px !important; // Taller header
-    border-bottom: none;
+    margin: -24px -24px 0 -24px !important; // Pulled to edges
+    padding: 16px 24px !important; 
+    border-bottom: none !important;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     flex-wrap: wrap;
     gap: 16px;
 
@@ -1559,7 +1599,15 @@ mat-divider:has(+ .custom-pagination-container) {
 
     &.no-border {
       border-bottom: none !important;
-      margin-bottom: -16px !important; // Remove bottom margin to align with card bottom if standalone
+      margin-bottom: -16px !important; 
+    }
+
+    .btn {
+      height: 40px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px !important;
     }
   }
 }
@@ -4984,5 +5032,97 @@ body[data-theme='dark'], body.dark-theme, [data-theme='dark'] body {
     --mdc-switch-selected-focus-handle-color: var(--button-background) !important;
     --mdc-switch-selected-hover-handle-color: var(--button-background) !important;
     --mdc-switch-selected-pressed-handle-color: var(--button-background) !important;
+  }
+}
+
+/* ---------------------------------------------------------------
+   STANDARDIZED HEADING CARD
+   --------------------------------------------------------------- */
+.heading-card {
+  margin-bottom: 24px;
+  border-radius: 12px !important;
+  border: 1px solid var(--card-border) !important;
+  background: var(--card-background) !important;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1) !important;
+
+  .mat-mdc-card-content {
+    display: flex;
+    align-items: center;
+    padding: 24px !important;
+    gap: 20px;
+  }
+
+  .heading-icon-wrapper {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(90deg, #003366 0%, #001529 100%) !important;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+    i, .mat-icon {
+      color: white !important;
+      font-size: 24px;
+    }
+  }
+
+  .heading-content {
+    flex-grow: 1;
+
+    .heading-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-high-contrast);
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+
+    .heading-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.4;
+    }
+  }
+
+  .heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .btn {
+      height: 40px !important;
+      padding: 0 16px !important;
+      font-size: 14px !important;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .heading-card {
+    .mat-mdc-card-content {
+      padding: 16px !important;
+      gap: 12px;
+    }
+    
+    .heading-icon-wrapper {
+      width: 48px;
+      height: 48px;
+      
+      i, .mat-icon {
+        font-size: 22px;
+      }
+    }
+    
+    .heading-title {
+      font-size: 18px !important;
+    }
+    
+    .heading-subtitle {
+      font-size: 12px !important;
+    }
   }
 }
