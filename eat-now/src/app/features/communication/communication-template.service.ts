@@ -13,11 +13,15 @@ export class CommunicationTemplateService {
         private preferenceService: PreferenceService
     ) { }
 
-    getAllCommunication(): Observable<any> {
-        console.log('Communication Service: Calling getAllCommunication...');
+    getAllCommunication(search?: string): Observable<any> {
+        console.log('Communication Service: Calling getAllCommunication with search:', search);
         const payload = {
             preference: this.preferenceService.getPreferenceValue(),
-            requestObject: { page: 0, size: 100 }
+            requestObject: { 
+                page: 0, 
+                size: 100,
+                search: search || ''
+            }
         };
         return this.apiService.doPost(APIPath.GETALL_COMMUNICATION, payload);
     }

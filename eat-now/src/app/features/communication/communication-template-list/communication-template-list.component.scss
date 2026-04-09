@@ -44,7 +44,7 @@
 
 .comm-sub-title {
     font-size: 0.85rem;
-    color: var(--text-muted, #64748b);
+    color: var(--text-muted);
     margin: 0;
 }
 
@@ -128,7 +128,7 @@
 
 .channel-desc {
     font-size: 0.8rem;
-    color: var(--text-muted, #64748b);
+    color: var(--text-muted);
     line-height: 1.4;
     flex: 1;
 }
@@ -199,7 +199,7 @@
 
 .mgmt-subtitle {
     font-size: 0.8rem;
-    color: var(--text-muted, #64748b);
+    color: var(--text-muted);
     margin: 0;
 }
 

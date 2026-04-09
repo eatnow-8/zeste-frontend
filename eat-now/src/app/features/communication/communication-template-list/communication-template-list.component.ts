@@ -85,7 +85,7 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
             takeUntil(this.destroy$)
         ).subscribe(text => {
             this.searchText = text;
-            this.applyFilterAndPaginate();
+            // No automatic loadTemplates() call here to respect "search on button click"
             this.cdr.markForCheck();
         });
 
@@ -107,10 +107,10 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
     }
 
     loadTemplates(): void {
-        console.log('Communication List: Calling loadTemplates...');
+        console.log('Communication List: Calling loadTemplates with search:', this.searchText);
         this.loading = true;
         this.cdr.markForCheck();
-        this.communicationService.getAllCommunication()
+        this.communicationService.getAllCommunication(this.searchText)
             .pipe(takeUntil(this.destroy$))
             .subscribe({
                 next: (res: any) => {
@@ -161,6 +161,11 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
         this.currentPage = 1;
         this.loadTemplates(); // Trigger fresh fetch on channel selection
         this.cdr.markForCheck();
+    }
+
+    onSearch(): void {
+        this.currentPage = 1;
+        this.loadTemplates();
     }
 
     deselectType(): void {

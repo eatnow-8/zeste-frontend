@@ -53,12 +53,13 @@ export class TenantService {
      * @param size - records per page
      * @returns Observable of API response
      */
-    getTenants(page: number, size: number): Observable<ApiPagingResponse<Tenant>> {
+    getTenants(page: number, size: number, search?: string): Observable<ApiPagingResponse<Tenant>> {
         const payload = {
             preference: this.preferenceService.getPreferenceValue(),
             requestObject: {
                 page,
-                size
+                size,
+                searchText: search || ''
             }
         };
         return this.apiService.doPost(APIPath.TENANT_LIST, payload);

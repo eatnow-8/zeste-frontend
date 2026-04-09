@@ -72,7 +72,7 @@ export class PaymentManagementComponent implements OnInit, OnDestroy {
   }
 
   fetchPayments(): void {
-    this.paymentService.getAllPayments(this.currentPage - 1, this.pageSize).subscribe({
+    this.paymentService.getAllPayments(this.currentPage - 1, this.pageSize, this.searchText).subscribe({
       next: (response: any) => {
         if (response.success) {
           this.pagedPayments = response.data.records;
@@ -111,6 +111,11 @@ export class PaymentManagementComponent implements OnInit, OnDestroy {
   }
 
   onSearchChange(text: string): void { this.searchSubject.next(text); }
+
+  onSearch(): void {
+    this.currentPage = 1;
+    this.fetchPayments();
+  }
 
   /* ------------------- UI Actions ------------------- */
   onSelectStatusChange(value: string): void {

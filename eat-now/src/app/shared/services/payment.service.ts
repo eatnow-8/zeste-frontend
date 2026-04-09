@@ -55,11 +55,12 @@ export class PaymentService {
         return this.apiService.doPost(APIPath.PAYMENT_VERIFY, payload);
     }
 
-    getAllPayments(page: number, size: number, preference: PreferenceType = PreferenceType.YOURS): Observable<any> {
+    getAllPayments(page: number, size: number, search?: string, preference: PreferenceType = PreferenceType.YOURS): Observable<any> {
         const payload = {
             requestObject: {
                 page: page,
-                size: size
+                size: size,
+                searchText: search || ''
             },
             preference: preference
         };

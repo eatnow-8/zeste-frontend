@@ -25,12 +25,12 @@
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
-      border-color: var(--card-border, #e2e8f0) !important;
+      border-color: var(--card-border) !important;
       border-width: 1px !important;
     }
     
     .mat-mdc-text-field-wrapper {
-      background-color: #ffffff !important;
+      background-color: var(--pure-white) !important;
       border-radius: 4px !important;
       height: 40px !important;
       padding: 0 12px !important;
@@ -38,7 +38,7 @@
       transition: all 0.2s ease;
 
       &:hover {
-        background-color: var(--bg-page, #f8fafc) !important;
+        background-color: var(--bg-page) !important;
       }
     }
 
@@ -81,7 +81,7 @@
       }
 
       .mat-mdc-icon-button {
-        background-color: var(--card-border, #f1f3f5) !important;
+        background-color: var(--card-border) !important;
         border-radius: 50% !important;
         width: 22px !important;
         height: 22px !important;
@@ -96,7 +96,7 @@
   }
 
   &.mat-form-field-should-float ::ng-deep .mdc-notched-outline__notch {
-    border-top: 1px solid var(--card-border, #e2e8f0) !important;
+    border-top: 1px solid var(--card-border) !important;
   }
 }
 
@@ -338,11 +338,11 @@
   &:hover {
     border-color: var(--brand-primary);
     color: var(--brand-primary);
-    background: var(--brand-primary-light, #eef2ff);
+    background: var(--brand-primary-light);
   }
 
   &--active {
-    background: var(--brand-primary-light, #eef2ff);
+    background: var(--brand-primary-light);
     color: var(--brand-primary);
     border-color: var(--brand-primary);
   }

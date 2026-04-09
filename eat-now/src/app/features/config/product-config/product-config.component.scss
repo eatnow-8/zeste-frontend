@@ -36,7 +36,7 @@
             justify-content: center;
             font-size: 1.6rem;
             transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 8px 16px var(--shadow-color);
+            box-shadow: var(--shadow-md);
 
             &:hover {
                 transform: scale(1.08) rotate(3deg);
@@ -474,6 +474,103 @@
             width: 2.5rem;
             height: 2.5rem;
             border-width: 0.25em;
+        }
+    }
+
+    /* Search Bar Refinements */
+    .search-form-field {
+        min-width: 320px;
+        
+        ::ng-deep {
+            .mdc-notched-outline__leading,
+            .mdc-notched-outline__notch,
+            .mdc-notched-outline__trailing {
+                border-color: var(--card-border) !important;
+            }
+            
+            .mat-mdc-text-field-wrapper {
+                background-color: var(--pure-white) !important;
+                border-radius: 4px !important;
+                height: 40px !important;
+                padding: 0 12px !important;
+            }
+
+            .mat-mdc-form-field-flex {
+                height: 40px !important;
+                align-items: center !important;
+            }
+
+            .mat-mdc-form-field-infix {
+                padding: 0 !important;
+                min-height: auto !important;
+                display: flex !important;
+                align-items: center !important;
+            }
+
+            input.mat-mdc-input-element {
+                margin-top: 0 !important;
+                font-size: 14px !important;
+                height: 40px !important;
+            }
+
+            .mat-mdc-form-field-icon-prefix {
+                margin-right: 8px !important;
+                .mat-icon { font-size: 18px !important; }
+            }
+
+            .clear-btn {
+                background: var(--slate-200) !important;
+                border-radius: 50% !important;
+                width: 24px !important;
+                height: 24px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                
+                .mat-icon {
+                    font-size: 14px !important;
+                    width: 14px !important;
+                    height: 14px !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    color: var(--text-secondary) !important;
+                }
+            }
+        }
+    }
+
+    .search-execute-btn {
+        height: 40px !important;
+        background-color: var(--brand-primary) !important;
+        color: white !important;
+        font-weight: 700 !important;
+        border-radius: 4px !important;
+        padding: 0 24px !important;
+        box-shadow: none !important;
+        letter-spacing: 0.02em;
+
+        &:hover {
+            background-color: var(--brand-primary-dark) !important;
+        }
+    }
+
+    .search-reset-btn {
+        height: 40px !important;
+        border-color: var(--card-border) !important;
+        color: var(--brand-primary) !important;
+        font-weight: 600 !important;
+        border-radius: 4px !important;
+
+        .mat-icon {
+            font-size: 18px !important;
+            width: 18px !important;
+            height: 18px !important;
+            margin-right: 4px !important;
+        }
+
+        &:hover {
+            background: var(--bg-page) !important;
         }
     }
 }

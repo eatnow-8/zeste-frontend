@@ -130,17 +130,26 @@
                         <p class="mb-0 f-18-m text-high-contrast page-header-title">
                             {{currentSubItemLabel}} List
                         </p>
-                        <div class="search-box position-relative"
+                        <div class="page-header-actions d-flex align-items-center gap-2"
                             *ngIf="['floors-management', 'room-type-management', 'amenities-management', 'complaints-category', 'room-management'].includes(selectedSubItem!)">
-                            <i class="bi bi-search position-absolute text-muted"
-                                style="left: 12px; top: 50%; transform: translateY(-50%);"></i>
-                            <input type="text" class="form-control ps-5 f-14-r"
-                                [placeholder]="'Search ' + currentSubItemLabel + '...'" [value]="searchQuery"
-                                (keyup.enter)="onSearch($any($event.target).value)"
-                                style="width: 250px; height: 40px; border-radius: 8px;">
-                            <i *ngIf="searchQuery" class="bi bi-x-circle-fill position-absolute text-muted"
-                                style="right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer;"
-                                (click)="onClearSearch()"></i>
+                            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
+                                <mat-icon matPrefix class="text-muted">search</mat-icon>
+                                <input matInput [placeholder]="'Search ' + currentSubItemLabel + '...'" 
+                                    [(ngModel)]="searchQuery" (keyup.enter)="onSearch(searchQuery)">
+                                <button *ngIf="searchQuery" matSuffix mat-icon-button (click)="onClearSearch()" class="clear-btn">
+                                    <mat-icon>close</mat-icon>
+                                </button>
+                            </mat-form-field>
+                            
+                            <button *ngIf="searchQuery" mat-flat-button color="primary" (click)="onSearch(searchQuery)"
+                                class="search-execute-btn">
+                                Search
+                            </button>
+
+                            <button *ngIf="searchQuery" mat-stroked-button (click)="onClearSearch()"
+                                class="search-reset-btn">
+                                <mat-icon>refresh</mat-icon> Reset
+                            </button>
                         </div>
                     </div>
 

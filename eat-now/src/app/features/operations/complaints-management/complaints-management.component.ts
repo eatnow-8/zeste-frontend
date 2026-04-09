@@ -82,8 +82,8 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
       distinctUntilChanged()
     ).subscribe(text => {
       this.searchText = text;
-      this.currentPage = 1;
-      this.loadComplaints();
+      // Removed automatic loadComplaints() to respect "search on button click" request
+      this.cdr.markForCheck();
     });
     this.loadComplaints();
   }
@@ -150,6 +150,11 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
 
   onSearchChange(text: string): void {
     this.searchSubject.next(text);
+  }
+
+  onSearch(): void {
+    this.currentPage = 1;
+    this.loadComplaints();
   }
 
   onFilter(): void {

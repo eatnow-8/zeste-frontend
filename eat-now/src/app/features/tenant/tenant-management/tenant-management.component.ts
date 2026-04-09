@@ -113,8 +113,8 @@ export class TenantManagementComponent implements OnDestroy {
       distinctUntilChanged()
     ).subscribe(text => {
       this.searchText = text;
-      this.currentPage = 1;
-      this.loadTenants();
+      // Removed automatic loadTenants() to respect "search on button click" request
+      this.cdr.markForCheck();
     });
     this.loadTenants();
   }
@@ -208,6 +208,11 @@ export class TenantManagementComponent implements OnDestroy {
 
   onSearchChange(text: string): void {
     this.searchSubject.next(text);
+  }
+
+  onSearch(): void {
+    this.currentPage = 1;
+    this.loadTenants();
   }
 
   private applyStatusFilter(
