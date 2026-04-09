@@ -20,7 +20,7 @@ export class CommunicationTemplateService {
             requestObject: { 
                 page: 0, 
                 size: 100,
-                search: search || ''
+                ...(search?.trim() ? { search: search.trim() } : {})
             }
         };
         return this.apiService.doPost(APIPath.GETALL_COMMUNICATION, payload);

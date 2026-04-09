@@ -60,7 +60,7 @@ export class PaymentService {
             requestObject: {
                 page: page,
                 size: size,
-                searchText: search || ''
+                ...(search?.trim() ? { searchText: search.trim() } : {})
             },
             preference: preference
         };

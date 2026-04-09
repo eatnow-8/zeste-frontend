@@ -28,6 +28,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
 
 @Component({
   selector: 'app-menu',
@@ -43,7 +45,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     MatIconModule,
     MatTableModule,
     MatPaginatorModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatInputModule,
+    MatFormFieldModule
   ]
 })
 export class MenuComponent implements OnInit, OnDestroy {
@@ -111,7 +115,7 @@ export class MenuComponent implements OnInit, OnDestroy {
 
   loadMenuItems() {
     this.isLoading = true;
-    this.menuItemService.listMenuItem(this.currentPage - 1, this.pageSize).subscribe({
+    this.menuItemService.listMenuItem(this.currentPage - 1, this.pageSize, this.searchText).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           const records = res.data.records || [];
@@ -150,6 +154,11 @@ export class MenuComponent implements OnInit, OnDestroy {
 
   onSearchChange(text: string) {
     this.searchSubject.next(text);
+  }
+
+  onSearch() {
+    this.currentPage = 1;
+    this.loadMenuItems();
   }
 
   // --- Pagination ---
@@ -344,6 +353,7 @@ export class MenuComponent implements OnInit, OnDestroy {
 
   onReset() {
     this.selectedMealTypeFilter = 'All';
+    this.searchText = '';
     this.currentPage = 1;
     this.loadMenuItems();
   }

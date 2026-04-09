@@ -1,63 +1,97 @@
-<!-- menu-config-list.component.html -->
 <div class="page-container">
-    <section class="case-card">
-        <!-- Header & Toolbar -->
-        <div class="page-header no-border d-none d-md-flex align-items-center justify-content-between">
-            <p class="page-header-title mb-0 f-18-m text-high-contrast">
-                Menu Config List
-            </p>
+  <!-- Standardized Heading Card -->
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-egg-fried"></i>
+      </div>
+      <div class="heading-content">
+        <h1 class="heading-title">Menu Config List</h1>
+        <p class="heading-subtitle">Manage your daily menu items, meal types and availability.</p>
+      </div>
+      <div class="heading-actions">
+        <!-- Desktop Add Button -->
+        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+          (click)="onAddNewMenu()">
+          <i class="bi bi-plus-circle"></i>
+          <span class="btn-text-primary f-14-m">Add Menu Item</span>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
 
-            <div class="page-header-actions d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
-                    (click)="onFilter()">
-                    <i class="bi bi-funnel"></i>
-                    <span class="btn-text f-12-m">{{ selectedMealTypeFilter }}</span>
-                </button>
+  <section class="case-card">
+    <!-- ── DESKTOP HEADER (hidden on mobile) ── -->
+    <div class="page-header d-none d-md-flex align-items-center">
+      <div class="page-header-actions d-flex align-items-center gap-2">
+        <!-- Quick Search -->
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
+          <mat-icon matPrefix class="text-muted">search</mat-icon>
+          <input matInput placeholder="Search menu items..." 
+            [(ngModel)]="searchText" (keyup.enter)="onSearch()">
+          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearch()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
 
-                <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
-                    (click)="onReset()">
-                    <i class="bi bi-arrow-counterclockwise"></i>
-                    <span class="btn-text f-12-m">Reset</span>
-                </button>
+        <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearch()"
+          class="search-execute-btn">
+          Search
+        </button>
 
-                <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                    (click)="onAddNewMenu()">
-                    <i class="bi bi-plus-circle"></i>
-                    <span class="btn-text-primary f-14-m">Add Menu Item</span>
-                </button>
-            </div>
+        <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-12-m">Reset</span>
+        </button>
+
+        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="onFilter()">
+          <i class="bi bi-funnel"></i>
+          <span class="btn-text f-12-m">{{ selectedMealTypeFilter }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── MOBILE HEADER (hidden on desktop) ── -->
+    <div class="mobile-page-header d-flex d-md-none flex-column">
+      <div class="mobile-header-top">
+        <h2 class="mobile-title">Menu Details</h2>
+        <button type="button" class="mobile-add-btn" (click)="onAddNewMenu()">
+          <i class="bi bi-plus-lg"></i>
+          <span>Add Item</span>
+        </button>
+      </div>
+
+      <div class="mobile-search-row">
+        <div class="mobile-search-box">
+          <i class="bi bi-search mobile-search-icon"></i>
+          <input
+            type="text"
+            class="mobile-search-input"
+            placeholder="Search items…"
+            [value]="searchText"
+            (input)="onSearchChange($any($event.target).value)" />
+          <button *ngIf="searchText" class="mobile-search-clear" (click)="onSearchChange('')">
+            <i class="bi bi-x-lg"></i>
+          </button>
         </div>
 
-        <!-- Mobile Header -->
-        <div class="mobile-page-header d-flex d-md-none flex-column">
-          <div class="mobile-header-top">
-            <h2 class="mobile-title">Menu Config List</h2>
-            <button type="button" class="mobile-add-btn" (click)="onAddNewMenu()">
-              <i class="bi bi-plus-lg"></i>
-              <span>Add</span>
-            </button>
-          </div>
-          <div class="mobile-search-row">
-            <div class="mobile-search-box">
-              <i class="bi bi-search mobile-search-icon"></i>
-              <input
-                type="text"
-                class="mobile-search-input"
-                placeholder="Search menu items..."
-                [(ngModel)]="searchText"
-                (ngModelChange)="onSearchChange($event)"
-              />
-              <button *ngIf="searchText" class="mobile-search-clear" (click)="searchText=''; onSearchChange('')">
-                <i class="bi bi-x-lg"></i>
-              </button>
-            </div>
-            <button class="mobile-icon-btn" (click)="onReset()">
-              <i class="bi bi-arrow-counterclockwise"></i>
-            </button>
-          </div>
-        </div>
+        <button type="button" class="mobile-icon-btn"
+          [class.mobile-icon-btn--active]="selectedMealTypeFilter !== 'All'"
+          (click)="onFilter()">
+          <i class="bi bi-funnel"></i>
+        </button>
 
-        <div class="toolbar-divider d-none d-md-block"></div>
+        <button type="button" class="mobile-icon-btn"
+          *ngIf="selectedMealTypeFilter !== 'All' || searchText"
+          (click)="onReset(); onSearchChange('')">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="toolbar-divider d-none d-md-block"></div>
 
         <!-- Desktop/Tablet: Table View -->
         <div class="desktop-view">

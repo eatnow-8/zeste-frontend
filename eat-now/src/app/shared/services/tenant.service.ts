@@ -59,7 +59,7 @@ export class TenantService {
             requestObject: {
                 page,
                 size,
-                searchText: search || ''
+                ...(search?.trim() ? { searchText: search.trim() } : {})
             }
         };
         return this.apiService.doPost(APIPath.TENANT_LIST, payload);

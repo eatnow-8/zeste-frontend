@@ -46,16 +46,18 @@ export class MenuItemService {
     }
 
     /**
-     * List all menu items with pagination
+     * List all menu items with pagination and searching
      * @param page Page number
      * @param size Page size
+     * @param searchText Optional search term
      */
-    listMenuItem(page: number, size: number): Observable<any> {
+    listMenuItem(page: number, size: number, searchText?: string): Observable<any> {
         const request = {
             preference: this.preferenceService.getPreferenceValue(),
             requestObject: {
                 page,
-                size
+                size,
+                ...(searchText?.trim() ? { searchText: searchText.trim() } : {})
             }
         };
         return this.apiService.doPost(APIPath.MENU_ITEM_LIST, request);
