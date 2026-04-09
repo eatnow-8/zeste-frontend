@@ -81,6 +81,8 @@ export class TenantManagementComponent implements OnDestroy {
   // Active filters
   public activeFilters: Record<string, any> = {};
 
+  public noDataMessage: string = 'No tenants found.';
+
   private readonly filterFields: FilterField[] = [
     { key: 'fullName', label: 'Full Name', type: 'text', placeholder: 'e.g. John Doe', icon: 'bi-person' },
     { key: 'email', label: 'Email', type: 'text', placeholder: 'e.g. john@example.com', icon: 'bi-envelope' },
@@ -144,7 +146,7 @@ export class TenantManagementComponent implements OnDestroy {
 
     call$.subscribe({
       next: (res: any) => {
-        if (res.success) {
+        if (res.success && res.data?.records) {
           this.allTenants = res.data.records.map((t: any) => ({
             ...t,
             status: t.active ? 'Active' : 'Inactive'
@@ -152,14 +154,23 @@ export class TenantManagementComponent implements OnDestroy {
           this.totalCount = res.data.totalCount;
           this.filteredTenants = this.allTenants;
           this.pagedTenants = this.allTenants;
-          this.cdr.markForCheck();
+          this.noDataMessage = 'No tenants found.';
+        } else {
+          this.filteredTenants = [];
+          this.pagedTenants = [];
+          this.totalCount = 0;
+          this.noDataMessage = res.message || 'No matching tenants found';
         }
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (err: any) => {
-        console.error('Error fetching tenants', err);
         this.loading = false;
-        this.snackBar.open('Failed to fetch tenants', 'Close', { duration: 3000 });
+        this.filteredTenants = [];
+        this.pagedTenants = [];
+        this.totalCount = 0;
+        this.noDataMessage = err.error?.message || err.message || 'No matching tenants found';
+        this.cdr.markForCheck();
       }
     });
   }

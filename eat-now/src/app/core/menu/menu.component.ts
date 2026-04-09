@@ -64,6 +64,7 @@ export class MenuComponent implements OnInit, OnDestroy {
   public currentPage = 1;
   public totalItems = 0;
   public isLoading = false;
+  public noDataMessage: string = 'No menu items found.';
 
   public pagedMenuItems: MenuItem[] = [];
   public displayedColumns: string[] = ['itemName', 'mealType', 'itemType', 'status', 'actions'];
@@ -117,7 +118,7 @@ export class MenuComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.menuItemService.listMenuItem(this.currentPage - 1, this.pageSize, this.searchText).subscribe({
       next: (res) => {
-        if (res.success && res.data) {
+        if (res.success && res.data?.records) {
           const records = res.data.records || [];
           this.allMenuItems = records.map((rec: any) => ({
             id: rec.id,
@@ -130,14 +131,24 @@ export class MenuComponent implements OnInit, OnDestroy {
             imageUrl: rec.imageUrl
           }));
           this.totalItems = res.data.totalCount || 0;
-          this.pagedMenuItems = [...this.allMenuItems]; // In API mode, paged items are what we get from API
-          this.cdr.markForCheck();
+          this.pagedMenuItems = [...this.allMenuItems];
+          this.noDataMessage = 'No menu items found.';
+        } else {
+          this.allMenuItems = [];
+          this.pagedMenuItems = [];
+          this.totalItems = 0;
+          this.noDataMessage = res.message || 'No matching menu items found';
         }
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.isLoading = false;
-        this.apiService.openSnackBar('Failed to fetch menu items', 'ERROR');
+        this.allMenuItems = [];
+        this.pagedMenuItems = [];
+        this.totalItems = 0;
+        this.noDataMessage = err.error?.message || err.message || 'No matching menu items found';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -158,7 +169,27 @@ export class MenuComponent implements OnInit, OnDestroy {
 
   onSearch() {
     this.currentPage = 1;
-    this.loadMenuItems();
+    this.isLoading = true;
+
+    if (this.searchText.trim()) {
+      const filters = {
+        name: this.searchText.trim(),
+        active: true
+      };
+
+      this.mealTypeService.searchMealType(filters, 0, 10).subscribe({
+        next: (res) => {
+          // Whether meal types are found or not, we then fetch the actual menu items
+          this.loadMenuItems();
+        },
+        error: (err) => {
+          console.error('Meal Type Search Error:', err);
+          this.loadMenuItems();
+        }
+      });
+    } else {
+      this.loadMenuItems();
+    }
   }
 
   // --- Pagination ---

@@ -107,4 +107,16 @@ export class ComplaintTypeService {
         };
         return this.apiService.doPost(APIPath.COMPLAINT_TYPE_INQUIRY, payload);
     }
+    /**
+     * Search complaint types
+     * @param criteria - Search criteria (name, page, size)
+     * @returns Observable of API response
+     */
+    searchComplaintTypes(criteria: { name?: string, page: number, size: number }): Observable<any> {
+        const payload = {
+            preference: this.preferenceService.getPreferenceValue(),
+            requestObject: criteria
+        };
+        return this.apiService.doPost(APIPath.COMPLAINT_TYPE_SEARCH, payload);
+    }
 }

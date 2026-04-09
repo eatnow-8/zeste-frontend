@@ -181,7 +181,7 @@
                             <td class="mat-cell text-center py-5 text-muted" colspan="4">
                                 <div class="no-records-container">
                                     <i class="bi bi-inbox-fill no-records-icon"></i>
-                                    <h3 class="no-records-text">No {{ selectedType.label }} templates found.</h3>
+                                    <h3 class="no-records-text">{{ noDataMessage }}</h3>
                                     <p>Get started by adding your first template.</p>
                                     <button mat-stroked-button class="mt-3" (click)="onAddNewTemplate()">
                                         <i class="bi bi-plus-circle me-1 f-14"></i> Add First Template

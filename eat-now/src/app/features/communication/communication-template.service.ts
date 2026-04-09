@@ -15,13 +15,19 @@ export class CommunicationTemplateService {
 
     getAllCommunication(search?: string): Observable<any> {
         console.log('Communication Service: Calling getAllCommunication with search:', search);
+        const query = search?.trim();
+        const requestObject: any = {
+            page: 0,
+            size: 100
+        };
+
+        if (query) {
+            requestObject.search = query;
+        }
+
         const payload = {
             preference: this.preferenceService.getPreferenceValue(),
-            requestObject: { 
-                page: 0, 
-                size: 100,
-                ...(search?.trim() ? { search: search.trim() } : {})
-            }
+            requestObject
         };
         return this.apiService.doPost(APIPath.GETALL_COMMUNICATION, payload);
     }

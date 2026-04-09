@@ -61,6 +61,24 @@ export class MealTypeService {
     }
 
     /**
+     * Search meal types with filters and pagination
+     * @param filters Search filters (name, active)
+     * @param page Page number
+     * @param size Page size
+     */
+    searchMealType(filters: any, page: number, size: number): Observable<any> {
+        const request = {
+            preference: this.preferenceService.getPreferenceValue(),
+            requestObject: {
+                filters,
+                page,
+                size
+            }
+        };
+        return this.apiService.doPost(APIPath.MEAL_TYPE_SEARCH, request);
+    }
+
+    /**
      * Inquire details of a specific meal type
      * @param id Meal type ID
      */

@@ -34,6 +34,8 @@ export class ProductConfigComponent implements OnInit {
     isEditMode: boolean = false;
     editingId: string | null = null;
     isLoading: boolean = false;
+    noDataMessage: string = 'No records found';
+    searchQuery: string = '';
 
     // Pagination
     public pageSizeOptions: number[] = [5, 10, 25];
@@ -199,7 +201,6 @@ export class ProductConfigComponent implements OnInit {
         }
     }
 
-    searchQuery: string = '';
 
     // Password visibility toggles
     showWiFiPassword = false;
@@ -246,6 +247,11 @@ export class ProductConfigComponent implements OnInit {
                     if (this.selectedSubItem === 'floors-management') {
                         this.updatePagedData();
                     }
+                } else {
+                    this.masterData['floors-management'] = [];
+                    this.serverSideTotal = 0;
+                    this.noDataMessage = res.message || 'No matching floors found';
+                    this.updatePagedData();
                 }
                 this.cdr.markForCheck();
             },
@@ -283,6 +289,11 @@ export class ProductConfigComponent implements OnInit {
                         this.updatePagedData();
                     }
                     this.saveData();
+                } else {
+                    this.masterData['room-type-management'] = [];
+                    this.serverSideTotal = 0;
+                    this.noDataMessage = res.message || 'No matching room types found';
+                    this.updatePagedData();
                 }
                 this.cdr.markForCheck();
             },
@@ -319,6 +330,11 @@ export class ProductConfigComponent implements OnInit {
                         this.updatePagedData();
                     }
                     this.saveData();
+                } else {
+                    this.masterData['amenities-management'] = [];
+                    this.serverSideTotal = 0;
+                    this.noDataMessage = res.message || 'No matching amenities found';
+                    this.updatePagedData();
                 }
                 this.cdr.markForCheck();
             },
@@ -336,10 +352,14 @@ export class ProductConfigComponent implements OnInit {
         const page = this.currentPage - 1;
         const size = this.pageSize;
 
-        this.complaintTypeService.getAllComplaintTypes(page, size).subscribe({
-            next: (res) => {
+        const obs = this.searchQuery.trim()
+            ? this.complaintTypeService.searchComplaintTypes({ name: this.searchQuery, page, size })
+            : this.complaintTypeService.getAllComplaintTypes(page, size);
+
+        obs.subscribe({
+            next: (res: any) => {
                 this.isLoading = false;
-                if (res.success) {
+                if (res.success && res.data?.records) {
                     this.serverSideTotal = res.data.totalCount || res.data.totalElements || 0;
                     this.masterData['complaints-category'] = res.data.records.map((r: any) => ({
                         id: r.id,
@@ -347,17 +367,25 @@ export class ProductConfigComponent implements OnInit {
                         description: r.description,
                         ...r
                     }));
+                    this.noDataMessage = 'No records found';
                     if (this.selectedSubItem === 'complaints-category') {
                         this.updatePagedData();
                     }
                     this.saveData();
+                } else {
+                    this.masterData['complaints-category'] = [];
+                    this.serverSideTotal = 0;
+                    this.noDataMessage = res.message || 'No matching records found';
+                    this.updatePagedData();
                 }
                 this.cdr.markForCheck();
             },
-            error: (err) => {
+            error: (err: any) => {
                 this.isLoading = false;
-                console.error('Error fetching complaint types:', err);
-                this.apiService.openSnackBar('Failed to load complaint types', 'ERROR');
+                this.masterData['complaints-category'] = [];
+                this.serverSideTotal = 0;
+                this.noDataMessage = err.error?.message || err.message || 'No matching records found';
+                this.updatePagedData();
                 this.cdr.markForCheck();
             }
         });
@@ -369,13 +397,18 @@ export class ProductConfigComponent implements OnInit {
         const size = this.pageSize;
 
         const obs = this.searchQuery.trim()
-            ? this.roomApiService.searchRooms({ roomTypeName: this.searchQuery, page, size })
+            ? this.roomApiService.searchRooms({ 
+                floorName: this.searchQuery, 
+                roomTypeName: this.searchQuery, 
+                page, 
+                size 
+              })
             : this.roomApiService.getRooms(page, size);
 
         obs.subscribe({
             next: (res) => {
                 this.isLoading = false;
-                if (res.success) {
+                if (res.success && res.data?.records) {
                     this.serverSideTotal = res.data.totalCount || res.data.totalElements || 0;
                     this.masterData['room-management'] = res.data.records.map((r: any) => ({
                         id: r.id,
@@ -390,17 +423,25 @@ export class ProductConfigComponent implements OnInit {
                         beds: r.beds,
                         ...r
                     }));
+                    this.noDataMessage = 'No records found';
                     if (this.selectedSubItem === 'room-management') {
                         this.updatePagedData();
                     }
                     this.saveData();
+                } else {
+                    this.masterData['room-management'] = [];
+                    this.serverSideTotal = 0;
+                    this.noDataMessage = res.message || 'No matching records found';
+                    this.updatePagedData();
                 }
                 this.cdr.markForCheck();
             },
             error: (err) => {
                 this.isLoading = false;
-                console.error('Error fetching rooms:', err);
-                this.apiService.openSnackBar('Failed to load rooms', 'ERROR');
+                this.masterData['room-management'] = [];
+                this.serverSideTotal = 0;
+                this.noDataMessage = err.error?.message || err.message || 'No matching records found';
+                this.updatePagedData();
                 this.cdr.markForCheck();
             }
         });
@@ -408,10 +449,17 @@ export class ProductConfigComponent implements OnInit {
 
     private loadBedsFromApi() {
         this.isLoading = true;
-        (this.bedsService as any).getAllBeds(this.currentPage - 1, this.pageSize).subscribe({
+        const page = this.currentPage - 1;
+        const size = this.pageSize;
+
+        const obs = this.searchQuery.trim()
+            ? this.bedsService.searchBeds({ status: this.searchQuery, page, size })
+            : this.bedsService.getAllBeds(page, size);
+
+        obs.subscribe({
             next: (res: any) => {
                 this.isLoading = false;
-                if (res.success) {
+                if (res.success && res.data?.records) {
                     this.serverSideTotal = res.data.totalCount || res.data.totalElements || 0;
                     this.masterData['beds-management'] = res.data.records.map((r: any) => ({
                         id: r.id,
@@ -423,17 +471,25 @@ export class ProductConfigComponent implements OnInit {
                         description: `Bed ${r.bedNumber} in Room ${r.roomNumber}`,
                         ...r
                     }));
+                    this.noDataMessage = 'No records found';
                     if (this.selectedSubItem === 'beds-management') {
                         this.updatePagedData();
                     }
                     this.saveData();
+                } else {
+                    this.masterData['beds-management'] = [];
+                    this.serverSideTotal = 0;
+                    this.noDataMessage = res.message || 'No matching records found';
+                    this.updatePagedData();
                 }
                 this.cdr.markForCheck();
             },
             error: (err: any) => {
                 this.isLoading = false;
-                console.error('Error fetching beds:', err);
-                this.apiService.openSnackBar('Failed to load beds', 'ERROR');
+                this.masterData['beds-management'] = [];
+                this.serverSideTotal = 0;
+                this.noDataMessage = err.error?.message || err.message || 'No matching records found';
+                this.updatePagedData();
                 this.cdr.markForCheck();
             }
         });

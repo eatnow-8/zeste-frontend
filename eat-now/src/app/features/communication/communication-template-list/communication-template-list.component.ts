@@ -58,6 +58,7 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
     pagedTemplates: any[] = [];
     searchText = '';
     loading = false;
+    noDataMessage = 'No templates found.';
 
     private searchSubject = new Subject<string>();
     private destroy$ = new Subject<void>();
@@ -114,18 +115,23 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
             .pipe(takeUntil(this.destroy$))
             .subscribe({
                 next: (res: any) => {
-                    console.log('Communication List: Response received', res);
                     this.loading = false;
-                    // Handle the specific array format provided or the standard wrapped format
                     const data = res?.data || res;
-                    this.allTemplates = Array.isArray(data) ? data : (data?.records || data?.content || []);
-                    console.log('Communication List: Parsed templates count', this.allTemplates.length);
+                    if (res.success && data) {
+                        this.allTemplates = Array.isArray(data) ? data : (data?.records || data?.content || []);
+                        this.noDataMessage = 'No templates found.';
+                    } else {
+                        this.allTemplates = [];
+                        this.noDataMessage = res.message || 'No matching templates found';
+                    }
                     this.applyFilterAndPaginate();
                     this.cdr.markForCheck();
                 },
                 error: (err: any) => {
-                    console.error('Communication List: Error loading templates', err);
                     this.loading = false;
+                    this.allTemplates = [];
+                    this.noDataMessage = err.error?.message || err.message || 'No matching templates found';
+                    this.applyFilterAndPaginate();
                     this.cdr.markForCheck();
                 }
             });

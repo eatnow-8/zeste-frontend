@@ -56,12 +56,18 @@ export class PaymentService {
     }
 
     getAllPayments(page: number, size: number, search?: string, preference: PreferenceType = PreferenceType.YOURS): Observable<any> {
+        const query = search?.trim();
+        const requestObject: any = {
+            page: page,
+            size: size
+        };
+
+        if (query) {
+            requestObject.searchText = query;
+        }
+
         const payload = {
-            requestObject: {
-                page: page,
-                size: size,
-                ...(search?.trim() ? { searchText: search.trim() } : {})
-            },
+            requestObject,
             preference: preference
         };
         return this.apiService.doPost(APIPath.PAYMENT_GET_ALL, payload);

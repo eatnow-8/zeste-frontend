@@ -31,6 +31,8 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   public pageSize = 10;
   public currentPage = 1;
   public totalItems = 0;
+  public noDataMessage: string = 'No complaints found.';
+  public isLoading = false;
 
   public complaints: Complaint[] = [];
   public pagedCases: Complaint[] = [];
@@ -109,17 +111,27 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
         })
       : this.complaintService.getComplaints(page, this.pageSize);
 
+    this.isLoading = true;
     call$.subscribe({
-      next: (res) => {
-        if (res.success) {
+      next: (res: any) => {
+        if (res.success && res.data?.records) {
           this.pagedCases = res.data.records;
           this.totalItems = res.data.totalCount;
-          this.cdr.markForCheck();
+          this.noDataMessage = 'No complaints found.';
+        } else {
+          this.pagedCases = [];
+          this.totalItems = 0;
+          this.noDataMessage = res.message || 'No matching complaints found';
         }
+        this.isLoading = false;
+        this.cdr.markForCheck();
       },
-      error: (err) => {
-        console.error('Error loading complaints:', err);
-        this.apiService.openSnackBar('Failed to load complaints', 'ERROR');
+      error: (err: any) => {
+        this.isLoading = false;
+        this.pagedCases = [];
+        this.totalItems = 0;
+        this.noDataMessage = err.error?.message || err.message || 'No matching complaints found';
+        this.cdr.markForCheck();
       }
     });
   }

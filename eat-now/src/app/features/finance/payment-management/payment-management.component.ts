@@ -43,6 +43,7 @@ export class PaymentManagementComponent implements OnInit, OnDestroy {
   public pageSize = 10;
   public currentPage = 1;
   public totalCount = 0;
+  public noDataMessage: string = 'No payments found.';
 
   // Data
   public pagedPayments: PaymentItem[] = [];
@@ -74,14 +75,22 @@ export class PaymentManagementComponent implements OnInit, OnDestroy {
   fetchPayments(): void {
     this.paymentService.getAllPayments(this.currentPage - 1, this.pageSize, this.searchText).subscribe({
       next: (response: any) => {
-        if (response.success) {
+        if (response.success && response.data?.records) {
           this.pagedPayments = response.data.records;
           this.totalCount = response.data.totalCount;
-          this.cdr.markForCheck();
+          this.noDataMessage = 'No payments found.';
+        } else {
+          this.pagedPayments = [];
+          this.totalCount = 0;
+          this.noDataMessage = response.message || 'No matching payments found';
         }
+        this.cdr.markForCheck();
       },
       error: (err: any) => {
-        console.error('Error fetching payments:', err);
+        this.pagedPayments = [];
+        this.totalCount = 0;
+        this.noDataMessage = err.error?.message || err.message || 'No matching payments found';
+        this.cdr.markForCheck();
       }
     });
   }

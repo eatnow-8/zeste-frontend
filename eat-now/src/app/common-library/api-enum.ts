@@ -99,6 +99,7 @@ export enum APIPath {
     MEAL_TYPE_UPDATE = "/zestecore/mealtype/update",
     MEAL_TYPE_LIST = "/zestecore/mealtype/list",
     MEAL_TYPE_INQUIRY = "/zestecore/mealtype/inquiry",
+    MEAL_TYPE_SEARCH = "/zestecore/mealtype/search",
 
     // MENU ITEM
     MENU_ITEM_SAVE = "/zestecore/menuitem/save",
@@ -132,6 +133,7 @@ export enum APIPath {
     COMPLAINT_TYPE_UPDATE = "/zestecore/complainttypes/update",
     COMPLAINT_TYPE_INQUIRY = "/zestecore/complainttypes/inquiry",
     COMPLAINT_TYPE_GET_ALL = "/zestecore/complainttypes/all",
+    COMPLAINT_TYPE_SEARCH = "/zestecore/complainttypes/search",
 
     // COMPLAINTS
     COMPLAINT_CREATE = "/zestecore/complaints/create",

@@ -211,7 +211,7 @@
             <td class="mat-cell text-center" colspan="10">
               <div class="no-records-container">
                 <i class="bi bi-inbox-fill no-records-icon"></i>
-                <h3 class="no-records-text">No complaints found.</h3>
+                <h3 class="no-records-text">{{ noDataMessage }}</h3>
                 <p>Awaiting your first service request.</p>
               </div>
             </td>
@@ -269,7 +269,7 @@
 
       <div *ngIf="filteredCases.length === 0" class="no-records-container">
         <i class="bi bi-inbox-fill no-records-icon"></i>
-        <h3 class="no-records-text">No complaints found.</h3>
+        <h3 class="no-records-text">{{ noDataMessage }}</h3>
       </div>
     </div>
 
