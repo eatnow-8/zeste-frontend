@@ -8,8 +8,38 @@
     window.Buffer = window.Buffer || [];
   </script>
   <meta charset="utf-8">
+  <!--
+    Content-Security-Policy (meta tag fallback)
+    ─────────────────────────────────────────────────────────────────────────────
+    IMPORTANT: For full CSP enforcement, set these as HTTP response headers on
+    your web server (Nginx/Apache/CDN). The meta tag version is a defence-in-depth
+    fallback only — it does NOT cover redirects, workers loaded before the meta
+    tag, or frame-ancestors (which is ignored in meta tags).
+
+    See docs/security/server-security-headers.conf for the authoritative
+    server-level header configuration.
+    ─────────────────────────────────────────────────────────────────────────────
+  -->
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: http://3.216.48.104:5000; connect-src 'self' http://3.216.48.104:5000 ws://3.216.48.104:5000 https://*.ingest.sentry.io; media-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
+    content="
+      default-src 'self';
+      script-src 'self' 'unsafe-inline' https://unpkg.com;
+      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+      font-src 'self' https://fonts.gstatic.com data:;
+      img-src 'self' data: blob: https://3.216.48.104:5000 http://3.216.48.104:5000;
+      connect-src 'self'
+        http://3.216.48.104:5000
+        https://3.216.48.104:5000
+        ws://3.216.48.104:5000
+        wss://3.216.48.104:5000
+        https://*.ingest.sentry.io;
+      media-src 'self' blob:;
+      worker-src 'self' blob:;
+      object-src 'none';
+      base-uri 'self';
+      form-action 'self';
+      upgrade-insecure-requests;
+    ">
   <title>OneHostel</title>
   <base href="/">
   <meta name="viewport"

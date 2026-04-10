@@ -1,16 +1,7 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-
-@Injectable({
-  providedIn: 'root'
-})
-export class LocaldataService {
-  DBEnumUrl = './assets/db.json';
-
-
-  constructor(private http: HttpClient) { }
-  getDBEnum(): Observable<any[]> {
-    return this.http.get<any[]>(this.DBEnumUrl);
-  }
-}
+/**
+ * @deprecated
+ * LocaldataService has been moved to common-library/services/localdata.service.ts
+ * This file re-exports from the canonical location for backward compatibility.
+ * Update your imports to: app/common-library/services/localdata.service
+ */
+export { LocaldataService } from '../../common-library/services/localdata.service';

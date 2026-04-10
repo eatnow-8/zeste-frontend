@@ -28,13 +28,14 @@ module.exports = function (config) {
         { type: 'lcovonly' },
       ],
       // Enforce minimum coverage thresholds — build fails if any drop below these.
-      // Raise these numbers gradually as test coverage improves toward 80%.
+      // Enterprise standard: 80% across statements/functions/lines, 75% branches.
+      // Raise branch threshold gradually as conditional logic gets full coverage.
       check: {
         global: {
-          statements: 60,
-          branches: 50,
-          functions: 60,
-          lines: 60,
+          statements: 80,
+          branches: 75,
+          functions: 80,
+          lines: 80,
         },
       },
     },

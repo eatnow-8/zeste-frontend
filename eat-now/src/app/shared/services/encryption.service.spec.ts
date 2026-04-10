@@ -28,7 +28,8 @@ describe('EncryptionService', () => {
   it('decrypt() should recover the original plaintext', () => {
     const original = 'TestPassword@2024';
     const encrypted = service.encrypt(original);
-    const decrypted = service.decrypt(encrypted);
+    expect(encrypted).toBeTruthy();
+    const decrypted = service.decrypt(encrypted!);
     expect(decrypted).toBe(original);
   });
 
@@ -36,7 +37,8 @@ describe('EncryptionService', () => {
     const inputs = ['admin@123', 'hostelKey!', 'user123', 'P@ssw0rd'];
     for (const input of inputs) {
       const encrypted = service.encrypt(input);
-      const decrypted = service.decrypt(encrypted);
+      expect(encrypted).toBeTruthy();
+      const decrypted = service.decrypt(encrypted!);
       expect(decrypted).toBe(input);
     }
   });
