@@ -6,6 +6,7 @@
         "pathRewrite": {
             "^/api": ""
         },
+        "ws": true,
         "logLevel": "debug"
     }
 }
