@@ -11,6 +11,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { StaffService, StaffMember } from '../staff-onboarding/services/staff.service';
 import { ApiService } from '../../common-library/services/api.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
@@ -36,7 +38,9 @@ import {
     MatTableModule,
     MatTooltipModule,
     MatProgressSpinnerModule,
-    MatDialogModule
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule
   ]
 })
 export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
@@ -154,6 +158,11 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
 
   onSearchChange(text: string): void {
     this.searchSubject.next(text);
+  }
+
+  onSearch(): void {
+    this.currentPage = 1;
+    this.cdr.markForCheck();
   }
 
   /* -------------------  Filter / Toolbar actions  ------------------- */

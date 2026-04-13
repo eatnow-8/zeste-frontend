@@ -1,36 +1,65 @@
 <div class="page-container">
-  <section class="case-card">
 
-    <!-- Desktop Header -->
-    <div class="page-header no-border d-none d-md-flex align-items-center justify-content-between">
-      <p class="mb-0 f-18-m text-high-contrast page-header-title">
-        Branches Management
-      </p>
-      <div class="d-flex align-items-center gap-2 page-header-actions">
-        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
-          [class.btn-secondary]="!hasActiveFilters"
-          [class.btn-primary]="hasActiveFilters"
-          (click)="onFilter()">
-          <i class="bi bi-funnel-fill"></i>
-          <span class="btn-text f-12-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
-        </button>
-        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-12-m">Reset</span>
-        </button>
-        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+  <!-- Heading Card -->
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-diagram-3-fill"></i>
+      </div>
+      <div class="heading-content">
+        <h1 class="heading-title">Branches Management</h1>
+        <p class="heading-subtitle">Manage your hostel branches, their managers and status.</p>
+      </div>
+      <div class="heading-actions">
+        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
           (click)="onAddBranch()">
           <i class="bi bi-plus-circle"></i>
           <span class="btn-text-primary f-14-m">Add New Branch</span>
         </button>
       </div>
+    </mat-card-content>
+  </mat-card>
+
+  <section class="case-card">
+
+    <!-- ── DESKTOP HEADER ── -->
+    <div class="page-header d-none d-md-flex align-items-center">
+      <div class="page-header-actions d-flex align-items-center gap-2">
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
+          <mat-icon matPrefix class="text-muted">search</mat-icon>
+          <input matInput placeholder="Search by name, manager or city..."
+            [(ngModel)]="searchText" (keyup.enter)="onSearch()">
+          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearch()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
+
+        <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearch()"
+          class="search-execute-btn">
+          Search
+        </button>
+
+        <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-12-m">Reset</span>
+        </button>
+
+        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
+          [class.btn-secondary]="!hasActiveFilters"
+          [class.btn-primary]="hasActiveFilters"
+          (click)="onFilter()">
+          <i class="bi bi-funnel"></i>
+          <span class="btn-text f-12-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
+        </button>
+      </div>
     </div>
 
-    <!-- Mobile Header -->
+    <!-- ── MOBILE HEADER ── -->
     <div class="mobile-page-header d-flex d-md-none flex-column">
       <div class="mobile-header-top">
-        <h2 class="mobile-title">Branches Management</h2>
+        <h2 class="mobile-title">Branches</h2>
         <button type="button" class="mobile-add-btn" (click)="onAddBranch()">
           <i class="bi bi-plus-lg"></i>
           <span>Add</span>
@@ -40,16 +69,17 @@
         <div class="mobile-search-box">
           <i class="bi bi-search mobile-search-icon"></i>
           <input type="text" class="mobile-search-input" placeholder="Search branches..."
-            [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)" />
-          <button *ngIf="searchText" class="mobile-search-clear" (click)="searchText=''; onSearchChange('')">
+            [value]="searchText" (input)="onSearchChange($any($event.target).value)" />
+          <button *ngIf="searchText" class="mobile-search-clear" (click)="onSearchChange('')">
             <i class="bi bi-x-lg"></i>
           </button>
         </div>
-        <button class="mobile-icon-btn" (click)="onFilter()"
+        <button type="button" class="mobile-icon-btn" (click)="onFilter()"
           [class.mobile-icon-btn--active]="hasActiveFilters">
-          <i class="bi bi-funnel-fill"></i>
+          <i class="bi bi-funnel"></i>
         </button>
-        <button class="mobile-icon-btn" (click)="onReset()">
+        <button type="button" class="mobile-icon-btn"
+          *ngIf="hasActiveFilters || searchText" (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
         </button>
       </div>
@@ -65,10 +95,10 @@
 
     <div class="toolbar-divider d-none d-md-block"></div>
 
-    <!-- Desktop Table -->
+    <!-- Desktop/Tablet: Table View -->
     <div class="desktop-view">
-      <div class="table-container mat-elevation-z0" [class.loading-shade]="loading">
-        <table mat-table [dataSource]="branches" class="mat-mdc-table" role="table" aria-label="Branches Management">
+      <div class="table-container mat-elevation-z0">
+        <table mat-table [dataSource]="filteredBranches" class="mat-mdc-table" role="table" aria-label="Branches">
 
           <!-- Branch Name -->
           <ng-container matColumnDef="hostelName">
@@ -99,9 +129,7 @@
           <!-- Phone -->
           <ng-container matColumnDef="phone">
             <th mat-header-cell *matHeaderCellDef>Phone</th>
-            <td mat-cell *matCellDef="let item" class="f-14-r">
-              {{ item.managerPhone || '—' }}
-            </td>
+            <td mat-cell *matCellDef="let item" class="f-14-r">{{ item.managerPhone || '—' }}</td>
           </ng-container>
 
           <!-- City -->
@@ -126,15 +154,13 @@
 
           <!-- Actions -->
           <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
+            <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
             <td mat-cell *matCellDef="let item" class="text-center">
               <div class="table-action-icons">
-                <button type="button" class="table-action-btn edit-btn" (click)="onEditBranch(item)"
-                  matTooltip="Edit Branch">
+                <button type="button" class="table-action-btn edit-btn" (click)="onEditBranch(item)">
                   <i class="bi bi-pencil-square"></i>
                 </button>
-                <button type="button" class="table-action-btn delete-btn" (click)="onDeleteBranch(item)"
-                  matTooltip="Delete Branch">
+                <button type="button" class="table-action-btn delete-btn" (click)="onDeleteBranch(item)">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -146,15 +172,15 @@
 
           <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center" colspan="7">
+            <td class="mat-cell text-center py-5 text-muted" colspan="7">
               <div *ngIf="loading" class="py-4">
                 <mat-spinner diameter="40" class="mx-auto"></mat-spinner>
                 <p class="mt-2 text-high-contrast">Loading branches...</p>
               </div>
-              <div *ngIf="!loading" class="no-records-container">
-                <i class="bi bi-diagram-3 no-records-icon"></i>
-                <h3 class="no-records-text">No registered branches found.</h3>
-                <p>Get started by adding your first branch location.</p>
+              <div *ngIf="!loading" class="no-records-container py-5">
+                <i class="bi bi-diagram-3 d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                <p class="f-16-m mb-1 text-high-contrast">No registered branches found.</p>
+                <p class="f-12-r text-muted">Get started by adding your first branch location.</p>
               </div>
             </td>
           </tr>
@@ -162,48 +188,49 @@
       </div>
     </div>
 
-    <!-- Mobile Cards -->
+    <!-- Mobile: Card View -->
     <div class="mobile-cards">
       <div *ngFor="let item of filteredBranches; trackBy: trackById" class="mobile-card">
-        <div class="mobile-card-header d-flex justify-content-between align-items-center mb-2">
-          <div class="hostel-name f-16-m text-high-contrast">{{ item.hostelName }}</div>
+        <div class="mobile-card-header d-flex justify-content-between align-items-start">
+          <div class="room-title f-16-m fw-semibold">{{ item.hostelName }}</div>
           <span class="status-pill"
             [ngClass]="item.status?.toLowerCase() === 'active' ? 'status-active' : 'status-inactive'">
             <span class="status-dot"></span>
             {{ item.status || 'Inactive' }}
           </span>
         </div>
-        <div class="detail-grid row g-2">
-          <div class="col-6 detail-item">
-            <span class="f-10-r text-muted text-uppercase">Type</span>
-            <div class="f-13-m text-high-contrast">{{ item.hostelType }}</div>
-          </div>
-          <div class="col-6 detail-item">
-            <span class="f-10-r text-muted text-uppercase">City</span>
-            <div class="f-13-m text-high-contrast">{{ item.city }}</div>
-          </div>
-          <div class="col-6 detail-item">
-            <span class="f-10-r text-muted text-uppercase">Manager</span>
-            <div class="f-13-m text-high-contrast">{{ item.managerName || '—' }}</div>
-          </div>
-          <div class="col-6 detail-item">
-            <span class="f-10-r text-muted text-uppercase">Phone</span>
-            <div class="f-13-m text-high-contrast">{{ item.managerPhone || '—' }}</div>
-          </div>
+        <div class="mobile-card-body">
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Type:</strong></span>
+            <span class="info-value">{{ item.hostelType || '-' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Manager:</strong></span>
+            <span class="info-value">{{ item.managerName || '—' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Phone:</strong></span>
+            <span class="info-value">{{ item.managerPhone || '—' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>City:</strong></span>
+            <span class="info-value">{{ item.city || '-' }}</span>
+          </p>
         </div>
-        <div class="mobile-card-footer d-flex justify-content-end gap-2 mt-3 pt-2 border-top">
-          <button type="button" class="btn btn-secondary btn-sm" (click)="onEditBranch(item)">
-            <i class="bi bi-pencil me-1"></i> Edit
+        <div class="mobile-card-footer d-flex justify-content-end gap-3">
+          <button type="button" class="icon-btn" (click)="onEditBranch(item)">
+            <i class="bi bi-pencil-square"></i>
           </button>
-          <button type="button" class="btn btn-secondary btn-sm text-danger" (click)="onDeleteBranch(item)">
-            <i class="bi bi-trash me-1"></i> Delete
+          <button type="button" class="icon-btn" (click)="onDeleteBranch(item)">
+            <i class="bi bi-trash text-danger"></i>
           </button>
         </div>
       </div>
 
-      <div *ngIf="filteredBranches.length === 0 && !loading" class="no-records-container">
-        <i class="bi bi-diagram-3 no-records-icon"></i>
-        <h3 class="no-records-text">No registered branches found.</h3>
+      <div *ngIf="filteredBranches.length === 0 && !loading"
+        class="no-records-container text-center py-5 text-muted">
+        <i class="bi bi-diagram-3 d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+        <p class="f-16-m mb-0">No registered branches found.</p>
       </div>
 
       <div *ngIf="loading" class="text-center py-5">
@@ -213,7 +240,7 @@
 
     <!-- Footer / Pagination -->
     <div class="table-footer">
-      <div class="footer-left d-flex align-items-center gap-4">
+      <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
         <div class="f-12-r text-muted text-high-contrast">
           Showing {{ showingFrom }} to {{ showingTo }} of {{ totalItems }} entries
         </div>
@@ -229,15 +256,15 @@
           <li class="page-item" [class.disabled]="currentPage === 1">
             <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 1">
               <i class="bi bi-chevron-left"></i>
-              <span class="prev-next-text ms-1">Previous</span>
+              <span class="prev-next-text">Previous</span>
             </button>
           </li>
           <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPage">
             <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
           </li>
-          <li class="page-item" [class.disabled]="currentPage >= totalPages || totalItems === 0">
-            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage >= totalPages || totalItems === 0">
-              <span class="prev-next-text me-1">Next</span>
+          <li class="page-item" [class.disabled]="currentPage === totalPages">
+            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages">
+              <span class="prev-next-text">Next</span>
               <i class="bi bi-chevron-right"></i>
             </button>
           </li>

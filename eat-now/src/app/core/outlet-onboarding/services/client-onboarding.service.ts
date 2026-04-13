@@ -67,6 +67,12 @@ export class ClientOnboardingService {
             headers = headers.set('Authorization', `Bearer ${token}`);
         }
 
+        // Add Client ID if available
+        const clientId = this.tokenService.getClientId();
+        if (clientId) {
+            headers = headers.set('X-CLIENT-ID', clientId);
+        }
+
         return headers;
     }
 
@@ -80,6 +86,11 @@ export class ClientOnboardingService {
         const token = this.tokenService.getAccessToken();
         if (token) {
             headers = headers.set('Authorization', `Bearer ${token}`);
+        }
+
+        const clientId = this.tokenService.getClientId();
+        if (clientId) {
+            headers = headers.set('X-CLIENT-ID', clientId);
         }
 
         return headers;

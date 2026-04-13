@@ -229,20 +229,13 @@ export class SidenavComponent implements OnInit, OnDestroy {
 
         // Only show group if it has accessible items
         if (filteredItems.length > 0) {
-          // If SUPER_ADMIN, change "Clients" title to "Hostel Details"
+          // If SUPER_ADMIN, update "Clients" title to "Hostel Details"
           if (userRoles.includes('SUPER_ADMIN')) {
             filteredItems.forEach(item => {
               if (item.route === '/core/outlet-getAll') {
                 item.title = 'Hostel Details';
               }
             });
-            
-            // Also change group title if needed? User specifically said "in sidenav chnage name as hostel details"
-            // Usually "Clients" is under "Onboarding" group.
-            if (group.key === 'onboarding') {
-              // group.title = 'Hostel Details'; // User might mean the item specifically or the group. 
-              // Given the context of "client onboarding screen", it's likely the item.
-            }
           }
           
           group.items = filteredItems;
@@ -339,9 +332,11 @@ export class SidenavComponent implements OnInit, OnDestroy {
       }
       return;
     }
+    const urlPath = url.split('?')[0];
     for (const group of this.allGroups) {
       for (const item of group.items) {
-        if (url.includes(item.route)) {
+        const itemPath = item.route.split('|')[0];
+        if (urlPath.includes(itemPath)) {
           this.selectedMenu = item.route;
           if (!this.isCollapsed && !this.isMobile) {
             this.openedGroup = group.key;
@@ -353,8 +348,11 @@ export class SidenavComponent implements OnInit, OnDestroy {
   }
 
   private isDashboardUrl(url: string): boolean {
+    const urlPath = url.split('?')[0];
+    // Only the form (no :id segment) is treated as dashboard-equivalent
+    const isOutletForm = urlPath === '/core/outlet-onboarding';
     return (
-      url.includes('/core/outlet-onboarding') ||
+      isOutletForm ||
       url.includes('/core/dashboard') ||
       url === '/core' ||
       url === '/' ||
@@ -363,9 +361,11 @@ export class SidenavComponent implements OnInit, OnDestroy {
   }
 
   private autoOpenActiveGroup(): void {
+    const urlPath = this.router.url.split('?')[0];
     for (const group of this.allGroups) {
       for (const item of group.items) {
-        if (this.router.url.includes(item.route)) {
+        const itemPath = item.route.split('|')[0];
+        if (urlPath.includes(itemPath)) {
           this.openedGroup = group.key;
           return;
         }
@@ -401,7 +401,20 @@ export class SidenavComponent implements OnInit, OnDestroy {
     if (event) {
       event.stopPropagation();
     }
-    this.router.navigate([route]);
+    const sepIdx = route.indexOf('|');
+    if (sepIdx !== -1) {
+      const path = route.substring(0, sepIdx);
+      const queryParams: Record<string, string> = {};
+      route.substring(sepIdx + 1).split('&').forEach(p => {
+        const eqIdx = p.indexOf('=');
+        if (eqIdx !== -1) {
+          queryParams[p.substring(0, eqIdx)] = p.substring(eqIdx + 1);
+        }
+      });
+      this.router.navigate([path], { queryParams });
+    } else {
+      this.router.navigate([route]);
+    }
     this.selectedMenu = route;
     if (this.isMobile) {
       this.isCollapsed = true;
@@ -413,7 +426,13 @@ export class SidenavComponent implements OnInit, OnDestroy {
   }
 
   isRouteActive(route: string): boolean {
-    return this.router.isActive(route, true);
+    const path = route.split('|')[0];
+    return this.router.isActive(path, {
+      paths: 'exact',
+      queryParams: 'ignored',
+      fragment: 'ignored',
+      matrixParams: 'ignored'
+    });
   }
 
   isGroupActive(group: MenuGroup): boolean {

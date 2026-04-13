@@ -40,9 +40,16 @@ export class NotificationService implements OnDestroy {
   }
 
   private getWsUrl(): string {
-    const base = environment.wsBaseUrl
-      .replace(/^http:\/\//i, 'ws://')
-      .replace(/^https:\/\//i, 'wss://');
+    let base = environment.wsBaseUrl;
+    
+    // Handle relative URLs for proxy support
+    if (base.startsWith('/')) {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      base = `${protocol}//${window.location.host}${base}`;
+    } else {
+      base = base.replace(/^http:\/\//i, 'ws://').replace(/^https:\/\//i, 'wss://');
+    }
+
     // Pass username as query param — browser WebSocket cannot set custom headers
     return this.userName ? `${base}?username=${encodeURIComponent(this.userName)}` : base;
   }

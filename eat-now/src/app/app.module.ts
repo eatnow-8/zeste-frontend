@@ -62,7 +62,7 @@ Chart.register(...registerables);
       defaultLanguage: 'en'
     }),
     ServiceWorkerModule.register('ngsw-worker.js', {
-      enabled: true,
+      enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000'
     }),
     // ─── NgRx Store Registration ─────────────────────────────────────────────

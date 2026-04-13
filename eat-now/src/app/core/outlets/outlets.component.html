@@ -1,18 +1,43 @@
-<!-- Page container ensures fixed L/R space and max width -->
 <div class="page-container">
-  <section class="case-card">
-    <!-- Header & Toolbar -->
-    <div class="page-header no-border d-none d-md-flex align-items-center justify-content-between">
-      <p class="mb-0 f-18-m text-high-contrast page-header-title">
-        Registered Hostels
-      </p>
+  <!-- Heading Card -->
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-building-fill"></i>
+      </div>
+      <div class="heading-content">
+        <h1 class="heading-title">Hostel Management</h1>
+        <p class="heading-subtitle">Manage your registered hostels, their details and registration status.</p>
+      </div>
+      <div class="heading-actions">
+        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+          (click)="onAddNewRoom()" *ngIf="!isSuperAdmin">
+          <i class="bi bi-plus-circle"></i>
+          <span class="btn-text-primary f-14-m">Add New Hostel</span>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
 
-      <div class="d-flex align-items-center gap-2 page-header-actions">
+  <section class="case-card">
+
+    <!-- Desktop Header & Toolbar -->
+    <div class="page-header d-none d-md-flex align-items-center" *ngIf="totalItems > 1 || hasActiveFilters">
+      <div class="page-header-actions d-flex align-items-center gap-2">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
+          <mat-icon matPrefix class="text-muted">search</mat-icon>
+          <input matInput placeholder="Search by name, owner or city..."
+            [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
+          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearchChange('')">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
+
         <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
           [class.btn-secondary]="!hasActiveFilters"
           [class.btn-primary]="hasActiveFilters"
           (click)="onFilter()">
-          <i class="bi bi-funnel-fill"></i>
+          <i class="bi bi-funnel"></i>
           <span class="btn-text f-12-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
         </button>
 
@@ -20,12 +45,6 @@
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
           <span class="btn-text f-12-m">Reset</span>
-        </button>
-
-        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onAddNewRoom()" *ngIf="!isSuperAdmin">
-          <i class="bi bi-plus-circle"></i>
-          <span class="f-14-m">Add New Hostel</span>
         </button>
       </div>
     </div>
@@ -39,7 +58,7 @@
           <span>Add</span>
         </button>
       </div>
-      <div class="mobile-search-row">
+      <div class="mobile-search-row" *ngIf="totalItems > 1 || hasActiveFilters">
         <div class="mobile-search-box">
           <i class="bi bi-search mobile-search-icon"></i>
           <input
@@ -71,7 +90,7 @@
       </div>
     </div>
 
-    <div class="toolbar-divider d-none d-md-block"></div>
+    <div class="toolbar-divider d-none d-md-block" *ngIf="totalItems > 1 || hasActiveFilters"></div>
 
     <!-- Desktop Table -->
     <div class="desktop-view">
@@ -224,7 +243,7 @@
     </div>
 
     <!-- Footer -->
-    <div class="table-footer">
+    <div class="table-footer" *ngIf="totalItems > 1">
       <div class="footer-left d-flex align-items-center gap-4">
         <div class="f-12-r text-muted text-high-contrast">
           Showing {{ showingFrom }} to {{ showingTo }} of {{ totalItems }} entries

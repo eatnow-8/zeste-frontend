@@ -40,17 +40,19 @@ export class ClientOnboardingDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.onboardingId = this.route.snapshot.paramMap.get('id');
+    const useClientId = this.route.snapshot.queryParamMap.get('useClientId') === 'true';
     if (this.onboardingId) {
-      this.fetchOnboardingDetail(this.onboardingId);
+      this.fetchOnboardingDetail(this.onboardingId, useClientId);
     } else {
       this.snackBar.open('Invalid Onboarding ID', 'Close', { duration: 3000 });
       this.router.navigate(['/core/outlet-getAll']);
     }
   }
 
-  fetchOnboardingDetail(id: string): void {
+  fetchOnboardingDetail(id: string, useClientId = false): void {
     this.isLoading = true;
-    this.onboardingService.inquiryOnboarding({ id }).subscribe({
+    const identifier = useClientId ? { clientId: id } : { id };
+    this.onboardingService.inquiryOnboarding(identifier).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.onboardingData = res.data;
@@ -73,7 +75,9 @@ export class ClientOnboardingDetailComponent implements OnInit {
   }
 
   onEdit(): void {
-    this.router.navigate(['/core/outlet-onboarding'], { queryParams: { id: this.onboardingId } });
+    // Use actual record id from fetched data if available (clientId route param case)
+    const editId = this.onboardingData?.id || this.onboardingId;
+    this.router.navigate(['/core/outlet-onboarding'], { queryParams: { id: editId } });
   }
 
   getHostelTypeClass(type: string | undefined): string {

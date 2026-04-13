@@ -10,6 +10,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { Subject } from 'rxjs';
 import { takeUntil, finalize, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { BranchService } from '../../common-library/services/branch.service';
@@ -37,7 +39,9 @@ import {
         MatTableModule,
         MatProgressSpinnerModule,
         MatTooltipModule,
-        MatDialogModule
+        MatDialogModule,
+        MatFormFieldModule,
+        MatInputModule
     ]
 })
 export class BranchesManagementComponent implements OnInit, OnDestroy {
@@ -175,6 +179,11 @@ export class BranchesManagementComponent implements OnInit, OnDestroy {
 
     onSearchChange(text: string): void {
         this.searchSubject.next(text);
+    }
+
+    onSearch(): void {
+        this.currentPage = 1;
+        this.cdr.markForCheck();
     }
 
     onFilter(): void {

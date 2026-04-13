@@ -15,7 +15,7 @@ export const environment: AppEnvironment = {
     envName: 'QA',
     apiBaseUrl: API_HOST,
     uamApiBaseUrl: `${API_HOST}/uam`,
-    zesteApiBaseUrl: `${API_HOST}/zestecore`,
+    zesteApiBaseUrl: `${API_HOST}`,
     wsBaseUrl: `${API_HOST}/ws`,
     sentryDsn: ''
 };

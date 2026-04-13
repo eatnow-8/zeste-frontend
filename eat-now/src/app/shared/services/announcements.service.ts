@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { Announcement, AnnouncementFilter, AnnouncementType, Priority, TargetAudience } from '../../common-library/model';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of, delay } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AnnouncementsService {
-private apiUrl = '/api/announcements';
+  private readonly apiUrl = `${environment.apiBaseUrl}/announcements`;
   
   // Mock data for demonstration
   private mockAnnouncements: Announcement[] = [
