@@ -159,6 +159,7 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
 
         const start = (this.currentPage - 1) * this.pageSize;
         this.pagedTemplates = this.templates.slice(start, start + this.pageSize);
+        this.cdr.markForCheck();
     }
 
     selectType(type: CommunicationType): void {

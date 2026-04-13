@@ -34,15 +34,15 @@
           </button>
         </mat-form-field>
 
+        <button *ngIf="searchText || selectedMealTypeFilter !== 'All'" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-12-m">Reset all filters</span>
+        </button>
+
         <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearch()"
           class="search-execute-btn">
           Search
-        </button>
-
-        <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-12-m">Reset</span>
         </button>
 
         <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
@@ -77,16 +77,15 @@
           </button>
         </div>
 
+        <button *ngIf="selectedMealTypeFilter !== 'All' || searchText" type="button" class="mobile-icon-btn mobile-icon-btn--active"
+          (click)="onReset(); onSearchChange('')">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+
         <button type="button" class="mobile-icon-btn"
           [class.mobile-icon-btn--active]="selectedMealTypeFilter !== 'All'"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-        </button>
-
-        <button type="button" class="mobile-icon-btn"
-          *ngIf="selectedMealTypeFilter !== 'All' || searchText"
-          (click)="onReset(); onSearchChange('')">
-          <i class="bi bi-arrow-counterclockwise"></i>
         </button>
       </div>
     </div>

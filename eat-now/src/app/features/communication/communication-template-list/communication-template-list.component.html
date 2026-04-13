@@ -85,15 +85,15 @@
                         </button>
                     </mat-form-field>
 
+                    <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+                        (click)="onReset()">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        <span class="btn-text f-12-m">Reset all filters</span>
+                    </button>
+
                     <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearch()"
                         class="search-execute-btn">
                         Search
-                    </button>
-
-                    <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
-                        (click)="onReset()">
-                        <i class="bi bi-arrow-counterclockwise"></i>
-                        <span class="btn-text f-12-m">Reset</span>
                     </button>
 
                     <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2">
@@ -117,8 +117,8 @@
                         <i class="bi bi-search mobile-search-icon"></i>
                         <input type="text" class="mobile-search-input" placeholder="Search templates…"
                             [value]="searchText" (input)="onSearchChange($any($event.target).value)" />
-                        <button *ngIf="searchText" class="mobile-search-clear" (click)="onSearchChange('')">
-                            <i class="bi bi-x-lg"></i>
+                        <button *ngIf="searchText" type="button" class="mobile-icon-btn mobile-icon-btn--active" (click)="onReset()">
+                            <i class="bi bi-arrow-counterclockwise"></i>
                         </button>
                     </div>
                 </div>
@@ -178,12 +178,17 @@
                             (click)="onEditTemplate(row)"></tr>
 
                         <tr class="mat-row" *matNoDataRow>
-                            <td class="mat-cell text-center py-5 text-muted" colspan="4">
-                                <div class="no-records-container">
-                                    <i class="bi bi-inbox-fill no-records-icon"></i>
-                                    <h3 class="no-records-text">{{ noDataMessage }}</h3>
-                                    <p>Get started by adding your first template.</p>
-                                    <button mat-stroked-button class="mt-3" (click)="onAddNewTemplate()">
+                            <td class="mat-cell text-center py-5" colspan="4">
+                                <div class="no-records-container py-5">
+                                    <i class="bi mb-3 d-block" [class.bi-search]="searchText" 
+                                       [class.bi-inbox-fill]="!searchText" style="font-size: 3rem; opacity: 0.3;"></i>
+                                    <p class="f-16-m mb-1 text-high-contrast">
+                                      {{ searchText ? 'No templates found matching your criteria.' : noDataMessage }}
+                                    </p>
+                                    <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm mt-3" (click)="onReset()">
+                                      <i class="bi bi-arrow-counterclockwise me-2"></i>Reset all filters
+                                    </button>
+                                    <button *ngIf="!searchText" mat-stroked-button class="mt-3" (click)="onAddNewTemplate()">
                                         <i class="bi bi-plus-circle me-1 f-14"></i> Add First Template
                                     </button>
                                 </div>
@@ -214,10 +219,15 @@
                         </button>
                     </div>
                 </div>
-                <div *ngIf="pagedTemplates.length === 0 && !loading"
-                    class="no-records-container">
-                    <i class="bi bi-inbox-fill no-records-icon"></i>
-                    <h3 class="no-records-text">No {{ selectedType.label }} templates found.</h3>
+                <div *ngIf="pagedTemplates.length === 0 && !loading" class="no-records-container text-center py-5">
+                    <i class="bi mb-3 d-block" [class.bi-search]="searchText" 
+                       [class.bi-inbox-fill]="!searchText" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    <p class="f-16-m mb-1 text-high-contrast">
+                      {{ searchText ? 'No results found.' : 'No ' + selectedType.label + ' templates found.' }}
+                    </p>
+                    <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm mt-3" (click)="onReset()">
+                       Reset all filters
+                    </button>
                 </div>
             </div>
 

@@ -266,6 +266,7 @@ export class TenantManagementComponent implements OnDestroy {
     dialogRef.afterClosed().subscribe((result: Record<string, any> | null) => {
       if (result === null) return; // cancelled
       this.activeFilters = result;
+      this.cdr.markForCheck();
 
       // Sync selectedCaseFilter if status is in activeFilters
       if (result['status']) {

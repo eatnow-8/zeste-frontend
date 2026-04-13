@@ -501,6 +501,7 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
       this.searchTerm = result['searchTerm'] || '';
 
       this.loadAnnouncements();
+      this.cdr.markForCheck();
     });
   }
 

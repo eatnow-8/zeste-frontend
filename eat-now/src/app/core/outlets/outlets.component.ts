@@ -224,6 +224,7 @@ export class OutletsComponent implements OnInit, OnDestroy {
     dialogRef.afterClosed().subscribe((result: Record<string, any> | null) => {
       if (result === null) return;
       this.activeFilters = result;
+      this.cdr.markForCheck();
       this.currentPage = 1;
       this.loadOnboardings();
     });

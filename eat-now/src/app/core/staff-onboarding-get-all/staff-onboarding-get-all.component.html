@@ -35,15 +35,15 @@
           </button>
         </mat-form-field>
 
+        <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-12-m">Reset all filters</span>
+        </button>
+
         <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearch()"
           class="search-execute-btn">
           Search
-        </button>
-
-        <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-12-m">Reset</span>
         </button>
 
         <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
@@ -74,13 +74,12 @@
             <i class="bi bi-x-lg"></i>
           </button>
         </div>
+        <button type="button" class="mobile-icon-btn mobile-icon-btn--active" (click)="onReset()" *ngIf="searchText || hasActiveFilters">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
         <button type="button" class="mobile-icon-btn" (click)="onFilter()"
           [class.mobile-icon-btn--active]="hasActiveFilters">
           <i class="bi bi-funnel"></i>
-        </button>
-        <button type="button" class="mobile-icon-btn"
-          *ngIf="hasActiveFilters || searchText" (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
         </button>
       </div>
       <div class="mobile-filter-chips" *ngIf="hasActiveFilters">

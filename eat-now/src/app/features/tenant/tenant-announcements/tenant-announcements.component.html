@@ -11,6 +11,9 @@
         <div class="search-bar-mobile">
             <i class="bi bi-search"></i>
             <input type="text" placeholder="Search updates..." [(ngModel)]="searchTerm" (input)="onSearch($event)">
+            <button *ngIf="searchTerm" class="clear-btn" (click)="searchTerm=''; onSearch($event)">
+                <i class="bi bi-x-lg"></i>
+            </button>
         </div>
 
         <!-- Filter Tabs -->
@@ -39,9 +42,15 @@
             <div class="spinner"></div>
         </div>
 
-        <div class="empty-state" *ngIf="!isLoading && filteredAnnouncements.length === 0">
-            <div class="empty-icon">📭</div>
-            <p>No announcements found</p>
+        <div class="empty-state py-5" *ngIf="!isLoading && filteredAnnouncements.length === 0">
+            <i class="bi mb-3 d-block text-muted" [class.bi-search]="searchTerm || selectedFilter !== 'all'" 
+               [class.bi-megaphone]="!searchTerm && selectedFilter === 'all'" style="font-size: 3rem; opacity: 0.3;"></i>
+            <p class="f-16-m mb-2">
+                {{ (searchTerm || selectedFilter !== 'all') ? 'No results found matching your criteria.' : 'No announcements found' }}
+            </p>
+            <button *ngIf="searchTerm || selectedFilter !== 'all'" type="button" class="btn btn-primary btn-sm mt-2" (click)="searchTerm=''; onFilterChange('all')">
+                Reset all filters
+            </button>
         </div>
 
         <!-- List -->
