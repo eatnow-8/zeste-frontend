@@ -1402,7 +1402,7 @@ mat-divider:has(+ .custom-pagination-container) {
   background: var(--pure-white) !important;
   color: var(--brand-primary) !important;
   border: 1px solid var(--slate-300) !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-sm) !important;
   height: 40px !important; /* Match search field height */
   display: inline-flex;
   align-items: center;
@@ -2405,12 +2405,23 @@ app-breadcrumb,
   .mdc-notched-outline__leading,
   .mdc-notched-outline__notch,
   .mdc-notched-outline__trailing {
-    border-color: var(--card-border, #e2e8f0) !important;
+    border-color: var(--input-border) !important;
     border-width: 1px !important;
+    border-radius: 4px !important;
+  }
+
+  // Consistent 4px radius for all segments
+  .mdc-notched-outline__leading {
+    border-top-left-radius: 4px !important;
+    border-bottom-left-radius: 4px !important;
+  }
+  .mdc-notched-outline__trailing {
+    border-top-right-radius: 4px !important;
+    border-bottom-right-radius: 4px !important;
   }
   
   .mat-mdc-text-field-wrapper {
-    background-color: #ffffff !important;
+    background-color: var(--card-background) !important;
     border-radius: 4px !important;
     height: 40px !important;
     padding: 0 12px !important;
@@ -2418,7 +2429,23 @@ app-breadcrumb,
     transition: all 0.2s ease;
 
     &:hover {
-      background-color: var(--bg-page, #f8fafc) !important;
+      background-color: var(--bg-page) !important;
+      
+      .mdc-notched-outline__leading,
+      .mdc-notched-outline__notch,
+      .mdc-notched-outline__trailing {
+        border-color: var(--brand-primary-soft) !important;
+      }
+    }
+  }
+
+  // Soft Focus State using Brand Primary
+  &.mat-focused {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--brand-primary) !important;
+      border-width: 1.5px !important;
     }
   }
 
@@ -2461,7 +2488,7 @@ app-breadcrumb,
     }
 
     .mat-mdc-icon-button {
-      background-color: var(--card-border, #f1f3f5) !important;
+      background-color: var(--card-border) !important;
       border-radius: 50% !important;
       width: 22px !important;
       height: 22px !important;
@@ -2475,7 +2502,7 @@ app-breadcrumb,
   }
 
   &.mat-form-field-should-float .mdc-notched-outline__notch {
-    border-top: 1px solid var(--card-border, #e2e8f0) !important;
+    border-top: 1px solid var(--card-border) !important;
   }
 }
 
@@ -5043,7 +5070,7 @@ body[data-theme='dark'], body.dark-theme, [data-theme='dark'] body {
   border-radius: 12px !important;
   border: 1px solid var(--card-border) !important;
   background: var(--card-background) !important;
-  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1) !important;
+  box-shadow: var(--shadow-sm) !important;
 
   .mat-mdc-card-content {
     display: flex;
@@ -5055,16 +5082,16 @@ body[data-theme='dark'], body.dark-theme, [data-theme='dark'] body {
   .heading-icon-wrapper {
     width: 48px;
     height: 48px;
-    background: linear-gradient(90deg, #003366 0%, #001529 100%) !important;
+    background: var(--dialog-header-gradient) !important;
     border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--shadow-md) !important;
 
     i, .mat-icon {
-      color: white !important;
+      color: var(--pure-white) !important;
       font-size: 24px;
     }
   }
