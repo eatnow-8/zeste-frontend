@@ -107,16 +107,29 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.isLoading = false;
         if (res.success && res.data) {
-          this.staffRecords = res.data.records;
-          this.totalRecords = res.data.totalCount;
-          this.cdr.markForCheck();
+          this.staffRecords = res.data.records || [];
+          this.totalRecords = res.data.totalCount || 0;
         } else {
-          this.apiService.openSnackBar(res.message || 'Failed to load staff records', 'ERROR');
+          // Handle "No data found" or other non-success responses without snackbar
+          this.staffRecords = [];
+          this.totalRecords = 0;
+
+          const isNoData = res.message?.toLowerCase().includes('no data') || 
+                          res.message?.toLowerCase().includes('not found') ||
+                          !res.message;
+
+          if (!isNoData) {
+            this.apiService.openSnackBar(res.message || 'Failed to load staff records', 'ERROR');
+          }
         }
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.isLoading = false;
+        this.staffRecords = [];
+        this.totalRecords = 0;
         this.apiService.openSnackBar(err.message || 'Error fetching staff', 'ERROR');
+        this.cdr.markForCheck();
       }
     });
   }

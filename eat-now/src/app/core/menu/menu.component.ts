@@ -30,6 +30,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @Component({
   selector: 'app-menu',
@@ -47,7 +48,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
     MatPaginatorModule,
     MatTooltipModule,
     MatInputModule,
-    MatFormFieldModule
+    MatFormFieldModule,
+    MatProgressSpinnerModule
   ]
 })
 export class MenuComponent implements OnInit, OnDestroy {
@@ -137,6 +139,14 @@ export class MenuComponent implements OnInit, OnDestroy {
           this.allMenuItems = [];
           this.pagedMenuItems = [];
           this.totalItems = 0;
+          
+          const isNoData = res.message?.toLowerCase().includes('no data') || 
+                          res.message?.toLowerCase().includes('not found') ||
+                          !res.message;
+          
+          if (!isNoData) {
+            this.apiService.openSnackBar(res.message || 'Failed to load menu items', 'ERROR');
+          }
           this.noDataMessage = res.message || 'No matching menu items found';
         }
         this.isLoading = false;

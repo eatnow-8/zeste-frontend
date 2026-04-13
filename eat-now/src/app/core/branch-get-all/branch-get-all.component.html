@@ -116,7 +116,7 @@
           <ng-container matColumnDef="status">
             <th mat-header-cell *matHeaderCellDef>Status</th>
             <td mat-cell *matCellDef="let item">
-              <span class="status-pill" [ngClass]="item.status?.toLowerCase() === 'active' ? 'status-active' : 'status-inactive'">
+              <span class="status-pill" [ngClass]="item.status.toLowerCase() === 'active' ? 'status-active' : 'status-inactive'">
                 <span class="status-dot"></span>
                 <span class="status-text">{{ item.status || 'Inactive' }}</span>
               </span>
@@ -151,9 +151,17 @@
                 <p class="mt-2 text-high-contrast">Loading branches...</p>
               </div>
               <div *ngIf="!loading" class="no-records-container py-5">
-                <i class="bi bi-diagram-3 d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
-                <p class="f-16-m mb-1 text-high-contrast">No registered branches found.</p>
-                <p class="f-12-r text-muted">Get started by adding your first branch location.</p>
+                <i class="bi mb-3 d-block" [class.bi-search]="hasActiveFilters || searchText" 
+                   [class.bi-diagram-3]="!(hasActiveFilters || searchText)" style="font-size: 3rem; opacity: 0.3;"></i>
+                <p class="f-16-m mb-1 text-high-contrast">
+                  {{ (hasActiveFilters || searchText) ? 'No branches found matching your criteria.' : 'No registered branches found.' }}
+                </p>
+                <p class="f-12-r text-muted">
+                  {{ (hasActiveFilters || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Get started by adding your first branch location.' }}
+                </p>
+                <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-outline-primary btn-sm mt-3" (click)="onReset()">
+                  <i class="bi bi-arrow-counterclockwise me-2"></i>Clear Search & Filters
+                </button>
               </div>
             </td>
           </tr>
@@ -167,7 +175,7 @@
         <div class="mobile-card-header d-flex justify-content-between align-items-center mb-2">
           <div class="hostel-name f-16-m text-high-contrast">{{ item.hostelName }}</div>
           <span class="status-pill"
-            [ngClass]="item.status?.toLowerCase() === 'active' ? 'status-active' : 'status-inactive'">
+            [ngClass]="item.status.toLowerCase() === 'active' ? 'status-active' : 'status-inactive'">
             <span class="status-dot"></span>
             {{ item.status || 'Inactive' }}
           </span>
@@ -201,9 +209,15 @@
       </div>
 
       <div *ngIf="filteredBranches.length === 0 && !loading"
-        class="no-records-container text-center py-5 text-muted">
-        <i class="bi bi-diagram-3 d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
-        <p class="f-16-m mb-0">No registered branches found.</p>
+        class="no-records-container text-center py-5">
+        <i class="bi mb-3 d-block" [class.bi-search]="hasActiveFilters || searchText" 
+           [class.bi-diagram-3]="!(hasActiveFilters || searchText)" style="font-size: 2.5rem; opacity: 0.3;"></i>
+        <p class="f-16-m mb-1 text-high-contrast">
+          {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No branches found.' }}
+        </p>
+        <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-text-primary btn-sm" (click)="onReset()">
+          Clear All
+        </button>
       </div>
 
       <div *ngIf="loading" class="text-center py-5">

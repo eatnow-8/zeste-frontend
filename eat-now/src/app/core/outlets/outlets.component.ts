@@ -129,13 +129,29 @@ export class OutletsComponent implements OnInit, OnDestroy {
           this.onboardings = [...(response.data.records || [])];
           this.totalItems = response.data.totalCount || 0;
           this.totalPages = Math.ceil(this.totalItems / this.pageSize) || 1;
-          this.cdr.markForCheck();
         } else {
-          this.snackBar.open(response.message || 'Failed to load hostels', 'Close', { duration: 3000 });
+          // Handle "No data found" or other non-success responses without snackbar if searching
+          this.onboardings = [];
+          this.totalItems = 0;
+          this.totalPages = 1;
+          
+          // Only show snackbar if it's a real failure, not just "No data found"
+          const isNoData = response.message?.toLowerCase().includes('no data') || 
+                          response.message?.toLowerCase().includes('not found') ||
+                          !response.message;
+          
+          if (!isNoData) {
+            this.snackBar.open(response.message || 'Failed to load hostels', 'Close', { duration: 3000 });
+          }
         }
+        this.cdr.markForCheck();
       },
-      error: () => {
+      error: (err) => {
+        this.onboardings = [];
+        this.totalItems = 0;
+        this.totalPages = 1;
         this.snackBar.open('Error loading hostels. Please try again.', 'Close', { duration: 3000 });
+        this.cdr.markForCheck();
       }
     });
   }

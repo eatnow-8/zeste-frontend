@@ -139,12 +139,27 @@ export class BranchesManagementComponent implements OnInit, OnDestroy {
                         this.totalItems = response.data.totalElements || 0;
                         this.totalPages = response.data.totalPages || Math.ceil(this.totalItems / this.pageSize) || 1;
                     } else {
-                        this.snackBar.open(response.message || 'Failed to load branches', 'Close', { duration: 3000 });
+                        // Handle "No data found" or other non-success responses without snackbar
+                        this.branches = [];
+                        this.totalItems = 0;
+                        this.totalPages = 1;
+
+                        const isNoData = response.message?.toLowerCase().includes('no data') || 
+                                        response.message?.toLowerCase().includes('not found') ||
+                                        !response.message;
+
+                        if (!isNoData) {
+                            this.snackBar.open(response.message || 'Failed to load branches', 'Close', { duration: 3000 });
+                        }
                     }
                     this.cdr.markForCheck();
                 },
                 error: () => {
+                    this.branches = [];
+                    this.totalItems = 0;
+                    this.totalPages = 1;
                     this.snackBar.open('Error loading branches. Please try again.', 'Close', { duration: 3000 });
+                    this.cdr.markForCheck();
                 }
             });
     }
