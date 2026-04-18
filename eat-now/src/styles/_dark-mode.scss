@@ -1,0 +1,401 @@
+/* ---------------------------------------------------------------
+   DARK MODE COMPONENT OVERRIDES
+--------------------------------------------------------------- */
+
+[data-theme='dark'] {
+
+  /* ── Buttons ─────────────────────────────────────────────── */
+
+  // btn-primary: use bright button-background instead of dark brand-primary
+  .btn-primary {
+    background: var(--button-background) !important;
+    border-color: var(--button-background) !important;
+
+    &:hover:not(:disabled) {
+      background: var(--button-hover) !important;
+      border-color: var(--button-hover) !important;
+      box-shadow: var(--btn-primary-shadow-deep) !important;
+    }
+
+    &:disabled {
+      background: var(--slate-200) !important;
+      border-color: var(--slate-200) !important;
+    }
+  }
+
+  // btn-secondary: white bg is invisible on dark theme
+  .btn-secondary {
+    background: var(--card-background) !important;
+    color: var(--brand-primary-700) !important;
+    border-color: var(--slate-300) !important;
+
+    &:hover:not(:disabled) {
+      background: var(--surface-hover) !important;
+      border-color: var(--slate-400) !important;
+      color: var(--brand-primary-700) !important;
+    }
+
+    &:disabled {
+      background: var(--card-background) !important;
+      border-color: var(--slate-200) !important;
+      color: var(--text-muted) !important;
+    }
+  }
+
+  // btn-outline-primary: dark navy border invisible on dark bg
+  .btn-outline-primary {
+    color: var(--brand-primary-700) !important;
+    border-color: var(--brand-primary-700) !important;
+
+    &:hover {
+      background-color: var(--brand-primary-hover-bg) !important;
+      border-color: var(--brand-primary-700) !important;
+    }
+  }
+
+  // btn-text-primary
+  .btn-text-primary {
+    color: var(--brand-primary-700) !important;
+
+    &:hover {
+      color: var(--brand-primary-700) !important;
+      background-color: var(--brand-primary-hover-bg) !important;
+    }
+  }
+
+  // btn-cancel: brand-secondary-light is light teal (#E0F6F3) in light mode
+  .btn-cancel {
+    border-color: var(--brand-secondary-light) !important;
+    background-color: var(--brand-secondary-light) !important;
+    color: var(--brand-secondary) !important;
+
+    &:hover:not(:disabled) {
+      background-color: var(--brand-secondary) !important;
+      border-color: var(--brand-secondary) !important;
+      color: var(--card-background) !important;
+    }
+  }
+
+  /* ── Status Pill Colors ───────────────────────────────────── */
+
+  .status-active {
+    background: var(--status-success-bg) !important;
+    color: var(--status-success-color) !important;
+
+    .status-dot { background: var(--status-success-color) !important; }
+  }
+
+  .status-inactive {
+    background: var(--status-maintenance-bg) !important;
+    color: var(--slate-400) !important;
+
+    .status-dot { background: var(--slate-400) !important; }
+  }
+
+  .status-on-leave {
+    background: var(--status-warning-bg) !important;
+    color: var(--status-warning-color) !important;
+
+    .status-dot { background: var(--status-warning-color) !important; }
+  }
+
+  .status-terminated {
+    background: var(--status-error-bg) !important;
+    color: var(--status-error-color) !important;
+
+    .status-dot { background: var(--status-error-color) !important; }
+  }
+
+  /* ── Angular Material Form Fields ────────────────────────── */
+
+  .mat-mdc-form-field {
+    --mdc-outlined-text-field-outline-color: var(--input-border);
+    --mdc-outlined-text-field-hover-outline-color: var(--brand-primary-700);
+    --mdc-outlined-text-field-focus-outline-color: var(--brand-primary-700);
+    --mdc-outlined-text-field-label-text-color: var(--text-secondary);
+    --mdc-outlined-text-field-focus-label-text-color: var(--brand-primary-700);
+    --mdc-outlined-text-field-input-text-color: var(--text-color);
+    --mdc-outlined-text-field-caret-color: var(--brand-primary-700);
+    --mdc-outlined-text-field-container-shape: 4px;
+    --mat-form-field-enabled-select-arrow-color: var(--text-muted);
+    --mdc-outlined-text-field-disabled-outline-color: var(--slate-200);
+    --mdc-outlined-text-field-disabled-label-text-color: var(--text-muted);
+  }
+
+  .mat-mdc-text-field-wrapper {
+    background-color: var(--input-bg) !important;
+  }
+
+  /* ── Material Date Picker ────────────────────────────────── */
+
+  .mat-datepicker-popup .mat-calendar {
+    background: var(--card-background);
+    color: var(--text-color);
+  }
+
+  .mat-calendar-header,
+  .mat-calendar-body-cell-content {
+    color: var(--text-color) !important;
+  }
+
+  .mat-calendar-body-selected {
+    background: var(--button-background) !important;
+    color: var(--pure-white) !important;
+  }
+
+  .mat-calendar-body-today:not(.mat-calendar-body-selected) {
+    border-color: var(--brand-primary-700) !important;
+  }
+
+  /* ── Material Paginator ──────────────────────────────────── */
+
+  .mat-mdc-paginator {
+    background: var(--card-background) !important;
+    color: var(--text-secondary) !important;
+    border-top: 1px solid var(--card-border) !important;
+  }
+
+  .mat-mdc-paginator-range-label,
+  .mat-mdc-paginator-page-size-label {
+    color: var(--text-secondary) !important;
+  }
+
+  /* ── Material Expansion Panel ────────────────────────────── */
+
+  .mat-expansion-panel {
+    background: var(--card-background) !important;
+    color: var(--text-color) !important;
+  }
+
+  .mat-expansion-panel-header {
+    color: var(--text-color) !important;
+
+    &:hover:not([aria-disabled='true']) {
+      background: var(--surface-hover) !important;
+    }
+
+    .mat-expansion-panel-header-title {
+      color: var(--text-color) !important;
+    }
+
+    .mat-expansion-panel-header-description {
+      color: var(--text-secondary) !important;
+    }
+
+    .mat-expansion-indicator::after {
+      color: var(--text-muted) !important;
+    }
+  }
+
+  /* ── Material Chips ──────────────────────────────────────── */
+
+  .mat-mdc-chip {
+    background: var(--slate-100) !important;
+    color: var(--text-color) !important;
+  }
+
+  /* ── Material Stepper ────────────────────────────────────── */
+
+  .mat-step-header {
+    .mat-step-icon {
+      background: var(--slate-200) !important;
+      color: var(--text-color) !important;
+    }
+
+    .mat-step-icon-selected,
+    .mat-step-icon-state-done {
+      background: var(--button-background) !important;
+      color: var(--pure-white) !important;
+    }
+
+    .mat-step-label {
+      color: var(--text-secondary) !important;
+    }
+  }
+
+  .mat-stepper-horizontal-line,
+  .mat-stepper-vertical-line::before {
+    border-top-color: var(--card-border) !important;
+    border-left-color: var(--card-border) !important;
+  }
+
+  /* ── Material Tabs ───────────────────────────────────────── */
+
+  .mat-mdc-tab-header {
+    background: var(--card-background) !important;
+    border-bottom: 1px solid var(--card-border) !important;
+  }
+
+  .mdc-tab__text-label {
+    color: var(--text-secondary) !important;
+  }
+
+  .mdc-tab--active .mdc-tab__text-label {
+    color: var(--brand-primary-700) !important;
+  }
+
+  .mdc-tab-indicator__content--underline {
+    border-color: var(--brand-primary-700) !important;
+  }
+
+  /* ── Table Action Buttons ─────────────────────────────────── */
+
+  .table-action-btn {
+    border-color: var(--card-border) !important;
+    background: transparent !important;
+
+    &.edit-btn {
+      color: var(--status-success-color) !important;
+
+      &:hover {
+        background: var(--status-success-bg) !important;
+        border-color: var(--status-success-color) !important;
+      }
+    }
+
+    &.delete-btn {
+      color: var(--status-error-color) !important;
+
+      &:hover {
+        background: var(--status-error-bg) !important;
+        border-color: var(--status-error-color) !important;
+      }
+    }
+  }
+
+  /* ── Rows Per Page Select ─────────────────────────────────── */
+
+  .rows-per-page {
+    background: var(--card-background) !important;
+    color: var(--text-color) !important;
+    border-color: var(--card-border) !important;
+  }
+
+  /* ── Loading Shade Overlay ────────────────────────────────── */
+
+  .loading-shade::after {
+    background: var(--loading-shade-bg) !important;
+  }
+
+  /* ── Page Link / Pagination ───────────────────────────────── */
+
+  .page-link,
+  .page-link:visited {
+    background-color: var(--card-background) !important;
+    border-color: var(--card-border) !important;
+    color: var(--text-color) !important;
+
+    &:hover {
+      background-color: var(--surface-hover) !important;
+      border-color: var(--brand-primary-700) !important;
+    }
+  }
+
+  .page-item.active .page-link {
+    background-color: var(--button-background) !important;
+    border-color: var(--button-background) !important;
+    color: var(--pure-white) !important;
+  }
+
+  .page-item.disabled .page-link {
+    background-color: var(--card-background) !important;
+    border-color: var(--card-border) !important;
+    color: var(--text-muted) !important;
+  }
+
+  /* ── Dialog Container ─────────────────────────────────────── */
+
+  .custom-dialog-container .mat-mdc-dialog-container {
+    box-shadow: var(--shadow-sidenav) !important;
+  }
+
+  /* ── Badge ────────────────────────────────────────────────── */
+
+  .mat-badge-content {
+    background: var(--button-background) !important;
+    color: var(--pure-white) !important;
+  }
+}
+
+/* ---------------------------------------------------------------
+   GLOBAL HEADER & PREFERENCE DROPDOWN DARK MODE FIXES
+   --------------------------------------------------------------- */
+body[data-theme='dark'], body.dark-theme, [data-theme='dark'] body {
+    /* 1. Header Hostels Trigger (Absolute Override) */
+    .pref-icon.trigger-icon,
+    .preference-field i.trigger-icon {
+        color: var(--status-info-color) !important;
+        opacity: 1 !important;
+    }
+
+    .pref-text {
+        color: var(--pure-white) !important;
+    }
+
+    .mat-mdc-select-arrow {
+        color: var(--pure-white) !important;
+    }
+
+    .mat-mdc-text-field-wrapper {
+        background: var(--slate-100) !important;
+        border-color: var(--card-border) !important;
+    }
+
+    /* 2. Hostel Selection Dropdown (Aggressive Override) */
+    .preference-panel {
+        background: var(--card-background) !important;
+        border-color: var(--card-border) !important;
+
+        .mat-mdc-option {
+            color: var(--pure-white) !important;
+
+            .mdc-list-item__primary-text,
+            .pref-option-text {
+                color: var(--pure-white) !important;
+            }
+
+            /* The Tick Mark (Selection Indicator) */
+            &.mdc-list-item--selected {
+                background: var(--surface-active) !important;
+
+                .mdc-list-item__primary-text,
+                .pref-option-text {
+                    color: var(--pure-white) !important;
+                }
+
+                // Force visibility of any internal check mark icons/SVGs
+                &::after,
+                .mdc-list-item__metadata,
+                .mat-mdc-option-pseudo-checkbox {
+                    color: var(--status-info-color) !important;
+                    opacity: 1 !important;
+                }
+            }
+
+            /* Option Icons */
+            .pref-option-icon {
+                opacity: 1 !important;
+                &.admin-icon {
+                    color: var(--status-info-color) !important;
+                }
+                &.current-icon {
+                    color: var(--brand-secondary) !important;
+                }
+            }
+        }
+    }
+}
+
+/* ---------------------------------------------------------------
+   DARK MODE SLIDE TOGGLE FIX
+   --------------------------------------------------------------- */
+[data-theme='dark'] {
+  .dark-mode-toggle-wrapper .mat-mdc-slide-toggle,
+  .mat-mdc-slide-toggle.dark-mode-toggle {
+    --mdc-switch-selected-handle-color: var(--button-background) !important;
+    --mdc-switch-selected-track-color: color-mix(in srgb, var(--button-background), transparent 65%) !important;
+    --mdc-switch-selected-focus-handle-color: var(--button-background) !important;
+    --mdc-switch-selected-hover-handle-color: var(--button-background) !important;
+    --mdc-switch-selected-pressed-handle-color: var(--button-background) !important;
+  }
+}

@@ -10,10 +10,10 @@
         <p class="heading-subtitle">Manage your daily menu items, meal types and availability.</p>
       </div>
       <div class="heading-actions">
-        <!-- Desktop Add Button -->
-        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+        <!-- Unified Add Button -->
+        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onAddNewMenu()">
-          <i class="bi bi-plus-circle"></i>
+          <i class="bi bi-plus-lg"></i>
           <span class="btn-text-primary f-14-m">Add Menu Item</span>
         </button>
       </div>
@@ -21,9 +21,9 @@
   </mat-card>
 
   <section class="case-card">
-    <!-- ── DESKTOP HEADER (hidden on mobile) ── -->
-    <div class="page-header d-none d-md-flex align-items-center">
-      <div class="page-header-actions d-flex align-items-center gap-2">
+    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
         <!-- Quick Search -->
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
           <mat-icon matPrefix class="text-muted">search</mat-icon>
@@ -34,58 +34,20 @@
           </button>
         </mat-form-field>
 
-        <button *ngIf="searchText || selectedMealTypeFilter !== 'All'" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+        <button *ngIf="searchText || selectedMealTypeFilter !== 'All'" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-12-m">Reset all filters</span>
+          <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearch()"
-          class="search-execute-btn">
+        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm" (click)="onSearch()">
           Search
         </button>
 
         <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-          <span class="btn-text f-12-m">{{ selectedMealTypeFilter }}</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- ── MOBILE HEADER (hidden on desktop) ── -->
-    <div class="mobile-page-header d-flex d-md-none flex-column">
-      <div class="mobile-header-top">
-        <h2 class="mobile-title">Menu Details</h2>
-        <button type="button" class="mobile-add-btn" (click)="onAddNewMenu()">
-          <i class="bi bi-plus-lg"></i>
-          <span>Add Item</span>
-        </button>
-      </div>
-
-      <div class="mobile-search-row">
-        <div class="mobile-search-box">
-          <i class="bi bi-search mobile-search-icon"></i>
-          <input
-            type="text"
-            class="mobile-search-input"
-            placeholder="Search items…"
-            [value]="searchText"
-            (input)="onSearchChange($any($event.target).value)" />
-          <button *ngIf="searchText" class="mobile-search-clear" (click)="onSearchChange('')">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-
-        <button *ngIf="selectedMealTypeFilter !== 'All' || searchText" type="button" class="mobile-icon-btn mobile-icon-btn--active"
-          (click)="onReset(); onSearchChange('')">
-          <i class="bi bi-arrow-counterclockwise"></i>
-        </button>
-
-        <button type="button" class="mobile-icon-btn"
-          [class.mobile-icon-btn--active]="selectedMealTypeFilter !== 'All'"
-          (click)="onFilter()">
-          <i class="bi bi-funnel"></i>
+          <span class="btn-text f-14-m">{{ selectedMealTypeFilter }}</span>
         </button>
       </div>
     </div>
@@ -175,17 +137,19 @@
                                 <mat-spinner diameter="40" class="mx-auto"></mat-spinner>
                                 <p class="mt-2 text-high-contrast">Loading menu items...</p>
                             </div>
-                            <div *ngIf="!isLoading" class="no-records-container py-5">
-                                <i class="bi mb-3 d-block" [class.bi-search]="searchText || selectedMealTypeFilter !== 'All'" 
-                                   [class.bi-inbox-fill]="!searchText && selectedMealTypeFilter === 'All'" style="font-size: 3rem; opacity: 0.3;"></i>
-                                <p class="f-16-m mb-1 text-high-contrast">
-                                    {{ (searchText || selectedMealTypeFilter !== 'All') ? 'No menu items match your search.' : noDataMessage }}
+                            <div *ngIf="!isLoading" class="no-records-container">
+                                <div class="no-records-icon-shell">
+                                  <i class="bi" [class.bi-search]="searchText || selectedMealTypeFilter !== 'All'" 
+                                     [class.bi-arrow-counterclockwise]="!searchText && selectedMealTypeFilter === 'All'"></i>
+                                </div>
+                                <p class="no-records-title">
+                                    {{ (searchText || selectedMealTypeFilter !== 'All') ? 'No results found.' : 'No menu items found.' }}
                                 </p>
-                                <p class="f-12-r text-muted">
+                                <p class="no-records-subtitle">
                                     {{ (searchText || selectedMealTypeFilter !== 'All') ? 'Try adjusting your search terms or meal type filter.' : 'Awaiting your first meal menu entry.' }}
                                 </p>
-                                <button *ngIf="searchText || selectedMealTypeFilter !== 'All'" type="button" class="btn btn-outline-primary btn-sm mt-3" (click)="onReset()">
-                                    <i class="bi bi-arrow-counterclockwise me-2"></i>Clear Search & Filters
+                                <button *ngIf="searchText || selectedMealTypeFilter !== 'All'" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                                    Clear Search & Filters
                                 </button>
                             </div>
                         </td>
@@ -257,14 +221,17 @@
                 </div>
             </div>
 
-            <div *ngIf="filteredMenuItems.length === 0 && !isLoading" class="no-records-container text-center py-5">
-                <i class="bi mb-3 d-block" [class.bi-search]="searchText || selectedMealTypeFilter !== 'All'" 
-                   [class.bi-inbox-fill]="!searchText && selectedMealTypeFilter === 'All'" style="font-size: 2.5rem; opacity: 0.3;"></i>
-                <p class="f-16-m mb-1 text-high-contrast">
-                    {{ (searchText || selectedMealTypeFilter !== 'All') ? 'No results found.' : noDataMessage }}
+            <div *ngIf="filteredMenuItems.length === 0 && !isLoading" class="no-records-container text-center">
+                <div class="no-records-icon-shell">
+                  <i class="bi" [class.bi-search]="searchText || selectedMealTypeFilter !== 'All'" 
+                     [class.bi-arrow-counterclockwise]="!searchText && selectedMealTypeFilter === 'All'"></i>
+                </div>
+                <p class="no-records-title">
+                    {{ (searchText || selectedMealTypeFilter !== 'All') ? 'No results found.' : 'No menu items found.' }}
                 </p>
-                <button *ngIf="searchText || selectedMealTypeFilter !== 'All'" type="button" class="btn btn-text-primary btn-sm" (click)="onReset()">
-                    Clear All
+                <p class="no-records-subtitle">Try adjusting your filters or search text to find what you are looking for.</p>
+                <button *ngIf="searchText || selectedMealTypeFilter !== 'All'" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                    Clear Search & Filters
                 </button>
             </div>
         </div>

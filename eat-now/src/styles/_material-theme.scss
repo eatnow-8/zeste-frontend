@@ -1,0 +1,143 @@
+@use 'sass:map';
+@use '@angular/material' as mat;
+@use './variables' as *;
+
+@include mat.core();
+
+/* ---------------------------------------------------------------
+  ANGULAR MATERIAL THEME
+--------------------------------------------------------------- */
+
+$app-primary-palette: (
+  50: $color-primary-50,
+  100: $color-primary-100,
+  200: $color-primary-200,
+  300: $color-primary-300,
+  400: $color-primary-400,
+  500: $color-primary-500,
+  600: $color-primary-600,
+  700: $color-primary-700,
+  800: $color-primary-800,
+  900: $color-primary-900,
+  A100: $color-primary-100,
+  A200: $color-primary-300,
+  A400: $color-primary-500,
+  A700: $color-primary-700,
+  contrast: (50: $color-neutral-100,
+    100: $color-neutral-100,
+    200: $white,
+    300: $white,
+    400: $white,
+    500: $white,
+    600: $white,
+    700: $white,
+    800: $white,
+    900: $white,
+    A100: $color-neutral-100,
+    A200: $white,
+    A400: $white,
+    A700: $white)
+);
+
+$app-accent-palette: (
+  50: $color-secondary-100,
+  100: $color-secondary-100,
+  200: $color-secondary-300,
+  300: $color-secondary-300,
+  400: $color-secondary-500,
+  500: $color-secondary-500,
+  600: $color-secondary-700,
+  700: $color-secondary-700,
+  800: $color-secondary-900,
+  900: $color-secondary-900,
+  A100: $color-secondary-100,
+  A200: $color-secondary-300,
+  A400: $color-secondary-500,
+  A700: $color-secondary-700,
+  contrast: (50: $color-neutral-100,
+    100: $color-neutral-100,
+    200: $white,
+    300: $white,
+    400: $white,
+    500: $white,
+    600: $white,
+    700: $white,
+    800: $white,
+    900: $white,
+    A100: $color-neutral-100,
+    A200: $white,
+    A400: $white,
+    A700: $white)
+);
+
+$app-primary: mat.define-palette($app-primary-palette, 500);
+$app-accent: mat.define-palette($app-accent-palette, 500);
+$app-warn: mat.define-palette(mat.$red-palette);
+
+$app-typography: mat.define-typography-config($font-family: $app-font-family,
+    $headline-1: mat.define-typography-level(48px, 56px, 500),
+    $headline-2: mat.define-typography-level(40px, 48px, 500),
+    $headline-3: mat.define-typography-level(32px, 40px, 500),
+    $headline-4: mat.define-typography-level(28px, 36px, 500),
+    $headline-5: mat.define-typography-level(24px, 32px, 500),
+    $subtitle-1: mat.define-typography-level(18px, 28px, 500),
+    $subtitle-2: mat.define-typography-level(16px, 24px, 500),
+    $body-1: mat.define-typography-level(14px, 22px, 400),
+    $body-2: mat.define-typography-level(12px, 18px, 400),
+    $button: mat.define-typography-level(14px, 20px, 600),
+    $caption: mat.define-typography-level(12px, 18px, 400),
+    $overline: mat.define-typography-level(10px, 16px, 500));
+
+$app-theme-light: mat.define-light-theme((color: (primary: $app-primary,
+        accent: $app-accent,
+        warn: $app-warn ),
+      typography: $app-typography,
+      density: 0));
+
+$app-theme-dark: mat.define-dark-theme((color: (primary: $app-primary,
+        accent: $app-accent,
+        warn: $app-warn ),
+      typography: $app-typography,
+      density: 0));
+
+:root {
+  @include mat.all-component-themes($app-theme-light);
+  @include mat.all-component-densities(-3);
+  @include mat.button-density(-1);
+  @include mat.form-field-density(-3);
+}
+
+[data-theme='dark'] {
+  @include mat.all-component-themes($app-theme-dark);
+
+  .login-heading {
+    color: var(--login-header-text) !important;
+    text-shadow: none;
+  }
+
+  .login-subtitle {
+    color: var(--pure-white) !important;
+    opacity: 0.9 !important;
+  }
+
+  .form-label {
+    color: var(--pure-white) !important;
+  }
+
+  .powered-label {
+    color: var(--pure-white) !important;
+    opacity: 0.6 !important;
+  }
+
+  .card-decoration {
+    border-color: var(--brand-primary) !important;
+    filter: blur(40px) !important;
+    opacity: 0.15 !important;
+    background: var(--brand-primary) !important;
+  }
+
+  .login-screen::before {
+    background: linear-gradient(135deg, var(--bg-page) 0%, var(--brand-primary-dark) 100%) !important;
+    opacity: 0.8 !important;
+  }
+}

@@ -36,6 +36,8 @@ export class ExpensesManagementComponent implements OnDestroy {
   public pageSizeOptions: number[] = [5, 10, 25];
   public pageSize = 5;
   public currentPage = 1;
+  public loading = false;
+  public hasActiveFilters = false;
 
   // Data
   private allExpenses: ExpenseItem[] = [];
@@ -159,6 +161,7 @@ export class ExpensesManagementComponent implements OnDestroy {
     const order = ['All', ...this.categories];
     const idx = order.indexOf(this.selectedCategoryFilter);
     this.selectedCategoryFilter = order[(idx + 1) % order.length];
+    this.hasActiveFilters = this.selectedCategoryFilter !== 'All';
     this.currentPage = 1;
     this.applyAllFilters();
   }
@@ -169,6 +172,7 @@ export class ExpensesManagementComponent implements OnDestroy {
 
   onReset(): void {
     this.selectedCategoryFilter = 'All';
+    this.hasActiveFilters = false;
     this.pageSize = this.pageSizeOptions[0];
     this.currentPage = 1;
     this.applyAllFilters();

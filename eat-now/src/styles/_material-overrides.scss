@@ -1,0 +1,248 @@
+/* ---------------------------------------------------------------
+   ANGULAR MATERIAL COMPONENT OVERRIDES
+--------------------------------------------------------------- */
+
+/* Tables */
+.mat-mdc-table .mdc-data-table__cell,
+.mat-mdc-table .mdc-data-table__header-cell {
+  color: var(--text-color) !important;
+}
+
+.mat-mdc-table .mdc-data-table__header-cell {
+  font-weight: 600;
+}
+
+/* Perfect Table Design from Image */
+.mat-mdc-table {
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid var(--card-border) !important;
+  border-bottom: none !important;
+  box-shadow: var(--shadow-sm) !important;
+  width: 100% !important;
+
+  .mdc-data-table__header-row {
+    background-color: var(--brand-primary) !important;
+    height: 56px !important;
+  }
+
+  .mdc-data-table__header-cell {
+    background-color: var(--table-header-bg) !important;
+    color: var(--table-header-color) !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    border-bottom: none !important;
+    padding: 0 24px !important;
+  }
+
+  .mdc-data-table__row {
+    height: 52px !important;
+    &:hover { background-color: var(--table-row-hover) !important; }
+  }
+
+  .mdc-data-table__cell {
+    font-size: 14px !important;
+    color: var(--table-text) !important;
+    border-bottom: 1px solid var(--table-border) !important;
+    padding: 0 24px !important;
+  }
+}
+
+/* Form Fields */
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-container-shape: 4px;
+  --mdc-outlined-text-field-outline-color: var(--slate-300);
+  --mdc-outlined-text-field-focus-outline-color: var(--brand-primary);
+  --mdc-outlined-text-field-label-text-color: var(--text-muted);
+  --mdc-outlined-text-field-focus-label-text-color: var(--brand-primary);
+
+  .mat-mdc-text-field-wrapper {
+    background-color: transparent !important;
+    border-radius: var(--radius-base) !important;
+  }
+
+  &.mat-focused .mat-mdc-text-field-wrapper {
+    background-color: var(--input-background) !important;
+  }
+}
+
+/* Rounded Search Field from Image */
+.search-field-rounded {
+  width: 100%;
+  max-width: 320px;
+  
+  .mat-mdc-text-field-wrapper {
+    border-radius: 4px !important;
+    background-color: var(--white) !important;
+    height: 44px !important;
+    padding: 0 16px !important;
+  }
+
+  .mat-mdc-form-field-flex {
+    height: 44px !important;
+    align-items: center !important;
+  }
+
+  .mat-mdc-form-field-infix {
+    padding: 0 !important;
+  }
+
+  .mat-mdc-form-field-subscript-wrapper {
+    display: none !important;
+  }
+
+  input {
+    font-size: 14px !important;
+  }
+
+  .mat-icon, .bi {
+    font-size: 18px !important;
+    color: var(--text-muted);
+  }
+}
+
+/* Material Buttons */
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-unelevated-button,
+.mat-mdc-outlined-button {
+  border-radius: 4px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  text-transform: none !important;
+  font-weight: 500 !important;
+}
+
+.mat-mdc-raised-button, .mat-mdc-unelevated-button {
+  &.mat-primary {
+    background-color: var(--brand-primary) !important;
+    color: var(--pure-white) !important;
+    height: 44px !important;
+    padding: 0 24px !important;
+    font-weight: 600 !important;
+    &:hover { background-color: var(--brand-primary-dark) !important; }
+  }
+
+  &.mat-accent {
+    background-color: var(--brand-secondary) !important;
+    color: var(--pure-white) !important;
+    height: 44px !important;
+    &:hover { background-color: var(--brand-secondary-dark) !important; }
+  }
+}
+
+/* Reset All Filters Button from Image 3 */
+.reset-filters-btn {
+  background-color: var(--brand-primary) !important;
+  color: var(--pure-white) !important;
+  height: 44px !important;
+  border-radius: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 0 16px !important;
+  border: none !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  white-space: nowrap !important;
+
+  &:hover {
+    background-color: var(--brand-primary-dark) !important;
+  }
+
+  i { font-size: 16px; }
+}
+
+.mat-mdc-outlined-button {
+  border-color: var(--card-border) !important;
+  border-width: 1.5px !important;
+}
+
+/* Selection Controls */
+.mat-mdc-checkbox {
+  --mdc-checkbox-selected-icon-color: var(--brand-secondary) !important;
+  --mdc-checkbox-selected-focus-icon-color: var(--brand-secondary) !important;
+  --mdc-checkbox-unselected-icon-color: var(--card-border) !important;
+}
+
+.mat-mdc-radio-button {
+  --mdc-radio-selected-handle-color: var(--brand-secondary) !important;
+  --mdc-radio-selected-focus-handle-color: var(--brand-secondary) !important;
+}
+
+.mat-mdc-slide-toggle {
+  --mdc-switch-selected-track-color: var(--brand-secondary-light) !important;
+  --mdc-switch-selected-handle-color: var(--brand-secondary) !important;
+  
+  &.mat-button-toggle-checked {
+    .mat-mdc-button-toggle-checked-indicator {
+      border-color: var(--pure-white) !important;
+      background-color: var(--pure-white) !important;
+    }
+  }
+}
+
+/* Tooltips & Snackbars */
+.mat-mdc-tooltip {
+  background-color: var(--color-neutral-100) !important;
+  border-radius: 6px !important;
+}
+
+.mat-mdc-snack-bar-container {
+  .mdc-snackbar__surface {
+    border-radius: 14px !important;
+    box-shadow: var(--shadow-lg) !important;
+  }
+}
+
+/* Dialogs */
+.mat-mdc-dialog-container {
+  --mdc-dialog-container-shape: 4px !important;
+
+  .mdc-dialog__surface {
+    border-radius: 4px !important;
+    overflow: hidden !important;
+  }
+
+  .mat-mdc-dialog-title {
+    background-color: var(--bg-page);
+    border-bottom: 1px solid var(--card-border);
+    font-weight: 600 !important;
+  }
+
+  .mat-mdc-dialog-actions {
+    border-top: 1px solid var(--card-border);
+    background-color: var(--bg-page);
+  }
+}
+
+/* Back Button */
+.back-icon-btn {
+  background: var(--input-background) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--card-border) !important;
+  width: 40px !important;
+  height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  padding: 0 !important;
+
+  &:hover {
+    background: var(--surface-hover) !important;
+    color: var(--brand-primary) !important;
+  }
+}
+
+/* Custom Bed Icon */
+.bi-bed::before {
+  content: '' !important;
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='3' width='4' height='12' rx='1.5'/%3E%3Crect x='6' y='7' width='16' height='8' rx='1.5'/%3E%3Crect x='2' y='15' width='20' height='4' rx='1'/%3E%3Crect x='2.5' y='19' width='3' height='3' rx='.5'/%3E%3Crect x='18.5' y='19' width='3' height='3' rx='.5'/%3E%3Crect x='8' y='9' width='5.5' height='4' rx='1'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='3' width='4' height='12' rx='1.5'/%3E%3Crect x='6' y='7' width='16' height='8' rx='1.5'/%3E%3Crect x='2' y='15' width='20' height='4' rx='1'/%3E%3Crect x='2.5' y='19' width='3' height='3' rx='.5'/%3E%3Crect x='18.5' y='19' width='3' height='3' rx='.5'/%3E%3Crect x='8' y='9' width='5.5' height='4' rx='1'/%3E%3C/svg%3E") no-repeat center / contain;
+  vertical-align: -0.125em;
+}

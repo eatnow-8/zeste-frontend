@@ -1,19 +1,20 @@
 <div class="page-container category-page">
-    <!-- Page Header -->
-    <mat-card class="case-card mb-4">
+    <!-- Standardized Heading Card -->
+    <mat-card class="heading-card">
         <mat-card-content>
-            <div class="page-header d-flex align-items-center justify-content-between">
-                <div class="page-header-title">
-                    <h1 class="page-title f-20-b mb-0">Categories</h1>
-                    <p class="subtitle f-12-r-07 mb-0">Organize your inventory with categories</p>
-                </div>
-
-                <div class="page-header-actions">
-                    <button mat-raised-button color="primary" (click)="addArea()" class="btn-create">
-                        <i class="bi bi-plus-circle me-2"></i>
-                        <span class="btn-text">Add Category</span>
-                    </button>
-                </div>
+            <div class="heading-icon-wrapper">
+                <i class="bi bi-tag-fill"></i>
+            </div>
+            <div class="heading-content">
+                <h1 class="heading-title">Category Management</h1>
+                <p class="heading-subtitle">Organize your inventory with categories and tags.</p>
+            </div>
+            <div class="heading-actions">
+                <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+                    (click)="addArea()">
+                    <i class="bi bi-plus-lg"></i>
+                    <span class="btn-text-primary f-14-m">Add New Category</span>
+                </button>
             </div>
         </mat-card-content>
     </mat-card>

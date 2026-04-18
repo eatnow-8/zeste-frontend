@@ -38,16 +38,14 @@
     --color-neutral-900: #{$color-neutral-900};
 
     /* Semantic aliases */
-    --brand-primary: var(--color-primary-900);
-    /* Primary Branding Color (Deep Navy from Image 1) */
-    --brand-primary-700: var(--color-primary-800);
-    --brand-primary-dark: var(--color-primary-900);
+    --brand-primary: var(--color-primary-500); /* #002B61 - Matches Image Navy */
+    --brand-primary-700: var(--color-primary-600);
+    --brand-primary-dark: var(--color-primary-700);
     --brand-primary-light: var(--color-primary-50);
     --brand-primary-soft: var(--color-primary-100);
 
-    --brand-secondary: var(--color-secondary-300);
-    /* #12B393 */
-    --brand-secondary-dark: var(--color-secondary-500);
+    --brand-secondary: var(--color-secondary-500); /* #0E9177 - User requested teal */
+    --brand-secondary-dark: var(--color-secondary-700);
     --brand-secondary-light: var(--color-secondary-100);
     --brand-accent: var(--brand-secondary);
     --brand-green: var(--brand-secondary);
@@ -127,11 +125,13 @@
     --scrollbar-thumb: #E2E8F0;
     --scrollbar-thumb-hover: #CBD5E1;
 
-    /* Layout Variables - Centralized Gutters */
-    --content-padding-left: 160px;
-    --content-padding-right: 200px;
+    /* Layout Variables - Gutters from Image */
+    --content-padding-left: 24px;
+    --content-padding-right: 24px;
     --content-padding-top: 24px;
     --content-padding-bottom: 24px;
+    --radius-base: 4px;
+    --radius-md: 4px;
 
     @include tablet {
         --content-padding-left: 20px;

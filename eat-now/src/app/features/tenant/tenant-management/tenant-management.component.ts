@@ -201,6 +201,10 @@ export class TenantManagementComponent implements OnDestroy {
     return Object.keys(this.activeFilters).length > 0;
   }
 
+  get isLoading(): boolean {
+    return this.loading;
+  }
+
   // Filter & Pagination Logic
   private applyAllFilters(): void {
     let list = this.applyStatusFilter(this.allTenants, this.selectedCaseFilter);

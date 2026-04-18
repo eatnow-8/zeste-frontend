@@ -10,8 +10,7 @@
         <p class="heading-subtitle">Monitor and record all tenant rent payments and security deposits.</p>
       </div>
       <div class="heading-actions">
-        <!-- Desktop Add Button -->
-        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
           (click)="onAddNewPayment()">
           <i class="bi bi-plus-circle"></i>
           <span class="btn-text-primary f-14-m">Add New Payment</span>
@@ -21,9 +20,9 @@
   </mat-card>
 
   <section class="case-card">
-    <!-- Header & Toolbar – Desktop only -->
-    <div class="page-header d-none d-md-flex align-items-center">
-      <div class="page-header-actions d-flex align-items-center gap-2">
+    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
         <!-- Quick Search -->
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
           <mat-icon matPrefix class="text-muted">search</mat-icon>
@@ -34,21 +33,22 @@
           </button>
         </mat-form-field>
 
-        <button *ngIf="searchText || selectedStatusFilter !== 'All'" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+        <button *ngIf="searchText || selectedStatusFilter !== 'All'" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-12-m">Reset all filters</span>
+          <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearch()"
-          class="search-execute-btn">
+        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm" (click)="onSearch()">
           Search
         </button>
 
-        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
+          [class.btn-secondary]="!hasActiveFilters"
+          [class.btn-primary]="hasActiveFilters"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-          <span class="btn-text f-12-m">Filter</span>
+          <span class="btn-text f-14-m">Filter</span>
         </button>
 
         <!-- Bulk Upload dropdown -->
@@ -73,30 +73,6 @@
                 <span>PDF</span>
             </button>
         </mat-menu>
-      </div>
-    </div>
-    <div class="mobile-page-header d-flex d-md-none flex-column">
-      <div class="mobile-header-top">
-        <h2 class="mobile-title">Payments</h2>
-        <button type="button" class="mobile-add-btn" (click)="onAddNewPayment()">
-          <i class="bi bi-plus-lg"></i>
-          <span>Add</span>
-        </button>
-      </div>
-      <div class="mobile-search-row">
-        <div class="mobile-search-box">
-          <i class="bi bi-search mobile-search-icon"></i>
-          <input type="text" class="mobile-search-input" placeholder="Search payments…"
-            [value]="searchText" (input)="onSearchChange($any($event.target).value)" />
-          <button *ngIf="searchText" class="mobile-search-clear" (click)="onSearchChange('')">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-        <button type="button" class="mobile-icon-btn mobile-icon-btn--active"
-          *ngIf="searchText || selectedStatusFilter !== 'All'"
-          (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
-        </button>
       </div>
     </div>
 
@@ -182,15 +158,19 @@
           <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
             <td class="mat-cell text-center py-5" colspan="7">
-              <div class="no-records-container py-5">
-                <i class="bi mb-3 d-block" [class.bi-search]="searchText || selectedStatusFilter !== 'All'" 
-                   [class.bi-inbox-fill]="!searchText && selectedStatusFilter === 'All'" style="font-size: 3rem; opacity: 0.3;"></i>
-                <p class="f-16-m mb-1 text-high-contrast">
-                  {{ (searchText || selectedStatusFilter !== 'All') ? 'No results found matching your criteria.' : noDataMessage }}
+              <div *ngIf="!isLoading" class="no-records-container">
+                <div class="no-records-icon-shell">
+                  <i class="bi" [class.bi-search]="searchText || selectedStatusFilter !== 'All'" 
+                     [class.bi-arrow-counterclockwise]="!searchText && selectedStatusFilter === 'All'"></i>
+                </div>
+                <p class="no-records-title">
+                  {{ (searchText || selectedStatusFilter !== 'All') ? 'No results found.' : 'No payment records found.' }}
                 </p>
-                <p *ngIf="!searchText && selectedStatusFilter === 'All'" class="f-12-r text-muted">Begin by recording your first tenant payment.</p>
-                <button *ngIf="searchText || selectedStatusFilter !== 'All'" type="button" class="btn btn-primary btn-sm mt-3" (click)="onReset()">
-                  <i class="bi bi-arrow-counterclockwise me-2"></i>Reset all filters
+                <p class="no-records-subtitle">
+                  {{ (searchText || selectedStatusFilter !== 'All') ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Begin by recording your first tenant payment.' }}
+                </p>
+                <button *ngIf="searchText || selectedStatusFilter !== 'All'" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                  Clear Search & Filters
                 </button>
               </div>
             </td>
@@ -257,14 +237,17 @@
         </div>
       </div>
 
-      <div *ngIf="filteredPayments.length === 0" class="no-records-container text-center py-5">
-        <i class="bi mb-3 d-block" [class.bi-search]="searchText || selectedStatusFilter !== 'All'" 
-           [class.bi-inbox-fill]="!searchText && selectedStatusFilter === 'All'" style="font-size: 2.5rem; opacity: 0.3;"></i>
-        <p class="f-16-m mb-1 text-high-contrast">
+      <div *ngIf="filteredPayments.length === 0 && !isLoading" class="no-records-container text-center">
+        <div class="no-records-icon-shell">
+          <i class="bi" [class.bi-search]="searchText || selectedStatusFilter !== 'All'" 
+             [class.bi-arrow-counterclockwise]="!searchText && selectedStatusFilter === 'All'"></i>
+        </div>
+        <p class="no-records-title">
           {{ (searchText || selectedStatusFilter !== 'All') ? 'No results found.' : 'No payments found.' }}
         </p>
-        <button *ngIf="searchText || selectedStatusFilter !== 'All'" type="button" class="btn btn-primary btn-sm mt-3" (click)="onReset()">
-           Reset all filters
+        <p class="no-records-subtitle">Try adjusting your filters or search text to find what you are looking for.</p>
+        <button *ngIf="searchText || selectedStatusFilter !== 'All'" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+           Clear Search & Filters
         </button>
       </div>
     </div>

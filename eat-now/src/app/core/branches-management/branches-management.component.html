@@ -11,9 +11,9 @@
         <p class="heading-subtitle">Manage your hostel branches, their managers and status.</p>
       </div>
       <div class="heading-actions">
-        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onAddBranch()">
-          <i class="bi bi-plus-circle"></i>
+          <i class="bi bi-plus-lg"></i>
           <span class="btn-text-primary f-14-m">Add New Branch</span>
         </button>
       </div>
@@ -22,27 +22,25 @@
 
   <section class="case-card">
 
-    <!-- ── DESKTOP HEADER ── -->
-    <div class="page-header d-none d-md-flex align-items-center">
-      <div class="page-header-actions d-flex align-items-center gap-2">
-
+    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
           <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search by name, manager or city..."
+          <input matInput placeholder="Search by name, manager or city..." 
             [(ngModel)]="searchText" (keyup.enter)="onSearch()">
           <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearch()">
             <mat-icon>close</mat-icon>
           </button>
         </mat-form-field>
 
-        <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+        <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-12-m">Reset all filters</span>
+          <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearch()"
-          class="search-execute-btn">
+        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm f-14-m" (click)="onSearch()">
           Search
         </button>
 
@@ -51,44 +49,8 @@
           [class.btn-primary]="hasActiveFilters"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-          <span class="btn-text f-12-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
+          <span class="btn-text f-14-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
         </button>
-      </div>
-    </div>
-
-    <!-- ── MOBILE HEADER ── -->
-    <div class="mobile-page-header d-flex d-md-none flex-column">
-      <div class="mobile-header-top">
-        <h2 class="mobile-title">Branches</h2>
-        <button type="button" class="mobile-add-btn" (click)="onAddBranch()">
-          <i class="bi bi-plus-lg"></i>
-          <span>Add</span>
-        </button>
-      </div>
-      <div class="mobile-search-row">
-        <div class="mobile-search-box">
-          <i class="bi bi-search mobile-search-icon"></i>
-          <input type="text" class="mobile-search-input" placeholder="Search branches..."
-            [value]="searchText" (input)="onSearchChange($any($event.target).value)" />
-          <button *ngIf="searchText" class="mobile-search-clear" (click)="onSearchChange('')">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-        <button *ngIf="hasActiveFilters || searchText" type="button" class="mobile-icon-btn mobile-icon-btn--active" (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
-        </button>
-        <button type="button" class="mobile-icon-btn" (click)="onFilter()"
-          [class.mobile-icon-btn--active]="hasActiveFilters">
-          <i class="bi bi-funnel"></i>
-        </button>
-      </div>
-      <div class="mobile-filter-chips" *ngIf="hasActiveFilters">
-        <ng-container *ngFor="let filter of activeFilters | keyvalue">
-          <span class="mobile-chip">
-            <span>{{ filter.key }}: {{ filter.value }}</span>
-            <button class="chip-remove" (click)="onReset()"><i class="bi bi-x"></i></button>
-          </span>
-        </ng-container>
       </div>
     </div>
 
@@ -175,17 +137,19 @@
                 <mat-spinner diameter="40" class="mx-auto"></mat-spinner>
                 <p class="mt-2 text-high-contrast">Loading branches...</p>
               </div>
-              <div *ngIf="!loading" class="no-records-container py-5">
-                <i class="bi mb-3 d-block" [class.bi-search]="hasActiveFilters || searchText" 
-                   [class.bi-diagram-3]="!(hasActiveFilters || searchText)" style="font-size: 3rem; opacity: 0.3;"></i>
-                <p class="f-16-m mb-1 text-high-contrast">
-                  {{ (hasActiveFilters || searchText) ? 'No branches found matching your criteria.' : 'No registered branches found.' }}
+              <div *ngIf="!loading" class="no-records-container">
+                <div class="no-records-icon-shell">
+                  <i class="bi" [class.bi-search]="hasActiveFilters || searchText" 
+                     [class.bi-arrow-counterclockwise]="!(hasActiveFilters || searchText)"></i>
+                </div>
+                <p class="no-records-title">
+                  {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No branches found.' }}
                 </p>
-                <p class="f-12-r text-muted">
+                <p class="no-records-subtitle">
                   {{ (hasActiveFilters || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Get started by adding your first branch location.' }}
                 </p>
-                <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-outline-primary btn-sm mt-3" (click)="onReset()">
-                  <i class="bi bi-arrow-counterclockwise me-2"></i>Clear Search & Filters
+                <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                  Clear Search & Filters
                 </button>
               </div>
             </td>
@@ -233,15 +197,17 @@
         </div>
       </div>
 
-      <div *ngIf="filteredBranches.length === 0 && !loading"
-        class="no-records-container text-center py-5">
-        <i class="bi mb-3 d-block" [class.bi-search]="hasActiveFilters || searchText" 
-           [class.bi-diagram-3]="!(hasActiveFilters || searchText)" style="font-size: 2.5rem; opacity: 0.3;"></i>
-        <p class="f-16-m mb-1 text-high-contrast">
+      <div *ngIf="filteredBranches.length === 0 && !loading" class="no-records-container text-center">
+        <div class="no-records-icon-shell">
+          <i class="bi" [class.bi-search]="hasActiveFilters || searchText" 
+             [class.bi-arrow-counterclockwise]="!(hasActiveFilters || searchText)"></i>
+        </div>
+        <p class="no-records-title">
           {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No branches found.' }}
         </p>
-        <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-text-primary btn-sm" (click)="onReset()">
-          Clear All
+        <p class="no-records-subtitle">Try adjusting your filters or search text to find what you are looking for.</p>
+        <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+          Clear Search & Filters
         </button>
       </div>
 

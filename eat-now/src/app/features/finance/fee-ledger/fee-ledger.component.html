@@ -10,19 +10,19 @@
                 <p class="heading-subtitle">View and track fee payments, outstanding balances, and ledger history.</p>
             </div>
             <div class="heading-actions">
-                <button type="button" class="btn btn-secondary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+                <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
                     (click)="loadLedgers()" [disabled]="isLoading">
                     <i class="bi bi-arrow-clockwise"></i>
-                    <span class="btn-text f-12-m">Refresh Data</span>
+                    <span class="btn-text f-14-m">Refresh Data</span>
                 </button>
             </div>
         </mat-card-content>
     </mat-card>
 
     <section class="case-card">
-        <div class="page-header d-none d-md-flex align-items-center justify-content-end mb-3">
-            <div class="page-header-actions d-flex align-items-center gap-2">
-                <!-- Quick Search -->
+        <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+        <div class="page-header d-flex align-items-center flex-wrap gap-3">
+            <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
                 <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
                     <mat-icon matPrefix class="text-muted">search</mat-icon>
                     <input matInput placeholder="Search fees by status or date..." 
@@ -32,40 +32,16 @@
                     </button>
                 </mat-form-field>
 
-                <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+                <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
                     (click)="onReset()">
                     <i class="bi bi-arrow-counterclockwise"></i>
-                    <span class="btn-text f-12-m">Reset all filters</span>
+                    <span class="btn-text f-14-m">Reset all filters</span>
                 </button>
 
-                <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearchChange(searchText)"
-                    class="search-execute-btn">
+                <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm" (click)="onSearchChange(searchText)">
                     Search
                 </button>
             </div>
-        </div>
-
-        <!-- Mobile Header -->
-        <div class="mobile-page-header d-flex d-md-none flex-column">
-          <div class="mobile-header-top">
-            <h2 class="mobile-title">Fee Ledger</h2>
-            <button type="button" class="mobile-icon-btn" (click)="loadLedgers()">
-                <i class="bi bi-arrow-clockwise" [class.spinning]="isLoading"></i>
-            </button>
-          </div>
-          <div class="mobile-search-row">
-            <div class="mobile-search-box">
-              <i class="bi bi-search mobile-search-icon"></i>
-              <input type="text" class="mobile-search-input" placeholder="Search ledger…"
-                [value]="searchText" (input)="onSearchChange($any($event.target).value)" />
-              <button *ngIf="searchText" class="mobile-search-clear" (click)="onReset()">
-                <i class="bi bi-x-lg"></i>
-              </button>
-            </div>
-            <button *ngIf="searchText" type="button" class="mobile-icon-btn mobile-icon-btn--active" (click)="onReset()">
-                <i class="bi bi-arrow-counterclockwise"></i>
-            </button>
-          </div>
         </div>
 
         <div class="toolbar-divider d-none d-md-block"></div>
@@ -128,14 +104,19 @@
                     <!-- No Data Row -->
                     <tr class="mat-row" *matNoDataRow>
                         <td class="mat-cell text-center py-5" colspan="6">
-                            <div class="no-records-container py-5">
-                                <i class="bi mb-3 d-block" [class.bi-search]="searchText" 
-                                   [class.bi-receipt-cutoff]="!searchText" style="font-size: 3rem; opacity: 0.3;"></i>
-                                <p class="f-16-m mb-1 text-high-contrast">
-                                  {{ searchText ? 'No results found matching your criteria.' : 'No ledger records found.' }}
+                            <div *ngIf="!isLoading" class="no-records-container">
+                                <div class="no-records-icon-shell">
+                                    <i class="bi" [class.bi-search]="searchText" 
+                                       [class.bi-receipt-cutoff]="!searchText"></i>
+                                </div>
+                                <p class="no-records-title">
+                                  {{ searchText ? 'No results found.' : 'No ledger records found.' }}
                                 </p>
-                                <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm mt-3" (click)="onReset()">
-                                  <i class="bi bi-arrow-counterclockwise me-2"></i>Reset all filters
+                                <p class="no-records-subtitle">
+                                  {{ searchText ? 'Try adjusting your search criteria.' : 'Begin by selecting a tenant to view their fee ledger.' }}
+                                </p>
+                                <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                                  Clear Search
                                 </button>
                             </div>
                         </td>
@@ -188,14 +169,17 @@
                 </div>
             </div>
 
-            <div *ngIf="ledgers.length === 0 && !isLoading" class="no-records-container text-center py-5">
-                <i class="bi mb-3 d-block" [class.bi-search]="searchText" 
-                   [class.bi-receipt-cutoff]="!searchText" style="font-size: 2.5rem; opacity: 0.3;"></i>
-                <p class="f-16-m mb-1 text-high-contrast">
+            <div *ngIf="ledgers.length === 0 && !isLoading" class="no-records-container text-center">
+                <div class="no-records-icon-shell">
+                    <i class="bi" [class.bi-search]="searchText" 
+                       [class.bi-receipt-cutoff]="!searchText"></i>
+                </div>
+                <p class="no-records-title">
                   {{ searchText ? 'No results found.' : 'No ledger records found.' }}
                 </p>
-                <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm mt-3" (click)="onReset()">
-                   Reset all filters
+                <p class="no-records-subtitle">Try adjusting your filters or search text to find what you are looking for.</p>
+                <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                   Clear Search
                 </button>
             </div>
         </div>

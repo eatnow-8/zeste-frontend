@@ -1,0 +1,322 @@
+/* ---------------------------------------------------------------
+   DESIGN-SYSTEM BUTTONS (.btn)
+--------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 4px; /* Reverted to 4px as per user request */
+  border: 1px solid transparent;
+  padding: 0 1.5rem;
+  height: 44px !important;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: normal;
+  cursor: pointer;
+  white-space: nowrap;
+  background-color: transparent;
+  color: var(--text-color);
+  transition: all 0.2s ease;
+}
+
+.btn-sm {
+  height: 44px !important; /* Unified height with search field as per Image 2 */
+  padding: 0 16px !important;
+  font-size: 14px !important;
+  border-radius: 4px !important;
+}
+
+.btn:disabled,
+.btn[disabled] {
+  cursor: not-allowed;
+  opacity: 0.6;
+  box-shadow: none;
+}
+
+.btn-primary {
+  background: var(--brand-primary) !important;
+  color: var(--pure-white) !important;
+  border: none !important;
+  box-shadow: 0 1px 2px var(--black-alpha-05);
+
+  &:hover:not(:disabled) {
+    background-color: var(--brand-primary-dark) !important;
+    color: var(--pure-white) !important;
+    border-color: var(--brand-primary-dark) !important;
+    box-shadow: var(--shadow-md);
+  }
+
+  &:disabled {
+    background: var(--slate-200) !important;
+    color: var(--text-muted) !important;
+    border-color: var(--slate-200) !important;
+    cursor: not-allowed;
+  }
+
+  mat-icon, i, span {
+    color: inherit !important;
+  }
+}
+
+.btn-outline-primary {
+  background-color: transparent !important;
+  color: var(--brand-primary) !important;
+  border: 1.5px solid var(--brand-primary) !important;
+  font-weight: 600 !important;
+
+  &:hover {
+    background-color: var(--brand-primary-light) !important;
+    border-color: var(--brand-primary-700) !important;
+  }
+}
+
+.btn-text-primary {
+  background-color: transparent !important;
+  color: var(--brand-primary) !important;
+  border: none !important;
+  font-weight: 600 !important;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  cursor: pointer;
+
+  .btn-primary & {
+    color: inherit !important;
+  }
+
+  &:hover {
+    // Only apply hover color if it's a standalone text button (not inside a solid primary button)
+    &:not(.btn-primary *) {
+      color: var(--brand-primary-dark) !important;
+    }
+  }
+}
+
+
+
+/* Secondary / outlined (Filter/Reset style from Image 2) */
+.btn-secondary {
+  background: var(--pure-white) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--card-border) !important; /* Lighter border like in Image 1 */
+  box-shadow: none !important;
+  height: 44px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px !important;
+  border-radius: 4px !important; /* Reverted to 4px */
+  font-weight: 600 !important;
+
+  i, .bi { color: var(--brand-secondary); }
+
+  &:hover:not(:disabled) {
+    background: var(--brand-secondary-light) !important;
+    border-color: var(--brand-secondary-dark) !important;
+  }
+
+  &:disabled {
+    background: var(--slate-50) !important;
+    color: var(--text-muted) !important;
+    border-color: var(--slate-200) !important;
+  }
+
+  mat-icon, i, span {
+    color: inherit !important;
+  }
+}
+
+/* Common Cancel Button Utility */
+.btn-cancel {
+  height: 44px !important;
+  min-width: 130px !important;
+  border-radius: 4px !important;
+  padding: 0 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+  border: 1px solid var(--brand-secondary-light) !important;
+  background-color: var(--brand-secondary-light) !important;
+  color: var(--brand-secondary) !important;
+
+  mat-icon,
+  i {
+    font-size: 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: inherit !important;
+    margin: 0 !important;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--brand-secondary) !important;
+    color: var(--pure-white) !important;
+    border-color: var(--brand-secondary) !important;
+  }
+
+  &:disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+  }
+}
+
+/* Primary action buttons (Create / Update / Save / Submit) — same height as .btn-cancel */
+.modal-footer .btn.btn-primary,
+.footer-actions .btn.btn-primary,
+.form-actions .btn.btn-primary,
+.btn.btn-primary.btn-create {
+  height: 44px !important;
+  min-width: 130px !important;
+  border-radius: 4px !important;
+  padding: 0 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  font-weight: 500 !important;
+}
+
+/* Icon buttons */
+.btn-icon,
+.icon-btn {
+  border-radius: 999px;
+  padding: 0.25rem;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: var(--brand-primary) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-icon:hover,
+.icon-btn:hover {
+  color: var(--brand-primary-700) !important;
+  background-color: var(--brand-primary-light) !important;
+}
+
+.btn-back-circle {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  border-radius: 50% !important;
+  background: var(--slate-100) !important;
+  color: var(--text-secondary) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid var(--slate-200) !important;
+  padding: 0 !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+
+  i, mat-icon {
+    font-size: 18px !important;
+    color: inherit !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  &:hover {
+    background: var(--slate-200) !important;
+    transform: scale(1.05);
+  }
+}
+
+/* ---------------------------------------------------------------
+  NEW DESIGN SYSTEM OVERRIDES (Based on Image Analysis)
+--------------------------------------------------------------- */
+
+/* Buttons */
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-unelevated-button,
+.mat-mdc-outlined-button {
+  border-radius: 4px !important;
+  /* Slightly more rounded like in image */
+  font-family: var(--font-family) !important;
+  padding: 0 16px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* Standardize all Material Buttons to have White Text on Primary/Accent */
+.mat-mdc-raised-button,
+.mat-mdc-unelevated-button,
+.mat-mdc-flat-button {
+  &.mat-primary {
+    background-color: var(--brand-primary) !important;
+    color: var(--pure-white) !important;
+
+    span,
+    mat-icon,
+    i,
+    .btn-text,
+    .btn-text-primary {
+      color: var(--pure-white) !important;
+    }
+
+    &:hover {
+      background-color: var(--brand-primary-dark) !important;
+      color: var(--pure-white) !important;
+      
+      span, mat-icon, i, .btn-text-primary {
+        color: var(--pure-white) !important;
+      }
+    }
+  }
+
+
+  &.mat-accent {
+    background-color: var(--brand-secondary) !important;
+    color: var(--pure-white) !important;
+
+    span,
+    mat-icon,
+    i,
+    .btn-text,
+    .btn-text-primary {
+      color: var(--pure-white) !important;
+    }
+
+    &:hover {
+      background-color: var(--brand-secondary-dark) !important;
+    }
+  }
+}
+
+.mat-mdc-outlined-button {
+  border-color: var(--card-border) !important;
+  color: var(--text-color) !important;
+  border-width: 1.5px !important;
+
+  &:hover {
+    background-color: var(--surface-hover) !important;
+    border-color: var(--text-muted) !important;
+  }
+}
+
+.mat-mdc-button {
+  color: var(--brand-primary) !important;
+
+  &:hover {
+    background-color: var(--brand-primary-light) !important;
+  }
+}

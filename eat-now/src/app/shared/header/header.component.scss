@@ -201,7 +201,7 @@ $border-color: var(--card-border);
     }
 
     @include mobile {
-      min-width: 40px;
+      min-width: 100px;
     }
 
     ::ng-deep {

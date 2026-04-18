@@ -1,0 +1,92 @@
+/* ---------------------------------------------------------------
+   UTILITY CLASSES
+   --------------------------------------------------------------- */
+
+/* Display & Visibility */
+.opacity-0 { opacity: 0; filter: alpha(opacity=0); }
+.opacity-1 { opacity: 1; filter: alpha(opacity=1); }
+.d-none { display: none !important; }
+.d-block { display: block !important; }
+.d-flex { display: flex !important; }
+.d-inline-flex { display: inline-flex !important; }
+
+/* Sizing */
+.w-100 { width: 100% !important; }
+.h-100 { height: 100% !important; }
+.w-auto { width: auto !important; }
+.h-auto { height: auto !important; }
+.min-vh-100 { min-height: 100vh !important; }
+.max-w-100 { max-width: 100% !important; }
+
+/* Spacing Helpers */
+.m-0 { margin: 0 !important; }
+.p-0 { padding: 0 !important; }
+.mt-0 { margin-top: 0 !important; }
+.mb-0 { margin-bottom: 0 !important; }
+
+.spc-0 { padding: 0; }
+.spc-4 { padding: 0 0 4px 0; }
+.spc-8 { padding: 0 0 8px 0; }
+.spc-16 { padding: 0 0 16px 0; }
+.spc-24 { padding: 0 0 24px 0; }
+.spc-32 { padding: 0 0 32px 0; }
+.spc-40 { padding: 0 0 40px 0; }
+.spc-48 { padding: 0 0 48px 0; }
+.spc-56 { padding: 0 0 56px 0; }
+
+.pd-0 { padding: 0 !important; }
+.mt-70 { margin-top: 70px !important; }
+
+/* Alignment */
+.text-center { text-align: center !important; }
+.text-left { text-align: left !important; }
+.text-right { text-align: right !important; }
+
+/* Border Radius */
+.rounded-0 { border-radius: 0 !important; }
+.rounded-circle { border-radius: 50% !important; }
+
+/* Overflow */
+.overflow-hidden { overflow: hidden !important; }
+.overflow-hidden-x { overflow-x: hidden !important; }
+.overflow-hidden-y { overflow-y: hidden !important; }
+.bch { overflow-y: hidden; }
+
+/* Images */
+.img-fluid { max-width: 100%; height: auto; }
+
+/* Text & Colors */
+.text-brand-secondary { color: var(--brand-secondary) !important; }
+.bg-soft-brand-secondary { background-color: var(--brand-secondary-light) !important; }
+.text-high-contrast { color: var(--text-color) !important; opacity: 1 !important; }
+
+/* Scale */
+.icon-08x { transform: scale(0.8); }
+
+/* Custom Overlays for Blur */
+.idlePopupBg {
+  filter: blur(15px);
+  backdrop-filter: blur(1px);
+}
+.idle-backdrop {
+  filter: blur(8px);
+  -webkit-filter: blur(25px);
+  backdrop-filter: blur(15px);
+}
+
+/* Common Header Info for uniform starting */
+.header-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  h1, h2, h3, p {
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.2 !important;
+  }
+
+  h1, h2, h3 {
+    margin-bottom: 2px !important;
+  }
+}

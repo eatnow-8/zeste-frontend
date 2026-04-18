@@ -1,0 +1,171 @@
+/* ---------------------------------------------------------------
+  GLOBAL RESET & BASE
+--------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-color);
+  background: var(--bg-page);
+  overflow-x: hidden;
+}
+
+html,
+body {
+  max-width: 100vw;
+  height: 100%;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  padding: 0;
+}
+
+.text-muted {
+  color: var(--text-muted) !important;
+}
+
+/* ---------------------------------------------------------------
+  FOCUS, SCROLL, TOUCH
+--------------------------------------------------------------- */
+
+:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+
+  button,
+  a,
+  [role='button'] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+.page-content {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ---------------------------------------------------------------
+  PRINT
+--------------------------------------------------------------- */
+
+@media print {
+
+  .sidenav,
+  .app-header,
+  .breadcrumb-bar {
+    display: none !important;
+  }
+
+  .main-area {
+    margin-left: 0 !important;
+  }
+
+  .page-content {
+    padding-top: 0 !important;
+  }
+}
+
+/* ---------------------------------------------------------------
+  BACKGROUND FIXES
+--------------------------------------------------------------- */
+
+app-root,
+app-layout,
+.mat-drawer-container,
+.mat-drawer-content,
+.mat-sidenav-content,
+main,
+.router-outlet+* {
+  background: var(--bg-page) !important;
+}
+
+/* ---------------------------------------------------------------
+   THEME UTILITY CLASSES
+--------------------------------------------------------------- */
+
+.theme-primary {
+  background: var(--brand-primary-light) !important;
+  color: var(--brand-primary) !important;
+}
+
+.theme-success {
+  background: var(--status-success-bg) !important;
+  color: var(--status-success-color) !important;
+}
+
+.theme-warning {
+  background: var(--status-warning-bg) !important;
+  color: var(--status-warning-color) !important;
+}
+
+.theme-error,
+.theme-danger {
+  background: var(--status-error-bg) !important;
+  color: var(--status-error-color) !important;
+}
+
+.theme-secondary {
+  background: var(--brand-secondary-light) !important;
+  color: var(--brand-secondary-dark) !important;
+}
+
+.theme-info {
+  background: var(--status-info-bg) !important;
+  color: var(--status-info-color) !important;
+}
+
+/* ---------------------------------------------------------------
+  SCROLLBAR
+--------------------------------------------------------------- */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  border-radius: 4px;
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background-color: var(--scrollbar-thumb);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}

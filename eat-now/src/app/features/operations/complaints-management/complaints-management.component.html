@@ -10,8 +10,7 @@
         <p class="heading-subtitle">Track and resolve tenant complaints and maintenance issues.</p>
       </div>
       <div class="heading-actions">
-        <!-- Desktop Add Button -->
-        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
           (click)="onAddNewComplaint()">
           <i class="bi bi-plus-circle"></i>
           <span class="btn-text-primary f-14-m">Report Complaint</span>
@@ -21,10 +20,9 @@
   </mat-card>
 
   <section class="case-card">
-    <!-- Header & Toolbar – Desktop only -->
-    <div class="page-header d-none d-md-flex align-items-center">
-      <div class="page-header-actions d-flex align-items-center gap-2">
-        <!-- Quick Search -->
+    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
           <mat-icon matPrefix class="text-muted">search</mat-icon>
           <input matInput placeholder="Search complaints..." 
@@ -34,14 +32,13 @@
           </button>
         </mat-form-field>
 
-        <button *ngIf="searchText || hasActiveFilters || selectedCaseFilter !== 'All'" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+        <button *ngIf="searchText || hasActiveFilters || selectedCaseFilter !== 'All'" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text d-none d-sm-inline f-12-m">Reset all filters</span>
+          <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearch()"
-          class="search-execute-btn">
+        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm" (click)="onSearch()">
           Search
         </button>
 
@@ -63,60 +60,14 @@
           [class.btn-primary]="hasActiveFilters"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-          <span class="btn-text d-none d-sm-inline f-12-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
+          <span class="btn-text f-14-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
         </button>
 
-        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2 border"
+        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onRefresh()">
           <i class="bi bi-arrow-repeat"></i>
-          <span class="btn-text d-none d-sm-inline f-12-m">Refresh</span>
+          <span class="btn-text f-14-m">Refresh</span>
         </button>
-      </div>
-    </div>
-
-    <!-- Mobile Header -->
-    <div class="mobile-page-header d-flex d-md-none flex-column">
-      <div class="mobile-header-top">
-        <h2 class="mobile-title">Complaints</h2>
-        <button type="button" class="mobile-add-btn" (click)="onAddNewComplaint()">
-          <i class="bi bi-plus-lg"></i>
-          <span>Report</span>
-        </button>
-      </div>
-      <div class="mobile-search-row">
-        <div class="mobile-search-box">
-          <i class="bi bi-search mobile-search-icon"></i>
-          <input type="text" class="mobile-search-input" placeholder="Search complaints…"
-            [value]="searchText" (input)="onSearchChange($any($event.target).value)" />
-          <button *ngIf="searchText" class="mobile-search-clear" (click)="onSearchChange('')">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-        <button type="button" class="mobile-icon-btn mobile-icon-btn--active"
-          *ngIf="selectedCaseFilter !== 'All' || searchText || hasActiveFilters"
-          (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
-        </button>
-
-        <button type="button" class="mobile-icon-btn position-relative"
-          [class.mobile-icon-btn--active]="hasActiveFilters"
-          (click)="onFilter()">
-          <i class="bi bi-funnel"></i>
-          <span *ngIf="hasActiveFilters" class="mobile-filter-badge">
-            {{ (activeFilters | keyvalue).length }}
-          </span>
-        </button>
-      </div>
-      <div *ngIf="selectedCaseFilter !== 'All'" class="mobile-filter-chips">
-        <span class="mobile-chip">
-          <i class="bi bi-circle-fill chip-dot"
-            [class.chip-dot--open]="selectedCaseFilter === 'OPEN'"
-            [class.chip-dot--closed]="selectedCaseFilter === 'CLOSED'"
-            [class.chip-dot--progress]="selectedCaseFilter === 'IN_PROGRESS'"
-            [class.chip-dot--pending]="selectedCaseFilter === 'ON_HOLD'"></i>
-          {{ selectedCaseFilter.replace('_', ' ') }}
-          <button class="chip-remove" (click)="onReset()"><i class="bi bi-x"></i></button>
-        </span>
       </div>
     </div>
 
@@ -210,15 +161,19 @@
           <!-- No Data View -->
           <tr class="mat-row" *matNoDataRow>
             <td class="mat-cell text-center py-5" colspan="10">
-              <div class="no-records-container py-5">
-                <i class="bi mb-3 d-block" [class.bi-search]="searchText || hasActiveFilters || selectedCaseFilter !== 'All'" 
-                   [class.bi-inbox-fill]="!searchText && !hasActiveFilters && selectedCaseFilter === 'All'" style="font-size: 3rem; opacity: 0.3;"></i>
-                <p class="f-16-m mb-1 text-high-contrast">
-                  {{ (searchText || hasActiveFilters || selectedCaseFilter !== 'All') ? 'No results found matching your criteria.' : noDataMessage }}
+              <div *ngIf="!isLoading" class="no-records-container">
+                <div class="no-records-icon-shell">
+                  <i class="bi" [class.bi-search]="searchText || hasActiveFilters || selectedCaseFilter !== 'All'" 
+                     [class.bi-arrow-counterclockwise]="!searchText && !hasActiveFilters && selectedCaseFilter === 'All'"></i>
+                </div>
+                <p class="no-records-title">
+                  {{ (searchText || hasActiveFilters || selectedCaseFilter !== 'All') ? 'No results found.' : 'No complaint records found.' }}
                 </p>
-                <p *ngIf="!searchText && !hasActiveFilters && selectedCaseFilter === 'All'" class="f-12-r text-muted">Awaiting your first service request.</p>
-                <button *ngIf="searchText || hasActiveFilters || selectedCaseFilter !== 'All'" type="button" class="btn btn-primary btn-sm mt-3" (click)="onReset()">
-                  <i class="bi bi-arrow-counterclockwise me-2"></i>Reset all filters
+                <p class="no-records-subtitle">
+                  {{ (searchText || hasActiveFilters || selectedCaseFilter !== 'All') ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Awaiting your first service request.' }}
+                </p>
+                <button *ngIf="searchText || hasActiveFilters || selectedCaseFilter !== 'All'" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                  Clear Search & Filters
                 </button>
               </div>
             </td>
@@ -274,14 +229,17 @@
         </div>
       </div>
 
-      <div *ngIf="filteredCases.length === 0" class="no-records-container text-center py-5">
-        <i class="bi mb-3 d-block" [class.bi-search]="searchText || hasActiveFilters || selectedCaseFilter !== 'All'" 
-           [class.bi-inbox-fill]="!searchText && !hasActiveFilters && selectedCaseFilter === 'All'" style="font-size: 2.5rem; opacity: 0.3;"></i>
-        <p class="f-16-m mb-1 text-high-contrast">
-          {{ (searchText || hasActiveFilters || selectedCaseFilter !== 'All') ? 'No results found.' : noDataMessage }}
+      <div *ngIf="filteredCases.length === 0 && !isLoading" class="no-records-container text-center">
+        <div class="no-records-icon-shell">
+          <i class="bi" [class.bi-search]="searchText || hasActiveFilters || selectedCaseFilter !== 'All'" 
+             [class.bi-arrow-counterclockwise]="!searchText && !hasActiveFilters && selectedCaseFilter === 'All'"></i>
+        </div>
+        <p class="no-records-title">
+          {{ (searchText || hasActiveFilters || selectedCaseFilter !== 'All') ? 'No results found.' : 'No complaints found.' }}
         </p>
-        <button *ngIf="searchText || hasActiveFilters || selectedCaseFilter !== 'All'" type="button" class="btn btn-primary btn-sm mt-3" (click)="onReset()">
-           Reset all filters
+        <p class="no-records-subtitle">Try adjusting your filters or search text to find what you are looking for.</p>
+        <button *ngIf="searchText || hasActiveFilters || selectedCaseFilter !== 'All'" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+           Clear Search & Filters
         </button>
       </div>
     </div>
