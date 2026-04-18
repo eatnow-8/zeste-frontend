@@ -45,6 +45,7 @@ export class ProductConfigComponent implements OnInit {
 
     // ─── Password visibility ──────────────────────────────────────────────────
     showWiFiPassword = false;
+    showRoomWiFiPassword = false;
     wifiZoneVisibility: Record<number, boolean> = {};
 
     // ─── Config metadata ──────────────────────────────────────────────────────
