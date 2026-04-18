@@ -125,20 +125,16 @@ $desktop-breakpoint: 1280px;
   }
 
   .logo-img {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    border-radius: 8px;
+    height: 34px;
+    width: auto;
+    max-width: 200px;
+    margin-top: 8px;
     object-fit: contain;
-
-    [data-theme='dark'] & {
-      filter: brightness(0) invert(1);
-    }
+    @include transition(all);
 
     @include mobile {
-      width: 32px;
-      height: 32px;
-      min-width: 32px;
+      height: 28px;
+      margin-top: 4px;
     }
   }
 
@@ -697,6 +693,12 @@ $desktop-breakpoint: 1280px;
   .logo-section {
     justify-content: center;
     padding: 0 8px;
+
+    .logo-img {
+      width: 56px;
+      height: 56px;
+      margin-top: 4px;
+    }
   }
 
   // No line above toggle in collapsed state

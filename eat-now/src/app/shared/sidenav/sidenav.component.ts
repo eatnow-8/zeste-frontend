@@ -49,6 +49,12 @@ export class SidenavComponent implements OnInit, OnDestroy {
   openedGroup: string | null = null;
   floatingCardTop = 80;
 
+  get logoSrc(): string {
+    return this.isCollapsed && !this.isMobile
+      ? 'assets/icons/onehostel-icon.svg'
+      : 'assets/Images/onehostel-logo.svg';
+  }
+
   private readonly MOBILE_BREAKPOINT = 768;
   private readonly TABLET_BREAKPOINT = 1024;
   private destroy$ = new Subject<void>();
