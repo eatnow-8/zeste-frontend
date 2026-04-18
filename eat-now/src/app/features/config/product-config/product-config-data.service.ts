@@ -1,0 +1,137 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { FloorService } from '../../../shared/services/floor.service';
+import { RoomTypeService } from '../../../shared/services/room-type.service';
+import { AmenityService } from '../../../shared/services/amenity.service';
+import { RoomService } from '../../../shared/services/room.service';
+import { BedsService } from '../../../shared/services/beds.service';
+import { ComplaintTypeService } from '../../../shared/services/complaint-type.service';
+import { RoomConfigService } from '../../../shared/services/room-config.service';
+import { ApiService } from '../../../common-library/services/api.service';
+import { Floor, RoomType, Amenity, Room, ComplaintType } from '../../../common-library/model';
+
+export interface SectionPage { page: number; size: number; query: string; }
+
+@Injectable({ providedIn: 'root' })
+export class ProductConfigDataService {
+
+    constructor(
+        private floorService: FloorService,
+        private roomTypeService: RoomTypeService,
+        private amenityService: AmenityService,
+        private roomApiService: RoomService,
+        private bedsService: BedsService,
+        private complaintTypeService: ComplaintTypeService,
+        private roomConfigService: RoomConfigService,
+        public apiService: ApiService
+    ) {}
+
+    // ─── Loaders ──────────────────────────────────────────────────────────────
+
+    loadFloors(p: SectionPage): Observable<any> {
+        return p.query.trim()
+            ? this.floorService.searchFloors({ floorName: p.query, page: p.page, size: p.size })
+            : this.floorService.getFloors(p.page, p.size);
+    }
+
+    loadRoomTypes(p: SectionPage): Observable<any> {
+        return p.query.trim()
+            ? this.roomTypeService.searchRoomTypes({ roomTypeName: p.query, page: p.page, size: p.size })
+            : this.roomTypeService.getAllRoomTypes(p.page, p.size);
+    }
+
+    loadAmenities(p: SectionPage): Observable<any> {
+        return p.query.trim()
+            ? this.amenityService.searchAmenities({ amenityName: p.query, page: p.page, size: p.size })
+            : this.amenityService.getAllAmenities(p.page, p.size);
+    }
+
+    loadComplaintTypes(p: SectionPage): Observable<any> {
+        return p.query.trim()
+            ? this.complaintTypeService.searchComplaintTypes({ name: p.query, page: p.page, size: p.size })
+            : this.complaintTypeService.getAllComplaintTypes(p.page, p.size);
+    }
+
+    loadRooms(p: SectionPage): Observable<any> {
+        return p.query.trim()
+            ? this.roomApiService.searchRooms({ roomNumber: p.query, floorName: p.query, roomTypeName: p.query, page: p.page, size: p.size })
+            : this.roomApiService.getRooms(p.page, p.size);
+    }
+
+    loadBeds(p: SectionPage): Observable<any> {
+        return p.query.trim()
+            ? this.bedsService.searchBeds({ status: p.query, page: p.page, size: p.size })
+            : this.bedsService.getAllBeds(p.page, p.size);
+    }
+
+    loadDropdowns(): { floors$: Observable<any>; roomTypes$: Observable<any>; amenities$: Observable<any> } {
+        return {
+            floors$:    this.floorService.getFloors(0, 100),
+            roomTypes$: this.roomTypeService.getAllRoomTypes(0, 100),
+            amenities$: this.amenityService.getAllAmenities(0, 100),
+        };
+    }
+
+    // ─── Save ─────────────────────────────────────────────────────────────────
+
+    saveFloor(data: Floor, isEdit: boolean): Observable<any> {
+        return isEdit ? this.floorService.updateFloor(data) : this.floorService.createFloor(data);
+    }
+
+    saveRoomType(data: RoomType, isEdit: boolean): Observable<any> {
+        return isEdit ? this.roomTypeService.updateRoomType(data) : this.roomTypeService.createRoomType(data);
+    }
+
+    saveAmenity(data: Amenity, isEdit: boolean): Observable<any> {
+        return isEdit ? this.amenityService.updateAmenity(data) : this.amenityService.createAmenity(data);
+    }
+
+    saveComplaintType(data: ComplaintType, isEdit: boolean): Observable<any> {
+        return isEdit ? this.complaintTypeService.updateComplaintType(data) : this.complaintTypeService.createComplaintType(data);
+    }
+
+    saveRoom(data: any, isEdit: boolean): Observable<any> {
+        return isEdit ? this.roomApiService.updateRoom(data) : this.roomApiService.createRoom(data);
+    }
+
+    // ─── Delete ───────────────────────────────────────────────────────────────
+
+    deleteBySection(sectionId: string, itemId: string): Observable<any> | null {
+        switch (sectionId) {
+            case 'floors-management':     return this.floorService.deleteFloor(itemId);
+            case 'room-type-management':  return this.roomTypeService.deleteRoomType(itemId);
+            case 'amenities-management':  return this.amenityService.deleteAmenity(itemId);
+            case 'room-management':       return this.roomApiService.deleteRoom(itemId);
+            case 'complaints-category':   return this.complaintTypeService.deleteComplaintType(itemId);
+            default:                      return null;
+        }
+    }
+
+    // ─── Local-cache helpers ──────────────────────────────────────────────────
+
+    persistToCache(sectionId: string, data: any[]): void {
+        const keyMap: Record<string, string> = {
+            'floors-management':    'floors_detailed',
+            'room-type-management': 'roomTypes_detailed',
+            'amenities-management': 'amenities_detailed_info',
+            'complaints-category':  'complaintsMaster',
+            'beds-management':      'bedsMaster',
+            'maintenance-category': 'maintenanceCategories',
+            'expenses-category':    'expenseCategories',
+            'room-management':      'rooms_detailed_list',
+        };
+        const key = keyMap[sectionId];
+        if (key) localStorage.setItem(key, JSON.stringify(data));
+
+        if (sectionId === 'floors-management')
+            this.roomConfigService.setFloors(data.map(i => i.name));
+        if (sectionId === 'room-type-management')
+            this.roomConfigService.setRoomTypes(data.map(i => ({ name: i.name, beds: Number(i.extra) || 0 })));
+        if (sectionId === 'amenities-management')
+            this.roomConfigService.setAmenities(data.map(i => i.name));
+    }
+
+    loadFromCache(key: string): any[] {
+        try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
+    }
+}

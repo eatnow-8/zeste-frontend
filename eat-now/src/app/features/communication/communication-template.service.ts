@@ -37,9 +37,16 @@ export class CommunicationTemplateService {
     }
 
     inquiryCommunication(id: string): Observable<any> {
-        const payload = {
-            requestObject: { id }
-        };
-        return this.apiService.doPost(APIPath.INQUIRY_COMMUNICATION, payload);
+        return this.apiService.doPost(APIPath.INQUIRY_COMMUNICATION, { requestObject: { id } });
+    }
+
+    deleteCommunication(id: string): Observable<any> {
+        return this.apiService.doPost(APIPath.DELETE_COMMUNICATION, { requestObject: { id } });
+    }
+
+    sendTest(id: string, recipient: string): Observable<any> {
+        return this.apiService.doPost(APIPath.SEND_TEST_COMMUNICATION, {
+            requestObject: { id, recipient }
+        });
     }
 }

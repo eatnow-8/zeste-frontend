@@ -114,6 +114,19 @@ export class CommunicationTemplateDetailComponent implements OnInit {
         });
     }
 
+    sendingTest = false;
+
+    onSendTest(): void {
+        if (!this.templateId || this.templateId === 'new') return;
+        const recipient = prompt('Enter recipient email / phone to send test:');
+        if (!recipient?.trim()) return;
+        this.sendingTest = true;
+        this.communicationService.sendTest(this.templateId, recipient.trim()).subscribe({
+            next: () => { this.sendingTest = false; this.cdr.markForCheck(); },
+            error: () => { this.sendingTest = false; this.cdr.markForCheck(); }
+        });
+    }
+
     onCancel(): void {
         const queryParams = this.returnType ? { type: this.returnType } : {};
         this.router.navigate(['/communication/templates'], { queryParams });

@@ -5168,4 +5168,104 @@ body[data-theme='dark'], body.dark-theme, [data-theme='dark'] body {
       font-size: 12px !important;
     }
   }
+
+/* ================================================================
+   BEM DESIGN SYSTEM LAYER
+   Convention: block__element--modifier
+   Replaces ad-hoc Bootstrap utility combinations in new components.
+   Existing Bootstrap classes are left intact to avoid regressions;
+   migrate screen-by-screen when restyling a component.
+================================================================ */
+
+// ── Page layout ──────────────────────────────────────────────────
+.page {
+  &__header   { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  &__title    { font-size: 1.25rem; font-weight: 600; color: var(--color-text-primary, #1a1a2e); margin: 0; }
+  &__actions  { display: flex; align-items: center; gap: .75rem; }
+  &__content  { padding: 1.5rem; }
+}
+
+// ── Card ─────────────────────────────────────────────────────────
+.card-block {
+  background: var(--bg-card, #fff);
+  border: 1px solid var(--border-light, #e5e7eb);
+  border-radius: 8px;
+  padding: 1.5rem;
+
+  &--flat    { box-shadow: none; }
+  &--raised  { box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  &__header  { border-bottom: 1px solid var(--border-light, #e5e7eb); padding-bottom: .75rem; margin-bottom: 1rem; }
+  &__footer  { border-top: 1px solid var(--border-light, #e5e7eb); padding-top: .75rem; margin-top: 1rem; display: flex; justify-content: flex-end; gap: .5rem; }
+}
+
+// ── Form field ───────────────────────────────────────────────────
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+
+  &__label   { font-size: .8125rem; font-weight: 500; color: var(--color-text-secondary, #6b7280); }
+  &__hint    { font-size: .75rem; color: var(--color-text-muted, #9ca3af); }
+  &__error   { font-size: .75rem; color: var(--color-danger, #dc2626); }
+}
+
+// ── Status badge ─────────────────────────────────────────────────
+.badge-status {
+  display: inline-flex; align-items: center; gap: .25rem;
+  padding: .2rem .6rem; border-radius: 999px;
+  font-size: .75rem; font-weight: 500; white-space: nowrap;
+
+  &--active    { background: #d1fae5; color: #065f46; }
+  &--inactive  { background: #fee2e2; color: #991b1b; }
+  &--pending   { background: #fef3c7; color: #92400e; }
+  &--default   { background: #f3f4f6; color: #374151; }
+
+  &::before {
+    content: ''; display: inline-block;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+// ── Table actions ─────────────────────────────────────────────────
+.tbl-actions {
+  display: flex; align-items: center; justify-content: center; gap: .375rem;
+
+  &__btn {
+    width: 30px; height: 30px; border-radius: 6px; border: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background .15s, color .15s;
+    background: transparent; color: var(--color-text-secondary, #6b7280);
+
+    &:hover { background: var(--brand-secondary-light, #e0f6f3); }
+    &--edit:hover  { color: var(--brand-primary, #009688); }
+    &--delete:hover { background: #fee2e2; color: #dc2626; }
+  }
+}
+
+// ── Empty state ──────────────────────────────────────────────────
+.empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 3rem 1rem; text-align: center;
+  gap: .75rem;
+
+  &__icon  { font-size: 3rem; opacity: .35; }
+  &__title { font-size: 1rem; font-weight: 600; color: var(--color-text-primary, #1a1a2e); margin: 0; }
+  &__text  { font-size: .875rem; color: var(--color-text-muted, #9ca3af); margin: 0; max-width: 320px; }
+}
+
+/* ── Bootstrap → Material migration guide (for future screens) ──
+   When restyling a component, replace these Bootstrap patterns:
+
+   Bootstrap                    │ Material / BEM equivalent
+   ─────────────────────────────┼───────────────────────────────────────────────
+   .btn.btn-primary.btn-sm      │ mat-flat-button color="primary" + .modal-footer rule
+   .btn.btn-secondary           │ mat-stroked-button
+   .form-control                │ matInput inside mat-form-field[appearance="outline"]
+   .form-select                 │ mat-select inside mat-form-field
+   .table.table-hover           │ mat-table + mat-row + matRipple
+   .badge.bg-success            │ .badge-status--active (BEM layer above)
+   .d-flex.align-items-center   │ flex utility already defined via CSS vars (--gap-*)
+   .col-md-6                    │ Angular CDK layout or custom grid mixin
+   ─────────────────────────────────────────────────────────────────────────── */
 }

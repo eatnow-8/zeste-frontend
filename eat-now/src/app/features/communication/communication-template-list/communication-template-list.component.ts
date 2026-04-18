@@ -228,6 +228,13 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
         return Math.min(this.currentPage * this.pageSize, this.totalItems);
     }
 
+    onDeleteTemplate(template: any): void {
+        if (!confirm(`Delete template "${template.templateCode}"?`)) return;
+        this.communicationService.deleteCommunication(template.id)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({ next: () => this.loadTemplates() });
+    }
+
     onAddNewTemplate(): void {
         const queryParams = this.selectedType ? { type: this.selectedType.id } : {};
         this.router.navigate(['/communication/templates/new'], { queryParams });

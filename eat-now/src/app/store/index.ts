@@ -20,6 +20,7 @@ export {
 } from './notification/notification.reducer';
 export * as NotificationActions from './notification/notification.actions';
 export * as NotificationSelectors from './notification/notification.selectors';
+export { NotificationEffects } from './notification/notification.effects';
 
 // ─── Facade ───────────────────────────────────────────────────────────────────
 export { StoreFacade } from './store.facade';

@@ -166,7 +166,8 @@
                                         (click)="onEditTemplate(template); $event.stopPropagation()">
                                         <i class="bi bi-pencil-square"></i>
                                     </button>
-                                    <button class="table-action-btn delete-btn" (click)="$event.stopPropagation()">
+                                    <button class="table-action-btn delete-btn"
+                                        (click)="onDeleteTemplate(template); $event.stopPropagation()">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </div>

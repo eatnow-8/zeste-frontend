@@ -34,6 +34,7 @@ import { authReducer } from './store/auth/auth.reducer';
 import { layoutReducer } from './store/layout/layout.reducer';
 import { notificationReducer } from './store/notification/notification.reducer';
 import { AuthEffects } from './store/auth/auth.effects';
+import { NotificationEffects } from './store/notification/notification.effects';
 
 Chart.register(...registerables);
 
@@ -71,7 +72,7 @@ Chart.register(...registerables);
       layout: layoutReducer,
       notifications: notificationReducer
     }),
-    EffectsModule.forRoot([AuthEffects]),
+    EffectsModule.forRoot([AuthEffects, NotificationEffects]),
     StoreDevtoolsModule.instrument({
       maxAge: 25,
       logOnly: !isDevMode(),

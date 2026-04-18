@@ -9,6 +9,13 @@
             </div>
             <div class="d-flex gap-3">
                 <button mat-stroked-button color="warn" (click)="onCancel()">Cancel</button>
+                <button mat-stroked-button color="accent"
+                    *ngIf="isEditMode"
+                    [disabled]="sendingTest"
+                    (click)="onSendTest()">
+                    <i class="bi bi-send me-1"></i>
+                    {{ sendingTest ? 'Sending…' : 'Send Test' }}
+                </button>
                 <button mat-flat-button color="primary" (click)="onSave()" [disabled]="templateForm.invalid">Save
                     Template</button>
             </div>
