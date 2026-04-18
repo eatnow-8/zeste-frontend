@@ -299,7 +299,6 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
   }
 
   isStepValid(stepId: number): boolean {
-    // Basic validation per step
     if (stepId === 1) {
       return this.staffForm.get('firstName')!.valid &&
         this.staffForm.get('lastName')!.valid &&
@@ -308,8 +307,8 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
     if (stepId === 2) {
       return this.staffForm.get('phone')!.valid &&
         this.staffForm.get('email')!.valid &&
-        this.isEmailVerified &&
-        this.staffForm.get('emergencyContactName')!.valid;
+        this.staffForm.get('emergencyContactName')!.valid &&
+        this.staffForm.get('emergencyContactPhone')!.valid;
     }
     return true;
   }
@@ -342,7 +341,7 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
   private openOtpDialog(email: string): void {
     const dialogRef = this.dialog.open(OtpDialogComponent, {
       width: '450px',
-      disableClose: true,
+      disableClose: false,
       data: { email: email, purpose: 'STAFF_EMAIL_VERIFY' }
     });
 

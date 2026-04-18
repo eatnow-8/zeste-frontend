@@ -99,4 +99,14 @@ export class FloorService {
         };
         return this.apiService.doPost(APIPath.SEARCH_FLOOR, payload);
     }
+
+    /**
+     * Delete a floor by ID
+     * @param id Floor ID
+     * @returns Observable of the response
+     */
+    deleteFloor(id: string): Observable<any> {
+        const payload = { requestObject: { id } };
+        return this.apiService.doPost(APIPath.DELETE_FLOOR, payload);
+    }
 }

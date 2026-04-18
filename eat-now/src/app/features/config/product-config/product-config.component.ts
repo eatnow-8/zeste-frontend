@@ -220,6 +220,7 @@ export class ProductConfigComponent implements OnInit {
     onClearSearch() {
         this.searchQuery = '';
         this.currentPage = 1;
+        this.cdr.markForCheck();
         this.loadItemData(this.selectedSubItem!, true);
     }
 
@@ -397,11 +398,12 @@ export class ProductConfigComponent implements OnInit {
         const size = this.pageSize;
 
         const obs = this.searchQuery.trim()
-            ? this.roomApiService.searchRooms({ 
-                floorName: this.searchQuery, 
-                roomTypeName: this.searchQuery, 
-                page, 
-                size 
+            ? this.roomApiService.searchRooms({
+                roomNumber: this.searchQuery,
+                floorName: this.searchQuery,
+                roomTypeName: this.searchQuery,
+                page,
+                size
               })
             : this.roomApiService.getRooms(page, size);
 
@@ -627,12 +629,55 @@ export class ProductConfigComponent implements OnInit {
 
     onDelete(item: ConfigItem) {
         this.confirmService.confirmDelete(item.name).subscribe(confirmed => {
-            if (confirmed) {
+            if (!confirmed) return;
+            this.performDelete(item);
+        });
+    }
+
+    private performDelete(item: ConfigItem) {
+        let deleteObs$: any = null;
+
+        switch (this.selectedSubItem) {
+            case 'floors-management':
+                deleteObs$ = this.floorService.deleteFloor(item.id);
+                break;
+            case 'room-type-management':
+                deleteObs$ = this.roomTypeService.deleteRoomType(item.id);
+                break;
+            case 'amenities-management':
+                deleteObs$ = this.amenityService.deleteAmenity(item.id);
+                break;
+            case 'room-management':
+                deleteObs$ = this.roomApiService.deleteRoom(item.id);
+                break;
+            case 'complaints-category':
+                deleteObs$ = this.complaintTypeService.deleteComplaintType(item.id);
+                break;
+            default:
+                // Local-only data (maintenance, expenses categories)
                 if (this.selectedSubItem) {
                     this.masterData[this.selectedSubItem] = this.masterData[this.selectedSubItem].filter(i => i.id !== item.id);
                     this.saveData();
                     this.updatePagedData();
+                    this.cdr.markForCheck();
                 }
+                return;
+        }
+
+        deleteObs$.subscribe({
+            next: (res: any) => {
+                if (res.success) {
+                    this.apiService.openSnackBar(res.message || 'Record deleted successfully', 'SUCCESS');
+                    this.loadItemData(this.selectedSubItem!, true);
+                } else {
+                    this.apiService.openSnackBar(res.message || 'Failed to delete record', 'ERROR');
+                }
+                this.cdr.markForCheck();
+            },
+            error: (err: any) => {
+                const msg = err.error?.message || err.message || 'Failed to delete record';
+                this.apiService.openSnackBar(msg, 'ERROR');
+                this.cdr.markForCheck();
             }
         });
     }
@@ -663,8 +708,8 @@ export class ProductConfigComponent implements OnInit {
                         this.cdr.markForCheck();
                     },
                     error: (err) => {
-                        console.error('Error saving floor:', err);
-                        this.apiService.openSnackBar('An error occurred while saving floor', 'ERROR');
+                        const msg = err.error?.message || err.message || 'An error occurred while saving floor';
+                        this.apiService.openSnackBar(msg, 'ERROR');
                         this.cdr.markForCheck();
                     }
                 });
@@ -691,8 +736,8 @@ export class ProductConfigComponent implements OnInit {
                         this.cdr.markForCheck();
                     },
                     error: (err) => {
-                        console.error('Error saving room type:', err);
-                        this.apiService.openSnackBar('An error occurred while saving room type', 'ERROR');
+                        const msg = err.error?.message || err.message || 'An error occurred while saving room type';
+                        this.apiService.openSnackBar(msg, 'ERROR');
                         this.cdr.markForCheck();
                     }
                 });
@@ -718,8 +763,8 @@ export class ProductConfigComponent implements OnInit {
                         this.cdr.markForCheck();
                     },
                     error: (err) => {
-                        console.error('Error saving amenity:', err);
-                        this.apiService.openSnackBar('An error occurred while saving amenity', 'ERROR');
+                        const msg = err.error?.message || err.message || 'An error occurred while saving amenity';
+                        this.apiService.openSnackBar(msg, 'ERROR');
                         this.cdr.markForCheck();
                     }
                 });

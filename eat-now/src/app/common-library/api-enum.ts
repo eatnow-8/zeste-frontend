@@ -70,24 +70,28 @@ export enum APIPath {
     UPDATE_FLOOR = "/zestecore/floors/update",
     GETALL_FLOOR = "/zestecore/floors/all",
     SEARCH_FLOOR = "/zestecore/floors/search",
+    DELETE_FLOOR = "/zestecore/floors/delete",
 
     // ROOM TYPE
     ROOM_TYPE_CREATE = "/zestecore/room-types/create",
     ROOM_TYPE_UPDATE = "/zestecore/room-types/update",
     ROOM_TYPE_GET_ALL = "/zestecore/room-types/all",
     ROOM_TYPE_SEARCH = "/zestecore/room-types/search",
+    ROOM_TYPE_DELETE = "/zestecore/room-types/delete",
 
     // AMENITIES
     AMENITY_CREATE = "/zestecore/amenities/create",
     AMENITY_UPDATE = "/zestecore/amenities/update",
     AMENITY_GET_ALL = "/zestecore/amenities/all",
     AMENITY_SEARCH = "/zestecore/amenities/search",
+    AMENITY_DELETE = "/zestecore/amenities/delete",
 
     // ROOMS
     ROOM_CREATE = "/zestecore/rooms/create",
     ROOM_UPDATE = "/zestecore/rooms/update",
     ROOM_GET_ALL = "/zestecore/rooms/all",
     ROOM_SEARCH = "/zestecore/rooms/search",
+    ROOM_DELETE = "/zestecore/rooms/delete",
 
     // BEDS
     BED_GET_ALL = "/zestecore/beds/all",
@@ -134,6 +138,7 @@ export enum APIPath {
     COMPLAINT_TYPE_INQUIRY = "/zestecore/complainttypes/inquiry",
     COMPLAINT_TYPE_GET_ALL = "/zestecore/complainttypes/all",
     COMPLAINT_TYPE_SEARCH = "/zestecore/complainttypes/search",
+    COMPLAINT_TYPE_DELETE = "/zestecore/complainttypes/delete",
 
     // COMPLAINTS
     COMPLAINT_CREATE = "/zestecore/complaints/create",

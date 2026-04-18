@@ -84,14 +84,24 @@ export class RoomService {
 
     /**
      * Search and Filter rooms
-     * @param criteria - Search criteria (floorName, roomTypeName, status, page, size)
+     * @param criteria - Search criteria (roomNumber, floorName, roomTypeName, status, page, size)
      * @returns Observable of API response
      */
-    searchRooms(criteria: { floorName?: string, roomTypeName?: string, status?: string, page: number, size: number }): Observable<any> {
+    searchRooms(criteria: { roomNumber?: string, floorName?: string, roomTypeName?: string, status?: string, page: number, size: number }): Observable<any> {
         const payload = {
             preference: this.preferenceService.getPreferenceValue(),
             requestObject: criteria
         };
         return this.apiService.doPost(APIPath.ROOM_SEARCH, payload);
+    }
+
+    /**
+     * Delete a room by ID
+     * @param id Room ID
+     * @returns Observable of API response
+     */
+    deleteRoom(id: string): Observable<any> {
+        const payload = { requestObject: { id } };
+        return this.apiService.doPost(APIPath.ROOM_DELETE, payload);
     }
 }

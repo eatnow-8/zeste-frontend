@@ -78,25 +78,35 @@ export class OtpDialogComponent implements OnInit {
     }
 
     onDigitInput(event: any, index: number) {
-        const value = event.target.value;
+        const input = event.target as HTMLInputElement;
+        // Keep only the last character if more than 1 was entered
+        if (input.value.length > 1) {
+            input.value = input.value.slice(-1);
+            this.otpForm.get(`digit${index}`)?.setValue(input.value, { emitEvent: false });
+        }
+        const value = input.value;
         if (value && index < 5) {
-            const nextInput = document.getElementById(`otp-input-${index + 1}`);
+            const nextInput = document.getElementById(`otp-input-${index + 1}`) as HTMLInputElement;
             if (nextInput) {
                 nextInput.focus();
+                nextInput.select();
             }
         }
-        
-        // Check if form is complete to trigger auto-verify if desired
-        // if (this.otpForm.valid) { this.verifyOtp(); } 
+        this.cdr.markForCheck();
     }
 
     onKeyDown(event: any, index: number) {
-        if (event.key === 'Backspace' && !this.otpForm.get(`digit${index}`)?.value && index > 0) {
-            const prevInput = document.getElementById(`otp-input-${index - 1}`);
-            if (prevInput) {
-                prevInput.focus();
+        if (event.key === 'Backspace') {
+            const currentVal = this.otpForm.get(`digit${index}`)?.value;
+            if (!currentVal && index > 0) {
+                const prevInput = document.getElementById(`otp-input-${index - 1}`) as HTMLInputElement;
+                if (prevInput) {
+                    prevInput.focus();
+                    prevInput.select();
+                }
             }
         }
+        this.cdr.markForCheck();
     }
 
     onPaste(event: ClipboardEvent) {

@@ -105,4 +105,14 @@ export class AmenityService {
         };
         return this.apiService.doPost(APIPath.AMENITY_SEARCH, payload);
     }
+
+    /**
+     * Delete an amenity by ID
+     * @param id Amenity ID
+     * @returns Observable of API response
+     */
+    deleteAmenity(id: string): Observable<any> {
+        const payload = { requestObject: { id } };
+        return this.apiService.doPost(APIPath.AMENITY_DELETE, payload);
+    }
 }
