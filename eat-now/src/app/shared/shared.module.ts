@@ -17,7 +17,6 @@ import { MaskInputDirective } from './pipes/mask-input.directive';
   declarations: [
     HeaderComponent,
     SidenavComponent,
-    EnCommonTableComponent,
     BreadcrumbComponent,
     CleanBreadcrumbPipe
   ],
@@ -29,7 +28,8 @@ import { MaskInputDirective } from './pipes/mask-input.directive';
     FormsModule,
     ReactiveFormsModule,
     MaskPipe,
-    MaskInputDirective
+    MaskInputDirective,
+    EnCommonTableComponent
   ],
   exports: [
     SidenavComponent,
@@ -40,7 +40,8 @@ import { MaskInputDirective } from './pipes/mask-input.directive';
     ReactiveFormsModule,
     CleanBreadcrumbPipe,
     MaskPipe,
-    MaskInputDirective
+    MaskInputDirective,
+    EnCommonTableComponent
   ]
 })
 export class SharedModule { }

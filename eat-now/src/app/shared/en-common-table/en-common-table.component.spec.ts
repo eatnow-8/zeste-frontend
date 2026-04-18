@@ -1,75 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EnCommonTableComponent } from './en-common-table.component';
-import { EnTableSearchviewService } from '../services/en-table-searchview.service';
-import { ActivatedRoute } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
-import { LocaldataService } from '../services/localdata.service';
-import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { EnCommonTableComponent, TableColumn } from './en-common-table.component';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { of, Subject } from 'rxjs';
-import { PageEvent } from '@angular/material/paginator';
 
 describe('EnCommonTableComponent', () => {
   let component: EnCommonTableComponent;
   let fixture: ComponentFixture<EnCommonTableComponent>;
-  let tableServiceSpy: jasmine.SpyObj<EnTableSearchviewService>;
-  let localDataServiceSpy: jasmine.SpyObj<LocaldataService>;
-  let dialogSpy: jasmine.SpyObj<MatDialog>;
-  let bottomSheetSpy: jasmine.SpyObj<MatBottomSheet>;
-  const routeParams$ = new Subject<any>();
 
-  const mockTableId = 'GET_MERCHANT_DETAILS';
-  const mockDbData = {
-    GET_MERCHANT_DETAILS: [
-      { outletId: '001', outletName: 'Test Outlet', status: 'ACTIVE' }
-    ]
-  };
+  const mockColumns: TableColumn[] = [
+    { key: 'name', header: 'Name', type: 'text' },
+    { key: 'status', header: 'Status', type: 'status', statusClassMap: { 'Active': 'status-active' } },
+    { key: 'actions', header: 'Actions', type: 'actions' }
+  ];
+
+  const mockData = [
+    { name: 'Item A', status: 'Active' },
+    { name: 'Item B', status: 'Inactive' }
+  ];
 
   beforeEach(async () => {
-    tableServiceSpy = jasmine.createSpyObj('EnTableSearchviewService', [
-      'getHeadTitle',
-      'getSubHeadTitle',
-      'getColumnName',
-      'getAPIPATH',
-      'getDisplayedColumns'
-    ]);
-
-    tableServiceSpy.getHeadTitle.and.returnValue('Outlet');
-    tableServiceSpy.getSubHeadTitle.and.returnValue('Uam . Outlet');
-    tableServiceSpy.getColumnName.and.returnValue({
-      displayedColumns: ['outletId', 'outletName', 'status', 'action'],
-      columnNames: {
-        outletId: 'Outlet ID',
-        outletName: 'Outlet Name',
-        status: 'Status',
-        action: 'Actions'
-      }
-    });
-    tableServiceSpy.getAPIPATH.and.returnValue(undefined as any);
-
-    localDataServiceSpy = jasmine.createSpyObj('LocaldataService', ['getDBEnum']);
-    localDataServiceSpy.getDBEnum.and.returnValue(of(mockDbData as any));
-
-    dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
-    bottomSheetSpy = jasmine.createSpyObj('MatBottomSheet', ['open']);
-
     await TestBed.configureTestingModule({
-      declarations: [EnCommonTableComponent],
-      imports: [NoopAnimationsModule],
-      providers: [
-        { provide: EnTableSearchviewService, useValue: tableServiceSpy },
-        {
-          provide: ActivatedRoute,
-          useValue: {
-            params: of({ id: mockTableId })
-          }
-        },
-        { provide: MatDialog, useValue: dialogSpy },
-        { provide: LocaldataService, useValue: localDataServiceSpy },
-        { provide: MatBottomSheet, useValue: bottomSheetSpy }
-      ],
-      schemas: [NO_ERRORS_SCHEMA]
+      imports: [EnCommonTableComponent, NoopAnimationsModule]
     }).compileComponents();
 
     fixture = TestBed.createComponent(EnCommonTableComponent);
@@ -77,144 +27,189 @@ describe('EnCommonTableComponent', () => {
     fixture.detectChanges();
   });
 
-  // ── Creation ──────────────────────────────────────────────────────────────
-
   it('should create the component', () => {
     expect(component).toBeTruthy();
   });
 
-  // ── Default property values ───────────────────────────────────────────────
-
-  it('should initialize pageSize to 10', () => {
+  it('should initialize with default input values', () => {
+    expect(component.columns).toEqual([]);
+    expect(component.data).toEqual([]);
+    expect(component.totalItems).toBe(0);
     expect(component.pageSize).toBe(10);
+    expect(component.currentPage).toBe(1);
+    expect(component.loading).toBeFalse();
+    expect(component.hasActiveFilters).toBeFalse();
+    expect(component.searchText).toBe('');
   });
 
-  it('should initialize pageSizeOptions with [5, 10, 25, 100]', () => {
-    expect(component.pageSizeOptions).toEqual([5, 10, 25, 100]);
+  it('should initialize pageSizeOptions to [5, 10, 25]', () => {
+    expect(component.pageSizeOptions).toEqual([5, 10, 25]);
   });
 
-  it('should initialize totalElements to 0', () => {
-    expect(component.totalElements).toBe(0);
+  it('should return displayedColumns from columns input', () => {
+    component.columns = mockColumns;
+    expect(component.displayedColumns).toEqual(['name', 'status', 'actions']);
   });
 
-  it('should initialize pageNumber to 0', () => {
-    expect(component.pageNumber).toBe(0);
+  it('should detect hasActionsColumn correctly', () => {
+    component.columns = mockColumns;
+    expect(component.hasActionsColumn).toBeTrue();
+    component.columns = [{ key: 'name', header: 'Name', type: 'text' }];
+    expect(component.hasActionsColumn).toBeFalse();
   });
 
-  it('should initialize ctFields as empty array', () => {
-    expect(component.ctFields).toEqual([]);
+  it('should compute totalPages correctly', () => {
+    component.totalItems = 25;
+    component.pageSize = 10;
+    expect(component.totalPages).toBe(3);
   });
 
-  it('should initialize value as empty string', () => {
-    expect(component.value).toBe('');
+  it('should return totalPages of 1 when totalItems is 0', () => {
+    component.totalItems = 0;
+    component.pageSize = 10;
+    expect(component.totalPages).toBe(1);
   });
 
-  // ── @Input() tableID ──────────────────────────────────────────────────────
-
-  it('should set tableID from route params', () => {
-    expect(component.tableID).toBe(mockTableId);
+  it('should compute showingFrom correctly', () => {
+    component.totalItems = 25;
+    component.pageSize = 10;
+    component.currentPage = 2;
+    expect(component.showingFrom).toBe(11);
   });
 
-  // ── getTable() ────────────────────────────────────────────────────────────
-
-  it('should call getHeadTitle with the tableID on init', () => {
-    expect(tableServiceSpy.getHeadTitle).toHaveBeenCalledWith(mockTableId);
+  it('should return showingFrom as 0 when totalItems is 0', () => {
+    component.totalItems = 0;
+    expect(component.showingFrom).toBe(0);
   });
 
-  it('should set headTitle from tableService.getHeadTitle()', () => {
-    expect(component.headTitle).toBe('Outlet');
+  it('should compute showingTo correctly', () => {
+    component.totalItems = 25;
+    component.pageSize = 10;
+    component.currentPage = 3;
+    expect(component.showingTo).toBe(25);
   });
 
-  it('should call getSubHeadTitle with the tableID on init', () => {
-    expect(tableServiceSpy.getSubHeadTitle).toHaveBeenCalledWith(mockTableId);
+  it('should compute isFiltered when searchText is set', () => {
+    component.searchText = 'test';
+    expect(component.isFiltered).toBeTrue();
   });
 
-  it('should set subTitle from tableService.getSubHeadTitle()', () => {
-    expect(component.subTitle).toBe('Uam . Outlet');
+  it('should compute isFiltered when hasActiveFilters is true', () => {
+    component.hasActiveFilters = true;
+    expect(component.isFiltered).toBeTrue();
   });
 
-  it('should call getColumnName with the tableID on init', () => {
-    expect(tableServiceSpy.getColumnName).toHaveBeenCalledWith(mockTableId);
+  it('should compute colspanCount from columns length', () => {
+    component.columns = mockColumns;
+    expect(component.colspanCount).toBe(3);
   });
 
-  it('should set displayedColumns from getColumnName result', () => {
-    expect(component.displayedColumns).toEqual(['outletId', 'outletName', 'status', 'action']);
+  it('should return mobileBodyColumns excluding actions and toggle types', () => {
+    component.columns = mockColumns;
+    const mobileColumns = component.mobileBodyColumns;
+    expect(mobileColumns.find(c => c.type === 'actions')).toBeUndefined();
   });
 
-  it('should set columnName from getColumnName result', () => {
-    expect(component.columnName['outletId']).toBe('Outlet ID');
-    expect(component.columnName['outletName']).toBe('Outlet Name');
+  it('should use effectiveMobileData from mobileData when provided', () => {
+    const mobileOnly = [{ name: 'Mobile Item', status: 'Active' }];
+    component.data = mockData;
+    component.mobileData = mobileOnly;
+    expect(component.effectiveMobileData).toBe(mobileOnly);
   });
 
-  // ── getAll() ──────────────────────────────────────────────────────────────
-
-  it('should call localDataService.getDBEnum() to fetch table data', () => {
-    expect(localDataServiceSpy.getDBEnum).toHaveBeenCalled();
+  it('should fall back to data when mobileData is not provided', () => {
+    component.data = mockData;
+    component.mobileData = undefined;
+    expect(component.effectiveMobileData).toBe(mockData);
   });
 
-  it('should create a MatTableDataSource on successful data fetch', () => {
-    expect(component.dataSource).toBeTruthy();
+  it('should get column value using valueGetter when provided', () => {
+    const col: TableColumn = { key: 'name', header: 'Name', valueGetter: (row) => row.name.toUpperCase() };
+    const row = { name: 'test' };
+    expect(component.getColValue(row, col)).toBe('TEST');
   });
 
-  it('should populate dataSource with data from the matching tableID key', () => {
-    expect(component.dataSource.data.length).toBe(1);
-    expect((component.dataSource.data[0] as any)['outletId']).toBe('001');
+  it('should get column value from row key when no valueGetter', () => {
+    const col: TableColumn = { key: 'name', header: 'Name' };
+    const row = { name: 'hello' };
+    expect(component.getColValue(row, col)).toBe('hello');
   });
 
-  it('should set dataSource to empty array when tableID key is not found in data', () => {
-    localDataServiceSpy.getDBEnum.and.returnValue(of({ OTHER_TABLE: [] } as any));
-    component.tableID = 'MISSING_TABLE';
-    component.getAll(0, 10);
-    fixture.detectChanges();
-    expect(component.dataSource.data).toEqual([]);
+  it('should return status CSS class from statusClassMap', () => {
+    const col: TableColumn = { key: 'status', header: 'Status', statusClassMap: { 'Active': 'status-active' } };
+    const row = { status: 'Active' };
+    expect(component.getStatusClass(row, col)).toBe('status-active');
   });
 
-  // ── getPagination() ───────────────────────────────────────────────────────
-
-  it('should not throw when getPagination() is called', () => {
-    const mockPageEvent: PageEvent = { pageIndex: 1, pageSize: 10, length: 100 };
-    expect(() => component.getPagination(mockPageEvent)).not.toThrow();
+  it('should return empty string when status not in statusClassMap', () => {
+    const col: TableColumn = { key: 'status', header: 'Status', statusClassMap: { 'Active': 'status-active' } };
+    const row = { status: 'Unknown' };
+    expect(component.getStatusClass(row, col)).toBe('');
   });
 
-  // ── search() ──────────────────────────────────────────────────────────────
-
-  it('should not throw when search() is called', () => {
-    expect(() => component.search()).not.toThrow();
+  it('should emit pageChanged when goToPage is called with valid page', () => {
+    component.totalItems = 30;
+    component.pageSize = 10;
+    spyOn(component.pageChanged, 'emit');
+    component.goToPage(2);
+    expect(component.pageChanged.emit).toHaveBeenCalledWith(2);
   });
 
-  // ── applyFilter() ─────────────────────────────────────────────────────────
-
-  it('should not throw when applyFilter() is called', () => {
-    const mockEvent = new Event('input');
-    expect(() => component.applyFilter(mockEvent)).not.toThrow();
+  it('should not emit pageChanged for out-of-range page', () => {
+    component.totalItems = 10;
+    component.pageSize = 10;
+    spyOn(component.pageChanged, 'emit');
+    component.goToPage(5);
+    expect(component.pageChanged.emit).not.toHaveBeenCalled();
   });
 
-  // ── Service references ────────────────────────────────────────────────────
-
-  it('should expose tableService publicly', () => {
-    expect(component.tableService).toBe(tableServiceSpy);
+  it('should emit pageChanged on prevPage when currentPage > 1', () => {
+    component.currentPage = 3;
+    component.totalItems = 30;
+    component.pageSize = 10;
+    spyOn(component.pageChanged, 'emit');
+    component.prevPage();
+    expect(component.pageChanged.emit).toHaveBeenCalledWith(2);
   });
 
-  it('should expose dialog publicly', () => {
-    expect(component.dialog).toBe(dialogSpy);
+  it('should emit pageChanged on nextPage when not on last page', () => {
+    component.currentPage = 1;
+    component.totalItems = 30;
+    component.pageSize = 10;
+    spyOn(component.pageChanged, 'emit');
+    component.nextPage();
+    expect(component.pageChanged.emit).toHaveBeenCalledWith(2);
   });
 
-  it('should expose localDataService publicly', () => {
-    expect(component.localDataService).toBe(localDataServiceSpy);
+  it('should emit editRow on onEdit', () => {
+    spyOn(component.editRow, 'emit');
+    component.onEdit({ name: 'A' });
+    expect(component.editRow.emit).toHaveBeenCalledWith({ name: 'A' });
   });
 
-  it('should expose bottomSheet publicly', () => {
-    expect(component.bottomSheet).toBe(bottomSheetSpy);
+  it('should emit deleteRow on onDelete', () => {
+    spyOn(component.deleteRow, 'emit');
+    component.onDelete({ name: 'A' });
+    expect(component.deleteRow.emit).toHaveBeenCalledWith({ name: 'A' });
   });
 
-  // ── Lifecycle ─────────────────────────────────────────────────────────────
-
-  it('should unsubscribe routeSubscription on ngOnDestroy()', () => {
-    expect(() => component.ngOnDestroy()).not.toThrow();
+  it('should emit reset on onReset', () => {
+    spyOn(component.reset, 'emit');
+    component.onReset();
+    expect(component.reset.emit).toHaveBeenCalled();
   });
 
-  it('should not throw on ngOnDestroy() even if routeSubscription is undefined', () => {
-    (component as any).routeSubscription = undefined;
-    expect(() => component.ngOnDestroy()).not.toThrow();
+  it('should emit toggleChanged on onToggle', () => {
+    const col: TableColumn = { key: 'isActive', header: 'Active', type: 'toggle' };
+    const row = { isActive: true };
+    spyOn(component.toggleChanged, 'emit');
+    component.onToggle(row, col);
+    expect(component.toggleChanged.emit).toHaveBeenCalledWith({ row, column: col });
+  });
+
+  it('should emit pageSizeChanged on onPageSizeChange', () => {
+    spyOn(component.pageSizeChanged, 'emit');
+    component.onPageSizeChange(25);
+    expect(component.pageSizeChanged.emit).toHaveBeenCalledWith(25);
   });
 });

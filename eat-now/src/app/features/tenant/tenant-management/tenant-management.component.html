@@ -53,231 +53,28 @@
       </div>
     </div>
 
-    <!-- Divider Line -->
-    <div class="toolbar-divider d-none d-md-block"></div>
+    <app-en-common-table
+      [columns]="tableColumns"
+      [data]="pagedTenants"
+      [totalItems]="totalItems"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      [currentPage]="currentPage"
+      [loading]="loading"
+      [hasActiveFilters]="hasActiveFilters"
+      [searchText]="searchText"
+      mobileTitleKey="fullName"
+      mobileStatusKey="status"
+      [mobileStatusClassMap]="{ 'Active': 'status-active', 'Inactive': 'status-inactive', 'Pending': 'status-pending' }"
+      ariaLabel="Tenants"
+      noDataTitle="No tenant records found."
+      noDataSubtitle="Begin by adding your first tenant registration."
+      (pageChanged)="goToPage($event)"
+      (pageSizeChanged)="onPageSizeChange($event)"
+      (editRow)="onEditTenant($event)"
+      (deleteRow)="onDeleteTenant($event)"
+      (reset)="onReset()">
+    </app-en-common-table>
 
-    <!-- Desktop/Tablet: Table View -->
-    <div class="desktop-view">
-      <div class="table-container mat-elevation-z0">
-        <table mat-table [dataSource]="pagedTenants" class="mat-mdc-table" role="table" aria-label="Tenants">
-
-
-
-          <!-- Full Name Column -->
-          <ng-container matColumnDef="fullName">
-            <th mat-header-cell *matHeaderCellDef>Full Name</th>
-            <td mat-cell *matCellDef="let t" class="f-14-m">
-              <span class="text-truncate-cell" [title]="t.fullName">
-                {{ t.fullName }}
-              </span>
-            </td>
-          </ng-container>
-
-          <!-- Email Column -->
-          <ng-container matColumnDef="email">
-            <th mat-header-cell *matHeaderCellDef>Email</th>
-            <td mat-cell *matCellDef="let t" class="f-14-r">
-              <span class="text-truncate-cell" [title]="t.email">
-                {{ t.email }}
-              </span>
-            </td>
-          </ng-container>
-
-          <!-- Phone Column -->
-          <ng-container matColumnDef="phone">
-            <th mat-header-cell *matHeaderCellDef>Phone</th>
-            <td mat-cell *matCellDef="let t" class="f-14-r">{{ t.phone }}</td>
-          </ng-container>
-
-          <!-- Room No Column -->
-          <ng-container matColumnDef="roomNumber">
-            <th mat-header-cell *matHeaderCellDef>Room No</th>
-            <td mat-cell *matCellDef="let t" class="f-14-r">{{ t.roomNumber }}</td>
-          </ng-container>
-
-          <!-- Check-in Column -->
-          <ng-container matColumnDef="checkInDate">
-            <th mat-header-cell *matHeaderCellDef>Check-in</th>
-            <td mat-cell *matCellDef="let t" class="f-14-r">{{ t.checkInDate | date: 'MMM d, y' }}</td>
-          </ng-container>
-
-          <!-- Rent Column -->
-          <ng-container matColumnDef="rentAmount">
-            <th mat-header-cell *matHeaderCellDef>Rent</th>
-            <td mat-cell *matCellDef="let t" class="f-14-r">₹{{ t.rentAmount | number }}</td>
-          </ng-container>
-
-          <!-- Status Column (Toggle Style) -->
-          <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef>Enable/Disable</th>
-            <td mat-cell *matCellDef="let t">
-              <mat-slide-toggle [checked]="t.status === 'Active'" [color]="'accent'" (click)="$event.stopPropagation()">
-              </mat-slide-toggle>
-            </td>
-          </ng-container>
-
-          <!-- Actions Column -->
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
-            <td mat-cell *matCellDef="let t" class="text-center">
-              <div class="table-action-icons">
-                <button class="table-action-btn edit-btn" (click)="onEditTenant(t); $event.stopPropagation()">
-                  <i class="bi bi-pencil-square"></i>
-                </button>
-                <button class="table-action-btn delete-btn" (click)="onDeleteTenant(t); $event.stopPropagation()">
-                  <i class="bi bi-trash"></i>
-                </button>
-              </div>
-            </td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover">
-          </tr>
-
-          <!-- No Data Row -->
-          <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-5" colspan="8">
-              <div *ngIf="!loading" class="no-records-container">
-                <div class="no-records-icon-shell">
-                  <i class="bi" [class.bi-search]="hasActiveFilters || searchText" 
-                     [class.bi-arrow-counterclockwise]="!(hasActiveFilters || searchText)"></i>
-                </div>
-                <p class="no-records-title">
-                  {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No tenant records found.' }}
-                </p>
-                <p class="no-records-subtitle">
-                  {{ (hasActiveFilters || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Begin by adding your first tenant registration.' }}
-                </p>
-                <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
-                  Clear Search & Filters
-                </button>
-              </div>
-            </td>
-          </tr>
-        </table>
-      </div>
-    </div>
-
-    <!-- Mobile: Card View -->
-    <div class="mobile-cards">
-      <div *ngFor="let t of pagedTenants; trackBy: trackByTenantId" class="mobile-card">
-        <!-- Header: Name + status -->
-        <div class="mobile-card-header d-flex justify-content-between align-items-start">
-          <div class="room-title f-16-m fw-semibold">
-            {{ t.fullName }}
-          </div>
-
-          <span class="status-pill" [ngClass]="{
-              'status-active': t.status === 'Active',
-              'status-inactive': t.status === 'Inactive',
-              'status-pending': t.status === 'Pending'
-            }">
-            <span class="status-dot"></span>
-            {{ t.status }}
-          </span>
-        </div>
-
-        <!-- Body: label left, value right -->
-        <div class="mobile-card-body">
-          <p class="f-14-r info-row">
-            <span class="info-label"><strong>Room No:</strong></span>
-            <span class="info-value">{{ t.roomNumber || '-' }}</span>
-          </p>
-
-          <p class="f-14-r info-row">
-            <span class="info-label"><strong>Email:</strong></span>
-            <span class="info-value">{{ t.email || '-' }}</span>
-          </p>
-
-          <p class="f-14-r info-row">
-            <span class="info-label"><strong>Mobile:</strong></span>
-            <span class="info-value">{{ t.phone || '-' }}</span>
-          </p>
-
-          <p class="f-14-r info-row">
-            <span class="info-label"><strong>Check-in:</strong></span>
-            <span class="info-value">
-              {{ t.checkInDate | date: 'MMM d, y' }}
-            </span>
-          </p>
-
-          <p class="f-14-r info-row">
-            <span class="info-label"><strong>Rent:</strong></span>
-            <span class="info-value">
-              ₹{{ t.rentAmount | number }}
-            </span>
-          </p>
-        </div>
-
-        <!-- Footer: actions -->
-        <div class="mobile-card-footer d-flex justify-content-end gap-3">
-          <button type="button" class="icon-btn" (click)="onEditTenant(t)">
-            <i class="bi bi-pencil-square"></i>
-          </button>
-          <button type="button" class="icon-btn" (click)="onDeleteTenant(t)">
-            <i class="bi bi-trash text-danger"></i>
-          </button>
-        </div>
-      </div>
-
-      <div *ngIf="filteredTenants.length === 0 && !loading" class="no-records-container text-center">
-        <div class="no-records-icon-shell">
-          <i class="bi" [class.bi-search]="hasActiveFilters || searchText" 
-             [class.bi-arrow-counterclockwise]="!(hasActiveFilters || searchText)"></i>
-        </div>
-        <p class="no-records-title">
-          {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No tenants found.' }}
-        </p>
-        <p class="no-records-subtitle">Try adjusting your filters or search text to find what you are looking for.</p>
-        <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
-           Clear Search & Filters
-        </button>
-      </div>
-    </div>
-
-    <!-- Footer -->
-    <div class="table-footer">
-      <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
-        <div class="f-12-r text-muted text-high-contrast">
-          Showing {{ showingFrom }} to {{ showingTo }} of {{ totalItems }} entries
-        </div>
-
-        <div class="d-inline-flex align-items-center gap-2">
-          <span class="f-12-r text-muted text-high-contrast">
-            Rows per page:
-          </span>
-          <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
-            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">
-              {{ size }}
-            </option>
-          </select>
-        </div>
-      </div>
-
-      <nav aria-label="Table pagination">
-        <ul class="pagination pagination-sm mb-0">
-          <li class="page-item" [class.disabled]="currentPage === 1">
-            <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 1">
-              <i class="bi bi-chevron-left"></i>
-              <span class="prev-next-text">Previous</span>
-            </button>
-          </li>
-
-          <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPage">
-            <button type="button" class="page-link" (click)="goToPage(page)">
-              {{ page }}
-            </button>
-          </li>
-
-          <li class="page-item" [class.disabled]="currentPage === totalPages">
-            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages">
-              <span class="prev-next-text">Next</span>
-              <i class="bi bi-chevron-right"></i>
-            </button>
-          </li>
-        </ul>
-      </nav>
-    </div>
   </section>
 </div>

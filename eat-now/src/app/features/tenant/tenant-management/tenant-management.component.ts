@@ -29,6 +29,7 @@ import {
   SearchFilterDialogData,
   FilterField
 } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
+import { EnCommonTableComponent, TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 
 @Component({
   selector: 'app-tenant-management',
@@ -50,7 +51,8 @@ import {
     MatSlideToggleModule,
     MatChipsModule,
     MatFormFieldModule,
-    MatInputModule
+    MatInputModule,
+    EnCommonTableComponent
   ]
 })
 export class TenantManagementComponent implements OnDestroy {
@@ -64,6 +66,17 @@ export class TenantManagementComponent implements OnDestroy {
   // Table Columns
   public displayedColumns: string[] = ['fullName', 'email', 'phone', 'roomNumber', 'checkInDate', 'rentAmount', 'status', 'actions'];
   public selection = new SelectionModel<Tenant>(true, []);
+
+  public tableColumns: TableColumn[] = [
+    { key: 'fullName', header: 'Full Name', type: 'text', truncate: true, cssClass: 'f-14-m' },
+    { key: 'email', header: 'Email', type: 'text', truncate: true, cssClass: 'f-14-r' },
+    { key: 'phone', header: 'Phone', type: 'text', cssClass: 'f-14-r' },
+    { key: 'roomNumber', header: 'Room No', type: 'text', cssClass: 'f-14-r' },
+    { key: 'checkInDate', header: 'Check-in', type: 'date', dateFormat: 'MMM d, y', cssClass: 'f-14-r' },
+    { key: 'rentAmount', header: 'Rent', type: 'currency-inr', cssClass: 'f-14-r' },
+    { key: 'status', header: 'Enable/Disable', type: 'toggle' },
+    { key: 'actions', header: 'Actions', type: 'actions' }
+  ];
 
   // Filter: Fixed typo — "Inactive Chine" → "Inactive"
   public selectedCaseFilter: 'All' | 'Active' | 'Inactive' | 'Pending' = 'All';

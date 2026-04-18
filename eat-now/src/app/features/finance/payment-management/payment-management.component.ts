@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
@@ -50,6 +51,18 @@ export class PaymentManagementComponent implements OnInit, OnDestroy {
   // Data
   public pagedPayments: PaymentItem[] = [];
   public displayedColumns: string[] = ['tenantName', 'amount', 'paymentChannel', 'paymentMode', 'createdAt', 'status', 'actions'];
+
+  public tableColumns: TableColumn[] = [
+    { key: 'tenantName', header: 'Tenant', type: 'text', truncate: true, cssClass: 'f-14-m',
+      valueGetter: (r) => r.tenantName || 'Unknown' },
+    { key: 'amount', header: 'Amount', type: 'currency-inr', cssClass: 'f-14-m' },
+    { key: 'paymentChannel', header: 'Channel', type: 'text', truncate: true, cssClass: 'f-14-r text-capitalize' },
+    { key: 'paymentMode', header: 'Mode', type: 'text', truncate: true, cssClass: 'f-14-r text-capitalize' },
+    { key: 'createdAt', header: 'Date', type: 'date', dateFormat: 'MMM d, y, h:mm a', cssClass: 'f-14-r' },
+    { key: 'status', header: 'Status', type: 'status',
+      statusClassMap: { 'PENDING': 'status-pending', 'SUCCESS': 'status-paid', 'FAILED': 'status-overdue' } },
+    { key: 'actions', header: 'Action', type: 'actions' }
+  ];
 
   constructor(
     private dialog: MatDialog,

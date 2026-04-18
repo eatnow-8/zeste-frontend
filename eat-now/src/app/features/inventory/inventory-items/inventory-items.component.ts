@@ -6,6 +6,7 @@ import { InventoryItemsModalComponent } from '../inventory-items-modal/inventory
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { SelectionModel } from '@angular/cdk/collections';
 import { ExportService, ExportColumn } from '../../../shared/services/export.service';
+import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 
 export type ItemStatusFilter = 'All' | 'Active' | 'Inactive';
 
@@ -70,6 +71,8 @@ export class InventoryItemsComponent implements OnInit, OnDestroy {
   // Table Columns
   public displayedColumns: string[] = ['name', 'categoryId', 'unitId', 'minStockLevel', 'costPrice', 'status', 'actions'];
   public selection = new SelectionModel<InventoryItem>(true, []);
+
+  public tableColumns: TableColumn[] = [];
 
   constructor(
     private dialog: MatDialog,
@@ -180,6 +183,16 @@ export class InventoryItemsComponent implements OnInit, OnDestroy {
         description: '1L floor cleaning solution',
         isActive: true
       }
+    ];
+
+    this.tableColumns = [
+      { key: 'name', header: 'Item', type: 'text', truncate: true, cssClass: 'f-14-m' },
+      { key: 'categoryId', header: 'Category', type: 'text', cssClass: 'f-14-r', valueGetter: (row) => this.getCategoryName(row.categoryId) || '-' },
+      { key: 'unitId', header: 'Unit', type: 'text', cssClass: 'f-14-r', valueGetter: (row) => this.getUnitDisplay(row.unitId) || '-' },
+      { key: 'minStockLevel', header: 'Min Stock', type: 'number', cssClass: 'f-14-r' },
+      { key: 'costPrice', header: 'Cost Price', type: 'currency-inr', cssClass: 'f-14-r' },
+      { key: 'isActive', header: 'Enable/Disable', type: 'toggle' },
+      { key: 'actions', header: 'Actions', type: 'actions' }
     ];
 
     this.applyAllFilters();

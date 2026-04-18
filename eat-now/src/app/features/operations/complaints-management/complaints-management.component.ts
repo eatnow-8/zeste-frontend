@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
@@ -37,6 +38,21 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   public complaints: Complaint[] = [];
   public pagedCases: Complaint[] = [];
   public displayedColumns: string[] = ['complaintNumber', 'roomNumber', 'floorName', 'raisedByUsername', 'complaintTypeName', 'priority', 'status', 'createdAt', 'actions'];
+
+  public tableColumns: TableColumn[] = [
+    { key: 'complaintNumber', header: 'Complaint No', type: 'text', cssClass: 'f-14-m fw-bold' },
+    { key: 'roomNumber', header: 'Room No', type: 'text', cssClass: 'f-14-m', valueGetter: (r) => r.roomNumber || '-' },
+    { key: 'floorName', header: 'Floor', type: 'text', cssClass: 'f-14-r text-muted', valueGetter: (r) => r.floorName || '-' },
+    { key: 'raisedByUsername', header: 'Resident', type: 'text', cssClass: 'f-14-m text-primary', valueGetter: (r) => r.raisedByUsername || '-' },
+    { key: 'complaintTypeName', header: 'Type', type: 'text', cssClass: 'f-14-r text-capitalize', valueGetter: (r) => r.complaintTypeName || '-' },
+    { key: 'priority', header: 'Priority', type: 'priority', cssClass: 'f-14-r',
+      priorityClassMap: { 'HIGH': 'priority-high', 'MEDIUM': 'priority-medium', 'LOW': 'priority-low' } },
+    { key: 'status', header: 'Status', type: 'status',
+      valueGetter: (r) => r.status?.replace('_', ' '),
+      statusClassMap: { 'OPEN': 'status-open', 'IN PROGRESS': 'status-progress', 'CLOSED': 'status-closed', 'ON HOLD': 'status-hold' } },
+    { key: 'createdAt', header: 'Reported On', type: 'date', dateFormat: 'MMM d, h:mm a', cssClass: 'f-12-r text-muted' },
+    { key: 'actions', header: 'Action', type: 'actions', deleteIcon: 'bi bi-check-circle' }
+  ];
 
   // Active filters
   public activeFilters: Record<string, any> = {};

@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@
 import { MatDialog } from '@angular/material/dialog';
 import { InventoryUnitsPopupComponent } from '../inventory-units-popup/inventory-units-popup.component';
 import { ConfirmService } from '../../../shared/services/confirm.service';
+import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 
 export type UnitStatusFilter = 'All' | 'Active' | 'Inactive';
 
@@ -34,6 +35,16 @@ export class InventoryUnitsComponent implements OnInit {
   public filteredUnits: InventoryUnit[] = [];
   public pagedUnits: InventoryUnit[] = [];
   public displayedColumns: string[] = ['name', 'shortName', 'description', 'status', 'actions'];
+
+  public tableColumns: TableColumn[] = [
+    { key: 'name', header: 'Full Name', type: 'text', truncate: true, cssClass: 'f-14-m' },
+    { key: 'shortName', header: 'Short Name', type: 'text', cssClass: 'f-14-r' },
+    { key: 'description', header: 'Description', type: 'text', truncate: true, cssClass: 'f-14-r' },
+    { key: 'statusLabel', header: 'Status', type: 'status',
+      valueGetter: (row) => row.isActive ? 'Active' : 'Inactive',
+      statusClassMap: { 'Active': 'status-active', 'Inactive': 'status-inactive' } },
+    { key: 'actions', header: 'Action', type: 'actions' }
+  ];
 
   constructor(
     private dialog: MatDialog, 

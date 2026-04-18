@@ -4,6 +4,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { InventorySuppliersModalComponent } from '../inventory-suppliers-modal/inventory-suppliers-modal.component';
 import { ConfirmService } from '../../../shared/services/confirm.service';
+import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 
 export type SupplierFilter = 'All' | 'Active' | 'Inactive';
 
@@ -41,6 +42,19 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
   public filteredSuppliers: Supplier[] = [];
   public pagedSuppliers: Supplier[] = [];
   public displayedColumns: string[] = ['name', 'contactPerson', 'phone', 'email', 'status', 'actions'];
+
+  public tableColumns: TableColumn[] = [
+    { key: 'name', header: 'Supplier Name', type: 'text', truncate: true, cssClass: 'f-14-m' },
+    { key: 'contactPerson', header: 'Contact Person', type: 'text', truncate: true, cssClass: 'f-14-r',
+      valueGetter: (row) => row.contactPerson || '-' },
+    { key: 'phone', header: 'Phone', type: 'text', cssClass: 'f-14-r' },
+    { key: 'email', header: 'Email', type: 'text', truncate: true, cssClass: 'f-14-r',
+      valueGetter: (row) => row.email || '-' },
+    { key: 'statusLabel', header: 'Status', type: 'status',
+      valueGetter: (row) => row.isActive ? 'Active' : 'Inactive',
+      statusClassMap: { 'Active': 'status-active', 'Inactive': 'status-inactive' } },
+    { key: 'actions', header: 'Action', type: 'actions' }
+  ];
 
   constructor(
     private dialog: MatDialog,
