@@ -1473,6 +1473,22 @@ mat-divider:has(+ .custom-pagination-container) {
   }
 }
 
+/* Primary action buttons (Create / Update / Save / Submit) — same height as .btn-cancel */
+.modal-footer .btn.btn-primary,
+.footer-actions .btn.btn-primary,
+.form-actions .btn.btn-primary,
+.btn.btn-primary.btn-create {
+  height: 44px !important;
+  min-width: 130px !important;
+  border-radius: 4px !important;
+  padding: 0 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  font-weight: 500 !important;
+}
+
 /* Icon buttons */
 .btn-icon,
 .icon-btn {
