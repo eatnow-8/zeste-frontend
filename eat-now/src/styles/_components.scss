@@ -11,24 +11,24 @@
   .mat-mdc-card-content {
     display: flex;
     align-items: center;
-    padding: 16px 24px !important; /* Slimmer padding */
-    gap: 16px;
+    padding: 24px 32px !important; /* Increased padding for better prominence */
+    gap: 20px;
   }
 
   .heading-icon-wrapper {
-    width: 48px;
-    height: 48px;
-    background: var(--brand-primary) !important; /* Solid Navy as per Image 1 */
-    border-radius: 8px; /* Square with small radius as per Image 1 */
+    width: 54px; /* Increased from 48px */
+    height: 54px;
+    background: var(--brand-primary) !important;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: none !important;
+    box-shadow: 0 4px 12px rgba(26, 54, 93, 0.1) !important;
 
     i, .mat-icon {
       color: var(--pure-white) !important;
-      font-size: 24px;
+      font-size: 26px; /* Slightly larger icon */
     }
   }
 
@@ -36,15 +36,15 @@
     flex-grow: 1;
 
     .heading-title {
-      font-size: 18px; /* Slightly smaller to match slim header */
+      font-size: 20px; /* Increased from 18px */
       font-weight: 700;
       color: var(--text-high-contrast);
-      margin-bottom: 2px;
+      margin-bottom: 4px;
       line-height: 1.2;
     }
 
     .heading-subtitle {
-      font-size: 13px;
+      font-size: 14px; /* Slightly larger subtitle */
       color: var(--text-muted);
       margin: 0;
       line-height: 1.4;
@@ -57,10 +57,11 @@
     gap: 12px;
 
     .btn {
-      height: 38px !important; /* Slimmer header buttons */
-      padding: 0 16px !important;
-      font-size: 13px !important;
+      height: 48px !important; /* Increased to match standard primary buttons (48px) */
+      padding: 0 24px !important;
+      font-size: 14px !important;
       font-weight: 600 !important;
+      border-radius: 6px !important;
     }
   }
 }
@@ -68,8 +69,8 @@
 @media (max-width: 768px) {
   .heading-card {
     .mat-mdc-card-content {
-      padding: 16px !important;
-      gap: 12px;
+      padding: 20px !important;
+      gap: 16px;
     }
     
     .heading-icon-wrapper {
@@ -77,7 +78,7 @@
       height: 48px;
       
       i, .mat-icon {
-        font-size: 22px;
+        font-size: 24px;
       }
     }
     
@@ -87,6 +88,11 @@
     
     .heading-subtitle {
       font-size: 12px !important;
+    }
+    
+    .heading-actions .btn {
+      height: 40px !important;
+      padding: 0 16px !important;
     }
   }
 }

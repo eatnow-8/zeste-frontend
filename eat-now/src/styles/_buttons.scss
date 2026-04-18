@@ -10,7 +10,7 @@
   border-radius: 4px; /* Reverted to 4px as per user request */
   border: 1px solid transparent;
   padding: 0 1.5rem;
-  height: 44px !important;
+  height: 48px !important; /* Increased to 48px for better prominence in all screens */
   font-size: 14px;
   font-weight: 600;
   line-height: normal;
@@ -129,7 +129,7 @@
 
 /* Common Cancel Button Utility */
 .btn-cancel {
-  height: 44px !important;
+  height: 48px !important;
   min-width: 130px !important;
   border-radius: 4px !important;
   padding: 0 16px !important;
@@ -173,7 +173,7 @@
 .footer-actions .btn.btn-primary,
 .form-actions .btn.btn-primary,
 .btn.btn-primary.btn-create {
-  height: 44px !important;
+  height: 48px !important;
   min-width: 130px !important;
   border-radius: 4px !important;
   padding: 0 16px !important;
