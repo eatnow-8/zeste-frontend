@@ -10,8 +10,7 @@
         <p class="heading-subtitle">Create and track inventory purchase orders from your suppliers.</p>
       </div>
       <div class="heading-actions">
-        <!-- Desktop Add Button -->
-        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
           (click)="onAddNewOrder()">
           <i class="bi bi-plus-circle"></i>
           <span class="btn-text-primary f-14-m">Add New Order</span>
@@ -21,48 +20,36 @@
   </mat-card>
 
   <section class="case-card">
-    <!-- Header & Toolbar -->
-    <div class="page-header d-none d-md-flex align-items-center">
-      <div class="page-header-actions d-flex align-items-center gap-2">
-        <!-- Quick Search -->
+
+    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
           <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search orders by PO no. or supplier..." 
+          <input matInput placeholder="Search by PO no. or supplier..." 
             [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
           <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearchChange('')">
             <mat-icon>close</mat-icon>
           </button>
         </mat-form-field>
 
-        <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearchChange(searchText)"
-          class="search-execute-btn">
-          Search
-        </button>
-
-        <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-12-m">Reset</span>
+          <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
+          [class.btn-secondary]="selectedStatusFilter === 'All'"
+          [class.btn-primary]="selectedStatusFilter !== 'All'"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-          <span class="btn-text f-12-m">Filter {{ selectedStatusFilter !== 'All' ? '(' + selectedStatusFilter + ')' : '' }}</span>
+          <span class="btn-text f-14-m">Filter{{ selectedStatusFilter !== 'All' ? ' (1)' : '' }}</span>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Header -->
-    <div class="mobile-page-header d-flex d-md-none flex-column">
-      <div class="mobile-header-top">
-        <h2 class="mobile-title">Purchase Orders</h2>
-        <button type="button" class="mobile-add-btn" (click)="onAddNewOrder()">
-          <i class="bi bi-plus-lg"></i>
-          <span>Add</span>
-        </button>
-      </div>
-    </div>
+    <!-- Divider Line -->
     <div class="toolbar-divider d-none d-md-block"></div>
 
     <!-- Desktop/Tablet: Table View -->
@@ -160,11 +147,21 @@
 
           <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-5 text-muted" colspan="8">
-              <div class="no-records-container py-5">
-                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
-                <p class="f-16-m mb-1 text-high-contrast">No purchase orders found.</p>
-                <p class="f-12-r text-muted">Create your first purchase order to restock inventory.</p>
+            <td class="mat-cell text-center py-5" colspan="8">
+              <div class="no-records-container">
+                <div class="no-records-icon-shell">
+                  <i class="bi" [class.bi-search]="selectedStatusFilter !== 'All' || searchText" 
+                     [class.bi-arrow-counterclockwise]="!(selectedStatusFilter !== 'All' || searchText)"></i>
+                </div>
+                <p class="no-records-title">
+                  {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No purchase order records found.' }}
+                </p>
+                <p class="no-records-subtitle">
+                  {{ (selectedStatusFilter !== 'All' || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Register your first purchase order to start restocking inventory.' }}
+                </p>
+                <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                  Clear Search & Filters
+                </button>
               </div>
             </td>
           </tr>
@@ -178,20 +175,11 @@
         <div class="mobile-card-header d-flex justify-content-between align-items-center">
           <div class="f-16-m fw-bold">
             {{ order.orderNumber || order.id }}
-            <div class="f-12-r text-muted">
-              {{ getSupplierName(order.supplierId) || 'Unknown supplier' }}
-            </div>
           </div>
-
           <span class="status-pill" [ngClass]="{
-              'status-available':
-                order.status === 'Pending' ||
-                order.status === 'Approved' ||
-                order.status === 'Ordered',
-              'status-occupied': order.status === 'Received',
-              'status-maintenance':
-                order.status === 'Draft' ||
-                order.status === 'Cancelled'
+              'status-active': order.status === 'Received',
+              'status-pending': order.status === 'Pending' || order.status === 'Approved' || order.status === 'Ordered',
+              'status-inactive': order.status === 'Draft' || order.status === 'Cancelled'
             }">
             <span class="status-dot"></span>
             {{ order.status }}
@@ -199,38 +187,21 @@
         </div>
 
         <div class="mobile-card-body">
-          <div class="detail-grid">
-            <div class="detail-item">
-              <strong class="label">Order Date:</strong>
-              <span class="value">
-                {{ order.orderDate | date: 'dd MMM yyyy' }}
-              </span>
-            </div>
-
-            <div class="detail-item">
-              <strong class="label">Expected Date:</strong>
-              <span class="value">
-                {{ order.expectedDate | date: 'dd MMM yyyy' }}
-              </span>
-            </div>
-
-            <div class="detail-item">
-              <strong class="label">Items:</strong>
-              <span class="value">
-                {{ order.items.length || 0 }}
-              </span>
-            </div>
-
-            <div class="detail-item">
-              <strong class="label">Total:</strong>
-              <span class="value">
-                {{ order.totalAmount | currency: 'INR':'symbol':'1.2-2' }}
-              </span>
-            </div>
-          </div>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Supplier:</strong></span>
+            <span class="info-value">{{ getSupplierName(order.supplierId) || '-' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Order Date:</strong></span>
+            <span class="info-value">{{ order.orderDate | date: 'dd MMM yyyy' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Total:</strong></span>
+            <span class="info-value fw-bold text-primary">₹{{ order.totalAmount | number }}</span>
+          </p>
         </div>
 
-        <div class="mobile-card-footer">
+        <div class="mobile-card-footer d-flex justify-content-end gap-3">
           <button type="button" class="icon-btn" (click)="onEditOrder(order)">
             <i class="bi bi-pencil-square"></i>
           </button>
@@ -240,9 +211,17 @@
         </div>
       </div>
 
-      <div *ngIf="pagedOrders.length === 0" class="no-records-container text-center py-5 text-muted">
-        <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
-        <p class="f-16-m mb-0 text-high-contrast">No purchase orders found.</p>
+      <div *ngIf="pagedOrders.length === 0" class="no-records-container text-center py-5">
+        <div class="no-records-icon-shell">
+            <i class="bi" [class.bi-search]="selectedStatusFilter !== 'All' || searchText" 
+               [class.bi-arrow-counterclockwise]="!(selectedStatusFilter !== 'All' || searchText)"></i>
+        </div>
+        <p class="no-records-title">
+          {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No orders found.' }}
+        </p>
+        <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+            Clear Search & Filters
+        </button>
       </div>
     </div>
 

@@ -7,11 +7,10 @@
       </div>
       <div class="heading-content">
         <h1 class="heading-title">Inventory Items</h1>
-        <p class="heading-subtitle">Manage your hostel stock, categories, and tracking.</p>
+        <p class="heading-subtitle">Manage your property stock, categories and item definitions.</p>
       </div>
       <div class="heading-actions">
-        <!-- Desktop Add Button -->
-        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
           (click)="onAddNewItem()">
           <i class="bi bi-plus-circle"></i>
           <span class="btn-text-primary f-14-m">Add New Item</span>
@@ -21,105 +20,56 @@
   </mat-card>
 
   <section class="case-card">
-    <!-- Header & Toolbar – Desktop only -->
-    <div class="page-header d-none d-md-flex align-items-center">
-      <div class="page-header-actions d-flex align-items-center gap-2">
-        <!-- Quick Search -->
+
+    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
           <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search items by name, SKU or category..." 
-            [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
-          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearchChange('')">
+          <input matInput placeholder="Search by name, SKU or category..." 
+            [(ngModel)]="searchText" (keyup.enter)="onSearch()">
+          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearch()">
             <mat-icon>close</mat-icon>
           </button>
         </mat-form-field>
 
-        <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearchChange(searchText)"
-          class="search-execute-btn">
+        <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-14-m">Reset all filters</span>
+        </button>
+
+        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm" (click)="onSearch()">
           Search
         </button>
 
-        <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-12-m">Reset</span>
-        </button>
-
-        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
+          [class.btn-secondary]="!hasActiveFilters"
+          [class.btn-primary]="hasActiveFilters"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-          <span class="btn-text f-12-m">Filter</span>
+          <span class="btn-text f-14-m">Filter{{ hasActiveFilters ? ' (' + statusCount + ')' : '' }}</span>
         </button>
 
-        <!-- Export buttons -->
-        <div class="d-flex gap-2">
-          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-            (click)="onExportCsv()">
-            <i class="bi bi-filetype-csv"></i>
-            <span class="btn-text f-12-m">CSV</span>
-          </button>
-          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-            (click)="onExportExcel()">
-            <i class="bi bi-file-earmark-excel"></i>
-            <span class="btn-text f-12-m">Excel</span>
-          </button>
-          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-            (click)="onExportPdf()">
-            <i class="bi bi-file-earmark-pdf"></i>
-            <span class="btn-text f-12-m">PDF</span>
-          </button>
+        <!-- Export Dropdown / Buttons (Simplified to standard) -->
+        <div class="ms-auto d-none d-md-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm" (click)="onExportExcel()">
+                <i class="bi bi-file-earmark-excel me-1"></i> Excel
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" (click)="onExportPdf()">
+                <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+            </button>
         </div>
       </div>
     </div>
 
-    <!-- Mobile Header -->
-    <div class="mobile-page-header d-flex d-md-none flex-column">
-      <div class="mobile-header-top">
-        <h2 class="mobile-title">Inventory Items</h2>
-        <button type="button" class="mobile-add-btn" (click)="onAddNewItem()">
-          <i class="bi bi-plus-lg"></i>
-          <span>Add</span>
-        </button>
-      </div>
-      <div class="mobile-search-row">
-        <div class="mobile-search-box">
-          <i class="bi bi-search mobile-search-icon"></i>
-          <input type="text" class="mobile-search-input" placeholder="Search items…"
-            [value]="searchText" (input)="onSearchChange($any($event.target).value)" />
-          <button *ngIf="searchText" class="mobile-search-clear" (click)="onSearchChange('')">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-        <button type="button" class="mobile-icon-btn"
-          [class.mobile-icon-btn--active]="selectedStatusFilter !== 'All'"
-          (click)="onFilter()">
-          <i class="bi bi-funnel"></i>
-        </button>
-        <button type="button" class="mobile-icon-btn"
-          *ngIf="selectedStatusFilter !== 'All' || searchText"
-          (click)="onReset(); onSearchChange('')">
-          <i class="bi bi-arrow-counterclockwise"></i>
-        </button>
-      </div>
-      <div *ngIf="selectedStatusFilter !== 'All'" class="mobile-filter-chips">
-        <span class="mobile-chip">
-          <i class="bi bi-circle-fill chip-dot"
-            [class.chip-dot--active]="selectedStatusFilter === 'Active'"
-            [class.chip-dot--inactive]="selectedStatusFilter === 'Inactive'"></i>
-          {{ selectedStatusFilter }}
-          <button class="chip-remove" (click)="onReset()"><i class="bi bi-x"></i></button>
-        </span>
-      </div>
-    </div>
-
+    <!-- Divider Line -->
     <div class="toolbar-divider d-none d-md-block"></div>
 
     <!-- Desktop/Tablet: Table View -->
     <div class="desktop-view">
       <div class="table-container mat-elevation-z0">
         <table mat-table [dataSource]="pagedItems" class="mat-mdc-table" role="table" aria-label="Inventory Items">
-
-
 
           <!-- Item Column -->
           <ng-container matColumnDef="name">
@@ -197,11 +147,21 @@
 
           <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-5 text-muted" colspan="7">
-              <div class="no-records-container py-5">
-                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
-                <p class="f-16-m mb-1 text-high-contrast">No items found.</p>
-                <p class="f-12-r text-muted">Get started by adding your first inventory item.</p>
+            <td class="mat-cell text-center py-5" colspan="7">
+              <div class="no-records-container">
+                <div class="no-records-icon-shell">
+                  <i class="bi" [class.bi-search]="hasActiveFilters || searchText" 
+                     [class.bi-arrow-counterclockwise]="!(hasActiveFilters || searchText)"></i>
+                </div>
+                <p class="no-records-title">
+                  {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No item records found.' }}
+                </p>
+                <p class="no-records-subtitle">
+                  {{ (hasActiveFilters || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Begin by adding your first inventory item definition.' }}
+                </p>
+                <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                  Clear Search & Filters
+                </button>
               </div>
             </td>
           </tr>
@@ -211,75 +171,67 @@
 
     <!-- Mobile: Card View -->
     <div class="mobile-cards">
-      <cdk-virtual-scroll-viewport itemSize="220" class="mobile-virtual-scroll-viewport">
-        <div *cdkVirtualFor="let item of filteredItems; trackBy: trackByItemId" class="mobile-card">
-          <div class="mobile-card-header d-flex justify-content-between align-items-center">
-            <div class="f-18-m fw-bold">
-              {{ item.name }}
-              <div class="f-12-r text-muted" *ngIf="item.sku">
-                SKU: {{ item.sku }}
-              </div>
+      <div *ngFor="let item of filteredItems; trackBy: trackByItemId" class="mobile-card">
+        <div class="mobile-card-header d-flex justify-content-between align-items-center">
+          <div class="f-18-m fw-bold">
+            {{ item.name }}
+            <div class="f-12-r text-muted" *ngIf="item.sku">
+              SKU: {{ item.sku }}
             </div>
+          </div>
 
-            <span class="status-pill" [ngClass]="{
-                'status-available': item.isActive,
-                'status-maintenance': !item.isActive
-              }">
-              <span class="status-dot"></span>
-              {{ item.isActive ? 'Active' : 'Inactive' }}
+          <span class="status-pill" [ngClass]="{
+              'status-active': item.isActive,
+              'status-inactive': !item.isActive
+            }">
+            <span class="status-dot"></span>
+            {{ item.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+
+        <div class="mobile-card-body">
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Category:</strong></span>
+            <span class="info-value">{{ getCategoryName(item.categoryId) || '-' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Unit:</strong></span>
+            <span class="info-value">{{ getUnitDisplay(item.unitId) || '-' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Min Stock:</strong></span>
+            <span class="info-value">{{ item.minStockLevel || 0 }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Cost Price:</strong></span>
+            <span class="info-value">
+              <ng-container *ngIf="item.costPrice != null; else noCostMobile">
+                {{ item.costPrice | currency: 'INR':'symbol':'1.0-0' }}
+              </ng-container>
+              <ng-template #noCostMobile>-</ng-template>
             </span>
-          </div>
-
-          <div class="mobile-card-body">
-            <div class="detail-grid">
-              <div class="detail-item">
-                <strong class="label">Category:</strong>
-                <span class="value">
-                  {{ getCategoryName(item.categoryId) || '-' }}
-                </span>
-              </div>
-
-              <div class="detail-item">
-                <strong class="label">Unit:</strong>
-                <span class="value">
-                  {{ getUnitDisplay(item.unitId) || '-' }}
-                </span>
-              </div>
-
-              <div class="detail-item">
-                <strong class="label">Min Stock:</strong>
-                <span class="value">
-                  {{ item.minStockLevel || 0 }}
-                </span>
-              </div>
-
-              <div class="detail-item">
-                <strong class="label">Cost Price:</strong>
-                <span class="value">
-                  <ng-container *ngIf="item.costPrice != null; else noCostMobile">
-                    {{ item.costPrice | currency: 'INR':'symbol':'1.0-0' }}
-                  </ng-container>
-                  <ng-template #noCostMobile>-</ng-template>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div class="mobile-card-footer">
-            <button type="button" class="icon-btn" (click)="onEditItem(item)">
-              <i class="bi bi-pencil-square"></i>
-            </button>
-            <button type="button" class="icon-btn" (click)="onDeleteItem(item)">
-              <i class="bi bi-trash text-danger"></i>
-            </button>
-          </div>
+          </p>
         </div>
 
-        <div *ngIf="filteredItems.length === 0" class="no-records-container text-center py-5 text-muted">
-          <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
-          <p class="f-16-m mb-1 text-high-contrast">No items found.</p>
+        <div class="mobile-card-footer d-flex justify-content-end gap-3">
+          <button type="button" class="icon-btn" (click)="onEditItem(item)">
+            <i class="bi bi-pencil-square"></i>
+          </button>
+          <button type="button" class="icon-btn" (click)="onDeleteItem(item)">
+            <i class="bi bi-trash text-danger"></i>
+          </button>
         </div>
-      </cdk-virtual-scroll-viewport>
+      </div>
+
+      <div *ngIf="filteredItems.length === 0" class="no-records-container text-center py-5">
+        <div class="no-records-icon-shell">
+            <i class="bi" [class.bi-search]="hasActiveFilters || searchText" 
+               [class.bi-arrow-counterclockwise]="!(hasActiveFilters || searchText)"></i>
+        </div>
+        <p class="no-records-title">
+          {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No items found.' }}
+        </p>
+      </div>
     </div>
 
     <!-- Footer: Pagination -->

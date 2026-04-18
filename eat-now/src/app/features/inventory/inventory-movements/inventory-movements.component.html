@@ -7,11 +7,10 @@
       </div>
       <div class="heading-content">
         <h1 class="heading-title">Inventory Movements</h1>
-        <p class="heading-subtitle">Track stock transitions, check-ins, and check-outs across your hostel.</p>
+        <p class="heading-subtitle">Track stock transitions, check-ins and check-outs across your hostel.</p>
       </div>
       <div class="heading-actions">
-        <!-- Desktop Add Button -->
-        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
           (click)="onAddNewMovement()">
           <i class="bi bi-plus-circle"></i>
           <span class="btn-text-primary f-14-m">Add New Movement</span>
@@ -21,10 +20,10 @@
   </mat-card>
 
   <section class="case-card">
-    <!-- Header & Toolbar -->
-    <div class="page-header d-none d-md-flex align-items-center justify-content-end mb-4">
-      <div class="page-header-actions d-flex align-items-center gap-2">
-        <!-- Quick Search -->
+
+    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
           <mat-icon matPrefix class="text-muted">search</mat-icon>
           <input matInput placeholder="Search by item, reason or reference..." 
@@ -34,35 +33,23 @@
           </button>
         </mat-form-field>
 
-        <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearchChange(searchText)"
-          class="search-execute-btn">
-          Search
-        </button>
-
-        <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button *ngIf="selectedTypeFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-12-m">Reset</span>
+          <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
+          [class.btn-secondary]="selectedTypeFilter === 'All'"
+          [class.btn-primary]="selectedTypeFilter !== 'All'"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-          <span class="btn-text f-12-m">Filter {{ selectedTypeFilter !== 'All' ? '(' + selectedTypeFilter + ')' : '' }}</span>
+          <span class="btn-text f-14-m">Type{{ selectedTypeFilter !== 'All' ? ': ' + selectedTypeFilter : '' }}</span>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Header -->
-    <div class="mobile-page-header d-flex d-md-none flex-column">
-      <div class="mobile-header-top">
-        <h2 class="mobile-title">Movements</h2>
-        <button type="button" class="mobile-add-btn" (click)="onAddNewMovement()">
-          <i class="bi bi-plus-lg"></i>
-          <span>Add</span>
-        </button>
-      </div>
-    </div>
+    <!-- Divider Line -->
     <div class="toolbar-divider d-none d-md-block"></div>
 
     <!-- Desktop/Tablet: Table View -->
@@ -154,11 +141,21 @@
 
           <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-5 text-muted" colspan="8">
-              <div class="no-records-container py-5">
-                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
-                <p class="f-16-m mb-1 text-high-contrast">No movements found.</p>
-                <p class="f-12-r text-muted">Awaiting your first stock entry or exit movement.</p>
+            <td class="mat-cell text-center py-5" colspan="8">
+              <div class="no-records-container">
+                <div class="no-records-icon-shell">
+                  <i class="bi" [class.bi-search]="selectedTypeFilter !== 'All' || searchText" 
+                     [class.bi-arrow-counterclockwise]="!(selectedTypeFilter !== 'All' || searchText)"></i>
+                </div>
+                <p class="no-records-title">
+                  {{ (selectedTypeFilter !== 'All' || searchText) ? 'No results found.' : 'No movement records found.' }}
+                </p>
+                <p class="no-records-subtitle">
+                  {{ (selectedTypeFilter !== 'All' || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Awaiting your first stock entry or exit movement.' }}
+                </p>
+                <button *ngIf="selectedTypeFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                  Clear Search & Filters
+                </button>
               </div>
             </td>
           </tr>
@@ -166,74 +163,56 @@
       </div>
     </div>
 
-    <!-- Mobile: Card View — virtual scrolling renders only visible cards (perf improvement for large lists) -->
+    <!-- Mobile: Card View -->
     <div class="mobile-cards">
-      <cdk-virtual-scroll-viewport itemSize="180" class="mobile-virtual-scroll-viewport">
-      <div *cdkVirtualFor="let mv of filteredMovements; trackBy: trackByMovementId" class="mobile-card">
+      <div *ngFor="let mv of filteredMovements; trackBy: trackByMovementId" class="mobile-card">
         <div class="mobile-card-header d-flex justify-content-between align-items-center">
           <div class="f-16-m fw-bold">
             {{ mv.itemName || getItemName(mv.itemId) || 'Unknown item' }}
             <div class="f-12-r text-muted">
-              {{ mv.date | date: 'dd MMM yyyy, h:mm a' }}
+                {{ mv.date | date: 'dd MMM yyyy, h:mm a' }}
             </div>
           </div>
-
           <span class="status-pill" [ngClass]="{
-              'status-available': mv.type === 'IN',
-              'status-occupied': mv.type === 'OUT'
+              'status-active': mv.type === 'IN',
+              'status-inactive': mv.type === 'OUT'
             }">
             <span class="status-dot"></span>
-            {{ mv.type === 'IN' ? 'IN' : 'OUT' }}
+            {{ mv.type }}
           </span>
         </div>
 
         <div class="mobile-card-body">
-          <div class="detail-grid">
-            <div class="detail-item">
-              <strong class="label">Quantity:</strong>
-              <span class="value">
-                {{ mv.quantity }}
-                <span *ngIf="getItemUnitName(mv.itemId)">
-                  {{ getItemUnitName(mv.itemId) }}
-                </span>
-              </span>
-            </div>
-
-            <div class="detail-item">
-              <strong class="label">Reason:</strong>
-              <span class="value">
-                {{ mv.reason }}
-              </span>
-            </div>
-
-            <div class="detail-item">
-              <strong class="label">Reference:</strong>
-              <span class="value">
-                {{ mv.reference || '-' }}
-              </span>
-            </div>
-
-            <div class="detail-item">
-              <strong class="label">Performed By:</strong>
-              <span class="value">
-                {{ mv.performedBy || '-' }}
-              </span>
-            </div>
-          </div>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Quantity:</strong></span>
+            <span class="info-value">{{ mv.quantity }} {{ getItemUnitName(mv.itemId) }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Reason:</strong></span>
+            <span class="info-value">{{ mv.reason }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Performed By:</strong></span>
+            <span class="info-value">{{ mv.performedBy || '-' }}</span>
+          </p>
         </div>
 
-        <div class="mobile-card-footer">
+        <div class="mobile-card-footer d-flex justify-content-end gap-3">
           <button type="button" class="icon-btn" (click)="onDeleteMovement(mv)">
             <i class="bi bi-trash text-danger"></i>
           </button>
         </div>
       </div>
 
-      <div *ngIf="filteredMovements.length === 0" class="no-records-container text-center py-5 text-muted">
-        <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
-        <p class="f-16-m mb-0 text-high-contrast">No movements found.</p>
+      <div *ngIf="filteredMovements.length === 0" class="no-records-container text-center py-5">
+        <div class="no-records-icon-shell">
+            <i class="bi" [class.bi-search]="selectedTypeFilter !== 'All' || searchText" 
+               [class.bi-arrow-counterclockwise]="!(selectedTypeFilter !== 'All' || searchText)"></i>
+        </div>
+        <p class="no-records-title">
+          {{ (selectedTypeFilter !== 'All' || searchText) ? 'No results found.' : 'No movements found.' }}
+        </p>
       </div>
-      </cdk-virtual-scroll-viewport>
     </div>
 
     <!-- Footer: Pagination -->

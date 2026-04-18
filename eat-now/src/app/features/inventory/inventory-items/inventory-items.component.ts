@@ -42,6 +42,14 @@ export class InventoryItemsComponent implements OnInit, OnDestroy {
   // Toolbar filters
   public selectedStatusFilter: ItemStatusFilter = 'All';
   public searchText: string = '';
+ 
+  get hasActiveFilters(): boolean {
+    return this.selectedStatusFilter !== 'All';
+  }
+ 
+  get statusCount(): number {
+    return this.hasActiveFilters ? 1 : 0;
+  }
 
   private searchSubject = new Subject<string>();
 
@@ -219,6 +227,11 @@ export class InventoryItemsComponent implements OnInit, OnDestroy {
 
   onSearchChange(text: string): void {
     this.searchSubject.next(text);
+  }
+ 
+  onSearch(): void {
+    this.applyAllFilters();
+    this.cdr.markForCheck();
   }
 
   onReset(): void {

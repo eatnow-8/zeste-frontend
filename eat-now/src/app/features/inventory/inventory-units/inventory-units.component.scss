@@ -70,30 +70,29 @@
   margin-top: 12px;
 }
 
-.detail-grid {
-  display: grid;
-  gap: 12px;
-}
-
-.detail-item {
+.mobile-card-body .info-row {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  align-items: center;
+  gap: 12px;
+  line-height: 1.5;
+  margin-bottom: 8px;
 }
 
-.detail-item.full-width {
-  grid-column: 1 / -1;
+.mobile-card-body .info-row:last-child {
+  margin-bottom: 0;
 }
 
-.label {
+.mobile-card-body .info-label {
+  flex: 0 0 auto;
   color: var(--text-muted);
-  font-size: 14px;
 }
 
-.value {
+.mobile-card-body .info-value {
+  flex: 1 1 auto;
+  text-align: right;
   color: var(--text-color);
-  font-size: 14px;
-  font-weight: 500;
+  word-break: break-word;
 }
 
 .mobile-card-footer {

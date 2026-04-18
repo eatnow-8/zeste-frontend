@@ -10,8 +10,7 @@
         <p class="heading-subtitle">Manage your inventory suppliers and their contact information.</p>
       </div>
       <div class="heading-actions">
-        <!-- Desktop Add Button -->
-        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
           (click)="onAddNewSupplier()">
           <i class="bi bi-plus-circle"></i>
           <span class="btn-text-primary f-14-m">Add New Supplier</span>
@@ -21,69 +20,36 @@
   </mat-card>
 
   <section class="case-card">
-    <!-- Header & Toolbar – Desktop only -->
-    <div class="page-header d-none d-md-flex align-items-center justify-content-end mb-4">
-      <div class="page-header-actions d-flex align-items-center gap-2">
-        <!-- Quick Search -->
+
+    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
           <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search suppliers by name, phone or email..." 
+          <input matInput placeholder="Search by name, phone or email..." 
             [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
           <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearchChange('')">
             <mat-icon>close</mat-icon>
           </button>
         </mat-form-field>
 
-        <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearchChange(searchText)"
-          class="search-execute-btn">
-          Search
-        </button>
-
-        <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-12-m">Reset</span>
+          <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
+          [class.btn-secondary]="selectedStatusFilter === 'All'"
+          [class.btn-primary]="selectedStatusFilter !== 'All'"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-          <span class="btn-text f-12-m">Filter {{ selectedStatusFilter !== 'All' ? '(' + selectedStatusFilter + ')' : '' }}</span>
+          <span class="btn-text f-14-m">Filter{{ selectedStatusFilter !== 'All' ? ' (1)' : '' }}</span>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Header -->
-    <div class="mobile-page-header d-flex d-md-none flex-column">
-      <div class="mobile-header-top">
-        <h2 class="mobile-title">Suppliers</h2>
-        <button type="button" class="mobile-add-btn" (click)="onAddNewSupplier()">
-          <i class="bi bi-plus-lg"></i>
-          <span>Add</span>
-        </button>
-      </div>
-      <div class="mobile-search-row">
-        <div class="mobile-search-box">
-          <i class="bi bi-search mobile-search-icon"></i>
-          <input type="text" class="mobile-search-input" placeholder="Search suppliers…"
-            [value]="searchText" (input)="onSearchChange($any($event.target).value)" />
-          <button *ngIf="searchText" class="mobile-search-clear" (click)="onSearchChange('')">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-        <button type="button" class="mobile-icon-btn"
-          [class.mobile-icon-btn--active]="selectedStatusFilter !== 'All'"
-          (click)="onFilter()">
-          <i class="bi bi-funnel"></i>
-        </button>
-        <button type="button" class="mobile-icon-btn"
-          *ngIf="selectedStatusFilter !== 'All' || searchText"
-          (click)="onReset(); onSearchChange('')">
-          <i class="bi bi-arrow-counterclockwise"></i>
-        </button>
-      </div>
-    </div>
-
+    <!-- Divider Line -->
     <div class="toolbar-divider d-none d-md-block"></div>
 
     <!-- Desktop/Tablet: Table View -->
@@ -161,11 +127,21 @@
 
           <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-5 text-muted" colspan="6">
-              <div class="no-records-container py-5">
-                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
-                <p class="f-16-m mb-1 text-high-contrast">No suppliers found.</p>
-                <p class="f-12-r text-muted">Register your first supplier to start managing inventory.</p>
+            <td class="mat-cell text-center py-5" colspan="6">
+              <div class="no-records-container">
+                <div class="no-records-icon-shell">
+                  <i class="bi" [class.bi-search]="selectedStatusFilter !== 'All' || searchText" 
+                     [class.bi-arrow-counterclockwise]="!(selectedStatusFilter !== 'All' || searchText)"></i>
+                </div>
+                <p class="no-records-title">
+                  {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No supplier records found.' }}
+                </p>
+                <p class="no-records-subtitle">
+                  {{ (selectedStatusFilter !== 'All' || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Register your first supplier to start managing inventory.' }}
+                </p>
+                <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                  Clear Search & Filters
+                </button>
               </div>
             </td>
           </tr>
@@ -181,8 +157,8 @@
             {{ supplier.name }}
           </div>
           <span class="status-pill" [ngClass]="{
-              'status-available': supplier.isActive,
-              'status-maintenance': !supplier.isActive
+              'status-active': supplier.isActive,
+              'status-inactive': !supplier.isActive
             }">
             <span class="status-dot"></span>
             {{ supplier.isActive ? 'Active' : 'Inactive' }}
@@ -190,35 +166,21 @@
         </div>
 
         <div class="mobile-card-body">
-          <div class="detail-grid">
-            <div class="detail-item" *ngIf="supplier.contactPerson">
-              <strong class="label">Contact:</strong>
-              <span class="value">{{ supplier.contactPerson }}</span>
-            </div>
-
-            <div class="detail-item">
-              <strong class="label">Phone:</strong>
-              <span class="value">{{ supplier.phone }}</span>
-            </div>
-
-            <div class="detail-item" *ngIf="supplier.email">
-              <strong class="label">Email:</strong>
-              <span class="value">{{ supplier.email }}</span>
-            </div>
-
-            <div class="detail-item" *ngIf="supplier.gst">
-              <strong class="label">GST:</strong>
-              <span class="value">{{ supplier.gst }}</span>
-            </div>
-
-            <div class="detail-item full-width" *ngIf="supplier.address">
-              <strong class="label">Address:</strong>
-              <span class="value">{{ supplier.address }}</span>
-            </div>
-          </div>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Contact:</strong></span>
+            <span class="info-value">{{ supplier.contactPerson || '-' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Phone:</strong></span>
+            <span class="info-value">{{ supplier.phone }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Email:</strong></span>
+            <span class="info-value">{{ supplier.email || '-' }}</span>
+          </p>
         </div>
 
-        <div class="mobile-card-footer">
+        <div class="mobile-card-footer d-flex justify-content-end gap-3">
           <button type="button" class="icon-btn" (click)="onEditSupplier(supplier)">
             <i class="bi bi-pencil-square"></i>
           </button>
@@ -228,9 +190,17 @@
         </div>
       </div>
 
-      <div *ngIf="pagedSuppliers.length === 0" class="no-records-container text-center py-5 text-muted">
-        <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
-        <p class="f-16-m mb-0 text-high-contrast">No suppliers found.</p>
+      <div *ngIf="pagedSuppliers.length === 0" class="no-records-container text-center py-5">
+        <div class="no-records-icon-shell">
+            <i class="bi" [class.bi-search]="selectedStatusFilter !== 'All' || searchText" 
+               [class.bi-arrow-counterclockwise]="!(selectedStatusFilter !== 'All' || searchText)"></i>
+        </div>
+        <p class="no-records-title">
+          {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No suppliers found.' }}
+        </p>
+        <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+            Clear Search & Filters
+        </button>
       </div>
     </div>
 

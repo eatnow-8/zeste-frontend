@@ -10,8 +10,7 @@
         <p class="heading-subtitle">Define units of measurement for your inventory items.</p>
       </div>
       <div class="heading-actions">
-        <!-- Desktop Add Button -->
-        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
           (click)="onAddNewUnit()">
           <i class="bi bi-plus-circle"></i>
           <span class="btn-text-primary f-14-m">Add New Unit</span>
@@ -21,10 +20,10 @@
   </mat-card>
 
   <section class="case-card">
-    <!-- Header & Toolbar -->
-    <div class="page-header d-none d-md-flex align-items-center justify-content-end mb-4">
-      <div class="page-header-actions d-flex align-items-center gap-2">
-        <!-- Quick Search -->
+
+    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
           <mat-icon matPrefix class="text-muted">search</mat-icon>
           <input matInput placeholder="Search units by name or symbol..." 
@@ -34,35 +33,23 @@
           </button>
         </mat-form-field>
 
-        <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearchChange(searchText)"
-          class="search-execute-btn">
-          Search
-        </button>
-
-        <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-12-m">Reset</span>
+          <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
+          [class.btn-secondary]="selectedStatusFilter === 'All'"
+          [class.btn-primary]="selectedStatusFilter !== 'All'"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-          <span class="btn-text f-12-m">Filter {{ selectedStatusFilter !== 'All' ? '(' + selectedStatusFilter + ')' : '' }}</span>
+          <span class="btn-text f-14-m">Filter{{ selectedStatusFilter !== 'All' ? ' (1)' : '' }}</span>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Header -->
-    <div class="mobile-page-header d-flex d-md-none flex-column">
-      <div class="mobile-header-top">
-        <h2 class="mobile-title">Units</h2>
-        <button type="button" class="mobile-add-btn" (click)="onAddNewUnit()">
-          <i class="bi bi-plus-lg"></i>
-          <span>Add</span>
-        </button>
-      </div>
-    </div>
+    <!-- Divider Line -->
     <div class="toolbar-divider d-none d-md-block"></div>
 
     <!-- Desktop/Tablet: Table View -->
@@ -101,8 +88,8 @@
             <th mat-header-cell *matHeaderCellDef>Status</th>
             <td mat-cell *matCellDef="let unit">
               <span class="status-pill" [ngClass]="{
-                  'status-available': unit.isActive,
-                  'status-maintenance': !unit.isActive
+                  'status-active': unit.isActive,
+                  'status-inactive': !unit.isActive
                 }">
                 <span class="status-dot"></span>
                 <span class="status-text">{{ unit.isActive ? 'Active' : 'Inactive' }}</span>
@@ -115,10 +102,10 @@
             <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
             <td mat-cell *matCellDef="let unit" class="text-center">
               <div class="table-action-icons">
-                <button class="table-action-btn edit-btn" (click)="onEditUnit(unit)">
+                <button class="table-action-btn edit-btn" (click)="onEditUnit(unit); $event.stopPropagation()">
                   <i class="bi bi-pencil-square"></i>
                 </button>
-                <button class="table-action-btn delete-btn" (click)="onDeleteUnit(unit)">
+                <button class="table-action-btn delete-btn" (click)="onDeleteUnit(unit); $event.stopPropagation()">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -130,11 +117,21 @@
 
           <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-5 text-muted" colspan="5">
-              <div class="no-records-container py-5">
-                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
-                <p class="f-16-m mb-1 text-high-contrast">No units found.</p>
-                <p class="f-12-r text-muted">Define your first measurement unit to get started.</p>
+            <td class="mat-cell text-center py-5" colspan="5">
+              <div class="no-records-container">
+                <div class="no-records-icon-shell">
+                  <i class="bi" [class.bi-search]="selectedStatusFilter !== 'All' || searchText" 
+                     [class.bi-arrow-counterclockwise]="!(selectedStatusFilter !== 'All' || searchText)"></i>
+                </div>
+                <p class="no-records-title">
+                  {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No unit records found.' }}
+                </p>
+                <p class="no-records-subtitle">
+                  {{ (selectedStatusFilter !== 'All' || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Define your first measurement unit to get started.' }}
+                </p>
+                <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                  Clear Search & Filters
+                </button>
               </div>
             </td>
           </tr>
@@ -153,8 +150,8 @@
             </div>
           </div>
           <span class="status-pill" [ngClass]="{
-              'status-available': unit.isActive,
-              'status-maintenance': !unit.isActive
+              'status-active': unit.isActive,
+              'status-inactive': !unit.isActive
             }">
             <span class="status-dot"></span>
             {{ unit.isActive ? 'Active' : 'Inactive' }}
@@ -162,15 +159,13 @@
         </div>
 
         <div class="mobile-card-body">
-          <div class="detail-grid">
-            <div class="detail-item full-width" *ngIf="unit.description">
-              <strong class="label">Description:</strong>
-              <span class="value">{{ unit.description }}</span>
-            </div>
-          </div>
+          <p class="f-14-r info-row" *ngIf="unit.description">
+            <span class="info-label"><strong>Description:</strong></span>
+            <span class="info-value">{{ unit.description }}</span>
+          </p>
         </div>
 
-        <div class="mobile-card-footer">
+        <div class="mobile-card-footer d-flex justify-content-end gap-3">
           <button type="button" class="icon-btn" (click)="onEditUnit(unit)">
             <i class="bi bi-pencil-square"></i>
           </button>
@@ -180,9 +175,17 @@
         </div>
       </div>
 
-      <div *ngIf="pagedUnits.length === 0" class="no-records-container text-center py-5 text-muted">
-        <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
-        <p class="f-16-m mb-0 text-high-contrast">No units found.</p>
+      <div *ngIf="pagedUnits.length === 0" class="no-records-container text-center py-5">
+        <div class="no-records-icon-shell">
+            <i class="bi" [class.bi-search]="selectedStatusFilter !== 'All' || searchText" 
+               [class.bi-arrow-counterclockwise]="!(selectedStatusFilter !== 'All' || searchText)"></i>
+        </div>
+        <p class="no-records-title">
+          {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No units found.' }}
+        </p>
+        <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+            Clear Search & Filters
+        </button>
       </div>
     </div>
 
