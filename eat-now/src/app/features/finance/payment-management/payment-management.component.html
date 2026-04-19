@@ -27,25 +27,25 @@
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
           <mat-icon matPrefix class="text-muted">search</mat-icon>
           <input matInput placeholder="Search by name, channel or mode..." 
-            [(ngModel)]="searchText" (keyup.enter)="onSearch()">
-          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearch()">
+            [ngModel]="searchText()" (ngModelChange)="onSearchChange($event)" (keyup.enter)="onSearch()">
+          <button *ngIf="searchText()" matSuffix mat-icon-button (click)="onSearchChange(''); onSearch()">
             <mat-icon>close</mat-icon>
           </button>
         </mat-form-field>
 
-        <button *ngIf="searchText || selectedStatusFilter !== 'All'" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button *ngIf="searchText() || selectedStatusFilter() !== 'All'" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
           <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm" (click)="onSearch()">
+        <button *ngIf="searchText()" type="button" class="btn btn-primary btn-sm" (click)="onSearch()">
           Search
         </button>
 
         <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
-          [class.btn-secondary]="!hasActiveFilters"
-          [class.btn-primary]="hasActiveFilters"
+          [class.btn-secondary]="!hasActiveFilters()"
+          [class.btn-primary]="hasActiveFilters()"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
           <span class="btn-text f-14-m">Filter</span>
@@ -78,14 +78,14 @@
 
     <app-en-common-table
       [columns]="tableColumns"
-      [data]="pagedPayments"
+      [data]="pagedPayments()"
       [totalItems]="totalItems"
-      [pageSize]="pageSize"
+      [pageSize]="pageSize()"
       [pageSizeOptions]="pageSizeOptions"
-      [currentPage]="currentPage"
-      [loading]="isLoading"
-      [hasActiveFilters]="hasActiveFilters || selectedStatusFilter !== 'All'"
-      [searchText]="searchText"
+      [currentPage]="currentPage()"
+      [loading]="isLoading()"
+      [hasActiveFilters]="hasActiveFilters() || selectedStatusFilter() !== 'All'"
+      [searchText]="searchText()"
       mobileTitleKey="tenantName"
       mobileStatusKey="status"
       [mobileStatusClassMap]="{ 'PENDING': 'status-pending', 'SUCCESS': 'status-paid', 'FAILED': 'status-overdue' }"

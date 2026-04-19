@@ -2,8 +2,9 @@ import { Injectable } from '@angular/core';
 import { ApiService } from '../../common-library/services/api.service';
 import { PreferenceType } from '../../common-library/services/preference.service';
 import { APIPath } from '../../common-library/api-enum';
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { PaymentItem, PaymentResponse, SinglePaymentResponse } from '../../features/finance/finance.model';
+import { ApiResponse } from '../../common-library/models/api-response.model';
 
 declare var Razorpay: any;
 
@@ -33,7 +34,7 @@ export class PaymentService {
         });
     }
 
-    initiatePayment(ledgerId: string, amount: number): Observable<any> {
+    initiatePayment(ledgerId: string, amount: number): Observable<ApiResponse<any>> {
         const payload = {
             requestObject: {
                 ledgerId: ledgerId,
@@ -41,10 +42,10 @@ export class PaymentService {
                 paymentMode: 'ONLINE' // Restored to ensure backend returns the Razorpay Key
             }
         };
-        return this.apiService.doPost(APIPath.PAYMENT_INITIATE, payload);
+        return this.apiService.doPost<ApiResponse<any>>(APIPath.PAYMENT_INITIATE, payload);
     }
 
-    verifyPayment(orderId: string, paymentId: string, signature: string): Observable<any> {
+    verifyPayment(orderId: string, paymentId: string, signature: string): Observable<ApiResponse<any>> {
         const payload = {
             requestObject: {
                 orderId: orderId,
@@ -52,10 +53,10 @@ export class PaymentService {
                 signature: signature
             }
         };
-        return this.apiService.doPost(APIPath.PAYMENT_VERIFY, payload);
+        return this.apiService.doPost<ApiResponse<any>>(APIPath.PAYMENT_VERIFY, payload);
     }
 
-    getAllPayments(page: number, size: number, search?: string, preference: PreferenceType = PreferenceType.YOURS): Observable<any> {
+    getAllPayments(page: number, size: number, search?: string, preference: PreferenceType = PreferenceType.YOURS): Observable<PaymentResponse> {
         const query = search?.trim();
         const requestObject: any = {
             page: page,
@@ -70,19 +71,19 @@ export class PaymentService {
             requestObject,
             preference: preference
         };
-        return this.apiService.doPost(APIPath.PAYMENT_GET_ALL, payload);
+        return this.apiService.doPost<PaymentResponse>(APIPath.PAYMENT_GET_ALL, payload);
     }
 
-    getPaymentInquiry(id: string): Observable<any> {
+    getPaymentInquiry(id: string): Observable<SinglePaymentResponse> {
         const payload = {
             requestObject: {
                 id: id
             }
         };
-        return this.apiService.doPost(APIPath.PAYMENT_INQUIRY, payload);
+        return this.apiService.doPost<SinglePaymentResponse>(APIPath.PAYMENT_INQUIRY, payload);
     }
 
-    recordOfflinePayment(ledgerId: string, amount: number, paymentChannel: string, referenceNumber: string): Observable<any> {
+    recordOfflinePayment(ledgerId: string, amount: number, paymentChannel: string, referenceNumber: string): Observable<ApiResponse<PaymentItem>> {
         const payload = {
             requestObject: {
                 ledgerId: ledgerId,
@@ -91,22 +92,22 @@ export class PaymentService {
                 referenceNumber: referenceNumber
             }
         };
-        return this.apiService.doPost(APIPath.PAYMENT_OFFLINE, payload);
+        return this.apiService.doPost<ApiResponse<PaymentItem>>(APIPath.PAYMENT_OFFLINE, payload);
     }
 
-    getPaymentStatus(id: string): Observable<any> {
+    getPaymentStatus(id: string): Observable<SinglePaymentResponse> {
         return this.getPaymentInquiry(id);
     }
 
-    verifyRazorpayKeys(keyId: string, keySecret: string): Observable<any> {
+    verifyRazorpayKeys(keyId: string, keySecret: string): Observable<ApiResponse<any>> {
         const payload = {
             razorpayKeyId: keyId,
             razorpayKeySecret: keySecret
         };
-        return this.apiService.doPost(APIPath.RAZORPAY_VERIFY, payload);
+        return this.apiService.doPost<ApiResponse<any>>(APIPath.RAZORPAY_VERIFY, payload);
     }
 
-    savePaymentGateway(gateway: string, keyId: string, keySecret: string): Observable<any> {
+    savePaymentGateway(gateway: string, keyId: string, keySecret: string): Observable<ApiResponse<any>> {
         const payload = {
             requestObject: {
                 gateway: gateway,
@@ -114,19 +115,19 @@ export class PaymentService {
                 keySecret: keySecret
             }
         };
-        return this.apiService.doPost(APIPath.PAYMENT_GATEWAY_CREATE, payload);
+        return this.apiService.doPost<ApiResponse<any>>(APIPath.PAYMENT_GATEWAY_CREATE, payload);
     }
 
-    getPaymentGateway(gateway: string): Observable<any> {
+    getPaymentGateway(gateway: string): Observable<ApiResponse<any>> {
         const payload = {
             requestObject: {
                 gateway: gateway
             }
         };
-        return this.apiService.doPost(APIPath.PAYMENT_GATEWAY_GET, payload);
+        return this.apiService.doPost<ApiResponse<any>>(APIPath.PAYMENT_GATEWAY_GET, payload);
     }
 
-    updatePaymentGateway(id: string, keyId: string, keySecret: string, active: boolean): Observable<any> {
+    updatePaymentGateway(id: string, keyId: string, keySecret: string, active: boolean): Observable<ApiResponse<any>> {
         const payload = {
             requestObject: {
                 id: id,
@@ -135,7 +136,7 @@ export class PaymentService {
                 active: active
             }
         };
-        return this.apiService.doPost(APIPath.PAYMENT_GATEWAY_UPDATE, payload);
+        return this.apiService.doPost<ApiResponse<any>>(APIPath.PAYMENT_GATEWAY_UPDATE, payload);
     }
 
 

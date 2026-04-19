@@ -14,12 +14,12 @@ describe('PaymentManagementComponent', () => {
   let paymentServiceSpy: jasmine.SpyObj<PaymentService>;
 
   beforeEach(async () => {
-    paymentServiceSpy = jasmine.createSpyObj('PaymentService', ['getAllPayments', 'getPaymentById']);
+    paymentServiceSpy = jasmine.createSpyObj('PaymentService', ['getAllPayments', 'getPaymentInquiry']);
     const confirmSpy = jasmine.createSpyObj('ConfirmService', ['confirmDelete']);
     const exportSpy = jasmine.createSpyObj('ExportService', ['exportToExcel', 'exportToPdf']);
     const dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
 
-    paymentServiceSpy.getAllPayments = jasmine.createSpy().and.returnValue(of({ success: true, data: { records: [], totalCount: 0 }, message: '' }));
+    paymentServiceSpy.getAllPayments.and.returnValue(of({ success: true, data: { records: [], totalCount: 0 }, message: '' }));
 
     await TestBed.configureTestingModule({
       declarations: [PaymentManagementComponent],
@@ -43,15 +43,15 @@ describe('PaymentManagementComponent', () => {
   });
 
   it('should initialize selectedStatusFilter to "All"', () => {
-    expect(component.selectedStatusFilter).toBe('All');
+    expect(component.selectedStatusFilter()).toBe('All');
   });
 
   it('should initialize searchText as empty string', () => {
-    expect(component.searchText).toBe('');
+    expect(component.searchText()).toBe('');
   });
 
   it('should initialize currentPage to 1', () => {
-    expect(component.currentPage).toBe(1);
+    expect(component.currentPage()).toBe(1);
   });
 
   it('should have correct displayedColumns', () => {
@@ -61,6 +61,24 @@ describe('PaymentManagementComponent', () => {
   });
 
   it('should have default pageSize of 10', () => {
-    expect(component.pageSize).toBe(10);
+    expect(component.pageSize()).toBe(10);
+  });
+
+  it('should fetch payments on initialization', () => {
+    expect(paymentServiceSpy.getAllPayments).toHaveBeenCalled();
+  });
+
+  it('should update pagedPayments and totalCount when fetchPayments is successful', () => {
+    const mockPayments = [{ id: '1', tenantName: 'Tenant 1', amount: 100 }] as any;
+    paymentServiceSpy.getAllPayments.and.returnValue(of({
+      success: true,
+      data: { records: mockPayments, totalCount: 1 },
+      message: ''
+    }));
+
+    component.fetchPayments();
+    
+    expect(component.pagedPayments()).toEqual(mockPayments);
+    expect(component.totalCount()).toBe(1);
   });
 });

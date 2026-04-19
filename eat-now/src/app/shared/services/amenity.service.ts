@@ -4,6 +4,7 @@ import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
 import { Amenity } from '../../common-library/model';
 import { PreferenceService } from '../../common-library/services/preference.service';
+import { ApiResponse, ApiPagingResponse } from '../../common-library/models/api-response.model';
 
 /**
  * Amenity Service
@@ -17,7 +18,7 @@ import { PreferenceService } from '../../common-library/services/preference.serv
     providedIn: 'root'
 })
 export class AmenityService {
-    private amenitiesCache$: Observable<any> | null = null;
+    private amenitiesCache$: Observable<ApiResponse<ApiPagingResponse<Amenity>>> | null = null;
 
     constructor(
         private apiService: ApiService,
@@ -29,14 +30,14 @@ export class AmenityService {
      * Result is cached for the lifetime of the service (session-scoped).
      * Call clearAmenitiesCache() after any create/update/delete.
      */
-    getAllAmenitiesForDropdown(): Observable<any> {
+    getAllAmenitiesForDropdown(): Observable<ApiResponse<ApiPagingResponse<Amenity>>> {
         if (!this.amenitiesCache$) {
             const payload = {
                 preference: this.preferenceService.getPreferenceValue(),
                 requestObject: { page: 0, size: 200 }
             };
             this.amenitiesCache$ = this.apiService
-                .doPost(APIPath.AMENITY_GET_ALL, payload)
+                .doPost<ApiResponse<ApiPagingResponse<Amenity>>>(APIPath.AMENITY_GET_ALL, payload)
                 .pipe(shareReplay(1));
         }
         return this.amenitiesCache$;
@@ -52,13 +53,13 @@ export class AmenityService {
      * @param amenity - Amenity data (name)
      * @returns Observable of API response
      */
-    createAmenity(amenity: Amenity): Observable<any> {
+    createAmenity(amenity: Amenity): Observable<ApiResponse<any>> {
         const payload = {
             requestObject: {
                 amenityName: amenity.amenityName
             }
         };
-        return this.apiService.doPost(APIPath.AMENITY_CREATE, payload);
+        return this.apiService.doPost<ApiResponse<any>>(APIPath.AMENITY_CREATE, payload);
     }
 
     /**
@@ -66,14 +67,14 @@ export class AmenityService {
      * @param amenity - Amenity data with ID and updated fields
      * @returns Observable of API response
      */
-    updateAmenity(amenity: Amenity): Observable<any> {
+    updateAmenity(amenity: Amenity): Observable<ApiResponse<any>> {
         const payload = {
             requestObject: {
                 id: amenity.id,
                 amenityName: amenity.amenityName
             }
         };
-        return this.apiService.doPost(APIPath.AMENITY_UPDATE, payload);
+        return this.apiService.doPost<ApiResponse<any>>(APIPath.AMENITY_UPDATE, payload);
     }
 
     /**
@@ -82,7 +83,7 @@ export class AmenityService {
      * @param size - records per page
      * @returns Observable of API response
      */
-    getAllAmenities(page: number, size: number): Observable<any> {
+    getAllAmenities(page: number, size: number): Observable<ApiResponse<ApiPagingResponse<Amenity>>> {
         const payload = {
             preference: this.preferenceService.getPreferenceValue(),
             requestObject: {
@@ -90,7 +91,7 @@ export class AmenityService {
                 size
             }
         };
-        return this.apiService.doPost(APIPath.AMENITY_GET_ALL, payload);
+        return this.apiService.doPost<ApiResponse<ApiPagingResponse<Amenity>>>(APIPath.AMENITY_GET_ALL, payload);
     }
 
     /**
@@ -98,12 +99,12 @@ export class AmenityService {
      * @param criteria - Search criteria (amenityName, page, size)
      * @returns Observable of API response
      */
-    searchAmenities(criteria: { amenityName?: string, page: number, size: number }): Observable<any> {
+    searchAmenities(criteria: { amenityName?: string, page: number, size: number }): Observable<ApiResponse<ApiPagingResponse<Amenity>>> {
         const payload = {
             preference: this.preferenceService.getPreferenceValue(),
             requestObject: criteria
         };
-        return this.apiService.doPost(APIPath.AMENITY_SEARCH, payload);
+        return this.apiService.doPost<ApiResponse<ApiPagingResponse<Amenity>>>(APIPath.AMENITY_SEARCH, payload);
     }
 
     /**
@@ -111,8 +112,8 @@ export class AmenityService {
      * @param id Amenity ID
      * @returns Observable of API response
      */
-    deleteAmenity(id: string): Observable<any> {
+    deleteAmenity(id: string): Observable<ApiResponse<any>> {
         const payload = { requestObject: { id } };
-        return this.apiService.doPost(APIPath.AMENITY_DELETE, payload);
+        return this.apiService.doPost<ApiResponse<any>>(APIPath.AMENITY_DELETE, payload);
     }
 }
