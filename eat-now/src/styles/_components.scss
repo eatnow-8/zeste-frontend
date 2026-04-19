@@ -717,6 +717,9 @@
     align-items: center !important;
     justify-content: center !important;
     flex-shrink: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
     --mdc-icon-button-state-layer-size: 32px !important;
 
     .mat-mdc-button-touch-target {
@@ -728,10 +731,23 @@
       font-size: 18px !important;
       width: 18px !important;
       height: 18px !important;
-      line-height: 18px !important;
+      line-height: 1 !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
+      color: var(--text-muted) !important;
+      margin: 0 !important;
+    }
+
+    &:hover {
+      background: var(--surface-hover) !important;
+      mat-icon, .mat-icon { color: var(--text-color) !important; }
+    }
+    
+    /* Remove any implicit Material state layer artifacts */
+    .mat-mdc-button-persistent-ripple,
+    .mdc-icon-button__ripple {
+      display: none !important;
     }
   }
 }

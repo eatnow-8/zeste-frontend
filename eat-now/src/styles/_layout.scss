@@ -179,9 +179,11 @@ app-breadcrumb,
         flex: 1 1 100% !important;
       }
 
-      /* prevent action buttons from stretching to full width */
+      /* allow action buttons to share width but stay grouped */
       > .btn {
-        flex: 0 0 auto !important;
+        flex: 1 1 auto !important;
+        justify-content: center;
+        min-width: fit-content;
       }
     }
   }
