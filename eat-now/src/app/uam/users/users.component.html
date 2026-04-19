@@ -35,13 +35,13 @@
         <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onAddNewUser()">
           <i class="bi bi-plus-circle"></i>
-          <span class="f-14-m">Add New User</span>
+          <span class="btn-text-primary f-14-m">Add New User</span>
         </button>
       </div>
     </div>
 
-    <!-- Table -->
-    <div class="table-container mat-elevation-z0" [class.loading-shade]="loading"
+    <!-- Desktop Table -->
+    <div class="desktop-view table-container mat-elevation-z0" [class.loading-shade]="loading"
       style="position: relative; min-height: 200px;">
       <table mat-table [dataSource]="users" class="mat-mdc-table" role="table" aria-label="Users">
 
@@ -124,6 +124,46 @@
       </table>
     </div>
 
+    <!-- Mobile Cards -->
+    <div class="mobile-cards">
+      <div *ngIf="loading" class="py-4 text-center">
+        <mat-spinner diameter="36" class="mx-auto"></mat-spinner>
+      </div>
+      <div *ngIf="!loading && users.length === 0" class="no-records-container py-5 text-center">
+        <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+        <p class="f-16-m mb-1 text-high-contrast">No users found.</p>
+      </div>
+      <div *ngFor="let user of users" class="mobile-card">
+        <div class="mobile-card-header">
+          <div class="flex-grow-1 min-width-0">
+            <p class="f-15-m fw-semibold text-high-contrast mb-1">{{ user.username }}</p>
+            <p class="f-12-r text-muted mb-1">{{ user.email }}</p>
+            <div class="d-flex flex-wrap gap-1">
+              <span *ngFor="let role of user.roleNames" class="role-badge" [ngClass]="getRoleBadgeClass(role)">
+                {{ role }}
+              </span>
+            </div>
+          </div>
+          <mat-slide-toggle [checked]="user.active" [color]="'accent'" (click)="$event.stopPropagation()">
+          </mat-slide-toggle>
+        </div>
+        <div class="mobile-card-body">
+          <div class="info-row">
+            <span class="info-label f-12-r text-muted">Registered</span>
+            <span class="info-value f-12-r">{{ user.createdAt | date:'MMM d, y' }}</span>
+          </div>
+        </div>
+        <div class="mobile-card-footer">
+          <button class="icon-btn" title="Edit" (click)="onEditUser(user); $event.stopPropagation()">
+            <i class="bi bi-pencil-square"></i>
+          </button>
+          <button class="icon-btn text-danger" title="Delete" (click)="onDeleteUser(user); $event.stopPropagation()">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Footer -->
     <div class="table-footer">
       <div class="footer-left">
@@ -148,7 +188,8 @@
         <ul class="pagination pagination-sm mb-0">
           <li class="page-item" [class.disabled]="currentPage === 1">
             <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 1">
-              <i class="bi bi-chevron-left"></i> Previous
+              <i class="bi bi-chevron-left"></i>
+              <span class="prev-next-text">Previous</span>
             </button>
           </li>
 
@@ -160,7 +201,8 @@
 
           <li class="page-item" [class.disabled]="currentPage === totalPages">
             <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages">
-              Next <i class="bi bi-chevron-right"></i>
+              <span class="prev-next-text">Next</span>
+              <i class="bi bi-chevron-right"></i>
             </button>
           </li>
         </ul>

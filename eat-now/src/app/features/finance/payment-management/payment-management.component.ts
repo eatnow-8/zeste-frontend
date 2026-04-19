@@ -49,34 +49,42 @@ export class PaymentManagementComponent implements OnInit, OnDestroy {
     { key: 'actions', header: 'Action', type: 'actions' }
   ];
 
+  // Automatically re-fetch when relevant state changes
+  // This centralizes state logic and eliminates manual subscribe calls for filtering/pagination
+  private dataRefresher = effect(() => {
+    // These calls register dependencies
+    const page = this.currentPage();
+    const size = this.pageSize();
+    const search = this.searchText();
+    const status = this.selectedStatusFilter();
+    
+    // Perform fetch (untracked to avoid circular dependencies if we were writing to signals here)
+    this.fetchPayments();
+  });
+
   constructor(
     private dialog: MatDialog,
     private paymentService: PaymentService,
     private confirmService: ConfirmService,
     private exportService: ExportService
-  ) {
-    // Automatically re-fetch when page or search text changes
-    effect(() => {
-      this.fetchPayments();
-    }, { allowSignalWrites: true });
-  }
+  ) {}
 
   ngOnInit(): void {
-    this.searchSubject.pipe(
-      debounceTime(300),
-      distinctUntilChanged()
-    ).subscribe(text => {
-      this.searchText.set(text);
-    });
+    // No manual subscriptions needed here anymore
   }
 
   ngOnDestroy(): void {
-    this.searchSubject.complete();
+    // No Subjects to complete
   }
 
   fetchPayments(): void {
     this.isLoading.set(true);
-    this.paymentService.getAllPayments(this.currentPage() - 1, this.pageSize(), this.searchText()).subscribe({
+    // API call remains an Observable, which is fine, but result is piped directly into Signals
+    this.paymentService.getAllPayments(
+      this.currentPage() - 1, 
+      this.pageSize(), 
+      this.searchText()
+    ).subscribe({
       next: (response: PaymentResponse) => {
         if (response.success && response.data?.records) {
           this.pagedPayments.set(response.data.records);
@@ -93,40 +101,30 @@ export class PaymentManagementComponent implements OnInit, OnDestroy {
         this.isLoading.set(false);
         this.pagedPayments.set([]);
         this.totalCount.set(0);
-        this.noDataMessage.set(err.error?.message || err.message || 'No matching payments found');
+        this.noDataMessage.set(err.error?.message || err.message || 'Error loading payments');
       }
     });
   }
 
-  /* ------------------- Pagination Getters ------------------- */
-  get totalItems(): number { return this.totalCount(); }
-  get totalPages(): number { return Math.max(1, Math.ceil(this.totalCount() / this.pageSize())); }
-  get showingFrom(): number { return this.totalCount() === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1; }
-  get showingTo(): number { return Math.min(this.currentPage() * this.pageSize(), this.totalCount()); }
-  get pageNumbers(): number[] {
+  /* ------------------- Pagination & Derived State ------------------- */
+  public totalItems = computed(() => this.totalCount());
+  public totalPages = computed(() => Math.max(1, Math.ceil(this.totalCount() / this.pageSize())));
+  public showingFrom = computed(() => this.totalCount() === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1);
+  public showingTo = computed(() => Math.min(this.currentPage() * this.pageSize(), this.totalCount()));
+  public pageNumbers = computed(() => {
     const pages = [];
-    for (let i = 1; i <= this.totalPages; i++) {
+    for (let i = 1; i <= this.totalPages(); i++) {
       pages.push(i);
     }
     return pages;
+  });
+  
+  onSearchChange(text: string): void { 
+    this.searchText.set(text); 
   }
-
-  get filteredPayments(): PaymentItem[] {
-    if (!this.searchText().trim()) return this.pagedPayments();
-    const q = this.searchText().trim().toLowerCase();
-    return this.pagedPayments().filter(p =>
-      (p.tenantName || '').toLowerCase().includes(q) ||
-      (p.paymentChannel || '').toLowerCase().includes(q) ||
-      (p.paymentMode || '').toLowerCase().includes(q) ||
-      (p.referenceNumber || '').toLowerCase().includes(q)
-    );
-  }
-
-  onSearchChange(text: string): void { this.searchSubject.next(text); }
 
   onSearch(): void {
     this.currentPage.set(1);
-    this.fetchPayments();
   }
 
   /* ------------------- UI Actions ------------------- */
@@ -151,7 +149,7 @@ export class PaymentManagementComponent implements OnInit, OnDestroy {
   }
 
   goToPage(page: number): void {
-    if (page < 1 || page > this.totalPages) return;
+    if (page < 1 || page > this.totalPages()) return;
     this.currentPage.set(page);
   }
 
@@ -162,7 +160,7 @@ export class PaymentManagementComponent implements OnInit, OnDestroy {
   }
 
   nextPage(): void {
-    if (this.currentPage() < this.totalPages) {
+    if (this.currentPage() < this.totalPages()) {
       this.currentPage.update(p => p + 1);
     }
   }

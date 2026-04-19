@@ -156,6 +156,35 @@ app-breadcrumb,
       margin-bottom: -16px !important;
     }
   }
+
+  @media (max-width: 768px) {
+    padding: 12px;
+    border-radius: 0 !important;
+    margin-bottom: 0 !important;
+
+    .page-header {
+      margin: -12px -12px 0 -12px !important;
+      padding: 12px !important;
+      gap: 8px !important;
+    }
+
+    .page-header-actions {
+      gap: 8px !important;
+      flex-wrap: wrap !important;
+
+      /* search field takes its own row; buttons sit inline below */
+      .search-form-field,
+      .search-box {
+        order: -1;
+        flex: 1 1 100% !important;
+      }
+
+      /* prevent action buttons from stretching to full width */
+      > .btn {
+        flex: 0 0 auto !important;
+      }
+    }
+  }
 }
 
 /* ---------------------------------------------------------------
@@ -278,6 +307,13 @@ app-breadcrumb,
 
 @media (min-width: 1024px) {
   html { font-size: 16px; }
+}
+
+/* Mobile/Tablet ≤1024px – show cards, hide table */
+@media (max-width: 1024px) {
+  .mobile-cards { display: block !important; }
+  .desktop-view { display: none !important; }
+  .toolbar-divider { display: none !important; }
 }
 
 /* Desktop ≥1025 – always show table */

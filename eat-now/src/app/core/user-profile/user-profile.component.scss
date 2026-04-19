@@ -359,3 +359,56 @@
         }
     }
 }
+
+@media (max-width: 768px) {
+    .profile-settings-page {
+        padding: 12px 0 80px;
+
+        .row { --bs-gutter-x: 16px; }
+
+        .user-info-card {
+            padding: 20px 16px;
+            border-radius: 12px;
+            margin-bottom: 12px !important;
+        }
+
+        .navigation-card {
+            border-radius: 12px;
+            display: flex;
+            flex-direction: row;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            gap: 0;
+            padding: 8px;
+
+            .nav-item {
+                flex: 0 0 auto;
+                padding: 10px 14px;
+                border-radius: 8px;
+                flex-direction: column;
+                gap: 4px;
+                white-space: nowrap;
+
+                span { font-size: 11px; }
+                i { font-size: 18px; }
+
+                &:hover { border-left: none; }
+                &.active {
+                    border-left: none;
+                    background: var(--brand-primary-light);
+                    color: var(--brand-primary);
+                    border-radius: 8px;
+                }
+            }
+        }
+
+        .content-area {
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .section-header {
+            h2 { font-size: 18px !important; }
+        }
+    }
+}

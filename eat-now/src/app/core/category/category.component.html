@@ -22,7 +22,8 @@
     <!-- Table Section -->
     <mat-card class="case-card">
         <mat-card-content>
-            <div class="table-container mat-elevation-z0">
+            <!-- Desktop Table -->
+            <div class="desktop-view table-container mat-elevation-z0">
                 <table mat-table [dataSource]="dataSource" class="mat-mdc-table" role="table" aria-label="Categories">
 
                     <ng-container matColumnDef="id">
@@ -73,13 +74,42 @@
                             <div class="no-records-container py-5">
                                 <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
                                 <p class="f-16-m mb-1 text-high-contrast">No categories found.</p>
-                                <p class="f-12-r text-muted">Organize your inventory by creating your first category.
-                                </p>
+                                <p class="f-12-r text-muted">Organize your inventory by creating your first category.</p>
                             </div>
                         </td>
                     </tr>
                 </table>
 
+                <mat-paginator [pageIndex]="pageNumber" [length]="totalElements" [pageSize]="pageSize"
+                    [pageSizeOptions]="[10, 20, 50]" (page)="pageEvent = getPagination($event)" showFirstLastButtons>
+                </mat-paginator>
+            </div>
+
+            <!-- Mobile Cards -->
+            <div class="mobile-cards">
+                <div *ngIf="dataSource?.data?.length === 0" class="no-records-container py-5 text-center">
+                    <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                    <p class="f-16-m mb-1 text-high-contrast">No categories found.</p>
+                </div>
+                <div *ngFor="let element of dataSource?.data" class="mobile-card">
+                    <div class="mobile-card-header">
+                        <div class="flex-grow-1 min-width-0">
+                            <p class="f-15-m fw-semibold text-high-contrast mb-1">{{element.categoryName}}</p>
+                            <span class="status-pill" [ngClass]="{
+                                'status-available': element.status === 'Active',
+                                'status-maintenance': element.status !== 'Active'
+                            }">
+                                <span class="status-dot"></span>
+                                <span class="status-text">{{element.status}}</span>
+                            </span>
+                        </div>
+                        <button class="icon-btn" title="Edit" (click)="outletInq(element)">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                    </div>
+                    <p *ngIf="element.description" class="f-13-r text-muted mb-0 mt-1">{{element.description}}</p>
+                    <p class="f-11-r text-muted mb-0 mt-1">ID: {{element.id}}</p>
+                </div>
                 <mat-paginator [pageIndex]="pageNumber" [length]="totalElements" [pageSize]="pageSize"
                     [pageSizeOptions]="[10, 20, 50]" (page)="pageEvent = getPagination($event)" showFirstLastButtons>
                 </mat-paginator>

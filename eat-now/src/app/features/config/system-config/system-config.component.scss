@@ -708,8 +708,13 @@
 
 /* Responsive adjustments */
 @media (max-width: 1024px) {
+    .wizard-wrapper {
+        padding: 16px 12px;
+    }
+
     .wizard-main-layout {
         grid-template-columns: 1fr;
+        gap: 16px;
     }
 
     .wizard-sidebar {
@@ -720,31 +725,48 @@
 
     .sidebar-stepper-card {
         min-height: auto;
+        padding: 12px;
+        gap: 12px;
     }
 
     .steps-container {
         flex-direction: row;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        gap: 8px;
+        padding-bottom: 4px;
     }
 
     .step-card {
-        flex: 1;
-        min-width: 200px;
+        flex: 0 0 auto;
+        min-width: 140px;
+        max-width: 180px;
+    }
+
+    .wizard-header-card {
+        padding: 16px !important;
+
+        .main-title { font-size: 18px; }
+        .sub-title { font-size: 12px; }
+    }
+
+    .wizard-footer-card {
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px !important;
     }
 }
 
 @media (max-width: 576px) {
-    .wizard-header {
-        padding: 16px;
+    .wizard-wrapper { padding: 12px 8px; }
 
-        h1 {
-            font-size: 18px;
-        }
-
-        p {
-            font-size: 11px;
-        }
+    .wizard-header-card {
+        padding: 12px 16px !important;
+        .main-title { font-size: 16px; }
     }
+
+    .step-card { min-width: 120px; }
 
     .theme-mode-toggle {
         flex-direction: column;
@@ -752,5 +774,17 @@
 
     .color-grid {
         grid-template-columns: repeat(6, 1fr);
+    }
+
+    .form-row {
+        flex-direction: column !important;
+        gap: 0 !important;
+    }
+
+    .wizard-footer-card {
+        .footer-actions {
+            width: 100%;
+            justify-content: space-between;
+        }
     }
 }

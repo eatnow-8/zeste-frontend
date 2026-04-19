@@ -222,6 +222,144 @@
   font-size: 0.875rem;
 }
 
+/* ---------------------------------------------------------------
+   MOBILE RESPONSIVE TABLE FOOTER
+--------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .table-footer, .custom-pagination-container {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 12px !important;
+  }
+
+  .footer-left {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    font-size: 12px !important;
+  }
+
+  /* Mobile pagination: icon-only arrow buttons, hide page numbers */
+  .pagination {
+    gap: 6px !important;
+
+    /* Hide numbered page buttons */
+    .page-item:not(:first-child):not(:last-child) {
+      display: none !important;
+    }
+
+    /* Hide "Previous" / "Next" text — arrows only */
+    .prev-next-text { display: none !important; }
+
+    /* Style prev/next as square icon buttons */
+    .page-item:first-child .page-link,
+    .page-item:last-child .page-link {
+      width: 40px !important;
+      height: 40px !important;
+      padding: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border-radius: 4px !important;
+      font-size: 16px !important;
+      border: 1px solid var(--card-border) !important;
+      background: var(--card-background) !important;
+      color: var(--text-color) !important;
+    }
+
+    .page-item.disabled .page-link {
+      opacity: 0.4 !important;
+      cursor: not-allowed !important;
+    }
+  }
+
+  .rows-per-page {
+    padding: 4px 8px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* Mobile card styles for common table */
+@media (max-width: 1024px) {
+  .mobile-card {
+    background: var(--card-background);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease;
+
+    &:last-child { margin-bottom: 0; }
+    &:active { box-shadow: var(--shadow-sm); }
+  }
+
+  .mobile-card-header {
+    margin-bottom: 10px;
+
+    .mobile-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-color);
+    }
+  }
+
+  .mobile-card-body {
+    border-top: 1px dashed var(--card-border);
+    padding-top: 10px;
+    margin-top: 10px;
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 6px;
+
+      &:last-child { margin-bottom: 0; }
+    }
+
+    .info-label {
+      color: var(--text-muted);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .info-value {
+      text-align: right;
+      color: var(--text-color);
+      word-break: break-word;
+    }
+  }
+
+  .mobile-card-footer {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--card-border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      background: var(--card-background);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:active { transform: scale(0.95); }
+    }
+  }
+}
+
 /* Table Actions (Icons) */
 .table-action-icons, .action-icons {
   display: flex;

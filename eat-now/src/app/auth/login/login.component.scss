@@ -216,9 +216,78 @@
   right: 20px;
 }
 
-/* Mobile Responsive */
+/* Tablet Responsive */
 @media (max-width: 1024px) {
   .hero-replica { display: none; }
   .form-replica { padding: 20px; }
   .login-card-replica { padding: 40px 24px; }
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .login-screen {
+    background: var(--bg-page);
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  .form-replica {
+    padding: 0;
+    align-items: flex-start;
+    min-height: 100dvh;
+    background: var(--bg-page);
+  }
+
+  .login-card-replica {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 0;
+    box-shadow: none;
+    border: none;
+    padding: 40px 24px 32px;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--card-background) !important;
+  }
+
+  .glow-arc-replica {
+    width: 120px;
+    height: 120px;
+    top: -50px;
+    right: -40px;
+    border-width: 18px;
+  }
+
+  .replica-header {
+    margin-bottom: 24px;
+    h2 { font-size: 22px !important; }
+  }
+
+  .replica-input {
+    height: 52px;
+    font-size: 16px; /* Prevents iOS auto-zoom */
+    border-radius: 10px;
+  }
+
+  .replica-btn-signin {
+    height: 52px;
+    font-size: 16px;
+    border-radius: 10px;
+    margin-top: 8px;
+  }
+
+  .version-meta-replica {
+    position: static;
+    margin-top: 24px;
+    text-align: center;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 375px) {
+  .login-card-replica {
+    padding: 32px 20px 28px;
+  }
 }

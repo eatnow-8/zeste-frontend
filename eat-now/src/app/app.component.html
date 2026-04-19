@@ -24,8 +24,10 @@
   <!-- Main Content Area -->
   <div [class.main-area]="showMainLayout" [class.full-screen]="!showMainLayout || isTenantView">
     <!-- Header -->
-    <app-header *ngIf="showMainLayout && !isTenantView" [sidebarCollapsed]="sidebarCollapsed"
-      (sidebarToggle)="onSidebarToggle()">
+    <app-header *ngIf="showMainLayout && !isTenantView" 
+      [sidebarCollapsed]="sidebarCollapsed"
+      (sidebarToggle)="onSidebarToggle()"
+      [class.header-hidden]="isMobile && isHeaderHidden">
     </app-header>
 
     <!-- Breadcrumb -->
@@ -41,7 +43,7 @@
   </div>
 
   <!-- Mobile Bottom Nav (Show for all roles on mobile) -->
-  <div class="mobile-bottom-nav" *ngIf="showMainLayout && isMobile">
+  <div class="mobile-bottom-nav" *ngIf="showMainLayout && isMobile" [class.nav-hidden]="isNavHidden">
     <!-- Home / Dashboard -->
     <a routerLink="/core/dashboard" routerLinkActive="active" class="nav-item">
       <i class="bi bi-house-door"></i>

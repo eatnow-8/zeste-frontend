@@ -840,6 +840,20 @@
   .welcome-text-side {
     max-width: calc(100% - 85px) !important;
   }
+}
+
+// Very small screens: hide illustration so text gets full width
+@media (max-width: 400px) {
+  .welcome-illustration {
+    display: none !important;
+  }
+
+  .welcome-text-side {
+    max-width: 100% !important;
+  }
+}
+
+@include mobile {
 
   // Issued cards sparkline: shorter card
   .issued-cards-card {

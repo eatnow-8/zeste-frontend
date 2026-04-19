@@ -64,6 +64,11 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
+  // Mobile UI States
+  public isHeaderHidden = false;
+  public isNavHidden = false;
+  private lastScrollTop = 0;
+
   constructor(
     public loginService: LoginService,
     private router: Router,
@@ -88,6 +93,30 @@ export class AppComponent implements OnInit, OnDestroy {
     // Eagerly initialize state for stable layout on refresh
     this.isAuthenticated = this.loginService.isUserLoggedIn();
     this.updateLayoutFlags();
+    this.setupScrollListener();
+  }
+
+  private setupScrollListener(): void {
+    if (typeof window !== 'undefined') {
+      window.addEventListener('scroll', () => {
+        if (!this.isMobile) return;
+
+        const st = window.pageYOffset || document.documentElement.scrollTop;
+        if (Math.abs(this.lastScrollTop - st) <= 5) return;
+
+        if (st > this.lastScrollTop && st > 100) {
+          // Scroll Down - Hide
+          this.isHeaderHidden = true;
+          this.isNavHidden = true;
+        } else {
+          // Scroll Up - Show
+          this.isHeaderHidden = false;
+          this.isNavHidden = false;
+        }
+        this.lastScrollTop = st <= 0 ? 0 : st;
+        this.cdr.detectChanges();
+      }, { passive: true });
+    }
   }
 
   ngOnInit(): void {
