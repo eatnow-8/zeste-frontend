@@ -39,6 +39,9 @@ export interface ClientOnboardingRequest {
         // Parent Account (for branches)
         parentClientId?: string;
 
+        // Branch
+        doYouHaveBranch: boolean;
+
         // Property & License
         propertyOwnership: PropertyOwnership;
         foodLicenseFssai?: string;

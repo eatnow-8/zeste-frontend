@@ -322,10 +322,13 @@ export class ClientOnboardingService {
                 state: hostelData.state,
                 pincode: hostelData.pincode,
                 hostelPhotos: photoUrls,
- 
+
+                // Branch
+                doYouHaveBranch: !!hostelData.hasBranches,
+
                 // Parent Account (for branches)
                 parentClientId: parentClientId,
- 
+
                 // Property & License
                 propertyOwnership: licenseData.propertyType,
                 foodLicenseFssai: licenseData.hasFoodLicense ? licenseData.fssaiNumber : undefined,
