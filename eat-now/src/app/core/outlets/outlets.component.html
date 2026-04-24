@@ -54,12 +54,12 @@
       </div>
     </div>
 
-    <div class="toolbar-divider d-none d-md-block" *ngIf="totalItems > 1 || hasActiveFilters"></div>
+    <div class="toolbar-divider d-none d-md-block"></div>
 
     <!-- Desktop Table -->
     <div class="desktop-view">
       <div class="table-container mat-elevation-z0" [class.loading-shade]="loading">
-        <table mat-table [dataSource]="onboardings" class="mat-mdc-table" role="table" aria-label="Hostels">
+        <table mat-table [dataSource]="filteredOnboardings" class="mat-mdc-table" role="table" aria-label="Hostels">
 
           <!-- Hostel Name Column -->
           <ng-container matColumnDef="hostelName">
@@ -226,7 +226,7 @@
     </div>
 
     <!-- Footer -->
-    <div class="table-footer" *ngIf="totalItems > 1">
+    <div class="table-footer">
       <div class="footer-left d-flex align-items-center gap-4">
         <div class="f-12-r text-muted text-high-contrast">
           Showing {{ showingFrom }} to {{ showingTo }} of {{ totalItems }} entries

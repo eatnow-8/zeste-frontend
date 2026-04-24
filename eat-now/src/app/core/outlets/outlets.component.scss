@@ -71,6 +71,7 @@
 /* Table Footer / Pagination matching staff details exactly */
 .table-footer {
     padding: 16px 0;
+    border-top: none !important;
     display: flex;
     justify-content: space-between;
     align-items: center;

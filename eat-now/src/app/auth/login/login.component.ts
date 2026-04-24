@@ -229,6 +229,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   setMode(mode: 'login' | 'forgot' | 'reset'): void {
     this.currentMode = mode;
     this.clearMessages();
+    this.cdr.markForCheck();
   }
 
   /**

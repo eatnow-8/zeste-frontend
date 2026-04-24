@@ -95,7 +95,8 @@ export class OutletsComponent implements OnInit, OnDestroy {
       takeUntil(this.destroy$)
     ).subscribe(text => {
       this.searchText = text;
-      this.cdr.markForCheck();
+      this.currentPage = 1; // Reset to first page on search
+      this.loadOnboardings();
     });
     this.loadOnboardings();
   }
@@ -112,9 +113,16 @@ export class OutletsComponent implements OnInit, OnDestroy {
 
     const page = this.currentPage - 1;
     const hasFilters = Object.keys(this.activeFilters).length > 0;
+    const hasSearch = !!this.searchText.trim();
 
-    const request$ = hasFilters
-      ? this.onboardingService.searchOnboardings(this.activeFilters, page, this.pageSize)
+    // Prepare filter object for server-side search
+    const queryFilters = { ...this.activeFilters };
+    if (hasSearch) {
+      queryFilters['search'] = this.searchText.trim();
+    }
+
+    const request$ = (hasFilters || hasSearch)
+      ? this.onboardingService.searchOnboardings(queryFilters, page, this.pageSize)
       : this.onboardingService.getAllOnboardings({ page, size: this.pageSize });
 
     request$.pipe(

@@ -30,36 +30,118 @@
       <!-- Arc Decoration -->
       <div class="glow-arc-replica"></div>
       
-      <div class="replica-header">
-        <h2 class="f-24-b brand-primary mb-2">Let's Get Started</h2>
-        <p class="f-14-m text-muted">Your Admin Dashboard</p>
+      <!-- SUCCESS/ERROR MESSAGES -->
+      <div *ngIf="successMessage" class="alert alert-success animate__animated animate__fadeIn mb-4">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        {{ successMessage }}
+      </div>
+      <div *ngIf="errorMessage" class="alert alert-danger animate__animated animate__fadeIn mb-4">
+        <i class="bi bi-exclamation-circle-fill me-2"></i>
+        {{ errorMessage }}
       </div>
 
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="mt-4">
-        <div class="form-group mb-4">
-          <label class="f-14-b mb-2 d-block color-dark">User name</label>
-          <input type="text" formControlName="username" placeholder="User name" class="replica-input" />
+      <!-- 1. LOGIN MODE -->
+      <ng-container *ngIf="currentMode === 'login'">
+        <div class="replica-header">
+          <h2 class="f-24-b brand-primary mb-2">Let's Get Started</h2>
+          <p class="f-14-m text-muted">Your Admin Dashboard</p>
         </div>
 
-        <div class="form-group mb-2">
-          <label class="f-14-b mb-2 d-block color-dark">Password</label>
-          <div class="input-with-icon">
-            <input [type]="hide ? 'password' : 'text'" formControlName="password" placeholder="••••••••" class="replica-input" />
-            <button type="button" class="eye-btn" (click)="togglePassword('hide')">
-              <i class="bi" [ngClass]="hide ? 'bi-eye-slash-fill' : 'bi-eye-fill'" [style.color]="'#0DB29D'"></i>
-            </button>
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="mt-4">
+          <div class="form-group mb-4">
+            <label class="f-14-b mb-2 d-block color-dark">User name</label>
+            <input type="text" formControlName="username" placeholder="User name" class="replica-input" [class.is-invalid]="f.username.touched && f.username.invalid" />
+            <span class="validator-error" *ngIf="f.username.touched && f.username.hasError('required')">Username is required</span>
           </div>
+
+          <div class="form-group mb-2">
+            <label class="f-14-b mb-2 d-block color-dark">Password</label>
+            <div class="input-with-icon">
+              <input [type]="hide ? 'password' : 'text'" formControlName="password" placeholder="••••••••" class="replica-input" [class.is-invalid]="f.password.touched && f.password.invalid" />
+              <button type="button" class="eye-btn" (click)="togglePassword('hide')">
+                <i class="bi" [ngClass]="hide ? 'bi-eye-slash-fill' : 'bi-eye-fill'" [style.color]="'#0DB29D'"></i>
+              </button>
+            </div>
+            <span class="validator-error" *ngIf="f.password.touched && f.password.hasError('required')">Password is required</span>
+          </div>
+
+          <div class="text-end mb-4">
+            <a class="f-14-b text-teal-accent cursor-pointer" style="color: #0DB29D; text-decoration: none;" (click)="onForgotPassword($event)">Forgot Password?</a>
+          </div>
+
+          <button type="submit" class="replica-btn-signin" [disabled]="loginForm.invalid || isLoading">
+            <span *ngIf="!isLoading">Sign In</span>
+            <div *ngIf="isLoading" class="spinner-border spinner-border-sm"></div>
+          </button>
+        </form>
+      </ng-container>
+
+      <!-- 2. FORGOT PASSWORD MODE -->
+      <ng-container *ngIf="currentMode === 'forgot'">
+        <div class="replica-header">
+          <h2 class="f-24-b brand-primary mb-2">Forgot Password?</h2>
+          <p class="f-14-m text-muted">Enter your email and we'll send you a temporary password.</p>
         </div>
 
-        <div class="text-end mb-4">
-          <a class="f-14-b text-teal-accent cursor-pointer" style="color: #0DB29D; text-decoration: none;" (click)="onForgotPassword($event)">Forgot Password?</a>
+        <form [formGroup]="forgotForm" (ngSubmit)="onForgotSubmit()" class="mt-4">
+          <div class="form-group mb-4">
+            <label class="f-14-b mb-2 d-block color-dark">Email Address</label>
+            <input type="email" formControlName="email" placeholder="email@example.com" class="replica-input" [class.is-invalid]="forgotF.email.touched && forgotF.email.invalid" />
+            <span class="validator-error" *ngIf="forgotF.email.touched && forgotF.email.hasError('required')">Email is required</span>
+            <span class="validator-error" *ngIf="forgotF.email.touched && forgotF.email.hasError('email')">Please enter a valid email</span>
+          </div>
+
+          <button type="submit" class="replica-btn-signin" [disabled]="forgotForm.invalid || isLoading">
+            <span *ngIf="!isLoading">Send Temporary Password</span>
+            <div *ngIf="isLoading" class="spinner-border spinner-border-sm"></div>
+          </button>
+
+          <a class="back-to-login-link w-100" (click)="setMode('login')">
+              <i class="bi bi-arrow-left"></i> Back to Login
+          </a>
+        </form>
+      </ng-container>
+
+      <!-- 3. RESET PASSWORD MODE (After Forgot) -->
+      <ng-container *ngIf="currentMode === 'reset'">
+        <div class="replica-header">
+          <h2 class="f-24-b brand-primary mb-2">Reset Password</h2>
+          <p class="f-14-m text-muted">Use the temporary password sent to your email to set a new one.</p>
         </div>
 
-        <button type="submit" class="replica-btn-signin" [disabled]="loginForm.invalid || isLoading">
-          <span *ngIf="!isLoading">Sign In</span>
-          <div *ngIf="isLoading" class="spinner-border spinner-border-sm"></div>
-        </button>
-      </form>
+        <form [formGroup]="resetForm" (ngSubmit)="onResetSubmit()" class="mt-4">
+          <!-- Temp Password -->
+          <div class="form-group mb-4">
+            <label class="f-14-b mb-2 d-block color-dark">Temporary Password</label>
+            <div class="input-with-icon">
+              <input [type]="hide ? 'password' : 'text'" formControlName="tempPassword" placeholder="••••••••" class="replica-input" />
+              <button type="button" class="eye-btn" (click)="togglePassword('hide')">
+                <i class="bi" [ngClass]="hide ? 'bi-eye-slash-fill' : 'bi-eye-fill'" [style.color]="'#0DB29D'"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- New Password -->
+          <div class="form-group mb-4">
+            <label class="f-14-b mb-2 d-block color-dark">New Password</label>
+            <div class="input-with-icon">
+              <input [type]="hideNew ? 'password' : 'text'" formControlName="newPassword" placeholder="••••••••" class="replica-input" />
+              <button type="button" class="eye-btn" (click)="togglePassword('hideNew')">
+                <i class="bi" [ngClass]="hideNew ? 'bi-eye-slash-fill' : 'bi-eye-fill'" [style.color]="'#0DB29D'"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="replica-btn-signin" [disabled]="resetForm.invalid || isLoading">
+            <span *ngIf="!isLoading">Update Password</span>
+            <div *ngIf="isLoading" class="spinner-border spinner-border-sm"></div>
+          </button>
+
+          <a class="back-to-login-link w-100" (click)="setMode('login')">
+              <i class="bi bi-arrow-left"></i> Back to Login
+          </a>
+        </form>
+      </ng-container>
 
       <div class="replica-product-footer mt-5 text-center">
         <p class="f-14-m text-muted mb-2">Product of</p>

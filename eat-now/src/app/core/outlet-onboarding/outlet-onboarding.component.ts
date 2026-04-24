@@ -232,6 +232,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
         this.steps[this.activeStep - 1].status = 'active';
         this.updateStepStatus();
         this.updateBreadcrumbs();
+        this.cdr.markForCheck();
       } else {
         // On last step - submit the form
         this.submitOnboarding();
@@ -293,6 +294,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       this.activeStep--;
       this.updateStepStatus();
       this.updateBreadcrumbs();
+      this.cdr.markForCheck();
     }
   }
 
