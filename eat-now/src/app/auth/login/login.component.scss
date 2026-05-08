@@ -14,7 +14,7 @@
 ───────────────────────────────────────────── */
 
 .hero-panel {
-  flex: 0 0 48%;
+  flex: 0 0 45%;
   background: 
     radial-gradient(circle at 100% 100%, #14B8A6 0%, transparent 60%),
     linear-gradient(180deg, #115E59 0%, #0F766E 100%);
@@ -173,7 +173,7 @@
 ───────────────────────────────────────────── */
 
 .form-panel {
-  flex: 1;
+  flex: 0 0 55%;
   background: var(--card-background);
   display: flex;
   align-items: center;
@@ -184,7 +184,7 @@
 
 .form-box {
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
 }
 
 .form-head {
@@ -192,12 +192,12 @@
 }
 
 .form-title {
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 700;
   color: var(--text-color);
   font-family: var(--font-display);
-  margin: 0 0 7px;
-  letter-spacing: -0.5px;
+  margin: 0 0 8px;
+  letter-spacing: -0.6px;
 }
 
 .form-subtitle {
@@ -238,10 +238,10 @@
 
 .field-input {
   width: 100%;
-  height: 46px;
+  height: 48px;
   border: 1.5px solid var(--input-border);
   border-radius: var(--oh-radius-lg);
-  padding: 0 14px;
+  padding: 0 15px;
   font-size: 14px;
   color: var(--text-color);
   background: var(--input-bg);
@@ -340,7 +340,7 @@
 
 .btn-primary-full {
   width: 100%;
-  height: 46px;
+  height: 48px;
   background: var(--oh-primary);
   color: var(--pure-white);
   border: none;
@@ -396,7 +396,7 @@
 
 .btn-otp-outline {
   width: 100%;
-  height: 46px;
+  height: 48px;
   background: var(--card-background);
   color: var(--text-secondary);
   border: 1.5px solid var(--input-border);
