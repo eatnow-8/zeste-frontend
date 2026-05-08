@@ -1,158 +1,219 @@
-<div class="login-screen">
-  <!-- Navy Hero Panel (Left) -->
-  <div class="hero-replica">
-    <div class="hero-content-replica">
-      <div class="logo-white-box">
-        <img src="assets/Images/onehostel-logo.svg" alt="OneHostel Logo" />
+<div class="auth-screen">
+
+  <!-- ── LEFT HERO PANEL ── -->
+  <div class="hero-panel">
+    <div class="hero-inner">
+
+      <!-- Logo — always at top -->
+      <div class="hero-logo-row">
+        <div class="logo-icon-box">
+          <img src="assets/Images/onehostel-logo.svg" alt="OneHostel" />
+        </div>
+        <span class="logo-text">oneHostel</span>
       </div>
 
-      <div class="hero-text-replica">
-        <h1 class="f-48-b text-white mb-3">Smart Hostel & PG<br />Management System</h1>
-        <p class="f-16-r text-white opacity-75 mb-5">The ultimate digital solution for managing hostels and PG accommodations with ease.</p>
+      <!-- Marketing + stats grouped together — spaced in center by space-between -->
+      <div class="hero-content-group">
+        <p class="hero-eyebrow">FOR HOSTEL OWNERS &amp; WARDENS</p>
+        <h1 class="hero-headline">
+          Every bed, every bill,<br />
+          every <span class="text-amber">biryani</span> —<br />
+          accounted for.
+        </h1>
+        <p class="hero-body">
+          The operating system for India's hostels and PGs. Trusted by 430+ properties from Bengaluru to Bhubaneswar.
+        </p>
 
-        <ul class="replica-list">
-          <li><i class="bi bi-grid-fill"></i> <span class="f-16-m">Manage & Search Residents</span></li>
-          <li><i class="bi bi-cash-stack"></i> <span class="f-16-m">Rent & Financial Tracking</span></li>
-          <li><i class="bi bi-chat-square-dots-fill"></i> <span class="f-16-m">Integrated Complaint System</span></li>
-          <li><i class="bi bi-speedometer2"></i> <span class="f-16-m">Advanced Admin Dashboard</span></li>
-        </ul>
+        <div class="hero-stats">
+          <div class="stat-pill">
+            <span class="stat-val">12.4k</span>
+            <span class="stat-lbl">beds</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-val">₹8.2Cr</span>
+            <span class="stat-lbl">monthly rent</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-val">97%</span>
+            <span class="stat-lbl">on-time</span>
+          </div>
+        </div>
       </div>
 
-      <div class="hero-ill-replica">
-        <img src="assets/Images/hostel-illustration.svg" alt="Hero" />
+      <!-- Cert — always at bottom via space-between -->
+      <div class="hero-cert">
+        <i class="bi bi-shield"></i>
+        <span>ISO 27001 certified · SOC 2 Type II · Data hosted in India</span>
       </div>
+
     </div>
   </div>
 
-  <!-- Form Panel (Right) -->
-  <div class="form-replica">
-    <div class="login-card-replica">
-      <!-- Arc Decoration -->
-      <div class="glow-arc-replica"></div>
-      
-      <!-- SUCCESS/ERROR MESSAGES -->
-      <div *ngIf="successMessage" class="alert alert-success animate__animated animate__fadeIn mb-4">
-        <i class="bi bi-check-circle-fill me-2"></i>
-        {{ successMessage }}
+  <!-- ── RIGHT FORM PANEL ── -->
+  <div class="form-panel">
+    <div class="form-box">
+
+      <div *ngIf="successMessage" class="auth-alert success-alert">
+        <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage }}
       </div>
-      <div *ngIf="errorMessage" class="alert alert-danger animate__animated animate__fadeIn mb-4">
-        <i class="bi bi-exclamation-circle-fill me-2"></i>
-        {{ errorMessage }}
+      <div *ngIf="errorMessage" class="auth-alert error-alert">
+        <i class="bi bi-exclamation-circle-fill me-2"></i>{{ errorMessage }}
       </div>
 
-      <!-- 1. LOGIN MODE -->
+      <!-- ── LOGIN MODE ── -->
       <ng-container *ngIf="currentMode === 'login'">
-        <div class="replica-header">
-          <h2 class="f-24-b brand-primary mb-2">Let's Get Started</h2>
-          <p class="f-14-m text-muted">Your Admin Dashboard</p>
+        <div class="form-head">
+          <h2 class="form-title">Welcome back</h2>
+          <p class="form-subtitle">Sign in to your OneHostel account</p>
         </div>
 
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="mt-4">
-          <div class="form-group mb-4">
-            <label class="f-14-b mb-2 d-block color-dark">User name</label>
-            <input type="text" formControlName="username" placeholder="User name" class="replica-input" [class.is-invalid]="f.username.touched && f.username.invalid" />
-            <span class="validator-error" *ngIf="f.username.touched && f.username.hasError('required')">Username is required</span>
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+
+          <div class="field-wrap">
+            <label class="field-lbl">Email or phone</label>
+            <input
+              type="text"
+              formControlName="username"
+              placeholder="aarav@sunrisehostels.in"
+              class="field-input"
+              [class.input-error]="f['username'].touched && f['username'].invalid"
+            />
+            <span class="err-msg" *ngIf="f['username'].touched && f['username'].hasError('required')">
+              Username is required
+            </span>
           </div>
 
-          <div class="form-group mb-2">
-            <label class="f-14-b mb-2 d-block color-dark">Password</label>
-            <div class="input-with-icon">
-              <input [type]="hide ? 'password' : 'text'" formControlName="password" placeholder="••••••••" class="replica-input" [class.is-invalid]="f.password.touched && f.password.invalid" />
-              <button type="button" class="eye-btn" (click)="togglePassword('hide')">
-                <i class="bi" [ngClass]="hide ? 'bi-eye-slash-fill' : 'bi-eye-fill'" [style.color]="'#0DB29D'"></i>
+          <div class="field-wrap">
+            <label class="field-lbl">Password</label>
+            <div class="input-icon-row">
+              <input
+                [type]="hide ? 'password' : 'text'"
+                formControlName="password"
+                placeholder="••••••••••"
+                class="field-input"
+                [class.input-error]="f['password'].touched && f['password'].invalid"
+              />
+              <button type="button" class="eye-toggle" (click)="togglePassword('hide')">
+                <i class="bi" [ngClass]="hide ? 'bi-eye-slash' : 'bi-eye'"></i>
               </button>
             </div>
-            <span class="validator-error" *ngIf="f.password.touched && f.password.hasError('required')">Password is required</span>
+            <div class="field-footer">
+              <span class="err-msg" *ngIf="f['password'].touched && f['password'].hasError('required')">
+                Password is required
+              </span>
+              <a class="link-teal" (click)="onForgotPassword($event)" style="cursor:pointer;">Forgot Password?</a>
+            </div>
           </div>
 
-          <div class="text-end mb-4">
-            <a class="f-14-b text-teal-accent cursor-pointer" style="color: #0DB29D; text-decoration: none;" (click)="onForgotPassword($event)">Forgot Password?</a>
-          </div>
-
-          <button type="submit" class="replica-btn-signin" [disabled]="loginForm.invalid || isLoading">
-            <span *ngIf="!isLoading">Sign In</span>
-            <div *ngIf="isLoading" class="spinner-border spinner-border-sm"></div>
+          <button type="submit" class="btn-primary-full" [disabled]="loginForm.invalid || isLoading">
+            <span *ngIf="!isLoading">Sign in</span>
+            <span *ngIf="isLoading" class="spinner-border spinner-border-sm"></span>
           </button>
+
+          <div class="or-row">
+            <span class="or-line"></span>
+            <span class="or-label">OR</span>
+            <span class="or-line"></span>
+          </div>
+
+          <button type="button" class="btn-otp-outline" (click)="navigateToOtp()">
+            <i class="bi bi-telephone-fill"></i>
+            Sign in with OTP
+          </button>
+
         </form>
+
+        <p class="register-row">
+          New to OneHostel? <a class="link-teal fw-semibold" style="cursor:pointer;">Request access</a>
+        </p>
       </ng-container>
 
-      <!-- 2. FORGOT PASSWORD MODE -->
+      <!-- ── FORGOT PASSWORD MODE ── -->
       <ng-container *ngIf="currentMode === 'forgot'">
-        <div class="replica-header">
-          <h2 class="f-24-b brand-primary mb-2">Forgot Password?</h2>
-          <p class="f-14-m text-muted">Enter your email and we'll send you a temporary password.</p>
+        <div class="form-head">
+          <h2 class="form-title">Forgot Password?</h2>
+          <p class="form-subtitle">Enter your email and we'll send you a temporary password.</p>
         </div>
 
-        <form [formGroup]="forgotForm" (ngSubmit)="onForgotSubmit()" class="mt-4">
-          <div class="form-group mb-4">
-            <label class="f-14-b mb-2 d-block color-dark">Email Address</label>
-            <input type="email" formControlName="email" placeholder="email@example.com" class="replica-input" [class.is-invalid]="forgotF.email.touched && forgotF.email.invalid" />
-            <span class="validator-error" *ngIf="forgotF.email.touched && forgotF.email.hasError('required')">Email is required</span>
-            <span class="validator-error" *ngIf="forgotF.email.touched && forgotF.email.hasError('email')">Please enter a valid email</span>
+        <form [formGroup]="forgotForm" (ngSubmit)="onForgotSubmit()" novalidate>
+          <div class="field-wrap">
+            <label class="field-lbl">Email Address</label>
+            <input
+              type="email"
+              formControlName="email"
+              placeholder="email@example.com"
+              class="field-input"
+              [class.input-error]="forgotF['email'].touched && forgotF['email'].invalid"
+            />
+            <span class="err-msg" *ngIf="forgotF['email'].touched && forgotF['email'].hasError('required')">
+              Email is required
+            </span>
+            <span class="err-msg" *ngIf="forgotF['email'].touched && forgotF['email'].hasError('email')">
+              Please enter a valid email
+            </span>
           </div>
 
-          <button type="submit" class="replica-btn-signin" [disabled]="forgotForm.invalid || isLoading">
+          <button type="submit" class="btn-primary-full" [disabled]="forgotForm.invalid || isLoading">
             <span *ngIf="!isLoading">Send Temporary Password</span>
-            <div *ngIf="isLoading" class="spinner-border spinner-border-sm"></div>
+            <span *ngIf="isLoading" class="spinner-border spinner-border-sm"></span>
           </button>
-
-          <a class="back-to-login-link w-100" (click)="setMode('login')">
-              <i class="bi bi-arrow-left"></i> Back to Login
-          </a>
         </form>
+
+        <button class="btn-back-link" (click)="setMode('login')">
+          <i class="bi bi-chevron-left"></i> Back to login
+        </button>
       </ng-container>
 
-      <!-- 3. RESET PASSWORD MODE (After Forgot) -->
+      <!-- ── RESET PASSWORD MODE ── -->
       <ng-container *ngIf="currentMode === 'reset'">
-        <div class="replica-header">
-          <h2 class="f-24-b brand-primary mb-2">Reset Password</h2>
-          <p class="f-14-m text-muted">Use the temporary password sent to your email to set a new one.</p>
+        <div class="form-head">
+          <h2 class="form-title">Reset Password</h2>
+          <p class="form-subtitle">Use the temporary password sent to your email.</p>
         </div>
 
-        <form [formGroup]="resetForm" (ngSubmit)="onResetSubmit()" class="mt-4">
-          <!-- Temp Password -->
-          <div class="form-group mb-4">
-            <label class="f-14-b mb-2 d-block color-dark">Temporary Password</label>
-            <div class="input-with-icon">
-              <input [type]="hide ? 'password' : 'text'" formControlName="tempPassword" placeholder="••••••••" class="replica-input" />
-              <button type="button" class="eye-btn" (click)="togglePassword('hide')">
-                <i class="bi" [ngClass]="hide ? 'bi-eye-slash-fill' : 'bi-eye-fill'" [style.color]="'#0DB29D'"></i>
+        <form [formGroup]="resetForm" (ngSubmit)="onResetSubmit()" novalidate>
+          <div class="field-wrap">
+            <label class="field-lbl">Temporary Password</label>
+            <div class="input-icon-row">
+              <input
+                [type]="hide ? 'password' : 'text'"
+                formControlName="tempPassword"
+                placeholder="••••••••"
+                class="field-input"
+              />
+              <button type="button" class="eye-toggle" (click)="togglePassword('hide')">
+                <i class="bi" [ngClass]="hide ? 'bi-eye-slash' : 'bi-eye'"></i>
               </button>
             </div>
           </div>
 
-          <!-- New Password -->
-          <div class="form-group mb-4">
-            <label class="f-14-b mb-2 d-block color-dark">New Password</label>
-            <div class="input-with-icon">
-              <input [type]="hideNew ? 'password' : 'text'" formControlName="newPassword" placeholder="••••••••" class="replica-input" />
-              <button type="button" class="eye-btn" (click)="togglePassword('hideNew')">
-                <i class="bi" [ngClass]="hideNew ? 'bi-eye-slash-fill' : 'bi-eye-fill'" [style.color]="'#0DB29D'"></i>
+          <div class="field-wrap">
+            <label class="field-lbl">New Password</label>
+            <div class="input-icon-row">
+              <input
+                [type]="hideNew ? 'password' : 'text'"
+                formControlName="newPassword"
+                placeholder="••••••••"
+                class="field-input"
+              />
+              <button type="button" class="eye-toggle" (click)="togglePassword('hideNew')">
+                <i class="bi" [ngClass]="hideNew ? 'bi-eye-slash' : 'bi-eye'"></i>
               </button>
             </div>
           </div>
 
-          <button type="submit" class="replica-btn-signin" [disabled]="resetForm.invalid || isLoading">
+          <button type="submit" class="btn-primary-full" [disabled]="resetForm.invalid || isLoading">
             <span *ngIf="!isLoading">Update Password</span>
-            <div *ngIf="isLoading" class="spinner-border spinner-border-sm"></div>
+            <span *ngIf="isLoading" class="spinner-border spinner-border-sm"></span>
           </button>
-
-          <a class="back-to-login-link w-100" (click)="setMode('login')">
-              <i class="bi bi-arrow-left"></i> Back to Login
-          </a>
         </form>
+
+        <button class="btn-back-link" (click)="setMode('login')">
+          <i class="bi bi-chevron-left"></i> Back to login
+        </button>
       </ng-container>
 
-      <div class="replica-product-footer mt-5 text-center">
-        <p class="f-14-m text-muted mb-2">Product of</p>
-        <div class="small-logo-circle-fancy">
-          <img src="assets/Images/onehostel-logo.svg" alt="OneHostel Logo" />
-        </div>
-      </div>
-    </div>
-    
-    <div class="version-meta-replica">
-      <span class="f-11-r text-muted">v{{ appVersion }}</span>
     </div>
   </div>
+
 </div>

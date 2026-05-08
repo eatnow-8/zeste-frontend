@@ -241,6 +241,10 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (field === 'hideConfirm') this.hideConfirm = !this.hideConfirm;
   }
 
+  navigateToOtp(): void {
+    this.router.navigate(['/auth/login-otp']);
+  }
+
   /**
    * Handle forgot password link click
    */

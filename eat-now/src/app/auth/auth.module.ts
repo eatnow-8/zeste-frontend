@@ -9,13 +9,15 @@ import { LoginComponent } from './login/login.component';
 import { OtpValidateComponent } from './otp-validate/otp-validate.component';
 import { LandingPageComponent } from './landing-page/landing-page.component';
 import { ChangePasswordComponent } from './change-password/change-password.component';
+import { LoginOtpComponent } from './login-otp/login-otp.component';
 
 @NgModule({
   declarations: [
     LoginComponent,
     LandingPageComponent,
     OtpValidateComponent,
-    ChangePasswordComponent
+    ChangePasswordComponent,
+    LoginOtpComponent
   ],
   imports: [
     CommonModule,

@@ -9,10 +9,92 @@
 :root {
     color-scheme: light;
 
-    --font-family: #{$app-font-family};
+    /* ── Font families ──────────────────────────────────────── */
+    --font-family:   #{$font-ui};
+    --font-display:  #{$font-display};
+    --font-mono:     #{$font-mono};
 
-    /* Primary */
-    --color-primary-50: #{$color-primary-50};
+    /* ── Primary · Deep Teal tokens (--oh-primary-*) ────────── */
+    --oh-primary-50:  #{$color-primary-50};
+    --oh-primary-100: #{$color-primary-100};
+    --oh-primary-200: #{$color-primary-200};
+    --oh-primary-300: #{$color-primary-300};
+    --oh-primary-400: #{$color-primary-400};
+    --oh-primary:     #{$color-primary-500};
+    --oh-primary-600: #{$color-primary-600};
+    --oh-primary-700: #{$color-primary-700};
+    --oh-primary-800: #{$color-primary-800};
+    --oh-primary-900: #{$color-primary-900};
+
+    /* ── Accent · Amber tokens (--oh-accent-*) ───────────────── */
+    --oh-accent-50:  #FFFBEB;
+    --oh-accent-100: #{$color-secondary-100};
+    --oh-accent-200: #{$color-secondary-300};
+    --oh-accent:     #{$color-secondary-500};
+    --oh-accent-600: #{$color-secondary-700};
+    --oh-accent-700: #B45309;
+    --oh-accent-900: #{$color-secondary-900};
+
+    /* ── Gray tokens (--oh-gray-*) ───────────────────────────── */
+    --oh-gray-white: #{$oh-gray-white};
+    --oh-gray-25:    #{$oh-gray-25};
+    --oh-gray-50:    #{$oh-gray-50};
+    --oh-gray-100:   #{$oh-gray-100};
+    --oh-gray-200:   #{$oh-gray-200};
+    --oh-gray-300:   #{$oh-gray-300};
+    --oh-gray-400:   #{$oh-gray-400};
+    --oh-gray-500:   #{$oh-gray-500};
+    --oh-gray-600:   #{$oh-gray-600};
+    --oh-gray-700:   #{$oh-gray-700};
+    --oh-gray-800:   #{$oh-gray-800};
+    --oh-gray-900:   #{$oh-gray-900};
+    --oh-gray-950:   #{$oh-gray-950};
+
+    /* ── Status tokens ───────────────────────────────────────── */
+    --oh-success:      #{$oh-success};
+    --oh-success-50:   #{$oh-success-50};
+    --oh-success-100:  #{$oh-success-100};
+    --oh-error:        #{$oh-error};
+    --oh-error-50:     #{$oh-error-50};
+    --oh-error-100:    #{$oh-error-100};
+    --oh-success-800:  #{$oh-success-800};
+    --oh-error-800:    #{$oh-error-800};
+    --oh-warning:      #{$oh-warning};
+    --oh-warning-50:   #{$oh-warning-50};
+    --oh-warning-100:  #{$oh-warning-100};
+    --oh-info:         #{$oh-info};
+    --oh-info-50:      #{$oh-info-50};
+    --oh-info-100:     #{$oh-info-100};
+
+    /* ── Radii ───────────────────────────────────────────────── */
+    --oh-radius-sm:   4px;
+    --oh-radius-md:   6px;
+    --oh-radius-lg:   8px;   // default
+    --oh-radius-xl:   12px;
+    --oh-radius-2xl:  16px;
+    --oh-radius-full: 9999px;
+
+    /* ── Spacing scale (8px base) ────────────────────────────── */
+    --oh-1:  4px;
+    --oh-2:  8px;
+    --oh-3:  12px;
+    --oh-4:  16px;
+    --oh-5:  20px;
+    --oh-6:  24px;
+    --oh-8:  32px;
+    --oh-10: 40px;
+    --oh-12: 48px;
+    --oh-16: 64px;
+
+    /* ── Elevation shadows ───────────────────────────────────── */
+    --oh-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --oh-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.10), 0 1px 2px -1px rgba(0, 0, 0, 0.10);
+    --oh-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.10), 0 2px 4px -2px rgba(0, 0, 0, 0.10);
+    --oh-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.10), 0 4px 6px -4px rgba(0, 0, 0, 0.10);
+    --oh-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.10), 0 8px 10px -6px rgba(0, 0, 0, 0.10);
+
+    /* ── Backward-compat color-primary / color-secondary ─────── */
+    --color-primary-50:  #{$color-primary-50};
     --color-primary-100: #{$color-primary-100};
     --color-primary-200: #{$color-primary-200};
     --color-primary-300: #{$color-primary-300};
@@ -23,259 +105,250 @@
     --color-primary-800: #{$color-primary-800};
     --color-primary-900: #{$color-primary-900};
 
-    /* Secondary */
     --color-secondary-100: #{$color-secondary-100};
     --color-secondary-300: #{$color-secondary-300};
     --color-secondary-500: #{$color-secondary-500};
     --color-secondary-700: #{$color-secondary-700};
     --color-secondary-900: #{$color-secondary-900};
 
-    /* Neutral */
+    /* ── Neutral ─────────────────────────────────────────────── */
     --color-neutral-100: #{$color-neutral-100};
     --color-neutral-300: #{$color-neutral-300};
     --color-neutral-500: #{$color-neutral-500};
     --color-neutral-700: #{$color-neutral-700};
     --color-neutral-900: #{$color-neutral-900};
 
-    /* Semantic aliases */
-    --brand-primary: var(--color-primary-500); /* #002B61 - Matches Image Navy */
-    --brand-primary-700: var(--color-primary-600);
-    --brand-primary-dark: var(--color-primary-700);
-    --brand-primary-light: var(--color-primary-50);
-    --brand-primary-soft: var(--color-primary-100);
+    /* ── Semantic brand aliases ──────────────────────────────── */
+    --brand-primary:       var(--oh-primary);
+    --brand-primary-700:   var(--oh-primary-600);
+    --brand-primary-dark:  var(--oh-primary-700);
+    --brand-primary-light: var(--oh-primary-50);
+    --brand-primary-soft:  var(--oh-primary-100);
 
-    --brand-secondary: var(--color-secondary-500); /* #0E9177 - User requested teal */
-    --brand-secondary-dark: var(--color-secondary-700);
-    --brand-secondary-light: var(--color-secondary-100);
-    --brand-accent: var(--brand-secondary);
-    --brand-green: var(--brand-secondary);
+    --brand-secondary:      var(--oh-accent);
+    --brand-secondary-dark: var(--oh-accent-600);
+    --brand-secondary-light: var(--oh-accent-100);
+    --brand-accent:  var(--oh-accent);
+    --brand-green:   var(--oh-success);
 
-    --text-color: var(--color-neutral-100);
-    --text-secondary: var(--color-neutral-300);
-    --text-muted: var(--color-neutral-500);
+    /* ── Text ────────────────────────────────────────────────── */
+    --text-color:     #{$oh-gray-900};
+    --text-secondary: #{$oh-gray-700};
+    --text-muted:     #{$oh-gray-500};
 
-    --bg-page: #f8fafc; // Soft Dashboard Gray for better card contrast
-    --app-background: var(--bg-page);
-    --background: var(--bg-page);
-    --card-background: #ffffff;
-    --card-border: #E5E7EB;
+    /* ── Surfaces & borders ──────────────────────────────────── */
+    --bg-page:          #{$oh-gray-50};
+    --app-background:   var(--bg-page);
+    --background:       var(--bg-page);
+    --card-background:  #ffffff;
+    --card-border:      #{$oh-gray-200};
 
-    --input-background: #ffffff; // White inputs on gray background
-    --input-border: #D1D5DB;
+    /* ── Inputs ──────────────────────────────────────────────── */
+    --input-background: #ffffff;
+    --input-border:     #{$oh-gray-300};
+    --input-bg:         #ffffff;
+    --input-focus:      var(--brand-primary);
+    --input-text:       var(--text-color);
 
+    /* ── Buttons ─────────────────────────────────────────────── */
     --button-background: var(--brand-primary);
-    --button-text: #ffffff;
-    --button-hover: var(--brand-primary-dark);
-    --button-active: var(--color-primary-900);
+    --button-text:       #ffffff;
+    --button-hover:      var(--brand-primary-dark);
+    --button-active:     var(--oh-primary-800);
 
-    --scrollbar-track: #F3F4F6;
-    --scrollbar-thumb: #D1D5DB;
-    --scrollbar-thumb-hover: #9CA3AF;
+    /* ── Scrollbar ───────────────────────────────────────────── */
+    --scrollbar-track:       transparent;
+    --scrollbar-thumb:       #{$oh-gray-200};
+    --scrollbar-thumb-hover: #{$oh-gray-300};
 
-    --header-bg: #ffffff;
+    /* ── Chrome ──────────────────────────────────────────────── */
+    --header-bg:     #ffffff;
     --header-border: var(--card-border);
-    --sidenav-bg: #ffffff;
+    --sidenav-bg:    #ffffff;
 
-    --icon-bg: #F3F4F6;
-    --icon-color: var(--text-secondary);
-    --icon-hover-bg: var(--brand-primary-light);
+    /* ── Icons ───────────────────────────────────────────────── */
+    --icon-bg:          #{$oh-gray-100};
+    --icon-color:       var(--text-secondary);
+    --icon-hover-bg:    var(--brand-primary-light);
     --icon-hover-color: var(--brand-primary-700);
 
-    --surface-hover: rgba(15, 23, 42, 0.04);
-    --surface-active: rgba(15, 23, 42, 0.08);
-    --overlay-bg: rgba(15, 23, 42, 0.5);
+    /* ── Interaction surfaces ────────────────────────────────── */
+    --surface-hover:  rgba(15, 118, 110, 0.04);
+    --surface-active: rgba(15, 118, 110, 0.08);
+    --overlay-bg:     rgba(4, 47, 46, 0.5);
 
-    --avatar-bg: var(--color-primary-200);
-    --avatar-color: var(--color-primary-800);
+    /* ── Avatar ──────────────────────────────────────────────── */
+    --avatar-bg:    var(--oh-primary-100);
+    --avatar-color: var(--oh-primary-700);
 
-    /* Table & List Variables */
-    --table-header-bg: var(--brand-primary);
+    /* ── Table ───────────────────────────────────────────────── */
+    --table-header-bg:    var(--brand-primary);
     --table-header-color: #ffffff;
-    --table-row-hover: #F8FAFC;
-    --table-border: #E2E8F0;
-    --table-text: #334155;
-    --table-icon: #64748B;
-    --table-icon-hover-bg: #F1F5F9;
+    --table-row-hover:    #{$oh-gray-50};
+    --table-border:       #{$oh-gray-200};
+    --table-text:         #{$oh-gray-700};
+    --table-icon:         #{$oh-gray-500};
+    --table-icon-hover-bg: #{$oh-gray-100};
 
-    /* Slate/Neutral Scale for Semantic Use */
-    --slate-50: #F8FAFC;
-    --slate-100: #F1F5F9;
-    --slate-200: #E2E8F0;
-    --slate-300: #CBD5E1;
-    --slate-400: #94A3B8;
-    --slate-500: #64748B;
-    --slate-600: #475569;
-    --slate-700: #334155;
-    --slate-800: #1E293B;
-    --slate-900: #0F172A;
+    /* ── Gray scale aliases (--oh-gray-* mirrored for legacy) ── */
+    --slate-50:  #{$oh-gray-50};
+    --slate-100: #{$oh-gray-100};
+    --slate-200: #{$oh-gray-200};
+    --slate-300: #{$oh-gray-300};
+    --slate-400: #{$oh-gray-400};
+    --slate-500: #{$oh-gray-500};
+    --slate-600: #{$oh-gray-600};
+    --slate-700: #{$oh-gray-700};
+    --slate-800: #{$oh-gray-800};
+    --slate-900: #{$oh-gray-900};
 
-    /* Shadows & Elevation */
-    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    /* ── Shadows (legacy names) ──────────────────────────────── */
+    --shadow-sm: var(--oh-shadow-sm);
+    --shadow-md: var(--oh-shadow-md);
+    --shadow-lg: var(--oh-shadow-lg);
 
-    /* Inputs & Forms */
-    --input-bg: #FFFFFF;
-    --input-border: #E2E8F0;
-    --input-focus: var(--brand-primary);
-    --input-text: var(--text-color);
-
-    /* Scrollbars */
-    --scrollbar-track: transparent;
-    --scrollbar-thumb: #E2E8F0;
-    --scrollbar-thumb-hover: #CBD5E1;
-
-    /* Layout Variables - Gutters from Image */
-    --content-padding-left: 24px;
-    --content-padding-right: 24px;
-    --content-padding-top: 24px;
+    /* ── Layout / spacing ────────────────────────────────────── */
+    --content-padding-left:   24px;
+    --content-padding-right:  24px;
+    --content-padding-top:    24px;
     --content-padding-bottom: 24px;
-    --radius-base: 4px;
-    --radius-md: 4px;
+    --radius-base: var(--oh-radius-lg);
+    --radius-md:   var(--oh-radius-md);
 
     @include tablet {
-        --content-padding-left: 20px;
+        --content-padding-left:  20px;
         --content-padding-right: 20px;
     }
 
     @include mobile {
-        --content-padding-left: 12px;
-        --content-padding-right: 12px;
-        --content-padding-top: 12px;
+        --content-padding-left:   12px;
+        --content-padding-right:  12px;
+        --content-padding-top:    12px;
         --content-padding-bottom: 12px;
     }
 
     @include large-desktop {
-        --content-padding-left: 180px;
-        --content-padding-right: 240px;
-        --content-padding-top: 32px;
+        --content-padding-left:   180px;
+        --content-padding-right:  240px;
+        --content-padding-top:    32px;
         --content-padding-bottom: 32px;
     }
 
-    --status-info-color: var(--color-primary-300);
-    --status-info-bg: var(--color-primary-50);
-    --status-success-color: var(--color-secondary-700);
-    --status-success-bg: var(--color-secondary-100);
-    --status-warning-color: #d97706;
-    --status-warning-bg: #fef3c7;
-    --status-error-color: #dc2626;
-    --status-error-bg: #fee2e2;
+    /* ── Status semantic ─────────────────────────────────────── */
+    --status-info-color:    var(--oh-info);
+    --status-info-bg:       var(--oh-info-50);
+    --status-success-color: var(--oh-success);
+    --status-success-bg:    var(--oh-success-50);
+    --status-warning-color: var(--oh-warning);
+    --status-warning-bg:    var(--oh-warning-50);
+    --status-error-color:   var(--oh-error);
+    --status-error-bg:      var(--oh-error-50);
 
-    /* Status for room table */
-    --status-available-color: var(--brand-secondary);
-    --status-available-bg: var(--brand-secondary-light);
+    /* ── Room status ─────────────────────────────────────────── */
+    --status-available-color:   var(--oh-success);
+    --status-available-bg:      var(--oh-success-50);
     --status-maintenance-color: var(--text-muted);
-    --status-maintenance-bg: var(--color-neutral-900);
-    --status-occupied-color: #f59e0b;
-    --status-occupied-bg: rgba(245, 158, 11, 0.16);
-    
-    /* Gender Badge Colors */
-    --badge-boys-bg: rgba(25, 118, 210, 0.12);
-    --badge-boys-color: #1976d2;
-    --badge-girls-bg: rgba(194, 24, 91, 0.1);
-    --badge-girls-color: #c2185b;
-    --badge-coed-bg: rgba(123, 31, 162, 0.1);
-    --badge-coed-color: #7b1fa2;
+    --status-maintenance-bg:    #{$oh-gray-100};
+    --status-occupied-color:    var(--oh-warning);
+    --status-occupied-bg:       rgba(245, 158, 11, 0.16);
 
-    /* Announcement / Event Type Badge Colors */
-    --type-info-bg: rgba(2, 132, 199, 0.12);
-    --type-info-color: #0284C7;
-    --type-event-bg: rgba(147, 51, 234, 0.12);
-    --type-event-color: #9333EA;
-    --type-rules-bg: rgba(234, 88, 12, 0.12);
+    /* ── Gender badge ────────────────────────────────────────── */
+    --badge-boys-bg:    rgba(59, 130, 246, 0.12);
+    --badge-boys-color: #1D4ED8;
+    --badge-girls-bg:   rgba(236, 72, 153, 0.12);
+    --badge-girls-color: #BE185D;
+    --badge-coed-bg:    rgba(139, 92, 246, 0.12);
+    --badge-coed-color: #7C3AED;
+
+    /* ── Announcement type badge ─────────────────────────────── */
+    --type-info-bg:    var(--oh-info-50);
+    --type-info-color: var(--oh-info);
+    --type-event-bg:   rgba(139, 92, 246, 0.12);
+    --type-event-color: #7C3AED;
+    --type-rules-bg:   rgba(234, 88, 12, 0.12);
     --type-rules-color: #EA580C;
 
-    /* Environment Tag Colors */
-    --env-dev-bg: #fff3cd;
-    --env-dev-color: #856404;
+    /* ── Environment tags ────────────────────────────────────── */
+    --env-dev-bg:     #fff3cd;
+    --env-dev-color:  #856404;
     --env-dev-border: #ffc107;
-    --env-qa-bg: #cff4fc;
-    --env-qa-color: #0a6680;
-    --env-qa-border: #0dcaf0;
-    --env-uat-bg: #d1ecf1;
-    --env-uat-color: #0c5460;
+    --env-qa-bg:      #cff4fc;
+    --env-qa-color:   #0a6680;
+    --env-qa-border:  #0dcaf0;
+    --env-uat-bg:     #d1ecf1;
+    --env-uat-color:  #0c5460;
     --env-uat-border: #17a2b8;
 
-    /* Loading overlay */
+    /* ── Misc ────────────────────────────────────────────────── */
     --loading-overlay-bg: rgba(255, 255, 255, 0.9);
+    --loading-shade-bg:   rgba(4, 47, 46, 0.5);
+    --pure-white:         #ffffff;
+    --hero-login-gradient: linear-gradient(165deg, #0D6B63 0%, #054B44 48%, #021C19 100%);
+    --login-hero-text:    var(--pure-white);
+    --login-header-text:  var(--brand-primary);
 
-    /* Branding Helpers */
-    --pure-white: #ffffff;
-    --login-hero-text: var(--pure-white);
-    --login-header-text: var(--brand-primary);
+    /* ── White / black alpha overlays ───────────────────────── */
+    --white-alpha-03:  rgba(255, 255, 255, 0.03);
+    --white-alpha-06:  rgba(255, 255, 255, 0.06);
+    --white-alpha-08:  rgba(255, 255, 255, 0.08);
+    --white-alpha-10:  rgba(255, 255, 255, 0.10);
+    --white-alpha-12:  rgba(255, 255, 255, 0.12);
+    --white-alpha-15:  rgba(255, 255, 255, 0.15);
+    --white-alpha-20:  rgba(255, 255, 255, 0.20);
+    --white-alpha-25:  rgba(255, 255, 255, 0.25);
+    --white-alpha-30:  rgba(255, 255, 255, 0.30);
+    --white-alpha-35:  rgba(255, 255, 255, 0.35);
+    --white-alpha-45:  rgba(255, 255, 255, 0.45);
+    --white-alpha-50:  rgba(255, 255, 255, 0.50);
+    --white-alpha-60:  rgba(255, 255, 255, 0.60);
+    --white-alpha-65:  rgba(255, 255, 255, 0.65);
+    --white-alpha-80:  rgba(255, 255, 255, 0.80);
 
-    /* White alpha overlays – for elements on dark backgrounds */
-    --white-alpha-03: rgba(255, 255, 255, 0.03);
-    --white-alpha-25: rgba(255, 255, 255, 0.25);
-    --white-alpha-35: rgba(255, 255, 255, 0.35);
-    --white-alpha-80: rgba(255, 255, 255, 0.80);
-    --white-alpha-06: rgba(255, 255, 255, 0.06);
-    --white-alpha-08: rgba(255, 255, 255, 0.08);
-    --white-alpha-10: rgba(255, 255, 255, 0.10);
-    --white-alpha-12: rgba(255, 255, 255, 0.12);
-    --white-alpha-15: rgba(255, 255, 255, 0.15);
-    --white-alpha-20: rgba(255, 255, 255, 0.20);
-    --white-alpha-30: rgba(255, 255, 255, 0.30);
-    --white-alpha-45: rgba(255, 255, 255, 0.45);
-    --white-alpha-50: rgba(255, 255, 255, 0.50);
-    --white-alpha-60: rgba(255, 255, 255, 0.60);
-    --white-alpha-65: rgba(255, 255, 255, 0.65);
+    --black-alpha-01:  rgba(0, 0, 0, 0.01);
+    --black-alpha-02:  rgba(0, 0, 0, 0.02);
+    --black-alpha-05:  rgba(0, 0, 0, 0.05);
+    --black-alpha-08:  rgba(0, 0, 0, 0.08);
+    --black-alpha-10:  rgba(0, 0, 0, 0.10);
+    --black-alpha-12:  rgba(0, 0, 0, 0.12);
+    --black-alpha-15:  rgba(0, 0, 0, 0.15);
+    --black-alpha-20:  rgba(0, 0, 0, 0.20);
+    --black-alpha-40:  rgba(0, 0, 0, 0.40);
 
-    /* Black alpha overlays – for shadows and scrim overlays */
-    --black-alpha-01: rgba(0, 0, 0, 0.01);
-    --black-alpha-02: rgba(0, 0, 0, 0.02);
-    --black-alpha-05: rgba(0, 0, 0, 0.05);
-    --black-alpha-08: rgba(0, 0, 0, 0.08);
-    --black-alpha-10: rgba(0, 0, 0, 0.10);
-    --black-alpha-12: rgba(0, 0, 0, 0.12);
-    --black-alpha-15: rgba(0, 0, 0, 0.15);
-    --black-alpha-20: rgba(0, 0, 0, 0.20);
-    --black-alpha-40: rgba(0, 0, 0, 0.40);
+    /* ── Status extras ───────────────────────────────────────── */
+    --status-open-color:     var(--oh-success);
+    --status-progress-color: var(--oh-info);
 
-    /* Status extras */
-    --status-open-color: #20c997;
-    --status-progress-color: #3b82f6;
-
-    /* Brand primary interactive hover background */
+    /* ── Button shadows ──────────────────────────────────────── */
     --brand-primary-hover-bg: var(--brand-primary-light);
+    --btn-primary-shadow:       0 4px 12px rgba(15, 118, 110, 0.25);
+    --btn-primary-shadow-hover: 0 6px 16px rgba(15, 118, 110, 0.35);
+    --btn-primary-shadow-deep:  var(--oh-shadow-md);
+    --btn-secondary-shadow:       0 4px 12px rgba(245, 158, 11, 0.20);
+    --btn-secondary-shadow-hover: 0 6px 16px rgba(217, 119, 6, 0.30);
 
-    /* Button secondary colored shadows */
-    --btn-secondary-shadow: 0 4px 12px rgba(18, 179, 147, 0.2);
-    --btn-secondary-shadow-hover: 0 6px 16px rgba(14, 145, 119, 0.3);
+    /* ── Panel / dialog shadows ──────────────────────────────── */
+    --shadow-dialog:    0 10px 40px rgba(0, 0, 0, 0.20);
+    --shadow-sidenav:   -2px 0 20px rgba(0, 0, 0, 0.10);
+    --shadow-card-glow: 0px 10px 50px 10px rgba(15, 118, 110, 0.12);
 
-    /* Deep button primary shadow (multi-layer, tinted for dark) */
-    --btn-primary-shadow-deep: var(--shadow-md);
-
-    /* Dialog & panel shadows */
-    --shadow-dialog: 0 10px 40px rgba(0, 0, 0, 0.2);
-    --shadow-sidenav: -2px 0 20px rgba(0, 0, 0, 0.1);
-    --shadow-card-glow: 0px 10px 50px 10px rgba(153, 159, 172, 0.2);
-
-    /* Loading shade overlay */
-    --loading-shade-bg: rgba(15, 23, 42, 0.5);
-
-    /* Menu item type indicator colors */
-    --type-veg-color: #16a34a;
+    /* ── Menu item type ──────────────────────────────────────── */
+    --type-veg-color:    #16a34a;
     --type-nonveg-color: #dc2626;
-    --type-egg-color: #f59e0b;
+    --type-egg-color:    #f59e0b;
 
-    /* Decorative gold tones (visa chip, highlights) */
-    --brand-gold: #FFD700;
+    /* ── Decorative ──────────────────────────────────────────── */
+    --brand-gold:      #FFD700;
     --brand-gold-dark: #FFA500;
 
-    /* Text helpers for use on dark backgrounds */
-    --text-on-dark: #ffffff;
-    --text-on-dark-muted: rgba(255, 255, 255, 0.5);
+    /* ── Text on dark ────────────────────────────────────────── */
+    --text-on-dark:       #ffffff;
+    --text-on-dark-muted: rgba(255, 255, 255, 0.50);
     --text-on-dark-faint: rgba(255, 255, 255, 0.45);
 
-    /* Primary button colored shadow */
-    --btn-primary-shadow: 0 4px 12px rgba(0, 43, 97, 0.2);
-    --btn-primary-shadow-hover: 0 6px 16px rgba(0, 43, 97, 0.3);
+    /* ── Dialog header gradient ──────────────────────────────── */
+    --dialog-header-gradient: linear-gradient(135deg, #{$color-primary-600} 0%, #{$color-primary-800} 100%);
 
-    /* Dialog header gradient */
-    --dialog-header-gradient: linear-gradient(135deg, var(--color-primary-600) 0%, var(--color-primary-800) 100%);
-
-    /* Surface card alias */
+    /* ── Surface card alias ──────────────────────────────────── */
     --surface-card: var(--card-background);
 }
 
@@ -283,75 +356,81 @@
   ROOT VARIABLES – DARK THEME
 --------------------------------------------------------------- */
 
-/* ---------------------------------------------------------------
-  ROOT VARIABLES – DARK THEME (Upgraded for Premium Aesthetics)
---------------------------------------------------------------- */
-
 [data-theme='dark'] {
     color-scheme: dark;
 
-    --bg-page: #020617; // Deeper Navy/Black base
+    --bg-page:        #030712;
     --app-background: var(--bg-page);
-    --background: #020617;
-    --card-background: #0f172a; // Deep Slate blue for cards
-    --card-border: #1e293b;
+    --background:     #030712;
+    --card-background: #0f172a;
+    --card-border:    #1e293b;
 
-    --text-color: #f8fafc;
+    --text-color:     #f8fafc;
     --text-secondary: #cbd5e1;
-    --text-muted: #64748b;
+    --text-muted:     #64748b;
     --login-header-text: var(--pure-white);
 
-    --brand-primary: var(--color-primary-900); // Brand Navy from Image 1
-    --brand-primary-700: #0ea5e9;
-    --brand-primary-dark: #0369a1;
-    --brand-primary-light: rgba(56, 189, 248, 0.08);
+    --brand-primary:       #2DD4BF;
+    --brand-primary-700:   #14B8A6;
+    --brand-primary-dark:  #0F766E;
+    --brand-primary-light: rgba(45, 212, 191, 0.08);
+    --brand-primary-soft:  rgba(45, 212, 191, 0.12);
 
-    --brand-accent: #2dd4bf;
-    --brand-green: #2dd4bf;
+    --brand-accent:          #FBBF24;
+    --brand-secondary:       #FBBF24;
+    --brand-secondary-dark:  #F59E0B;
+    --brand-secondary-light: rgba(251, 191, 36, 0.12);
+    --brand-green:           #34d399;
 
     --input-background: #0f172a;
-    --input-border: #334155;
+    --input-border:     #334155;
+    --input-bg:         #0f172a;
+    --input-focus:      #2DD4BF;
+    --input-text:       #f8fafc;
 
-    --button-background: #0ea5e9;
-    --button-text: #ffffff;
-    --button-hover: #0284c7;
-    --button-active: #0369a1;
+    --button-background: #2DD4BF;
+    --button-text:       #042F2E;
+    --button-hover:      #14B8A6;
+    --button-active:     #0F766E;
 
-    --scrollbar-track: transparent;
-    --scrollbar-thumb: #334155;
+    --scrollbar-track:       transparent;
+    --scrollbar-thumb:       #334155;
     --scrollbar-thumb-hover: #475569;
 
-    --header-bg: rgba(3, 7, 18, 0.85); // Professional Glassmorphism
+    --header-bg:     rgba(3, 7, 18, 0.85);
     --header-border: #1e293b;
-    --sidenav-bg: #030712;
+    --sidenav-bg:    #030712;
 
-    --icon-bg: #1e293b;
-    --icon-color: #94a3b8;
-    --icon-hover-bg: rgba(56, 189, 248, 0.15);
-    --icon-hover-color: #38bdf8;
+    --icon-bg:          #1e293b;
+    --icon-color:       #94a3b8;
+    --icon-hover-bg:    rgba(45, 212, 191, 0.15);
+    --icon-hover-color: #2DD4BF;
 
-    --surface-hover: rgba(56, 189, 248, 0.05);
-    --surface-active: rgba(56, 189, 248, 0.08);
-    --overlay-bg: rgba(2, 6, 23, 0.8);
+    --surface-hover:  rgba(45, 212, 191, 0.05);
+    --surface-active: rgba(45, 212, 191, 0.08);
+    --overlay-bg:     rgba(2, 6, 23, 0.80);
 
     --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.5);
     --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -4px rgba(0, 0, 0, 0.6);
     --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.7), 0 8px 10px -6px rgba(0, 0, 0, 0.7);
 
-    --avatar-bg: #1e293b;
+    --oh-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+    --oh-shadow-sm: var(--shadow-sm);
+    --oh-shadow-md: var(--shadow-md);
+    --oh-shadow-lg: var(--shadow-lg);
+
+    --avatar-bg:    #1e293b;
     --avatar-color: #f8fafc;
 
-    /* Table & List Variables */
-    --table-header-bg: #1e293b;
+    --table-header-bg:    #1e293b;
     --table-header-color: #f8fafc;
-    --table-row-hover: rgba(56, 189, 248, 0.03);
-    --table-border: #1e293b;
-    --table-text: #cbd5e1;
-    --table-icon: #64748b;
-    --table-icon-hover-bg: rgba(56, 189, 248, 0.1);
+    --table-row-hover:    rgba(45, 212, 191, 0.03);
+    --table-border:       #1e293b;
+    --table-text:         #cbd5e1;
+    --table-icon:         #64748b;
+    --table-icon-hover-bg: rgba(45, 212, 191, 0.10);
 
-    /* Slate/Neutral Refined for Dark Theme */
-    --slate-50: #0f172a;
+    --slate-50:  #0f172a;
     --slate-100: #1e293b;
     --slate-200: #334155;
     --slate-300: #475569;
@@ -362,115 +441,69 @@
     --slate-800: #f1f5f9;
     --slate-900: #f8fafc;
 
-    /* Inputs & Forms */
-    --input-bg: #0f172a;
-    --input-border: #1e293b;
-    --input-focus: #38bdf8;
-    --input-text: #f8fafc;
-
-    /* Semantic Overrides */
-    --status-info-color: #38bdf8;
-    --status-info-bg: rgba(56, 189, 248, 0.15);
+    --status-info-color:    #60a5fa;
+    --status-info-bg:       rgba(59, 130, 246, 0.15);
     --status-success-color: #34d399;
-    --status-success-bg: rgba(52, 211, 153, 0.15);
+    --status-success-bg:    rgba(52, 211, 153, 0.15);
     --status-warning-color: #fbbf24;
-    --status-warning-bg: rgba(251, 191, 36, 0.15);
-    --status-error-color: #f87171;
-    --status-error-bg: rgba(248, 113, 113, 0.15);
+    --status-warning-bg:    rgba(251, 191, 36, 0.15);
+    --status-error-color:   #f87171;
+    --status-error-bg:      rgba(248, 113, 113, 0.15);
 
-    --status-available-bg: rgba(52, 211, 153, 0.2);
-    --status-maintenance-bg: rgba(100, 116, 139, 0.25);
-    --status-occupied-bg: rgba(251, 191, 36, 0.2);
-
-    /* Brand primary soft/light for dark backgrounds */
-    --brand-primary-soft: rgba(56, 189, 248, 0.12);
-
-    /* Brand secondary – brighter teal for dark backgrounds */
-    --brand-secondary: #2dd4bf;
-    --brand-secondary-dark: #14b8a6;
-    --brand-secondary-light: rgba(45, 212, 191, 0.12);
-    --brand-accent: #2dd4bf;
-    --brand-green: #2dd4bf;
-
-    /* Status color overrides for dark backgrounds */
     --status-available-color: #34d399;
+    --status-available-bg:    rgba(52, 211, 153, 0.20);
     --status-maintenance-color: #94a3b8;
-    --status-occupied-color: #fbbf24;
-    --status-maintenance-bg: rgba(100, 116, 139, 0.2);
+    --status-maintenance-bg:  rgba(100, 116, 139, 0.20);
+    --status-occupied-color:  #fbbf24;
+    --status-occupied-bg:     rgba(251, 191, 36, 0.20);
 
-    /* Gender Badge Colors */
-    --badge-boys-bg: rgba(56, 189, 248, 0.15);
+    --badge-boys-bg:    rgba(56, 189, 248, 0.15);
     --badge-boys-color: #38bdf8;
-    --badge-girls-bg: rgba(244, 114, 182, 0.15);
+    --badge-girls-bg:   rgba(244, 114, 182, 0.15);
     --badge-girls-color: #f472b6;
-    --badge-coed-bg: rgba(192, 132, 252, 0.15);
+    --badge-coed-bg:    rgba(192, 132, 252, 0.15);
     --badge-coed-color: #c084fc;
 
-    /* Announcement / Event Type Badge Colors */
-    --type-info-bg: rgba(56, 189, 248, 0.15);
+    --type-info-bg:    rgba(56, 189, 248, 0.15);
     --type-info-color: #38bdf8;
-    --type-event-bg: rgba(192, 132, 252, 0.15);
+    --type-event-bg:   rgba(192, 132, 252, 0.15);
     --type-event-color: #c084fc;
-    --type-rules-bg: rgba(251, 146, 60, 0.15);
+    --type-rules-bg:   rgba(251, 146, 60, 0.15);
     --type-rules-color: #fb923c;
 
-    /* Environment Tag Colors */
-    --env-dev-bg: rgba(255, 193, 7, 0.15);
-    --env-dev-color: #ffc107;
-    --env-dev-border: rgba(255, 193, 7, 0.3);
-    --env-qa-bg: rgba(13, 202, 240, 0.15);
-    --env-qa-color: #0dcaf0;
-    --env-qa-border: rgba(13, 202, 240, 0.3);
-    --env-uat-bg: rgba(23, 162, 184, 0.15);
-    --env-uat-color: #17a2b8;
-    --env-uat-border: rgba(23, 162, 184, 0.3);
+    --env-dev-bg:     rgba(255, 193, 7, 0.15);
+    --env-dev-color:  #ffc107;
+    --env-dev-border: rgba(255, 193, 7, 0.30);
+    --env-qa-bg:      rgba(13, 202, 240, 0.15);
+    --env-qa-color:   #0dcaf0;
+    --env-qa-border:  rgba(13, 202, 240, 0.30);
+    --env-uat-bg:     rgba(23, 162, 184, 0.15);
+    --env-uat-color:  #17a2b8;
+    --env-uat-border: rgba(23, 162, 184, 0.30);
 
-    /* Loading overlay */
-    --loading-overlay-bg: rgba(15, 23, 42, 0.9);
+    --loading-overlay-bg: rgba(15, 23, 42, 0.90);
+    --loading-shade-bg:   rgba(2, 6, 23, 0.50);
 
-    /* Status extras for dark */
-    --status-open-color: #34d399;
+    --status-open-color:     #34d399;
     --status-progress-color: #60a5fa;
 
-    /* Brand primary interactive hover for dark */
-    --brand-primary-hover-bg: rgba(56, 189, 248, 0.10);
+    --brand-primary-hover-bg: rgba(45, 212, 191, 0.10);
+    --btn-primary-shadow:       0 4px 12px rgba(45, 212, 191, 0.20);
+    --btn-primary-shadow-hover: 0 6px 16px rgba(20, 184, 166, 0.30);
+    --btn-primary-shadow-deep:  0 4px 6px -1px rgba(45, 212, 191, 0.25), 0 2px 4px -2px rgba(45, 212, 191, 0.15);
+    --btn-secondary-shadow:       0 4px 12px rgba(251, 191, 36, 0.20);
+    --btn-secondary-shadow-hover: 0 6px 16px rgba(245, 158, 11, 0.30);
 
-    /* Deep button primary shadow for dark (sky-blue tinted) */
-    --btn-primary-shadow-deep: 0 4px 6px -1px rgba(14, 165, 233, 0.25), 0 2px 4px -2px rgba(14, 165, 233, 0.15);
+    --shadow-dialog:    0 10px 40px rgba(0, 0, 0, 0.50);
+    --shadow-sidenav:   -2px 0 20px rgba(0, 0, 0, 0.40);
+    --shadow-card-glow: 0px 10px 50px 10px rgba(30, 41, 59, 0.40);
 
-    /* Button secondary shadows for dark */
-    --btn-secondary-shadow: 0 4px 12px rgba(45, 212, 191, 0.2);
-    --btn-secondary-shadow-hover: 0 6px 16px rgba(20, 184, 166, 0.3);
-
-    /* Dialog & panel shadows for dark */
-    --shadow-dialog: 0 10px 40px rgba(0, 0, 0, 0.5);
-    --shadow-sidenav: -2px 0 20px rgba(0, 0, 0, 0.4);
-    --shadow-card-glow: 0px 10px 50px 10px rgba(30, 41, 59, 0.4);
-
-    /* Loading shade overlay for dark */
-    --loading-shade-bg: rgba(2, 6, 23, 0.5);
-
-    /* Menu type indicator colors – brighter for dark backgrounds */
-    --type-veg-color: #4ade80;
+    --type-veg-color:    #4ade80;
     --type-nonveg-color: #f87171;
-    --type-egg-color: #fbbf24;
+    --type-egg-color:    #fbbf24;
 
-    /* Primary button colored shadow for dark */
-    --btn-primary-shadow: 0 4px 12px rgba(14, 165, 233, 0.2);
-    --btn-primary-shadow-hover: 0 6px 16px rgba(14, 165, 233, 0.3);
+    --btn-primary-shadow:       0 4px 12px rgba(45, 212, 191, 0.20);
+    --btn-primary-shadow-hover: 0 6px 16px rgba(20, 184, 166, 0.30);
 
-    /* Dialog header gradient for dark */
-    --dialog-header-gradient: linear-gradient(135deg, var(--color-primary-800) 0%, var(--brand-primary-700) 100%);
-}
-
-/* ---------------------------------------------------------------
-  BRAND-COLOR OVERRIDES
---------------------------------------------------------------- */
-
-[data-brand-color='#1A365D'] {
-    @include brand-overrides(#1A365D, #14294A, #E0E7F5, #0F1E35);
-}
-
-[data-brand-color='#002B61'] {
-    @include brand-overrides(#002B61, #001F4D, #DEE9F2, #00122E);
+    --dialog-header-gradient: linear-gradient(135deg, #1e293b 0%, #334155 100%);
 }

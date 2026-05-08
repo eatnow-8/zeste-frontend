@@ -1,0 +1,191 @@
+<div class="auth-screen">
+
+  <!-- ── LEFT HERO PANEL ── -->
+  <div class="hero-panel">
+    <div class="hero-inner">
+
+      <div class="hero-logo-row">
+        <div class="logo-icon-box">
+          <img src="assets/Images/onehostel-logo.svg" alt="OneHostel" />
+        </div>
+        <span class="logo-text">oneHostel</span>
+      </div>
+
+      <div class="hero-content-group">
+        <p class="hero-eyebrow">FOR HOSTEL OWNERS &amp; WARDENS</p>
+        <h1 class="hero-headline">
+          Every bed, every bill,<br />
+          every <span class="text-amber">biryani</span> —<br />
+          accounted for.
+        </h1>
+        <p class="hero-body">
+          The operating system for India's hostels and PGs. Trusted by 430+ properties from Bengaluru to Bhubaneswar.
+        </p>
+
+        <div class="hero-stats">
+          <div class="stat-pill">
+            <span class="stat-val">12.4k</span>
+            <span class="stat-lbl">beds</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-val">₹8.2Cr</span>
+            <span class="stat-lbl">monthly rent</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-val">97%</span>
+            <span class="stat-lbl">on-time</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-cert">
+        <i class="bi bi-shield-check"></i>
+        <span>ISO 27001 certified · SOC 2 Type II · Data hosted in India</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── RIGHT FORM PANEL ── -->
+  <div class="form-panel">
+    <div class="form-box">
+
+      <!-- ── STEP 1: ENTER PHONE / EMAIL ── -->
+      <ng-container *ngIf="step === 'phone'">
+        <div class="form-head">
+          <h2 class="form-title">Sign in with OTP</h2>
+          <p class="form-subtitle">We'll send a 6-digit code to your phone or email</p>
+        </div>
+
+        <div class="field-wrap">
+          <label class="field-lbl">Phone number or email</label>
+          <input
+            type="text"
+            [(ngModel)]="phone"
+            placeholder="+91 98765 43210"
+            class="field-input"
+            [class.input-error]="phoneError"
+            (keyup.enter)="sendOtp()"
+          />
+          <span class="err-msg" *ngIf="phoneError">{{ phoneError }}</span>
+        </div>
+
+        <button class="btn-primary-full" (click)="sendOtp()" [disabled]="isLoading || !phone">
+          <span *ngIf="!isLoading">Send OTP</span>
+          <span *ngIf="isLoading" class="spinner-border spinner-border-sm"></span>
+        </button>
+
+        <button class="btn-back-link" (click)="goBackToLogin()">
+          <i class="bi bi-chevron-left"></i> Back to login
+        </button>
+      </ng-container>
+
+      <!-- ── STEP 2: VERIFY OTP ── -->
+      <ng-container *ngIf="step === 'otp'">
+        <div class="form-head">
+          <h2 class="form-title">Verify it's you</h2>
+          <p class="form-subtitle">We sent a 6-digit code to {{ maskedTarget }}</p>
+        </div>
+
+        <!-- OTP Inputs -->
+        <div class="otp-inputs">
+          <input
+            #otpInput1
+            type="text"
+            inputmode="numeric"
+            (keypress)="movetoNext($event)"
+            (keyup)="move($event, '', otpInput1, otpInput2)"
+            maxlength="1"
+            class="otp-box"
+            [class.otp-filled]="otpval1"
+            [(ngModel)]="otpval1"
+            autocomplete="off"
+          />
+          <input
+            #otpInput2
+            type="text"
+            inputmode="numeric"
+            (keypress)="movetoNext($event)"
+            (keyup)="move($event, otpInput1, otpInput2, otpInput3)"
+            maxlength="1"
+            class="otp-box"
+            [class.otp-filled]="otpval2"
+            [(ngModel)]="otpval2"
+            autocomplete="off"
+          />
+          <input
+            #otpInput3
+            type="text"
+            inputmode="numeric"
+            (keypress)="movetoNext($event)"
+            (keyup)="move($event, otpInput2, otpInput3, otpInput4)"
+            maxlength="1"
+            class="otp-box"
+            [class.otp-filled]="otpval3"
+            [(ngModel)]="otpval3"
+            autocomplete="off"
+          />
+          <input
+            #otpInput4
+            type="text"
+            inputmode="numeric"
+            (keypress)="movetoNext($event)"
+            (keyup)="move($event, otpInput3, otpInput4, otpInput5)"
+            maxlength="1"
+            class="otp-box"
+            [class.otp-filled]="otpval4"
+            [(ngModel)]="otpval4"
+            autocomplete="off"
+          />
+          <input
+            #otpInput5
+            type="text"
+            inputmode="numeric"
+            (keypress)="movetoNext($event)"
+            (keyup)="move($event, otpInput4, otpInput5, otpInput6)"
+            maxlength="1"
+            class="otp-box"
+            [class.otp-filled]="otpval5"
+            [(ngModel)]="otpval5"
+            autocomplete="off"
+          />
+          <input
+            #otpInput6
+            type="text"
+            inputmode="numeric"
+            (keypress)="movetoNext($event)"
+            (keyup)="move($event, otpInput5, otpInput6, '')"
+            maxlength="1"
+            class="otp-box"
+            [class.otp-filled]="otpval6"
+            [(ngModel)]="otpval6"
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- Resend row -->
+        <div class="resend-row">
+          <span class="resend-hint">Didn't get it?</span>
+          <a class="resend-link" *ngIf="seconds <= 0" (click)="resetTimer()" style="cursor:pointer;">
+            Resend
+          </a>
+          <span class="resend-timer" *ngIf="seconds > 0">Resend in {{ formattedTime }}</span>
+        </div>
+
+        <button
+          class="btn-primary-full"
+          (click)="submitOtp()"
+          [disabled]="!isOtpComplete || seconds <= 0"
+        >
+          Verify &amp; continue
+        </button>
+
+        <button class="btn-back-link" (click)="goBackToPhone()">
+          <i class="bi bi-chevron-left"></i> Use a different method
+        </button>
+      </ng-container>
+
+    </div>
+  </div>
+
+</div>

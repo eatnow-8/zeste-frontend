@@ -104,8 +104,32 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
         return null;
     }
 
-    // Form control getters
     get f() { return this.changePasswordForm.controls; }
+
+    get passwordStrength(): number {
+        const pwd: string = this.changePasswordForm.get('newPassword')?.value || '';
+        return (
+            (pwd.length >= 8 ? 1 : 0) +
+            (/\d/.test(pwd) ? 1 : 0) +
+            (/[A-Z]/.test(pwd) ? 1 : 0) +
+            (/[@$!%*?&]/.test(pwd) ? 1 : 0)
+        );
+    }
+
+    get strengthLabel(): string {
+        switch (this.passwordStrength) {
+            case 1: return 'Weak';
+            case 2: return 'Fair';
+            case 3: return 'Strong';
+            case 4: return 'Very Strong';
+            default: return '';
+        }
+    }
+
+    get pwdHasLength(): boolean { return (this.changePasswordForm.get('newPassword')?.value || '').length >= 8; }
+    get pwdHasNumber(): boolean { return /\d/.test(this.changePasswordForm.get('newPassword')?.value || ''); }
+    get pwdHasUpper(): boolean { return /[A-Z]/.test(this.changePasswordForm.get('newPassword')?.value || ''); }
+    get pwdHasSymbol(): boolean { return /[@$!%*?&]/.test(this.changePasswordForm.get('newPassword')?.value || ''); }
 
     /**
      * Toggle password visibility
