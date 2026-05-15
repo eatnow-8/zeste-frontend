@@ -41,7 +41,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) {
     this.loginForm = this.fb.group({
-      username: ['', [Validators.required, Validators.email, Validators.minLength(3)]],
+      username: ['', [Validators.required, Validators.minLength(3)]],
       password: ['', [Validators.required, Validators.minLength(4)]]
     });
 

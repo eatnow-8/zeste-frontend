@@ -11,7 +11,8 @@ import { AppEnvironment } from './environment.model';
  * To change the backend, update API_HOST below.
  */
 
-const API_HOST = 'http://3.216.48.104:5000';
+const API_HOST = 'http://13.206.58.74:5000';
+
 
 export const environment: AppEnvironment = {
     production: false,

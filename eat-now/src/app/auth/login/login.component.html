@@ -70,14 +70,11 @@
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
 
           <div class="field-wrap">
-            <label class="field-lbl">Email</label>
-            <input type="email" formControlName="username" placeholder="aarav@sunrisehostels.in" class="field-input"
+            <label class="field-lbl">Username</label>
+            <input type="text" formControlName="username" placeholder="Enter email or username" class="field-input"
               [class.input-error]="f['username'].touched && f['username'].invalid" />
             <span class="err-msg" *ngIf="f['username'].touched && f['username'].hasError('required')">
-              Email is required
-            </span>
-            <span class="err-msg" *ngIf="f['username'].touched && f['username'].hasError('email')">
-              Please enter a valid email address
+              Username is required
             </span>
           </div>
 
