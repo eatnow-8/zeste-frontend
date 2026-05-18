@@ -20,7 +20,7 @@
       .stat-icon-wrapper {
         width: 52px;
         height: 52px;
-        border-radius: 50%;
+        border-radius: var(--oh-radius-xl);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -46,10 +46,10 @@
 
   /* Color Helpers for Icons */
   .bg-primary-light {
-    background-color: var(--brand-primary-light) !important;
+    background-color: var(--heading-icon-bg) !important;
 
     i {
-      color: var(--brand-primary) !important;
+      color: var(--heading-icon-color) !important;
     }
   }
 
@@ -120,13 +120,13 @@
       white-space: nowrap;
 
       &.included {
-        background: var(--status-success-bg);
-        color: var(--status-success-color);
+        background: var(--heading-icon-bg) !important;
+        color: var(--heading-icon-color) !important;
       }
 
       &.more {
-        background: var(--brand-primary-light);
-        color: var(--brand-primary);
+        background: var(--heading-icon-bg) !important;
+        color: var(--heading-icon-color) !important;
       }
     }
   }
@@ -178,6 +178,10 @@
 
   .color-success {
     color: var(--status-success-color);
+  }
+
+  .color-primary {
+    color: var(--brand-primary) !important;
   }
 
   .desktop-view {

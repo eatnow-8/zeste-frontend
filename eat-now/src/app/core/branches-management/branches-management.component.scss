@@ -53,8 +53,15 @@
 }
 
 .mat-mdc-header-cell {
-    background-color: var(--brand-primary) !important;
-    color: #ffffff !important;
+    background-color: var(--slate-50) !important;
+    color: var(--slate-500) !important;
+    font-weight: 600 !important;
+    font-size: 11px !important;
+    letter-spacing: 0.5px !important;
+    border-bottom: 1px solid var(--card-border) !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
 }
 
 .text-truncate-cell {

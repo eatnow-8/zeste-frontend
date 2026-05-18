@@ -143,20 +143,6 @@
   color: var(--text-color);
 }
 
-.btn-sm {
-    line-height: 28px;
-    height: 32px;
-    padding: 0 12px;
-    font-size: 13px;
-
-    mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
-        margin-right: 4px;
-    }
-}
-
 .mobile-card-body {
   border-top: 1px dashed var(--card-border);
   padding-top: 12px;

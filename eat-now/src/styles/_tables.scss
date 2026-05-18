@@ -20,17 +20,19 @@
   border-collapse: separate;
   border-spacing: 0;
 
-  thead { background: var(--brand-primary) !important; }
+  thead { background: var(--slate-50) !important; }
 
   thead th {
-    color: var(--pure-white) !important;
+    color: var(--slate-500) !important;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.5px;
     font-weight: 600;
-    font-size: 0.75rem;
+    font-size: 11px;
     padding: 0.75rem 1rem;
     border: none;
+    border-bottom: 1px solid var(--card-border) !important;
     white-space: nowrap;
+    background: var(--slate-50) !important;
   }
 
   tbody tr {
@@ -92,6 +94,48 @@
     th:nth-child(6), td:nth-child(6) { width: 12%; }
     th:nth-child(7), td:nth-child(7) { width: 14%; }
   }
+}
+
+/* ---------------------------------------------------------------
+   ANGULAR MATERIAL TABLE — GLOBAL HEADER OVERRIDES
+   Matches staff-screen light-header style across all mat-tables
+--------------------------------------------------------------- */
+.mat-mdc-header-row,
+.mdc-data-table__header-row {
+  background: var(--slate-50) !important;
+  background-color: var(--slate-50) !important;
+}
+
+.mat-mdc-header-cell,
+.mdc-data-table__header-cell {
+  background: var(--slate-50) !important;
+  background-color: var(--slate-50) !important;
+  color: var(--slate-500) !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--card-border) !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+.mat-mdc-row:hover td,
+.mat-mdc-row:hover .mat-mdc-cell {
+  background-color: var(--table-row-hover) !important;
+}
+
+.mat-mdc-cell,
+.mdc-data-table__cell {
+  border-bottom: 1px solid var(--card-border) !important;
+}
+
+/* Table container consistent border/radius */
+.table-container {
+  border-radius: 6px !important;
+  border: 1px solid var(--card-border) !important;
+  overflow: hidden !important;
 }
 
 .text-truncate-cell {
@@ -167,7 +211,11 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    color: var(--text-secondary) !important;
+    color: var(--text-muted) !important;
+
+    .text-high-contrast {
+      color: var(--text-muted) !important;
+    }
   }
 }
 
@@ -694,15 +742,69 @@ gap: 6px !important;
   }
 }
 
+/* Global Search and Filter Elements - Staff Management Parity */
 .search-box, 
 .search-input-wrapper {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  background: var(--input-background) !important;
+  border: 1px solid var(--card-border) !important;
   border-radius: 6px !important;
   height: 44px !important;
+  padding: 0 12px !important;
   box-sizing: border-box !important;
-  
-  input {
+
+  .search-icon {
+    font-size: 16px !important;
+    margin-right: 8px !important;
+  }
+
+  input,
+  .custom-search-input {
+    border: none !important;
+    outline: none !important;
+    width: 100% !important;
     height: 100% !important;
+    background: transparent !important;
+    color: var(--text-color) !important;
     font-size: 14px !important;
+
+    &::placeholder {
+      color: var(--text-muted) !important;
+    }
+  }
+
+  .clear-btn {
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+}
+
+.search-btn {
+  height: 44px !important;
+  padding: 0 16px !important;
+  border-radius: 6px !important;
+  box-sizing: border-box !important;
+}
+
+.filter-btn {
+  height: 44px !important;
+  padding: 0 16px !important;
+  border-radius: 6px !important;
+  position: relative !important;
+  border: 1px solid var(--card-border) !important;
+  background-color: var(--card-background) !important;
+  color: var(--text-color) !important;
+  box-sizing: border-box !important;
+  transition: all 0.2s ease !important;
+
+  &:hover {
+    background-color: var(--slate-50) !important;
   }
 }
 
@@ -796,4 +898,47 @@ gap: 6px !important;
       box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.1) !important;
     }
   }
+}
+
+/* Heading Actions secondary/outline buttons (like Export and Import CSV) */
+.heading-card .heading-actions .btn-outline-secondary,
+.heading-card .heading-actions .import-btn,
+.heading-card .heading-actions .export-btn {
+  height: 38px !important;
+  padding: 0 16px !important;
+  border-radius: 6px !important;
+  position: relative !important;
+  border: 1px solid var(--card-border) !important;
+  background-color: var(--card-background) !important;
+  color: var(--text-color) !important;
+  box-sizing: border-box !important;
+  font-weight: 500 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+
+  &:hover {
+    background-color: var(--slate-50) !important;
+  }
+
+  i, .bi {
+    font-size: 16px !important;
+    color: var(--text-secondary) !important;
+  }
+}
+
+/* Global Heading Card primary action buttons (like Add Staff, Add Template, Add Package) */
+.heading-card .heading-actions .add-staff-btn,
+.heading-card .heading-actions .add-template-btn,
+.heading-card .heading-actions .add-package-btn {
+  height: 38px !important;
+  padding: 0 18px !important;
+  border-radius: 6px !important;
+  box-sizing: border-box !important;
+  font-weight: 500 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
 }

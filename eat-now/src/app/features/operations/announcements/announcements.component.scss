@@ -4,27 +4,13 @@
   padding-bottom: 24px;
   font-family: 'Check Sm', sans-serif;
 
-  /* Common Card Style (Case Card & Stats) */
-  .case-card,
+  /* Stats Card Style */
   mat-card.stat-card-modern {
     background: var(--card-background);
     border: 1px solid var(--card-border);
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-    /* Subtle shadow */
-    border-radius: 4px !important;
-    /* Requested 4px radius */
-    padding: 0;
+    border-radius: 12px !important;
     overflow: hidden;
-    /* Ensure content respects radius */
-  }
-
-  .case-card {
-    padding: 16px 24px;
-    margin-bottom: 24px;
-
-    &.p-0 {
-      padding: 0;
-    }
   }
 
   /* Stats Card Specifics */
@@ -379,9 +365,10 @@
       }
 
       .page-item.active .page-link {
-        background: var(--button-background);
-        border-color: var(--button-background);
-        color: var(--button-text);
+        background: var(--card-background);
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
+        border-width: 1.5px;
       }
 
       .page-item.disabled .page-link {
@@ -538,8 +525,8 @@
 }
 
 .search-execute-btn {
-  height: 40px !important;
-  border-radius: 4px !important;
+  height: 44px !important;
+  border-radius: 6px !important;
   font-weight: 600 !important;
   box-shadow: none !important;
   padding: 0 20px !important;

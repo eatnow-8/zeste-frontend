@@ -33,7 +33,7 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
             label: 'SMS',
             description: 'Manage SMS alert and reminder templates',
             icon: 'bi-chat-text-fill',
-            theme: 'secondary'
+            theme: 'info'
         },
         {
             id: 'NOTIFICATION',

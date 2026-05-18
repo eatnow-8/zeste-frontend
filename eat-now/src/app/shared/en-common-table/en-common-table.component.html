@@ -113,7 +113,7 @@
             <div class="no-records-icon-shell">
               <i class="bi"
                  [class.bi-search]="isFiltered"
-                 [class.bi-arrow-counterclockwise]="!isFiltered"></i>
+                 [class.bi-inbox]="!isFiltered"></i>
             </div>
             <p class="no-records-title">{{ isFiltered ? noDataFilteredTitle : noDataTitle }}</p>
             <p class="no-records-subtitle" *ngIf="(isFiltered ? noDataFilteredSubtitle : noDataSubtitle)">
@@ -197,7 +197,7 @@
   <!-- Mobile empty state -->
   <div *ngIf="effectiveMobileData.length === 0 && !loading" class="no-records-container text-center">
     <div class="no-records-icon-shell">
-      <i class="bi" [class.bi-search]="isFiltered" [class.bi-arrow-counterclockwise]="!isFiltered"></i>
+      <i class="bi" [class.bi-search]="isFiltered" [class.bi-inbox]="!isFiltered"></i>
     </div>
     <p class="no-records-title">{{ isFiltered ? noDataFilteredTitle : noDataTitle }}</p>
     <p class="no-records-subtitle" *ngIf="isFiltered">{{ noDataFilteredSubtitle }}</p>

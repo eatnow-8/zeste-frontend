@@ -50,82 +50,65 @@
     <!-- ==================== MANAGEMENT VIEW: Template Table ==================== -->
     <ng-container *ngIf="selectedType">
 
-        <mat-card class="heading-card">
-            <mat-card-content>
-                <button type="button" class="btn-back-circle me-3" (click)="deselectType()" title="Back to Channels">
-                    <i class="bi bi-arrow-left"></i>
-                </button>
-                <div class="heading-icon-wrapper">
-                    <i class="bi" [ngClass]="selectedType.icon"></i>
+        <!-- Heading Card -->
+        <mat-card class="heading-card custom-header mb-3">
+            <mat-card-content class="d-flex align-items-center justify-content-between p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn-back-circle" (click)="deselectType()" title="Back to Channels">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <div class="heading-icon-wrapper light-green-bg">
+                        <i class="bi text-brand-primary" [ngClass]="selectedType.icon"></i>
+                    </div>
+                    <div class="heading-content m-0">
+                        <h1 class="heading-title f-18-m text-dark m-0 fw-bold">{{ selectedType.label }} Templates</h1>
+                        <p class="heading-subtitle f-12-r text-muted m-0 mt-1">{{ totalItems }} templates configured</p>
+                    </div>
                 </div>
-                <div class="heading-content">
-                    <h1 class="heading-title">{{ selectedType.label }} Templates</h1>
-                    <p class="heading-subtitle">{{ selectedType.description }}</p>
-                </div>
-                <div class="heading-actions">
-                    <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
+                <div class="heading-actions d-flex gap-2">
+                    <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 add-template-btn"
                         (click)="onAddNewTemplate()">
-                        <i class="bi bi-plus-circle"></i>
-                        <span class="btn-text-primary f-14-m">Add New Template</span>
+                        <i class="bi bi-plus-lg text-white"></i>
+                        <span class="f-14-m text-white">Add template</span>
                     </button>
                 </div>
             </mat-card-content>
         </mat-card>
 
         <section class="case-card">
-            <div class="page-header d-none d-md-flex align-items-center">
-                <div class="page-header-actions d-flex align-items-center gap-2">
-                    <!-- Quick Search -->
-                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
-                        <mat-icon matPrefix class="text-muted">search</mat-icon>
-                        <input matInput placeholder="Search templates by code or subject..." 
+
+            <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+            <div class="page-header d-flex align-items-center flex-wrap gap-3 mb-3">
+                <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
+                    <div class="search-input-wrapper flex-grow-1">
+                        <i class="bi bi-search search-icon text-muted"></i>
+                        <input type="text" class="custom-search-input f-14-r" placeholder="Search templates by code or subject..."
                             [(ngModel)]="searchText" (keyup.enter)="onSearch()">
-                        <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearch()">
-                            <mat-icon>close</mat-icon>
-                        </button>
-                    </mat-form-field>
-
-                    <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                        (click)="onReset()">
-                        <i class="bi bi-arrow-counterclockwise"></i>
-                        <span class="btn-text f-12-m">Reset all filters</span>
-                    </button>
-
-                    <button *ngIf="searchText" mat-flat-button color="primary" (click)="onSearch()"
-                        class="search-execute-btn">
-                        Search
-                    </button>
-
-                    <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2">
-                        <i class="bi bi-funnel"></i>
-                        <span class="btn-text f-12-m">Filter</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Mobile Header -->
-            <div class="mobile-page-header d-flex d-md-none flex-column">
-                <div class="mobile-header-top">
-                    <h2 class="mobile-title">{{ selectedType.label }} Templates</h2>
-                    <button type="button" class="mobile-add-btn" (click)="onAddNewTemplate()">
-                        <i class="bi bi-plus-lg"></i>
-                        <span>Add</span>
-                    </button>
-                </div>
-                <div class="mobile-search-row">
-                    <div class="mobile-search-box">
-                        <i class="bi bi-search mobile-search-icon"></i>
-                        <input type="text" class="mobile-search-input" placeholder="Search templates…"
-                            [value]="searchText" (input)="onSearchChange($any($event.target).value)" />
-                        <button *ngIf="searchText" type="button" class="mobile-icon-btn mobile-icon-btn--active" (click)="onReset()">
-                            <i class="bi bi-arrow-counterclockwise"></i>
+                        <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
+                            <i class="bi bi-x-circle-fill"></i>
                         </button>
                     </div>
+
+                    <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+                        (click)="onReset()">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        <span class="btn-text f-14-m">Reset all filters</span>
+                    </button>
+
+                    <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn" (click)="onSearch()">
+                        <i class="bi bi-search text-white"></i>
+                        <span class="f-14-m text-white">Search</span>
+                    </button>
+
+                    <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn">
+                        <i class="bi bi-funnel"></i>
+                        <span class="btn-text f-14-m">Filter</span>
+                    </button>
                 </div>
             </div>
 
             <!-- Divider -->
-            <div class="toolbar-divider d-none d-md-block"></div>
+            <div class="toolbar-divider"></div>
 
             <!-- Loading Overlay -->
             <div class="loading-overlay" *ngIf="loading">
@@ -179,18 +162,20 @@
                             (click)="onEditTemplate(row)"></tr>
 
                         <tr class="mat-row" *matNoDataRow>
-                            <td class="mat-cell text-center py-5" colspan="4">
-                                <div class="no-records-container py-5">
-                                    <i class="bi mb-3 d-block" [class.bi-search]="searchText" 
-                                       [class.bi-inbox-fill]="!searchText" style="font-size: 3rem; opacity: 0.3;"></i>
-                                    <p class="f-16-m mb-1 text-high-contrast">
-                                      {{ searchText ? 'No templates found matching your criteria.' : noDataMessage }}
+                            <td class="mat-cell text-center py-5 text-muted" colspan="4">
+                                <div class="no-records-container">
+                                    <div class="no-records-icon-shell">
+                                        <i class="bi" [class.bi-search]="searchText" 
+                                           [class.bi-inbox]="!searchText"></i>
+                                    </div>
+                                    <p class="no-records-title">
+                                        {{ searchText ? 'No results found.' : 'No templates found.' }}
                                     </p>
-                                    <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm mt-3" (click)="onReset()">
-                                      <i class="bi bi-arrow-counterclockwise me-2"></i>Reset all filters
-                                    </button>
-                                    <button *ngIf="!searchText" mat-stroked-button class="mt-3" (click)="onAddNewTemplate()">
-                                        <i class="bi bi-plus-circle me-1 f-14"></i> Add First Template
+                                    <p class="no-records-subtitle">
+                                        {{ searchText ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Get started by creating your first template.' }}
+                                    </p>
+                                    <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                                        Clear Search & Filters
                                     </button>
                                 </div>
                             </td>
@@ -220,14 +205,19 @@
                         </button>
                     </div>
                 </div>
-                <div *ngIf="pagedTemplates.length === 0 && !loading" class="no-records-container text-center py-5">
-                    <i class="bi mb-3 d-block" [class.bi-search]="searchText" 
-                       [class.bi-inbox-fill]="!searchText" style="font-size: 2.5rem; opacity: 0.3;"></i>
-                    <p class="f-16-m mb-1 text-high-contrast">
-                      {{ searchText ? 'No results found.' : 'No ' + selectedType.label + ' templates found.' }}
+                <div *ngIf="pagedTemplates.length === 0 && !loading" class="no-records-container">
+                    <div class="no-records-icon-shell">
+                        <i class="bi" [class.bi-search]="searchText" 
+                           [class.bi-inbox]="!searchText"></i>
+                    </div>
+                    <p class="no-records-title">
+                        {{ searchText ? 'No results found.' : 'No templates found.' }}
                     </p>
-                    <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm mt-3" (click)="onReset()">
-                       Reset all filters
+                    <p class="no-records-subtitle">
+                        {{ searchText ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Get started by creating your first template.' }}
+                    </p>
+                    <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                        Clear Search & Filters
                     </button>
                 </div>
             </div>

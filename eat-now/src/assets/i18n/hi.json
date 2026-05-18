@@ -16,7 +16,7 @@
     "NAV": {
         "DASHBOARD": "डैशबोर्ड",
         "ONBOARDING": "ऑनबोर्डिंग",
-        "CLIENTS": "क्लाइंट्स",
+        "CLIENTS": "हॉस्टल्स",
         "STAFF": "स्टाफ",
         "IAM": "आई ए एम",
         "USERS": "उपयोगकर्ता",
@@ -60,6 +60,7 @@
         "ANNOUNCEMENTS": "घोषणाएं",
         "COMPLAINTS": "मेरी शिकायतें",
         "PAY_RENT": "किराया भुगतान",
+        "COMMUNICATION": "संचार",
         "BRANCHES": "शाखाएं",
         "SETTINGS": "सेटिंग्स"
     },

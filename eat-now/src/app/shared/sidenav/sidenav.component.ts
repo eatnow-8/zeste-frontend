@@ -50,8 +50,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
     {
       title: 'CORE',
       items: [
-        { title: 'NAV.CLIENTS', route: '/core/outlet-getAll', icon: 'building', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] },
-        { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll', icon: 'person-badge', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] },
+        { title: 'NAV.CLIENTS', route: '/core/outlet-getAll', icon: 'buildings', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] },
+        { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll', icon: 'people', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] },
         { title: 'NAV.CATEGORIES', route: '/core/inventory/items-categories', icon: 'tag', roles: ['ADMIN', 'SUPER_ADMIN'] },
         { title: 'NAV.MENU', route: '/core/menu', icon: 'bell', roles: ['ADMIN', 'SUPER_ADMIN'] }
       ]
@@ -61,7 +61,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       items: [
         { title: 'NAV.PAYMENTS', route: '/core/finance/payments', icon: 'credit-card', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'FINANCE_MANAGER'] },
         { title: 'NAV.SUBSCRIPTION', route: '/core/finance/subscription-packages', icon: 'box', roles: ['ADMIN', 'CEO'] },
-        { title: 'NAV.FEE_LEDGER', route: '/core/finance/fee-ledger', icon: 'file-earmark-text', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'] }
+        { title: 'NAV.FEE_LEDGER', route: '/core/finance/fee-ledger', icon: 'file-earmark-text', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'] }
       ]
     },
     {
@@ -80,6 +80,12 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'people', roles: ['ADMIN', 'SUPER_ADMIN'] },
         { title: 'NAV.ANNOUNCEMENTS', route: '/core/tenant/announcements', icon: 'megaphone', roles: ['ADMIN', 'SUPER_ADMIN', 'TENANT'] },
         { title: 'NAV.COMPLAINTS', route: '/core/tenant/complaints', icon: 'chat-left', roles: ['ADMIN', 'SUPER_ADMIN', 'TENANT'] }
+      ]
+    },
+    {
+      title: 'COMMUNICATION',
+      items: [
+        { title: 'NAV.COMMUNICATION', route: '/communication/templates', icon: 'envelope', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] }
       ]
     }
   ];

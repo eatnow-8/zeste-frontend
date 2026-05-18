@@ -20,76 +20,6 @@
     </mat-card-content>
   </mat-card>
 
-  <!-- Filter Bar -->
-  <section class="case-card mb-4" style="background: transparent; border: none; box-shadow: none; padding: 0;">
-    <div class="page-header d-none d-md-flex align-items-center justify-content-end">
-      <div class="page-header-actions d-flex align-items-center gap-2">
-        <!-- Quick Search -->
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
-          <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search announcements..." 
-            [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange($event)">
-          <button *ngIf="searchTerm" matSuffix mat-icon-button (click)="searchTerm=''; onSearchChange('')">
-            <mat-icon>close</mat-icon>
-          </button>
-        </mat-form-field>
-
-        <button *ngIf="searchTerm || hasActiveFilters" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-12-m">Reset all filters</span>
-        </button>
-
-        <button *ngIf="searchTerm" mat-flat-button color="primary" (click)="onSearchChange(searchTerm)"
-          class="search-execute-btn">
-          Search
-        </button>
-
-        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
-          [class.btn-secondary]="!hasActiveFilters"
-          [class.btn-primary]="hasActiveFilters"
-          (click)="onFilter()">
-          <i class="bi bi-funnel"></i>
-          <span class="btn-text f-12-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Mobile Header -->
-    <div class="mobile-page-header d-flex d-md-none flex-column">
-      <div class="mobile-header-top">
-        <h2 class="mobile-title">Announcements</h2>
-        <button type="button" class="mobile-add-btn" (click)="openCreateDialog()">
-          <i class="bi bi-plus-lg"></i>
-          <span>Create</span>
-        </button>
-      </div>
-      <div class="mobile-search-row">
-        <div class="mobile-search-box">
-          <i class="bi bi-search mobile-search-icon"></i>
-          <input type="text" class="mobile-search-input" placeholder="Search announcements…"
-            [value]="searchTerm" (input)="onSearchChange($any($event.target).value)" />
-          <button *ngIf="searchTerm" class="mobile-search-clear" (click)="onReset()">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-        <button type="button" class="mobile-icon-btn mobile-icon-btn--active"
-          *ngIf="searchTerm || hasActiveFilters"
-          (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
-        </button>
-        <button type="button" class="mobile-icon-btn position-relative"
-          [class.mobile-icon-btn--active]="hasActiveFilters"
-          (click)="onFilter()">
-          <i class="bi bi-funnel"></i>
-          <span *ngIf="hasActiveFilters" class="mobile-filter-badge">
-            {{ (activeFilters | keyvalue).length }}
-          </span>
-        </button>
-      </div>
-    </div>
-  </section>
-
   <!-- Stats Section (Individual Cards) -->
   <div class="row mb-4 stats-row">
     <div class="col-6 col-md-3 mb-3">
@@ -154,8 +84,80 @@
     </div>
   </div>
 
-  <!-- Table Section -->
-  <section class="case-card p-0 overflow-hidden">
+  <!-- Combined Search & Table Section -->
+  <section class="case-card">
+    <!-- ── SEARCH / FILTER BAR (Desktop) ── -->
+    <div class="page-header d-none d-md-flex align-items-center justify-content-end mb-3">
+      <div class="page-header-actions d-flex align-items-center gap-2">
+        <!-- Quick Search -->
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
+          <mat-icon matPrefix class="text-muted">search</mat-icon>
+          <input matInput placeholder="Search announcements..."
+            [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange($event)">
+          <button *ngIf="searchTerm" matSuffix mat-icon-button (click)="searchTerm=''; onSearchChange('')">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
+
+        <button *ngIf="searchTerm || hasActiveFilters" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-12-m">Reset all filters</span>
+        </button>
+
+        <button *ngIf="searchTerm" mat-flat-button color="primary" (click)="onSearchChange(searchTerm)"
+          class="search-execute-btn">
+          Search
+        </button>
+
+        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
+          [class.btn-secondary]="!hasActiveFilters"
+          [class.btn-primary]="hasActiveFilters"
+          (click)="onFilter()">
+          <i class="bi bi-funnel"></i>
+          <span class="btn-text f-12-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Header -->
+    <div class="mobile-page-header d-flex d-md-none flex-column mb-3">
+      <div class="mobile-header-top">
+        <h2 class="mobile-title">Announcements</h2>
+        <button type="button" class="mobile-add-btn" (click)="openCreateDialog()">
+          <i class="bi bi-plus-lg"></i>
+          <span>Create</span>
+        </button>
+      </div>
+      <div class="mobile-search-row">
+        <div class="mobile-search-box">
+          <i class="bi bi-search mobile-search-icon"></i>
+          <input type="text" class="mobile-search-input" placeholder="Search announcements…"
+            [value]="searchTerm" (input)="onSearchChange($any($event.target).value)" />
+          <button *ngIf="searchTerm" class="mobile-search-clear" (click)="onReset()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <button type="button" class="mobile-icon-btn mobile-icon-btn--active"
+          *ngIf="searchTerm || hasActiveFilters"
+          (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+        <button type="button" class="mobile-icon-btn position-relative"
+          [class.mobile-icon-btn--active]="hasActiveFilters"
+          (click)="onFilter()">
+          <i class="bi bi-funnel"></i>
+          <span *ngIf="hasActiveFilters" class="mobile-filter-badge">
+            {{ (activeFilters | keyvalue).length }}
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Toolbar Divider -->
+    <div class="toolbar-divider d-none d-md-block"></div>
+
+    <!-- Desktop Table -->
     <div class="desktop-view">
       <div class="table-container mat-elevation-z0">
         <table mat-table [dataSource]="dataSource" matSort class="mat-mdc-table w-100">
@@ -245,7 +247,7 @@
           <tr class="mat-row" *matNoDataRow>
             <td class="mat-cell text-center py-5" colspan="7">
               <div class="no-records-container py-5">
-                <i class="bi mb-3 d-block" [class.bi-search]="searchTerm || hasActiveFilters" 
+                <i class="bi mb-3 d-block" [class.bi-search]="searchTerm || hasActiveFilters"
                    [class.bi-megaphone]="!searchTerm && !hasActiveFilters" style="font-size: 3rem; opacity: 0.3;"></i>
                 <p class="f-16-m mb-1 text-high-contrast">
                   {{ (searchTerm || hasActiveFilters) ? 'No announcements found matching your criteria.' : 'No announcements found.' }}
@@ -304,7 +306,7 @@
       </div>
     </div>
 
-    <!-- Mobile View -->
+    <!-- Mobile Cards -->
     <div class="mobile-cards px-2 py-2">
       <div *ngFor="let row of announcements" class="mobile-card">
         <!-- Header: title + status -->
@@ -345,13 +347,13 @@
       </div>
 
       <div *ngIf="announcements.length === 0" class="no-records-container text-center py-5">
-        <i class="bi mb-3 d-block" [class.bi-search]="searchTerm || hasActiveFilters" 
+        <i class="bi mb-3 d-block" [class.bi-search]="searchTerm || hasActiveFilters"
            [class.bi-megaphone]="!searchTerm && !hasActiveFilters" style="font-size: 2.5rem; opacity: 0.3;"></i>
         <p class="f-16-m mb-1 text-high-contrast">
           {{ (searchTerm || hasActiveFilters) ? 'No results found.' : 'No announcements found.' }}
         </p>
         <button *ngIf="searchTerm || hasActiveFilters" type="button" class="btn btn-primary btn-sm mt-3" (click)="onReset()">
-           Reset all filters
+          Reset all filters
         </button>
       </div>
     </div>

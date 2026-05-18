@@ -14,7 +14,7 @@ const routes: Routes = [
         path: 'fee-ledger',
         component: FeeLedgerComponent,
         canActivate: [roleGuard],
-        data: { breadcrumb: 'Fee Ledger' }
+        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'], breadcrumb: 'Fee Ledger' }
     },
     {
         path: 'payments',

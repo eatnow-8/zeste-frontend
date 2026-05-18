@@ -52,8 +52,15 @@
 }
 
 .mat-mdc-header-cell {
-    background-color: var(--brand-primary) !important;
-    color: var(--pure-white) !important;
+    background-color: var(--slate-50) !important;
+    color: var(--slate-500) !important;
+    font-weight: 600 !important;
+    font-size: 11px !important;
+    letter-spacing: 0.5px !important;
+    border-bottom: 1px solid var(--card-border) !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
 }
 
 .text-truncate-cell {
@@ -111,10 +118,11 @@
         }
 
         &.active .page-link {
-            background-color: var(--button-background) !important;
-            border-color: var(--button-background) !important;
-            color: #ffffff !important;
+            background-color: var(--card-background) !important;
+            border-color: var(--brand-primary) !important;
+            color: var(--brand-primary) !important;
             font-weight: 600;
+            border-width: 1.5px !important;
             z-index: 2;
         }
 

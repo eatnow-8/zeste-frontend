@@ -110,11 +110,11 @@ app-breadcrumb,
 }
 
 .case-card {
-  background: var(--card-background);
-  border: 1px solid var(--card-border);
-  box-shadow: var(--shadow-sm);
-  border-radius: 4px;
-  padding: 24px;
+  background: var(--card-background) !important;
+  border: 1px solid var(--card-border) !important;
+  box-shadow: none !important;
+  border-radius: var(--oh-radius-xl) !important;
+  padding: 24px !important;
 
   @media (max-width: 768px) {
     padding: 12px;

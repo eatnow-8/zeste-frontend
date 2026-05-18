@@ -44,13 +44,16 @@
 
     .mat-mdc-header-row {
         height: 48px;
-        background: var(--brand-primary) !important;
+        background: var(--slate-50) !important;
+        border-bottom: 1px solid var(--card-border) !important;
     }
 
     .mat-mdc-header-cell {
-        color: var(--pure-white) !important;
+        color: var(--slate-500) !important;
         font-weight: 600;
-        font-size: 14px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
         border-bottom: none;
         padding: 0 16px;
     }

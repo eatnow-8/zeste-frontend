@@ -22,21 +22,10 @@ mat-form-field {
     margin: 0 auto;
 }
 
-.table-header {
-    background-color: var(--brand-primary) !important;
-    background-size: cover;
-    color: var(--button-text) !important;
-}
-
 .mat-header-cell,
 .mat-cell {
-    padding: 8px 10px;
     min-width: 80px;
     word-wrap: break-word;
-}
-
-.mat-header-cell {
-    font-size: 14px;
 }
 
 .mat-paginator {
@@ -69,23 +58,7 @@ img {
     width: 400px !important;
 }
 
-th,
-td {
-    padding: 8px 10px;
-    text-align: left;
-    border-bottom: 1px solid var(--card-border);
-}
-
-th {
-    font-weight: 600;
-    color: var(--text-color);
-    background: var(--input-background);
-}
-
-td {
-    color: var(--text-secondary);
-    background: var(--card-background);
-}
+// Inherits global table styles from _material-overrides.scss
 
 @media (max-width: 768px) {
     .insideContainer {

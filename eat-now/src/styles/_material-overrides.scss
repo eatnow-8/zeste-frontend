@@ -12,39 +12,45 @@
   font-weight: 600;
 }
 
-/* Perfect Table Design from Image */
+/* Perfect Table Design (Unified with Staff Management Style) */
 .mat-mdc-table {
-  border-radius: 0 !important;
-  overflow: hidden !important;
-  border: 1px solid var(--card-border) !important;
-  border-bottom: none !important;
-  box-shadow: var(--shadow-sm) !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
   width: 100% !important;
+  border: none !important;
+  background-color: var(--card-background) !important;
 
   .mdc-data-table__header-row {
-    background-color: var(--brand-primary) !important;
-    height: 56px !important;
+    background-color: var(--slate-50) !important;
+    height: 48px !important;
   }
 
   .mdc-data-table__header-cell {
-    background-color: var(--table-header-bg) !important;
-    color: var(--table-header-color) !important;
+    background-color: var(--slate-50) !important;
+    color: var(--slate-500) !important;
     font-weight: 600 !important;
-    font-size: 14px !important;
-    border-bottom: none !important;
-    padding: 0 24px !important;
+    font-size: 11px !important;
+    letter-spacing: 0.5px !important;
+    border-bottom: 1px solid var(--card-border) !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    padding: 12px 16px !important;
+    text-transform: uppercase !important;
   }
 
   .mdc-data-table__row {
     height: 52px !important;
+    background-color: var(--card-background) !important;
     &:hover { background-color: var(--table-row-hover) !important; }
   }
 
   .mdc-data-table__cell {
     font-size: 14px !important;
-    color: var(--table-text) !important;
-    border-bottom: 1px solid var(--table-border) !important;
-    padding: 0 24px !important;
+    color: var(--text-color) !important;
+    border-bottom: 1px solid var(--card-border) !important;
+    padding: 16px !important;
+    vertical-align: middle !important;
   }
 }
 

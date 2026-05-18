@@ -9,55 +9,18 @@
         <h1 class="heading-title">Payment Transactions</h1>
         <p class="heading-subtitle">Monitor and record all tenant rent payments and security deposits.</p>
       </div>
-      <div class="heading-actions">
-        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
-          (click)="onAddNewPayment()">
-          <i class="bi bi-plus-circle"></i>
-          <span class="btn-text-primary f-14-m">Add New Payment</span>
-        </button>
-      </div>
-    </mat-card-content>
-  </mat-card>
-
-  <section class="case-card">
-    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
-    <div class="page-header d-flex align-items-center flex-wrap gap-3">
-      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
-        <!-- Quick Search -->
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
-          <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search by name, channel or mode..." 
-            [ngModel]="searchText()" (ngModelChange)="onSearchChange($event)" (keyup.enter)="onSearch()">
-          <button *ngIf="searchText()" matSuffix mat-icon-button (click)="onSearchChange(''); onSearch()">
-            <mat-icon>close</mat-icon>
-          </button>
-        </mat-form-field>
-
-        <button *ngIf="searchText() || selectedStatusFilter() !== 'All'" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-14-m">Reset all filters</span>
-        </button>
-
-        <button *ngIf="searchText()" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" (click)="onSearch()">
-          <i class="bi bi-search"></i>
-          <span class="btn-text f-14-m">Search</span>
-        </button>
-
-        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
-          [class.btn-secondary]="!hasActiveFilters()"
-          [class.btn-primary]="hasActiveFilters()"
-          (click)="onFilter()">
-          <i class="bi bi-funnel"></i>
-          <span class="btn-text f-14-m">Filter</span>
-        </button>
-
-        <!-- Bulk Upload dropdown -->
-        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2"
+      <div class="heading-actions d-flex gap-2">
+        <!-- Export dropdown -->
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 export-btn"
           [matMenuTriggerFor]="uploadMenu">
-          <i class="bi bi-upload"></i>
-          <span class="btn-text f-12-m">Bulk Upload</span>
-          <i class="bi bi-chevron-down" style="font-size:10px;"></i>
+          <i class="bi bi-download"></i>
+          <span class="btn-text f-14-m">Export</span>
+        </button>
+
+        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="onAddNewPayment()">
+          <i class="bi bi-plus-lg"></i>
+          <span class="f-14-m text-white">Add New Payment</span>
         </button>
 
         <mat-menu #uploadMenu="matMenu" class="upload-dropdown-menu">
@@ -74,6 +37,43 @@
                 <span>PDF</span>
             </button>
         </mat-menu>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <section class="case-card">
+    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
+        <!-- Quick Search -->
+        <div class="search-input-wrapper flex-grow-1">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" placeholder="Search by name, channel or mode..." 
+            [ngModel]="searchText()" (ngModelChange)="onSearchChange($event)" (keyup.enter)="onSearch()">
+          <button *ngIf="searchText()" class="clear-btn text-muted" (click)="onSearchChange(''); onSearch()">
+            <i class="bi bi-x-circle-fill"></i>
+          </button>
+        </div>
+
+        <button *ngIf="searchText() || selectedStatusFilter() !== 'All'" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-14-m">Reset all filters</span>
+        </button>
+
+        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn" (click)="onSearch()">
+          <i class="bi bi-search text-white"></i>
+          <span class="f-14-m text-white">Search</span>
+        </button>
+
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
+          [class.active]="hasActiveFilters() || selectedStatusFilter() !== 'All'"
+          (click)="onFilter()">
+          <i class="bi bi-funnel"></i>
+          <span class="btn-text f-14-m">Filter</span>
+        </button>
+
+
       </div>
     </div>
 
