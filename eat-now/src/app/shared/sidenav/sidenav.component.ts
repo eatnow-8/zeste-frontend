@@ -19,18 +19,14 @@ import { PreferenceService } from '../../common-library/services/preference.serv
 interface MenuItem {
   title: string;
   route: string;
-  icon?: string;
+  icon: string;
   roles?: string[];
   requiresBranches?: boolean;
 }
 
-interface MenuGroup {
-  key: string;
+interface MenuSection {
   title: string;
-  icon: string;
   items: MenuItem[];
-  expanded?: boolean;
-  roles?: string[];
 }
 
 @Component({
@@ -44,161 +40,58 @@ export class SidenavComponent implements OnInit, OnDestroy {
   @Output() toggle = new EventEmitter<void>();
 
   isMobile = false;
-  isTablet = false;
   selectedMenu = 'dashboard';
-  openedGroup: string | null = null;
-  floatingCardTop = 80;
+  
+  // Starter Plan data
+  hostelsUsed = 2;
+  totalHostels = 5;
+
+  private readonly menuSections: MenuSection[] = [
+    {
+      title: 'CORE',
+      items: [
+        { title: 'NAV.CLIENTS', route: '/core/outlet-getAll', icon: 'building', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] },
+        { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll', icon: 'person-badge', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] },
+        { title: 'NAV.CATEGORIES', route: '/core/inventory/items-categories', icon: 'tag', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.MENU', route: '/core/menu', icon: 'bell', roles: ['ADMIN', 'SUPER_ADMIN'] }
+      ]
+    },
+    {
+      title: 'FINANCE',
+      items: [
+        { title: 'NAV.PAYMENTS', route: '/core/finance/payments', icon: 'credit-card', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'FINANCE_MANAGER'] },
+        { title: 'NAV.SUBSCRIPTION', route: '/core/finance/subscription-packages', icon: 'box', roles: ['ADMIN', 'CEO'] },
+        { title: 'NAV.FEE_LEDGER', route: '/core/finance/fee-ledger', icon: 'file-earmark-text', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'] }
+      ]
+    },
+    {
+      title: 'INVENTORY',
+      items: [
+        { title: 'NAV.DASHBOARD', route: '/core/inventory/dashboard', icon: 'grid', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] },
+        { title: 'NAV.INVENTORY_ITEMS', route: '/core/inventory/items', icon: 'box-seam', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.INVENTORY_STOCKS', route: '/core/inventory/stocks', icon: 'stack', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.SUPPLIERS', route: '/core/inventory/suppliers', icon: 'truck', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.PURCHASE_ORDERS', route: '/core/inventory/purchase-orders', icon: 'file-earmark-text', roles: ['ADMIN', 'SUPER_ADMIN'] }
+      ]
+    },
+    {
+      title: 'TENANT',
+      items: [
+        { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'people', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.ANNOUNCEMENTS', route: '/core/tenant/announcements', icon: 'megaphone', roles: ['ADMIN', 'SUPER_ADMIN', 'TENANT'] },
+        { title: 'NAV.COMPLAINTS', route: '/core/tenant/complaints', icon: 'chat-left', roles: ['ADMIN', 'SUPER_ADMIN', 'TENANT'] }
+      ]
+    }
+  ];
+
+  public visibleSections: MenuSection[] = [];
 
   get logoSrc(): string {
-    return this.isCollapsed && !this.isMobile
-      ? 'assets/icons/onehostel-icon.svg'
-      : 'assets/Images/onehostel-logo.svg';
+    return 'assets/Images/onehostel-logo.svg';
   }
 
   private readonly MOBILE_BREAKPOINT = 768;
-  private readonly TABLET_BREAKPOINT = 1024;
   private destroy$ = new Subject<void>();
-
-  // Full menu structure with role definitions
-  // CEO sees: dashboard, onboarding (clients+staff), payments, iam, subscription, communication, audit logs, system config, payment config
-  // SUPER_ADMIN sees: dashboard, onboarding (staff + branches if isParentAccount), tenants, payments, expenses, complaints, menu, inventory, tenants_alt, announcements, product config, payment config
-  private readonly collapsibleGroups: MenuGroup[] = [
-    {
-      key: 'tenants',
-      title: 'NAV.TENANTS',
-      icon: 'people',
-      roles: ['ADMIN', 'SUPER_ADMIN', 'PROPERTY_MANAGER'],
-      items: [
-        { title: 'NAV.TENANTS', route: '/core/tenant/management' }
-      ]
-    },
-    {
-      key: 'payments',
-      title: 'NAV.PAYMENTS',
-      icon: 'credit-card',
-      roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'FINANCE_MANAGER'],
-      items: [
-        { title: 'NAV.PAYMENTS', route: '/core/finance/payments' },
-        { title: 'NAV.FEE_LEDGER', route: '/core/finance/fee-ledger' }
-      ]
-    },
-    {
-      key: 'complaints',
-      title: 'NAV.COMPLAINTS',
-      icon: 'chat-square-dots',
-      roles: ['ADMIN', 'SUPER_ADMIN', 'OPERATIONS_MANAGER', 'STAFF'],
-      items: [
-        { title: 'NAV.COMPLAINTS', route: '/core/operations/complaints' }
-      ]
-    },
-    {
-      key: 'expenses',
-      title: 'NAV.EXPENSES',
-      icon: 'receipt',
-      roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'],
-      items: [
-        { title: 'NAV.EXPENSES', route: '/core/finance/expenses' }
-      ]
-    },
-    {
-      key: 'menu',
-      title: 'NAV.MENU',
-      icon: 'basket',
-      roles: ['ADMIN', 'SUPER_ADMIN', 'KITCHEN_MANAGER'],
-      items: [
-        { title: 'NAV.MENU_LIST', route: '/core/menu-list' },
-        { title: 'NAV.MENU_CONFIG', route: '/core/menu' }
-      ]
-    },
-    {
-      key: 'inventory',
-      title: 'NAV.INVENTORY',
-      icon: 'box-seam',
-      roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'],
-      items: [
-        { title: 'NAV.DASHBOARD', route: '/core/inventory/dashboard' },
-        { title: 'NAV.UNITS', route: '/core/inventory/units' },
-        { title: 'NAV.ITEMS_CATEGORIES', route: '/core/inventory/items-categories' },
-        { title: 'NAV.INVENTORY_ITEMS', route: '/core/inventory/items' },
-        { title: 'NAV.INVENTORY_STOCKS', route: '/core/inventory/stocks' },
-        { title: 'NAV.INVENTORY_MOVEMENTS', route: '/core/inventory/movements' },
-        { title: 'NAV.PURCHASE_ORDERS', route: '/core/inventory/purchase-orders' },
-        { title: 'NAV.SUPPLIERS', route: '/core/inventory/suppliers' },
-        { title: 'NAV.REPORTS', route: '/core/inventory/reports' },
-        { title: 'NAV.SETTINGS', route: '/core/inventory/settings' }
-      ]
-    },
-    {
-      key: 'onboarding',
-      title: 'NAV.ONBOARDING',
-      icon: 'shield-lock',
-      roles: ['SUPER_ADMIN', 'CEO'],
-      items: [
-        { title: 'NAV.CLIENTS', route: '/core/outlet-getAll', roles: ['CEO', 'SUPER_ADMIN'] },
-        { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll' },
-        { title: 'NAV.BRANCHES', route: '/core/branches-management', roles: ['SUPER_ADMIN'], requiresBranches: true }
-      ]
-    },
-    {
-      key: 'subscription',
-      title: 'NAV.SUBSCRIPTION',
-      icon: 'calendar-check',
-      roles: ['ADMIN', 'CEO'],
-      items: [
-        { title: 'NAV.MY_SUBSCRIPTION', route: '/core/finance/subscription-packages' },
-        { title: 'NAV.BILLING_HISTORY', route: '/core/finance/subscription-billing-history' }
-      ]
-    },
-    {
-      key: 'iam',
-      title: 'NAV.IAM',
-      icon: 'person-badge',
-      roles: ['CEO'],
-      items: [
-        { title: 'NAV.USERS', route: '/uam/users' },
-        { title: 'NAV.ROLES', route: '/uam/roles' },
-      ]
-    },
-    {
-      key: 'communication',
-      title: 'NAV.COMMUNICATION',
-      icon: 'chat-dots',
-      roles: ['ADMIN', 'CEO'],
-      items: [
-        { title: 'NAV.TEMPLATES', route: '/communication/templates' }
-      ]
-    },
-    {
-      key: 'tenants_alt',
-      title: 'NAV.TENANTS_PORTAL',
-      icon: 'people',
-      roles: ['TENANT', 'ADMIN', 'SUPER_ADMIN'],
-      items: [
-        { title: 'NAV.ANNOUNCEMENTS', route: '/core/tenant/announcements' },
-        { title: 'NAV.COMPLAINTS', route: '/core/tenant/complaints' },
-        { title: 'NAV.MENU', route: '/core/tenant/menu' },
-        { title: 'NAV.PAY_RENT', route: '/core/tenant/pay-rent' }
-      ]
-    }
-  ];
-
-  private readonly settingsGroups: MenuGroup[] = [
-    {
-      key: 'config',
-      title: 'NAV.CONFIG',
-      icon: 'gear',
-      roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'],
-      items: [
-        { title: 'NAV.PRODUCT_CONFIG', route: '/features/config/product-config', roles: ['SUPER_ADMIN', 'ADMIN'] },
-        { title: 'NAV.SYSTEM_CONFIG', route: '/features/config/system-config', roles: ['CEO', 'ADMIN'] },
-        { title: 'NAV.PAYMENT_CONFIG', route: '/features/config/payment-config' }
-      ]
-    }
-  ];
-
-  // Calculated visible menu groups for template
-  public visibleCollapsibleGroups: MenuGroup[] = [];
-  public visibleSettingsGroups: MenuGroup[] = [];
 
   constructor(
     private router: Router,
@@ -219,51 +112,33 @@ export class SidenavComponent implements OnInit, OnDestroy {
     const userRoles = this.loginService.getUserRoles().map(r => r.replace('ROLE_', '').toUpperCase());
     const hasBranches = this.preferenceService.isParentAccount();
 
-    const filterMenu = (groups: MenuGroup[]) => {
-      // Create a deep copy to avoid modifying the original private readonly structures
-      return JSON.parse(JSON.stringify(groups)).filter((group: MenuGroup) => {
-        // If group has roles defined, check if user has any of them
-        const hasGroupAccess = !group.roles || group.roles.some(role => userRoles.includes(role));
-        if (!hasGroupAccess) return false;
-
-        // Filter individual items within the group
-        const filteredItems = group.items.filter((item: MenuItem) => {
-          const hasRoleAccess = !item.roles || item.roles.some(role => userRoles.includes(role));
-          const hasBranchAccess = !item.requiresBranches || hasBranches;
-          return hasRoleAccess && hasBranchAccess;
-        });
-
-        // Only show group if it has accessible items
-        if (filteredItems.length > 0) {
-          // If SUPER_ADMIN, update "Clients" title to "Hostel Details"
-          if (userRoles.includes('SUPER_ADMIN')) {
-            filteredItems.forEach(item => {
-              if (item.route === '/core/outlet-getAll') {
-                item.title = 'Hostel Details';
-              }
-            });
-          }
-          
-          group.items = filteredItems;
-          return true;
-        }
-        return false;
+    this.visibleSections = this.menuSections.map(section => {
+      const filteredItems = section.items.map(item => ({ ...item })).filter(item => {
+        const hasRoleAccess = !item.roles || item.roles.some(role => userRoles.includes(role));
+        const hasBranchAccess = !item.requiresBranches || hasBranches;
+        return hasRoleAccess && hasBranchAccess;
       });
-    };
 
-    this.visibleCollapsibleGroups = filterMenu([...this.collapsibleGroups]);
-    this.visibleSettingsGroups = filterMenu([...this.settingsGroups]);
+      // Special handling for SUPER_ADMIN Hostel Details
+      if (userRoles.includes('SUPER_ADMIN')) {
+        filteredItems.forEach(item => {
+          if (item.route === '/core/outlet-getAll') {
+            item.title = 'Hostel Details';
+          }
+        });
+      }
+
+      return {
+        ...section,
+        items: filteredItems
+      };
+    }).filter(section => section.items.length > 0);
   }
 
   hasRole(role: string): boolean {
     return this.loginService.getUserRoles()
       .map(r => r.replace('ROLE_', '').toUpperCase())
       .includes(role.toUpperCase());
-  }
-
-  // Helper remaining for other potential logic
-  get allGroups(): MenuGroup[] {
-    return [...this.visibleCollapsibleGroups, ...this.visibleSettingsGroups];
   }
 
   ngOnDestroy(): void {
@@ -279,22 +154,6 @@ export class SidenavComponent implements OnInit, OnDestroy {
       this.isCollapsed = true;
       this.toggle.emit();
     }
-    if (!this.isMobile && this.isCollapsed) {
-      this.openedGroup = null;
-    }
-  }
-
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (this.isMobile || !this.isCollapsed || !this.openedGroup) {
-      return;
-    }
-    const target = event.target as HTMLElement;
-    const clickedInside = this.elementRef.nativeElement.contains(target);
-    const clickedFloatingCard = target.closest('.floating-card');
-    if (!clickedInside && !clickedFloatingCard) {
-      this.openedGroup = null;
-    }
   }
 
   @HostListener('document:keydown.escape')
@@ -302,15 +161,11 @@ export class SidenavComponent implements OnInit, OnDestroy {
     if (this.isMobile && !this.isCollapsed) {
       this.toggleSidenav();
     }
-    if (this.openedGroup) {
-      this.openedGroup = null;
-    }
   }
 
   private checkScreenSize(): void {
     const width = window.innerWidth;
     this.isMobile = width < this.MOBILE_BREAKPOINT;
-    this.isTablet = width >= this.MOBILE_BREAKPOINT && width < this.TABLET_BREAKPOINT;
     if (this.isMobile) {
       this.isCollapsed = true;
     }
@@ -333,20 +188,14 @@ export class SidenavComponent implements OnInit, OnDestroy {
   private updateActiveMenu(url: string): void {
     if (this.isDashboardUrl(url)) {
       this.selectedMenu = 'dashboard';
-      if (!this.isCollapsed && !this.isMobile) {
-        this.autoOpenActiveGroup();
-      }
       return;
     }
     const urlPath = url.split('?')[0];
-    for (const group of this.allGroups) {
-      for (const item of group.items) {
+    for (const section of this.visibleSections) {
+      for (const item of section.items) {
         const itemPath = item.route.split('|')[0];
         if (urlPath.includes(itemPath)) {
           this.selectedMenu = item.route;
-          if (!this.isCollapsed && !this.isMobile) {
-            this.openedGroup = group.key;
-          }
           return;
         }
       }
@@ -355,10 +204,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
 
   private isDashboardUrl(url: string): boolean {
     const urlPath = url.split('?')[0];
-    // Only the form (no :id segment) is treated as dashboard-equivalent
-    const isOutletForm = urlPath === '/core/outlet-onboarding';
     return (
-      isOutletForm ||
       url.includes('/core/dashboard') ||
       url === '/core' ||
       url === '/' ||
@@ -366,41 +212,9 @@ export class SidenavComponent implements OnInit, OnDestroy {
     );
   }
 
-  private autoOpenActiveGroup(): void {
-    const urlPath = this.router.url.split('?')[0];
-    for (const group of this.allGroups) {
-      for (const item of group.items) {
-        const itemPath = item.route.split('|')[0];
-        if (urlPath.includes(itemPath)) {
-          this.openedGroup = group.key;
-          return;
-        }
-      }
-    }
-  }
-
   toggleSidenav(): void {
     this.isCollapsed = !this.isCollapsed;
     this.toggle.emit();
-    if (!this.isCollapsed) {
-      this.autoOpenActiveGroup();
-    } else {
-      this.openedGroup = null;
-    }
-  }
-
-  onGroupHeaderClick(event: Event, groupKey: string): void {
-    event.stopPropagation();
-    if (this.openedGroup === groupKey) {
-      this.openedGroup = null;
-      return;
-    }
-    if (this.isCollapsed && !this.isMobile) {
-      const el = event.currentTarget as HTMLElement;
-      const rect = el.getBoundingClientRect();
-      this.floatingCardTop = rect.top;
-    }
-    this.openedGroup = groupKey;
   }
 
   navigateTo(route: string, event?: Event): void {
@@ -424,10 +238,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
     this.selectedMenu = route;
     if (this.isMobile) {
       this.isCollapsed = true;
-      this.openedGroup = null;
       this.toggle.emit();
-    } else if (this.isCollapsed) {
-      this.openedGroup = null;
     }
   }
 
@@ -441,12 +252,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
     });
   }
 
-  isGroupActive(group: MenuGroup): boolean {
-    return group.items.some((item) => this.isRouteActive(item.route));
-  }
-
-  trackByGroupKey(index: number, group: MenuGroup): string {
-    return group.key;
+  trackBySectionTitle(index: number, section: MenuSection): string {
+    return section.title;
   }
 
   trackByRoute(index: number, item: MenuItem): string {

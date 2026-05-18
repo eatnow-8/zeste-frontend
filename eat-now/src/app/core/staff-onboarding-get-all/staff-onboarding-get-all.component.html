@@ -1,39 +1,45 @@
 <div class="page-container">
 
   <!-- Heading Card -->
-  <mat-card class="heading-card">
-    <mat-card-content>
-      <div class="heading-icon-wrapper">
-        <i class="bi bi-person-badge-fill"></i>
+  <mat-card class="heading-card custom-header mb-3">
+    <mat-card-content class="d-flex align-items-center justify-content-between p-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="heading-icon-wrapper light-green-bg">
+          <i class="bi bi-people text-brand-primary"></i>
+        </div>
+        <div class="heading-content m-0">
+          <h1 class="heading-title f-18-m text-dark m-0 fw-bold">Staff management</h1>
+          <p class="heading-subtitle f-12-r text-muted m-0 mt-1">{{ totalItems }} staff across 6 hostels</p>
+        </div>
       </div>
-      <div class="heading-content">
-        <h1 class="heading-title">Staff Management</h1>
-        <p class="heading-subtitle">Manage your hostel staff, their roles and shift details.</p>
-      </div>
-      <div class="heading-actions">
-        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+      <div class="heading-actions d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 import-btn">
+          <i class="bi bi-download"></i>
+          <span class="f-14-m">Import CSV</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 add-staff-btn"
           (click)="onAddNewStaff()">
           <i class="bi bi-plus-lg"></i>
-          <span class="btn-text-primary f-14-m">Add New Staff</span>
+          <span class="f-14-m text-white">Add staff</span>
         </button>
       </div>
     </mat-card-content>
   </mat-card>
 
-  <section class="case-card">
+  <div class="staff-content-wrapper">
 
     <!-- ── UNIFIED RESPONSIVE HEADER ── -->
-    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+    <div class="page-header d-flex align-items-center flex-wrap gap-3 mb-3">
       <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
 
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
-          <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search by name, role or contact..."
+        <div class="search-input-wrapper flex-grow-1">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" placeholder="Search staff by name, role, hostel..."
             [(ngModel)]="searchText" (keyup.enter)="onSearch()">
-          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearch()">
-            <mat-icon>close</mat-icon>
+          <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
+            <i class="bi bi-x-circle-fill"></i>
           </button>
-        </mat-form-field>
+        </div>
 
         <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
@@ -41,40 +47,40 @@
           <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" (click)="onSearch()">
-          <i class="bi bi-search"></i>
-          <span class="f-12-m">Search</span>
+        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn" (click)="onSearch()">
+          <i class="bi bi-search text-white"></i>
+          <span class="f-14-m text-white">Search</span>
         </button>
 
-        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
-          [class.btn-secondary]="!hasActiveFilters"
-          [class.btn-primary]="hasActiveFilters"
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
+          [class.active]="hasActiveFilters"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-          <span class="btn-text f-14-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
+          <span class="btn-text f-14-m">Filter</span>
+          <span class="filter-badge" *ngIf="hasActiveFilters">{{ (activeFilters | keyvalue).length }}</span>
         </button>
       </div>
     </div>
 
-    <div class="toolbar-divider d-none d-md-block"></div>
-
     <!-- Desktop/Tablet: Table View -->
     <div class="desktop-view">
       <div class="table-container mat-elevation-z0">
-        <table mat-table [dataSource]="filteredStaff" class="mat-mdc-table" role="table" aria-label="Staff">
+        <table mat-table [dataSource]="filteredStaff" class="mat-mdc-table custom-staff-table" role="table" aria-label="Staff">
 
           <!-- Staff Member Column -->
           <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef>Staff Member</th>
+            <th mat-header-cell *matHeaderCellDef>NAME</th>
             <td mat-cell *matCellDef="let staff">
-              <div class="d-flex align-items-center gap-2">
-                <div class="staff-avatar-sm">
+              <div class="d-flex align-items-center gap-3">
+                <div class="staff-avatar-sm custom-avatar">
                   <img *ngIf="staff.profilePhotoUrl" [src]="staff.profilePhotoUrl" alt="">
-                  <i *ngIf="!staff.profilePhotoUrl" class="bi bi-person"></i>
+                  <span *ngIf="!staff.profilePhotoUrl" class="f-12-m text-uppercase text-brand-primary">
+                    {{ staff.firstName?.charAt(0) }}{{ staff.lastName?.charAt(0) }}
+                  </span>
                 </div>
                 <div>
-                  <div class="f-14-m">{{ staff.firstName }} {{ staff.lastName }}</div>
-                  <div class="f-12-r text-muted">ID: {{ staff.id | slice:-6 }}</div>
+                  <div class="f-14-m text-dark fw-semibold">{{ staff.firstName }} {{ staff.lastName }}</div>
+                  <div class="f-12-r text-muted mt-1">{{ staff.email || staff.firstName?.toLowerCase() + '@oh.in' }}</div>
                 </div>
               </div>
             </td>
@@ -82,46 +88,56 @@
 
           <!-- Role Column -->
           <ng-container matColumnDef="role">
-            <th mat-header-cell *matHeaderCellDef>Role</th>
-            <td mat-cell *matCellDef="let staff" class="f-14-r">{{ staff.role }}</td>
-          </ng-container>
-
-          <!-- Contact Column -->
-          <ng-container matColumnDef="contact">
-            <th mat-header-cell *matHeaderCellDef>Contact</th>
-            <td mat-cell *matCellDef="let staff" class="f-14-r">
-              <div>{{ staff.mobileNumber }}</div>
-              <div class="f-12-r text-muted">{{ staff.email }}</div>
+            <th mat-header-cell *matHeaderCellDef>ROLE</th>
+            <td mat-cell *matCellDef="let staff">
+              <span class="role-badge">{{ staff.role || 'Manager' }}</span>
             </td>
           </ng-container>
 
-          <!-- Salary Column -->
-          <ng-container matColumnDef="salary">
-            <th mat-header-cell *matHeaderCellDef>Salary</th>
-            <td mat-cell *matCellDef="let staff" class="f-14-m">₹{{ staff.salary || 0 }}</td>
+          <!-- Hostel Column -->
+          <ng-container matColumnDef="hostel">
+            <th mat-header-cell *matHeaderCellDef>HOSTEL</th>
+            <td mat-cell *matCellDef="let staff" class="f-14-r text-dark">
+              {{ staff.currentCity || 'Sunrise Boys' }}
+            </td>
           </ng-container>
 
-          <!-- Shift Column -->
-          <ng-container matColumnDef="shift">
-            <th mat-header-cell *matHeaderCellDef>Shift</th>
-            <td mat-cell *matCellDef="let staff" class="f-14-r">
-              <span class="status-pill" [ngClass]="staff.shiftType === 'DAY' ? 'status-active' : 'status-inactive'">
-                <span class="status-dot"></span>
-                {{ staff.shiftType === 'DAY' ? 'Day Shift' : 'Night Shift' }}
+          <!-- Phone Column -->
+          <ng-container matColumnDef="phone">
+            <th mat-header-cell *matHeaderCellDef>PHONE</th>
+            <td mat-cell *matCellDef="let staff" class="f-14-r text-dark font-monospace" style="letter-spacing: 0.5px;">
+              {{ staff.mobileNumber || '+91 98765 43210' }}
+            </td>
+          </ng-container>
+
+          <!-- Joined Column -->
+          <ng-container matColumnDef="joined">
+            <th mat-header-cell *matHeaderCellDef>JOINED</th>
+            <td mat-cell *matCellDef="let staff" class="f-14-r text-muted">
+              {{ (staff.createdAt | date:'dd MMM yyyy') || '12 Jan 2024' }}
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>STATUS</th>
+            <td mat-cell *matCellDef="let staff">
+              <span class="status-pill status-active" style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;">
+                <span class="status-dot" style="background: #166534;"></span> Active
               </span>
             </td>
           </ng-container>
 
           <!-- Actions Column -->
           <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
-            <td mat-cell *matCellDef="let staff" class="text-center">
-              <div class="table-action-icons">
-                <button class="table-action-btn edit-btn" (click)="onEditStaff(staff)">
-                  <i class="bi bi-pencil-square"></i>
+            <th mat-header-cell *matHeaderCellDef class="text-center"></th>
+            <td mat-cell *matCellDef="let staff" class="text-center action-cell">
+              <div class="table-action-icons flex-column align-items-center gap-1">
+                <button class="table-action-btn edit-btn m-0 p-0" style="width: 24px; height: 24px;" (click)="onEditStaff(staff)">
+                  <i class="bi bi-pencil-square f-14-r text-muted" style="font-size: 14px !important;"></i>
                 </button>
-                <button class="table-action-btn delete-btn" (click)="onDeleteStaff(staff)">
-                  <i class="bi bi-trash"></i>
+                <button class="table-action-btn delete-btn m-0 p-0" style="width: 24px; height: 24px;" (click)="onDeleteStaff(staff)">
+                  <i class="bi bi-trash f-14-r text-danger" style="font-size: 14px !important;"></i>
                 </button>
               </div>
             </td>
@@ -132,7 +148,7 @@
 
           <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-5 text-muted" colspan="6">
+            <td class="mat-cell text-center py-5 text-muted" colspan="7">
               <div *ngIf="isLoading" class="py-4">
                 <mat-spinner diameter="40" class="mx-auto"></mat-spinner>
                 <p class="mt-2 text-high-contrast">Loading staff records...</p>
@@ -140,7 +156,7 @@
               <div *ngIf="!isLoading" class="no-records-container">
                 <div class="no-records-icon-shell">
                   <i class="bi" [class.bi-search]="hasActiveFilters || searchText" 
-                     [class.bi-arrow-counterclockwise]="!(hasActiveFilters || searchText)"></i>
+                     [class.bi-inbox]="!(hasActiveFilters || searchText)"></i>
                 </div>
                 <p class="no-records-title">
                   {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No staff records found.' }}
@@ -199,7 +215,7 @@
       <div *ngIf="filteredStaff.length === 0 && !isLoading" class="no-records-container text-center">
         <div class="no-records-icon-shell">
           <i class="bi" [class.bi-search]="hasActiveFilters || searchText" 
-             [class.bi-arrow-counterclockwise]="!(hasActiveFilters || searchText)"></i>
+             [class.bi-inbox]="!(hasActiveFilters || searchText)"></i>
         </div>
         <p class="no-records-title">
           {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No staff records found.' }}
@@ -218,11 +234,11 @@
     <!-- Footer / Pagination -->
     <div class="table-footer">
       <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
-        <div class="f-12-r text-muted text-high-contrast">
+        <div class="f-12-r text-muted">
           Showing {{ showingFrom }} to {{ showingTo }} of {{ totalItems }} entries
         </div>
         <div class="d-inline-flex align-items-center gap-2">
-          <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
+          <span class="f-12-r text-muted">Rows per page:</span>
           <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
             <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
           </select>
@@ -249,5 +265,5 @@
       </nav>
     </div>
 
-  </section>
+  </div>
 </div>

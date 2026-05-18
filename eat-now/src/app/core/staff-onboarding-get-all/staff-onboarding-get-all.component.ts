@@ -13,6 +13,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { SelectionModel } from '@angular/cdk/collections';
 import { StaffService, StaffMember } from '../staff-onboarding/services/staff.service';
 import { ApiService } from '../../common-library/services/api.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
@@ -40,7 +42,8 @@ import {
     MatProgressSpinnerModule,
     MatDialogModule,
     MatFormFieldModule,
-    MatInputModule
+    MatInputModule,
+    MatCheckboxModule
   ]
 })
 export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
@@ -70,7 +73,8 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
   public staffRecords: StaffMember[] = [];
   public totalRecords = 0;
   public isLoading = false;
-  public displayedColumns: string[] = ['name', 'role', 'contact', 'salary', 'shift', 'actions'];
+  public displayedColumns: string[] = ['name', 'role', 'hostel', 'phone', 'joined', 'status', 'actions'];
+  public selection = new SelectionModel<StaffMember>(true, []);
 
   constructor(
     private staffService: StaffService,
@@ -251,6 +255,22 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
 
   trackByStaffId(_: number, staff: StaffMember): string {
     return staff.id || '';
+  }
+
+  /* -------------------  Selection  ------------------- */
+
+  isAllSelected() {
+    const numSelected = this.selection.selected.length;
+    const numRows = this.staffRecords.length;
+    return numSelected === numRows && numRows > 0;
+  }
+
+  toggleAllRows() {
+    if (this.isAllSelected()) {
+      this.selection.clear();
+      return;
+    }
+    this.selection.select(...this.staffRecords);
   }
 
   /* -------------------  Navigation / CRUD  ------------------- */

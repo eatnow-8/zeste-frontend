@@ -118,14 +118,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
   };
 
   // ========================================
-  // REVENUE OVERVIEW DONUT
+  // BED OCCUPANCY DONUT
   // ========================================
   overviewChartType = 'doughnut' as const;
   overviewChartData: ChartData<'doughnut'> = {
-    labels: ['Full Paid', 'Partial', 'Overdue'],
+    labels: ['Occupied', 'Reserved', 'Vacant'],
     datasets: [{
-      data: [86, 44, 12],
-      backgroundColor: ['#0E9177', '#002B61', '#E11D48'], // Replaced #3B82F6 with brand primary #002B61
+      data: [186, 6, 6],
+      backgroundColor: ['#0F766E', '#F59E0B', '#E5E7EB'],
       borderWidth: 0,
       hoverOffset: 4
     }]
@@ -139,32 +139,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
   };
 
   // ========================================
-  // MONTHLY OCCUPANCY ANALYSIS (Stacked Bar)
+  // REVENUE COLLECTED (Simple Bar)
   // ========================================
   projectStatsChartType = 'bar' as const;
   projectStatsChartData: ChartData<'bar'> = {
-    labels: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan'],
+    labels: ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'],
     datasets: [
       {
-        label: 'Vacant',
-        data: [14, 12, 10, 15, 8, 11],
-        backgroundColor: '#E11D48',
+        label: 'Revenue',
+        data: [380, 420, 390, 450, 480, 500],
+        backgroundColor: [
+          '#0F766E', // Nov
+          '#0F766E', // Dec
+          '#0F766E', // Jan
+          '#0F766E', // Feb
+          '#0F766E', // Mar
+          '#F59E0B'  // Apr (Latest)
+        ],
         borderRadius: 4,
-        barThickness: 12
-      },
-      {
-        label: 'Occupied',
-        data: [52, 55, 60, 50, 65, 58],
-        backgroundColor: '#0E9177',
-        borderRadius: 4,
-        barThickness: 12
-      },
-      {
-        label: 'Cleaning',
-        data: [28, 30, 25, 32, 22, 26],
-        backgroundColor: '#002B61', // Replaced #3B82F6 with brand primary #002B61
-        borderRadius: 4,
-        barThickness: 12
+        barThickness: 32
       }
     ]
   };
@@ -174,19 +167,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        display: true,
-        position: 'bottom',
-        labels: { usePointStyle: true, font: { size: 10 }, padding: 15 }
+        display: false
       }
     },
     scales: {
       x: {
-        stacked: true,
         grid: { display: false },
         ticks: { color: 'rgba(148, 163, 184, 0.7)', font: { size: 11 } }
       },
       y: {
-        stacked: true,
         grid: { color: 'rgba(148, 163, 184, 0.1)' },
         beginAtZero: true,
         ticks: { color: 'rgba(148, 163, 184, 0.7)', font: { size: 11 } }
@@ -317,15 +306,35 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private syncChartColors(): void {
     const brandColor = this.themeService.getState().color;
-    if (brandColor) {
-      // Update doughnut chart
-      this.overviewChartData.datasets[0].backgroundColor = ['#0E9177', brandColor, '#E11D48'];
+    const accentColor = '#F59E0B'; // Amber accent from theme
+    const grayColor = '#E5E7EB';   // Gray from theme
 
-      // Update bar chart
-      if (this.projectStatsChartData.datasets[2]) {
-        this.projectStatsChartData.datasets[2].backgroundColor = brandColor;
+    if (brandColor) {
+      // Update line charts
+      this.issuedCardsChartData.datasets[0].borderColor = brandColor;
+      this.issuedCardsChartData.datasets[0].backgroundColor = `rgba(${this.hexToRgb(brandColor)}, 0.1)`;
+      
+      this.reportsChartData.datasets[0].borderColor = brandColor;
+      this.reportsChartData.datasets[0].backgroundColor = `rgba(${this.hexToRgb(brandColor)}, 0.1)`;
+      this.reportsChartData.datasets[0].pointBackgroundColor = brandColor;
+
+      // Update doughnut chart (Bed Occupancy)
+      this.overviewChartData.datasets[0].backgroundColor = [brandColor, accentColor, grayColor];
+
+      // Update bar chart (Revenue Collected)
+      if (this.projectStatsChartData.datasets[0]) {
+        this.projectStatsChartData.datasets[0].backgroundColor = [
+          brandColor, brandColor, brandColor, brandColor, brandColor, accentColor
+        ];
       }
     }
+  }
+
+  private hexToRgb(hex: string): string {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `${r}, ${g}, ${b}`;
   }
 
   trackByIndex(index: number): number {

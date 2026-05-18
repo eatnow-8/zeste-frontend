@@ -18,7 +18,7 @@ export class ThemeService {
 
   private state: ThemeState = {
     mode: 'light',
-    color: '#002B61', // Changed default to brand Navy
+    color: '#0F766E', // Changed default to brand Teal to match dashboard design
     fontFamily: 'Poppins',
     _initialized: false
   };
@@ -43,9 +43,9 @@ export class ThemeService {
       const f = localStorage.getItem(this.FONT_KEY);
       if (m === 'light' || m === 'dark') this.state.mode = m;
       if (b) {
-        // Migrate old purple users to brand Navy
-        if (b === '#8A4A9F') {
-          this.state.color = '#002B61';
+        // Migrate old users to brand Teal
+        if (b === '#8A4A9F' || b === '#002B61') {
+          this.state.color = '#0F766E';
         } else {
           this.state.color = b;
         }
@@ -53,10 +53,10 @@ export class ThemeService {
       if (f) this.state.fontFamily = f;
     }
 
-    // Double check color migration for any variations of purple/indigo
-    const oldPurples = ['#8A4A9F', '#8B5CF6', '#7E3AF2', '#6366F1', '#4F46E5', '#7C3AED'];
-    if (this.state.color && oldPurples.includes(this.state.color.toUpperCase())) {
-      this.state.color = '#002B61';
+    // Double check color migration for any variations of purple/indigo or navy
+    const oldColors = ['#8A4A9F', '#8B5CF6', '#7E3AF2', '#6366F1', '#4F46E5', '#7C3AED', '#002B61'];
+    if (this.state.color && oldColors.includes(this.state.color.toUpperCase())) {
+      this.state.color = '#0F766E';
     }
 
     // Apply on service creation so app looks correct before user toggles

@@ -182,14 +182,17 @@
     .page-link {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      padding: 8px 16px;
+      padding: 0 12px !important;
+      min-width: 38px;
+      height: 38px;
       font-size: 13px;
       font-weight: 600;
       color: var(--text-color);
       background: var(--card-background);
       border: 1px solid var(--card-border);
-      border-radius: 4px;
+      border-radius: 6px !important;
       transition: all 0.2s;
       cursor: pointer;
       text-decoration: none;
@@ -215,9 +218,9 @@
 .rows-per-page, .custom-page-select {
   min-width: 72px;
   color: var(--text-color);
-  background: var(--background);
-  border: 1.5px solid var(--card-border);
-  border-radius: 4px;
+  background: var(--white) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: 8px !important;
   padding: 6px 10px;
   font-size: 0.875rem;
 }
@@ -261,7 +264,7 @@
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
-      border-radius: 4px !important;
+      border-radius: 6px !important;
       font-size: 16px !important;
       border: 1px solid var(--card-border) !important;
       background: var(--card-background) !important;
@@ -392,5 +395,405 @@
   &.delete-btn {
     color: #ef4444 !important; /* Proper Bootstrap red */
     &:hover { background: #fef2f2 !important; transform: scale(1.1); }
+  }
+}
+
+/* ---------------------------------------------------------------
+   GLOBAL TABLE STYLING PARITY WITH STAFF ONBOARDING
+--------------------------------------------------------------- */
+
+/* Table container styling */
+.table-container {
+  border-radius: 6px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--card-border) !important;
+  box-shadow: none !important;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+/* Material Data Table global styling */
+::ng-deep .mat-mdc-table, 
+::ng-deep .mat-table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  width: 100% !important;
+  border: none !important;
+
+  thead,
+  .mat-mdc-header-row,
+  .mdc-data-table__header-row {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+  }
+
+  thead th,
+  thead tr th,
+  .mat-mdc-header-cell,
+  .mdc-data-table__header-cell {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+    color: #64748b !important;
+    font-weight: 600 !important;
+    font-size: 11px !important;
+    letter-spacing: 0.5px !important;
+    border-bottom: 1px solid var(--card-border) !important;
+    border-top: none !important;
+    border-left: none !important;
+gap: 6px !important;
+
+    /* Hide numbered page buttons */
+    .page-item:not(:first-child):not(:last-child) {
+      display: none !important;
+    }
+
+    /* Hide "Previous" / "Next" text — arrows only */
+    .prev-next-text { display: none !important; }
+
+    /* Style prev/next as square icon buttons */
+    .page-item:first-child .page-link,
+    .page-item:last-child .page-link {
+      width: 40px !important;
+      height: 40px !important;
+      padding: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border-radius: 6px !important;
+      font-size: 16px !important;
+      border: 1px solid var(--card-border) !important;
+      background: var(--card-background) !important;
+      color: var(--text-color) !important;
+    }
+
+    .page-item.disabled .page-link {
+      opacity: 0.4 !important;
+      cursor: not-allowed !important;
+    }
+  }
+
+  .rows-per-page {
+    padding: 4px 8px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* Mobile card styles for common table */
+@media (max-width: 1024px) {
+  .mobile-card {
+    background: var(--card-background);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease;
+
+    &:last-child { margin-bottom: 0; }
+    &:active { box-shadow: var(--shadow-sm); }
+  }
+
+  .mobile-card-header {
+    margin-bottom: 10px;
+
+    .mobile-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-color);
+    }
+  }
+
+  .mobile-card-body {
+    border-top: 1px dashed var(--card-border);
+    padding-top: 10px;
+    margin-top: 10px;
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 6px;
+
+      &:last-child { margin-bottom: 0; }
+    }
+
+    .info-label {
+      color: var(--text-muted);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .info-value {
+      text-align: right;
+      color: var(--text-color);
+      word-break: break-word;
+    }
+  }
+
+  .mobile-card-footer {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--card-border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      background: var(--card-background);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:active { transform: scale(0.95); }
+    }
+  }
+}
+
+/* Table Actions (Icons) */
+.table-action-icons, .action-icons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  .bi-trash { color: var(--status-error-color); }
+}
+
+.table-action-btn, .action-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none !important;
+  background: transparent !important;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  i, .bi { font-size: 19px !important; } /* Slightly larger icons as in Image 5 */
+
+  &.edit-btn {
+    color: var(--brand-secondary) !important;
+    &:hover { background: var(--brand-secondary-light) !important; transform: scale(1.1); }
+  }
+
+  &.delete-btn {
+    color: #ef4444 !important; /* Proper Bootstrap red */
+    &:hover { background: #fef2f2 !important; transform: scale(1.1); }
+  }
+}
+
+/* ---------------------------------------------------------------
+   GLOBAL TABLE STYLING PARITY WITH STAFF ONBOARDING
+--------------------------------------------------------------- */
+
+/* Table container styling */
+.table-container {
+  border-radius: 6px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--card-border) !important;
+  box-shadow: none !important;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+/* Material Data Table global styling */
+::ng-deep .mat-mdc-table, 
+::ng-deep .mat-table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  width: 100% !important;
+  border: none !important;
+
+  thead,
+  .mat-mdc-header-row,
+  .mdc-data-table__header-row {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+  }
+
+  thead th,
+  thead tr th,
+  .mat-mdc-header-cell,
+  .mdc-data-table__header-cell {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+    color: #64748b !important;
+    font-weight: 600 !important;
+    font-size: 11px !important;
+    letter-spacing: 0.5px !important;
+    border-bottom: 1px solid var(--card-border) !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    padding: 12px 16px !important;
+    text-transform: uppercase !important;
+  }
+
+  tbody td,
+  .mat-mdc-cell,
+  .mdc-data-table__cell {
+    border-bottom: 1px solid var(--card-border) !important;
+    padding-top: 16px !important;
+    padding-bottom: 16px !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    color: var(--text-color) !important;
+    font-size: 14px !important;
+    vertical-align: middle !important;
+  }
+
+  .table-row-hover,
+  .mat-mdc-row,
+  .mdc-data-table__row {
+    background: var(--card-background) !important;
+    transition: background 0.15s ease-in-out !important;
+
+    &:hover {
+      background-color: #f8fafc !important;
+    }
+  }
+}
+
+/* Table Footer overrides */
+.table-footer {
+  border-top: none !important;
+  background: transparent !important;
+  padding-top: 24px !important;
+}
+
+/* Button Parity styling */
+.btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+  transition: all 0.2s !important;
+  height: 44px !important;
+  padding: 0 16px !important;
+  box-sizing: border-box !important;
+
+  &.btn-sm {
+    height: 38px !important;
+    font-size: 13px !important;
+    padding: 0 14px !important;
+  }
+}
+
+.search-box, 
+.search-input-wrapper {
+  border-radius: 6px !important;
+  height: 44px !important;
+  box-sizing: border-box !important;
+  
+  input {
+    height: 100% !important;
+    font-size: 14px !important;
+  }
+}
+
+/* Heading icon wrapper global overrides for exact teal match */
+.heading-icon-wrapper,
+.light-green-bg,
+.icon-box,
+.heading-icon-wrapper.light-green-bg,
+.custom-header .light-green-bg {
+  background-color: var(--heading-icon-bg) !important;
+  background: var(--heading-icon-bg) !important;
+  border-radius: var(--oh-radius-xl) !important;
+  width: 48px !important;
+  height: 48px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+
+  i, .bi {
+    font-size: 24px !important;
+    color: var(--heading-icon-color) !important;
+  }
+}
+
+/* Global Page Header and search actions alignment fixes */
+.page-header-actions,
+.page-header {
+  display: flex !important;
+  align-items: center !important;
+  
+  .btn,
+  .btn.btn-sm,
+  .btn-sm,
+  .search-btn,
+  .filter-btn,
+  .reset-btn,
+  .btn-secondary,
+  .btn-primary,
+  .btn-outline-secondary {
+    height: 44px !important;
+    font-size: 14px !important;
+    border-radius: 6px !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    align-self: center !important;
+    margin: 0 !important;
+  }
+}
+
+/* Page size select dropdown styling (exact match to image) */
+.table-footer,
+.pagination-container,
+::ng-deep .table-footer {
+  .rows-per-page,
+  select.rows-per-page {
+    height: 38px !important;
+    width: 68px !important;
+    padding: 0 24px 0 12px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    background-color: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    outline: none !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    vertical-align: middle !important;
+    transition: all 0.2s ease !important;
+
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 8px center !important;
+    background-size: 12px !important;
+
+    &:hover {
+      border-color: #94a3b8 !important;
+      background-color: #f8fafc !important;
+    }
+
+    &:focus {
+      border-color: var(--brand-primary) !important;
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.1) !important;
+    }
   }
 }

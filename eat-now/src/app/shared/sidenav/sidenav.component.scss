@@ -1,67 +1,21 @@
 // ===== Variables =====
 $sidenav-width: 260px;
-$sidenav-width-tablet: 240px;
-$collapsed-width: 72px;
+$collapsed-width: 80px;
 $mobile-sidenav-width: 280px;
-$primary-color: var(--brand-primary);
-$active-bg: var(--brand-secondary-light);
-$active-text: var(--brand-secondary-dark);
-$hover-bg: var(--surface-hover);
-$border-color: var(--card-border);
-$text-primary: var(--text-color);
-$text-secondary: var(--text-secondary);
-$text-muted: var(--text-muted);
+$primary-teal: #0F766E;
+$active-bg: rgba(15, 118, 110, 0.05);
+$text-gray: #64748B;
+$text-light-gray: #94A3B8;
 $transition-speed: 0.3s;
-$transition-fast: 0.2s;
-
-// ===== Breakpoints =====
-$mobile-breakpoint: 768px;
-$tablet-breakpoint: 1024px;
-$desktop-breakpoint: 1280px;
-
-// ===== Mixins =====
-@mixin flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-@mixin flex-align {
-  display: flex;
-  align-items: center;
-}
-
-@mixin transition($props: all) {
-  transition: $props $transition-speed ease;
-}
 
 @mixin mobile {
-  @media (max-width: #{$mobile-breakpoint - 1px}) {
+  @media (max-width: 767px) {
     @content;
   }
 }
 
-@mixin tablet {
-  @media (min-width: $mobile-breakpoint) and (max-width: #{$tablet-breakpoint - 1px}) {
-    @content;
-  }
-}
-
-@mixin desktop {
-  @media (min-width: $tablet-breakpoint) {
-    @content;
-  }
-}
-
-@mixin large-desktop {
-  @media (min-width: $desktop-breakpoint) {
-    @content;
-  }
-}
-
-// ===== Base Styles =====
 .sidenav-wrapper {
-  font-family: var(--font-family);
+  font-family: 'Inter', 'Poppins', sans-serif;
   position: relative;
 }
 
@@ -70,24 +24,17 @@ $desktop-breakpoint: 1280px;
   left: 0;
   top: 0;
   height: 100vh;
-  height: 100dvh;
   width: $sidenav-width;
-  background: var(--sidenav-bg);
-  border-right: 1px solid $border-color;
+  background: #ffffff;
+  border-right: 1px solid #f1f5f9;
   transition: width $transition-speed ease, transform $transition-speed ease;
   z-index: 1000;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 
-  @include tablet {
-    width: $sidenav-width-tablet;
-  }
-
   &.collapsed {
     width: $collapsed-width;
-    overflow: visible;
-
     @include mobile {
       width: $mobile-sidenav-width;
     }
@@ -96,631 +43,223 @@ $desktop-breakpoint: 1280px;
   @include mobile {
     width: $mobile-sidenav-width;
     transform: translateX(-100%);
-    box-shadow: none;
-
     &.mobile-open {
       transform: translateX(0);
-      box-shadow: var(--shadow-lg);
-    }
-
-    &.mobile-closed {
-      transform: translateX(-100%);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
     }
   }
 }
 
 // ===== Logo Section =====
 .logo-section {
-  height: 64px;
-  min-height: 64px;
-  padding: 0 16px;
-  @include flex-align;
-  gap: 12px;
-  background: var(--sidenav-bg);
-  flex-shrink: 0;
+  height: 80px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 
-  @include mobile {
-    padding: 0 16px;
-    justify-content: space-between;
-  }
+  .logo-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 
-  .logo-img {
-    height: 34px;
-    width: auto;
-    max-width: 200px;
-    margin-top: 8px;
-    object-fit: contain;
-    @include transition(all);
-
-    @include mobile {
-      height: 28px;
-      margin-top: 4px;
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: $primary-teal;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+      box-shadow: 0 4px 6px -1px rgba(15, 118, 110, 0.2);
     }
-  }
 
-  .logo-text {
-    font-weight: 800;
-    font-size: 18px;
-    color: var(--brand-primary);
-    letter-spacing: 1px;
-    white-space: nowrap;
-
-    @include mobile {
-      font-size: 16px;
+    .logo-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1e293b;
+      letter-spacing: -0.5px;
+      
+      .hostel {
+        color: $primary-teal;
+      }
     }
   }
 }
 
 .mobile-close-btn {
-  @include flex-center;
-  width: 36px;
-  height: 36px;
   border: none;
   background: transparent;
-  border-radius: 8px;
+  color: $text-gray;
+  font-size: 24px;
   cursor: pointer;
-  color: $text-secondary;
-  @include transition;
-  margin-left: auto;
-
-  &:hover {
-    background: $hover-bg;
-    color: $primary-color;
-  }
-
-  i {
-    font-size: 20px;
-  }
 }
 
 // ===== Menu Container =====
 .menu-container {
   flex: 1;
   overflow-y: auto;
-  overflow-x: visible;
-  padding: 12px 0;
-  // hide scrollbar but keep scrolling
-  scrollbar-width: none; // Firefox
-  -ms-overflow-style: none; // IE / Edge legacy
-
+  padding: 12px 16px;
+  
   &::-webkit-scrollbar {
     width: 0;
-    height: 0;
-    background: transparent; // Chrome, Safari, Edge
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: transparent;
-  }
-
-  @include mobile {
-    padding: 8px 0;
-    -webkit-overflow-scrolling: touch;
   }
 }
 
-// ===== Section Title =====
+// ===== Section & Menu Item =====
+.section {
+  margin-top: 24px;
+}
+
 .section-title {
   display: block;
-  padding: 0 20px;
-  margin: 16px 0 8px;
+  padding: 0 12px;
+  margin-bottom: 8px;
   font-size: 11px;
   font-weight: 700;
-  color: $text-secondary;
+  color: $text-light-gray;
   text-transform: uppercase;
-  letter-spacing: 1px;
-
-  @include mobile {
-    padding: 0 16px;
-    margin: 12px 0 6px;
-    font-size: 10px;
-  }
+  letter-spacing: 0.8px;
 }
 
-// ===== Horizontal divider between top-level items =====
-.menu-divider {
-  height: 1px;
-  background: $border-color;
-  margin: 8px 16px 0;
-  border-radius: 9999px;
-  flex-shrink: 0;
-
-  @include mobile {
-    margin: 8px 16px 0;
-  }
-}
-
-// ===== Base Menu Item Styles =====
-.menu-item,
-.dashboard-item,
-.group-header {
+.menu-item {
   height: 44px;
-  @include flex-align;
-  margin: 0 8px;
-  border-radius: 8px;
-  cursor: pointer;
-  @include transition;
-  -webkit-tap-highlight-color: transparent;
-
-  i:first-child {
-    font-size: 18px;
-    width: 24px;
-    min-width: 24px;
-    text-align: center;
-    flex-shrink: 0;
-  }
-
-  @include mobile {
-    height: 48px;
-    margin: 0 8px;
-  }
-}
-
-// ===== Menu Items =====
-.menu-item,
-.dashboard-item {
-  padding: 0 16px;
+  display: flex;
+  align-items: center;
   gap: 12px;
-  color: $text-primary;
+  padding: 0 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  color: $text-gray;
+  cursor: pointer;
+  transition: all 0.2s ease;
 
   i {
-    color: $text-muted;
+    font-size: 18px;
+    color: inherit;
   }
 
   span {
     font-size: 14px;
     font-weight: 500;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   &:hover {
-    background: var(--surface-hover);
-    color: $primary-color;
-
-    i {
-      color: $primary-color;
-    }
-  }
-
-  &:active {
-    transform: scale(0.98);
+    background: #f8fafc;
+    color: #1e293b;
   }
 
   &.active {
-    background-color: var(--brand-secondary-light) !important;
-    color: var(--brand-secondary-dark) !important;
+    background: $active-bg;
+    color: $primary-teal;
     font-weight: 600;
-
-    i {
-      color: var(--brand-secondary-dark) !important;
-    }
   }
 }
 
-// ===== Group Header =====
-.group-header {
-  padding: 0 16px;
-  justify-content: space-between;
-  background: transparent;
-  position: relative;
+// ===== Footer (Plan Card) =====
+.sidenav-footer {
+  padding: 20px 16px;
+  border-top: 1px solid #f1f5f9;
 
-  .header-left {
-    @include flex-align;
+  .plan-card {
+    background: #f0fdfa;
+    border: 1px solid #ccfbf1;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
     gap: 12px;
-    min-width: 0;
-    flex: 1;
-  }
 
-  i:first-child {
-    color: $text-muted;
-  }
+    .plan-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
 
-  span {
-    font-size: 14px;
-    font-weight: 500;
-    color: $text-primary;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .chevron {
-    font-size: 14px;
-    color: $text-muted;
-    transition: transform $transition-speed ease;
-    flex-shrink: 0;
-
-    &.rotated {
-      transform: rotate(180deg);
-    }
-  }
-
-  &:hover {
-    background: var(--surface-hover);
-  }
-
-  &.open {
-    background: var(--surface-active);
-
-    span,
-    i:first-child,
-    .chevron {
-      color: $active-text;
-    }
-  }
-}
-
-// ===== Collapsible Group =====
-.collapsible-group {
-  position: relative;
-  overflow: visible;
-}
-
-// ===== Submenu (Expanded State) =====
-.submenu {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.35s ease;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-
-  &.open {
-    max-height: 500px;
-  }
-
-  .submenu-item {
-    height: 40px;
-    padding: 0 16px 0 24px;
-    @include flex-align;
-    cursor: pointer;
-    position: relative;
-    @include transition;
-    margin: 0 8px;
-    border-radius: 6px;
-    -webkit-tap-highlight-color: transparent;
-
-    @include mobile {
-      height: 44px;
-      padding: 0 16px 0 20px;
-    }
-
-    .line {
-      position: absolute;
-      left: 24px;
-      top: 50%;
-      transform: translateY(-50%);
-      height: 2px;
-      background: $border-color;
-      width: 8px;
-      @include transition;
-      border-radius: 1px;
-
-      @include mobile {
-        left: 20px;
-      }
-    }
-
-    .label {
-      font-size: 13px;
-      font-weight: 500;
-      color: $text-secondary;
-      margin-left: 20px;
-      @include transition;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-
-      @include mobile {
+      .plan-name {
         font-size: 14px;
-        margin-left: 18px;
+        font-weight: 700;
+        color: $primary-teal;
+      }
+
+      .plan-usage {
+        font-size: 12px;
+        color: $text-gray;
       }
     }
 
-    &:hover {
-      background: var(--surface-hover);
+    .progress-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      overflow: hidden;
 
-      .line {
-        width: 24px;
-        background: $active-text;
-      }
-
-      .label {
-        margin-left: 36px;
-        color: $active-text;
-
-        @include mobile {
-          margin-left: 32px;
-        }
+      .progress-fill {
+        height: 100%;
+        background: $primary-teal;
+        border-radius: 3px;
       }
     }
 
-    &:active {
-      transform: scale(0.98);
-    }
-
-    &.active {
-      background: $active-bg;
-
-      .line {
-        width: 28px;
-        background: $active-text;
-      }
-
-      .label {
-        margin-left: 40px;
-        color: $active-text;
-        font-weight: 600;
-
-        @include mobile {
-          margin-left: 36px;
-        }
-      }
-    }
-  }
-}
-
-// ===== Floating Card (Collapsed Desktop Only) =====
-.floating-card {
-  position: fixed;
-  // bring card right next to collapsed sidenav (no white gap)
-  left: $collapsed-width - 1px;
-  min-width: 200px;
-  max-width: 280px;
-  background: var(--card-background);
-  border-radius: 8px;
-  box-shadow: var(--shadow-lg);
-  border: 1px solid $border-color;
-  z-index: 9999;
-  padding: 8px 0;
-  animation: fadeIn 0.15s ease;
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateX(-8px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  .floating-card-title {
-    padding: 8px 16px 12px;
-    font-size: 13px;
-    font-weight: 700;
-    color: $text-secondary;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    border-bottom: 1px solid $border-color;
-  }
-
-  .floating-card-menu {
-    list-style: none;
-    padding: 8px 0;
-    margin: 0;
-  }
-
-  .floating-card-item {
-    padding: 10px 16px;
-    font-size: 14px;
-    color: $text-primary;
-    font-weight: 500;
-    cursor: pointer;
-    white-space: nowrap;
-    @include transition;
-
-    &:hover {
-      background: $hover-bg;
-      color: $primary-color;
-      padding-left: 20px;
-    }
-
-    &.active {
-      background: $active-bg;
-      color: $active-text;
+    .upgrade-btn {
+      height: 36px;
+      background: $primary-teal;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
       font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+
+      &:hover {
+        opacity: 0.9;
+      }
     }
-  }
-}
-
-// ===== Hide Floating Card When Expanded =====
-.sidenav:not(.collapsed) .floating-card {
-  display: none;
-}
-
-// ===== Misc Section =====
-.misc-section {
-  margin-top: 24px;
-
-  @include mobile {
-    margin-top: 16px;
   }
 }
 
 // ===== Collapse Toggle =====
 .collapse-toggle {
-  height: 52px;
-  min-height: 52px;
-  @include flex-center;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid #f1f5f9;
+  color: $text-light-gray;
   cursor: pointer;
-  color: $text-muted;
-  border-top: 1px solid $border-color;
-  flex-shrink: 0;
-  @include transition;
-
+  
   &:hover {
-    background: $hover-bg;
-    color: $primary-color;
-  }
-
-  i {
-    font-size: 18px;
-  }
-
-  @include mobile {
-    display: none;
+    color: $primary-teal;
   }
 }
 
-// ===== Mobile Hamburger =====
-.mobile-hamburger {
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: 1001;
-  @include flex-center;
-  width: 44px;
-  height: 44px;
-  background: var(--card-background);
-  border: 1px solid $border-color;
-  border-radius: 10px;
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  @include transition;
-  -webkit-tap-highlight-color: transparent;
-
-  &:hover {
-    background: $hover-bg;
-  }
-
-  &:active {
-    transform: scale(0.95);
-  }
-
-  i {
-    font-size: 22px;
-    color: $text-primary;
-  }
-
-  @include tablet {
-    display: none;
-  }
-
-  @include desktop {
-    display: none;
-  }
-}
-
-// ===== Overlay (Mobile Only) =====
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--overlay-bg);
-  z-index: 999;
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  animation: overlayFadeIn 0.2s ease;
-  -webkit-tap-highlight-color: transparent;
-
-  @keyframes overlayFadeIn {
-    from {
-      opacity: 0;
-    }
-
-    to {
-      opacity: 1;
-    }
-  }
-}
-
-// ===== Collapsed State (Desktop/Tablet) =====
+// ===== Collapsed State Adjustments =====
 .sidenav.collapsed {
-  @include tablet {
-    width: $collapsed-width;
-  }
-
-  @include desktop {
-    width: $collapsed-width;
-  }
-
-  .logo-text,
-  .section-title,
-  .menu-item span,
-  .group-header span,
-  .chevron {
-    @include tablet {
-      display: none !important;
-    }
-
-    @include desktop {
-      display: none !important;
-    }
-  }
-
-  .menu-item,
-  .dashboard-item,
-  .group-header {
-    @include tablet {
-      justify-content: center;
-      padding: 0;
-      margin: 4px 8px;
-
-      .header-left {
-        justify-content: center;
-        gap: 0;
-      }
-    }
-
-    @include desktop {
-      justify-content: center;
-      padding: 0;
-      margin: 4px 8px;
-
-      .header-left {
-        justify-content: center;
-        gap: 0;
-      }
-    }
-  }
-
-  .collapsible-group {
-    overflow: visible;
-  }
-
-  .menu-container {
-    overflow-x: visible;
+  .logo-text, .section-title, .menu-item span, .sidenav-footer {
+    display: none;
   }
 
   .logo-section {
+    padding: 0;
     justify-content: center;
-    padding: 0 8px;
-
-    .logo-img {
-      width: 56px;
-      height: 56px;
-      margin-top: 4px;
-    }
   }
 
-  // No line above toggle in collapsed state
-  .collapse-toggle {
-    border-top: none;
-  }
-
-  // remove ALL dividers when sidenav is collapsed
-  .menu-container .menu-divider {
-    display: none;
+  .menu-item {
+    justify-content: center;
+    padding: 0;
+    width: 44px;
+    margin: 4px auto;
   }
 }
 
-// ===== Focus States for Accessibility =====
-.menu-item:focus-visible,
-.dashboard-item:focus-visible,
-.group-header:focus-visible,
-.submenu-item:focus-visible,
-.floating-card-item:focus-visible,
-.collapse-toggle:focus-visible,
-.mobile-hamburger:focus-visible,
-.mobile-close-btn:focus-visible {
-  outline: 2px solid $primary-color;
-  outline-offset: 2px;
+// ===== Overlay (Mobile) =====
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 999;
 }

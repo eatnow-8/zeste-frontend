@@ -56,6 +56,7 @@
 .img-fluid { max-width: 100%; height: auto; }
 
 /* Text & Colors */
+.text-brand-primary   { color: var(--brand-primary) !important; }
 .text-brand-secondary { color: var(--brand-secondary) !important; }
 .bg-soft-brand-secondary { background-color: var(--brand-secondary-light) !important; }
 .text-high-contrast { color: var(--text-color) !important; opacity: 1 !important; }

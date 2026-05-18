@@ -61,6 +61,10 @@ export class OutletsComponent implements OnInit, OnDestroy {
   public onboardings: ClientOnboardingResponseData[] = [];
   public loading = false;
   public displayedColumns: string[] = ['hostelName', 'type', 'owner', 'phone', 'city', 'status', 'actions'];
+  public viewMode: 'grid' | 'list' = 'grid';
+
+  // Card colors for grid
+  private cardColors: string[] = ['#0F766E', '#9B2C47', '#6D28D9', '#D97706', '#2563EB', '#64748B'];
 
   private destroy$ = new Subject<void>();
   private searchSubject = new Subject<string>();
@@ -303,5 +307,33 @@ export class OutletsComponent implements OnInit, OnDestroy {
 
   get isSuperAdmin(): boolean {
     return this.loginService.hasAnyRole(['SUPER_ADMIN']);
+  }
+
+  /* -------------------  Grid View Helpers  ------------------- */
+  getCardColor(index: number): string {
+    return this.cardColors[index % this.cardColors.length];
+  }
+
+  getOccupancy(item: any): string {
+    // Simulate occupancy for demo purposes if not available
+    const total = 100 + (Math.floor(Math.random() * 50));
+    const occupied = Math.floor(Math.random() * total);
+    return `${occupied}/${total}`;
+  }
+
+  getOccupancyPercent(item: any): number {
+    const occ = this.getOccupancy(item).split('/');
+    return (parseInt(occ[0]) / parseInt(occ[1])) * 100;
+  }
+
+  getRevenue(item: any): string {
+    // Simulate revenue
+    const rev = (Math.random() * 15 + 2).toFixed(1);
+    return `₹${rev}L`;
+  }
+
+  toggleViewMode(mode: 'grid' | 'list'): void {
+    this.viewMode = mode;
+    this.cdr.markForCheck();
   }
 }

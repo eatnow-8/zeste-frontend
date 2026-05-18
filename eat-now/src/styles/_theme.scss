@@ -171,6 +171,8 @@
     --icon-color:       var(--text-secondary);
     --icon-hover-bg:    var(--brand-primary-light);
     --icon-hover-color: var(--brand-primary-700);
+    --heading-icon-bg:    #{$color-primary-50};
+    --heading-icon-color: #{$color-primary-500};
 
     /* ── Interaction surfaces ────────────────────────────────── */
     --surface-hover:  rgba(15, 118, 110, 0.04);
@@ -405,6 +407,8 @@
     --icon-color:       #94a3b8;
     --icon-hover-bg:    rgba(45, 212, 191, 0.15);
     --icon-hover-color: #2DD4BF;
+    --heading-icon-bg:    rgba(45, 212, 191, 0.12);
+    --heading-icon-color: #2DD4BF;
 
     --surface-hover:  rgba(45, 212, 191, 0.05);
     --surface-active: rgba(45, 212, 191, 0.08);

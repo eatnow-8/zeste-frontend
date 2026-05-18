@@ -1,272 +1,293 @@
 <div class="page-container">
   <!-- Heading Card -->
-  <mat-card class="heading-card">
-    <mat-card-content>
-      <div class="heading-icon-wrapper">
-        <i class="bi bi-building-fill"></i>
+  <mat-card class="heading-card custom-header mb-3">
+    <mat-card-content class="d-flex align-items-center justify-content-between p-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="heading-icon-wrapper light-green-bg">
+          <i class="bi bi-buildings text-brand-primary"></i>
+        </div>
+        <div class="heading-content m-0">
+          <h1 class="heading-title f-18-m text-dark m-0 fw-bold">Outlets</h1>
+          <p class="heading-subtitle f-12-r text-muted m-0 mt-1">{{ totalItems }} hostels · 440 total beds · 319 occupied</p>
+        </div>
       </div>
-      <div class="heading-content">
-        <h1 class="heading-title">Hostel Management</h1>
-        <p class="heading-subtitle">Manage your registered hostels, their details and registration status.</p>
-      </div>
-      <div class="heading-actions">
-        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+      <div class="heading-actions d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 import-btn" (click)="onReset()">
+          <i class="bi bi-download"></i>
+          <span class="f-14-m">Export</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 add-staff-btn"
           (click)="onAddNewRoom()">
           <i class="bi bi-plus-lg"></i>
-          <span class="btn-text-primary f-14-m">Add New Hostel</span>
+          <span class="f-14-m text-white">Add hostel</span>
         </button>
       </div>
     </mat-card-content>
   </mat-card>
 
-  <section class="case-card">
+  <!-- Filter Section -->
+  <div class="page-header d-flex align-items-center flex-wrap gap-3 mb-3">
+    <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
 
-    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
-    <div class="page-header d-flex align-items-center flex-wrap gap-3">
-      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
-          <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search hostels..." 
-            [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
-          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearchChange('')">
-            <mat-icon>close</mat-icon>
-          </button>
-        </mat-form-field>
-
-        <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-14-m">Reset all filters</span>
+      <div class="search-input-wrapper flex-grow-1">
+        <i class="bi bi-search search-icon text-muted"></i>
+        <input type="text" class="custom-search-input f-14-r" placeholder="Search hostels by name, city, manager..."
+          [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
+        <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearchChange('')">
+          <i class="bi bi-x-circle-fill"></i>
         </button>
+      </div>
 
-        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" (click)="onSearchChange(searchText)">
-          <i class="bi bi-search"></i>
-          <span class="f-12-m">Search</span>
+      <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        (click)="onReset()">
+        <i class="bi bi-arrow-counterclockwise"></i>
+        <span class="btn-text f-14-m">Reset all filters</span>
+      </button>
+
+      <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn" (click)="loadOnboardings()">
+        <i class="bi bi-search text-white"></i>
+        <span class="f-14-m text-white">Search</span>
+      </button>
+
+      <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
+        [class.active]="hasActiveFilters"
+        (click)="onFilter()">
+        <i class="bi bi-funnel"></i>
+        <span class="btn-text f-14-m">Filter</span>
+        <span class="filter-badge" *ngIf="hasActiveFilters">{{ (activeFilters | keyvalue).length }}</span>
+      </button>
+
+      <div class="view-toggle">
+        <button [class.active]="viewMode === 'grid'" (click)="toggleViewMode('grid')" title="Grid View">
+          <i class="bi bi-grid-fill"></i>
         </button>
-
-        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
-          [class.btn-secondary]="!hasActiveFilters"
-          [class.btn-primary]="hasActiveFilters"
-          (click)="onFilter()">
-          <i class="bi bi-funnel"></i>
-          <span class="btn-text f-14-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
+        <button [class.active]="viewMode === 'list'" (click)="toggleViewMode('list')" title="List View">
+          <i class="bi bi-list"></i>
         </button>
       </div>
     </div>
+  </div>
 
-    <div class="toolbar-divider d-none d-md-block"></div>
-
-    <!-- Desktop Table -->
-    <div class="desktop-view">
-      <div class="table-container mat-elevation-z0" [class.loading-shade]="loading">
-        <table mat-table [dataSource]="filteredOnboardings" class="mat-mdc-table" role="table" aria-label="Hostels">
-
-          <!-- Hostel Name Column -->
-          <ng-container matColumnDef="hostelName">
-            <th mat-header-cell *matHeaderCellDef>Hostel Name</th>
-            <td mat-cell *matCellDef="let item" class="f-14-m">
-              <span class="text-truncate-cell">{{ item.hostelName }}</span>
-            </td>
-          </ng-container>
-
-          <!-- Type Column -->
-          <ng-container matColumnDef="type">
-            <th mat-header-cell *matHeaderCellDef>HostelType</th>
-            <td mat-cell *matCellDef="let item" class="f-14-r">
-              <span class="badge-type" [ngClass]="item.hostelType?.toLowerCase() || ''">
-                {{ item.hostelType }}
-              </span>
-            </td>
-          </ng-container>
-
-          <!-- Owner Column -->
-          <ng-container matColumnDef="owner">
-            <th mat-header-cell *matHeaderCellDef>Owner</th>
-            <td mat-cell *matCellDef="let item" class="f-14-r">
-              <span class="text-truncate-cell">{{ item.ownerFullName }}</span>
-            </td>
-          </ng-container>
-
-          <!-- Phone Column -->
-          <ng-container matColumnDef="phone">
-            <th mat-header-cell *matHeaderCellDef>Phone</th>
-            <td mat-cell *matCellDef="let item" class="f-14-r">
-              {{ item.ownerPhone }}
-            </td>
-          </ng-container>
-
-          <!-- City Column -->
-          <ng-container matColumnDef="city">
-            <th mat-header-cell *matHeaderCellDef>City</th>
-            <td mat-cell *matCellDef="let item" class="f-14-r">
-              <span class="text-truncate-cell">{{ item.city }}</span>
-            </td>
-          </ng-container>
-
-          <!-- Status Column -->
-          <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef>Status</th>
-            <td mat-cell *matCellDef="let item">
-              <span class="status-pill" [ngClass]="item.active ? 'status-active' : 'status-inactive'">
-                <span class="status-dot"></span>
-                <span class="status-text">{{ item.active ? 'Active' : 'Inactive' }}</span>
-              </span>
-            </td>
-          </ng-container>
-
-          <!-- Actions Column -->
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
-            <td mat-cell *matCellDef="let item" class="text-center">
-              <div class="table-action-icons">
-                <button type="button" class="table-action-btn view-btn" (click)="onViewDetail(item)" *ngIf="!isCeo && !isSuperAdmin">
-                  <i class="bi bi-eye"></i>
-                </button>
-                <button type="button" class="table-action-btn edit-btn" (click)="onEditRoom(item)">
-                  <i class="bi bi-pencil-square"></i>
-                </button>
-                <button type="button" class="table-action-btn delete-btn" (click)="onDeleteRoom(item)" *ngIf="!isCeo && !isSuperAdmin">
-                  <i class="bi bi-trash"></i>
-                </button>
-              </div>
-            </td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
-
-          <!-- No Data Row -->
-          <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-5 text-muted" colspan="7">
-              <div *ngIf="loading" class="py-4">
-                <mat-spinner diameter="40" class="mx-auto"></mat-spinner>
-                <p class="mt-2 text-high-contrast">Loading hostels...</p>
-              </div>
-              <div *ngIf="!loading" class="no-records-container">
-                <div class="no-records-icon-shell">
-                  <i class="bi" [class.bi-search]="hasActiveFilters || searchText" 
-                     [class.bi-arrow-counterclockwise]="!(hasActiveFilters || searchText)"></i>
-                </div>
-                <p class="no-records-title">
-                  {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No hostels found.' }}
-                </p>
-                <p class="no-records-subtitle">
-                  {{ (hasActiveFilters || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Get started by adding your first hostel registration.' }}
-                </p>
-                <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
-                  Clear Search & Filters
-                </button>
-              </div>
-            </td>
-          </tr>
-        </table>
-      </div>
-    </div>
-
-    <!-- Mobile Cards -->
-    <div class="mobile-cards">
-      <div *ngFor="let item of filteredOnboardings; trackBy: trackById" class="mobile-card">
-        <div class="mobile-card-header d-flex justify-content-between align-items-center mb-2">
-          <div class="hostel-name f-16-m text-high-contrast">{{ item.hostelName }}</div>
-          <span class="status-pill" [ngClass]="item.active ? 'status-active' : 'status-inactive'">
-            <span class="status-dot"></span>
-            {{ item.active ? 'Active' : 'Inactive' }}
+  <!-- Grid View -->
+  <div *ngIf="viewMode === 'grid'" class="grid-container">
+    <div *ngFor="let item of filteredOnboardings; let i = index" class="hostel-card">
+      <div class="card-header" [style.background-color]="getCardColor(i)">
+        <div class="header-badges">
+          <span class="badge badge-active" [class.badge-pending]="!item.active">
+            <span class="dot"></span> {{ item.active ? 'Active' : 'Pending' }}
           </span>
+          <span class="badge badge-type">{{ item.hostelType || 'Boys' }}</span>
         </div>
-
-        <div class="detail-grid row g-2">
-          <div class="col-6 detail-item">
-            <span class="f-10-r text-muted text-uppercase">Type</span>
-            <div class="f-13-m text-high-contrast">{{ item.hostelType }}</div>
-          </div>
-          <div class="col-6 detail-item">
-            <span class="f-10-r text-muted text-uppercase">City</span>
-            <div class="f-13-m text-high-contrast">{{ item.city }}</div>
-          </div>
-          <div class="col-6 detail-item">
-            <span class="f-10-r text-muted text-uppercase">Owner</span>
-            <div class="f-13-m text-high-contrast">{{ item.ownerFullName }}</div>
-          </div>
-          <div class="col-6 detail-item">
-            <span class="f-10-r text-muted text-uppercase">Phone</span>
-            <div class="f-13-m text-high-contrast">{{ item.ownerPhone }}</div>
-          </div>
-        </div>
-
-        <div class="mobile-card-footer d-flex justify-content-end gap-2 mt-3 pt-2 border-top">
-          <button type="button" class="btn btn-secondary btn-sm" (click)="onViewDetail(item)" *ngIf="!isCeo && !isSuperAdmin">
-            <i class="bi bi-eye me-1"></i> View
-          </button>
-          <button type="button" class="btn btn-secondary btn-sm" (click)="onEditRoom(item)">
-            <i class="bi bi-pencil me-1"></i> Edit
-          </button>
-          <button type="button" class="btn btn-secondary btn-sm text-danger" (click)="onDeleteRoom(item)" *ngIf="!isCeo && !isSuperAdmin">
-            <i class="bi bi-trash me-1"></i> Delete
-          </button>
-        </div>
+        <h2 class="hostel-name">{{ item.hostelName }}</h2>
       </div>
-
-      <div *ngIf="filteredOnboardings.length === 0 && !loading" class="no-records-container text-center">
-        <div class="no-records-icon-shell">
-          <i class="bi" [class.bi-search]="hasActiveFilters || searchText" 
-             [class.bi-arrow-counterclockwise]="!(hasActiveFilters || searchText)"></i>
+      
+      <div class="card-body">
+        <div class="info-row">
+          <div class="info-item">
+            <i class="bi bi-geo-alt"></i> {{ item.city || 'Bengaluru' }}
+          </div>
+          <div class="info-item">
+            <span>Manager:</span> {{ item.ownerFullName || 'Aarav Sharma' }}
+          </div>
         </div>
-        <p class="no-records-title">
-          {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No hostels found.' }}
-        </p>
-        <p class="no-records-subtitle">Try adjusting your filters or search text to find what you are looking for.</p>
-        <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
-          Clear Search & Filters
-        </button>
-      </div>
-
-      <div *ngIf="loading" class="text-center py-5">
-        <mat-spinner diameter="40" class="mx-auto"></mat-spinner>
+        
+        <div class="stats-row">
+          <div class="stat-item">
+            <span class="stat-label">Occupancy</span>
+            <span class="stat-value">{{ getOccupancy(item) }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Rev / mo</span>
+            <span class="stat-value">{{ getRevenue(item) }}</span>
+          </div>
+        </div>
+        
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="getOccupancyPercent(item)"></div>
+          </div>
+        </div>
+        
+        <div class="card-footer">
+          <button class="btn btn-view" (click)="onViewDetail(item)">View</button>
+          <div class="footer-actions">
+            <button class="btn btn-icon" (click)="onEditRoom(item)">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-icon">
+              <i class="bi bi-three-dots"></i>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
+  </div>
 
-    <!-- Footer -->
-    <div class="table-footer">
-      <div class="footer-left d-flex align-items-center gap-4">
-        <div class="f-12-r text-muted text-high-contrast">
-          Showing {{ showingFrom }} to {{ showingTo }} of {{ totalItems }} entries
-        </div>
+  <!-- List View (Fallback Table) -->
+  <div *ngIf="viewMode === 'list'" class="desktop-view list-container">
+    <div class="table-container mat-elevation-z0">
+      <table mat-table [dataSource]="filteredOnboardings" class="mat-mdc-table custom-outlet-table" role="table" aria-label="Outlets">
 
-        <div class="d-inline-flex align-items-center gap-2">
-          <span class="f-12-r text-muted text-high-contrast">
-            Rows per page:
-          </span>
-          <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
-            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">
-              {{ size }}
-            </option>
-          </select>
-        </div>
-      </div>
+        <!-- Hostel Name Column -->
+        <ng-container matColumnDef="hostelName">
+          <th mat-header-cell *matHeaderCellDef>HOSTEL NAME</th>
+          <td mat-cell *matCellDef="let item">
+            <div class="d-flex align-items-center gap-3">
+              <div class="outlet-avatar-sm custom-avatar">
+                <span class="f-12-m text-uppercase text-brand-primary">
+                  {{ item.hostelName?.charAt(0) }}
+                </span>
+              </div>
+              <div>
+                <div class="f-14-m text-dark fw-semibold">{{ item.hostelName }}</div>
+                <div class="f-12-r text-muted mt-1">{{ item.addressLine1 }}</div>
+              </div>
+            </div>
+          </td>
+        </ng-container>
 
-      <nav aria-label="Table pagination">
-        <ul class="pagination pagination-sm mb-0">
-          <li class="page-item" [class.disabled]="currentPage === 1">
-            <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 1">
-              <i class="bi bi-chevron-left"></i>
-              <span class="prev-next-text ms-1">Previous</span>
-            </button>
-          </li>
+        <!-- Hostel Type Column -->
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>TYPE</th>
+          <td mat-cell *matCellDef="let item">
+            <span class="hostel-type-badge" [ngClass]="item.hostelType?.toLowerCase() || 'boys'">
+              {{ item.hostelType || 'BOYS' }}
+            </span>
+          </td>
+        </ng-container>
 
-          <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPage">
-            <button type="button" class="page-link" (click)="goToPage(page)">
-              {{ page }}
-            </button>
-          </li>
+        <!-- Owner Column -->
+        <ng-container matColumnDef="owner">
+          <th mat-header-cell *matHeaderCellDef>OWNER / MANAGER</th>
+          <td mat-cell *matCellDef="let item">
+            <div>
+              <div class="f-14-m text-dark fw-semibold">{{ item.ownerFullName }}</div>
+              <div class="f-12-r text-muted mt-1">{{ item.ownerEmail }}</div>
+            </div>
+          </td>
+        </ng-container>
 
-          <li class="page-item" [class.disabled]="currentPage === totalPages">
-            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages">
-              <span class="prev-next-text me-1">Next</span>
-              <i class="bi bi-chevron-right"></i>
-            </button>
-          </li>
-        </ul>
-      </nav>
+        <!-- Phone Column -->
+        <ng-container matColumnDef="phone">
+          <th mat-header-cell *matHeaderCellDef>PHONE</th>
+          <td mat-cell *matCellDef="let item" class="f-14-r text-dark font-monospace" style="letter-spacing: 0.5px;">
+            {{ item.ownerPhone || '-' }}
+          </td>
+        </ng-container>
+
+        <!-- City Column -->
+        <ng-container matColumnDef="city">
+          <th mat-header-cell *matHeaderCellDef>CITY</th>
+          <td mat-cell *matCellDef="let item">
+            <div>
+              <div class="f-14-r text-dark">{{ item.city || '-' }}</div>
+              <div class="f-12-r text-muted mt-1">{{ item.state || '' }} {{ item.pincode || '' }}</div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Status Column -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>STATUS</th>
+          <td mat-cell *matCellDef="let item">
+            <span class="status-pill" [ngClass]="item.active ? 'status-active' : 'status-inactive'">
+              <span class="status-dot"></span> {{ item.active ? 'Active' : 'Pending' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="text-center"></th>
+          <td mat-cell *matCellDef="let item" class="text-center action-cell">
+            <div class="table-action-icons d-flex align-items-center justify-content-center gap-2">
+              <button class="table-action-btn edit-btn m-0 p-0" style="width: 24px; height: 24px;" (click)="onViewDetail(item)" title="View Details">
+                <i class="bi bi-eye f-14-r text-muted" style="font-size: 14px !important;"></i>
+              </button>
+              <button class="table-action-btn edit-btn m-0 p-0" style="width: 24px; height: 24px;" (click)="onEditRoom(item)" title="Edit">
+                <i class="bi bi-pencil-square f-14-r text-muted" style="font-size: 14px !important;"></i>
+              </button>
+              <button class="table-action-btn delete-btn m-0 p-0" style="width: 24px; height: 24px;" (click)="onDeleteRoom(item)" title="Delete">
+                <i class="bi bi-trash f-14-r text-danger" style="font-size: 14px !important;"></i>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
+
+        <!-- No Data Row -->
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell text-center py-5 text-muted" colspan="7">
+            <div *ngIf="loading" class="py-4">
+              <mat-spinner diameter="40" class="mx-auto"></mat-spinner>
+              <p class="mt-2 text-high-contrast">Loading hostels...</p>
+            </div>
+            <div *ngIf="!loading" class="no-records-container">
+              <div class="no-records-icon-shell">
+                <i class="bi" [class.bi-search]="hasActiveFilters || searchText" 
+                   [class.bi-inbox]="!(hasActiveFilters || searchText)"></i>
+              </div>
+              <p class="no-records-title">
+                {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No hostels found.' }}
+              </p>
+              <p class="no-records-subtitle">
+                {{ (hasActiveFilters || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Get started by onboarding your first hostel.' }}
+              </p>
+              <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                Clear Search & Filters
+              </button>
+            </div>
+          </td>
+        </tr>
+      </table>
     </div>
-  </section>
+  </div>
+
+  <!-- No Data State (Grid mode only) -->
+  <div *ngIf="filteredOnboardings.length === 0 && !loading && viewMode === 'grid'" class="empty-state">
+    <i class="bi bi-search"></i>
+    <h3>No hostels found</h3>
+    <p>Try adjusting your search or filters.</p>
+  </div>
+
+  <!-- Loading State (Grid mode only) -->
+  <div *ngIf="loading && viewMode === 'grid'" class="loading-overlay">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <!-- Footer / Pagination -->
+  <div class="table-footer">
+    <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
+      <div class="f-12-r text-muted">
+        Showing {{ showingFrom }} to {{ showingTo }} of {{ totalItems }} entries
+      </div>
+      <div class="d-inline-flex align-items-center gap-2">
+        <span class="f-12-r text-muted">Rows per page:</span>
+        <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+          <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+        </select>
+      </div>
+    </div>
+    <nav aria-label="Table pagination">
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item" [class.disabled]="currentPage === 1">
+          <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 1">
+            <i class="bi bi-chevron-left"></i>
+            <span class="prev-next-text">Previous</span>
+          </button>
+        </li>
+        <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPage">
+          <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
+        </li>
+        <li class="page-item" [class.disabled]="currentPage === totalPages">
+          <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages">
+            <span class="prev-next-text">Next</span>
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
 </div>

@@ -1,176 +1,69 @@
 <div class="sidenav-wrapper">
   <nav class="sidenav" [class.collapsed]="isCollapsed && !isMobile" [class.mobile-open]="!isCollapsed && isMobile"
     [class.mobile-closed]="isCollapsed && isMobile" role="navigation" aria-label="Main navigation">
+    
     <!-- Logo -->
     <div class="logo-section">
-      <img [src]="logoSrc" alt="OneHostel" class="logo-img" />
+      <div class="logo-container">
+        <div class="logo-icon">
+          <i class="bi bi-house-door-fill"></i>
+        </div>
+        <span class="logo-text" *ngIf="!isCollapsed || isMobile">one<span class="hostel">Hostel</span></span>
+      </div>
       <!-- Mobile close button -->
       <button class="mobile-close-btn" *ngIf="isMobile && !isCollapsed" (click)="toggleSidenav()"
         aria-label="Close menu">
         <i class="bi bi-x-lg"></i>
       </button>
     </div>
+
     <div class="menu-container">
-      <!-- GENERAL -->
-      <div class="section">
+      <!-- Dashboard (Standalone) -->
+      <div class="menu-item dashboard-item" [class.active]="selectedMenu === 'dashboard'"
+        (click)="navigateTo('/core/dashboard')" role="button" tabindex="0"
+        (keydown.enter)="navigateTo('/core/dashboard')">
+        <i class="bi bi-house-door"></i>
+        <span *ngIf="!isCollapsed || isMobile">{{ 'NAV.DASHBOARD' | translate }}</span>
+      </div>
+
+      <!-- Sections -->
+      <div class="section" *ngFor="let section of visibleSections; trackBy: trackBySectionTitle">
         <span class="section-title" *ngIf="!isCollapsed || isMobile">
-          {{ 'GENERAL' | translate }}
+          {{ section.title }}
         </span>
-        <!-- Dashboard -->
-        <div class="menu-item dashboard-item" [class.active]="selectedMenu === 'dashboard'"
-          (click)="navigateTo('/core/dashboard')" role="button" tabindex="0"
-          (keydown.enter)="navigateTo('/core/dashboard')">
-          <i class="bi bi-grid-1x2"></i>
-          <span *ngIf="!isCollapsed || isMobile">{{ 'NAV.DASHBOARD' | translate }}</span>
+        
+        <div class="menu-item" *ngFor="let item of section.items; trackBy: trackByRoute"
+          [class.active]="isRouteActive(item.route)" (click)="navigateTo(item.route)" role="button" tabindex="0"
+          (keydown.enter)="navigateTo(item.route)">
+          <i class="bi" [ngClass]="'bi-' + item.icon"></i>
+          <span *ngIf="!isCollapsed || isMobile">{{ item.title | translate }}</span>
         </div>
-        <div class="menu-divider"></div>
-        <!-- Collapsible Groups / Single Items -->
-        <ng-container *ngFor="let group of visibleCollapsibleGroups; trackBy: trackByGroupKey">
-          <!-- SINGLE ITEM GROUP -> Render as direct link -->
-          <div *ngIf="group.items.length === 1" class="menu-item" [class.active]="isRouteActive(group.items[0].route)"
-            (click)="navigateTo(group.items[0].route)" role="button" tabindex="0"
-            (keydown.enter)="navigateTo(group.items[0].route)">
-            <i class="bi" [ngClass]="'bi-' + group.icon"></i>
-            <span *ngIf="!isCollapsed || isMobile">{{ group.title | translate }}</span>
-          </div>
-
-          <!-- MULTI ITEM GROUP -> Render as collapsible dropdown -->
-          <div *ngIf="group.items.length > 1" class="collapsible-group" [class.has-active]="isGroupActive(group)">
-            <!-- Group Header -->
-            <div class="group-header" (click)="onGroupHeaderClick($event, group.key)"
-              [class.open]="openedGroup === group.key" [class.group-active]="isGroupActive(group)" role="button"
-              tabindex="0" [attr.aria-expanded]="openedGroup === group.key"
-              (keydown.enter)="onGroupHeaderClick($event, group.key)">
-              <div class="header-left">
-                <i class="bi" [ngClass]="'bi-' + group.icon"></i>
-                <span *ngIf="!isCollapsed || isMobile">
-                  {{ group.title | translate }}
-                </span>
-              </div>
-              <i class="bi bi-chevron-down chevron" [class.rotated]="openedGroup === group.key"
-                *ngIf="!isCollapsed || isMobile">
-              </i>
-            </div>
-            <!-- FLOATING CARD (Only in collapsed desktop mode) -->
-            <div class="floating-card" *ngIf="!isMobile && isCollapsed && openedGroup === group.key"
-              [style.top.px]="floatingCardTop" (click)="$event.stopPropagation()" role="menu">
-              <div class="floating-card-title">{{ group.title | translate }}</div>
-              <ul class="floating-card-menu">
-                <li *ngFor="let item of group.items; trackBy: trackByRoute" class="floating-card-item"
-                  [class.active]="isRouteActive(item.route)" (click)="navigateTo(item.route, $event)" role="menuitem"
-                  tabindex="0" (keydown.enter)="navigateTo(item.route, $event)">
-                  {{ item.title | translate }}
-                </li>
-              </ul>
-            </div>
-            <!-- Regular submenu (expanded mode or mobile) -->
-            <ul class="submenu" *ngIf="!isCollapsed || isMobile" [class.open]="openedGroup === group.key" role="menu">
-              <li *ngFor="let item of group.items; trackBy: trackByRoute" class="submenu-item"
-                [class.active]="isRouteActive(item.route)" (click)="navigateTo(item.route, $event)" role="menuitem"
-                tabindex="0" (keydown.enter)="navigateTo(item.route, $event)">
-                <span class="line"></span>
-                <span class="label">{{ item.title | translate }}</span>
-              </li>
-            </ul>
-          </div>
-          <!-- Divider under each top-level group -->
-          <div class="menu-divider"></div>
-        </ng-container>
       </div>
-
-      <!-- SETTINGS -->
-      <div class="section">
-        <span class="section-title" *ngIf="!isCollapsed || isMobile">
-          {{ 'NAV.SETTINGS' | translate }}
-        </span>
-        <ng-container *ngFor="let group of visibleSettingsGroups; trackBy: trackByGroupKey">
-          <!-- SINGLE ITEM GROUP -> Render as direct link -->
-          <div *ngIf="group.items.length === 1" class="menu-item" [class.active]="isRouteActive(group.items[0].route)"
-            (click)="navigateTo(group.items[0].route)" role="button" tabindex="0"
-            (keydown.enter)="navigateTo(group.items[0].route)">
-            <i class="bi" [ngClass]="'bi-' + group.icon"></i>
-            <span *ngIf="!isCollapsed || isMobile">{{ group.title | translate }}</span>
-          </div>
-
-          <!-- MULTI ITEM GROUP -> Render as collapsible dropdown -->
-          <div *ngIf="group.items.length > 1" class="collapsible-group" [class.has-active]="isGroupActive(group)">
-            <!-- Group Header -->
-            <div class="group-header" (click)="onGroupHeaderClick($event, group.key)"
-              [class.open]="openedGroup === group.key" [class.group-active]="isGroupActive(group)" role="button"
-              tabindex="0" [attr.aria-expanded]="openedGroup === group.key"
-              (keydown.enter)="onGroupHeaderClick($event, group.key)">
-              <div class="header-left">
-                <i class="bi" [ngClass]="'bi-' + group.icon"></i>
-                <span *ngIf="!isCollapsed || isMobile">
-                  {{ group.title | translate }}
-                </span>
-              </div>
-              <i class="bi bi-chevron-down chevron" [class.rotated]="openedGroup === group.key"
-                *ngIf="!isCollapsed || isMobile">
-              </i>
-            </div>
-            <!-- FLOATING CARD (Only in collapsed desktop mode) -->
-            <div class="floating-card" *ngIf="!isMobile && isCollapsed && openedGroup === group.key"
-              [style.top.px]="floatingCardTop" (click)="$event.stopPropagation()" role="menu">
-              <div class="floating-card-title">{{ group.title | translate }}</div>
-              <ul class="floating-card-menu">
-                <li *ngFor="let item of group.items; trackBy: trackByRoute" class="floating-card-item"
-                  [class.active]="isRouteActive(item.route)" (click)="navigateTo(item.route, $event)" role="menuitem"
-                  tabindex="0" (keydown.enter)="navigateTo(item.route, $event)">
-                  {{ item.title | translate }}
-                </li>
-              </ul>
-            </div>
-            <!-- Regular submenu (expanded mode or mobile) -->
-            <ul class="submenu" *ngIf="!isCollapsed || isMobile" [class.open]="openedGroup === group.key" role="menu">
-              <li *ngFor="let item of group.items; trackBy: trackByRoute" class="submenu-item"
-                [class.active]="isRouteActive(item.route)" (click)="navigateTo(item.route, $event)" role="menuitem"
-                tabindex="0" (keydown.enter)="navigateTo(item.route, $event)">
-                <span class="line"></span>
-                <span class="label">{{ item.title | translate }}</span>
-              </li>
-            </ul>
-          </div>
-          <!-- Divider under each top-level group -->
-          <div class="menu-divider"></div>
-        </ng-container>
-      </div>
-
-      <!-- Announcements (SUPER_ADMIN only) -->
-      <div class="section misc-section" *ngIf="hasRole('SUPER_ADMIN')">
-        <span class="section-title" *ngIf="!isCollapsed || isMobile">
-          {{ 'ANNOUNCEMENTS' | translate }}
-        </span>
-        <div class="menu-item" [class.active]="isRouteActive('/core/operations/announcements')"
-          (click)="navigateTo('/core/operations/announcements')" role="button" tabindex="0"
-          (keydown.enter)="navigateTo('/core/operations/announcements')">
-          <i class="bi bi-megaphone"></i>
-          <span *ngIf="!isCollapsed || isMobile">{{ 'NAV.ANNOUNCEMENTS' | translate }}</span>
-        </div>
-        <div class="menu-divider"></div>
-      </div>
-
-      <!-- Audit Logs (CEO only) -->
-      <div class="section misc-section" *ngIf="hasRole('CEO')">
-        <span class="section-title" *ngIf="!isCollapsed || isMobile">
-          {{ 'NAV.AUDIT_LOGS' | translate }}
-        </span>
-        <div class="menu-item" [class.active]="isRouteActive('/core/audit-logs')"
-          (click)="navigateTo('/core/audit-logs')" role="button" tabindex="0"
-          (keydown.enter)="navigateTo('/core/audit-logs')">
-          <i class="bi bi-journal-text"></i>
-          <span *ngIf="!isCollapsed || isMobile">{{ 'NAV.AUDIT_LOGS' | translate }}</span>
-        </div>
-        <div class="menu-divider"></div>
-      </div>
-
     </div>
+
+    <!-- Starter Plan Card (Footer) -->
+    <div class="sidenav-footer" *ngIf="(!isCollapsed || isMobile) && hasRole('SUPER_ADMIN')">
+      <div class="plan-card">
+        <div class="plan-info">
+          <span class="plan-name">Starter plan</span>
+          <span class="plan-usage">{{ hostelsUsed }} of {{ totalHostels }} hostels used</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="(hostelsUsed / totalHostels) * 100"></div>
+        </div>
+        <button class="upgrade-btn" (click)="navigateTo('/core/finance/subscription-packages')">
+          Upgrade
+        </button>
+      </div>
+    </div>
+
     <!-- Collapse Toggle (Desktop only) -->
     <div class="collapse-toggle" (click)="toggleSidenav()" *ngIf="!isMobile" role="button" tabindex="0"
       [attr.aria-label]="isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'" (keydown.enter)="toggleSidenav()">
       <i class="bi" [class.bi-chevron-left]="!isCollapsed" [class.bi-chevron-right]="isCollapsed"></i>
     </div>
   </nav>
+
   <!-- Overlay - ONLY for mobile -->
   <div class="overlay" *ngIf="isMobile && !isCollapsed" (click)="toggleSidenav()" role="button" aria-label="Close menu">
   </div>

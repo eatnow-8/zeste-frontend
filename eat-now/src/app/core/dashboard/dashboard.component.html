@@ -48,10 +48,11 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- Payment Overview Donut -->
+    <!-- Bed Occupancy Donut -->
     <mat-card class="chart-card overview-card">
       <mat-card-header>
-        <span class="card-title">{{ 'DASHBOARD.PAYMENT_STATUS' | translate }}</span>
+        <span class="card-title">Bed occupancy</span>
+        <span class="card-subtitle">Across all hostels</span>
       </mat-card-header>
       <mat-card-content>
         <div class="donut-layout">
@@ -59,15 +60,16 @@
             <canvas baseChart [type]="overviewChartType" [data]="overviewChartData"
               [options]="overviewChartOptions"></canvas>
             <div class="donut-center">
-              <span class="center-label">{{ 'DASHBOARD.TOTAL_OUTSTANDING' | translate }}</span>
-              <span class="center-value">₹1.4M</span>
+              <span class="center-label">of 198 beds</span>
+              <span class="center-value">186</span>
             </div>
           </div>
           <div class="donut-legend">
-            <div class="legend-item" *ngFor="let item of ['Full Paid', 'Partial', 'Overdue']; let i = index">
-              <span class="dot" [ngClass]="['prepaid', 'credit', 'debit'][i]"></span>
+            <div class="legend-item" *ngFor="let item of ['Occupied', 'Reserved', 'Vacant']; let i = index">
+              <span class="dot" [ngClass]="['occupied', 'reserved', 'vacant'][i]"></span>
               <span class="label">{{ item }}</span>
-              <span class="value">{{ [86, 44, 12][i] }}%</span>
+              <span class="value">{{ [186, 6, 6][i] }} beds</span>
+              <span class="percent">{{ [94, 3, 3][i] }}%</span>
             </div>
           </div>
         </div>
@@ -134,22 +136,38 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- Occupancy Analysis Bar Chart -->
+    <!-- Revenue Collected Bar Chart -->
     <mat-card class="chart-card project-stats-card">
       <mat-card-header class="header-with-action">
-        <h3>{{ 'DASHBOARD.OCCUPANCY_ANALYSIS' | translate }}</h3>
-        <mat-form-field appearance="outline" class="header-select">
-          <mat-select [(value)]="occupancyFilter">
-            <mat-option value="Last 6 Months">Last 6 Months</mat-option>
-            <mat-option value="Last 12 Months">Last 12 Months</mat-option>
-            <mat-option value="Monthly Status">Monthly Status</mat-option>
-          </mat-select>
-        </mat-form-field>
+        <div class="header-text">
+          <h3>Revenue collected</h3>
+          <span class="card-subtitle">Last 6 months · in ₹ thousands</span>
+        </div>
+        <div class="time-filter">
+          <span class="filter-item">Week</span>
+          <span class="filter-item">Month</span>
+          <span class="filter-item active">6M</span>
+          <span class="filter-item">Year</span>
+        </div>
       </mat-card-header>
       <mat-card-content>
         <div class="bar-chart-container">
           <canvas baseChart [type]="projectStatsChartType" [data]="projectStatsChartData"
             [options]="projectStatsChartOptions"></canvas>
+        </div>
+        <div class="chart-footer-stats">
+          <div class="footer-stat">
+            <span class="stat-label">Avg / month</span>
+            <span class="stat-value">₹4,30,333</span>
+          </div>
+          <div class="footer-stat">
+            <span class="stat-label">Best month</span>
+            <span class="stat-value">Apr - ₹4,82,500</span>
+          </div>
+          <div class="footer-stat highlight-red">
+            <span class="stat-label">Pending</span>
+            <span class="stat-value">₹38,000 (4 tenants)</span>
+          </div>
         </div>
       </mat-card-content>
     </mat-card>

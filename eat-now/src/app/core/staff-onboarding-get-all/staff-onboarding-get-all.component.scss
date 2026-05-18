@@ -65,3 +65,207 @@
         color: var(--status-error-color);
     }
 }
+
+.custom-header {
+    border: 1px solid var(--card-border);
+    border-radius: var(--oh-radius-lg);
+    box-shadow: none;
+    background: var(--card-background);
+}
+
+.light-green-bg {
+    background: var(--heading-icon-bg) !important;
+    border-radius: var(--oh-radius-xl) !important;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    i {
+        font-size: 24px;
+        color: var(--heading-icon-color) !important;
+    }
+}
+
+.search-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--input-background);
+    border: 1px solid var(--card-border);
+    border-radius: var(--oh-radius-md) !important;
+    height: 44px !important;
+    padding: 0 12px;
+    box-sizing: border-box;
+
+    .search-icon {
+        font-size: 16px;
+        margin-right: 8px;
+    }
+
+    .custom-search-input {
+        border: none;
+        outline: none;
+        width: 100%;
+        background: transparent;
+        color: var(--text-color);
+
+        &::placeholder {
+            color: var(--text-muted);
+        }
+    }
+
+    .clear-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+    }
+}
+
+::ng-deep .search-btn {
+    height: 44px !important;
+    padding: 0 16px !important;
+    border-radius: 6px !important;
+    box-sizing: border-box;
+}
+
+::ng-deep .heading-card .heading-actions .add-staff-btn {
+    height: 38px !important;
+    padding: 0 18px !important;
+    border-radius: 6px !important;
+    box-sizing: border-box;
+}
+
+::ng-deep .filter-btn {
+    height: 44px !important;
+    padding: 0 16px !important;
+    border-radius: var(--oh-radius-md) !important;
+    position: relative;
+    border: 1px solid var(--card-border) !important;
+    background-color: var(--card-background) !important;
+    color: var(--text-color) !important;
+    box-sizing: border-box;
+
+    &:hover {
+        background-color: var(--slate-50) !important;
+    }
+}
+
+::ng-deep .heading-card .heading-actions .import-btn {
+    height: 38px !important;
+    padding: 0 16px !important;
+    border-radius: var(--oh-radius-md) !important;
+    position: relative;
+    border: 1px solid var(--card-border) !important;
+    background-color: var(--card-background) !important;
+    color: var(--text-color) !important;
+    box-sizing: border-box;
+
+    &:hover {
+        background-color: var(--slate-50) !important;
+    }
+}
+
+.filter-badge {
+    background: var(--brand-primary);
+    color: var(--pure-white);
+    border-radius: var(--oh-radius-full);
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.custom-avatar {
+    background: var(--badge-boys-bg);
+    border: none;
+
+    .text-brand-primary {
+        color: var(--badge-boys-color) !important;
+    }
+}
+
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: var(--oh-radius-full);
+    border: 1px solid var(--oh-success-100);
+    background: var(--status-success-bg);
+    color: var(--status-success-color);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.checkbox-cell {
+    width: 50px;
+}
+
+.action-cell {
+    width: 60px;
+}
+
+::ng-deep .custom-staff-table {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    width: 100% !important;
+    border: none !important;
+
+    thead,
+    .mat-mdc-header-row,
+    .mdc-data-table__header-row {
+        background: var(--slate-50) !important;
+        background-color: var(--slate-50) !important;
+    }
+
+    thead th,
+    thead tr th,
+    .mat-mdc-header-cell,
+    .mdc-data-table__header-cell {
+        background: var(--slate-50) !important;
+        background-color: var(--slate-50) !important;
+        color: var(--slate-500) !important;
+        font-weight: 600 !important;
+        font-size: 11px !important;
+        letter-spacing: 0.5px !important;
+        border-bottom: 1px solid var(--card-border) !important;
+        border-top: none !important;
+        border-left: none !important;
+        border-right: none !important;
+    }
+
+    tbody td {
+        border-bottom: 1px solid var(--card-border);
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
+}
+
+.no-records-icon-shell {
+    background-color: transparent !important;
+    height: auto !important;
+    width: auto !important;
+    margin-bottom: 8px !important;
+}
+
+.table-container {
+    border-radius: 6px !important;
+    overflow: hidden !important;
+    border: 1px solid var(--card-border) !important;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+}
+
+.table-footer {
+    background: transparent !important;
+    border-top: none !important;
+    padding-top: 24px;
+    /* Add some padding since the border is gone */
+}
