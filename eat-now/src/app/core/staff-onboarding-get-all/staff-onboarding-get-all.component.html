@@ -47,7 +47,7 @@
           <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn" (click)="onSearch()">
+        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn" (click)="onSearch()">
           <i class="bi bi-search text-white"></i>
           <span class="f-14-m text-white">Search</span>
         </button>

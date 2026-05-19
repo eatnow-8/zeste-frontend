@@ -1,420 +1,325 @@
-<div class="wizard-wrapper">
-    <div class="wizard-container">
-        <!-- Header Section -->
-        <mat-card class="wizard-header-card">
-            <div class="header-content d-flex align-items-center">
-                <button mat-icon-button (click)="router.navigate(['/core/outlet-getAll'])" class="back-icon-btn me-3">
-                    <mat-icon>arrow_back</mat-icon>
-                </button>
-                <div class="header-info">
-                    <h1 class="main-title">Hostel Onboarding</h1>
-                    <p class="sub-title">Register your hostel on our platform</p>
-                </div>
-            </div>
-        </mat-card>
+<div class="ob-page">
 
-        <div class="wizard-main-layout">
-            <!-- Sidebar / Stepper Section -->
-            <aside class="wizard-sidebar">
-                <mat-card class="sidebar-stepper-card">
-                    <div class="steps-container">
-                        <!-- Super Admin Role Policy Note -->
-                        <div class="role-policy-banner" *ngIf="isSuperAdmin">
-                            <div class="banner-icon">
-                                <mat-icon>info</mat-icon>
-                            </div>
-                            <div class="banner-content">
-                                <h4 class="banner-title">Update Policy Note</h4>
-                                <p class="banner-text">As a <strong>Super Admin</strong>, you are authorized to update <strong>hostel photos</strong>, <strong>license documents</strong>, and <strong>FSSAI/Food license details</strong>. Core registration data and owner details are locked for editing.</p>
-                            </div>
-                        </div>
-                        <mat-card *ngFor="let step of steps" class="step-card" [class.active]="activeStep === step.id"
-                            [class.completed]="step.status === 'completed'" (click)="setStep(step.id)" matRipple>
-                            <div class="step-card-content">
-                                <div class="step-icon-box">
-                                    <i [class]="step.icon" *ngIf="step.status !== 'completed'"></i>
-                                    <mat-icon *ngIf="step.status === 'completed'">check</mat-icon>
-                                </div>
-                                <div class="step-text">
-                                    <span class="step-title">{{step.title}}</span>
-                                    <span class="step-subtitle">{{step.subtitle}}</span>
-                                </div>
-                            </div>
-                        </mat-card>
-                    </div>
-
-
-                    <div class="auto-save-section">
-                        <div class="banner-content">
-                            <div class="banner-icon"><mat-icon>info_outline</mat-icon></div>
-                            <div class="banner-text">
-                                <strong>Auto-save enabled</strong>
-                                <p>Your progress is automatically saved as you work</p>
-                            </div>
-                        </div>
-                    </div>
-                </mat-card>
-            </aside>
-
-            <!-- Main Form Content -->
-            <main class="wizard-content-area">
-                <mat-card class="form-container-card">
-                    <!-- Step 1: Owner Details -->
-                    <div class="step-view" *ngIf="activeStep === 1">
-                        <h2 class="form-section-title">Owner Details</h2>
-                        <form [formGroup]="ownerForm" class="form-grid">
-                            <div class="form-item full-width">
-                                <label class="field-label">Full Name <span class="required">*</span></label>
-                                <mat-form-field appearance="outline" class="full-width">
-                                    <mat-icon matPrefix>person</mat-icon>
-                                    <input matInput formControlName="fullName" placeholder="Enter owner's full name"
-                                        maxlength="100">
-                                    <mat-error *ngIf="ownerForm.get('fullName')?.hasError('required')">
-                                        {{ errorMessages.REQUIRED.NAME }}
-                                    </mat-error>
-                                    <mat-error *ngIf="ownerForm.get('fullName')?.hasError('minlength')">
-                                        {{ errorMessages.LENGTH.MIN_NAME }}
-                                    </mat-error>
-                                    <mat-error *ngIf="ownerForm.get('fullName')?.hasError('pattern')">
-                                        Invalid format. Only letters and spaces allowed.
-                                    </mat-error>
-                                </mat-form-field>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-item flex-1">
-                                    <label class="field-label">Email Address <span class="required">*</span></label>
-                                    <div class="email-input-group">
-                                        <mat-form-field appearance="outline" class="flex-1">
-                                            <mat-icon matPrefix>email</mat-icon>
-                                            <input matInput formControlName="email" type="email" maxlength="100"
-                                                placeholder="owner@example.com" [appMaskInput]="'email'">
-                                            <mat-icon matSuffix *ngIf="isEmailVerified"
-                                                class="field-success-icon">verified</mat-icon>
-                                            <mat-error *ngIf="ownerForm.get('email')?.hasError('required')">
-                                                {{ errorMessages.REQUIRED.EMAIL }}
-                                            </mat-error>
-                                            <mat-error
-                                                *ngIf="ownerForm.get('email')?.hasError('email') || ownerForm.get('email')?.hasError('pattern')">
-                                                {{ errorMessages.FORMAT.EMAIL }}
-                                            </mat-error>
-                                        </mat-form-field>
-                                        <button mat-flat-button class="btn btn-primary btn-verify"
-                                            *ngIf="!isEmailVerified"
-                                            [disabled]="ownerForm.get('email')?.invalid || verifyingEmail"
-                                            (click)="verifyEmail()">
-                                            <span *ngIf="!verifyingEmail">Verify Email</span>
-                                            <mat-spinner diameter="20" *ngIf="verifyingEmail"
-                                                class="spinner-white"></mat-spinner>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="form-item flex-1">
-                                    <label class="field-label">Phone Number <span class="required">*</span></label>
-                                    <mat-form-field appearance="outline" class="full-width">
-                                        <mat-icon matPrefix>phone</mat-icon>
-                                        <input matInput formControlName="phone" placeholder="9876543210" maxlength="10" [appMaskInput]="'phone'">
-                                        <mat-error *ngIf="ownerForm.get('phone')?.hasError('required')">
-                                            {{ errorMessages.REQUIRED.PHONE }}
-                                        </mat-error>
-                                        <mat-error *ngIf="ownerForm.get('phone')?.hasError('pattern')">
-                                            {{ errorMessages.FORMAT.PHONE }}
-                                        </mat-error>
-                                    </mat-form-field>
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-item flex-1">
-                                    <label class="field-label">Aadhar Number</label>
-                                    <mat-form-field appearance="outline" class="full-width">
-                                        <mat-icon matPrefix>vignette</mat-icon>
-                                        <input matInput formControlName="aadharNumber" placeholder="Enter 12-digit Aadhar"
-                                            maxlength="12" [appMaskInput]="'aadhar'">
-                                        <mat-error *ngIf="ownerForm.get('aadharNumber')?.hasError('pattern')">
-                                            Invalid Aadhar format. Use 12 digits.
-                                        </mat-error>
-                                    </mat-form-field>
-                                </div>
-                                <div class="form-item flex-1">
-                                    <label class="field-label">PAN Number</label>
-                                    <mat-form-field appearance="outline" class="full-width">
-                                        <mat-icon matPrefix>badge</mat-icon>
-                                        <input matInput formControlName="panNumber" placeholder="ABCDE1234F"
-                                            maxlength="10" style="text-transform: uppercase;" [appMaskInput]="'pan'">
-                                        <mat-error *ngIf="ownerForm.get('panNumber')?.hasError('pattern')">
-                                            Invalid PAN format (e.g. ABCDE1234F)
-                                        </mat-error>
-                                    </mat-form-field>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-
-                    <!-- Step 2: Hostel Details -->
-                    <div class="step-view" *ngIf="activeStep === 2">
-                        <h2 class="form-section-title">Hostel Details</h2>
-                        <form [formGroup]="hostelForm" class="form-grid">
-                            <div class="form-row">
-                                <div class="form-item flex-2">
-                                    <label class="field-label">Hostel Name <span class="required">*</span></label>
-                                    <mat-form-field appearance="outline" class="full-width">
-                                        <mat-icon matPrefix>business</mat-icon>
-                                        <input matInput formControlName="hostelName" maxlength="100"
-                                            placeholder="e.g., Sunrise PG & Hostel">
-                                        <mat-error *ngIf="hostelForm.get('hostelName')?.hasError('required')">
-                                            {{ errorMessages.BUSINESS.HOSTEL_NAME }}
-                                        </mat-error>
-                                        <mat-error *ngIf="hostelForm.get('hostelName')?.hasError('minlength')">
-                                            {{ errorMessages.LENGTH.MIN_NAME }}
-                                        </mat-error>
-                                        <mat-error *ngIf="hostelForm.get('hostelName')?.hasError('pattern')">
-                                            Special characters not allowed in hostel name.
-                                        </mat-error>
-                                    </mat-form-field>
-                                </div>
-                                <div class="form-item flex-1">
-                                    <label class="field-label">Hostel Type <span class="required">*</span></label>
-                                    <mat-form-field appearance="outline" class="full-width">
-                                        <mat-select formControlName="hostelType" placeholder="Select type">
-                                            <mat-option value="BOYS">Boys Hostel</mat-option>
-                                            <mat-option value="GIRLS">Girls Hostel</mat-option>
-                                            <mat-option value="CO_ED">Co-Living</mat-option>
-                                        </mat-select>
-                                        <mat-error *ngIf="hostelForm.get('hostelType')?.hasError('required')">
-                                            {{ errorMessages.BUSINESS.HOSTEL_TYPE }}
-                                        </mat-error>
-                                    </mat-form-field>
-                                </div>
-                            </div>
-
-                            <div class="form-item">
-                                <label class="field-label">Address Line 1 <span class="required">*</span></label>
-                                <mat-form-field appearance="outline" class="full-width">
-                                    <mat-icon matPrefix>location_on</mat-icon>
-                                    <input matInput formControlName="addressLine1" maxlength="200"
-                                        placeholder="Building name, Door no.">
-                                    <mat-error *ngIf="hostelForm.get('addressLine1')?.hasError('required')">
-                                        {{ errorMessages.BUSINESS.ADDRESS }}
-                                    </mat-error>
-                                    <mat-error *ngIf="hostelForm.get('addressLine1')?.hasError('minlength')">
-                                        Minimum 5 characters required for address.
-                                    </mat-error>
-                                </mat-form-field>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-item flex-1">
-                                    <label class="field-label">City <span class="required">*</span></label>
-                                    <mat-form-field appearance="outline" class="full-width">
-                                        <input matInput formControlName="city" placeholder="Enter city" maxlength="50">
-                                        <mat-error *ngIf="hostelForm.get('city')?.hasError('required')">
-                                            {{ errorMessages.BUSINESS.CITY }}
-                                        </mat-error>
-                                        <mat-error *ngIf="hostelForm.get('city')?.hasError('pattern')">
-                                            Invalid city name. Use only letters.
-                                        </mat-error>
-                                    </mat-form-field>
-                                </div>
-                                <div class="form-item flex-1">
-                                    <label class="field-label">State <span class="required">*</span></label>
-                                    <mat-form-field appearance="outline" class="full-width">
-                                        <mat-select formControlName="state" placeholder="Select state" 
-                                            (openedChange)="onSearchOpened($event, stateSearchInput)">
-                                            <mat-select-trigger>
-                                                {{ hostelForm.get('state')?.value }}
-                                            </mat-select-trigger>
-
-                                            <!-- Search Box inside Select -->
-                                            <mat-option disabled class="state-search-option">
-                                                <div class="search-box-container" (click)="$event.stopPropagation()">
-                                                    <mat-icon matPrefix class="search-icon">search</mat-icon>
-                                                    <input matInput #stateSearchInput [value]="stateSearchQuery"
-                                                        (input)="filterStates($event)" placeholder="Search state..."
-                                                        class="search-input" (keydown)="$event.stopPropagation()">
-                                                    
-                                                    <div class="search-actions">
-                                                        <button mat-icon-button *ngIf="stateSearchQuery || hostelForm.get('state')?.value" 
-                                                            (click)="clearStateSearch(); clearStateSelection($event); stateSearchInput.value = ''"
-                                                            matTooltip="Clear Selection" class="clear-selection-btn-inner">
-                                                            <mat-icon>close</mat-icon>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </mat-option>
-
-                                            <mat-option *ngFor="let state of filteredIndianStates" [value]="state">
-                                                {{state}}
-                                            </mat-option>
-
-                                            <!-- No Results Found -->
-                                            <mat-option disabled *ngIf="filteredIndianStates.length === 0">
-                                                No states matching "{{stateSearchQuery}}"
-                                            </mat-option>
-                                        </mat-select>
-                                        <mat-error *ngIf="hostelForm.get('state')?.hasError('required')">
-                                            {{ errorMessages.BUSINESS.STATE }}
-                                        </mat-error>
-                                    </mat-form-field>
-                                </div>
-                                <div class="form-item flex-1">
-                                    <label class="field-label">Pincode <span class="required">*</span></label>
-                                    <mat-form-field appearance="outline" class="full-width">
-                                        <input matInput formControlName="pincode" placeholder="XXXXXX" maxlength="6">
-                                        <mat-error *ngIf="hostelForm.get('pincode')?.hasError('required')">
-                                            {{ errorMessages.BUSINESS.PINCODE }}
-                                        </mat-error>
-                                        <mat-error *ngIf="hostelForm.get('pincode')?.hasError('pattern')">
-                                            {{ errorMessages.FORMAT.PINCODE }}
-                                        </mat-error>
-                                    </mat-form-field>
-                                </div>
-                            </div>
-
-                            <!-- Multiple Branches Question -->
-                            <div class="branches-toggle-box mt-4">
-                                <div class="d-flex align-items-center justify-content-between">
-                                    <div>
-                                        <h4 class="mb-0">Do you have multiple hostel locations/branches?</h4>
-                                        <p class="text-muted small mb-0">Enable this if you operate more than one hostel
-                                            location</p>
-                                    </div>
-                                    <mat-slide-toggle formControlName="hasBranches" color="primary"></mat-slide-toggle>
-                                </div>
-                            </div>
-
-                            <div class="photo-upload-section">
-                                <label class="field-label">Hostel Photos</label>
-                                <div class="upload-area" (click)="photoInput.click()" matRipple>
-                                    <input type="file" #photoInput accept="image/*" multiple
-                                        (change)="onPhotosSelect($event)" hidden>
-                                    <div class="upload-icon-box">
-                                        <mat-icon>add_a_photo</mat-icon>
-                                    </div>
-                                    <p>Click to add hostel photos</p>
-                                    <span>Upload up to 5 photos (max. 5MB each)</span>
-                                </div>
-                                <div class="photo-preview-grid mt-3" *ngIf="hostelPhotos.length > 0">
-                                    <div class="photo-thumb" *ngFor="let photo of hostelPhotos; let i = index">
-                                        <img [src]="photo.preview">
-                                        <button mat-icon-button class="remove-btn" (click)="removePhoto(i)">
-                                            <mat-icon>close</mat-icon>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-
-                    <!-- Step 3: License & Property -->
-                    <div class="step-view" *ngIf="activeStep === 3">
-                        <h2 class="form-section-title">License & Property</h2>
-                        <form [formGroup]="licenseForm" class="form-grid">
-                            <div class="form-item">
-                                <label class="field-label">Property Ownership <span class="required">*</span></label>
-                                <mat-form-field appearance="outline" class="full-width">
-                                    <mat-select formControlName="propertyType" placeholder="Select ownership type">
-                                        <mat-option value="OWNED">Owned</mat-option>
-                                        <mat-option value="RENTED">Rented</mat-option>
-                                        <mat-option value="LEASED">Leased</mat-option>
-                                    </mat-select>
-                                    <mat-error *ngIf="licenseForm.get('propertyType')?.hasError('required')">
-                                        {{ errorMessages.BUSINESS.PROPERTY_TYPE }}
-                                    </mat-error>
-                                </mat-form-field>
-                            </div>
-
-                            <div class="license-toggle-box mt-4">
-                                <div class="d-flex align-items-center justify-content-between">
-                                    <div>
-                                        <h4 class="mb-0">Food License (FSSAI)</h4>
-                                        <p class="text-muted small mb-0">Required if you provide food service</p>
-                                    </div>
-                                    <mat-slide-toggle formControlName="hasFoodLicense"
-                                        color="primary"></mat-slide-toggle>
-                                </div>
-                                <div class="fssai-details mt-4" *ngIf="licenseForm.get('hasFoodLicense')?.value">
-                                    <div class="form-row">
-                                        <div class="form-item flex-1">
-                                            <label class="field-label">FSSAI Number</label>
-                                            <mat-form-field appearance="outline" class="full-width">
-                                                <input matInput formControlName="fssaiNumber"
-                                                    placeholder="14-digit number" maxlength="14">
-                                                <mat-error *ngIf="licenseForm.get('fssaiNumber')?.hasError('required')">
-                                                    {{ errorMessages.FORMAT.FSSAI }}
-                                                </mat-error>
-                                                <mat-error
-                                                    *ngIf="licenseForm.get('fssaiNumber')?.hasError('pattern') || licenseForm.get('fssaiNumber')?.hasError('minlength')">
-                                                    {{ errorMessages.FORMAT.FSSAI }}
-                                                </mat-error>
-                                            </mat-form-field>
-                                        </div>
-                                        <div class="form-item flex-1">
-                                            <label class="field-label">Upload Certificate</label>
-                                            <div class="file-upload-row">
-                                                <input type="file" #fssaiInput accept=".pdf,.jpg,.jpeg,.png"
-                                                    (change)="onFssaiDocSelect($event)" hidden>
-                                                <button mat-stroked-button type="button" class="w-100"
-                                                    (click)="fssaiInput.click()">
-                                                    <mat-icon>upload</mat-icon> {{ fssaiDocument ? fssaiDocument.name :
-                                                    'Choose File' }}
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="terms-acceptance mt-5" (click)="onTermsClick($event)" style="cursor: pointer; position: relative;">
-                                <mat-checkbox [checked]="isTermsAccepted" color="primary" 
-                                    style="pointer-events: none;" [disabled]="isSuperAdmin">
-                                    <span class="f-14-r">I agree to the <a href="javascript:void(0)"
-                                            class="branded-link">Terms & Conditions</a> and <a href="javascript:void(0)"
-                                            class="branded-link">Privacy Policy</a></span>
-                                </mat-checkbox>
-                                <mat-error
-                                    *ngIf="licenseForm.get('termsAccepted')?.invalid && licenseForm.get('termsAccepted')?.touched"
-                                    class="f-12 mt-1">
-                                    {{ errorMessages.REQUIRED.TERMS }}
-                                </mat-error>
-                            </div>
-                        </form>
-                    </div>
-                </mat-card>
-
-                <!-- Footer Card -->
-                <mat-card class="wizard-footer-card">
-                    <div class="footer-actions-left">
-                        <button mat-button class="btn-cancel" (click)="router.navigate(['/core/outlet-getAll'])"
-                            [disabled]="saving">
-                            <mat-icon>close</mat-icon> Cancel
-                        </button>
-                    </div>
-                    <div class="footer-actions">
-                        <button mat-stroked-button class="btn btn-secondary btn-prev" (click)="prevStep()"
-                            [disabled]="activeStep === 1 || saving">
-                            <mat-icon>chevron_left</mat-icon> Previous
-                        </button>
-                        <button mat-flat-button class="btn btn-primary btn-sm" (click)="nextStep()" 
-                                [disabled]="saving || 
-                                       (!isSuperAdmin && (
-                                           (activeStep === 1 && (ownerForm.invalid || !isEmailVerified)) || 
-                                           (activeStep === 2 && hostelForm.invalid) || 
-                                           (activeStep === 3 && licenseForm.invalid)
-                                       ))">
-                            <span *ngIf="!saving">
-                                {{ activeStep === steps.length 
-                                    ? (isEditMode ? 'Update Onboarding' : 'Submit Onboarding') 
-                                    : 'Next Step' 
-                                }}
-                            </span>
-                            <span *ngIf="saving">Submitting...</span>
-                            <mat-icon *ngIf="!saving">chevron_right</mat-icon>
-                            <mat-spinner diameter="20" *ngIf="saving" class="ms-2 spinner-white"></mat-spinner>
-                        </button>
-                    </div>
-                </mat-card>
-            </main>
-        </div>
+  <!-- ── Top Bar ── -->
+  <div class="ob-topbar">
+    <div class="ob-topbar-left">
+      <div class="ob-brand-icon">
+        <mat-icon>business</mat-icon>
+      </div>
+      <div class="ob-title-block">
+        <h1 class="ob-title">Hostel Onboarding</h1>
+        <p class="ob-subtitle">Step {{activeStep}} of {{steps.length}} &middot; {{steps[activeStep - 1].title}}</p>
+      </div>
     </div>
+    <div class="ob-topbar-right">
+      <button class="btn-topbar-cancel" (click)="router.navigate(['/core/outlet-getAll'])" [disabled]="saving">
+        Cancel
+      </button>
+      <button class="btn-topbar-save" (click)="router.navigate(['/core/outlet-getAll'])" [disabled]="saving">
+        Save draft
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Body ── -->
+  <div class="ob-body">
+
+    <!-- Sidebar -->
+    <aside class="ob-sidebar">
+      <div class="ob-steps">
+
+        <!-- Super Admin Policy Banner -->
+        <div class="ob-policy-banner" *ngIf="isSuperAdmin">
+          <mat-icon class="ob-policy-icon">info</mat-icon>
+          <div class="ob-policy-text">
+            <strong>Update Policy Note</strong>
+            <p>As a <strong>Super Admin</strong>, you can update hostel photos, license documents, and FSSAI details. Core data is locked.</p>
+          </div>
+        </div>
+
+        <div *ngFor="let step of steps" class="ob-step"
+          [class.ob-step--active]="activeStep === step.id"
+          [class.ob-step--completed]="step.status === 'completed'"
+          (click)="setStep(step.id)" matRipple>
+          <div class="ob-step-circle">
+            <mat-icon *ngIf="step.status === 'completed'">check</mat-icon>
+            <span *ngIf="step.status !== 'completed'">{{step.id}}</span>
+          </div>
+          <div class="ob-step-info">
+            <span class="ob-step-name">{{step.title}}</span>
+            <span class="ob-step-desc">{{step.subtitle}}</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ob-content">
+      <div class="ob-form-body">
+
+        <!-- Step 1: Owner Details -->
+        <div class="step-view" *ngIf="activeStep === 1">
+          <h2 class="ob-form-title">Owner Details</h2>
+          <form [formGroup]="ownerForm" class="form-grid">
+            <div class="form-item full-width">
+              <label class="field-label">Full Name <span class="required">*</span></label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>person</mat-icon>
+                <input matInput formControlName="fullName" placeholder="Enter owner's full name" maxlength="100">
+                <mat-error *ngIf="ownerForm.get('fullName')?.hasError('required')">{{ errorMessages.REQUIRED.NAME }}</mat-error>
+                <mat-error *ngIf="ownerForm.get('fullName')?.hasError('minlength')">{{ errorMessages.LENGTH.MIN_NAME }}</mat-error>
+                <mat-error *ngIf="ownerForm.get('fullName')?.hasError('pattern')">Invalid format. Only letters and spaces allowed.</mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="form-row">
+              <div class="form-item flex-1">
+                <label class="field-label">Email Address <span class="required">*</span></label>
+                <div class="email-input-group">
+                  <mat-form-field appearance="outline" class="flex-1">
+                    <mat-icon matPrefix>email</mat-icon>
+                    <input matInput formControlName="email" type="email" maxlength="100"
+                      placeholder="owner@example.com" [appMaskInput]="'email'">
+                    <mat-icon matSuffix *ngIf="isEmailVerified" class="field-success-icon">verified</mat-icon>
+                    <mat-error *ngIf="ownerForm.get('email')?.hasError('required')">{{ errorMessages.REQUIRED.EMAIL }}</mat-error>
+                    <mat-error *ngIf="ownerForm.get('email')?.hasError('email') || ownerForm.get('email')?.hasError('pattern')">{{ errorMessages.FORMAT.EMAIL }}</mat-error>
+                  </mat-form-field>
+                  <button mat-flat-button class="btn btn-primary btn-verify" *ngIf="!isEmailVerified"
+                    [disabled]="ownerForm.get('email')?.invalid || verifyingEmail" (click)="verifyEmail()">
+                    <span *ngIf="!verifyingEmail">Verify Email</span>
+                    <mat-spinner diameter="20" *ngIf="verifyingEmail" class="spinner-white"></mat-spinner>
+                  </button>
+                </div>
+              </div>
+              <div class="form-item flex-1">
+                <label class="field-label">Phone Number <span class="required">*</span></label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>phone</mat-icon>
+                  <input matInput formControlName="phone" placeholder="9876543210" maxlength="10" [appMaskInput]="'phone'">
+                  <mat-error *ngIf="ownerForm.get('phone')?.hasError('required')">{{ errorMessages.REQUIRED.PHONE }}</mat-error>
+                  <mat-error *ngIf="ownerForm.get('phone')?.hasError('pattern')">{{ errorMessages.FORMAT.PHONE }}</mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-item flex-1">
+                <label class="field-label">Aadhar Number</label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>vignette</mat-icon>
+                  <input matInput formControlName="aadharNumber" placeholder="Enter 12-digit Aadhar" maxlength="12" [appMaskInput]="'aadhar'">
+                  <mat-error *ngIf="ownerForm.get('aadharNumber')?.hasError('pattern')">Invalid Aadhar format. Use 12 digits.</mat-error>
+                </mat-form-field>
+              </div>
+              <div class="form-item flex-1">
+                <label class="field-label">PAN Number</label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>badge</mat-icon>
+                  <input matInput formControlName="panNumber" placeholder="ABCDE1234F" maxlength="10"
+                    style="text-transform: uppercase;" [appMaskInput]="'pan'">
+                  <mat-error *ngIf="ownerForm.get('panNumber')?.hasError('pattern')">Invalid PAN format (e.g. ABCDE1234F)</mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Step 2: Hostel Details -->
+        <div class="step-view" *ngIf="activeStep === 2">
+          <h2 class="ob-form-title">Hostel Details</h2>
+          <form [formGroup]="hostelForm" class="form-grid">
+            <div class="form-row">
+              <div class="form-item flex-2">
+                <label class="field-label">Hostel Name <span class="required">*</span></label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>business</mat-icon>
+                  <input matInput formControlName="hostelName" maxlength="100" placeholder="e.g., Sunrise PG & Hostel">
+                  <mat-error *ngIf="hostelForm.get('hostelName')?.hasError('required')">{{ errorMessages.BUSINESS.HOSTEL_NAME }}</mat-error>
+                  <mat-error *ngIf="hostelForm.get('hostelName')?.hasError('minlength')">{{ errorMessages.LENGTH.MIN_NAME }}</mat-error>
+                  <mat-error *ngIf="hostelForm.get('hostelName')?.hasError('pattern')">Special characters not allowed in hostel name.</mat-error>
+                </mat-form-field>
+              </div>
+              <div class="form-item flex-1">
+                <label class="field-label">Hostel Type <span class="required">*</span></label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-select formControlName="hostelType" placeholder="Select type">
+                    <mat-option value="BOYS">Boys Hostel</mat-option>
+                    <mat-option value="GIRLS">Girls Hostel</mat-option>
+                    <mat-option value="CO_ED">Co-Living</mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="hostelForm.get('hostelType')?.hasError('required')">{{ errorMessages.BUSINESS.HOSTEL_TYPE }}</mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <label class="field-label">Address Line 1 <span class="required">*</span></label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>location_on</mat-icon>
+                <input matInput formControlName="addressLine1" maxlength="200" placeholder="Building name, Door no.">
+                <mat-error *ngIf="hostelForm.get('addressLine1')?.hasError('required')">{{ errorMessages.BUSINESS.ADDRESS }}</mat-error>
+                <mat-error *ngIf="hostelForm.get('addressLine1')?.hasError('minlength')">Minimum 5 characters required for address.</mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="form-row">
+              <div class="form-item flex-1">
+                <label class="field-label">City <span class="required">*</span></label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <input matInput formControlName="city" placeholder="Enter city" maxlength="50">
+                  <mat-error *ngIf="hostelForm.get('city')?.hasError('required')">{{ errorMessages.BUSINESS.CITY }}</mat-error>
+                  <mat-error *ngIf="hostelForm.get('city')?.hasError('pattern')">Invalid city name. Use only letters.</mat-error>
+                </mat-form-field>
+              </div>
+              <div class="form-item flex-1">
+                <label class="field-label">State <span class="required">*</span></label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-select formControlName="state" placeholder="Select state"
+                    (openedChange)="onSearchOpened($event, stateSearchInput)">
+                    <mat-select-trigger>{{ hostelForm.get('state')?.value }}</mat-select-trigger>
+                    <mat-option disabled class="state-search-option">
+                      <div class="search-box-container" (click)="$event.stopPropagation()">
+                        <i class="bi bi-search search-icon text-muted"></i>
+                        <input matInput #stateSearchInput [value]="stateSearchQuery"
+                          (input)="filterStates($event)" placeholder="Search state..."
+                          class="search-input" (keydown)="$event.stopPropagation()">
+                        <div class="search-actions">
+                          <button mat-icon-button *ngIf="stateSearchQuery || hostelForm.get('state')?.value"
+                            (click)="clearStateSearch(); clearStateSelection($event); stateSearchInput.value = ''"
+                            matTooltip="Clear Selection" class="clear-selection-btn-inner">
+                            <i class="bi bi-x-circle-fill"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </mat-option>
+                    <mat-option *ngFor="let state of filteredIndianStates" [value]="state">{{state}}</mat-option>
+                    <mat-option disabled *ngIf="filteredIndianStates.length === 0">No states matching "{{stateSearchQuery}}"</mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="hostelForm.get('state')?.hasError('required')">{{ errorMessages.BUSINESS.STATE }}</mat-error>
+                </mat-form-field>
+              </div>
+              <div class="form-item flex-1">
+                <label class="field-label">Pincode <span class="required">*</span></label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <input matInput formControlName="pincode" placeholder="XXXXXX" maxlength="6">
+                  <mat-error *ngIf="hostelForm.get('pincode')?.hasError('required')">{{ errorMessages.BUSINESS.PINCODE }}</mat-error>
+                  <mat-error *ngIf="hostelForm.get('pincode')?.hasError('pattern')">{{ errorMessages.FORMAT.PINCODE }}</mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="branches-toggle-box mt-4">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <h4 class="mb-0">Do you have multiple hostel locations/branches?</h4>
+                  <p class="text-muted small mb-0">Enable this if you operate more than one hostel location</p>
+                </div>
+                <mat-slide-toggle formControlName="hasBranches" color="primary"></mat-slide-toggle>
+              </div>
+            </div>
+
+            <div class="photo-upload-section">
+              <label class="field-label">Hostel Photos</label>
+              <div class="upload-area" (click)="photoInput.click()" matRipple>
+                <input type="file" #photoInput accept="image/*" multiple (change)="onPhotosSelect($event)" hidden>
+                <div class="upload-icon-box"><mat-icon>add_a_photo</mat-icon></div>
+                <p>Click to add hostel photos</p>
+                <span>Upload up to 5 photos (max. 5MB each)</span>
+              </div>
+              <div class="photo-preview-grid mt-3" *ngIf="hostelPhotos.length > 0">
+                <div class="photo-thumb" *ngFor="let photo of hostelPhotos; let i = index">
+                  <img [src]="photo.preview">
+                  <button mat-icon-button class="remove-btn" (click)="removePhoto(i)">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Step 3: License & Property -->
+        <div class="step-view" *ngIf="activeStep === 3">
+          <h2 class="ob-form-title">License & Property</h2>
+          <form [formGroup]="licenseForm" class="form-grid">
+            <div class="form-item">
+              <label class="field-label">Property Ownership <span class="required">*</span></label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-select formControlName="propertyType" placeholder="Select ownership type">
+                  <mat-option value="OWNED">Owned</mat-option>
+                  <mat-option value="RENTED">Rented</mat-option>
+                  <mat-option value="LEASED">Leased</mat-option>
+                </mat-select>
+                <mat-error *ngIf="licenseForm.get('propertyType')?.hasError('required')">{{ errorMessages.BUSINESS.PROPERTY_TYPE }}</mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="license-toggle-box mt-4">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <h4 class="mb-0">Food License (FSSAI)</h4>
+                  <p class="text-muted small mb-0">Required if you provide food service</p>
+                </div>
+                <mat-slide-toggle formControlName="hasFoodLicense" color="primary"></mat-slide-toggle>
+              </div>
+              <div class="fssai-details mt-4" *ngIf="licenseForm.get('hasFoodLicense')?.value">
+                <div class="form-row">
+                  <div class="form-item flex-1">
+                    <label class="field-label">FSSAI Number</label>
+                    <mat-form-field appearance="outline" class="full-width">
+                      <input matInput formControlName="fssaiNumber" placeholder="14-digit number" maxlength="14">
+                      <mat-error *ngIf="licenseForm.get('fssaiNumber')?.hasError('required')">{{ errorMessages.FORMAT.FSSAI }}</mat-error>
+                      <mat-error *ngIf="licenseForm.get('fssaiNumber')?.hasError('pattern') || licenseForm.get('fssaiNumber')?.hasError('minlength')">{{ errorMessages.FORMAT.FSSAI }}</mat-error>
+                    </mat-form-field>
+                  </div>
+                  <div class="form-item flex-1">
+                    <label class="field-label">Upload Certificate</label>
+                    <div class="file-upload-row">
+                      <input type="file" #fssaiInput accept=".pdf,.jpg,.jpeg,.png" (change)="onFssaiDocSelect($event)" hidden>
+                      <button mat-stroked-button type="button" class="w-100" (click)="fssaiInput.click()">
+                        <mat-icon>upload</mat-icon> {{ fssaiDocument ? fssaiDocument.name : 'Choose File' }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="terms-acceptance mt-5" (click)="onTermsClick($event)" style="cursor: pointer; position: relative;">
+              <mat-checkbox [checked]="isTermsAccepted" color="primary"
+                style="pointer-events: none;" [disabled]="isSuperAdmin">
+                <span class="f-14-r">I agree to the <a href="javascript:void(0)" class="branded-link">Terms & Conditions</a> and <a href="javascript:void(0)" class="branded-link">Privacy Policy</a></span>
+              </mat-checkbox>
+              <mat-error *ngIf="licenseForm.get('termsAccepted')?.invalid && licenseForm.get('termsAccepted')?.touched" class="f-12 mt-1">
+                {{ errorMessages.REQUIRED.TERMS }}
+              </mat-error>
+            </div>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- ── Footer ── -->
+      <div class="ob-footer">
+        <button class="btn-back" (click)="prevStep()" [disabled]="activeStep === 1 || saving">
+          <mat-icon>chevron_left</mat-icon> Back
+        </button>
+        <span class="ob-autosave">Auto-save enabled</span>
+        <button class="btn-continue" (click)="nextStep()"
+          [disabled]="saving || (!isSuperAdmin && (
+            (activeStep === 1 && (ownerForm.invalid || !isEmailVerified)) ||
+            (activeStep === 2 && hostelForm.invalid) ||
+            (activeStep === 3 && licenseForm.invalid)
+          ))">
+          <span *ngIf="!saving">
+            {{ activeStep === steps.length ? (isEditMode ? 'Update Onboarding' : 'Submit Onboarding') : 'Continue' }}
+          </span>
+          <span *ngIf="saving">Submitting...</span>
+          <mat-icon *ngIf="!saving">chevron_right</mat-icon>
+          <mat-spinner diameter="18" *ngIf="saving" class="ms-2 spinner-white"></mat-spinner>
+        </button>
+      </div>
+    </main>
+
+  </div>
 </div>

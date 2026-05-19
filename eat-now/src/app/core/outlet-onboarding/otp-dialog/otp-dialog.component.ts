@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Inject, OnInit, AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
@@ -28,7 +28,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
         MatProgressSpinnerModule
     ]
 })
-export class OtpDialogComponent implements OnInit {
+export class OtpDialogComponent implements OnInit, AfterViewInit {
     otpForm: FormGroup;
     loading = false;
     resending = false;
@@ -62,6 +62,16 @@ export class OtpDialogComponent implements OnInit {
 
     ngOnInit(): void {
         this.startTimer();
+    }
+
+    ngAfterViewInit(): void {
+        setTimeout(() => {
+            const firstInput = document.getElementById('otp-input-0') as HTMLInputElement;
+            if (firstInput) {
+                firstInput.focus();
+                firstInput.select();
+            }
+        }, 150);
     }
 
     startTimer() {

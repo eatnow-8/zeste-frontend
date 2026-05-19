@@ -8,7 +8,7 @@
         </div>
         <div class="heading-content m-0">
           <h1 class="heading-title f-18-m text-dark m-0 fw-bold">Hostels</h1>
-          <p class="heading-subtitle f-12-r text-muted m-0 mt-1">{{ totalItems }} hostels · 440 total beds · 319
+          <p class="heading-subtitle f-12-r text-muted m-0 mt-1">{{ totalItems }} hostels · {{ totalBedsCount }} total beds · {{ occupiedBedsCount }}
             occupied</p>
         </div>
       </div>
@@ -49,7 +49,7 @@
           <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn"
+        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn"
           (click)="loadOnboardings()">
           <i class="bi bi-search text-white"></i>
           <span class="f-14-m text-white">Search</span>
@@ -78,7 +78,7 @@
 
     <!-- Grid View -->
     <div *ngIf="viewMode === 'grid'" class="grid-container">
-      <div *ngFor="let item of filteredOnboardings; let i = index" class="hostel-card">
+      <div *ngFor="let item of filteredOnboardings; let i = index; trackBy: trackById" class="hostel-card">
         <div class="card-header" [style.background-color]="getCardColor(i)">
           <div class="header-badges">
             <span class="badge badge-active" [class.badge-pending]="!item.active">
@@ -90,29 +90,44 @@
         </div>
 
         <div class="card-body">
-          <div class="info-row">
-            <div class="info-item">
-              <i class="bi bi-geo-alt"></i> {{ item.city || 'Bengaluru' }}
+          <!-- Hostel Details Section -->
+          <div class="details-section mb-3">
+            <div class="details-header-row mb-2">
+              <span class="details-section-title f-11-m text-muted text-uppercase fw-bold" style="letter-spacing: 0.5px;">Hostel Details</span>
             </div>
-            <div class="info-item">
-              <span>Manager:</span> {{ item.ownerFullName || 'Aarav Sharma' }}
+            <div class="info-row-item d-flex align-items-start gap-2 mb-2">
+              <i class="bi bi-geo-alt text-muted mt-0.5" style="font-size: 15px;"></i>
+              <span class="f-13-r text-dark">{{ item.addressLine1 }}, {{ item.city }}, {{ item.state }} - {{ item.pincode }}</span>
+            </div>
+            <div class="info-row-item d-flex align-items-center gap-2 mb-2" *ngIf="item.propertyOwnership">
+              <i class="bi bi-house-door text-muted" style="font-size: 15px;"></i>
+              <span class="f-13-r text-dark">Ownership: <strong class="text-uppercase">{{ item.propertyOwnership }}</strong></span>
+            </div>
+            <div class="info-row-item d-flex align-items-center gap-2" *ngIf="item.foodLicenseFssai">
+              <i class="bi bi-shield-check text-muted" style="font-size: 15px;"></i>
+              <span class="f-13-r text-dark">FSSAI License: <strong>{{ item.foodLicenseFssai }}</strong></span>
             </div>
           </div>
 
-          <div class="stats-row">
-            <div class="stat-item">
-              <span class="stat-label">Occupancy</span>
-              <span class="stat-value">{{ getOccupancy(item) }}</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">Rev / mo</span>
-              <span class="stat-value">{{ getRevenue(item) }}</span>
-            </div>
-          </div>
+          <!-- Divider -->
+          <div class="border-top my-3" style="border-color: var(--card-border) !important;"></div>
 
-          <div class="progress-container">
-            <div class="progress-bar">
-              <div class="progress-fill" [style.width.%]="getOccupancyPercent(item)"></div>
+          <!-- Personal Details Section -->
+          <div class="details-section mb-3">
+            <div class="details-header-row mb-2">
+              <span class="details-section-title f-11-m text-muted text-uppercase fw-bold" style="letter-spacing: 0.5px;">Personal Details</span>
+            </div>
+            <div class="info-row-item d-flex align-items-center gap-2 mb-2">
+              <i class="bi bi-person text-muted" style="font-size: 15px;"></i>
+              <span class="f-13-r text-dark">{{ item.ownerFullName }}</span>
+            </div>
+            <div class="info-row-item d-flex align-items-center gap-2 mb-2">
+              <i class="bi bi-telephone text-muted" style="font-size: 15px;"></i>
+              <span class="f-13-r text-dark">{{ item.ownerPhone }}</span>
+            </div>
+            <div class="info-row-item d-flex align-items-center gap-2">
+              <i class="bi bi-envelope text-muted" style="font-size: 15px;"></i>
+              <span class="f-13-r text-dark text-truncate" style="max-width: 250px;" [title]="item.ownerEmail">{{ item.ownerEmail }}</span>
             </div>
           </div>
 
@@ -207,20 +222,20 @@
 
           <!-- Actions Column -->
           <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef class="text-center"></th>
+            <th mat-header-cell *matHeaderCellDef class="text-center">ACTION</th>
             <td mat-cell *matCellDef="let item" class="text-center action-cell">
               <div class="table-action-icons d-flex align-items-center justify-content-center gap-2">
-                <button class="table-action-btn edit-btn m-0 p-0" style="width: 24px; height: 24px;"
+                <button class="table-action-btn edit-btn m-0 p-0" style="width: 30px; height: 30px;"
                   (click)="onViewDetail(item)" title="View Details">
-                  <i class="bi bi-eye f-14-r text-muted" style="font-size: 14px !important;"></i>
+                  <i class="bi bi-eye text-muted" style="font-size: 17px !important;"></i>
                 </button>
-                <button class="table-action-btn edit-btn m-0 p-0" style="width: 24px; height: 24px;"
+                <button class="table-action-btn edit-btn m-0 p-0" style="width: 30px; height: 30px;"
                   (click)="onEditRoom(item)" title="Edit">
-                  <i class="bi bi-pencil-square f-14-r text-muted" style="font-size: 14px !important;"></i>
+                  <i class="bi bi-pencil-square text-muted" style="font-size: 17px !important;"></i>
                 </button>
-                <button class="table-action-btn delete-btn m-0 p-0" style="width: 24px; height: 24px;"
+                <button class="table-action-btn delete-btn m-0 p-0" style="width: 30px; height: 30px;"
                   (click)="onDeleteRoom(item)" title="Delete">
-                  <i class="bi bi-trash f-14-r text-danger" style="font-size: 14px !important;"></i>
+                  <i class="bi bi-trash text-danger" style="font-size: 17px !important;"></i>
                 </button>
               </div>
             </td>

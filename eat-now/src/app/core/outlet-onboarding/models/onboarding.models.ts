@@ -84,6 +84,9 @@ export interface ClientOnboardingResponseData {
     forcePasswordChange?: boolean;
     status?: string | number;
     message?: string;
+    simulatedOccupancy?: string;
+    simulatedOccupancyPercent?: number;
+    simulatedRevenue?: string;
 }
 
 /**

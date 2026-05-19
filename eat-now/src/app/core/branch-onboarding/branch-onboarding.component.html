@@ -217,7 +217,7 @@
                                             <!-- Search Box inside Select -->
                                             <mat-option disabled class="state-search-option">
                                                 <div class="search-box-container" (click)="$event.stopPropagation()">
-                                                    <mat-icon matPrefix class="search-icon">search</mat-icon>
+                                                    <i class="bi bi-search search-icon text-muted"></i>
                                                     <input matInput #branchStateSearchInput [value]="stateSearchQuery"
                                                         (input)="filterStates($event)" placeholder="Search state..."
                                                         class="search-input" (keydown)="$event.stopPropagation()">
@@ -226,7 +226,7 @@
                                                         <button mat-icon-button *ngIf="stateSearchQuery || hostelForm.get('state')?.value" 
                                                             (click)="clearStateSearch(); clearStateSelection($event); branchStateSearchInput.value = ''"
                                                             matTooltip="Clear Selection" class="clear-selection-btn-inner">
-                                                            <mat-icon>close</mat-icon>
+                                                            <i class="bi bi-x-circle-fill"></i>
                                                         </button>
                                                     </div>
                                                 </div>

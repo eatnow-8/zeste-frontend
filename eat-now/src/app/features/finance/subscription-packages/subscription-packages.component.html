@@ -105,7 +105,7 @@
                     <span class="btn-text f-14-m">Reset</span>
                 </button>
 
-                <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn">
+                <button *ngIf="searchTerm" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn">
                     <i class="bi bi-search text-white"></i>
                     <span class="f-14-m text-white">Search</span>
                 </button>

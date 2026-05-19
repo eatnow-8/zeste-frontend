@@ -555,9 +555,13 @@
       border-width: 2px !important;
     }
 
-    .mat-mdc-form-field-flex {
+    .mat-mdc-text-field-wrapper {
       background: var(--card-background) !important;
       border-radius: 8px !important;
+    }
+
+    .mat-mdc-form-field-flex {
+      background: transparent !important;
     }
 
     .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-text-field__input {
@@ -756,8 +760,8 @@
       box-sizing: border-box;
 
       .search-icon {
-        color: var(--text-color) !important;
-        font-size: 24px;
+        color: var(--text-muted) !important;
+        font-size: 15px;
         width: 24px;
         height: 24px;
         flex-shrink: 0;
@@ -793,29 +797,24 @@
         button {
           width: 24px;
           height: 24px;
-          border-radius: 50%;
           display: flex;
           align-items: center;
           justify-content: center;
-          background: var(--brand-primary-light);
-          color: var(--text-color) !important;
+          background: none !important;
+          color: var(--text-muted) !important;
           transition: all 0.2s ease;
           padding: 0 !important;
-          border: none;
+          border: none !important;
+          cursor: pointer;
 
-          mat-icon {
-            font-size: 14px;
-            width: 14px;
-            height: 14px;
+          i {
+            font-size: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 0 !important;
-            font-weight: 700;
             opacity: 1 !important;
-            color: var(--text-color) !important;
           }
-
         }
       }
     }

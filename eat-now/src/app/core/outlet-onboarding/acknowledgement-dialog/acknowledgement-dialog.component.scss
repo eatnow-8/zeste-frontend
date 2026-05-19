@@ -19,7 +19,7 @@
       width: 48px;
       height: 48px;
       border-radius: 12px;
-      background: var(--white-alpha-15);
+      background: #ffffff !important;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -29,7 +29,7 @@
         font-size: 24px;
         width: 24px;
         height: 24px;
-        color: var(--pure-white);
+        color: #0E4B3E !important;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -44,6 +44,7 @@
         font-size: 22px;
         font-weight: 700;
         letter-spacing: -0.5px;
+        color: #ffffff !important;
       }
 
       .subtitle {
@@ -51,6 +52,7 @@
         font-size: 14px;
         opacity: 0.85;
         font-weight: 400;
+        color: #ffffff !important;
       }
     }
 
@@ -65,13 +67,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--white-alpha-10);
+      background: rgba(255, 255, 255, 0.1) !important;
       border-radius: 50% !important;
-      color: var(--white-alpha-60);
+      color: rgba(255, 255, 255, 0.8) !important;
 
       &:hover {
-        background: var(--white-alpha-20);
-        color: var(--pure-white);
+        background: rgba(255, 255, 255, 0.2) !important;
+        color: #ffffff !important;
       }
 
       mat-icon {
@@ -167,10 +169,26 @@
     gap: 12px;
 
     .btn-cancel {
-      font-weight: 600;
-      color: var(--text-muted);
-      border-radius: 8px;
+      height: 44px;
       padding: 0 20px;
+      border: 1px solid var(--card-border) !important;
+      background: transparent !important;
+      border-radius: var(--oh-radius-lg, 8px) !important;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary) !important;
+      cursor: pointer;
+      transition: all 0.2s;
+      line-height: 42px;
+      box-sizing: border-box;
+
+      &:hover:not(:disabled) { 
+        background: var(--bg-page) !important; 
+      }
+      &:disabled { 
+        opacity: 0.5; 
+        cursor: not-allowed; 
+      }
     }
 
     .btn-agree {

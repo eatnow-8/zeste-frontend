@@ -138,7 +138,18 @@ export class OutletsComponent implements OnInit, OnDestroy {
     ).subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          this.onboardings = [...(response.data.records || [])];
+          this.onboardings = (response.data.records || []).map((item: any) => {
+            const total = item.totalBeds || (100 + (Math.floor(Math.random() * 50)));
+            const occupied = item.occupiedBeds || Math.floor(Math.random() * total);
+            const occupancyPercent = total > 0 ? (occupied / total) * 100 : 0;
+            const revVal = item.revenue || (Math.random() * 15 + 2).toFixed(1);
+            return {
+              ...item,
+              simulatedOccupancy: `${occupied}/${total}`,
+              simulatedOccupancyPercent: occupancyPercent,
+              simulatedRevenue: `₹${revVal}L`
+            };
+          });
           this.totalItems = response.data.totalCount || 0;
           this.totalPages = Math.ceil(this.totalItems / this.pageSize) || 1;
         } else {
@@ -315,21 +326,29 @@ export class OutletsComponent implements OnInit, OnDestroy {
   }
 
   getOccupancy(item: any): string {
-    // Simulate occupancy for demo purposes if not available
-    const total = 100 + (Math.floor(Math.random() * 50));
-    const occupied = Math.floor(Math.random() * total);
-    return `${occupied}/${total}`;
+    return item.simulatedOccupancy || '0/100';
   }
 
   getOccupancyPercent(item: any): number {
-    const occ = this.getOccupancy(item).split('/');
-    return (parseInt(occ[0]) / parseInt(occ[1])) * 100;
+    return item.simulatedOccupancyPercent || 0;
   }
 
   getRevenue(item: any): string {
-    // Simulate revenue
-    const rev = (Math.random() * 15 + 2).toFixed(1);
-    return `₹${rev}L`;
+    return item.simulatedRevenue || '₹0L';
+  }
+
+  get totalBedsCount(): number {
+    return this.onboardings.reduce((sum, item: any) => {
+      const parts = (item.simulatedOccupancy || '0/0').split('/');
+      return sum + (parseInt(parts[1]) || 0);
+    }, 0);
+  }
+
+  get occupiedBedsCount(): number {
+    return this.onboardings.reduce((sum, item: any) => {
+      const parts = (item.simulatedOccupancy || '0/0').split('/');
+      return sum + (parseInt(parts[0]) || 0);
+    }, 0);
   }
 
   toggleViewMode(mode: 'grid' | 'list'): void {
