@@ -46,8 +46,8 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
             tempPassword: ['', [Validators.required, Validators.minLength(4)]],
             newPassword: ['', [
                 Validators.required,
-                Validators.minLength(8),
-                Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)
+                Validators.minLength(10),
+                Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{10,}$/)
             ]],
             confirmPassword: ['', [Validators.required]]
         }, { validators: this.passwordMatchValidator });
@@ -109,7 +109,7 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
     get passwordStrength(): number {
         const pwd: string = this.changePasswordForm.get('newPassword')?.value || '';
         return (
-            (pwd.length >= 8 ? 1 : 0) +
+            (pwd.length >= 10 ? 1 : 0) +
             (/\d/.test(pwd) ? 1 : 0) +
             (/[A-Z]/.test(pwd) ? 1 : 0) +
             (/[@$!%*?&]/.test(pwd) ? 1 : 0)
@@ -126,7 +126,7 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
         }
     }
 
-    get pwdHasLength(): boolean { return (this.changePasswordForm.get('newPassword')?.value || '').length >= 8; }
+    get pwdHasLength(): boolean { return (this.changePasswordForm.get('newPassword')?.value || '').length >= 10; }
     get pwdHasNumber(): boolean { return /\d/.test(this.changePasswordForm.get('newPassword')?.value || ''); }
     get pwdHasUpper(): boolean { return /[A-Z]/.test(this.changePasswordForm.get('newPassword')?.value || ''); }
     get pwdHasSymbol(): boolean { return /[@$!%*?&]/.test(this.changePasswordForm.get('newPassword')?.value || ''); }

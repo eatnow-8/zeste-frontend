@@ -7,8 +7,7 @@ import {
   Output,
   EventEmitter,
   HostListener,
-  ElementRef,
-  Renderer2
+  ChangeDetectorRef
 } from '@angular/core';
 import { Router, NavigationEnd, Event as RouterEvent } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -50,10 +49,12 @@ export class SidenavComponent implements OnInit, OnDestroy {
     {
       title: 'CORE',
       items: [
-        { title: 'NAV.CLIENTS', route: '/core/outlet-getAll', icon: 'buildings', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] },
+        { title: 'NAV.CLIENTS', route: '/core/outlet-getAll', icon: 'buildings', roles: ['ADMIN', 'CEO'] },
+        { title: 'NAV.BRANCHES', route: '/core/branches-management', icon: 'diagram-3', roles: ['SUPER_ADMIN'], requiresBranches: true },
         { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll', icon: 'people', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] },
         { title: 'NAV.CATEGORIES', route: '/core/inventory/items-categories', icon: 'tag', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.MENU', route: '/core/menu', icon: 'bell', roles: ['ADMIN', 'SUPER_ADMIN'] }
+        { title: 'NAV.MENU', route: '/core/menu', icon: 'bell', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'list-ul', roles: ['SUPER_ADMIN'] }
       ]
     },
     {
@@ -78,14 +79,29 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'TENANT',
       items: [
         { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'people', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.ANNOUNCEMENTS', route: '/core/tenant/announcements', icon: 'megaphone', roles: ['ADMIN', 'SUPER_ADMIN', 'TENANT'] },
-        { title: 'NAV.COMPLAINTS', route: '/core/tenant/complaints', icon: 'chat-left', roles: ['ADMIN', 'SUPER_ADMIN', 'TENANT'] }
+        { title: 'NAV.ANNOUNCEMENTS', route: '/core/operations/announcements', icon: 'megaphone', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.COMPLAINTS', route: '/core/operations/complaints', icon: 'chat-left', roles: ['ADMIN', 'SUPER_ADMIN'] }
       ]
     },
     {
       title: 'COMMUNICATION',
       items: [
-        { title: 'NAV.COMMUNICATION', route: '/communication/templates', icon: 'envelope', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] }
+        { title: 'NAV.COMMUNICATION', route: '/communication/templates', icon: 'envelope', roles: ['ADMIN', 'CEO'] }
+      ]
+    },
+    {
+      title: 'USER MANAGEMENT',
+      items: [
+        { title: 'NAV.USERS', route: '/uam/users', icon: 'person-badge', roles: ['CEO'] },
+        { title: 'NAV.ROLES', route: '/uam/roles', icon: 'shield-check', roles: ['CEO'] }
+      ]
+    },
+    {
+      title: 'CONFIGURATION',
+      items: [
+        { title: 'NAV.PRODUCT_CONFIG', route: '/features/config/product-config', icon: 'gear', roles: ['SUPER_ADMIN'] },
+        { title: 'NAV.PAYMENT_CONFIG', route: '/features/config/payment-config', icon: 'credit-card', roles: ['SUPER_ADMIN', 'CEO'] },
+        { title: 'NAV.SYSTEM_CONFIG', route: '/features/config/system-config', icon: 'sliders', roles: ['CEO'] }
       ]
     }
   ];
@@ -101,10 +117,9 @@ export class SidenavComponent implements OnInit, OnDestroy {
 
   constructor(
     private router: Router,
-    private elementRef: ElementRef,
-    private renderer: Renderer2,
     private loginService: LoginService,
-    private preferenceService: PreferenceService
+    private preferenceService: PreferenceService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -112,6 +127,13 @@ export class SidenavComponent implements OnInit, OnDestroy {
     this.calculateVisibleMenu();
     this.updateActiveMenu(this.router.url);
     this.subscribeToRouterEvents();
+
+    this.loginService.authState$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.calculateVisibleMenu();
+        this.cdr.markForCheck();
+      });
   }
 
   private calculateVisibleMenu(): void {
@@ -124,15 +146,6 @@ export class SidenavComponent implements OnInit, OnDestroy {
         const hasBranchAccess = !item.requiresBranches || hasBranches;
         return hasRoleAccess && hasBranchAccess;
       });
-
-      // Special handling for SUPER_ADMIN Hostel Details
-      if (userRoles.includes('SUPER_ADMIN')) {
-        filteredItems.forEach(item => {
-          if (item.route === '/core/outlet-getAll') {
-            item.title = 'Hostel Details';
-          }
-        });
-      }
 
       return {
         ...section,
@@ -160,6 +173,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       this.isCollapsed = true;
       this.toggle.emit();
     }
+    this.cdr.markForCheck();
   }
 
   @HostListener('document:keydown.escape')
@@ -188,6 +202,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       )
       .subscribe((event) => {
         this.updateActiveMenu(event.urlAfterRedirects);
+        this.cdr.markForCheck();
       });
   }
 
@@ -209,7 +224,6 @@ export class SidenavComponent implements OnInit, OnDestroy {
   }
 
   private isDashboardUrl(url: string): boolean {
-    const urlPath = url.split('?')[0];
     return (
       url.includes('/core/dashboard') ||
       url === '/core' ||
@@ -221,6 +235,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
   toggleSidenav(): void {
     this.isCollapsed = !this.isCollapsed;
     this.toggle.emit();
+    this.cdr.markForCheck();
   }
 
   navigateTo(route: string, event?: Event): void {
@@ -246,6 +261,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       this.isCollapsed = true;
       this.toggle.emit();
     }
+    this.cdr.markForCheck();
   }
 
   isRouteActive(route: string): boolean {
@@ -258,11 +274,11 @@ export class SidenavComponent implements OnInit, OnDestroy {
     });
   }
 
-  trackBySectionTitle(index: number, section: MenuSection): string {
+  trackBySectionTitle(_index: number, section: MenuSection): string {
     return section.title;
   }
 
-  trackByRoute(index: number, item: MenuItem): string {
+  trackByRoute(_index: number, item: MenuItem): string {
     return item.route;
   }
 }

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { UamService } from './uam.service';
 import { TokenService } from '../../common-library/services/token.service';
-import { PreferenceService } from '../../common-library/services/preference.service';
+import { PreferenceService, PreferenceType } from '../../common-library/services/preference.service';
 import { environment } from '../../../environments/environment';
 import { APIPath } from '../../common-library/api-enum';
 import { UamUser, UamRole, UamPrivilege } from '../models/uam.models';
@@ -66,7 +66,7 @@ describe('UamService', () => {
     preferenceServiceSpy = jasmine.createSpyObj('PreferenceService', ['getPreferenceValue']);
 
     tokenServiceSpy.getAccessToken.and.returnValue('mock-token');
-    preferenceServiceSpy.getPreferenceValue.and.returnValue('en');
+    preferenceServiceSpy.getPreferenceValue.and.returnValue(PreferenceType.YOURS);
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
