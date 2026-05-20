@@ -3,6 +3,10 @@ export interface TenantFeeLedger {
     clientId: string;
     childClientId: string;
     tenantId: string;
+    tenantName?: string;
+    roomNumber?: string;
+    joinedAt?: string;
+    securityDeposit?: number;
     totalAmount: number;
     paidAmount: number;
     dueAmount: number;
@@ -10,6 +14,14 @@ export interface TenantFeeLedger {
     dueDate: string | Date;
     status: 'PENDING' | 'PARTIAL' | 'SUCCESS' | 'OVERDUE';
     createdAt?: string;
+}
+
+export interface StatementEntry {
+    date: string | Date;
+    description: string;
+    debit: number | null;
+    credit: number | null;
+    balance: number;
 }
 
 export interface LedgerResponse {

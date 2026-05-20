@@ -435,6 +435,11 @@
 
   i, .bi { font-size: 19px !important; } /* Slightly larger icons as in Image 5 */
 
+  &.message-btn {
+    color: var(--slate-500) !important;
+    &:hover { background: var(--oh-info-100) !important; color: var(--oh-info) !important; transform: scale(1.1); }
+  }
+
   &.edit-btn {
     color: var(--brand-secondary) !important;
     &:hover { background: var(--brand-secondary-light) !important; transform: scale(1.1); }
@@ -629,6 +634,11 @@ gap: 6px !important;
   transition: all 0.2s ease;
 
   i, .bi { font-size: 19px !important; } /* Slightly larger icons as in Image 5 */
+
+  &.message-btn {
+    color: var(--slate-500) !important;
+    &:hover { background: var(--oh-info-100) !important; color: var(--oh-info) !important; transform: scale(1.1); }
+  }
 
   &.edit-btn {
     color: var(--brand-secondary) !important;

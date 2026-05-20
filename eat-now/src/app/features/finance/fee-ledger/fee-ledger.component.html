@@ -1,29 +1,33 @@
-<div class="page-container">
+<!-- ══════════════════════════════════════════════════════
+     LIST VIEW
+══════════════════════════════════════════════════════ -->
+<div class="page-container" *ngIf="!selectedLedger">
     <!-- Standardized Heading Card -->
-    <mat-card class="heading-card">
-        <mat-card-content>
-            <div class="heading-icon-wrapper">
-                <i class="bi bi-receipt"></i>
+    <mat-card class="heading-card mb-3">
+        <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="heading-icon-wrapper">
+                    <i class="bi bi-receipt"></i>
+                </div>
+                <div class="heading-content">
+                    <h1 class="heading-title">Fee Ledger</h1>
+                    <p class="heading-subtitle">View and track fee payments, outstanding balances, and ledger history.</p>
+                </div>
             </div>
-            <div class="heading-content">
-                <h1 class="heading-title">Fee Ledger</h1>
-                <p class="heading-subtitle">View and track fee payments, outstanding balances, and ledger history.</p>
-            </div>
-            <div class="heading-actions">
-                <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+            <div class="heading-actions d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
                     (click)="loadLedgers()" [disabled]="isLoading">
                     <i class="bi bi-arrow-clockwise"></i>
-                    <span class="btn-text f-14-m">Refresh Data</span>
+                    <span class="f-14-m">Refresh</span>
                 </button>
             </div>
         </mat-card-content>
     </mat-card>
 
     <section class="case-card">
-        <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+        <!-- Search bar -->
         <div class="page-header d-flex align-items-center flex-wrap gap-3 mb-3">
             <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
-
                 <div class="search-input-wrapper flex-grow-1">
                     <i class="bi bi-search search-icon text-muted"></i>
                     <input type="text" class="custom-search-input f-14-r" placeholder="Search fees by status or date..."
@@ -32,55 +36,44 @@
                         <i class="bi bi-x-circle-fill"></i>
                     </button>
                 </div>
-
-                <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
-                    (click)="onReset()">
+                <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
                     <i class="bi bi-arrow-counterclockwise"></i>
                     <span class="btn-text f-14-m">Reset all filters</span>
                 </button>
-
-                <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn"
-                    (click)="loadLedgers()">
+                <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn" (click)="loadLedgers()">
                     <i class="bi bi-search text-white"></i>
                     <span class="f-14-m text-white">Search</span>
                 </button>
-
             </div>
         </div>
 
         <div class="toolbar-divider"></div>
 
-        <!-- Desktop/Tablet: Table View -->
+        <!-- Desktop Table -->
         <div class="desktop-view">
             <div class="table-container mat-elevation-z0">
                 <table mat-table [dataSource]="dataSource" class="mat-mdc-table">
 
-                    <!-- Due Date Column -->
                     <ng-container matColumnDef="dueDate">
                         <th mat-header-cell *matHeaderCellDef>Due Date</th>
                         <td mat-cell *matCellDef="let row" class="f-14-m">{{row.dueDate | date:'dd MMM, yyyy'}}</td>
                     </ng-container>
 
-                    <!-- Total Amount Column -->
                     <ng-container matColumnDef="totalAmount">
                         <th mat-header-cell *matHeaderCellDef>Total</th>
                         <td mat-cell *matCellDef="let row" class="f-14-m">₹{{row.totalAmount | number:'1.2-2'}}</td>
                     </ng-container>
 
-                    <!-- Paid Amount Column -->
                     <ng-container matColumnDef="paidAmount">
                         <th mat-header-cell *matHeaderCellDef>Paid</th>
                         <td mat-cell *matCellDef="let row" class="f-14-m">₹{{row.paidAmount | number:'1.2-2'}}</td>
                     </ng-container>
 
-                    <!-- Due Amount Column -->
                     <ng-container matColumnDef="dueAmount">
                         <th mat-header-cell *matHeaderCellDef>Due</th>
-                        <td mat-cell *matCellDef="let row" class="f-14-b text-danger">₹{{row.dueAmount | number:'1.2-2'}}
-                        </td>
+                        <td mat-cell *matCellDef="let row" class="f-14-m text-danger">₹{{row.dueAmount | number:'1.2-2'}}</td>
                     </ng-container>
 
-                    <!-- Status Column -->
                     <ng-container matColumnDef="status">
                         <th mat-header-cell *matHeaderCellDef>Status</th>
                         <td mat-cell *matCellDef="let row">
@@ -91,37 +84,32 @@
                         </td>
                     </ng-container>
 
-                    <!-- Action Column -->
                     <ng-container matColumnDef="actions">
-                        <th mat-header-cell *matHeaderCellDef>Action</th>
-                        <td mat-cell *matCellDef="let row">
-                            <button mat-flat-button color="primary" class="btn-sm"
-                                [disabled]="row.status === 'SUCCESS' || isProcessingPayment" (click)="onPay(row)">
-                                <mat-icon>payments</mat-icon> PAY
-                            </button>
+                        <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
+                        <td mat-cell *matCellDef="let row" class="text-center">
+                            <div class="table-action-icons">
+                                <button class="table-action-btn edit-btn" title="View ledger" (click)="onViewLedger(row); $event.stopPropagation()">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="table-action-btn" title="Pay"
+                                    [disabled]="row.status === 'SUCCESS' || isProcessingPayment"
+                                    (click)="onPay(row); $event.stopPropagation()"
+                                    [ngClass]="row.status === 'SUCCESS' ? 'delete-btn' : 'message-btn'">
+                                    <i class="bi bi-credit-card"></i>
+                                </button>
+                            </div>
                         </td>
                     </ng-container>
 
                     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
                     <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
 
-                    <!-- No Data Row -->
                     <tr class="mat-row" *matNoDataRow>
                         <td class="mat-cell text-center py-5" colspan="6">
                             <div *ngIf="!isLoading" class="no-records-container">
-                                <div class="no-records-icon-shell">
-                                    <i class="bi" [class.bi-search]="searchText" 
-                                       [class.bi-receipt-cutoff]="!searchText"></i>
-                                </div>
-                                <p class="no-records-title">
-                                  {{ searchText ? 'No results found.' : 'No ledger records found.' }}
-                                </p>
-                                <p class="no-records-subtitle">
-                                  {{ searchText ? 'Try adjusting your search criteria.' : 'Begin by selecting a tenant to view their fee ledger.' }}
-                                </p>
-                                <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
-                                  Clear Search
-                                </button>
+                                <div class="no-records-icon-shell"><i class="bi bi-inbox"></i></div>
+                                <p class="no-records-title">{{ searchText ? 'No results found.' : 'No ledger records found.' }}</p>
+                                <p class="no-records-subtitle">{{ searchText ? 'Try adjusting your search criteria.' : 'Begin by selecting a tenant to view their fee ledger.' }}</p>
                             </div>
                         </td>
                     </tr>
@@ -129,22 +117,18 @@
             </div>
         </div>
 
-        <!-- Mobile: Card View -->
+        <!-- Mobile Cards -->
         <div class="mobile-cards">
             <div *ngFor="let row of ledgers" class="mobile-card">
-                <!-- Header: Due Date + Status -->
                 <div class="mobile-card-header">
                     <div>
                         <div class="f-12-r text-muted mb-1">Due Date</div>
                         <div class="f-16-m fw-bold">{{row.dueDate | date:'dd MMM yyyy'}}</div>
                     </div>
                     <span class="status-pill {{getStatusClass(row.status)}}">
-                        <span class="status-dot"></span>
-                        {{row.status}}
+                        <span class="status-dot"></span>{{row.status}}
                     </span>
                 </div>
-
-                <!-- Body: Amount details -->
                 <div class="mobile-card-body">
                     <div class="ledger-amounts-grid">
                         <div class="amount-item">
@@ -161,45 +145,32 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Footer: Pay action -->
-                <div class="mobile-card-footer justify-content-stretch">
-                    <button class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2"
-                        [disabled]="row.status === 'SUCCESS' || isProcessingPayment"
-                        (click)="onPay(row)">
-                        <mat-icon style="font-size:18px;width:18px;height:18px;">payments</mat-icon>
+                <div class="mobile-card-footer gap-2">
+                    <button class="btn btn-outline-secondary btn-sm flex-fill d-flex align-items-center justify-content-center gap-1"
+                        (click)="onViewLedger(row)">
+                        <i class="bi bi-eye"></i><span>View</span>
+                    </button>
+                    <button class="btn btn-primary btn-sm flex-fill d-flex align-items-center justify-content-center gap-1"
+                        [disabled]="row.status === 'SUCCESS' || isProcessingPayment" (click)="onPay(row)">
+                        <mat-icon style="font-size:16px;width:16px;height:16px;">payments</mat-icon>
                         <span>Pay Now</span>
                     </button>
                 </div>
             </div>
 
             <div *ngIf="ledgers.length === 0 && !isLoading" class="no-records-container text-center">
-                <div class="no-records-icon-shell">
-                    <i class="bi" [class.bi-search]="searchText" 
-                       [class.bi-receipt-cutoff]="!searchText"></i>
-                </div>
-                <p class="no-records-title">
-                  {{ searchText ? 'No results found.' : 'No ledger records found.' }}
-                </p>
-                <p class="no-records-subtitle">Try adjusting your filters or search text to find what you are looking for.</p>
-                <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
-                   Clear Search
-                </button>
+                <div class="no-records-icon-shell"><i class="bi bi-inbox"></i></div>
+                <p class="no-records-title">{{ searchText ? 'No results found.' : 'No ledger records found.' }}</p>
             </div>
         </div>
 
-        <!-- Hidden Paginator for integration -->
         <mat-paginator #paginator [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions"
-            (page)="onMatPageChange($event)" style="display: none;">
-        </mat-paginator>
+            (page)="onMatPageChange($event)" style="display: none;"></mat-paginator>
 
-        <!-- Custom Table Footer -->
+        <!-- Custom Pagination Footer -->
         <div class="table-footer">
             <div class="footer-left d-flex align-items-center gap-3">
-                <div class="f-12-r text-muted text-high-contrast">
-                    {{ getCustomRangeLabel(paginator) }}
-                </div>
-
+                <div class="f-12-r text-muted text-high-contrast">{{ getCustomRangeLabel(paginator) }}</div>
                 <div class="d-inline-flex align-items-center gap-2">
                     <span class="f-12-r text-muted">Rows per page:</span>
                     <select class="rows-per-page" [value]="paginator?.pageSize"
@@ -208,25 +179,19 @@
                     </select>
                 </div>
             </div>
-
             <nav aria-label="Table pagination">
                 <ul class="pagination pagination-sm mb-0">
                     <li class="page-item" [class.disabled]="!hasPreviousPage(paginator)">
-                        <button type="button" class="page-link" (click)="goToPreviousPage(paginator)"
-                            [disabled]="!hasPreviousPage(paginator)">
+                        <button type="button" class="page-link" (click)="goToPreviousPage(paginator)" [disabled]="!hasPreviousPage(paginator)">
                             <i class="bi bi-chevron-left"></i>
                             <span class="prev-next-text">Previous</span>
                         </button>
                     </li>
-                    <li class="page-item" *ngFor="let page of getPageNumbers(paginator)"
-                        [class.active]="page === paginator?.pageIndex">
-                        <button type="button" class="page-link" (click)="goToPage(paginator, page)">
-                            {{ page + 1 }}
-                        </button>
+                    <li class="page-item" *ngFor="let page of getPageNumbers(paginator)" [class.active]="page === paginator?.pageIndex">
+                        <button type="button" class="page-link" (click)="goToPage(paginator, page)">{{ page + 1 }}</button>
                     </li>
                     <li class="page-item" [class.disabled]="!hasNextPage(paginator)">
-                        <button type="button" class="page-link" (click)="goToNextPage(paginator)"
-                            [disabled]="!hasNextPage(paginator)">
+                        <button type="button" class="page-link" (click)="goToNextPage(paginator)" [disabled]="!hasNextPage(paginator)">
                             <span class="prev-next-text">Next</span>
                             <i class="bi bi-chevron-right"></i>
                         </button>
@@ -234,6 +199,185 @@
                 </ul>
             </nav>
         </div>
+    </section>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     DETAIL VIEW — Fee Ledger Statement
+══════════════════════════════════════════════════════ -->
+<div class="page-container" *ngIf="selectedLedger">
+
+    <!-- Heading Card -->
+    <mat-card class="heading-card mb-3">
+        <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" class="btn btn-outline-secondary btn-sm ledger-back-btn" (click)="onBackToList()" title="Back to list">
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+                <div class="heading-icon-wrapper">
+                    <i class="bi bi-receipt"></i>
+                </div>
+                <div class="heading-content">
+                    <h1 class="heading-title">
+                        {{ selectedLedger.tenantName || 'Tenant' }} · Fee Ledger
+                    </h1>
+                    <p class="heading-subtitle">
+                        <ng-container *ngIf="selectedLedger.roomNumber">Room {{ selectedLedger.roomNumber }}</ng-container>
+                        <ng-container *ngIf="selectedLedger.joinedAt"> · Joined {{ selectedLedger.joinedAt | date:'d MMM y' }}</ng-container>
+                        <ng-container *ngIf="!selectedLedger.roomNumber && !selectedLedger.joinedAt">Ledger ID: {{ selectedLedger.id | slice:0:12 }}</ng-container>
+                    </p>
+                </div>
+            </div>
+            <div class="heading-actions d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-download"></i>
+                    <span class="f-14-m">Statement</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-chat-left"></i>
+                    <span class="f-14-m">Send reminder</span>
+                </button>
+                <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-plus-lg text-white"></i>
+                    <span class="f-14-m text-white">Add charge</span>
+                </button>
+            </div>
+        </mat-card-content>
+    </mat-card>
+
+    <!-- Stat Cards -->
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+            <div class="ledger-stat-card">
+                <p class="ledger-stat-label">Outstanding</p>
+                <h3 class="ledger-stat-value lsv-danger">₹{{ detailOutstanding | number:'1.0-0' }}</h3>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="ledger-stat-card">
+                <p class="ledger-stat-label">Lifetime paid</p>
+                <h3 class="ledger-stat-value lsv-success">₹{{ detailLifetimePaid | number:'1.0-0' }}</h3>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="ledger-stat-card">
+                <p class="ledger-stat-label">Avg payment</p>
+                <h3 class="ledger-stat-value lsv-teal">{{ selectedLedger.securityDeposit != null ? '--' : '--' }} days</h3>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="ledger-stat-card">
+                <p class="ledger-stat-label">Security deposit</p>
+                <h3 class="ledger-stat-value lsv-blue">
+                    <ng-container *ngIf="selectedLedger.securityDeposit != null">₹{{ selectedLedger.securityDeposit | number:'1.0-0' }}</ng-container>
+                    <ng-container *ngIf="selectedLedger.securityDeposit == null">--</ng-container>
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statement Card -->
+    <section class="case-card">
+        <!-- Tabs row -->
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <div class="ledger-tabs">
+                <button type="button" class="tab-btn" [class.active]="activeTab === 'ledger'" (click)="activeTab = 'ledger'">Ledger</button>
+                <button type="button" class="tab-btn" [class.active]="activeTab === 'invoices'" (click)="activeTab = 'invoices'">Invoices</button>
+                <button type="button" class="tab-btn" [class.active]="activeTab === 'receipts'" (click)="activeTab = 'receipts'">Receipts</button>
+                <button type="button" class="tab-btn" [class.active]="activeTab === 'adjustments'" (click)="activeTab = 'adjustments'">Adjustments</button>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <select class="fy-select f-14-r">
+                    <option>FY 2025-26</option>
+                    <option>FY 2024-25</option>
+                    <option>FY 2023-24</option>
+                </select>
+                <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-funnel"></i>
+                    <span class="f-14-m">Filter</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Ledger Tab: Statement Table -->
+        <ng-container *ngIf="activeTab === 'ledger'">
+            <div class="table-container mat-elevation-z0 desktop-view">
+                <table class="statement-table w-100">
+                    <thead>
+                        <tr>
+                            <th class="st-date">DATE</th>
+                            <th class="st-desc">DESCRIPTION</th>
+                            <th class="st-amount text-end">DEBIT</th>
+                            <th class="st-amount text-end">CREDIT</th>
+                            <th class="st-amount text-end">BALANCE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let entry of getStatementEntries()">
+                            <td class="f-14-r text-muted st-date">{{ entry.date | date:'d MMM' }}</td>
+                            <td class="f-14-m st-desc">{{ entry.description }}</td>
+                            <td class="f-14-r text-end st-amount">
+                                <span *ngIf="entry.debit != null">₹{{ entry.debit | number:'1.0-0' }}</span>
+                                <span *ngIf="entry.debit == null" class="text-muted">—</span>
+                            </td>
+                            <td class="f-14-r text-end st-amount">
+                                <span *ngIf="entry.credit != null" class="st-credit">₹{{ entry.credit | number:'1.0-0' }}</span>
+                                <span *ngIf="entry.credit == null" class="text-muted">—</span>
+                            </td>
+                            <td class="f-14-m fw-semibold text-end st-amount" [class.st-zero]="entry.balance === 0">
+                                ₹{{ entry.balance | number:'1.0-0' }}
+                            </td>
+                        </tr>
+                        <tr *ngIf="getStatementEntries().length === 0 && !isLoading">
+                            <td colspan="5" class="text-center py-4">
+                                <div class="no-records-container">
+                                    <div class="no-records-icon-shell"><i class="bi bi-inbox"></i></div>
+                                    <p class="no-records-title">No entries found.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot *ngIf="getStatementEntries().length > 0">
+                        <tr class="st-footer-row">
+                            <td colspan="3"></td>
+                            <td class="f-14-m fw-semibold">Outstanding balance</td>
+                            <td class="f-14-m fw-bold text-end">₹{{ detailOutstanding | number:'1.0-0' }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Mobile statement cards -->
+            <div class="mobile-cards">
+                <div *ngFor="let entry of getStatementEntries()" class="mobile-card py-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="f-12-r text-muted mb-1">{{ entry.date | date:'d MMM' }}</p>
+                            <p class="f-14-m mb-0">{{ entry.description }}</p>
+                        </div>
+                        <div class="text-end">
+                            <p *ngIf="entry.debit != null" class="f-14-r mb-0">DR ₹{{ entry.debit | number:'1.0-0' }}</p>
+                            <p *ngIf="entry.credit != null" class="f-14-r mb-0 st-credit">CR ₹{{ entry.credit | number:'1.0-0' }}</p>
+                            <p class="f-14-m fw-semibold mb-0 mt-1" [class.st-zero]="entry.balance === 0">Bal ₹{{ entry.balance | number:'1.0-0' }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="getStatementEntries().length > 0" class="st-mobile-footer d-flex justify-content-between align-items-center">
+                    <span class="f-14-m fw-semibold">Outstanding balance</span>
+                    <span class="f-14-m fw-bold">₹{{ detailOutstanding | number:'1.0-0' }}</span>
+                </div>
+            </div>
+        </ng-container>
+
+        <!-- Other tabs: empty state -->
+        <ng-container *ngIf="activeTab !== 'ledger'">
+            <div class="no-records-container text-center py-5">
+                <div class="no-records-icon-shell"><i class="bi bi-inbox"></i></div>
+                <p class="no-records-title">No records found.</p>
+                <p class="no-records-subtitle">This section will show {{ activeTab }} records once available.</p>
+            </div>
+        </ng-container>
     </section>
 </div>
 

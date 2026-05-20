@@ -1,27 +1,28 @@
 <div class="page-container announcements-page">
-  <!-- Standardized Heading Card -->
-  <mat-card class="heading-card">
-    <mat-card-content>
-      <div class="heading-icon-wrapper">
-        <i class="bi bi-megaphone-fill"></i>
+
+  <!-- Heading Card -->
+  <mat-card class="heading-card mb-3">
+    <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="heading-icon-wrapper">
+          <i class="bi bi-megaphone-fill icon-flip-x"></i>
+        </div>
+        <div class="heading-content">
+          <h1 class="heading-title">Announcements</h1>
+          <p class="heading-subtitle">Broadcast to tenants across one or all hostels</p>
+        </div>
       </div>
-      <div class="heading-content">
-        <h1 class="heading-title">Announcements</h1>
-        <p class="heading-subtitle">Send and manage platform-wide notifications and updates.</p>
-      </div>
-      <div class="heading-actions">
-        <!-- Desktop Add Button -->
-        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-2"
-          (click)="openCreateDialog()">
-          <i class="bi bi-plus-circle"></i>
-          <span class="btn-text-primary f-14-m">Create Announcement</span>
+      <!-- <div class="heading-actions d-flex gap-2">
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="openCreateDialog()">
+          <i class="bi bi-plus-lg text-white"></i>
+          <span class="f-14-m text-white">New announcement</span>
         </button>
-      </div>
+      </div> -->
     </mat-card-content>
   </mat-card>
 
-  <!-- Stats Section (Individual Cards) -->
-  <div class="row mb-4 stats-row">
+  <!-- Widget Stats Cards (keep as-is) -->
+  <div class="row mb-3 stats-row">
     <div class="col-6 col-md-3 mb-3">
       <mat-card class="stat-card-modern">
         <mat-card-content>
@@ -84,278 +85,253 @@
     </div>
   </div>
 
-  <!-- Combined Search & Table Section -->
-  <section class="case-card">
-    <!-- ── SEARCH / FILTER BAR (Desktop) ── -->
-    <div class="page-header d-none d-md-flex align-items-center justify-content-end mb-3">
-      <div class="page-header-actions d-flex align-items-center gap-2">
-        <!-- Quick Search -->
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
-          <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search announcements..."
-            [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange($event)">
-          <button *ngIf="searchTerm" matSuffix mat-icon-button (click)="searchTerm=''; onSearchChange('')">
-            <mat-icon>close</mat-icon>
-          </button>
-        </mat-form-field>
-
-        <button *ngIf="searchTerm || hasActiveFilters" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-12-m">Reset all filters</span>
-        </button>
-
-        <button *ngIf="searchTerm" mat-flat-button color="primary" (click)="onSearchChange(searchTerm)"
-          class="search-execute-btn">
-          Search
-        </button>
-
-        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
-          [class.btn-secondary]="!hasActiveFilters"
-          [class.btn-primary]="hasActiveFilters"
-          (click)="onFilter()">
-          <i class="bi bi-funnel"></i>
-          <span class="btn-text f-12-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
+  <!-- Search bar (full width, above two-column layout) -->
+  <div class="page-header d-flex align-items-center flex-wrap gap-3 mb-3">
+    <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
+      <div class="search-input-wrapper flex-grow-1">
+        <i class="bi bi-search search-icon text-muted"></i>
+        <input type="text" class="custom-search-input f-14-r" placeholder="Search announcements..."
+          [(ngModel)]="searchTerm" (keyup.enter)="onSearchChange(searchTerm)">
+        <button *ngIf="searchTerm" class="clear-btn text-muted" (click)="searchTerm=''; onSearchChange('')">
+          <i class="bi bi-x-circle-fill"></i>
         </button>
       </div>
+      <button *ngIf="searchTerm || hasActiveFilters" type="button"
+        class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
+        <i class="bi bi-arrow-counterclockwise"></i>
+        <span class="btn-text f-14-m">Reset all filters</span>
+      </button>
+      <button *ngIf="searchTerm" type="button"
+        class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn"
+        (click)="onSearchChange(searchTerm)">
+        <i class="bi bi-search text-white"></i>
+        <span class="f-14-m text-white">Search</span>
+      </button>
+      <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
+        [class.active]="hasActiveFilters" (click)="onFilter()">
+        <i class="bi bi-funnel"></i>
+        <span class="btn-text f-14-m">Filter</span>
+        <span class="filter-badge" *ngIf="hasActiveFilters">{{ (activeFilters | keyvalue).length }}</span>
+      </button>
     </div>
+  </div>
 
-    <!-- Mobile Header -->
-    <div class="mobile-page-header d-flex d-md-none flex-column mb-3">
-      <div class="mobile-header-top">
-        <h2 class="mobile-title">Announcements</h2>
-        <button type="button" class="mobile-add-btn" (click)="openCreateDialog()">
-          <i class="bi bi-plus-lg"></i>
-          <span>Create</span>
-        </button>
-      </div>
-      <div class="mobile-search-row">
-        <div class="mobile-search-box">
-          <i class="bi bi-search mobile-search-icon"></i>
-          <input type="text" class="mobile-search-input" placeholder="Search announcements…"
-            [value]="searchTerm" (input)="onSearchChange($any($event.target).value)" />
-          <button *ngIf="searchTerm" class="mobile-search-clear" (click)="onReset()">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-        <button type="button" class="mobile-icon-btn mobile-icon-btn--active"
-          *ngIf="searchTerm || hasActiveFilters"
-          (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
-        </button>
-        <button type="button" class="mobile-icon-btn position-relative"
-          [class.mobile-icon-btn--active]="hasActiveFilters"
-          (click)="onFilter()">
-          <i class="bi bi-funnel"></i>
-          <span *ngIf="hasActiveFilters" class="mobile-filter-badge">
-            {{ (activeFilters | keyvalue).length }}
-          </span>
-        </button>
-      </div>
-    </div>
+  <!-- Two-column main area -->
+  <div class="row g-3">
 
-    <!-- Toolbar Divider -->
-    <div class="toolbar-divider d-none d-md-block"></div>
+    <!-- Left: Announcement Card List -->
+    <div class="col-12 col-lg-8">
 
-    <!-- Desktop Table -->
-    <div class="desktop-view">
-      <div class="table-container mat-elevation-z0">
-        <table mat-table [dataSource]="dataSource" matSort class="mat-mdc-table w-100">
-          <!-- Type Column -->
-          <ng-container matColumnDef="type">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header> TYPE </th>
-            <td mat-cell *matCellDef="let row">
-              <span class="type-badge" [ngClass]="'theme-' + getTypeInfo(row.type)?.theme">
-                <i class="bi {{ getTypeInfo(row.type)?.icon }}"></i>
-                {{ getTypeInfo(row.type)?.label }}
-              </span>
-            </td>
-          </ng-container>
-
-          <!-- Title Column -->
-          <ng-container matColumnDef="title">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header> TITLE </th>
-            <td mat-cell *matCellDef="let row">
-              <div class="d-flex flex-column py-2">
-                <div class="f-14-b text-high-contrast">{{ row.title }}</div>
-                <div class="f-12-r-07 text-muted text-truncate" style="max-width: 300px;">
-                  {{ row.message }}
-                </div>
-              </div>
-            </td>
-          </ng-container>
-
-          <!-- Priority Column -->
-          <ng-container matColumnDef="priority">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header> PRIORITY </th>
-            <td mat-cell *matCellDef="let row">
-              <span class="priority-pill" [ngClass]="'priority-' + getPriorityInfo(row.priority)?.color">
-                {{ getPriorityInfo(row.priority)?.label }}
-              </span>
-            </td>
-          </ng-container>
-
-          <!-- Target Audience Column -->
-          <ng-container matColumnDef="targetAudience">
-            <th mat-header-cell *matHeaderCellDef> TARGET </th>
-            <td mat-cell *matCellDef="let row">
-              <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-people text-muted"></i>
-                {{ getTargetAudienceLabel(row.targetAudience) }}
-              </div>
-            </td>
-          </ng-container>
-
-          <!-- Created Date Column -->
-          <ng-container matColumnDef="createdAt">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header> CREATED </th>
-            <td mat-cell *matCellDef="let row">
-              {{ row.createdAt | date : 'MMM d, y' }}
-            </td>
-          </ng-container>
-
-          <!-- Status Column -->
-          <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef> STATUS </th>
-            <td mat-cell *matCellDef="let row">
-              <span class="status-pill" [class.status-active]="row.isActive" [class.status-inactive]="!row.isActive">
-                <span class="status-dot"></span>
-                {{ row.isActive ? 'Active' : 'Inactive' }}
-              </span>
-            </td>
-          </ng-container>
-
-          <!-- Actions Column -->
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef class="text-center"> ACTION </th>
-            <td mat-cell *matCellDef="let row" class="text-center">
-              <div class="table-action-icons">
-                <button class="table-action-btn edit-btn" (click)="openEditDialog(row)">
-                  <i class="bi bi-pencil-square"></i>
-                </button>
-                <button class="table-action-btn delete-btn" (click)="deleteAnnouncement(row)">
-                  <i class="bi bi-trash"></i>
-                </button>
-              </div>
-            </td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns" class="tenant-data-row"></tr>
-
-          <!-- No Data Row -->
-          <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-5" colspan="7">
-              <div class="no-records-container py-5">
-                <i class="bi mb-3 d-block" [class.bi-search]="searchTerm || hasActiveFilters"
-                   [class.bi-megaphone]="!searchTerm && !hasActiveFilters" style="font-size: 3rem; opacity: 0.3;"></i>
-                <p class="f-16-m mb-1 text-high-contrast">
-                  {{ (searchTerm || hasActiveFilters) ? 'No announcements found matching your criteria.' : 'No announcements found.' }}
-                </p>
-                <p *ngIf="!searchTerm && !hasActiveFilters" class="f-12-r text-muted">Send and manage platform-wide notifications and updates.</p>
-                <button *ngIf="searchTerm || hasActiveFilters" type="button" class="btn btn-primary btn-sm mt-3" (click)="onReset()">
-                  <i class="bi bi-arrow-counterclockwise me-2"></i>Reset all filters
-                </button>
-              </div>
-            </td>
-          </tr>
-        </table>
-      </div>
-
-      <!-- Hidden Paginator for integration -->
-      <mat-paginator #paginator [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions"
-        (page)="onMatPageChange($event)" style="display: none;">
-      </mat-paginator>
-
-      <!-- Custom Table Footer -->
-      <div class="table-footer px-3 py-2 d-flex align-items-center justify-content-between">
-        <div class="footer-left d-flex align-items-center gap-3">
-          <div class="f-12-r text-muted">
-            {{ getCustomRangeLabel(paginator) }}
-          </div>
-
-          <div class="d-inline-flex align-items-center gap-2">
-            <span class="f-12-r text-muted">Rows per page:</span>
-            <select class="rows-per-page" [value]="paginator?.pageSize"
-              (change)="onCustomPageSizeChange(paginator, $any($event.target).value)">
-              <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
-            </select>
-          </div>
-        </div>
-
-        <nav aria-label="Table pagination">
-          <ul class="pagination pagination-sm mb-0 d-flex gap-1" style="list-style: none; padding: 0;">
-            <li class="page-item" [class.disabled]="!hasPreviousPage(paginator)">
-              <button type="button" class="page-link" (click)="goToPreviousPage(paginator)"
-                [disabled]="!hasPreviousPage(paginator)">
-                <i class="bi bi-chevron-left"></i>
-              </button>
-            </li>
-            <li class="page-item" *ngFor="let page of getPageNumbers(paginator)"
-              [class.active]="page === paginator?.pageIndex">
-              <button type="button" class="page-link" (click)="goToPage(paginator, page)">{{ page + 1 }}</button>
-            </li>
-            <li class="page-item" [class.disabled]="!hasNextPage(paginator)">
-              <button type="button" class="page-link" (click)="goToNextPage(paginator)"
-                [disabled]="!hasNextPage(paginator)">
-                <i class="bi bi-chevron-right"></i>
-              </button>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </div>
-
-    <!-- Mobile Cards -->
-    <div class="mobile-cards px-2 py-2">
-      <div *ngFor="let row of announcements" class="mobile-card">
-        <!-- Header: title + status -->
-        <div class="mobile-card-header">
-          <div class="flex-grow-1 min-width-0">
-            <div class="f-14-b text-high-contrast text-truncate">{{ row.title }}</div>
-            <div class="f-11-r text-muted mt-1">{{ row.createdAt | date:'MMM d, y' }}</div>
-          </div>
-          <span class="status-pill ms-2" [class.status-active]="row.isActive" [class.status-inactive]="!row.isActive">
-            <span class="status-dot"></span>
-            {{ row.isActive ? 'Active' : 'Inactive' }}
-          </span>
-        </div>
-
-        <!-- Body -->
-        <div class="mobile-card-body">
-          <div class="d-flex align-items-center gap-2 mb-2">
-            <span class="type-badge" [ngClass]="'theme-' + getTypeInfo(row.type)?.theme">
-              <i class="bi {{ getTypeInfo(row.type)?.icon }}"></i>
-              {{ getTypeInfo(row.type)?.label }}
-            </span>
-            <span class="priority-pill ms-2" [ngClass]="'priority-' + getPriorityInfo(row.priority)?.color">
-              {{ getPriorityInfo(row.priority)?.label }}
+      <!-- Announcement Cards -->
+      <div *ngFor="let ann of paginatedAnnouncements; trackBy: trackByFn" class="ann-card">
+        <!-- Header -->
+        <div class="ann-card-header">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="f-15-m fw-semibold text-high-contrast">{{ ann.title }}</span>
+            <span class="status-pill" [class.status-active]="ann.isActive" [class.status-inactive]="!ann.isActive">
+              <span class="status-dot"></span>
+              {{ ann.isActive ? 'Success' : 'Pending' }}
             </span>
           </div>
-          <p class="f-12-r text-muted mb-0 text-truncate-2">{{ row.message }}</p>
+          <button class="ann-more-btn" title="More options">
+            <i class="bi bi-three-dots"></i>
+          </button>
         </div>
 
-        <!-- Footer: actions -->
-        <div class="mobile-card-footer">
-          <button class="icon-btn" (click)="openEditDialog(row)">
-            <i class="bi bi-pencil-square"></i>
-          </button>
-          <button class="icon-btn" (click)="deleteAnnouncement(row)">
-            <i class="bi bi-trash text-danger"></i>
+        <!-- Message -->
+        <p class="ann-message f-14-r text-muted">{{ ann.message }}</p>
+
+        <!-- Footer: sender info + view details -->
+        <div class="ann-card-footer">
+          <div class="ann-sender-row">
+            <span class="sender-avatar" [ngClass]="getSenderAvatarClass(ann.createdBy)">
+              {{ getSenderInitials(ann.createdBy) }}
+            </span>
+            <span class="f-12-m sender-name">{{ ann.createdBy }}</span>
+            <span class="f-12-r text-muted">·</span>
+            <span class="f-12-r text-muted">{{ ann.createdAt | date:'d MMM · HH:mm' }}</span>
+            <span class="f-12-r text-muted">·</span>
+            <span class="f-12-r text-muted">{{ getTargetAudienceLabel(ann.targetAudience) }}</span>
+            <span class="f-12-r text-muted">·</span>
+            <ng-container *ngFor="let ch of getAnnouncementChannels(ann)">
+              <span class="channel-tag" [ngClass]="'ch-' + ch">{{ ch | titlecase }}</span>
+            </ng-container>
+          </div>
+          <button type="button" class="view-details-btn f-12-m" (click)="openEditDialog(ann)">
+            View details →
           </button>
         </div>
       </div>
 
-      <div *ngIf="announcements.length === 0" class="no-records-container text-center py-5">
-        <i class="bi mb-3 d-block" [class.bi-search]="searchTerm || hasActiveFilters"
-           [class.bi-megaphone]="!searchTerm && !hasActiveFilters" style="font-size: 2.5rem; opacity: 0.3;"></i>
-        <p class="f-16-m mb-1 text-high-contrast">
-          {{ (searchTerm || hasActiveFilters) ? 'No results found.' : 'No announcements found.' }}
-        </p>
-        <button *ngIf="searchTerm || hasActiveFilters" type="button" class="btn btn-primary btn-sm mt-3" (click)="onReset()">
-          Reset all filters
+      <!-- Empty state -->
+      <div *ngIf="paginatedAnnouncements.length === 0 && !isLoading" class="no-records-container text-center py-5">
+        <div class="no-records-icon-shell"><i class="bi bi-inbox"></i></div>
+        <p class="no-records-title">{{ (searchTerm || hasActiveFilters) ? 'No results found.' : 'No announcements found.' }}</p>
+        <p class="no-records-subtitle" *ngIf="!searchTerm && !hasActiveFilters">Create your first announcement to broadcast to tenants.</p>
+        <button *ngIf="searchTerm || hasActiveFilters" type="button" class="btn btn-secondary btn-sm mt-2" (click)="onReset()">
+          Reset filters
+        </button>
+      </div>
+
+      <!-- Pagination Footer -->
+      <div *ngIf="announcements.length > 0">
+        <!-- Hidden paginator for logic -->
+        <mat-paginator #paginator [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions"
+          (page)="onMatPageChange($event)" style="display:none;"></mat-paginator>
+
+        <div class="table-footer mt-2">
+          <div class="footer-left d-flex align-items-center gap-3">
+            <div class="f-12-r text-muted">{{ getCustomRangeLabel(paginator) }}</div>
+            <div class="d-inline-flex align-items-center gap-2">
+              <span class="f-12-r text-muted">Rows per page:</span>
+              <select class="rows-per-page" [value]="paginator?.pageSize"
+                (change)="onCustomPageSizeChange(paginator, $any($event.target).value)">
+                <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+              </select>
+            </div>
+          </div>
+          <nav>
+            <ul class="pagination pagination-sm mb-0">
+              <li class="page-item" [class.disabled]="!hasPreviousPage(paginator)">
+                <button type="button" class="page-link" (click)="goToPreviousPage(paginator)" [disabled]="!hasPreviousPage(paginator)">
+                  <i class="bi bi-chevron-left"></i>
+                  <span class="prev-next-text">Previous</span>
+                </button>
+              </li>
+              <li class="page-item" *ngFor="let page of getPageNumbers(paginator)" [class.active]="page === paginator?.pageIndex">
+                <button type="button" class="page-link" (click)="goToPage(paginator, page)">{{ page + 1 }}</button>
+              </li>
+              <li class="page-item" [class.disabled]="!hasNextPage(paginator)">
+                <button type="button" class="page-link" (click)="goToNextPage(paginator)" [disabled]="!hasNextPage(paginator)">
+                  <span class="prev-next-text">Next</span>
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Quick Announcement Panel -->
+    <div class="col-12 col-lg-4">
+      <div class="quick-ann-panel">
+        <h5 class="quick-ann-title">Quick announcement</h5>
+
+        <div class="quick-form-group">
+          <label class="quick-label">Title <span class="required-mark">*</span></label>
+          <input type="text" class="quick-input" placeholder="e.g. Holiday menu update" [(ngModel)]="quickTitle">
+        </div>
+
+        <div class="quick-form-group">
+          <label class="quick-label">Message <span class="required-mark">*</span></label>
+          <textarea class="quick-textarea" placeholder="Type your message..." [(ngModel)]="quickMessage" rows="3"></textarea>
+        </div>
+
+        <div class="quick-form-group">
+          <mat-label class="quick-label">Audience</mat-label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select [(ngModel)]="quickAudience" name="quickAudience" placeholder="Select audience">
+              <mat-option value="all">All tenants ({{ stats.total }})</mat-option>
+              <mat-option value="specific_rooms">Specific rooms</mat-option>
+              <mat-option value="specific_floors">Specific floors</mat-option>
+              <mat-option value="new_tenants">New tenants only</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Conditional: Specific Rooms -->
+        <div class="quick-form-group" *ngIf="quickAudience === 'specific_rooms'">
+          <mat-label class="quick-label">Select Rooms</mat-label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select [(ngModel)]="quickSelectedRooms" name="quickSelectedRooms" multiple placeholder="Select rooms">
+              <mat-option *ngFor="let room of availableRooms" [value]="room">Room {{ room }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Conditional: Specific Floors -->
+        <div class="quick-form-group" *ngIf="quickAudience === 'specific_floors'">
+          <mat-label class="quick-label">Select Floors</mat-label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select [(ngModel)]="quickSelectedFloors" name="quickSelectedFloors" multiple placeholder="Select floors">
+              <mat-option *ngFor="let floor of availableFloors" [value]="floor">{{ floor }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="quick-form-group quick-channels-group">
+          <label class="quick-label">Channels</label>
+          <div class="channel-checkboxes">
+            <label class="channel-check-label">
+              <input type="checkbox" [(ngModel)]="quickChannels.push">
+              <span>Push</span>
+            </label>
+            <label class="channel-check-label">
+              <input type="checkbox" [(ngModel)]="quickChannels.email">
+              <span>Email</span>
+            </label>
+            <label class="channel-check-label">
+              <input type="checkbox" [(ngModel)]="quickChannels.sms">
+              <span>SMS</span>
+            </label>
+            <label class="channel-check-label">
+              <input type="checkbox" [(ngModel)]="quickChannels.whatsapp">
+              <span>WhatsApp</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Schedule fields (shown when Schedule for later is toggled) -->
+        <div class="quick-schedule-section" *ngIf="showScheduleFields">
+          <div class="quick-form-group">
+            <mat-label class="quick-label">Date <span class="required-mark">*</span></mat-label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <input matInput [matDatepicker]="schedulePicker" [(ngModel)]="quickScheduleDate"
+                name="quickScheduleDate" placeholder="Select date" readonly>
+              <mat-datepicker-toggle matIconSuffix [for]="schedulePicker"></mat-datepicker-toggle>
+              <mat-datepicker #schedulePicker></mat-datepicker>
+            </mat-form-field>
+          </div>
+          <div class="quick-form-group">
+            <label class="quick-label">Time</label>
+            <div class="schedule-time-row">
+              <mat-form-field appearance="outline" class="flex-1" subscriptSizing="dynamic">
+                <mat-select [(ngModel)]="quickScheduleHour" name="quickScheduleHour" placeholder="HH">
+                  <mat-option *ngFor="let h of scheduleHours" [value]="h">{{ h }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <span class="time-colon">:</span>
+              <mat-form-field appearance="outline" class="flex-1" subscriptSizing="dynamic">
+                <mat-select [(ngModel)]="quickScheduleMinute" name="quickScheduleMinute" placeholder="MM">
+                  <mat-option *ngFor="let m of scheduleMinutes" [value]="m">{{ m }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary action button -->
+        <button *ngIf="!showScheduleFields" type="button"
+          class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 mb-2"
+          (click)="onSendNow()">
+          <i class="bi bi-send text-white"></i>
+          <span class="f-14-m text-white">Send now</span>
+        </button>
+        <button *ngIf="showScheduleFields" type="button"
+          class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 mb-2"
+          (click)="onConfirmSchedule()">
+          <i class="bi bi-calendar-check text-white"></i>
+          <span class="f-14-m text-white">Confirm schedule</span>
+        </button>
+
+        <button type="button" class="btn-schedule-later w-100"
+          [class.active]="showScheduleFields" (click)="onToggleSchedule()">
+          <i class="bi" [ngClass]="showScheduleFields ? 'bi-x-circle' : 'bi-clock'"></i>
+          <span>{{ showScheduleFields ? 'Cancel schedule' : 'Schedule for later' }}</span>
         </button>
       </div>
     </div>
-  </section>
+
+  </div>
 </div>

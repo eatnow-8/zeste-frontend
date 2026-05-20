@@ -24,14 +24,14 @@
     <!-- ── UNIFIED RESPONSIVE HEADER ── -->
     <div class="page-header d-flex align-items-center flex-wrap gap-3">
       <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
-          <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search by name, SKU or category..." 
+        <div class="search-input-wrapper flex-grow-1">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" placeholder="Search by name, SKU or category..."
             [(ngModel)]="searchText" (keyup.enter)="onSearch()">
-          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearch()">
-            <mat-icon>close</mat-icon>
+          <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
+            <i class="bi bi-x-circle-fill"></i>
           </button>
-        </mat-form-field>
+        </div>
 
         <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
@@ -39,17 +39,17 @@
           <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" (click)="onSearch()">
-          <i class="bi bi-search"></i>
-          <span class="f-12-m">Search</span>
+        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn" (click)="onSearch()">
+          <i class="bi bi-search text-white"></i>
+          <span class="f-14-m text-white">Search</span>
         </button>
 
-        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
-          [class.btn-secondary]="!hasActiveFilters"
-          [class.btn-primary]="hasActiveFilters"
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
+          [class.active]="hasActiveFilters"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-          <span class="btn-text f-14-m">Filter{{ hasActiveFilters ? ' (' + statusCount + ')' : '' }}</span>
+          <span class="btn-text f-14-m">Filter</span>
+          <span class="filter-badge" *ngIf="hasActiveFilters">{{ statusCount }}</span>
         </button>
 
         <!-- Export Dropdown / Buttons (Simplified to standard) -->

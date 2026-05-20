@@ -85,6 +85,9 @@
                 <button class="table-action-btn delete-btn" (click)="onDelete(row); $event.stopPropagation()">
                   <i [class]="col.deleteIcon || 'bi bi-trash'"></i>
                 </button>
+                <button *ngIf="showMessageAction" class="table-action-btn message-btn" (click)="onMessage(row); $event.stopPropagation()" title="Message">
+                  <i class="bi" [ngClass]="messageIcon"></i>
+                </button>
               </div>
             </ng-container>
 
@@ -111,17 +114,12 @@
         <td class="mat-cell text-center py-5" [attr.colspan]="colspanCount">
           <div *ngIf="!loading" class="no-records-container">
             <div class="no-records-icon-shell">
-              <i class="bi"
-                 [class.bi-search]="isFiltered"
-                 [class.bi-inbox]="!isFiltered"></i>
+              <i class="bi bi-inbox"></i>
             </div>
             <p class="no-records-title">{{ isFiltered ? noDataFilteredTitle : noDataTitle }}</p>
             <p class="no-records-subtitle" *ngIf="(isFiltered ? noDataFilteredSubtitle : noDataSubtitle)">
               {{ isFiltered ? noDataFilteredSubtitle : noDataSubtitle }}
             </p>
-            <button *ngIf="isFiltered" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
-              Clear Search &amp; Filters
-            </button>
           </div>
         </td>
       </tr>
@@ -189,6 +187,9 @@
           <button type="button" class="icon-btn" (click)="onDelete(row)">
             <i class="bi bi-trash text-danger"></i>
           </button>
+          <button *ngIf="showMessageAction" type="button" class="icon-btn" (click)="onMessage(row)" title="Message">
+            <i class="bi" [ngClass]="messageIcon"></i>
+          </button>
         </div>
       </div>
     </ng-template>
@@ -197,13 +198,10 @@
   <!-- Mobile empty state -->
   <div *ngIf="effectiveMobileData.length === 0 && !loading" class="no-records-container text-center">
     <div class="no-records-icon-shell">
-      <i class="bi" [class.bi-search]="isFiltered" [class.bi-inbox]="!isFiltered"></i>
+      <i class="bi bi-inbox"></i>
     </div>
     <p class="no-records-title">{{ isFiltered ? noDataFilteredTitle : noDataTitle }}</p>
     <p class="no-records-subtitle" *ngIf="isFiltered">{{ noDataFilteredSubtitle }}</p>
-    <button *ngIf="isFiltered" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
-      Clear Search &amp; Filters
-    </button>
   </div>
 </div>
 

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChil
 import { firstValueFrom } from 'rxjs';
 import { LedgerService } from '../../../shared/services/ledger.service';
 import { PaymentService } from '../../../shared/services/payment.service';
-import { TenantFeeLedger } from '../../../shared/models/ledger.model';
+import { TenantFeeLedger, StatementEntry } from '../../../shared/models/ledger.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
@@ -22,6 +22,11 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
     isLoading: boolean = false;
     isProcessingPayment: boolean = false;
     searchText: string = '';
+
+    // Detail view state
+    selectedLedger: TenantFeeLedger | null = null;
+    tenantLedgerHistory: TenantFeeLedger[] = [];
+    activeTab: string = 'ledger';
 
     displayedColumns: string[] = ['dueDate', 'totalAmount', 'paidAmount', 'dueAmount', 'status', 'actions'];
 
@@ -197,6 +202,75 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
             this.loadLedgers(this.currentPage, this.pageSize);
             this.isLoading = false;
         }
+    }
+
+    onViewLedger(ledger: TenantFeeLedger): void {
+        this.selectedLedger = ledger;
+        this.activeTab = 'ledger';
+        this.loadTenantLedgerHistory(ledger.tenantId);
+        this.cdr.markForCheck();
+    }
+
+    onBackToList(): void {
+        this.selectedLedger = null;
+        this.tenantLedgerHistory = [];
+        this.cdr.markForCheck();
+    }
+
+    loadTenantLedgerHistory(tenantId: string): void {
+        this.isLoading = true;
+        this.ledgerService.searchLedgers(tenantId, undefined, 0, 50).subscribe({
+            next: (res) => {
+                if (res.success && res.data?.records) {
+                    this.tenantLedgerHistory = [...res.data.records].sort((a, b) =>
+                        new Date(a.dueDate as string).getTime() - new Date(b.dueDate as string).getTime()
+                    );
+                } else {
+                    this.tenantLedgerHistory = this.selectedLedger ? [this.selectedLedger] : [];
+                }
+                this.isLoading = false;
+                this.cdr.markForCheck();
+            },
+            error: () => {
+                this.tenantLedgerHistory = this.selectedLedger ? [this.selectedLedger] : [];
+                this.isLoading = false;
+                this.cdr.markForCheck();
+            }
+        });
+    }
+
+    getStatementEntries(): StatementEntry[] {
+        const entries: StatementEntry[] = [];
+        let runningBalance = 0;
+        const records = this.tenantLedgerHistory.length ? this.tenantLedgerHistory
+                      : this.selectedLedger ? [this.selectedLedger] : [];
+
+        for (const record of records) {
+            const date = new Date(record.dueDate as string);
+            const month = date.toLocaleString('default', { month: 'long' });
+            const year = date.getFullYear();
+
+            runningBalance += record.totalAmount;
+            entries.push({ date: record.dueDate, description: `Rent — ${month} ${year}`, debit: record.totalAmount, credit: null, balance: runningBalance });
+
+            if (record.paidAmount > 0) {
+                runningBalance -= record.paidAmount;
+                entries.push({ date: record.createdAt || record.dueDate, description: 'Payment received', debit: null, credit: record.paidAmount, balance: runningBalance });
+            }
+        }
+        return entries;
+    }
+
+    get detailOutstanding(): number {
+        return this.tenantLedgerHistory.length
+            ? this.tenantLedgerHistory.reduce((s, r) => s + r.dueAmount, 0)
+            : (this.selectedLedger?.dueAmount ?? 0);
+    }
+
+    get detailLifetimePaid(): number {
+        return this.tenantLedgerHistory.length
+            ? this.tenantLedgerHistory.reduce((s, r) => s + r.paidAmount, 0)
+            : (this.selectedLedger?.paidAmount ?? 0);
     }
 
     getStatusClass(status: string): string {

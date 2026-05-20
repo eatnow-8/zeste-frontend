@@ -1,37 +1,92 @@
 <div class="page-container">
-  <!-- Standardized Heading Card -->
-  <mat-card class="heading-card">
-    <mat-card-content>
-      <div class="heading-icon-wrapper">
-        <i class="bi bi-people-fill"></i>
+  <!-- Heading Card -->
+  <mat-card class="heading-card mb-3">
+    <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="heading-icon-wrapper">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="heading-content">
+          <h1 class="heading-title">Tenant management</h1>
+          <p class="heading-subtitle">{{ totalItems }} tenants · {{ paidCount }} paid · {{ overdueCount }} overdue this cycle</p>
+        </div>
       </div>
-      <div class="heading-content">
-        <h1 class="heading-title">Tenant Management</h1>
-        <p class="heading-subtitle">Manage your property tenants, their stay records and status.</p>
-      </div>
-      <div class="heading-actions">
+      <div class="heading-actions d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
+          (click)="onBulkImport()">
+          <i class="bi bi-upload"></i>
+          <span class="f-14-m">Bulk import</span>
+        </button>
         <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
           (click)="onAddNewTenant()">
-          <i class="bi bi-plus-circle"></i>
-          <span class="btn-text-primary f-14-m">Add New Tenant</span>
+          <i class="bi bi-plus-lg text-white"></i>
+          <span class="f-14-m text-white">Onboard tenant</span>
         </button>
       </div>
     </mat-card-content>
   </mat-card>
+
+  <!-- Widget Stats Row -->
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+      <div class="tenant-stat-card">
+        <div class="tenant-stat-icon teal">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="tenant-stat-info">
+          <p class="tenant-stat-label">Total tenants</p>
+          <h3 class="tenant-stat-value">{{ totalItems }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="tenant-stat-card">
+        <div class="tenant-stat-icon green">
+          <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div class="tenant-stat-info">
+          <p class="tenant-stat-label">Paid this cycle</p>
+          <h3 class="tenant-stat-value">{{ paidCount }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="tenant-stat-card">
+        <div class="tenant-stat-icon red">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <div class="tenant-stat-info">
+          <p class="tenant-stat-label">Overdue</p>
+          <h3 class="tenant-stat-value">{{ overdueCount }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="tenant-stat-card">
+        <div class="tenant-stat-icon orange">
+          <mat-icon>logout</mat-icon>
+        </div>
+        <div class="tenant-stat-info">
+          <p class="tenant-stat-label">Checking out</p>
+          <h3 class="tenant-stat-value">{{ checkingOutCount }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <section class="case-card">
 
     <!-- ── UNIFIED RESPONSIVE HEADER ── -->
     <div class="page-header d-flex align-items-center flex-wrap gap-3">
       <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
-          <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search by name, email or room..." 
+        <div class="search-input-wrapper flex-grow-1">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" placeholder="Search by name, email or room..."
             [(ngModel)]="searchText" (keyup.enter)="onSearch()">
-          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearch()">
-            <mat-icon>close</mat-icon>
+          <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
+            <i class="bi bi-x-circle-fill"></i>
           </button>
-        </mat-form-field>
+        </div>
 
         <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
@@ -39,16 +94,17 @@
           <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm" (click)="onSearch()">
-          Search
+        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn" (click)="onSearch()">
+          <i class="bi bi-search text-white"></i>
+          <span class="f-14-m text-white">Search</span>
         </button>
 
-        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
-          [class.btn-secondary]="!hasActiveFilters"
-          [class.btn-primary]="hasActiveFilters"
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
+          [class.active]="hasActiveFilters"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-          <span class="btn-text f-14-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
+          <span class="btn-text f-14-m">Filter</span>
+          <span class="filter-badge" *ngIf="hasActiveFilters">{{ (activeFilters | keyvalue).length }}</span>
         </button>
       </div>
     </div>
@@ -63,6 +119,8 @@
       [loading]="loading"
       [hasActiveFilters]="hasActiveFilters"
       [searchText]="searchText"
+      [showMessageAction]="true"
+      [messageIcon]="'bi-chat-left'"
       mobileTitleKey="fullName"
       mobileStatusKey="status"
       [mobileStatusClassMap]="{ 'Active': 'status-active', 'Inactive': 'status-inactive', 'Pending': 'status-pending' }"
@@ -73,6 +131,7 @@
       (pageSizeChanged)="onPageSizeChange($event)"
       (editRow)="onEditTenant($event)"
       (deleteRow)="onDeleteTenant($event)"
+      (messageRow)="onMessageTenant($event)"
       (reset)="onReset()">
     </app-en-common-table>
 

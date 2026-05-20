@@ -21,6 +21,7 @@ interface MenuItem {
   icon: string;
   roles?: string[];
   requiresBranches?: boolean;
+  iconFlipX?: boolean;
 }
 
 interface MenuSection {
@@ -79,7 +80,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'TENANT',
       items: [
         { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'people', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.ANNOUNCEMENTS', route: '/core/operations/announcements', icon: 'megaphone', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.ANNOUNCEMENTS', route: '/core/operations/announcements', icon: 'megaphone-fill', iconFlipX: true, roles: ['ADMIN', 'SUPER_ADMIN'] },
         { title: 'NAV.COMPLAINTS', route: '/core/operations/complaints', icon: 'chat-left', roles: ['ADMIN', 'SUPER_ADMIN'] }
       ]
     },

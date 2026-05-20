@@ -78,6 +78,24 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
   isLoading: boolean = false;
   viewMode: 'cards' | 'table' = 'cards';
 
+  // Quick announcement form
+  quickTitle   = '';
+  quickMessage = '';
+  quickAudience = 'all';
+  quickChannels = { push: true, email: false, sms: false, whatsapp: false };
+  quickSelectedRooms: string[] = [];
+  quickSelectedFloors: string[] = [];
+  showScheduleFields = false;
+  quickScheduleDate: Date | null = null;
+  quickScheduleHour = '';
+  quickScheduleMinute = '';
+
+  scheduleHours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+  scheduleMinutes = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
+
+  availableRooms = ['101', '102', '103', '104', '201', '202', '203', '204', '301', '302', '303'];
+  availableFloors = ['Ground Floor', 'Floor 1', 'Floor 2', 'Floor 3'];
+
   // Filter options
   selectedType: AnnouncementType | '' = '';
   selectedPriority: Priority | '' = '';
@@ -253,6 +271,68 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
 
   onMatPageChange(event: PageEvent): void {
     this.pageSize = event.pageSize;
+    this.cdr.markForCheck();
+  }
+
+  get paginatedAnnouncements(): Announcement[] {
+    if (!this.paginator || !this.announcements.length) return this.announcements;
+    const start = this.paginator.pageIndex * this.paginator.pageSize;
+    return this.announcements.slice(start, start + this.paginator.pageSize);
+  }
+
+  onSendNow(): void {
+    if (!this.quickTitle.trim() || !this.quickMessage.trim()) {
+      this.showSnackBar('Please fill in title and message.', 'error');
+      return;
+    }
+    this.openCreateDialog();
+    this.quickTitle = '';
+    this.quickMessage = '';
+  }
+
+  onToggleSchedule(): void {
+    this.showScheduleFields = !this.showScheduleFields;
+    if (!this.showScheduleFields) {
+      this.quickScheduleDate = null;
+      this.quickScheduleHour = '';
+      this.quickScheduleMinute = '';
+    }
+  }
+
+  onConfirmSchedule(): void {
+    if (!this.quickTitle.trim() || !this.quickMessage.trim()) {
+      this.showSnackBar('Please fill in title and message.', 'error');
+      return;
+    }
+    if (!this.quickScheduleDate) {
+      this.showSnackBar('Please select a schedule date.', 'error');
+      return;
+    }
+    this.showSnackBar('Announcement scheduled successfully.', 'success');
+    this.quickTitle = '';
+    this.quickMessage = '';
+    this.quickScheduleDate = null;
+    this.quickScheduleHour = '';
+    this.quickScheduleMinute = '';
+    this.showScheduleFields = false;
+  }
+
+  getSenderInitials(name: string): string {
+    if (!name) return '?';
+    const parts = name.trim().split(/\s+/);
+    return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.substring(0, 2).toUpperCase();
+  }
+
+  getSenderAvatarClass(name: string): string {
+    const palette = ['av-purple', 'av-green', 'av-blue', 'av-teal', 'av-pink', 'av-indigo', 'av-orange', 'av-amber'];
+    return palette[name ? name.charCodeAt(0) % palette.length : 0];
+  }
+
+  getAnnouncementChannels(ann: Announcement): string[] {
+    const channels: string[] = ['push'];
+    if ([AnnouncementType.EMERGENCY, AnnouncementType.PAYMENT].includes(ann.type)) channels.push('sms');
+    if ([AnnouncementType.GENERAL, AnnouncementType.EVENT].includes(ann.type)) channels.push('email');
+    return channels;
   }
 
   calculateStats(): void {

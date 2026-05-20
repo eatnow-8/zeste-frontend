@@ -328,3 +328,137 @@
         margin: 0;
     }
 }
+
+/* ── Back button ──────────────────────────────────────── */
+.ledger-back-btn {
+    padding: 6px 10px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+/* ── Ledger Stat Cards ────────────────────────────────── */
+.ledger-stat-card {
+    background: var(--card-background);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 16px 20px;
+
+    .ledger-stat-label {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+        font-weight: 500;
+    }
+
+    .ledger-stat-value {
+        font-size: 22px;
+        font-weight: 700;
+        margin: 0;
+        line-height: 1.2;
+
+        &.lsv-danger  { color: var(--status-error-color); }
+        &.lsv-success { color: var(--status-success-color); }
+        &.lsv-teal    { color: var(--brand-secondary); }
+        &.lsv-blue    { color: var(--status-info-color); }
+    }
+}
+
+/* ── Ledger Tabs ──────────────────────────────────────── */
+.ledger-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border-bottom: 2px solid var(--card-border);
+
+    .tab-btn {
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        padding: 8px 16px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: color 0.15s, border-color 0.15s;
+
+        &:hover { color: var(--text-color); }
+
+        &.active {
+            color: var(--brand-primary-700);
+            border-bottom-color: var(--brand-primary-700);
+            font-weight: 600;
+        }
+    }
+}
+
+/* ── FY Select ────────────────────────────────────────── */
+.fy-select {
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    background: var(--card-background);
+    color: var(--text-color);
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+
+    &:focus { border-color: var(--brand-primary-700); }
+}
+
+/* ── Statement Table ──────────────────────────────────── */
+.statement-table {
+    border-collapse: collapse;
+    width: 100%;
+
+    thead tr {
+        border-bottom: 1px solid var(--card-border);
+
+        th {
+            padding: 10px 16px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+    }
+
+    tbody tr {
+        border-bottom: 1px solid var(--card-border);
+        transition: background 0.12s;
+
+        &:last-child { border-bottom: none; }
+        &:hover { background: var(--surface-hover); }
+
+        td {
+            padding: 12px 16px;
+            vertical-align: middle;
+        }
+    }
+
+    .st-date  { width: 90px; }
+    .st-desc  { min-width: 200px; }
+    .st-amount { width: 130px; }
+
+    .st-credit { color: var(--status-success-color); }
+    .st-zero   { color: var(--brand-secondary); }
+
+    tfoot .st-footer-row {
+        background: color-mix(in srgb, var(--brand-secondary), transparent 90%);
+
+        td {
+            padding: 12px 16px;
+            font-size: 14px;
+        }
+    }
+}
+
+/* Mobile statement footer */
+.st-mobile-footer {
+    background: color-mix(in srgb, var(--brand-secondary), transparent 90%);
+    border-radius: 0 0 8px 8px;
+    padding: 12px 16px;
+    margin-top: 4px;
+}

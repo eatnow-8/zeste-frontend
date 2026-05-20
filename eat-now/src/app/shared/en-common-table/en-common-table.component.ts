@@ -62,11 +62,14 @@ export class EnCommonTableComponent {
   @Input() mobileStatusKey = '';
   @Input() mobileStatusClassMap: Record<string, string> = {};
   @Input() mobileCardTemplate?: TemplateRef<any>;
+  @Input() showMessageAction = false;
+  @Input() messageIcon = 'bi-envelope';
 
   @Output() pageChanged = new EventEmitter<number>();
   @Output() pageSizeChanged = new EventEmitter<number>();
   @Output() editRow = new EventEmitter<any>();
   @Output() deleteRow = new EventEmitter<any>();
+  @Output() messageRow = new EventEmitter<any>();
   @Output() reset = new EventEmitter<void>();
   @Output() toggleChanged = new EventEmitter<{ row: any; column: TableColumn }>();
 
@@ -186,6 +189,10 @@ export class EnCommonTableComponent {
 
   onDelete(row: any): void {
     this.deleteRow.emit(row);
+  }
+
+  onMessage(row: any): void {
+    this.messageRow.emit(row);
   }
 
   onReset(): void {

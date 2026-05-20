@@ -193,6 +193,28 @@ export class TenantManagementComponent implements OnDestroy {
     return this.totalCount;
   }
 
+  get paidCount(): number {
+    return this.allTenants.filter(t => t.active === true).length;
+  }
+
+  get overdueCount(): number {
+    const today = new Date();
+    return this.allTenants.filter(t => {
+      if (!t.paymentDueDate || !t.active) return false;
+      return new Date(t.paymentDueDate) < today;
+    }).length;
+  }
+
+  get checkingOutCount(): number {
+    const today = new Date();
+    const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+    return this.allTenants.filter(t => {
+      if (!t.checkOutDate) return false;
+      const d = new Date(t.checkOutDate);
+      return d >= today && d <= nextWeek;
+    }).length;
+  }
+
   get totalPages(): number {
     return Math.max(1, Math.ceil(this.totalItems / this.pageSize));
   }
@@ -232,6 +254,14 @@ export class TenantManagementComponent implements OnDestroy {
     }
     this.filteredTenants = list;
     this.pagedTenants = this.filteredTenants;
+  }
+
+  onBulkImport(): void {
+    // TODO: open bulk import dialog/sheet
+  }
+
+  onMessageTenant(tenant: Tenant): void {
+    // TODO: open messaging/chat dialog for this tenant
   }
 
   onSearchChange(text: string): void {

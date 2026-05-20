@@ -1,3 +1,90 @@
+/* ── Tenant Avatar Cell ─────────────────────────────── */
+.tenant-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tenant-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+  letter-spacing: 0.3px;
+
+  &.av-purple { background: #EDE9FE; color: #7C3AED; }
+  &.av-green  { background: #D1FAE5; color: #059669; }
+  &.av-blue   { background: #DBEAFE; color: #2563EB; }
+  &.av-teal   { background: #CCFBF1; color: #0D9488; }
+  &.av-pink   { background: #FCE7F3; color: #DB2777; }
+  &.av-indigo { background: #E0E7FF; color: #4338CA; }
+  &.av-orange { background: #FFEDD5; color: #EA580C; }
+  &.av-amber  { background: #FEF3C7; color: #D97706; }
+}
+
+.tenant-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+}
+
+/* ── Payment Mode Badge ──────────────────────────────── */
+.mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+
+  &.mode-upi     { background: #EDE9FE; color: #7C3AED; }
+  &.mode-neft    { background: #DBEAFE; color: #2563EB; }
+  &.mode-card    { background: #E0F2FE; color: #0284C7; }
+  &.mode-cash    { background: #FEF3C7; color: #D97706; }
+  &.mode-cheque  { background: #D1FAE5; color: #059669; }
+  &.mode-online  { background: #CCFBF1; color: #0D9488; }
+  &.mode-default { background: #F1F5F9; color: #64748B; }
+}
+
+/* Payment Widget Stat Cards */
+.payment-stat-card {
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 16px 20px;
+
+  .payment-stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .payment-stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-color);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .payment-stat-trend {
+    font-size: 12px;
+    font-weight: 500;
+    margin: 0;
+
+    &.trend-up    { color: var(--status-success-color); }
+    &.trend-warn  { color: var(--status-warning-color); }
+    &.trend-down  { color: var(--status-error-color); }
+    &.trend-neutral { color: var(--text-muted); }
+  }
+}
+
 /* Bulk Upload dropdown menu */
 .upload-dropdown-menu {
     .mat-mdc-menu-item {

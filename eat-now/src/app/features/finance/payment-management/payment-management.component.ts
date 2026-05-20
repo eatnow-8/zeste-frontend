@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, signal, computed, effect } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ChangeDetectionStrategy, signal, computed, effect, ViewChild, TemplateRef } from '@angular/core';
 import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -17,7 +17,9 @@ import { HttpErrorResponse } from '@angular/common/http';
   styleUrls: ['./payment-management.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PaymentManagementComponent implements OnInit, OnDestroy {
+export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild('tenantTpl') tenantTpl!: TemplateRef<any>;
+  @ViewChild('modeTpl')   modeTpl!: TemplateRef<any>;
   // Toolbar filters (Signals)
   public selectedStatusFilter = signal<string>('All');
   public searchText = signal<string>('');
@@ -37,7 +39,7 @@ export class PaymentManagementComponent implements OnInit, OnDestroy {
   public pagedPayments = signal<PaymentItem[]>([]);
   public displayedColumns: string[] = ['tenantName', 'amount', 'paymentChannel', 'paymentMode', 'createdAt', 'status', 'actions'];
 
-  public tableColumns: TableColumn[] = [
+  public tableColumns = signal<TableColumn[]>([
     { key: 'tenantName', header: 'Tenant', type: 'text', truncate: true, cssClass: 'f-14-m',
       valueGetter: (r) => r.tenantName || 'Unknown' },
     { key: 'amount', header: 'Amount', type: 'currency-inr', cssClass: 'f-14-m' },
@@ -47,7 +49,23 @@ export class PaymentManagementComponent implements OnInit, OnDestroy {
     { key: 'status', header: 'Status', type: 'status',
       statusClassMap: { 'PENDING': 'status-pending', 'SUCCESS': 'status-paid', 'FAILED': 'status-overdue' } },
     { key: 'actions', header: 'Action', type: 'actions' }
-  ];
+  ]);
+
+  // Widget stat computeds
+  public currentMonth = new Date().toLocaleString('default', { month: 'short' });
+  public collectedAmount = computed(() =>
+    this.pagedPayments()
+      .filter(p => p.status === 'SUCCESS')
+      .reduce((sum, p) => sum + (p.amount || 0), 0)
+  );
+  public pendingAmount = computed(() =>
+    this.pagedPayments()
+      .filter(p => p.status === 'PENDING')
+      .reduce((sum, p) => sum + (p.amount || 0), 0)
+  );
+  public pendingCount = computed(() =>
+    this.pagedPayments().filter(p => p.status === 'PENDING').length
+  );
 
   // Automatically re-fetch when relevant state changes
   // This centralizes state logic and eliminates manual subscribe calls for filtering/pagination
@@ -69,12 +87,41 @@ export class PaymentManagementComponent implements OnInit, OnDestroy {
     private exportService: ExportService
   ) {}
 
-  ngOnInit(): void {
-    // No manual subscriptions needed here anymore
+  ngOnInit(): void {}
+
+  ngAfterViewInit(): void {
+    this.tableColumns.update(cols => cols.map(col => {
+      if (col.key === 'tenantName') return { ...col, type: 'template' as const, cellTemplate: this.tenantTpl };
+      if (col.key === 'paymentMode') return { ...col, type: 'template' as const, cellTemplate: this.modeTpl };
+      return col;
+    }));
   }
 
-  ngOnDestroy(): void {
-    // No Subjects to complete
+  ngOnDestroy(): void {}
+
+  getTenantInitials(name: string | null): string {
+    if (!name) return '?';
+    const parts = name.trim().split(/\s+/);
+    return parts.length >= 2
+      ? (parts[0][0] + parts[1][0]).toUpperCase()
+      : name.substring(0, 2).toUpperCase();
+  }
+
+  getAvatarClass(name: string | null): string {
+    const palette = ['av-purple', 'av-green', 'av-blue', 'av-teal', 'av-pink', 'av-indigo', 'av-orange', 'av-amber'];
+    const idx = name ? name.charCodeAt(0) % palette.length : 0;
+    return palette[idx];
+  }
+
+  getModeClass(mode: string | null): string {
+    const m = (mode || '').toLowerCase();
+    if (m === 'upi') return 'mode-upi';
+    if (m === 'neft' || m === 'net_banking' || m === 'netbanking') return 'mode-neft';
+    if (m === 'card' || m === 'credit_card' || m === 'debit_card') return 'mode-card';
+    if (m === 'cash') return 'mode-cash';
+    if (m === 'cheque') return 'mode-cheque';
+    if (m === 'online' || m === 'razorpay') return 'mode-online';
+    return 'mode-default';
   }
 
   fetchPayments(): void {

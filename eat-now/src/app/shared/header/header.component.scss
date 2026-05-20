@@ -1114,8 +1114,11 @@ $border-color: var(--card-border);
 .logout-btn {
   color: var(--status-error-color) !important;
 
-  i {
+  i, mat-icon {
     color: var(--status-error-color) !important;
+    font-size: 20px !important;
+    width: 20px !important;
+    height: 20px !important;
   }
 
   &:hover {

@@ -1,5 +1,10 @@
 @import 'bootstrap-icons/font/bootstrap-icons.css';
 
+.icon-flip-x {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
 .announcements-page {
   padding-bottom: 24px;
   font-family: 'Check Sm', sans-serif;
@@ -33,12 +38,17 @@
     .stat-icon-wrapper {
       width: 48px;
       height: 48px;
-      border-radius: 50%;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.25rem;
       margin-right: 12px;
+
+      &.theme-primary {
+        background: var(--heading-icon-bg) !important;
+        color: var(--heading-icon-color, var(--brand-primary)) !important;
+      }
     }
 
     .stat-info {
@@ -536,4 +546,242 @@
 .announcements-page .page-header .page-header-actions .btn {
   height: 40px !important;
   line-height: normal !important;
+}
+
+/* ── Announcement Cards ──────────────────────────────── */
+.ann-card {
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  transition: box-shadow 0.15s;
+
+  &:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07); }
+
+  .ann-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+
+  .ann-message {
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.5;
+  }
+
+  .ann-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--card-border);
+  }
+
+  .ann-sender-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .ann-more-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 16px;
+    flex-shrink: 0;
+    &:hover { background: var(--surface-hover); }
+  }
+}
+
+/* Sender Avatar */
+.sender-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  flex-shrink: 0;
+
+  &.av-purple { background: #EDE9FE; color: #7C3AED; }
+  &.av-green  { background: #D1FAE5; color: #059669; }
+  &.av-blue   { background: #DBEAFE; color: #2563EB; }
+  &.av-teal   { background: #CCFBF1; color: #0D9488; }
+  &.av-pink   { background: #FCE7F3; color: #DB2777; }
+  &.av-indigo { background: #E0E7FF; color: #4338CA; }
+  &.av-orange { background: #FFEDD5; color: #EA580C; }
+  &.av-amber  { background: #FEF3C7; color: #D97706; }
+}
+
+.sender-name { color: var(--text-secondary); }
+
+/* Channel Tags */
+.channel-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+
+  &.ch-push     { background: #EDE9FE; color: #7C3AED; }
+  &.ch-email    { background: #F1F5F9; color: #475569; }
+  &.ch-sms      { background: #D1FAE5; color: #059669; }
+  &.ch-whatsapp { background: #DCFCE7; color: #16A34A; }
+}
+
+/* View Details Link */
+.view-details-btn {
+  background: none;
+  border: none;
+  color: var(--brand-primary-700);
+  cursor: pointer;
+  padding: 0;
+  font-weight: 500;
+  white-space: nowrap;
+  &:hover { text-decoration: underline; }
+}
+
+/* ── Quick Announcement Panel ─────────────────────────── */
+.quick-ann-panel {
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 20px;
+  position: sticky;
+  top: 16px;
+
+  .quick-ann-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-color);
+    margin-bottom: 16px;
+  }
+
+  .quick-form-group {
+    margin-bottom: 13px;
+  }
+
+  .quick-channels-group {
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .quick-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    display: block;
+    margin-bottom: 5px;
+
+    .required-mark {
+      color: var(--status-error-color, #ef4444);
+      margin-left: 2px;
+    }
+  }
+
+  .quick-input,
+  .quick-select,
+  .quick-textarea {
+    width: 100%;
+    border: 1px solid var(--input-border, var(--card-border));
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 13px;
+    background: var(--input-bg, var(--card-background));
+    color: var(--text-color);
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.15s;
+
+    &:focus { border-color: var(--brand-primary-700); }
+  }
+
+  .quick-textarea { resize: vertical; min-height: 72px; }
+
+  .channel-checkboxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    .channel-check-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--text-color);
+      cursor: pointer;
+      user-select: none;
+
+      input[type='checkbox'] {
+        accent-color: var(--brand-primary-700);
+        width: 14px;
+        height: 14px;
+        cursor: pointer;
+      }
+    }
+  }
+
+  .btn-schedule-later {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 6px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: inherit;
+    transition: color 0.15s;
+    &:hover { color: var(--text-color); }
+    &.active {
+      color: var(--status-error-color, #ef4444);
+    }
+  }
+
+  .schedule-time-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    .flex-1 { flex: 1; }
+
+    .time-colon {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1;
+      padding-bottom: 2px;
+    }
+  }
+
+  .quick-schedule-section {
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+    background: color-mix(in srgb, var(--brand-primary), transparent 96%);
+
+    .quick-form-group:last-child {
+      margin-bottom: 0;
+    }
+  }
 }

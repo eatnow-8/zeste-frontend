@@ -35,7 +35,7 @@
         <div class="menu-item" *ngFor="let item of section.items; trackBy: trackByRoute"
           [class.active]="isRouteActive(item.route)" (click)="navigateTo(item.route)" role="button" tabindex="0"
           (keydown.enter)="navigateTo(item.route)">
-          <i class="bi" [ngClass]="'bi-' + item.icon"></i>
+          <i class="bi" [ngClass]="'bi-' + item.icon" [class.icon-flip-x]="item.iconFlipX"></i>
           <span *ngIf="!isCollapsed || isMobile">{{ item.title | translate }}</span>
         </div>
       </div>

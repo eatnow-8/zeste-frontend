@@ -1,45 +1,76 @@
 <div class="page-container">
-  <!-- Standardized Heading Card -->
-  <mat-card class="heading-card">
-    <mat-card-content>
-      <div class="heading-icon-wrapper">
-        <i class="bi bi-credit-card-fill"></i>
-      </div>
-      <div class="heading-content">
-        <h1 class="heading-title">Payment Transactions</h1>
-        <p class="heading-subtitle">Monitor and record all tenant rent payments and security deposits.</p>
+  <!-- Heading Card -->
+  <mat-card class="heading-card mb-3">
+    <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="heading-icon-wrapper">
+          <i class="bi bi-credit-card-fill"></i>
+        </div>
+        <div class="heading-content">
+          <h1 class="heading-title">Payments</h1>
+          <p class="heading-subtitle">₹{{ collectedAmount() | number:'1.0-0' }} collected · {{ totalItems() }} transactions this month</p>
+        </div>
       </div>
       <div class="heading-actions d-flex gap-2">
-        <!-- Export dropdown -->
-        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 export-btn"
+        <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
           [matMenuTriggerFor]="uploadMenu">
           <i class="bi bi-download"></i>
-          <span class="btn-text f-14-m">Export</span>
+          <span class="f-14-m">Export</span>
         </button>
-
-        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
           (click)="onAddNewPayment()">
-          <i class="bi bi-plus-lg"></i>
-          <span class="f-14-m text-white">Add New Payment</span>
+          <i class="bi bi-plus-lg text-white"></i>
+          <span class="f-14-m text-white">Record payment</span>
         </button>
-
         <mat-menu #uploadMenu="matMenu" class="upload-dropdown-menu">
-            <button mat-menu-item (click)="onExportCsv()">
-                <i class="bi bi-filetype-csv me-2 text-success"></i>
-                <span>CSV</span>
-            </button>
-            <button mat-menu-item (click)="onExportExcel()">
-                <i class="bi bi-file-earmark-excel me-2 text-success"></i>
-                <span>Excel</span>
-            </button>
-            <button mat-menu-item (click)="onExportPdf()">
-                <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>
-                <span>PDF</span>
-            </button>
+          <button mat-menu-item (click)="onExportCsv()">
+            <i class="bi bi-filetype-csv me-2 text-success"></i>
+            <span>CSV</span>
+          </button>
+          <button mat-menu-item (click)="onExportExcel()">
+            <i class="bi bi-file-earmark-excel me-2 text-success"></i>
+            <span>Excel</span>
+          </button>
+          <button mat-menu-item (click)="onExportPdf()">
+            <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>
+            <span>PDF</span>
+          </button>
         </mat-menu>
       </div>
     </mat-card-content>
   </mat-card>
+
+  <!-- Widget Stat Cards -->
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+      <div class="payment-stat-card">
+        <p class="payment-stat-label">Collected · {{ currentMonth }}</p>
+        <h3 class="payment-stat-value">₹{{ collectedAmount() | number:'1.0-0' }}</h3>
+        <p class="payment-stat-trend trend-up">↑ {{ totalItems() }} transactions</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="payment-stat-card">
+        <p class="payment-stat-label">Pending</p>
+        <h3 class="payment-stat-value">₹{{ pendingAmount() | number:'1.0-0' }}</h3>
+        <p class="payment-stat-trend trend-warn">↓ {{ pendingCount() }} tenants</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="payment-stat-card">
+        <p class="payment-stat-label">Avg time to pay</p>
+        <h3 class="payment-stat-value">-- days</h3>
+        <p class="payment-stat-trend trend-neutral">Awaiting data</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="payment-stat-card">
+        <p class="payment-stat-label">Auto-debit success</p>
+        <h3 class="payment-stat-value">--%</h3>
+        <p class="payment-stat-trend trend-neutral">Awaiting data</p>
+      </div>
+    </div>
+  </div>
 
   <section class="case-card">
     <!-- ── UNIFIED RESPONSIVE HEADER ── -->
@@ -78,7 +109,7 @@
     </div>
 
     <app-en-common-table
-      [columns]="tableColumns"
+      [columns]="tableColumns()"
       [data]="pagedPayments()"
       [totalItems]="totalItems()"
       [pageSize]="pageSize()"
@@ -101,3 +132,23 @@
     </app-en-common-table>
   </section>
 </div>
+
+<!-- Tenant avatar + name cell template -->
+<ng-template #tenantTpl let-row>
+  <div class="tenant-cell">
+    <span class="tenant-avatar" [ngClass]="getAvatarClass(row.tenantName)">
+      {{ getTenantInitials(row.tenantName) }}
+    </span>
+    <span class="tenant-info">
+      <span class="f-14-m">{{ row.tenantName || 'Unknown' }}</span>
+      <span class="f-12-r text-muted" *ngIf="row.roomNumber">Room {{ row.roomNumber }}</span>
+    </span>
+  </div>
+</ng-template>
+
+<!-- Payment mode badge template -->
+<ng-template #modeTpl let-row>
+  <span class="mode-badge" [ngClass]="getModeClass(row.paymentMode)">
+    {{ row.paymentMode || '--' }}
+  </span>
+</ng-template>

@@ -372,6 +372,10 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
     });
   }
 
+  onViewComplaint(_complaint: Complaint): void {
+    // TODO: open complaint detail/chat dialog
+  }
+
   onDelete(issue: Complaint): void {
     // No explicit delete API provided by user, but typical in maintenance.
     // If not available, we can just close it or skip.

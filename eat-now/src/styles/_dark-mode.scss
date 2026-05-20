@@ -244,6 +244,16 @@
     border-color: var(--card-border) !important;
     background: transparent !important;
 
+    &.message-btn {
+      color: var(--slate-400) !important;
+
+      &:hover {
+        background: var(--sharing-triple-bg) !important;
+        color: var(--sharing-triple-color) !important;
+        border-color: var(--sharing-triple-color) !important;
+      }
+    }
+
     &.edit-btn {
       color: var(--status-success-color) !important;
 
