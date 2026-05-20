@@ -12,26 +12,6 @@
     padding: 24px 24px 16px 24px;
     border-bottom: 1px solid var(--card-border);
 
-    .btn-back-header {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid var(--card-border);
-      background: var(--card-background);
-      color: var(--text-color);
-      font-size: 1.25rem;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      cursor: pointer;
-
-      &:hover {
-        background: var(--bg-page);
-        border-color: var(--brand-primary);
-        color: var(--brand-primary);
-        transform: translateX(-4px);
-        box-shadow: var(--shadow-sm);
-      }
-    }
-
     h2 {
       margin-bottom: 4px;
     }
@@ -54,6 +34,11 @@
     color: var(--text-color);
     margin-bottom: 4px;
     display: block;
+
+    .required {
+      color: var(--status-error-color);
+      margin-left: 2px;
+    }
   }
 }
 
@@ -69,8 +54,10 @@
   font-weight: 600;
 }
 
-/* mat-divider within .role-card should touch edges if used outside section-header */
-.role-card mat-divider {
+/* Divider between sections inside main card */
+.section-divider {
+  margin-top: 32px !important;
+  margin-bottom: 32px !important;
   margin-left: -24px !important;
   margin-right: -24px !important;
   width: calc(100% + 48px) !important;

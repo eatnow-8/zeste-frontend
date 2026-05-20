@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 4px; /* Reverted to 4px as per user request */
+  border-radius: var(--oh-radius-lg); /* Match staff onboarding button border radius */
   border: 1px solid transparent;
   padding: 0 1.5rem;
   height: 48px !important; /* Increased to 48px for better prominence in all screens */
@@ -25,7 +25,7 @@
   height: 44px !important; /* Unified height with search field as per Image 2 */
   padding: 0 16px !important;
   font-size: 14px !important;
-  border-radius: 4px !important;
+  border-radius: var(--oh-radius-lg) !important;
 }
 
 .btn:disabled,
@@ -106,7 +106,7 @@
   align-items: center;
   justify-content: center;
   padding: 0 20px !important;
-  border-radius: 4px !important; /* Reverted to 4px */
+  border-radius: var(--oh-radius-lg) !important;
   font-weight: 600 !important;
 
   i, .bi { color: var(--brand-secondary); }
@@ -131,7 +131,7 @@
 .btn-cancel {
   height: 48px !important;
   min-width: 130px !important;
-  border-radius: 4px !important;
+  border-radius: var(--oh-radius-lg) !important;
   padding: 0 16px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -140,9 +140,9 @@
   font-weight: 500 !important;
   transition: all 0.2s ease !important;
   cursor: pointer !important;
-  border: 1px solid var(--brand-secondary-light) !important;
-  background-color: var(--brand-secondary-light) !important;
-  color: var(--brand-secondary) !important;
+  border: 1px solid var(--card-border) !important;
+  background-color: transparent !important;
+  color: var(--text-secondary) !important;
 
   mat-icon,
   i {
@@ -157,9 +157,9 @@
   }
 
   &:hover:not(:disabled) {
-    background-color: var(--brand-secondary) !important;
-    color: var(--pure-white) !important;
-    border-color: var(--brand-secondary) !important;
+    background-color: var(--surface-hover) !important;
+    color: var(--text-color) !important;
+    border-color: var(--slate-300) !important;
   }
 
   &:disabled {
@@ -175,7 +175,7 @@
 .btn.btn-primary.btn-create {
   height: 48px !important;
   min-width: 130px !important;
-  border-radius: 4px !important;
+  border-radius: var(--oh-radius-lg) !important;
   padding: 0 16px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -244,7 +244,7 @@
     height: 44px !important;
     font-size: 13px !important;
     padding: 0 14px !important;
-    border-radius: 4px !important;
+    border-radius: var(--oh-radius-lg) !important;
     -webkit-tap-highlight-color: transparent;
 
     &:active:not(:disabled) {
@@ -256,13 +256,13 @@
     height: 44px !important;
     padding: 0 12px !important;
     font-size: 13px !important;
-    border-radius: 4px !important;
+    border-radius: var(--oh-radius-lg) !important;
   }
 
   .btn-cancel {
     height: 44px !important;
     min-width: 100px !important;
-    border-radius: 4px !important;
+    border-radius: var(--oh-radius-lg) !important;
   }
 }
 
@@ -277,7 +277,7 @@
     width: 38px !important;
     height: 38px !important;
     padding: 0 !important;
-    border-radius: 4px !important;
+    border-radius: var(--oh-radius-lg) !important;
     min-width: unset !important;
     flex-shrink: 0 !important;
 
@@ -294,7 +294,7 @@
 .mat-mdc-raised-button,
 .mat-mdc-unelevated-button,
 .mat-mdc-outlined-button {
-  border-radius: 4px !important;
+  border-radius: var(--oh-radius-lg) !important;
   /* Slightly more rounded like in image */
   font-family: var(--font-family) !important;
   padding: 0 16px !important;

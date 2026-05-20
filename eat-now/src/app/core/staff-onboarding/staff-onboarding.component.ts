@@ -300,15 +300,31 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
 
   isStepValid(stepId: number): boolean {
     if (stepId === 1) {
-      return this.staffForm.get('firstName')!.valid &&
-        this.staffForm.get('lastName')!.valid &&
-        this.staffForm.get('dateOfBirth')!.valid;
+      return !!(
+        this.staffForm.get('firstName')?.valid &&
+        this.staffForm.get('lastName')?.valid &&
+        this.staffForm.get('dateOfBirth')?.valid &&
+        this.staffForm.get('gender')?.valid &&
+        this.staffForm.get('aadharNumber')?.valid
+      );
     }
     if (stepId === 2) {
-      return this.staffForm.get('phone')!.valid &&
-        this.staffForm.get('email')!.valid &&
-        this.staffForm.get('emergencyContactName')!.valid &&
-        this.staffForm.get('emergencyContactPhone')!.valid;
+      return !!(
+        this.staffForm.get('phone')?.valid &&
+        this.staffForm.get('email')?.valid &&
+        this.staffForm.get('emergencyContactName')?.valid &&
+        this.staffForm.get('emergencyContactPhone')?.valid
+      );
+    }
+    if (stepId === 3) {
+      return !!(
+        this.staffForm.get('role')?.valid &&
+        this.staffForm.get('assignedShift')?.valid &&
+        this.staffForm.get('basicSalary')?.valid
+      );
+    }
+    if (stepId === 4) {
+      return this.staffForm.valid;
     }
     return true;
   }

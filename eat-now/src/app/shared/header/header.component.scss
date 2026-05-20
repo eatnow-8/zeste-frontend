@@ -213,29 +213,28 @@ $border-color: var(--card-border);
   margin-right: 4px;
 
   .preference-field {
-    width: auto;
-    min-width: 140px;
-
-    @include tablet {
-      min-width: 120px;
-    }
+    width: 240px !important;
+    min-width: 240px !important;
+    max-width: 240px !important;
 
     @include mobile {
-      min-width: 100px;
+      width: 180px !important;
+      min-width: 180px !important;
+      max-width: 180px !important;
     }
 
     ::ng-deep {
       .mat-mdc-text-field-wrapper {
         height: 38px !important;
-        padding: 0 12px !important;
-        background: var(--slate-100) !important;
-        border-radius: 4px !important;
-        border: 1px solid transparent !important;
+        padding: 0 10px !important;
+        background: var(--card-background) !important;
+        border-radius: 6px !important;
+        border: 1px solid var(--card-border) !important;
         transition: all 0.2s ease !important;
 
         &:hover {
-          background: var(--slate-200) !important;
-          border-color: var(--brand-primary-light) !important;
+          background: var(--surface-hover) !important;
+          border-color: var(--slate-400) !important;
         }
       }
 
@@ -247,7 +246,7 @@ $border-color: var(--card-border);
       .mat-mdc-form-field-infix {
         padding: 0 !important;
         min-height: auto !important;
-        width: auto !important;
+        width: 100% !important;
       }
 
       .mat-mdc-form-field-subscript-wrapper {
@@ -257,6 +256,8 @@ $border-color: var(--card-border);
       .mat-mdc-select-value {
         max-width: none !important;
         color: var(--text-color) !important;
+        display: flex !important;
+        align-items: center !important;
       }
 
       .mat-mdc-select-arrow {
@@ -269,23 +270,39 @@ $border-color: var(--card-border);
     }
   }
 
+  .pref-icon-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    background: var(--bg-page);
+    flex-shrink: 0;
+
+    .pref-icon {
+      font-size: 13px;
+      color: var(--text-secondary) !important;
+    }
+  }
+
   .pref-trigger {
     display: flex;
     align-items: center;
     font-size: 13px;
-    font-weight: 600;
-
-    .pref-icon {
-      font-size: 16px;
-      color: var(--brand-primary) !important;
-
-      [data-theme='dark'] & {
-        color: var(--brand-primary-700) !important;
-      }
-    }
+    font-weight: 500;
+    width: 100%;
+    min-width: 0;
 
     .pref-text {
       color: var(--text-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
+      text-align: left;
     }
   }
 }
@@ -505,6 +522,7 @@ $border-color: var(--card-border);
   background: var(--card-background) !important;
   border: 1px solid var(--card-border) !important;
   box-shadow: var(--shadow-lg) !important;
+  min-width: 280px !important;
 
   .mat-mdc-option {
     min-height: 48px !important;
@@ -555,27 +573,56 @@ $border-color: var(--card-border);
         }
       }
 
+      .pref-icon-wrapper {
+        border-color: rgba(99, 102, 241, 0.4) !important;
+
+        .pref-option-icon {
+          color: var(--brand-primary) !important;
+
+          [data-theme='dark'] & {
+            color: var(--brand-primary-700) !important;
+          }
+        }
+      }
+
       // Hide the default Material pseudo-checkbox to avoid duplicates
       .mat-pseudo-checkbox {
         display: none !important;
       }
     }
 
-    .pref-option-icon {
-      font-size: 18px !important;
-      width: 18px !important;
-      height: 18px !important;
-      display: flex !important;
+    .pref-icon-wrapper {
+      display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      margin-right: 12px !important;
+      width: 26px !important;
+      height: 26px !important;
+      border: 1px solid var(--card-border) !important;
+      border-radius: 4px !important;
+      background: var(--bg-page) !important;
+      flex-shrink: 0 !important;
 
-      &.admin-icon {
-        color: var(--status-info-color) !important;
+      .pref-option-icon {
+        font-size: 13px !important;
+        width: 13px !important;
+        height: 13px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        &.admin-icon {
+          color: var(--text-color) !important;
+        }
+        &.current-icon {
+          color: var(--text-color) !important;
+        }
       }
-      &.current-icon {
-        color: var(--status-success-color) !important;
-      }
+    }
+
+    .pref-option-text {
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
     }
 
     // Hide standard Material checkmarks for this specific panel

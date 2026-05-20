@@ -1,43 +1,53 @@
 <div class="product-config-container animate__animated animate__fadeIn">
-    <!-- Page Header Wrapped in Card -->
-    <mat-card class="header-card mb-5" appearance="outlined">
+    <!-- Page Header Wrapped in Card (Main View) -->
+    <mat-card class="header-card mb-5" appearance="outlined" *ngIf="!selectedSubItem">
         <mat-card-content class="p-4 px-md-5 py-md-4">
             <header
                 class="page-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
                 <div class="header-left d-flex align-items-center gap-3">
-                    <button *ngIf="selectedSubItem" mat-icon-button (click)="backToMain()" class="back-icon-btn me-2">
-                        <mat-icon>arrow_back</mat-icon>
-                    </button>
                     <div class="d-flex align-items-center">
                         <div class="header-text">
-                            <h1 class="f-20-b mb-1">
-                                {{ selectedSubItem ? 'Manage ' + currentSubItemLabel : 'Product Configuration' }}
-                            </h1>
-                            <p class="f-14-r text-muted mb-0">
-                                {{ selectedSubItem ? 'View and edit ' + currentSubItemLabel + ' master data.' :
-                                'Centralized workspace to manage all master data and configurations.' }}
-                            </p>
+                            <h1 class="f-20-b mb-1">Product Configuration</h1>
+                            <p class="f-14-r text-muted mb-0">Centralized workspace to manage all master data and configurations.</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- Header Actions: Back Button or Hint -->
+                <!-- Header Actions: Hint -->
                 <div class="header-right mt-3 mt-md-0">
-                    <div *ngIf="selectedSubItem" class="header-actions">
-                    </div>
-
-                    <div *ngIf="!selectedSubItem" class="hint-card d-flex align-items-center p-3">
+                    <div class="hint-card d-flex align-items-center p-3">
                         <div class="hint-icon-wrapper me-3">
                             <i class="bi bi-lightbulb-fill"></i>
                         </div>
                         <div class="hint-text-wrapper">
                             <span class="f-12-b d-block hint-title">MASTER SETUP FIRST</span>
-                            <span class="f-12-r hint-subtitle">Initialize these settings before performing daily
-                                operations.</span>
+                            <span class="f-12-r hint-subtitle">Initialize these settings before performing daily operations.</span>
                         </div>
                     </div>
                 </div>
             </header>
+        </mat-card-content>
+    </mat-card>
+
+    <!-- Heading Card (Management View - Match Staff Onboarding Style) -->
+    <mat-card class="heading-card custom-header mb-3" *ngIf="selectedSubItem" appearance="outlined">
+        <mat-card-content class="d-flex align-items-center justify-content-between p-3">
+            <div class="d-flex align-items-center gap-3">
+                <button mat-icon-button (click)="backToMain()" class="back-icon-btn me-2">
+                    <mat-icon>arrow_back</mat-icon>
+                </button>
+                <div class="heading-content m-0">
+                    <h1 class="heading-title f-18-m text-dark m-0 fw-bold">Manage {{currentSubItemLabel}}</h1>
+                    <p class="heading-subtitle f-12-r text-muted m-0 mt-1">{{ totalItems }} {{currentSubItemLabel?.toLowerCase()}} across 6 hostels</p>
+                </div>
+            </div>
+            <div class="heading-actions d-flex gap-2" *ngIf="selectedSubItem !== 'beds-management'">
+                <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 add-staff-btn"
+                    (click)="toggleForm(true)" *ngIf="!showForm">
+                    <i class="bi bi-plus-lg text-white"></i>
+                    <span class="f-14-m text-white">Add {{currentSubItemLabel}}</span>
+                </button>
+            </div>
         </mat-card-content>
     </mat-card>
 
@@ -66,7 +76,7 @@
                             <mat-card class="sub-item-card h-100 d-flex flex-column align-items-start"
                                 (click)="selectSubItem(item.id)" appearance="outlined">
                                 <mat-card-content class="w-100 p-0">
-                                    <div class="sub-icon-box mb-2" [ngClass]="'theme-' + item.theme">
+                                    <div class="sub-icon-box mb-2" [ngClass]="item.id === 'floors-management' ? 'light-green-bg' : 'theme-' + item.theme">
                                         <mat-icon *ngIf="!item.icon.startsWith('bi-')">{{item.icon}}</mat-icon>
                                         <i *ngIf="item.icon.startsWith('bi-')" class="bi" [ngClass]="item.icon"></i>
                                     </div>
@@ -88,15 +98,15 @@
     <div class="management-view" *ngIf="selectedSubItem">
         <div class="row g-4">
             <!-- Left Side: Table & Summary -->
-            <div [class.col-lg-8]="selectedSubItem !== 'beds-management'"
-                [class.col-lg-12]="selectedSubItem === 'beds-management'">
+            <div [class.col-lg-8]="showForm && selectedSubItem !== 'beds-management'"
+                [class.col-lg-12]="!showForm || selectedSubItem === 'beds-management'">
                 <!-- Summary Cards -->
                 <div class="row g-4 mb-4">
                     <div class="col-md-6 col-lg-3">
                         <mat-card class="summary-card h-100" appearance="outlined">
                             <mat-card-content class="p-3">
                                 <div class="d-flex align-items-center">
-                                    <div class="sum-icon me-3" [ngClass]="'theme-' + currentSubItem?.theme">
+                                    <div class="sum-icon me-3 light-green-bg">
                                         <mat-icon *ngIf="currentSubItemIcon && !currentSubItemIcon.startsWith('bi-')">{{currentSubItemIcon}}</mat-icon>
                                         <i *ngIf="currentSubItemIcon?.startsWith('bi-')" class="bi" [ngClass]="currentSubItemIcon"></i>
                                     </div>
@@ -126,30 +136,51 @@
 
                 <!-- Table Section -->
                 <section class="case-card">
-                    <div class="d-flex align-items-center justify-content-between mb-3 page-header">
-                        <p class="mb-0 f-18-m text-high-contrast page-header-title">
-                            {{currentSubItemLabel}} List
-                        </p>
-                        <div class="page-header-actions d-flex align-items-center gap-2"
-                            *ngIf="['floors-management', 'room-type-management', 'amenities-management', 'complaints-category', 'room-management'].includes(selectedSubItem!)">
-                            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
-                                <mat-icon matPrefix class="text-muted">search</mat-icon>
-                                <input matInput [placeholder]="'Search ' + currentSubItemLabel + '...'" 
-                                    [(ngModel)]="searchQuery" (keyup.enter)="onSearch(searchQuery)">
-                                <button *ngIf="searchQuery" matSuffix mat-icon-button (click)="onClearSearch()" class="clear-btn">
-                                    <mat-icon>close</mat-icon>
-                                </button>
-                            </mat-form-field>
+                    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+                    <div class="page-header d-flex align-items-center flex-wrap gap-3 mb-3">
+                        <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100"
+                            *ngIf="['floors-management', 'room-type-management', 'amenities-management', 'complaints-category', 'room-management', 'beds-management'].includes(selectedSubItem!)">
                             
-                            <button *ngIf="searchQuery" mat-flat-button color="primary" (click)="onSearch(searchQuery)"
-                                class="search-execute-btn">
-                                Search
+                            <div class="search-input-wrapper flex-grow-1">
+                                <i class="bi bi-search search-icon text-muted"></i>
+                                <input type="text" class="custom-search-input f-14-r" [placeholder]="'Search ' + currentSubItemLabel?.toLowerCase() + '...'"
+                                    [(ngModel)]="searchQuery" (keyup.enter)="onSearch(searchQuery)">
+                                <button *ngIf="searchQuery" class="clear-btn text-muted" (click)="onClearSearch()">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                </button>
+                            </div>
+                            
+                            <button *ngIf="searchQuery" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onClearSearch()">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                                <span class="btn-text f-14-m">Reset all filters</span>
+                            </button>
+                            
+                            <button *ngIf="searchQuery" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn" (click)="onSearch(searchQuery)">
+                                <i class="bi bi-search text-white"></i>
+                                <span class="f-14-m text-white">Search</span>
                             </button>
 
-                            <button *ngIf="searchQuery" mat-stroked-button (click)="onClearSearch()"
-                                class="search-reset-btn">
-                                <mat-icon>refresh</mat-icon> Reset
+                            <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
+                                [class.active]="(activeFilters | keyvalue).length > 0"
+                                (click)="onFilter()">
+                                <i class="bi bi-funnel"></i>
+                                <span class="btn-text f-14-m">Filter</span>
+                                <span class="filter-badge" *ngIf="(activeFilters | keyvalue).length > 0">{{ (activeFilters | keyvalue).length }}</span>
                             </button>
+
+                            <!-- Grid/Table view toggle beside Filter button -->
+                            <div class="view-toggle-group d-flex align-items-center ms-md-2 animate__animated animate__fadeIn" *ngIf="selectedSubItem === 'room-type-management'">
+                                <button type="button" class="btn view-toggle-btn"
+                                    [class.active]="viewMode === 'grid'" (click)="setViewMode('grid')"
+                                    title="Grid View">
+                                    <i class="bi bi-grid-fill"></i>
+                                </button>
+                                <button type="button" class="btn view-toggle-btn"
+                                    [class.active]="viewMode === 'table'" (click)="setViewMode('table')"
+                                    title="Table View">
+                                    <i class="bi bi-list"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -165,16 +196,95 @@
                             <span class="f-12-m text-primary">Fetching latest data...</span>
                         </div>
 
-                        <div class="table-container mat-elevation-z0 desktop-view">
-                            <table mat-table [dataSource]="pagedData" class="w-100 mat-mdc-table table-data">
+                        <ng-container *ngIf="selectedSubItem !== 'beds-management'">
+                            <!-- Grid View for Room Types -->
+                            <div *ngIf="selectedSubItem === 'room-type-management' && viewMode === 'grid'" class="px-3 py-2 w-100 animate__animated animate__fadeIn">
+                                <!-- Floor Selector Tabs / Pills -->
+                                <div class="floor-selector-tabs d-flex flex-wrap gap-2 mb-4 align-items-center">
+                                    <button type="button" class="btn btn-sm floor-tab-btn"
+                                        [class.active]="selectedFloorId === 'all'"
+                                        (click)="setSelectedFloorId('all')">
+                                        All Floors
+                                    </button>
+                                    <button *ngFor="let floor of floorsList"
+                                        type="button" class="btn btn-sm floor-tab-btn"
+                                        [class.active]="selectedFloorId === floor.id"
+                                        (click)="setSelectedFloorId(floor.id)">
+                                        {{ floor.floorName }}
+                                    </button>
+                                    <!-- Add Floor Button -->
+                                    <button type="button" class="btn btn-sm floor-tab-btn add-tab-btn" (click)="toggleForm(true)" *ngIf="!showForm">
+                                        <i class="bi bi-plus-lg"></i> Add
+                                    </button>
+                                </div>
+
+                                <!-- Grid of Room Types -->
+                                <div class="row row-cols-1 row-cols-md-2 g-4">
+                                    <div *ngFor="let element of pagedData" class="col">
+                                        <div class="room-type-grid-card h-100 d-flex flex-column"
+                                            [class.active]="selectedRoomTypeId === element.id"
+                                            (click)="selectRoomTypeCard(element.id)">
+                                            
+                                            <div class="card-top-row d-flex justify-content-between align-items-center w-100">
+                                                <div class="card-title-area d-flex align-items-center gap-3">
+                                                    <div class="light-green-bg" style="width: 40px; height: 40px; border-radius: 10px;">
+                                                        <mat-icon style="font-size: 20px; width: 20px; height: 20px;">bed</mat-icon>
+                                                    </div>
+                                                    <span class="room-type-name f-16-b">{{ element.name }}</span>
+                                                </div>
+                                                <div class="card-select-badge" *ngIf="selectedRoomTypeId === element.id">
+                                                    <i class="bi bi-check-circle-fill text-success" style="font-size: 1.25rem;"></i>
+                                                </div>
+                                            </div>
+
+                                            <div class="card-stats-row d-flex align-items-center gap-4 mt-3 w-100">
+                                                <div class="stat-item f-14-r text-muted">
+                                                    <strong class="text-dark">{{ element.extra || 0 }}</strong> bed/room
+                                                </div>
+                                                <div class="stat-item f-14-r text-muted">
+                                                    <strong class="text-dark">{{ getRoomTypeStats(element.id).roomsCount }}</strong> rooms
+                                                </div>
+                                                <div class="stat-item f-14-r text-muted ms-auto">
+                                                    <strong class="text-dark">₹{{ getRoomTypeStats(element.id).monthlyRent | number }}</strong>/mo
+                                                </div>
+                                            </div>
+
+                                            <!-- Card action buttons (Edit, Delete) matching style -->
+                                            <div class="d-flex justify-content-end gap-2 mt-auto pt-3 border-top" style="border-color: var(--card-border) !important;">
+                                                <button type="button" class="btn btn-outline-secondary btn-sm p-1 d-inline-flex align-items-center justify-content-center"
+                                                    style="width: 32px; height: 32px; border-radius: 4px;"
+                                                    (click)="onEdit(element); $event.stopPropagation();">
+                                                    <i class="bi bi-pencil-square f-14-r text-muted"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger btn-sm p-1 d-inline-flex align-items-center justify-content-center"
+                                                    style="width: 32px; height: 32px; border-radius: 4px;"
+                                                    (click)="onDelete(element); $event.stopPropagation();">
+                                                    <i class="bi bi-trash f-14-r text-danger"></i>
+                                                </button>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Empty State -->
+                                <div *ngIf="pagedData.length === 0" class="no-records-container text-center py-5 text-muted">
+                                    <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                                    <p class="f-16-m mb-0 text-high-contrast">No room types found</p>
+                                </div>
+                            </div>
+
+                            <ng-container *ngIf="selectedSubItem !== 'room-type-management' || viewMode !== 'grid'">
+                                <div class="table-container mat-elevation-z0 desktop-view">
+                                <table mat-table [dataSource]="pagedData" class="w-100 mat-mdc-table custom-staff-table">
                                 <!-- Generic Columns -->
                                 <ng-container matColumnDef="name">
-                                    <th mat-header-cell *matHeaderCellDef>Name</th>
+                                    <th mat-header-cell *matHeaderCellDef>NAME</th>
                                     <td mat-cell *matCellDef="let element" class="f-14-m">{{element.name}}</td>
                                 </ng-container>
 
                                 <ng-container matColumnDef="description">
-                                    <th mat-header-cell *matHeaderCellDef>Description</th>
+                                    <th mat-header-cell *matHeaderCellDef>DESCRIPTION</th>
                                     <td mat-cell *matCellDef="let element" class="f-14-r text-muted">
                                         {{element.description || '--'}}
                                     </td>
@@ -182,36 +292,36 @@
 
                                 <!-- Extra for Room Type -->
                                 <ng-container matColumnDef="extra">
-                                    <th mat-header-cell *matHeaderCellDef>Beds</th>
+                                    <th mat-header-cell *matHeaderCellDef>BEDS</th>
                                     <td mat-cell *matCellDef="let element" class="f-14-r">{{element.extra || 0}}</td>
                                 </ng-container>
 
                                 <!-- Room Specific Columns -->
                                 <ng-container matColumnDef="roomNumber">
-                                    <th mat-header-cell *matHeaderCellDef>Room No</th>
+                                    <th mat-header-cell *matHeaderCellDef>ROOM NO</th>
                                     <td mat-cell *matCellDef="let element" class="f-14-r">{{element.roomNumber}}</td>
                                 </ng-container>
 
                                 <!-- Helper for Bed Number -->
                                 <ng-container matColumnDef="bedNumber">
-                                    <th mat-header-cell *matHeaderCellDef>Bed No</th>
+                                    <th mat-header-cell *matHeaderCellDef>BED NO</th>
                                     <td mat-cell *matCellDef="let element" class="f-14-r">{{element.bedNumber}}</td>
                                 </ng-container>
 
                                 <ng-container matColumnDef="type">
-                                    <th mat-header-cell *matHeaderCellDef>Type</th>
+                                    <th mat-header-cell *matHeaderCellDef>TYPE</th>
                                     <td mat-cell *matCellDef="let element" class="f-14-r">{{element.type}}</td>
                                 </ng-container>
                                 <ng-container matColumnDef="floor">
-                                    <th mat-header-cell *matHeaderCellDef>Floor</th>
+                                    <th mat-header-cell *matHeaderCellDef>FLOOR</th>
                                     <td mat-cell *matCellDef="let element" class="f-14-r">{{element.floor}}</td>
                                 </ng-container>
                                 <ng-container matColumnDef="monthlyRent">
-                                    <th mat-header-cell *matHeaderCellDef>Monthly Rent</th>
+                                    <th mat-header-cell *matHeaderCellDef>MONTHLY RENT</th>
                                     <td mat-cell *matCellDef="let element" class="f-14-r">₹{{element.monthlyRent}}</td>
                                 </ng-container>
                                 <ng-container matColumnDef="status">
-                                    <th mat-header-cell *matHeaderCellDef>Status</th>
+                                    <th mat-header-cell *matHeaderCellDef>STATUS</th>
                                     <td mat-cell *matCellDef="let element">
                                         <span class="status-badge" [ngClass]="element.status?.toLowerCase()">
                                             {{element.status}}
@@ -220,16 +330,16 @@
                                 </ng-container>
 
                                 <ng-container matColumnDef="actions">
-                                    <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
-                                    <td mat-cell *matCellDef="let element" class="text-center">
-                                        <div class="table-action-icons">
-                                            <button type="button" class="table-action-btn edit-btn"
+                                    <th mat-header-cell *matHeaderCellDef class="text-center">ACTION</th>
+                                    <td mat-cell *matCellDef="let element" class="text-center action-cell">
+                                        <div class="table-action-icons d-flex align-items-center justify-content-center gap-2">
+                                            <button type="button" class="table-action-btn edit-btn m-0 p-0" style="width: 32px; height: 32px;"
                                                 (click)="onEdit(element)">
-                                                <i class="bi bi-pencil-square"></i>
+                                                <i class="bi bi-pencil-square f-14-r text-muted" style="font-size: 16px !important;"></i>
                                             </button>
-                                            <button type="button" class="table-action-btn delete-btn"
+                                            <button type="button" class="table-action-btn delete-btn m-0 p-0" style="width: 32px; height: 32px;"
                                                 (click)="onDelete(element)">
-                                                <i class="bi bi-trash"></i>
+                                                <i class="bi bi-trash f-14-r text-danger" style="font-size: 16px !important;"></i>
                                             </button>
                                         </div>
                                     </td>
@@ -247,11 +357,6 @@
                                             <p class="f-16-m mb-1 text-high-contrast">{{ noDataMessage }}</p>
                                             <p class="f-12-r text-muted">Awaiting your first {{currentSubItemLabel}}
                                                 entry.</p>
-                                            <p *ngIf="selectedSubItem !== 'beds-management'"
-                                                class="f-12-b text-primary mt-2">
-                                                <i class="bi bi-arrow-right-circle me-1"></i>
-                                                Use the form on the right to create one now.
-                                            </p>
                                         </div>
                                     </td>
                                 </tr>
@@ -329,38 +434,91 @@
                                 <p class="f-16-m mb-0 text-high-contrast">No records found</p>
                             </div>
                         </div>
+                            </ng-container>
+                        </ng-container>
 
-                        <!-- Pagination -->
-                        <div class="table-footer" *ngIf="totalItems > 0">
-                            <div class="footer-left">
-                                <div class="f-12-r text-muted text-high-contrast">
-                                    Showing {{showingFrom}} to {{showingTo}} of {{totalItems}} entries
-                                </div>
-                                <div class="d-inline-flex align-items-center gap-2">
-                                    <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
-                                    <select class="rows-per-page"
-                                        (change)="onPageSizeChange($any($event.target).value)">
-                                        <option *ngFor="let opt of pageSizeOptions" [value]="opt">{{opt}}</option>
-                                    </select>
+                        <!-- Beds Layout View -->
+                        <div *ngIf="selectedSubItem === 'beds-management' && !isLoading" class="beds-layout-view w-100 px-3 py-2">
+                            <!-- Floor Selector Tabs / Pills -->
+                            <div class="floor-selector-tabs d-flex flex-wrap gap-2 mb-3 align-items-center">
+                                <button *ngFor="let layout of floorLayouts; let idx = index"
+                                    type="button" class="btn btn-sm floor-tab-btn"
+                                    [class.active]="selectedFloorIndex === idx"
+                                    (click)="selectedFloorIndex = idx">
+                                    {{ layout.floorName }}
+                                </button>
+                            </div>
+
+                            <!-- Layout Header (Floor layout info & Legend) -->
+                            <div *ngIf="currentFloorLayout" class="layout-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2 mb-4">
+                                <h5 class="f-16-b mb-0 text-high-contrast">
+                                    {{ currentFloorLayout.floorName }} layout · {{ currentFloorLayout.roomsCount }} rooms · {{ currentFloorLayout.bedsCount }} beds
+                                </h5>
+                                <div class="layout-legend d-flex align-items-center gap-3">
+                                    <div class="legend-item d-flex align-items-center gap-1.5">
+                                        <span class="legend-dot single"></span>
+                                        <span class="f-12-m text-muted">Single</span>
+                                    </div>
+                                    <div class="legend-item d-flex align-items-center gap-1.5">
+                                        <span class="legend-dot double"></span>
+                                        <span class="f-12-m text-muted">Double</span>
+                                    </div>
+                                    <div class="legend-item d-flex align-items-center gap-1.5">
+                                        <span class="legend-dot triple"></span>
+                                        <span class="f-12-m text-muted">Triple</span>
+                                    </div>
                                 </div>
                             </div>
 
+                            <!-- Grid of Rooms -->
+                            <div *ngIf="currentFloorLayout" class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+                                <div *ngFor="let room of currentFloorLayout.rooms" class="col">
+                                    <div class="room-layout-card text-center d-flex flex-column justify-content-center align-items-center"
+                                        [ngClass]="'type-' + room.roomType">
+                                        <div class="room-number f-18-b">{{ room.roomNumber }}</div>
+                                        <div class="room-beds-count d-flex align-items-center justify-content-center gap-1">
+                                            <mat-icon class="bed-icon">bed</mat-icon>
+                                            <span class="f-12-m">{{ room.bedsCount }} {{ room.bedsCount === 1 ? 'bed' : 'beds' }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Empty state if no layout -->
+                            <div *ngIf="!currentFloorLayout || currentFloorLayout.rooms.length === 0" class="no-records-container text-center py-5 text-muted">
+                                <i class="bi bi-building d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                                <p class="f-16-m mb-0 text-high-contrast">No layouts configured or matching rooms found</p>
+                            </div>
+                        </div>
+
+                        <!-- Footer / Pagination -->
+                        <div class="table-footer" *ngIf="selectedSubItem !== 'beds-management'">
+                            <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
+                                <div class="f-12-r text-muted">
+                                    Showing {{ showingFrom }} to {{ showingTo }} of {{ totalItems }} entries
+                                </div>
+                                <div class="d-inline-flex align-items-center gap-2">
+                                    <span class="f-12-r text-muted">Rows per page:</span>
+                                    <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+                                        <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+                                    </select>
+                                </div>
+                            </div>
                             <nav aria-label="Table pagination">
                                 <ul class="pagination pagination-sm mb-0">
                                     <li class="page-item" [class.disabled]="currentPage === 1">
-                                        <button type="button" class="page-link" (click)="prevPage()"
-                                            [disabled]="currentPage === 1">
-                                            <i class="bi bi-chevron-left"></i> Previous
+                                        <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 1">
+                                            <i class="bi bi-chevron-left"></i>
+                                            <span class="prev-next-text">Previous</span>
                                         </button>
                                     </li>
-                                    <li class="page-item" *ngFor="let p of pageNumbers"
-                                        [class.active]="p === currentPage">
-                                        <button type="button" class="page-link" (click)="goToPage(p)">{{p}}</button>
+                                    <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPage">
+                                        <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
                                     </li>
                                     <li class="page-item" [class.disabled]="currentPage === totalPages">
-                                        <button type="button" class="page-link" (click)="nextPage()"
-                                            [disabled]="currentPage === totalPages">
-                                            Next <i class="bi bi-chevron-right"></i>
+                                        <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages">
+                                            <span class="prev-next-text">Next</span>
+                                            <i class="bi bi-chevron-right"></i>
                                         </button>
                                     </li>
                                 </ul>
@@ -371,7 +529,7 @@
             </div>
 
             <!-- Right Side: Quick Add Form -->
-            <div class="col-lg-4" *ngIf="selectedSubItem !== 'beds-management'">
+            <div class="col-lg-4" *ngIf="showForm && selectedSubItem !== 'beds-management'">
                 <mat-card class="quick-add-card" appearance="outlined">
                     <mat-card-content class="p-4">
                         <div class="d-flex align-items-center gap-3 mb-1">
@@ -616,15 +774,14 @@
                                     <mat-icon class="me-1">{{ isEditMode ? 'check' : 'add' }}</mat-icon>
                                     {{ isEditMode ? 'Update ' + currentSubItemLabel : 'Save ' + currentSubItemLabel }}
                                 </button>
-                                <button mat-stroked-button color="warn" type="button" *ngIf="isEditMode"
+                                <button mat-stroked-button color="warn" type="button"
                                     (click)="resetForm()" class="py-2 f-14-m" style="height: 48px; border-radius: 4px;">
                                     Cancel
                                 </button>
                             </div>
                         </form>
 
-                        <div class="mt-4 p-3 info-box d-flex align-items-start"
-                            [ngClass]="'theme-' + currentSubItem?.theme">
+                        <div class="mt-4 p-3 info-box d-flex align-items-start">
                             <mat-icon class="me-2">info</mat-icon>
                             <div>
                                 <p class="f-12-b mb-1 info-box-title">{{currentSubItemLabel}} Info</p>

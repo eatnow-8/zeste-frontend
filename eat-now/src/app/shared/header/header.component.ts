@@ -20,6 +20,7 @@ import { finalize } from 'rxjs/operators';
 import { NotificationService } from '../services/notification.service';
 import { Notification as AppNotification } from '../models/notification.model';
 import { PreferenceService, PreferenceType, PreferenceConfig } from '../../common-library/services/preference.service';
+import { BranchService } from '../../common-library/services/branch.service';
 
 type NotificationType = 'info' | 'success' | 'warning' | 'error';
 
@@ -73,7 +74,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     private uamService: UamService,
     private loginService: LoginService,
     private notificationService: NotificationService,
-    private preferenceService: PreferenceService
+    private preferenceService: PreferenceService,
+    private branchService: BranchService
   ) {
     this.currentLang = this.translate.currentLang || this.translate.defaultLang || 'en';
   }
@@ -94,6 +96,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToNotifications();
     this.subscribeToLayoutChanges();
     this.initializePreference();
+    this.loadBranchDetails();
   }
 
   /**
@@ -205,6 +208,32 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
       this.router.navigate([currentUrl]);
     });
+  }
+
+  selectedHostelName = 'Sunrise Boys Hostel · Bengaluru';
+  branchesList: any[] = [];
+
+  private loadBranchDetails(): void {
+    const session = this.loginService.getUserSession();
+    if (session && session.clientId) {
+      this.branchService.getAllBranches(session.clientId, 0, 100)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (res) => {
+            if (res.success && res.data && res.data.branches && res.data.branches.length > 0) {
+              this.branchesList = res.data.branches;
+              const childId = session.childId;
+              const currentBranch = this.branchesList.find(b => b.childId === childId) || this.branchesList[0];
+              if (currentBranch) {
+                this.selectedHostelName = `${currentBranch.hostelName} · ${currentBranch.city}`;
+              }
+            }
+          },
+          error: (err) => {
+            console.error('Error loading branches in header:', err);
+          }
+        });
+    }
   }
 
   get userInitials(): string {

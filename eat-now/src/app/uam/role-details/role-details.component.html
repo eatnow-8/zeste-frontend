@@ -4,9 +4,8 @@
     <form [formGroup]="form" novalidate>
       <!-- Role details header -->
       <div class="section-header d-flex align-items-center gap-3 mb-4">
-        <button type="button" class="btn-back-header d-flex align-items-center justify-content-center"
-          (click)="onCancel()">
-          <i class="bi bi-arrow-left"></i>
+        <button mat-icon-button class="back-icon-btn" (click)="onCancel()" type="button">
+          <mat-icon>arrow_back</mat-icon>
         </button>
         <div class="header-text-wrapper">
           <h2 class="f-24-b mb-1">Roles Details</h2>
@@ -17,7 +16,7 @@
       <!-- Role fields -->
       <div class="role-form-grid mt-3">
         <div class="form-field-wrapper">
-          <label class="field-label f-14-m">Role Name</label>
+          <label class="field-label f-14-m">Role Name <span class="required">*</span></label>
           <mat-form-field appearance="outline" class="w-100 mt-2">
             <input matInput formControlName="roleName" maxlength="60" placeholder="System Admin" />
             <mat-error *ngIf="submitted && f['roleName'].errors?.['required']">
@@ -38,7 +37,7 @@
         </div>
       </div>
 
-      <mat-divider class="w-100 my-3"></mat-divider>
+      <mat-divider class="section-divider"></mat-divider>
 
       <!-- Features / permissions -->
       <div class="mb-2 d-flex align-items-center justify-content-between">
@@ -88,7 +87,6 @@
   <mat-card class="case-card topbar-card mt-3">
     <div class="d-flex align-items-center justify-content-end flex-wrap gap-2">
       <button type="button" class="btn-cancel" (click)="onCancel()">
-        <i class="bi bi-x-lg"></i>
         Cancel
       </button>
       <button mat-raised-button color="primary" class="btn btn-primary btn-sm btn-create"

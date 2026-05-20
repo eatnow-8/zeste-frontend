@@ -88,12 +88,22 @@
               </div>
               <div class="form-item flex-1">
                 <label class="field-label">Gender <span class="required">*</span></label>
-                <div class="radio-group-container">
-                  <mat-radio-group formControlName="gender">
-                    <mat-radio-button value="Male">Male</mat-radio-button>
-                    <mat-radio-button value="Female">Female</mat-radio-button>
-                    <mat-radio-button value="Other">Other</mat-radio-button>
-                  </mat-radio-group>
+                <div class="segmented-control">
+                  <button type="button" class="segment-btn"
+                    [class.active]="staffForm.get('gender')?.value === 'Male'"
+                    (click)="staffForm.get('gender')?.setValue('Male')">
+                    Male
+                  </button>
+                  <button type="button" class="segment-btn"
+                    [class.active]="staffForm.get('gender')?.value === 'Female'"
+                    (click)="staffForm.get('gender')?.setValue('Female')">
+                    Female
+                  </button>
+                  <button type="button" class="segment-btn"
+                    [class.active]="staffForm.get('gender')?.value === 'Other'"
+                    (click)="staffForm.get('gender')?.setValue('Other')">
+                    Other
+                  </button>
                 </div>
               </div>
             </div>
@@ -312,7 +322,7 @@
         </button>
         <span class="ob-autosave">Auto-save enabled</span>
         <button class="btn-continue"
-          [disabled]="(activeStep === steps.length && !staffForm.valid) || isSaving"
+          [disabled]="!isStepValid(activeStep) || isSaving"
           (click)="nextStep()">
           <span *ngIf="!isSaving">{{ activeStep === steps.length ? 'Finalize Onboarding' : 'Continue' }}</span>
           <span *ngIf="isSaving">Processing...</span>

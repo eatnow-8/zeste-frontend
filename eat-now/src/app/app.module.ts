@@ -25,6 +25,7 @@ import { provideTranslateHttpLoader, TranslateHttpLoader } from '@ngx-translate/
 import { SystemConfigComponent } from './features/config/system-config/system-config.component';
 import { ProductConfigComponent } from './features/config/product-config/product-config.component';
 import { PaymentConfigComponent } from './features/config/payment-config/payment-config.component';
+import { SearchFilterDialogComponent } from './shared/search-filter-dialog/search-filter-dialog.component';
 
 // ─── NgRx Store ───────────────────────────────────────────────────────────────
 import { StoreModule } from '@ngrx/store';
@@ -52,6 +53,7 @@ Chart.register(...registerables);
     SharedModule,
     MaterialModule,
     HttpClientModule,
+    SearchFilterDialogComponent,
     FormsModule,
     ReactiveFormsModule,
     BaseChartDirective,

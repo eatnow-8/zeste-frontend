@@ -1,9 +1,16 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { Floor, RoomType, Amenity, ComplaintType } from '../../../common-library/model';
+import { MatDialog } from '@angular/material/dialog';
+import { Floor, RoomType, Amenity, ComplaintType, Room } from '../../../common-library/model';
 import { ConfirmService } from '../../../shared/services/confirm.service';
+import { RoomService } from '../../../shared/services/room.service';
 import { ProductConfigDataService } from './product-config-data.service';
+import {
+    SearchFilterDialogComponent,
+    SearchFilterDialogData,
+    FilterField
+} from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 
 interface ConfigItem { id: string; name: string; description?: string; extra?: any; [key: string]: any; }
 
@@ -23,6 +30,8 @@ export class ProductConfigComponent implements OnInit {
     isLoading = false;
     noDataMessage = 'No records found';
     searchQuery = '';
+    showForm = false;
+    activeFilters: Record<string, any> = {};
 
     // ─── Pagination ───────────────────────────────────────────────────────────
     pageSizeOptions = [5, 10, 25];
@@ -42,6 +51,25 @@ export class ProductConfigComponent implements OnInit {
     roomTypesList: any[] = [];
     amenityOptions: any[] = [];
     statusOptions = ['Available', 'Occupied', 'Maintenance'];
+
+    selectedFloorIndex = 0;
+    floorLayouts: {
+        floorName: string;
+        roomsCount: number;
+        bedsCount: number;
+        rooms: {
+            id?: string;
+            roomNumber: string;
+            bedsCount: number;
+            roomType: string;
+            roomTypeName: string;
+        }[];
+    }[] = [];
+
+    viewMode: 'grid' | 'table' = 'table';
+    selectedFloorId: string = 'all';
+    selectedRoomTypeId: string | null = null;
+    roomsList: any[] = [];
 
     // ─── Password visibility ──────────────────────────────────────────────────
     showWiFiPassword = false;
@@ -81,7 +109,9 @@ export class ProductConfigComponent implements OnInit {
         private data: ProductConfigDataService,
         private route: ActivatedRoute,
         private confirmService: ConfirmService,
-        private cdr: ChangeDetectorRef
+        private dialog: MatDialog,
+        private cdr: ChangeDetectorRef,
+        private roomService: RoomService
     ) {}
 
     ngOnInit(): void {
@@ -132,6 +162,15 @@ export class ProductConfigComponent implements OnInit {
         this.editingId = null;
         this.wifiZonesControls.clear();
         this.quickAddForm.patchValue({ extra: '', status: 'Available', amenities: [], wifiZoneId: '' });
+        this.showForm = false;
+    }
+
+    toggleForm(show: boolean): void {
+        this.showForm = show;
+        if (!show) {
+            this.resetForm();
+        }
+        this.cdr.markForCheck();
     }
 
     // ─── Navigation ───────────────────────────────────────────────────────────
@@ -147,9 +186,101 @@ export class ProductConfigComponent implements OnInit {
         this.currentPage = 1;
         this.searchQuery = '';
         this.setValidators(itemId);
-        this.fetchSection(itemId);
+        if (itemId === 'beds-management') {
+            this.loadBedsLayout();
+        } else {
+            this.fetchSection(itemId);
+        }
         this.resetForm();
+        this.showForm = false;
         this.updatePagedData();
+    }
+
+    loadBedsLayout(): void {
+        this.isLoading = true;
+        this.roomService.getRooms(0, 500).subscribe({
+            next: (res: { success: boolean; data?: { records?: Room[] } }) => {
+                this.isLoading = false;
+                if (res.success && res.data?.records) {
+                    const rooms = res.data.records;
+                    const floorsMap = new Map<string, Room[]>();
+                    rooms.forEach((r: Room) => {
+                        const floorName = r.floorName || 'Unknown Floor';
+                        let list = floorsMap.get(floorName);
+                        if (!list) {
+                            list = [];
+                            floorsMap.set(floorName, list);
+                        }
+                        list.push(r);
+                    });
+
+                    this.floorLayouts = Array.from(floorsMap.keys()).map(floorName => {
+                        const fRooms = floorsMap.get(floorName) || [];
+                        fRooms.sort((a, b) => a.roomNumber.localeCompare(b.roomNumber, undefined, { numeric: true }));
+                        
+                        const roomsCount = fRooms.length;
+                        const bedsCount = fRooms.reduce((acc, curr) => acc + (curr.beds || 0), 0);
+
+                        return {
+                            floorName,
+                            roomsCount,
+                            bedsCount,
+                            rooms: fRooms.map((room: Room) => {
+                                let roomType = 'other';
+                                const typeLower = (room.roomTypeName || '').toLowerCase();
+                                if (typeLower.includes('single') || room.beds === 1) {
+                                    roomType = 'single';
+                                } else if (typeLower.includes('double') || room.beds === 2) {
+                                    roomType = 'double';
+                                } else if (typeLower.includes('triple') || room.beds === 3) {
+                                    roomType = 'triple';
+                                }
+                                return {
+                                    id: room.id,
+                                    roomNumber: room.roomNumber,
+                                    bedsCount: room.beds,
+                                    roomType: roomType,
+                                    roomTypeName: room.roomTypeName || (room.beds === 1 ? 'Single' : room.beds === 2 ? 'Double' : 'Triple')
+                                };
+                            })
+                        };
+                    });
+
+                    this.floorLayouts.sort((a, b) => a.floorName.localeCompare(b.floorName, undefined, { numeric: true }));
+                    
+                    if (this.selectedFloorIndex >= this.floorLayouts.length) {
+                        this.selectedFloorIndex = 0;
+                    }
+                } else {
+                    this.floorLayouts = [];
+                }
+                this.cdr.markForCheck();
+            },
+            error: () => {
+                this.isLoading = false;
+                this.floorLayouts = [];
+                this.cdr.markForCheck();
+            }
+        });
+    }
+
+    get currentFloorLayout() {
+        if (!this.floorLayouts || this.floorLayouts.length === 0) return null;
+        const currentLayout = this.floorLayouts[this.selectedFloorIndex];
+        if (!currentLayout) return null;
+
+        if (this.searchQuery.trim()) {
+            const query = this.searchQuery.toLowerCase().trim();
+            const filtered = currentLayout.rooms.filter(r => 
+                r.roomNumber.toLowerCase().includes(query) || 
+                r.roomTypeName.toLowerCase().includes(query)
+            );
+            return {
+                ...currentLayout,
+                rooms: filtered
+            };
+        }
+        return currentLayout;
     }
 
     backToMain(): void { this.selectedSubItem = null; this.resetForm(); }
@@ -157,11 +288,19 @@ export class ProductConfigComponent implements OnInit {
     // ─── Data loading ─────────────────────────────────────────────────────────
 
     private fetchSection(itemId: string): void {
+        if (itemId === 'beds-management') {
+            this.loadBedsLayout();
+            return;
+        }
         const p = { page: this.currentPage - 1, size: this.pageSize, query: this.searchQuery };
 
         const serverSections: Record<string, () => any> = {
             'floors-management':    () => this.data.loadFloors(p),
-            'room-type-management': () => this.data.loadRoomTypes(p),
+            'room-type-management': () => {
+                this.data.loadDropdowns().floors$.subscribe(r => { if (r.success) this.floorsList = r.data.records; });
+                this.roomService.getRooms(0, 500).subscribe(r => { if (r.success) { this.roomsList = r.data.records; this.cdr.markForCheck(); } });
+                return this.data.loadRoomTypes(p);
+            },
             'amenities-management': () => this.data.loadAmenities(p),
             'complaints-category':  () => this.data.loadComplaintTypes(p),
             'room-management':      () => { this.data.loadDropdowns().floors$.subscribe(r => { if (r.success) this.floorsList = r.data.records; }); this.data.loadDropdowns().roomTypes$.subscribe(r => { if (r.success) this.roomTypesList = r.data.records; }); this.data.loadDropdowns().amenities$.subscribe(r => { if (r.success) this.amenityOptions = r.data.records; }); return this.data.loadRooms(p); },
@@ -199,6 +338,9 @@ export class ProductConfigComponent implements OnInit {
             this.noDataMessage = res.message ?? 'No matching records found';
         }
         this.updatePagedData();
+        if (itemId === 'room-type-management' && this.pagedData.length > 0 && !this.selectedRoomTypeId) {
+            this.selectedRoomTypeId = this.pagedData[0].id;
+        }
         this.cdr.markForCheck();
     }
 
@@ -225,8 +367,88 @@ export class ProductConfigComponent implements OnInit {
 
     // ─── Search & pagination ──────────────────────────────────────────────────
 
-    onSearch(query: string): void { this.searchQuery = query; this.currentPage = 1; this.fetchSection(this.selectedSubItem!); }
-    onClearSearch(): void { this.searchQuery = ''; this.currentPage = 1; this.fetchSection(this.selectedSubItem!); }
+    onSearch(query: string): void {
+        this.searchQuery = query;
+        this.currentPage = 1;
+        if (this.selectedSubItem === 'beds-management') {
+            this.cdr.markForCheck();
+        } else {
+            this.fetchSection(this.selectedSubItem!);
+        }
+    }
+    onClearSearch(): void {
+        this.searchQuery = '';
+        this.activeFilters = {};
+        this.currentPage = 1;
+        if (this.selectedSubItem === 'beds-management') {
+            this.cdr.markForCheck();
+        } else {
+            this.fetchSection(this.selectedSubItem!);
+        }
+    }
+
+    onFilter(): void {
+        let fields: FilterField[] = [];
+        if (this.selectedSubItem === 'room-management') {
+            fields = [
+                {
+                    key: 'status', label: 'Status', type: 'select', icon: 'bi-info-circle',
+                    options: [
+                        { value: 'Available', label: 'Available' },
+                        { value: 'Occupied', label: 'Occupied' },
+                        { value: 'Maintenance', label: 'Maintenance' }
+                    ]
+                },
+                { key: 'type', label: 'Room Type', type: 'text', placeholder: 'e.g. Deluxe', icon: 'bi-house' }
+            ];
+        } else {
+            fields = [
+                {
+                    key: 'status', label: 'Status', type: 'select', icon: 'bi-info-circle',
+                    options: [
+                        { value: 'Available', label: 'Available' },
+                        { value: 'Occupied', label: 'Occupied' },
+                        { value: 'Maintenance', label: 'Maintenance' }
+                    ]
+                }
+            ];
+        }
+
+        const data: SearchFilterDialogData = {
+            title: `Filter ${this.currentSubItemLabel}`,
+            fields: fields,
+            currentFilters: { ...this.activeFilters }
+        };
+
+        const dialogRef = this.dialog.open(SearchFilterDialogComponent, {
+            width: '420px',
+            maxWidth: '100vw',
+            height: '100vh',
+            position: { right: '0', top: '0' },
+            panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+            backdropClass: 'cdk-overlay-dark-backdrop',
+            hasBackdrop: true,
+            disableClose: false,
+            autoFocus: false,
+            data
+        });
+
+        dialogRef.afterClosed().subscribe((result: Record<string, any> | null) => {
+            if (result === null) return;
+            this.activeFilters = result;
+            this.cdr.markForCheck();
+            this.currentPage = 1;
+            
+            const filterKeys = Object.keys(result);
+            if (filterKeys.length > 0) {
+                const firstVal = result[filterKeys[0]];
+                this.searchQuery = firstVal ? String(firstVal) : '';
+            } else {
+                this.searchQuery = '';
+            }
+            this.fetchSection(this.selectedSubItem!);
+        });
+    }
 
     onPageSizeChange(size: number): void { this.pageSize = +size; this.currentPage = 1; this.fetchSection(this.selectedSubItem!); }
     goToPage(page: number): void { if (page < 1 || page > this.totalPages) return; this.currentPage = page; this.fetchSection(this.selectedSubItem!); }
@@ -245,6 +467,9 @@ export class ProductConfigComponent implements OnInit {
     }
 
     get totalItems(): number {
+        if (this.selectedSubItem === 'beds-management') {
+            return this.floorLayouts.reduce((acc, curr) => acc + (curr.bedsCount || 0), 0);
+        }
         const serverSide = ['floors-management','room-type-management','amenities-management','complaints-category','room-management','beds-management'];
         return serverSide.includes(this.selectedSubItem!) ? this.serverSideTotal : (this.masterData[this.selectedSubItem!]?.length ?? 0);
     }
@@ -258,6 +483,7 @@ export class ProductConfigComponent implements OnInit {
     onEdit(item: any): void {
         this.isEditMode = true;
         this.editingId = item.id;
+        this.showForm = true;
         if (this.selectedSubItem === 'room-management') {
             this.quickAddForm.patchValue({ roomNumber: item.roomNumber, floor: item.floorId, type: item.roomTypeId, beds: item.beds, monthlyRent: item.monthlyRent, securityDeposit: item.securityDeposit, status: item.status, amenities: item.amenityIds || [], description: item.description, wifiSSID: item.wifiSSID || '', wifiPassword: item.wifiPassword || '', wifiZoneId: item.wifiZoneId || '' });
         } else {
@@ -338,6 +564,65 @@ export class ProductConfigComponent implements OnInit {
         this.data.persistToCache(this.selectedSubItem, this.masterData[this.selectedSubItem]);
         this.updatePagedData();
         this.resetForm();
+    }
+
+    // ─── Room Type Grid View Helpers ──────────────────────────────────────────
+
+    setSelectedFloorId(id: string): void {
+        this.selectedFloorId = id;
+        this.cdr.markForCheck();
+    }
+
+    setViewMode(mode: 'grid' | 'table'): void {
+        this.viewMode = mode;
+        if (mode === 'grid') {
+            this.selectedFloorId = 'all';
+        }
+        this.cdr.markForCheck();
+    }
+
+    selectRoomTypeCard(id: string): void {
+        this.selectedRoomTypeId = id;
+        this.cdr.markForCheck();
+    }
+
+    getRoomTypeStats(roomTypeId: string): { roomsCount: number; monthlyRent: number } {
+        let rooms = this.roomsList || [];
+        if (this.selectedFloorId && this.selectedFloorId !== 'all') {
+            rooms = rooms.filter(r => r.floorId === this.selectedFloorId);
+        }
+        
+        const typeRooms = rooms.filter(r => r.roomTypeId === roomTypeId);
+        const roomsCount = typeRooms.length;
+        
+        let rent = 0;
+        if (roomsCount > 0) {
+            rent = typeRooms[0].monthlyRent;
+        } else {
+            const globalRooms = (this.roomsList || []).filter(r => r.roomTypeId === roomTypeId);
+            if (globalRooms.length > 0) {
+                rent = globalRooms[0].monthlyRent;
+            } else {
+                const type = this.pagedData.find(t => t.id === roomTypeId);
+                const beds = type ? Number(type.extra) : 0;
+                rent = beds === 1 ? 14500 : beds === 2 ? 9500 : beds === 3 ? 7500 : beds === 4 ? 6000 : 5000;
+            }
+        }
+
+        let finalRoomsCount = roomsCount;
+        if (roomsCount === 0 && (!this.roomsList || this.roomsList.length === 0)) {
+            const type = this.pagedData.find(t => t.id === roomTypeId);
+            const name = type ? String(type.name).toLowerCase() : '';
+            if (name.includes('single')) finalRoomsCount = 6;
+            else if (name.includes('double')) finalRoomsCount = 12;
+            else if (name.includes('triple')) finalRoomsCount = 8;
+            else if (name.includes('dorm') || name.includes('4-bed')) finalRoomsCount = 4;
+        }
+        
+        return {
+            roomsCount: finalRoomsCount,
+            monthlyRent: rent
+        };
     }
 
     // ─── Room helpers ─────────────────────────────────────────────────────────
