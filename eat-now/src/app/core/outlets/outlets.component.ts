@@ -297,7 +297,7 @@ export class OutletsComponent implements OnInit, OnDestroy {
   }
 
   onViewDetail(item: ClientOnboardingResponseData): void {
-    this.router.navigate(['/core/outlet-onboarding', item.id]);
+    this.router.navigate(['/core/outlet-onboarding'], { queryParams: { id: item.id, mode: 'view' } });
   }
 
   onEditRoom(item: ClientOnboardingResponseData): void {

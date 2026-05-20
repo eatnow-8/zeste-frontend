@@ -71,10 +71,17 @@ export class UsersComponent implements OnInit, OnDestroy {
   loadUsers(): void {
     this.loading = true;
     const page = this.currentPage - 1;
-    const hasFilters = Object.keys(this.activeFilters).length > 0;
+
+    // Combine activeFilters and quick search text
+    const searchParams = { ...this.activeFilters };
+    if (this.searchText.trim()) {
+      searchParams['username'] = this.searchText.trim();
+    }
+
+    const hasFilters = Object.keys(searchParams).length > 0;
 
     const request$ = hasFilters
-      ? this.uamService.searchUsers(this.activeFilters, page, this.pageSize)
+      ? this.uamService.searchUsers(searchParams, page, this.pageSize)
       : this.uamService.getAllUsers(page, this.pageSize);
 
     request$.pipe(

@@ -133,14 +133,14 @@
 
           <!-- Actions Column -->
           <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef class="text-center"></th>
+            <th mat-header-cell *matHeaderCellDef class="text-center">ACTION</th>
             <td mat-cell *matCellDef="let staff" class="text-center action-cell">
-              <div class="table-action-icons flex-column align-items-center gap-1">
-                <button class="table-action-btn edit-btn m-0 p-0" style="width: 24px; height: 24px;" (click)="onEditStaff(staff)">
-                  <i class="bi bi-pencil-square f-14-r text-muted" style="font-size: 14px !important;"></i>
+              <div class="table-action-icons d-flex align-items-center justify-content-center gap-2">
+                <button class="table-action-btn edit-btn m-0 p-0" style="width: 32px; height: 32px;" (click)="onEditStaff(staff)">
+                  <i class="bi bi-pencil-square f-14-r text-muted" style="font-size: 16px !important;"></i>
                 </button>
-                <button class="table-action-btn delete-btn m-0 p-0" style="width: 24px; height: 24px;" (click)="onDeleteStaff(staff)">
-                  <i class="bi bi-trash f-14-r text-danger" style="font-size: 14px !important;"></i>
+                <button class="table-action-btn delete-btn m-0 p-0" style="width: 32px; height: 32px;" (click)="onDeleteStaff(staff)">
+                  <i class="bi bi-trash f-14-r text-danger" style="font-size: 16px !important;"></i>
                 </button>
               </div>
             </td>

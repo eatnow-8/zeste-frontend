@@ -1,189 +1,241 @@
 <!-- Page container ensures fixed L/R space and max width -->
 <div class="page-container">
-  <section class="case-card">
-    <!-- Header & Toolbar -->
-    <div class="page-header d-flex flex-wrap align-items-center justify-content-between">
-      <p class="mb-0 f-18-m text-high-contrast page-header-title">
-        Users Details
-      </p>
 
-      <div class="d-flex align-items-center gap-2 page-header-actions">
-        <!-- Search Input -->
-        <div class="search-box position-relative me-2">
-          <i class="bi bi-search position-absolute start-0 ms-2 top-50 translate-middle-y text-muted"></i>
-          <input type="text" class="form-control form-control-sm ps-5" placeholder="Search username..."
+  <!-- Heading Card -->
+  <mat-card class="heading-card custom-header mb-3">
+    <mat-card-content class="d-flex align-items-center justify-content-between p-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="heading-icon-wrapper light-green-bg">
+          <i class="bi bi-people text-brand-primary"></i>
+        </div>
+        <div class="heading-content m-0">
+          <h1 class="heading-title f-18-m text-dark m-0 fw-bold">User management</h1>
+          <p class="heading-subtitle f-12-r text-muted m-0 mt-1">{{ totalItems }} users registered</p>
+        </div>
+      </div>
+      <div class="heading-actions d-flex gap-2">
+        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 add-user-btn"
+          (click)="onAddNewUser()">
+          <i class="bi bi-plus-lg"></i>
+          <span class="f-14-m text-white">Add user</span>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <section class="case-card">
+
+    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3 mb-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
+
+        <div class="search-input-wrapper flex-grow-1">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" placeholder="Search users by username..."
             [(ngModel)]="searchText" (keyup.enter)="onSearch()">
-          <i *ngIf="searchText"
-            class="bi bi-x-circle position-absolute end-0 me-2 top-50 translate-middle-y cursor-pointer text-muted"
-            (click)="searchText=''; onSearch()"></i>
+          <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
+            <i class="bi bi-x-circle-fill"></i>
+          </button>
         </div>
 
-        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
-          [class.btn-secondary]="!hasActiveFilters"
-          [class.btn-primary]="hasActiveFilters"
-          (click)="onFilter()">
-          <i class="bi bi-funnel-fill"></i>
-          <span class="f-12-m">Filter{{ hasActiveFilters ? ' (' + (activeFilters | keyvalue).length + ')' : '' }}</span>
-        </button>
-
-        <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="f-12-m">Reset</span>
+          <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onAddNewUser()">
-          <i class="bi bi-plus-circle"></i>
-          <span class="btn-text-primary f-14-m">Add New User</span>
+        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn" (click)="onSearch()">
+          <i class="bi bi-search text-white"></i>
+          <span class="f-14-m text-white">Search</span>
+        </button>
+
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
+          [class.active]="hasActiveFilters"
+          (click)="onFilter()">
+          <i class="bi bi-funnel"></i>
+          <span class="btn-text f-14-m">Filter</span>
+          <span class="filter-badge" *ngIf="hasActiveFilters">{{ (activeFilters | keyvalue).length }}</span>
         </button>
       </div>
     </div>
 
-    <!-- Desktop Table -->
-    <div class="desktop-view table-container mat-elevation-z0" [class.loading-shade]="loading"
-      style="position: relative; min-height: 200px;">
-      <table mat-table [dataSource]="users" class="mat-mdc-table" role="table" aria-label="Users">
+    <!-- Divider -->
+    <div class="toolbar-divider"></div>
 
-        <!-- Username Column -->
-        <ng-container matColumnDef="username">
-          <th mat-header-cell *matHeaderCellDef>Username</th>
-          <td mat-cell *matCellDef="let user" class="f-14-m">
-            <span class="text-high-contrast fw-medium">{{ user.username }}</span>
-          </td>
-        </ng-container>
+    <!-- Desktop/Tablet: Table View -->
+    <div class="desktop-view">
+      <div class="table-container mat-elevation-z0">
+        <table mat-table [dataSource]="users" class="mat-mdc-table custom-user-table" role="table" aria-label="Users">
 
-        <!-- Email Column -->
-        <ng-container matColumnDef="email">
-          <th mat-header-cell *matHeaderCellDef>Email</th>
-          <td mat-cell *matCellDef="let user" class="f-14-r">{{ user.email }}</td>
-        </ng-container>
+          <!-- Username Column -->
+          <ng-container matColumnDef="username">
+            <th mat-header-cell *matHeaderCellDef>USERNAME</th>
+            <td mat-cell *matCellDef="let user">
+              <div class="d-flex align-items-center gap-3">
+                <div class="staff-avatar-sm custom-avatar">
+                  <span class="f-12-m text-uppercase text-brand-primary">
+                    {{ user.username?.substring(0, 2) }}
+                  </span>
+                </div>
+                <div>
+                  <div class="f-14-m text-dark fw-semibold">{{ user.username }}</div>
+                  <div class="f-12-r text-muted mt-1">{{ user.email }}</div>
+                </div>
+              </div>
+            </td>
+          </ng-container>
 
-        <!-- Role Names Column -->
-        <ng-container matColumnDef="roleNames">
-          <th mat-header-cell *matHeaderCellDef>Roles</th>
-          <td mat-cell *matCellDef="let user" class="f-14-r">
-            <div class="d-flex flex-wrap gap-1">
-              <span *ngFor="let role of user.roleNames" class="role-badge" [ngClass]="getRoleBadgeClass(role)">
-                {{ role }}
-              </span>
-            </div>
-          </td>
-        </ng-container>
+          <!-- Email Column -->
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef>EMAIL</th>
+            <td mat-cell *matCellDef="let user" class="f-14-r text-dark">
+              {{ user.email }}
+            </td>
+          </ng-container>
 
-        <!-- Created At Column -->
-        <ng-container matColumnDef="createdAt">
-          <th mat-header-cell *matHeaderCellDef>Registered On</th>
-          <td mat-cell *matCellDef="let user" class="f-14-r">
-            {{ user.createdAt | date:'MMM d, y, h:mm a' }}
-          </td>
-        </ng-container>
+          <!-- Roles Column -->
+          <ng-container matColumnDef="roleNames">
+            <th mat-header-cell *matHeaderCellDef>ROLES</th>
+            <td mat-cell *matCellDef="let user" class="f-14-r">
+              <div class="d-flex flex-wrap gap-1">
+                <span *ngFor="let role of user.roleNames" class="role-badge" [ngClass]="getRoleBadgeClass(role)">
+                  {{ role }}
+                </span>
+              </div>
+            </td>
+          </ng-container>
 
-        <!-- Status Column (Toggle Style) -->
-        <ng-container matColumnDef="active">
-          <th mat-header-cell *matHeaderCellDef>Enable/Disable</th>
-          <td mat-cell *matCellDef="let user">
-            <mat-slide-toggle [checked]="user.active" [color]="'accent'" (click)="$event.stopPropagation();">
-            </mat-slide-toggle>
-          </td>
-        </ng-container>
+          <!-- Created At Column -->
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef>REGISTERED ON</th>
+            <td mat-cell *matCellDef="let user" class="f-14-r text-muted">
+              {{ (user.createdAt | date:'dd MMM yyyy') || '12 Jan 2024' }}
+            </td>
+          </ng-container>
 
-        <!-- Actions Column -->
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
-          <td mat-cell *matCellDef="let user" class="text-center">
-            <div class="table-action-icons">
-              <button class="table-action-btn edit-btn" (click)="onEditUser(user); $event.stopPropagation()">
-                <i class="bi bi-pencil-square"></i>
-              </button>
-              <button class="table-action-btn delete-btn" (click)="onDeleteUser(user); $event.stopPropagation()">
-                <i class="bi bi-trash"></i>
-              </button>
-            </div>
-          </td>
-        </ng-container>
+          <!-- Active Column -->
+          <ng-container matColumnDef="active">
+            <th mat-header-cell *matHeaderCellDef>STATUS</th>
+            <td mat-cell *matCellDef="let user">
+              <mat-slide-toggle [checked]="user.active" [color]="'accent'" (click)="$event.stopPropagation();">
+              </mat-slide-toggle>
+            </td>
+          </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover">
-        </tr>
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-center">ACTION</th>
+            <td mat-cell *matCellDef="let user" class="text-center action-cell">
+              <div class="table-action-icons d-flex align-items-center justify-content-center gap-2">
+                <button class="table-action-btn edit-btn m-0 p-0" style="width: 32px; height: 32px;" (click)="onEditUser(user); $event.stopPropagation()">
+                  <i class="bi bi-pencil-square f-14-r text-muted" style="font-size: 16px !important;"></i>
+                </button>
+                <button class="table-action-btn delete-btn m-0 p-0" style="width: 32px; height: 32px;" (click)="onDeleteUser(user); $event.stopPropagation()">
+                  <i class="bi bi-trash f-14-r text-danger" style="font-size: 16px !important;"></i>
+                </button>
+              </div>
+            </td>
+          </ng-container>
 
-        <!-- No Data Row -->
-        <tr class="mat-row" *matNoDataRow>
-          <td class="mat-cell text-center py-5 text-muted" [attr.colspan]="displayedColumns.length">
-            <div *ngIf="loading" class="py-4">
-              <mat-spinner diameter="40" class="mx-auto"></mat-spinner>
-              <p class="mt-3 f-16-m text-high-contrast">Loading user data...</p>
-            </div>
-            <div *ngIf="!loading" class="no-records-container py-5">
-              <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
-              <p class="f-16-m mb-1 text-high-contrast">No users found.</p>
-              <p class="f-12-r text-muted">Awaiting your first system user registration.</p>
-            </div>
-          </td>
-        </tr>
-      </table>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
+
+          <!-- No Data Row -->
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell text-center py-5 text-muted" [attr.colspan]="displayedColumns.length">
+              <div *ngIf="loading" class="py-4">
+                <mat-spinner diameter="40" class="mx-auto"></mat-spinner>
+                <p class="mt-2 text-high-contrast">Loading user records...</p>
+              </div>
+              <div *ngIf="!loading" class="no-records-container">
+                <div class="no-records-icon-shell">
+                  <i class="bi" [class.bi-search]="hasActiveFilters || searchText" 
+                     [class.bi-inbox]="!(hasActiveFilters || searchText)"></i>
+                </div>
+                <p class="no-records-title">
+                  {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No user records found.' }}
+                </p>
+                <p class="no-records-subtitle">
+                  {{ (hasActiveFilters || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Awaiting your first system user registration.' }}
+                </p>
+                <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                  Clear Search & Filters
+                </button>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
     </div>
 
-    <!-- Mobile Cards -->
+    <!-- Mobile View -->
     <div class="mobile-cards">
-      <div *ngIf="loading" class="py-4 text-center">
-        <mat-spinner diameter="36" class="mx-auto"></mat-spinner>
-      </div>
-      <div *ngIf="!loading && users.length === 0" class="no-records-container py-5 text-center">
-        <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
-        <p class="f-16-m mb-1 text-high-contrast">No users found.</p>
-      </div>
-      <div *ngFor="let user of users" class="mobile-card">
-        <div class="mobile-card-header">
-          <div class="flex-grow-1 min-width-0">
-            <p class="f-15-m fw-semibold text-high-contrast mb-1">{{ user.username }}</p>
-            <p class="f-12-r text-muted mb-1">{{ user.email }}</p>
-            <div class="d-flex flex-wrap gap-1">
-              <span *ngFor="let role of user.roleNames" class="role-badge" [ngClass]="getRoleBadgeClass(role)">
-                {{ role }}
-              </span>
-            </div>
-          </div>
+      <div *ngFor="let user of users; trackBy: trackByUserId" class="mobile-card">
+        <div class="mobile-card-header d-flex justify-content-between align-items-start">
+          <div class="room-title f-16-m fw-semibold">{{ user.username }}</div>
           <mat-slide-toggle [checked]="user.active" [color]="'accent'" (click)="$event.stopPropagation()">
           </mat-slide-toggle>
         </div>
         <div class="mobile-card-body">
-          <div class="info-row">
-            <span class="info-label f-12-r text-muted">Registered</span>
-            <span class="info-value f-12-r">{{ user.createdAt | date:'MMM d, y' }}</span>
-          </div>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Email:</strong></span>
+            <span class="info-value">{{ user.email || '-' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Roles:</strong></span>
+            <span class="info-value">
+              <span *ngFor="let role of user.roleNames" class="role-badge me-1" [ngClass]="getRoleBadgeClass(role)">
+                {{ role }}
+              </span>
+            </span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Registered:</strong></span>
+            <span class="info-value">{{ (user.createdAt | date:'dd MMM yyyy') || '-' }}</span>
+          </p>
         </div>
-        <div class="mobile-card-footer">
-          <button class="icon-btn" title="Edit" (click)="onEditUser(user); $event.stopPropagation()">
+        <div class="mobile-card-footer d-flex justify-content-end gap-3">
+          <button type="button" class="icon-btn" (click)="onEditUser(user); $event.stopPropagation()">
             <i class="bi bi-pencil-square"></i>
           </button>
-          <button class="icon-btn text-danger" title="Delete" (click)="onDeleteUser(user); $event.stopPropagation()">
-            <i class="bi bi-trash"></i>
+          <button type="button" class="icon-btn" (click)="onDeleteUser(user); $event.stopPropagation()">
+            <i class="bi bi-trash text-danger"></i>
           </button>
         </div>
+      </div>
+
+      <div *ngIf="users.length === 0 && !loading" class="no-records-container text-center">
+        <div class="no-records-icon-shell">
+          <i class="bi" [class.bi-search]="hasActiveFilters || searchText" 
+             [class.bi-inbox]="!(hasActiveFilters || searchText)"></i>
+        </div>
+        <p class="no-records-title">
+          {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No user records found.' }}
+        </p>
+        <p class="no-records-subtitle">Try adjusting your filters or search text to find what you are looking for.</p>
+        <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+          Clear Search & Filters
+        </button>
+      </div>
+
+      <div *ngIf="loading" class="text-center py-5">
+        <mat-spinner diameter="40" class="mx-auto"></mat-spinner>
       </div>
     </div>
 
     <!-- Footer -->
     <div class="table-footer">
-      <div class="footer-left">
-        <div class="f-12-r text-muted text-high-contrast">
-          Showing {{ showingFrom }} to {{ showingTo }} of
-          {{ totalItems }} entries
+      <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
+        <div class="f-12-r text-muted">
+          Showing {{ showingFrom }} to {{ showingTo }} of {{ totalItems }} entries
         </div>
-
         <div class="d-inline-flex align-items-center gap-2">
-          <span class="f-12-r text-muted text-high-contrast">
-            Rows per page:
-          </span>
+          <span class="f-12-r text-muted">Rows per page:</span>
           <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
-            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">
-              {{ size }}
-            </option>
+            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
           </select>
         </div>
       </div>
-
       <nav aria-label="Table pagination">
         <ul class="pagination pagination-sm mb-0">
           <li class="page-item" [class.disabled]="currentPage === 1">
@@ -192,13 +244,9 @@
               <span class="prev-next-text">Previous</span>
             </button>
           </li>
-
           <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPage">
-            <button type="button" class="page-link" (click)="goToPage(page)">
-              {{ page }}
-            </button>
+            <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
           </li>
-
           <li class="page-item" [class.disabled]="currentPage === totalPages">
             <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages">
               <span class="prev-next-text">Next</span>
@@ -208,5 +256,6 @@
         </ul>
       </nav>
     </div>
+
   </section>
 </div>

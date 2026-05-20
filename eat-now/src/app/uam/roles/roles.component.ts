@@ -31,6 +31,9 @@ export class RolesComponent implements OnInit, OnDestroy {
   public roles: UamRole[] = [];
   public loading = false;
 
+  // Quick search text
+  public searchText = '';
+
   // Active filters
   public activeFilters: Record<string, any> = {};
 
@@ -63,10 +66,17 @@ export class RolesComponent implements OnInit, OnDestroy {
   loadRoles(): void {
     this.loading = true;
     const page = this.currentPage - 1;
-    const hasFilters = Object.keys(this.activeFilters).length > 0;
+
+    // Combine activeFilters and quick search text
+    const searchParams = { ...this.activeFilters };
+    if (this.searchText.trim()) {
+      searchParams['roleName'] = this.searchText.trim();
+    }
+
+    const hasFilters = Object.keys(searchParams).length > 0;
 
     const request$ = hasFilters
-      ? this.uamService.searchRoles(this.activeFilters, page, this.pageSize)
+      ? this.uamService.searchRoles(searchParams, page, this.pageSize)
       : this.uamService.getAllRoles(page, this.pageSize);
 
     request$.pipe(
@@ -146,8 +156,14 @@ export class RolesComponent implements OnInit, OnDestroy {
     });
   }
 
+  onSearch(): void {
+    this.currentPage = 1;
+    this.loadRoles();
+  }
+
   onReset(): void {
     this.activeFilters = {};
+    this.searchText = '';
     this.pageSize = this.pageSizeOptions[1] || 10;
     this.currentPage = 1;
     this.loadRoles();

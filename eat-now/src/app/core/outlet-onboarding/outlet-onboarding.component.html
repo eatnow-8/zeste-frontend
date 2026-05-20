@@ -13,9 +13,9 @@
     </div>
     <div class="ob-topbar-right">
       <button class="btn-topbar-cancel" (click)="router.navigate(['/core/outlet-getAll'])" [disabled]="saving">
-        Cancel
+        {{ isViewOnly ? 'Back' : 'Cancel' }}
       </button>
-      <button class="btn-topbar-save" (click)="router.navigate(['/core/outlet-getAll'])" [disabled]="saving">
+      <button *ngIf="!isViewOnly" class="btn-topbar-save" (click)="router.navigate(['/core/outlet-getAll'])" [disabled]="saving">
         Save draft
       </button>
     </div>
@@ -29,7 +29,7 @@
       <div class="ob-steps">
 
         <!-- Super Admin Policy Banner -->
-        <div class="ob-policy-banner" *ngIf="isSuperAdmin">
+        <div class="ob-policy-banner" *ngIf="isSuperAdmin && !isViewOnly">
           <mat-icon class="ob-policy-icon">info</mat-icon>
           <div class="ob-policy-text">
             <strong>Update Policy Note</strong>
@@ -84,7 +84,7 @@
                     <mat-error *ngIf="ownerForm.get('email')?.hasError('required')">{{ errorMessages.REQUIRED.EMAIL }}</mat-error>
                     <mat-error *ngIf="ownerForm.get('email')?.hasError('email') || ownerForm.get('email')?.hasError('pattern')">{{ errorMessages.FORMAT.EMAIL }}</mat-error>
                   </mat-form-field>
-                  <button mat-flat-button class="btn btn-primary btn-verify" *ngIf="!isEmailVerified"
+                  <button mat-flat-button class="btn btn-primary btn-verify" *ngIf="!isEmailVerified && !isViewOnly"
                     [disabled]="ownerForm.get('email')?.invalid || verifyingEmail" (click)="verifyEmail()">
                     <span *ngIf="!verifyingEmail">Verify Email</span>
                     <mat-spinner diameter="20" *ngIf="verifyingEmail" class="spinner-white"></mat-spinner>
@@ -220,7 +220,7 @@
 
             <div class="photo-upload-section">
               <label class="field-label">Hostel Photos</label>
-              <div class="upload-area" (click)="photoInput.click()" matRipple>
+              <div class="upload-area" (click)="!isViewOnly && photoInput.click()" matRipple *ngIf="!isViewOnly">
                 <input type="file" #photoInput accept="image/*" multiple (change)="onPhotosSelect($event)" hidden>
                 <div class="upload-icon-box"><mat-icon>add_a_photo</mat-icon></div>
                 <p>Click to add hostel photos</p>
@@ -229,7 +229,7 @@
               <div class="photo-preview-grid mt-3" *ngIf="hostelPhotos.length > 0">
                 <div class="photo-thumb" *ngFor="let photo of hostelPhotos; let i = index">
                   <img [src]="photo.preview">
-                  <button mat-icon-button class="remove-btn" (click)="removePhoto(i)">
+                  <button mat-icon-button class="remove-btn" (click)="removePhoto(i)" *ngIf="!isViewOnly">
                     <mat-icon>close</mat-icon>
                   </button>
                 </div>
@@ -272,11 +272,11 @@
                       <mat-error *ngIf="licenseForm.get('fssaiNumber')?.hasError('pattern') || licenseForm.get('fssaiNumber')?.hasError('minlength')">{{ errorMessages.FORMAT.FSSAI }}</mat-error>
                     </mat-form-field>
                   </div>
-                  <div class="form-item flex-1">
+                  <div class="form-item flex-1" *ngIf="!isViewOnly">
                     <label class="field-label">Upload Certificate</label>
                     <div class="file-upload-row">
                       <input type="file" #fssaiInput accept=".pdf,.jpg,.jpeg,.png" (change)="onFssaiDocSelect($event)" hidden>
-                      <button mat-stroked-button type="button" class="w-100" (click)="fssaiInput.click()">
+                      <button mat-stroked-button type="button" class="w-100" (click)="!isViewOnly && fssaiInput.click()">
                         <mat-icon>upload</mat-icon> {{ fssaiDocument ? fssaiDocument.name : 'Choose File' }}
                       </button>
                     </div>
@@ -287,7 +287,7 @@
 
             <div class="terms-acceptance mt-5" (click)="onTermsClick($event)" style="cursor: pointer; position: relative;">
               <mat-checkbox [checked]="isTermsAccepted" color="primary"
-                style="pointer-events: none;" [disabled]="isSuperAdmin">
+                style="pointer-events: none;" [disabled]="isSuperAdmin || isViewOnly">
                 <span class="f-14-r">I agree to the <a href="javascript:void(0)" class="branded-link">Terms & Conditions</a> and <a href="javascript:void(0)" class="branded-link">Privacy Policy</a></span>
               </mat-checkbox>
               <mat-error *ngIf="licenseForm.get('termsAccepted')?.invalid && licenseForm.get('termsAccepted')?.touched" class="f-12 mt-1">
@@ -304,15 +304,15 @@
         <button class="btn-back" (click)="prevStep()" [disabled]="activeStep === 1 || saving">
           <mat-icon>chevron_left</mat-icon> Back
         </button>
-        <span class="ob-autosave">Auto-save enabled</span>
+        <span class="ob-autosave" *ngIf="!isViewOnly">Auto-save enabled</span>
         <button class="btn-continue" (click)="nextStep()"
-          [disabled]="saving || (!isSuperAdmin && (
+          [disabled]="saving || (!isSuperAdmin && !isViewOnly && (
             (activeStep === 1 && (ownerForm.invalid || !isEmailVerified)) ||
             (activeStep === 2 && hostelForm.invalid) ||
             (activeStep === 3 && licenseForm.invalid)
           ))">
           <span *ngIf="!saving">
-            {{ activeStep === steps.length ? (isEditMode ? 'Update Onboarding' : 'Submit Onboarding') : 'Continue' }}
+            {{ activeStep === steps.length ? (isViewOnly ? 'Close' : (isEditMode ? 'Update Onboarding' : 'Submit Onboarding')) : 'Continue' }}
           </span>
           <span *ngIf="saving">Submitting...</span>
           <mat-icon *ngIf="!saving">chevron_right</mat-icon>

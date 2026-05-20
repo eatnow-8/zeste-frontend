@@ -97,6 +97,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
   // Edit Mode Properties
   isEditMode = false;
+  isViewOnly = false;
   onboardingId: string | null = null;
   isLoadingData = false;
 
@@ -143,7 +144,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       if (!this.isStepValid(this.activeStep)) {
         this.markCurrentFormAsTouched();
         let errorMsg = 'Please fill all required fields in the current step first.';
-        if (this.activeStep === 1 && !this.isEmailVerified && !this.isSuperAdmin) {
+        if (this.activeStep === 1 && !this.isEmailVerified && !this.isSuperAdmin && !this.isViewOnly) {
           errorMsg = 'Please verify your email address first.';
         }
         this.snackBar.open(errorMsg, 'Close', { duration: 3000 });
@@ -173,7 +174,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   }
 
   isStepValid(stepId: number): boolean {
-    if (this.isSuperAdmin) return true;
+    if (this.isSuperAdmin || this.isViewOnly) return true;
     if (stepId === 1) return this.ownerForm.valid && this.isEmailVerified;
     if (stepId === 2) return this.hostelForm.valid;
     if (stepId === 3) return this.licenseForm.valid;
@@ -234,15 +235,20 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
         this.updateBreadcrumbs();
         this.cdr.markForCheck();
       } else {
-        // On last step - submit the form
-        this.submitOnboarding();
+        // On last step
+        if (this.isViewOnly) {
+          this.router.navigate(['/core/outlet-getAll']);
+        } else {
+          // On last step - submit the form
+          this.submitOnboarding();
+        }
       }
     } else {
       // Mark all fields as touched to show validation errors
       this.markCurrentFormAsTouched();
       let errorMsg = this.errorMessages.REQUIRED.DEFAULT + ' Please check all required fields.';
       
-      if (this.activeStep === 1 && !this.isEmailVerified && !this.isSuperAdmin) {
+      if (this.activeStep === 1 && !this.isEmailVerified && !this.isSuperAdmin && !this.isViewOnly) {
         errorMsg = 'Please verify your email address first.';
       }
       
@@ -315,7 +321,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
    */
   private updateBreadcrumbs(): void {
     const currentStepTitle = this.steps.find(s => s.id === this.activeStep)?.title || '';
-    const moduleTitle = this.isEditMode ? 'Update Onboarding' : 'Outlet Onboarding';
+    const moduleTitle = this.isViewOnly ? 'View Onboarding' : (this.isEditMode ? 'Update Onboarding' : 'Outlet Onboarding');
     
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
@@ -372,11 +378,18 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.initForms();
 
-    // Check for Edit Mode
+    // Check for Edit Mode / View Mode
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       this.onboardingId = params['id'];
+      const mode = params['mode'];
       if (this.onboardingId) {
-        this.isEditMode = true;
+        if (mode === 'view') {
+          this.isViewOnly = true;
+          this.isEditMode = false;
+        } else {
+          this.isEditMode = true;
+          this.isViewOnly = false;
+        }
         this.loadOnboardingData(this.onboardingId);
       } else {
         this.loadDraft();
@@ -409,6 +422,27 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     }
   }
 
+  private disableAllForms(): void {
+    this.ownerForm.disable({ emitEvent: false });
+    this.hostelForm.disable({ emitEvent: false });
+    this.licenseForm.disable({ emitEvent: false });
+  }
+
+  private applyRestrictions(): void {
+    if (this.isViewOnly) {
+      this.disableAllForms();
+    } else if (this.isSuperAdmin) {
+      this.ownerForm.disable({ emitEvent: false });
+      this.hostelForm.disable({ emitEvent: false });
+      this.licenseForm.disable({ emitEvent: false });
+
+      // Partially re-enable FSSAI section for Super Admin
+      this.licenseForm.get('hasFoodLicense')?.enable({ emitEvent: false });
+      this.licenseForm.get('fssaiNumber')?.enable({ emitEvent: false });
+      this.licenseForm.get('fssaiDocument')?.enable({ emitEvent: false });
+    }
+  }
+
 
   private loadOnboardingData(id: string): void {
     this.isLoadingData = true;
@@ -417,6 +451,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
         if (res.success && res.data) {
           this.patchOnboardingData(res.data);
           this.isEmailVerified = true; // Email assumed verified during edit
+          this.applyRestrictions();
         }
         this.isLoadingData = false;
         this.cdr.markForCheck();
@@ -571,7 +606,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
    * Opens the acknowledgement dialog before checking the box
    */
   onTermsClick(event?: Event): void {
-    if (this.isSuperAdmin) return;
+    if (this.isSuperAdmin || this.isViewOnly) return;
 
     if (event) {
       event.preventDefault();
