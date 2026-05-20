@@ -66,7 +66,7 @@ export class ProductConfigComponent implements OnInit {
         }[];
     }[] = [];
 
-    viewMode: 'grid' | 'table' = 'table';
+    viewMode: 'grid' | 'table' = 'grid';
     selectedFloorId: string = 'all';
     selectedRoomTypeId: string | null = null;
     roomsList: any[] = [];
@@ -196,6 +196,11 @@ export class ProductConfigComponent implements OnInit {
         this.updatePagedData();
     }
 
+    onAddFloorClick(): void {
+        this.selectSubItem('floors-management');
+        this.toggleForm(true);
+    }
+
     loadBedsLayout(): void {
         this.isLoading = true;
         this.roomService.getRooms(0, 500).subscribe({
@@ -234,6 +239,10 @@ export class ProductConfigComponent implements OnInit {
                                     roomType = 'double';
                                 } else if (typeLower.includes('triple') || room.beds === 3) {
                                     roomType = 'triple';
+                                } else if (typeLower.includes('quad') || typeLower.includes('four') || typeLower.includes('4 share') || typeLower.includes('4share') || room.beds === 4) {
+                                    roomType = 'quad';
+                                } else if (typeLower.includes('five') || typeLower.includes('5 share') || typeLower.includes('5share') || room.beds === 5) {
+                                    roomType = 'five';
                                 }
                                 return {
                                     id: room.id,
@@ -292,7 +301,13 @@ export class ProductConfigComponent implements OnInit {
             this.loadBedsLayout();
             return;
         }
-        const p = { page: this.currentPage - 1, size: this.pageSize, query: this.searchQuery };
+        let page = this.currentPage - 1;
+        let size = this.pageSize;
+        if (itemId === 'room-type-management' && this.viewMode === 'grid') {
+            page = 0;
+            size = 1000;
+        }
+        const p = { page, size, query: this.searchQuery };
 
         const serverSections: Record<string, () => any> = {
             'floors-management':    () => this.data.loadFloors(p),

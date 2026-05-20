@@ -843,6 +843,31 @@ mat-label, .field-label {
   }
 }
 
+.mat-mdc-chip-option {
+  // Hide standard Material checkmarks for a cleaner, premium pill look
+  .mat-mdc-chip-checkmark {
+    display: none !important;
+  }
+
+  &.mat-mdc-chip-selected {
+    background-color: var(--brand-primary-light) !important;
+    border: 1px solid color-mix(in srgb, var(--brand-primary), transparent 80%) !important;
+    --mdc-chip-selected-container-color: var(--brand-primary-light) !important;
+    --mdc-chip-label-text-color: var(--brand-primary) !important;
+    --mdc-chip-selected-label-text-color: var(--brand-primary) !important;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--brand-primary-light), var(--brand-primary) 5%) !important;
+    }
+  }
+
+  &:not(.mat-mdc-chip-selected) {
+    background-color: var(--slate-50) !important;
+    border: 1px solid var(--slate-200) !important;
+    --mdc-chip-label-text-color: var(--text-secondary) !important;
+  }
+}
+
 /* ---------------------------------------------------------------
    MISC COMPONENTS
 --------------------------------------------------------------- */

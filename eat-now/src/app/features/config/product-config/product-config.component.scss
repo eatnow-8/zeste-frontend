@@ -552,7 +552,7 @@
     .search-execute-btn {
         height: 44px !important;
         background-color: var(--brand-primary) !important;
-        color: white !important;
+        color: var(--button-text) !important;
         font-weight: 700 !important;
         border-radius: 6px !important;
         padding: 0 24px !important;
@@ -833,7 +833,7 @@
 
     &:hover {
         background: var(--status-error-color);
-        color: white;
+        color: var(--button-text);
         transform: scale(1.1);
     }
 
@@ -1012,6 +1012,20 @@
 }
 
 /* Beds Layout View Styles */
+@media (min-width: 768px) {
+    .row-cols-md-6 > * {
+        flex: 0 0 auto;
+        width: 16.6667%;
+    }
+}
+
+@media (min-width: 992px) {
+    .row-cols-lg-8 > * {
+        flex: 0 0 auto;
+        width: 12.5%;
+    }
+}
+
 .beds-layout-view {
     background-color: var(--card-background);
     border-radius: var(--oh-radius-lg);
@@ -1056,76 +1070,101 @@
             display: inline-block;
 
             &.single {
-                background-color: #CCFBF1; // Soft Teal
+                background-color: var(--sharing-single-bg);
             }
             &.double {
-                background-color: #FEF3C7; // Soft Yellow
+                background-color: var(--sharing-double-bg);
             }
             &.triple {
-                background-color: #DBEAFE; // Soft Blue
+                background-color: var(--sharing-triple-bg);
+            }
+            &.quad {
+                background-color: var(--sharing-quad-bg);
+            }
+            &.five {
+                background-color: var(--sharing-five-bg);
             }
         }
     }
 
     .room-layout-card {
-        padding: 1.25rem 0.75rem;
+        padding: 0.5rem 0.65rem;
         border-radius: 12px;
         transition: all 0.2s ease;
         border: 1px solid transparent;
         cursor: pointer;
-        min-height: 90px;
+        min-height: 64px;
 
         &:hover {
             transform: translateY(-2px);
             box-shadow: var(--shadow-sm);
         }
 
+        .bed-icon-main {
+            font-size: 32px;
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            opacity: 0.85;
+        }
+
+        .room-info {
+            min-width: 0;
+        }
+
         .room-number {
-            margin-bottom: 4px;
-            font-size: 1.25rem;
+            font-size: 1.15rem;
             font-weight: 700;
+            line-height: 1.2;
         }
 
         .room-beds-count {
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: 500;
-            opacity: 0.85;
-
-            .bed-icon {
-                font-size: 16px;
-                width: 16px;
-                height: 16px;
-                vertical-align: middle;
-                margin-right: 4px;
-            }
+            opacity: 0.8;
+            margin-top: 2px;
         }
 
         /* Type Colors mapping to mockup */
         &.type-single {
-            background-color: #CCFBF1 !important; // Soft teal
-            color: #0F766E !important;            // Deep teal
-            .bed-icon {
-                color: #0F766E !important;
+            background-color: var(--sharing-single-bg) !important;
+            color: var(--sharing-single-color) !important;
+            .bed-icon-main {
+                color: var(--sharing-single-color) !important;
             }
         }
         &.type-double {
-            background-color: #FEF3C7 !important; // Soft amber/yellow
-            color: #B45309 !important;            // Deep amber
-            .bed-icon {
-                color: #B45309 !important;
+            background-color: var(--sharing-double-bg) !important;
+            color: var(--sharing-double-color) !important;
+            .bed-icon-main {
+                color: var(--sharing-double-color) !important;
             }
         }
         &.type-triple {
-            background-color: #DBEAFE !important; // Soft blue
-            color: #1D4ED8 !important;            // Deep blue
-            .bed-icon {
-                color: #1D4ED8 !important;
+            background-color: var(--sharing-triple-bg) !important;
+            color: var(--sharing-triple-color) !important;
+            .bed-icon-main {
+                color: var(--sharing-triple-color) !important;
+            }
+        }
+        &.type-quad {
+            background-color: var(--sharing-quad-bg) !important;
+            color: var(--sharing-quad-color) !important;
+            .bed-icon-main {
+                color: var(--sharing-quad-color) !important;
+            }
+        }
+        &.type-five {
+            background-color: var(--sharing-five-bg) !important;
+            color: var(--sharing-five-color) !important;
+            .bed-icon-main {
+                color: var(--sharing-five-color) !important;
             }
         }
         &.type-other {
             background-color: var(--bg-page) !important;
             color: var(--text-color) !important;
-            .bed-icon {
+            .bed-icon-main {
                 color: var(--text-color) !important;
             }
         }
@@ -1136,127 +1175,114 @@
 [data-theme='dark'] {
     .beds-layout-view {
         .floor-tab-btn {
-            background-color: #1E293B;
-            border-color: #334155;
-            color: #E2E8F0;
+            background-color: var(--slate-100);
+            border-color: var(--slate-200);
+            color: var(--slate-700);
 
             &:hover {
-                background-color: #334155;
+                background-color: var(--slate-200);
             }
 
             &.active {
                 background-color: var(--brand-primary);
-                color: #FFFFFF;
+                color: var(--pure-white);
                 border-color: var(--brand-primary);
-            }
-        }
-
-        .legend-dot, .room-layout-card {
-            &.single {
-                background-color: rgba(45, 212, 191, 0.15) !important; // Dark Soft Teal
-                color: #2DD4BF !important;
-                .bed-icon {
-                    color: #2DD4BF !important;
-                }
-            }
-            &.double {
-                background-color: rgba(245, 158, 11, 0.15) !important; // Dark Soft Yellow
-                color: #F59E0B !important;
-                .bed-icon {
-                    color: #F59E0B !important;
-                }
-            }
-            &.triple {
-                background-color: rgba(59, 130, 246, 0.15) !important; // Dark Soft Blue
-                color: #60A5FA !important;
-                .bed-icon {
-                    color: #60A5FA !important;
-                }
             }
         }
     }
 }
 
-/* View Toggle Group Styling matching second image */
-.view-toggle-group {
-    background: var(--input-background, #f8fafc);
-    border: 1px solid var(--card-border, #e2e8f0);
-    border-radius: 6px;
-    padding: 2px;
-    display: inline-flex;
+/* View Toggle Styling matching client onboarding screen */
+.view-toggle {
+  display: flex;
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
+  border-radius: var(--oh-radius-md, 6px) !important;
+  height: 44px !important;
+  padding: 3px !important;
+  box-sizing: border-box;
+  align-items: center;
+
+  button {
+    width: 36px !important;
+    height: 36px !important;
+    border: none;
+    background: transparent;
+    border-radius: var(--oh-radius-sm, 4px);
+    color: var(--slate-400);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
     align-items: center;
-    gap: 2px;
-    height: 44px;
+    justify-content: center;
+    padding: 0 !important;
 
-    .view-toggle-btn {
-        border: none !important;
-        background: transparent !important;
-        color: var(--text-secondary, #64748b) !important;
-        width: 38px;
-        height: 38px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 4px !important;
-        padding: 0 !important;
-        transition: all 0.2s ease;
-
-        i {
-            font-size: 1.2rem;
-        }
-
-        &:hover {
-            background: var(--surface-hover, rgba(0, 0, 0, 0.05)) !important;
-            color: var(--brand-primary, #0f766e) !important;
-        }
-
-        &.active {
-            background: color-mix(in srgb, var(--brand-primary, #0f766e), transparent 90%) !important;
-            color: var(--brand-primary, #0f766e) !important;
-            box-shadow: none !important;
-        }
+    i {
+      font-size: 1.2rem;
     }
+
+    &.active {
+      background: var(--slate-100);
+      color: var(--brand-primary);
+    }
+
+    &:hover:not(.active) {
+      background: var(--slate-50);
+    }
+  }
 }
 
 /* Floor selector tabs style (similar to floor selection tab in beds management but available for room types grid) */
 .floor-selector-tabs {
-    .floor-tab-btn {
-        background-color: var(--bg-page, #f8fafc);
-        border: 1px solid var(--card-border, #e2e8f0);
-        color: var(--text-color, #1e293b);
-        font-weight: 600;
-        padding: 0.4rem 1rem;
-        border-radius: 8px;
-        transition: all 0.2s ease;
+  display: inline-flex;
+  background: var(--slate-100);
+  border: 1px solid var(--card-border);
+  border-radius: var(--oh-radius-lg, 8px) !important;
+  padding: 4px !important;
+  gap: 2px !important;
+  align-items: center;
 
-        &:hover {
-            background-color: var(--hover-bg, rgba(0,0,0,0.02));
-        }
+  .floor-tab-btn {
+    background: transparent !important;
+    border: none !important;
+    color: var(--slate-600) !important;
+    font-weight: 500 !important;
+    font-size: 14px !important;
+    padding: 6px 16px !important;
+    border-radius: var(--oh-radius-md, 6px) !important;
+    transition: all 0.2s ease;
+    box-shadow: none !important;
+    height: auto !important;
 
-        &.active {
-            background-color: var(--brand-primary, #0f766e);
-            color: var(--pure-white, #ffffff);
-            border-color: var(--brand-primary, #0f766e);
-        }
-        
-        &.add-tab-btn {
-            background-color: transparent;
-            border: 1px dashed var(--brand-primary, #0f766e);
-            color: var(--brand-primary, #0f766e);
-            
-            &:hover {
-                background-color: color-mix(in srgb, var(--brand-primary, #0f766e), transparent 95%);
-            }
-        }
+    &:hover {
+      background-color: var(--slate-200) !important;
+      color: var(--slate-800) !important;
     }
+
+    &.active {
+      background-color: var(--pure-white) !important;
+      color: var(--slate-900) !important;
+      font-weight: 600 !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+    }
+    
+    &.add-tab-btn {
+      color: var(--brand-primary) !important;
+      font-weight: 600 !important;
+      
+      &:hover {
+        background-color: color-mix(in srgb, var(--brand-primary), transparent 90%) !important;
+      }
+    }
+  }
 }
 
 /* Room Type Grid Cards Layout (matching the first image) */
 .room-type-grid-card {
-    background-color: var(--card-background, #ffffff);
-    border: 1px solid var(--card-border, #e2e8f0);
+    background-color: var(--card-background);
+    border: 1px solid var(--card-border);
     border-radius: 12px;
-    padding: 1.5rem;
+    padding: 1.25rem 1.5rem;
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
@@ -1265,36 +1291,39 @@
     &:hover {
         transform: translateY(-2px);
         box-shadow: var(--shadow-md, 0 4px 6px rgba(0,0,0,0.05));
-        border-color: var(--brand-primary, #0f766e);
+        border-color: var(--brand-primary);
     }
 
     &.active {
-        border: 2px solid var(--brand-primary, #0f766e);
-        background-color: color-mix(in srgb, var(--brand-primary, #0f766e), transparent 97%);
-        padding: calc(1.5rem - 1px); // compensate for border thickness increase
-        
+        border: 1px solid var(--brand-primary);
+        background-color: var(--oh-primary-50);
+
         .room-type-name {
-            color: var(--brand-primary, #0f766e);
+            color: var(--brand-primary);
         }
     }
 
-    .room-type-icon {
-        color: var(--brand-primary, #0f766e);
-        font-size: 24px;
-        width: 24px;
-        height: 24px;
+    .room-type-card-icon {
+        color: var(--brand-primary);
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        margin-right: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .room-type-name {
         font-size: 1.1rem;
         font-weight: 700;
-        color: var(--text-color, #1e293b);
+        color: var(--text-color);
     }
 
     .card-select-badge {
         i {
             font-size: 1.25rem;
-            color: var(--brand-primary, #0f766e) !important;
+            color: var(--brand-primary) !important;
         }
     }
 
@@ -1302,96 +1331,163 @@
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 1.5rem;
-        border-top: 1px solid var(--card-border, #e2e8f0);
-        padding-top: 1rem;
-        margin-top: 1rem;
+        gap: 1.25rem;
+        margin-top: 0.75rem;
 
         .stat-item {
             font-size: 0.9rem;
-            color: var(--text-secondary, #64748b);
+            color: var(--text-secondary);
             
             strong {
-                color: var(--text-color, #1e293b);
+                color: var(--text-color);
                 font-weight: 700;
             }
         }
+    }
+
+    .card-actions-overlay {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        display: flex;
+        gap: 6px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        transform: translateY(4px);
+        
+        .action-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: 1px solid var(--card-border);
+            background: var(--card-background);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            
+            i {
+                font-size: 13px;
+            }
+            
+            &.edit-btn:hover {
+                border-color: var(--brand-primary);
+                color: var(--brand-primary);
+                background: var(--slate-50);
+            }
+            
+            &.delete-btn:hover {
+                border-color: var(--status-error-color);
+                color: var(--status-error-color);
+                background: var(--status-error-bg);
+            }
+        }
+    }
+
+    &:hover .card-actions-overlay {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
     }
 }
 
 /* Dark mode adjustments for Room Type Grid Cards */
 [data-theme='dark'] {
     .room-type-grid-card {
-        background-color: #1e293b;
-        border-color: #334155;
+        background-color: var(--slate-100);
+        border-color: var(--slate-200);
 
         &:hover {
-            border-color: var(--brand-primary, #2dd4bf);
+            border-color: var(--brand-primary);
         }
 
         &.active {
-            border-color: var(--brand-primary, #2dd4bf);
-            background-color: rgba(45, 212, 191, 0.05);
-            
+            border-color: var(--brand-primary);
+            background-color: var(--brand-primary-light);
+
             .room-type-name {
-                color: var(--brand-primary, #2dd4bf);
+                color: var(--brand-primary);
             }
         }
 
-        .room-type-icon {
-            color: var(--brand-primary, #2dd4bf);
+        .room-type-card-icon {
+            color: var(--brand-primary);
         }
 
         .card-select-badge i {
-            color: var(--brand-primary, #2dd4bf) !important;
+            color: var(--brand-primary) !important;
         }
 
         .card-stats-row {
-            border-color: #334155;
-            
             .stat-item strong {
-                color: #f8fafc;
+                color: var(--slate-900);
+            }
+        }
+
+        .card-actions-overlay {
+            .action-btn {
+                background: var(--slate-100);
+                border-color: var(--slate-200);
+                color: var(--slate-500);
+
+                &.edit-btn:hover {
+                    border-color: var(--brand-primary);
+                    color: var(--brand-primary);
+                    background: var(--slate-200);
+                }
+
+                &.delete-btn:hover {
+                    border-color: var(--status-error-color);
+                    color: var(--status-error-color);
+                    background: var(--status-error-bg);
+                }
             }
         }
     }
-    
-    .view-toggle-group {
-        background: #1e293b;
-        border-color: #334155;
-        
-        .view-toggle-btn {
-            color: #94a3b8 !important;
-            
-            &:hover {
-                background: #334155 !important;
-                color: var(--brand-primary, #2dd4bf) !important;
-            }
-            
+
+    .view-toggle {
+        background: var(--slate-100);
+        border-color: var(--slate-200);
+
+        button {
+            color: var(--slate-500);
+
             &.active {
-                background: rgba(45, 212, 191, 0.15) !important;
-                color: var(--brand-primary, #2dd4bf) !important;
+                background: var(--slate-200);
+                color: var(--brand-primary);
+            }
+
+            &:hover:not(.active) {
+                background: var(--white-alpha-06);
             }
         }
     }
-    
+
     .floor-selector-tabs {
+        background: var(--slate-100);
+        border-color: var(--slate-200);
+
         .floor-tab-btn {
-            background-color: #1e293b;
-            border-color: #334155;
-            color: #e2e8f0;
-            
-            &.active {
-                background-color: var(--brand-primary, #2dd4bf);
-                border-color: var(--brand-primary, #2dd4bf);
-                color: #0f172a;
+            color: var(--slate-500) !important;
+
+            &:hover {
+                background-color: var(--white-alpha-06) !important;
+                color: var(--slate-800) !important;
             }
-            
+
+            &.active {
+                background-color: var(--slate-200) !important;
+                color: var(--pure-white) !important;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+            }
+
             &.add-tab-btn {
-                border-color: var(--brand-primary, #2dd4bf);
-                color: var(--brand-primary, #2dd4bf);
-                
+                color: var(--brand-primary) !important;
+
                 &:hover {
-                    background-color: rgba(45, 212, 191, 0.05);
+                    background-color: var(--brand-primary-hover-bg) !important;
                 }
             }
         }

@@ -58,6 +58,17 @@ export class BranchesManagementComponent implements OnInit, OnDestroy {
     branches: BranchData[] = [];
     loading = false;
     displayedColumns: string[] = ['hostelName', 'type', 'manager', 'phone', 'city', 'status', 'actions'];
+    viewMode: 'grid' | 'list' = 'grid';
+    private cardColors: string[] = ['#0F766E', '#9B2C47', '#6D28D9', '#D97706', '#2563EB', '#64748B'];
+
+    getCardColor(index: number): string {
+        return this.cardColors[index % this.cardColors.length];
+    }
+
+    toggleViewMode(mode: 'grid' | 'list'): void {
+        this.viewMode = mode;
+        this.cdr.markForCheck();
+    }
 
     private parentClientId: string | null = null;
     private destroy$ = new Subject<void>();

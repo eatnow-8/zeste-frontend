@@ -263,6 +263,18 @@
     --badge-coed-bg: rgba(139, 92, 246, 0.12);
     --badge-coed-color: #7C3AED;
 
+    /* ── Bed sharing layout colors ───────────────────────────── */
+    --sharing-single-bg: var(--oh-primary-100);
+    --sharing-single-color: var(--oh-primary-800);
+    --sharing-double-bg: var(--oh-accent-100);
+    --sharing-double-color: var(--oh-accent-700);
+    --sharing-triple-bg: var(--oh-info-100);
+    --sharing-triple-color: #1D4ED8;
+    --sharing-quad-bg: rgba(139, 92, 246, 0.12);
+    --sharing-quad-color: #7C3AED;
+    --sharing-five-bg: rgba(239, 68, 68, 0.12);
+    --sharing-five-color: #DC2626;
+
     /* ── Announcement type badge ─────────────────────────────── */
     --type-info-bg: var(--oh-info-50);
     --type-info-color: var(--oh-info);
@@ -491,6 +503,17 @@
 
     --status-open-color: #34d399;
     --status-progress-color: #60a5fa;
+
+    --sharing-single-bg: rgba(45, 212, 191, 0.15);
+    --sharing-single-color: #2DD4BF;
+    --sharing-double-bg: rgba(245, 158, 11, 0.15);
+    --sharing-double-color: #F59E0B;
+    --sharing-triple-bg: rgba(59, 130, 246, 0.15);
+    --sharing-triple-color: #60A5FA;
+    --sharing-quad-bg: rgba(139, 92, 246, 0.15);
+    --sharing-quad-color: #A78BFA;
+    --sharing-five-bg: rgba(239, 68, 68, 0.15);
+    --sharing-five-color: #F87171;
 
     --brand-primary-hover-bg: rgba(45, 212, 191, 0.10);
     --btn-primary-shadow: 0 4px 12px rgba(45, 212, 191, 0.20);

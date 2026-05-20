@@ -169,15 +169,11 @@
                             </button>
 
                             <!-- Grid/Table view toggle beside Filter button -->
-                            <div class="view-toggle-group d-flex align-items-center ms-md-2 animate__animated animate__fadeIn" *ngIf="selectedSubItem === 'room-type-management'">
-                                <button type="button" class="btn view-toggle-btn"
-                                    [class.active]="viewMode === 'grid'" (click)="setViewMode('grid')"
-                                    title="Grid View">
+                            <div class="view-toggle ms-md-2 animate__animated animate__fadeIn" *ngIf="selectedSubItem === 'room-type-management'">
+                                <button type="button" [class.active]="viewMode === 'grid'" (click)="setViewMode('grid')" title="Grid View">
                                     <i class="bi bi-grid-fill"></i>
                                 </button>
-                                <button type="button" class="btn view-toggle-btn"
-                                    [class.active]="viewMode === 'table'" (click)="setViewMode('table')"
-                                    title="Table View">
+                                <button type="button" [class.active]="viewMode === 'table'" (click)="setViewMode('table')" title="Table View">
                                     <i class="bi bi-list"></i>
                                 </button>
                             </div>
@@ -199,67 +195,40 @@
                         <ng-container *ngIf="selectedSubItem !== 'beds-management'">
                             <!-- Grid View for Room Types -->
                             <div *ngIf="selectedSubItem === 'room-type-management' && viewMode === 'grid'" class="px-3 py-2 w-100 animate__animated animate__fadeIn">
-                                <!-- Floor Selector Tabs / Pills -->
-                                <div class="floor-selector-tabs d-flex flex-wrap gap-2 mb-4 align-items-center">
-                                    <button type="button" class="btn btn-sm floor-tab-btn"
-                                        [class.active]="selectedFloorId === 'all'"
-                                        (click)="setSelectedFloorId('all')">
-                                        All Floors
-                                    </button>
-                                    <button *ngFor="let floor of floorsList"
-                                        type="button" class="btn btn-sm floor-tab-btn"
-                                        [class.active]="selectedFloorId === floor.id"
-                                        (click)="setSelectedFloorId(floor.id)">
-                                        {{ floor.floorName }}
-                                    </button>
-                                    <!-- Add Floor Button -->
-                                    <button type="button" class="btn btn-sm floor-tab-btn add-tab-btn" (click)="toggleForm(true)" *ngIf="!showForm">
-                                        <i class="bi bi-plus-lg"></i> Add
-                                    </button>
-                                </div>
+
 
                                 <!-- Grid of Room Types -->
-                                <div class="row row-cols-1 row-cols-md-2 g-4">
+                                <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
                                     <div *ngFor="let element of pagedData" class="col">
                                         <div class="room-type-grid-card h-100 d-flex flex-column"
                                             [class.active]="selectedRoomTypeId === element.id"
                                             (click)="selectRoomTypeCard(element.id)">
                                             
                                             <div class="card-top-row d-flex justify-content-between align-items-center w-100">
-                                                <div class="card-title-area d-flex align-items-center gap-3">
-                                                    <div class="light-green-bg" style="width: 40px; height: 40px; border-radius: 10px;">
-                                                        <mat-icon style="font-size: 20px; width: 20px; height: 20px;">bed</mat-icon>
-                                                    </div>
+                                                <div class="card-title-area d-flex align-items-center">
+                                                    <mat-icon class="room-type-card-icon">bed</mat-icon>
                                                     <span class="room-type-name f-16-b">{{ element.name }}</span>
                                                 </div>
                                                 <div class="card-select-badge" *ngIf="selectedRoomTypeId === element.id">
-                                                    <i class="bi bi-check-circle-fill text-success" style="font-size: 1.25rem;"></i>
+                                                    <i class="bi bi-check2-circle text-success" style="font-size: 1.25rem;"></i>
                                                 </div>
                                             </div>
-
-                                            <div class="card-stats-row d-flex align-items-center gap-4 mt-3 w-100">
+ 
+                                            <div class="card-stats-row d-flex align-items-center gap-3 mt-3 w-100">
                                                 <div class="stat-item f-14-r text-muted">
                                                     <strong class="text-dark">{{ element.extra || 0 }}</strong> bed/room
                                                 </div>
-                                                <div class="stat-item f-14-r text-muted">
-                                                    <strong class="text-dark">{{ getRoomTypeStats(element.id).roomsCount }}</strong> rooms
-                                                </div>
-                                                <div class="stat-item f-14-r text-muted ms-auto">
-                                                    <strong class="text-dark">₹{{ getRoomTypeStats(element.id).monthlyRent | number }}</strong>/mo
-                                                </div>
                                             </div>
 
-                                            <!-- Card action buttons (Edit, Delete) matching style -->
-                                            <div class="d-flex justify-content-end gap-2 mt-auto pt-3 border-top" style="border-color: var(--card-border) !important;">
-                                                <button type="button" class="btn btn-outline-secondary btn-sm p-1 d-inline-flex align-items-center justify-content-center"
-                                                    style="width: 32px; height: 32px; border-radius: 4px;"
-                                                    (click)="onEdit(element); $event.stopPropagation();">
-                                                    <i class="bi bi-pencil-square f-14-r text-muted"></i>
+                                            <!-- Floating action buttons on hover -->
+                                            <div class="card-actions-overlay">
+                                                <button type="button" class="action-btn edit-btn"
+                                                    (click)="onEdit(element); $event.stopPropagation();" title="Edit">
+                                                    <i class="bi bi-pencil-square"></i>
                                                 </button>
-                                                <button type="button" class="btn btn-outline-danger btn-sm p-1 d-inline-flex align-items-center justify-content-center"
-                                                    style="width: 32px; height: 32px; border-radius: 4px;"
-                                                    (click)="onDelete(element); $event.stopPropagation();">
-                                                    <i class="bi bi-trash f-14-r text-danger"></i>
+                                                <button type="button" class="action-btn delete-btn"
+                                                    (click)="onDelete(element); $event.stopPropagation();" title="Delete">
+                                                    <i class="bi bi-trash"></i>
                                                 </button>
                                             </div>
 
@@ -467,18 +436,26 @@
                                         <span class="legend-dot triple"></span>
                                         <span class="f-12-m text-muted">Triple</span>
                                     </div>
+                                    <div class="legend-item d-flex align-items-center gap-1.5">
+                                        <span class="legend-dot quad"></span>
+                                        <span class="f-12-m text-muted">Quad</span>
+                                    </div>
+                                    <div class="legend-item d-flex align-items-center gap-1.5">
+                                        <span class="legend-dot five"></span>
+                                        <span class="f-12-m text-muted">5 Share</span>
+                                    </div>
                                 </div>
                             </div>
 
                             <!-- Grid of Rooms -->
-                            <div *ngIf="currentFloorLayout" class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+                            <div *ngIf="currentFloorLayout" class="row row-cols-2 row-cols-sm-4 row-cols-md-6 row-cols-lg-8 g-2">
                                 <div *ngFor="let room of currentFloorLayout.rooms" class="col">
-                                    <div class="room-layout-card text-center d-flex flex-column justify-content-center align-items-center"
+                                    <div class="room-layout-card d-flex align-items-center gap-2"
                                         [ngClass]="'type-' + room.roomType">
-                                        <div class="room-number f-18-b">{{ room.roomNumber }}</div>
-                                        <div class="room-beds-count d-flex align-items-center justify-content-center gap-1">
-                                            <mat-icon class="bed-icon">bed</mat-icon>
-                                            <span class="f-12-m">{{ room.bedsCount }} {{ room.bedsCount === 1 ? 'bed' : 'beds' }}</span>
+                                        <mat-icon class="bed-icon-main">bed</mat-icon>
+                                        <div class="room-info d-flex flex-column">
+                                            <div class="room-number f-18-b">{{ room.roomNumber }}</div>
+                                            <div class="room-beds-count f-12-m">{{ room.bedsCount }} {{ room.bedsCount === 1 ? 'bed' : 'beds' }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -492,7 +469,7 @@
                         </div>
 
                         <!-- Footer / Pagination -->
-                        <div class="table-footer" *ngIf="selectedSubItem !== 'beds-management'">
+                        <div class="table-footer" *ngIf="selectedSubItem !== 'beds-management' && !(selectedSubItem === 'room-type-management' && viewMode === 'grid')">
                             <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
                                 <div class="f-12-r text-muted">
                                     Showing {{ showingFrom }} to {{ showingTo }} of {{ totalItems }} entries
@@ -723,7 +700,7 @@
                                 </mat-form-field>
 
                                 <!-- WiFi Config for Room (Optional) -->
-                                <p class="f-14-m mb-2 text-dark">WiFi Configuration (Optional)</p>
+                                <!-- <p class="f-14-m mb-2 text-dark">WiFi Configuration (Optional)</p>
 
                                 <div class="mb-3">
                                     <p class="f-14-m mb-2 text-dark">Assign to WiFi Zone</p>
@@ -765,7 +742,7 @@
                                             </button>
                                         </mat-form-field>
                                     </div>
-                                </div>
+                                </div> -->
                             </div>
 
                             <div class="d-flex gap-2">
