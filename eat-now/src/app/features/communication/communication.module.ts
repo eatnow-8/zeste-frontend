@@ -18,15 +18,18 @@ import { MatSortModule } from '@angular/material/sort';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatRippleModule } from '@angular/material/core';
+import { TextFieldModule } from '@angular/cdk/text-field';
 
 // Components
 import { CommunicationTemplateListComponent } from './communication-template-list/communication-template-list.component';
 import { CommunicationTemplateDetailComponent } from './communication-template-detail/communication-template-detail.component';
+import { CommunicationTemplateDialogComponent } from './communication-template-dialog/communication-template-dialog.component';
 
 @NgModule({
     declarations: [
         CommunicationTemplateListComponent,
-        CommunicationTemplateDetailComponent
+        CommunicationTemplateDetailComponent,
+        CommunicationTemplateDialogComponent
     ],
     imports: [
         CommonModule,
@@ -48,7 +51,8 @@ import { CommunicationTemplateDetailComponent } from './communication-template-d
         MatSortModule,
         MatSlideToggleModule,
         MatProgressSpinnerModule,
-        MatRippleModule
+        MatRippleModule,
+        TextFieldModule
     ]
 })
 export class CommunicationModule { }

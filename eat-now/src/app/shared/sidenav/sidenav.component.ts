@@ -82,7 +82,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
     {
       title: 'COMMUNICATION',
       items: [
-        { title: 'NAV.COMMUNICATION', route: '/communication/templates', icon: 'envelope', roles: ['ADMIN', 'CEO'] }
+        { title: 'NAV.COMMUNICATION', route: '/communication/templates', icon: 'chat-left-dots-fill', roles: ['ADMIN', 'CEO'] }
       ]
     },
     {

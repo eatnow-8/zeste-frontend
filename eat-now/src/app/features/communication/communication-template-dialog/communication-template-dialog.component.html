@@ -1,0 +1,100 @@
+<div class="template-dialog">
+
+    <!-- Header -->
+    <div class="dialog-header">
+        <span class="dialog-title">{{ dialogTitle }}</span>
+        <button mat-icon-button class="close-btn" (click)="onCancel()" title="Close">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <!-- Split Body -->
+    <div class="dialog-split-body">
+
+        <!-- Left: Form Panel -->
+        <div class="form-panel">
+            <form [formGroup]="templateForm">
+
+                <div class="row g-3 mb-1">
+                    <div class="col-7">
+                        <label class="field-label required">Template Name</label>
+                        <mat-form-field appearance="outline" class="w-100">
+                            <input matInput formControlName="templateCode"
+                                placeholder="e.g. Rent Reminder · 7 days">
+                            <mat-error *ngIf="templateForm.get('templateCode')?.touched && templateForm.get('templateCode')?.errors?.['required']">
+                                Name is required
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-5">
+                        <label class="field-label">Type</label>
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-select formControlName="type">
+                                <mat-option *ngFor="let ct of channelTypes" [value]="ct.id">
+                                    {{ ct.label }}
+                                </mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="mb-1">
+                    <label class="field-label required">Subject</label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <input matInput formControlName="subject"
+                            [placeholder]="'Hi {{tenant_name}}, rent of ₹{{amount}} due on {{due_date}}'">
+                        <mat-error *ngIf="templateForm.get('subject')?.touched && templateForm.get('subject')?.errors?.['required']">
+                            Subject is required
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div class="mb-3">
+                    <label class="field-label required">Message body</label>
+                    <textarea formControlName="body" class="msg-body-textarea" rows="8"
+                        [placeholder]="bodyPlaceholder"></textarea>
+                </div>
+
+                <div class="variables-section">
+                    <label class="field-label">Insert variables</label>
+                    <div class="variables-row">
+                        <span *ngFor="let v of variables" class="var-chip" (click)="insertVariable(v)">
+                            {{ v }}
+                        </span>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Right: Preview Panel -->
+        <div class="preview-panel">
+            <div class="preview-header">
+                <i class="bi bi-eye text-muted"></i>
+                <span class="f-12-m text-muted">Live preview · with sample data</span>
+            </div>
+            <div class="preview-email-card">
+                <div class="preview-subject-label">Subject</div>
+                <div class="preview-subject" [innerHTML]="previewSubjectHtml"></div>
+                <hr class="preview-divider">
+                <div class="preview-body" [innerHTML]="previewBodyHtml"></div>
+                <div class="preview-signature" *ngIf="templateForm.get('body')?.value">
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="dialog-footer">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-4" (click)="onCancel()">
+            Cancel
+        </button>
+        <button type="button" class="btn btn-primary btn-sm px-4"
+            (click)="onSave()" [disabled]="templateForm.invalid || saving">
+            <span *ngIf="saving" class="spinner-border spinner-border-sm me-1" role="status"></span>
+            {{ saving ? 'Saving…' : 'Save Template' }}
+        </button>
+    </div>
+
+</div>

@@ -1,110 +1,116 @@
-<div class="page-container">
-    <mat-card class="page-header-card mb-4">
-        <div class="d-flex justify-content-between align-items-center w-100 px-4">
-            <div class="d-flex align-items-center gap-3">
-                <button mat-icon-button (click)="onCancel()" class="back-icon-btn">
-                    <mat-icon>arrow_back</mat-icon>
-                </button>
-                <h2 class="f-24-b mb-0">{{ isEditMode ? 'Edit' : 'New' }} Communication Template</h2>
-            </div>
-            <div class="d-flex gap-3">
-                <button mat-stroked-button color="warn" (click)="onCancel()">Cancel</button>
-                <button mat-stroked-button color="accent"
-                    *ngIf="isEditMode"
-                    [disabled]="sendingTest"
-                    (click)="onSendTest()">
-                    <i class="bi bi-send me-1"></i>
-                    {{ sendingTest ? 'Sending…' : 'Send Test' }}
-                </button>
-                <button mat-flat-button color="primary" (click)="onSave()" [disabled]="templateForm.invalid">Save
-                    Template</button>
-            </div>
-        </div>
-    </mat-card>
+<div class="detail-page">
+    <div class="split-layout">
 
-    <div class="row g-4">
-        <div class="col-lg-9">
-            <form [formGroup]="templateForm" class="template-form">
-                <div class="card p-4 mb-4 shadow-sm border-0">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <mat-label class="required">Template Name</mat-label>
-                            <mat-form-field appearance="outline" class="w-100">
-                                <input matInput formControlName="templateCode" placeholder="e.g. USER_CREDENTIALS">
+        <!-- ── Left: Form Card ── -->
+        <div class="form-card">
+            <div class="form-body">
+
+                <h2 class="form-section-title">
+                    {{ templateForm.get('templateCode')?.value || (isEditMode ? 'Edit Template' : 'New Template') }}
+                </h2>
+
+                <form [formGroup]="templateForm" class="form-grid">
+
+                    <!-- Template Name + Type -->
+                    <div class="form-row">
+                        <div class="form-item flex-2">
+                            <label class="field-label">Template Name <span class="required">*</span></label>
+                            <mat-form-field appearance="outline" class="full-width">
+                                <input matInput formControlName="templateCode"
+                                    placeholder="e.g. Rent Reminder · 7 days">
+                                <mat-error *ngIf="templateForm.get('templateCode')?.invalid">
+                                    Template name is required
+                                </mat-error>
                             </mat-form-field>
                         </div>
-                        <div class="col-md-6">
-                            <mat-label>Select Event</mat-label>
-                            <mat-form-field appearance="outline" class="w-100">
-                                <mat-select formControlName="event">
-                                    <mat-option *ngFor="let event of events" [value]="event">{{ event }}</mat-option>
+                        <div class="form-item flex-1">
+                            <label class="field-label">Type</label>
+                            <mat-form-field appearance="outline" class="full-width">
+                                <mat-select formControlName="type">
+                                    <mat-option *ngFor="let ct of channelTypes" [value]="ct.id">
+                                        {{ ct.label }}
+                                    </mat-option>
                                 </mat-select>
                             </mat-form-field>
                         </div>
                     </div>
 
-                    <div class="mt-2">
-                        <mat-label class="required">Subject</mat-label>
-                        <mat-form-field appearance="outline" class="w-100">
-                            <input matInput formControlName="subject" [placeholder]="'Welcome....{{username}}'">
+                    <!-- Subject -->
+                    <div class="form-item">
+                        <label class="field-label">Subject <span class="required">*</span></label>
+                        <mat-form-field appearance="outline" class="full-width">
+                            <input matInput formControlName="subject"
+                                [placeholder]="'Hi {{tenant_name}}, rent of ₹{{amount}} due on {{due_date}}'">
+                            <mat-error *ngIf="templateForm.get('subject')?.invalid">
+                                Subject is required
+                            </mat-error>
                         </mat-form-field>
                     </div>
 
-                    <div class="d-flex align-items-center gap-3 my-3">
-                        <span class="f-14-m text-muted">Attachment required</span>
-                        <mat-slide-toggle formControlName="attachmentRequired" color="primary"></mat-slide-toggle>
+                    <!-- Message body -->
+                    <div class="form-item">
+                        <label class="field-label">Message body <span class="required">*</span></label>
+                        <div class="body-field-wrapper">
+                            <mat-form-field appearance="outline" class="full-width">
+                                <textarea matInput cdkTextareaAutosize
+                                    cdkAutosizeMinRows="9"
+                                    cdkAutosizeMaxRows="30"
+                                    formControlName="body"
+                                    [placeholder]="bodyPlaceholder"></textarea>
+                                <mat-error *ngIf="templateForm.get('body')?.invalid">
+                                    Message body is required
+                                </mat-error>
+                            </mat-form-field>
+                            <span class="resize-handle-icon" title="This field expands as you type">
+                                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                                    <line x1="9" y1="1" x2="1" y2="9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    <line x1="9" y1="5" x2="5" y2="9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                        </div>
                     </div>
 
-                    <!-- Body Editor Area -->
-                    <div class="editor-wrapper mt-3">
-                        <div
-                            class="editor-toolbar d-flex align-items-center gap-3 px-3 py-2 border border-bottom-0 rounded-top">
-                            <button type="button" class="btn btn-sm btn-light border"><i
-                                    class="bi bi-type-bold"></i></button>
-                            <button type="button" class="btn btn-sm btn-light border"><i
-                                    class="bi bi-type-italic"></i></button>
-                            <button type="button" class="btn btn-sm btn-light border"><i
-                                    class="bi bi-type-underline"></i></button>
-                            <div class="vr mx-2"></div>
-                            <button type="button" class="btn btn-sm btn-light border"><i
-                                    class="bi bi-text-left"></i></button>
-                            <button type="button" class="btn btn-sm btn-light border"><i
-                                    class="bi bi-text-center"></i></button>
-                            <button type="button" class="btn btn-sm btn-light border"><i
-                                    class="bi bi-text-right"></i></button>
-                            <div class="vr mx-2"></div>
-                            <button type="button" class="btn btn-sm btn-light border"><i
-                                    class="bi bi-list-ul"></i></button>
-                            <button type="button" class="btn btn-sm btn-light border"><i
-                                    class="bi bi-link-45deg"></i></button>
-                        </div>
-                        <textarea formControlName="body" class="form-control editor-textarea border rounded-bottom"
-                            rows="12" placeholder="Dear Operations Team..."></textarea>
-                        <div class="editor-footer d-flex justify-content-end p-2 border border-top-0 rounded-bottom">
-                            <span class="f-12-r text-muted">{{ templateForm.get('body')?.value?.length || 0 }}
-                                characters</span>
+                    <!-- Insert variables -->
+                    <div class="form-item">
+                        <label class="field-label">Insert variables</label>
+                        <div class="variables-row">
+                            <span *ngFor="let v of variables" class="var-chip"
+                                (click)="insertVariable(v)">{{ v }}</span>
                         </div>
                     </div>
-                </div>
-            </form>
-        </div>
 
-        <!-- Attributes Sidebar -->
-        <div class="col-lg-3">
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
-                    <h3 class="f-16-b text-high-contrast uppercase">ATTRIBUTES</h3>
-                </div>
-                <div class="card-body p-4">
-                    <div class="attribute-list">
-                        <div *ngFor="let attr of attributes"
-                            class="attribute-item py-2 px-3 mb-2 rounded border border-light bg-light-hover cursor-pointer f-12-m"
-                            (click)="insertAttribute(attr)">
-                            {{ attr }}
-                        </div>
-                    </div>
-                </div>
+                </form>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="form-footer">
+                <button *ngIf="isEditMode" type="button" class="btn-secondary-action"
+                    [disabled]="sendingTest" (click)="onSendTest()">
+                    <i class="bi bi-send"></i>
+                    {{ sendingTest ? 'Sending…' : 'Send Test' }}
+                </button>
+                <button type="button" class="btn-cancel" (click)="onCancel()">Cancel</button>
+                <button type="button" class="btn-save"
+                    (click)="onSave()" [disabled]="templateForm.invalid">
+                    Save Template
+                </button>
             </div>
         </div>
+
+        <!-- ── Right: Live Preview ── -->
+        <div class="preview-card">
+            <div class="preview-header">
+                <i class="bi bi-eye"></i>
+                <span>Live preview · with sample data</span>
+            </div>
+            <div class="preview-email-wrap">
+                <div class="preview-subject-label">Subject</div>
+                <div class="preview-subject" [innerHTML]="previewSubjectHtml"></div>
+                <hr class="preview-divider">
+                <div class="preview-body" [innerHTML]="previewBodyHtml"></div>
+            </div>
+        </div>
+
     </div>
 </div>

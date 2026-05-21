@@ -1,0 +1,236 @@
+.template-dialog {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    background: var(--card-background);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* ── Header ── */
+.dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--card-border);
+    flex-shrink: 0;
+}
+
+.dialog-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-color);
+    line-height: 1.3;
+}
+
+.close-btn {
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+
+/* ── Split body ── */
+.dialog-split-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+}
+
+/* ── Form Panel (left) ── */
+.form-panel {
+    flex: 0 0 58%;
+    padding: 20px 24px;
+    overflow-y: auto;
+    border-right: 1px solid var(--card-border);
+
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-thumb {
+        background-color: var(--scrollbar-thumb);
+        border-radius: 10px;
+    }
+}
+
+.field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-color);
+    margin-bottom: 4px;
+
+    &.required::after {
+        content: ' *';
+        color: var(--status-error-color);
+    }
+}
+
+.msg-body-textarea {
+    width: 100%;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-color);
+    background: var(--card-background);
+    resize: vertical;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.2s;
+
+    &:focus {
+        border-color: var(--brand-primary);
+    }
+
+    &::placeholder {
+        color: var(--text-muted);
+        font-size: 12px;
+    }
+}
+
+/* Variables */
+.variables-section {
+    margin-top: 2px;
+}
+
+.variables-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.var-chip {
+    display: inline-flex;
+    align-items: center;
+    background: #f0fdfa;
+    color: #0f766e;
+    border: 1px solid #99f6e4;
+    border-radius: 100px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    user-select: none;
+
+    &:hover {
+        background: #ccfbf1;
+        border-color: #2dd4bf;
+    }
+}
+
+/* ── Preview Panel (right) ── */
+.preview-panel {
+    flex: 0 0 42%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 20px;
+    background: var(--bg-page);
+    overflow-y: auto;
+
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-thumb {
+        background-color: var(--scrollbar-thumb);
+        border-radius: 10px;
+    }
+}
+
+.preview-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.preview-email-card {
+    background: var(--card-background);
+    border-radius: 8px;
+    padding: 16px;
+    border: 1px solid var(--card-border);
+    flex: 1;
+}
+
+.preview-subject-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 4px;
+}
+
+.preview-subject {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-color);
+    margin-bottom: 12px;
+    line-height: 1.4;
+
+    strong {
+        color: var(--text-color);
+    }
+}
+
+.preview-divider {
+    margin: 12px 0;
+    border-color: var(--card-border);
+    opacity: 1;
+}
+
+.preview-body {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-color);
+
+    strong {
+        color: var(--text-color);
+        font-weight: 700;
+    }
+}
+
+/* ── Footer ── */
+.dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 24px;
+    border-top: 1px solid var(--card-border);
+    background: var(--card-background);
+    flex-shrink: 0;
+}
+
+/* Mat form field overrides */
+::ng-deep .template-dialog {
+    .mat-mdc-form-field-subscript-wrapper {
+        height: 16px;
+    }
+
+    mat-form-field {
+        margin-bottom: 0;
+    }
+}
+
+/* Responsive */
+@media (max-width: 680px) {
+    .dialog-split-body {
+        flex-direction: column;
+        overflow-y: auto;
+    }
+
+    .form-panel {
+        flex: none;
+        border-right: none;
+        border-bottom: 1px solid var(--card-border);
+        overflow-y: visible;
+    }
+
+    .preview-panel {
+        flex: none;
+        overflow-y: visible;
+    }
+}
