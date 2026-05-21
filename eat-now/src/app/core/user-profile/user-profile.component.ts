@@ -61,7 +61,7 @@ export class UserProfileComponent implements OnInit {
             name: [this.user.name, Validators.required],
             email: [this.user.email, [Validators.required, Validators.email]],
             mobile: [this.user.mobile, Validators.required],
-            role: [this.user.role, Validators.required]
+            role: [{ value: this.user.role, disabled: true }, Validators.required]
         });
 
         this.passwordForm = this.fb.group({
