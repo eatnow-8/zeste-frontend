@@ -1,13 +1,15 @@
 <div class="page-container">
-  <!-- Standardized Heading Card -->
+  <!-- Heading Card -->
   <mat-card class="heading-card">
     <mat-card-content>
       <div class="heading-icon-wrapper">
         <i class="bi bi-exclamation-triangle-fill"></i>
       </div>
       <div class="heading-content">
-        <h1 class="heading-title">Complaints Management</h1>
-        <p class="heading-subtitle">Track and resolve tenant complaints and maintenance issues.</p>
+        <h1 class="heading-title">Complaints & tickets</h1>
+        <p class="heading-subtitle">
+          {{ complaintStats.open }} open &middot; {{ complaintStats.inProgress }} in progress &middot; {{ complaintStats.resolvedTotal }} resolved &middot; {{ complaintStats.avgResolutionHours }}h avg resolution
+        </p>
       </div>
       <div class="heading-actions">
         <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
@@ -18,6 +20,72 @@
       </div>
     </mat-card-content>
   </mat-card>
+
+  <!-- Widget Stats Cards -->
+  <div class="row mb-3 stats-row">
+    <div class="col-6 col-md-3 mb-3">
+      <mat-card class="stat-card-modern">
+        <mat-card-content>
+          <p class="stat-label f-12-r mb-2">Open</p>
+          <h3 class="stat-value stat-danger mb-0">{{ complaintStats.open }}</h3>
+        </mat-card-content>
+      </mat-card>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+      <mat-card class="stat-card-modern">
+        <mat-card-content>
+          <p class="stat-label f-12-r mb-2">In progress</p>
+          <h3 class="stat-value stat-blue mb-0">{{ complaintStats.inProgress }}</h3>
+        </mat-card-content>
+      </mat-card>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+      <mat-card class="stat-card-modern">
+        <mat-card-content>
+          <p class="stat-label f-12-r mb-2">Avg resolution</p>
+          <h3 class="stat-value stat-teal mb-0">{{ complaintStats.avgResolutionHours }}h</h3>
+        </mat-card-content>
+      </mat-card>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+      <mat-card class="stat-card-modern">
+        <mat-card-content>
+          <p class="stat-label f-12-r mb-2">SLA breaches</p>
+          <h3 class="stat-value stat-amber mb-0">{{ complaintStats.slaBreaches }}</h3>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Cell templates for the common table -->
+  <ng-template #residentTpl let-row>
+    <div class="resident-cell">
+      <div class="resident-avatar" [ngClass]="getAvatarClass(row.raisedByUsername)">
+        {{ getInitials(row.raisedByUsername) }}
+      </div>
+      <div class="resident-info">
+        <span class="resident-name f-13-m">{{ row.raisedByUsername || '—' }}</span>
+        <span class="resident-room f-11-r">Room {{ row.roomNumber || '—' }}</span>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #complaintTpl let-row>
+    <div class="complaint-cell">
+      <span class="complaint-title f-13-m">{{ row.description || '—' }}</span>
+      <span class="complaint-time f-11-r">{{ getRelativeTime(row.createdAt) }}</span>
+    </div>
+  </ng-template>
+
+  <ng-template #typeTpl let-row>
+    <span class="type-badge f-12-m">{{ row.complaintTypeName || '—' }}</span>
+  </ng-template>
+
+  <ng-template #slaTpl let-row>
+    <span class="sla-label f-12-m" [ngClass]="getSlaInfo(row).cssClass">
+      {{ getSlaInfo(row).label }}
+    </span>
+  </ng-template>
 
   <section class="case-card">
     <!-- ── UNIFIED RESPONSIVE HEADER ── -->
@@ -42,19 +110,6 @@
           <i class="bi bi-search text-white"></i>
           <span class="f-14-m text-white">Search</span>
         </button>
-
-        <div class="filter-select hide-on-mobile" style="min-width: 160px;">
-          <mat-form-field appearance="outline" subs="no-margin" class="status-filter-field w-100"
-            subscriptSizing="dynamic">
-            <mat-select [ngModel]="selectedCaseFilter" (ngModelChange)="onSelectCasesChange($event)">
-              <mat-option value="All">All Statuses</mat-option>
-              <mat-option value="OPEN">Open</mat-option>
-              <mat-option value="IN_PROGRESS">In Progress</mat-option>
-              <mat-option value="CLOSED">Closed</mat-option>
-              <mat-option value="ON_HOLD">On Hold</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
 
         <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
           [class.active]="hasActiveFilters"
@@ -96,6 +151,23 @@
       (deleteRow)="onDelete($event)"
       (messageRow)="onViewComplaint($event)"
       (reset)="onReset()">
+
+      <!-- ── STATUS FILTER TABS (projected after toolbar-divider) ── -->
+      <div class="status-tabs">
+        <button class="tab-btn" [class.active]="selectedCaseFilter === 'All'" (click)="onSelectCasesChange('All')">
+          All <span class="tab-count">{{ complaintStats.total }}</span>
+        </button>
+        <button class="tab-btn" [class.active]="selectedCaseFilter === 'OPEN'" (click)="onSelectCasesChange('OPEN')">
+          Open <span class="tab-count tab-count-danger">{{ complaintStats.open }}</span>
+        </button>
+        <button class="tab-btn" [class.active]="selectedCaseFilter === 'IN_PROGRESS'" (click)="onSelectCasesChange('IN_PROGRESS')">
+          In progress <span class="tab-count tab-count-blue">{{ complaintStats.inProgress }}</span>
+        </button>
+        <button class="tab-btn" [class.active]="selectedCaseFilter === 'CLOSED'" (click)="onSelectCasesChange('CLOSED')">
+          Resolved
+        </button>
+      </div>
+
     </app-en-common-table>
   </section>
 </div>

@@ -193,6 +193,34 @@
 .status-overdue, .status-error, .status-failed { background: var(--status-error-bg); color: var(--status-error-color); }
 .status-overdue .status-dot, .status-error .status-dot, .status-failed .status-dot { background: var(--status-error-color); }
 
+/* Complaint / Ticket Statuses */
+.status-open { background: var(--status-warning-bg); color: var(--status-warning-color); }
+.status-open .status-dot { background: var(--status-warning-color); }
+
+.status-progress { background: var(--status-info-bg); color: var(--status-info-color); }
+.status-progress .status-dot { background: var(--status-info-color); }
+
+.status-closed { background: var(--status-success-bg); color: var(--status-success-color); }
+.status-closed .status-dot { background: var(--status-success-color); }
+
+.status-hold { background: var(--oh-gray-100); color: var(--text-muted); }
+.status-hold .status-dot { background: var(--oh-gray-400); }
+
+/* Priority badges */
+.priority-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.6;
+}
+
+.priority-high   { background: var(--status-error-bg);   color: var(--status-error-color); }
+.priority-medium { background: var(--status-warning-bg); color: var(--status-warning-color); }
+.priority-low    { background: var(--status-info-bg);    color: var(--status-info-color); }
+
 /* ---------------------------------------------------------------
    PAGINATION & FOOTERS
 --------------------------------------------------------------- */

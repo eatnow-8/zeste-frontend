@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef } from '@angular/core';
 import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
-import { Subject } from 'rxjs';
+import { Subject, forkJoin } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { ComplaintsManagementModalComponent } from '../complaints-management-modal/complaints-management-modal.component';
@@ -22,8 +22,22 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ComplaintsManagementComponent implements OnInit, OnDestroy {
+  @ViewChild('residentTpl', { static: true }) residentTpl!: TemplateRef<any>;
+  @ViewChild('complaintTpl', { static: true }) complaintTpl!: TemplateRef<any>;
+  @ViewChild('typeTpl', { static: true }) typeTpl!: TemplateRef<any>;
+  @ViewChild('slaTpl', { static: true }) slaTpl!: TemplateRef<any>;
+
   public selectedCaseFilter: 'All' | 'OPEN' | 'CLOSED' | 'IN_PROGRESS' | 'ON_HOLD' = 'All';
   public searchText: string = '';
+
+  public complaintStats = {
+    total: 0,
+    open: 0,
+    inProgress: 0,
+    resolvedTotal: 0,
+    avgResolutionHours: '0',
+    slaBreaches: 0
+  };
 
   private searchSubject = new Subject<string>();
 
@@ -39,20 +53,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   public pagedCases: Complaint[] = [];
   public displayedColumns: string[] = ['complaintNumber', 'roomNumber', 'floorName', 'raisedByUsername', 'complaintTypeName', 'priority', 'status', 'createdAt', 'actions'];
 
-  public tableColumns: TableColumn[] = [
-    { key: 'complaintNumber', header: 'Complaint No', type: 'text', cssClass: 'f-14-m fw-bold' },
-    { key: 'roomNumber', header: 'Room No', type: 'text', cssClass: 'f-14-m', valueGetter: (r) => r.roomNumber || '-' },
-    { key: 'floorName', header: 'Floor', type: 'text', cssClass: 'f-14-r text-muted', valueGetter: (r) => r.floorName || '-' },
-    { key: 'raisedByUsername', header: 'Resident', type: 'text', cssClass: 'f-14-m text-primary', valueGetter: (r) => r.raisedByUsername || '-' },
-    { key: 'complaintTypeName', header: 'Type', type: 'text', cssClass: 'f-14-r text-capitalize', valueGetter: (r) => r.complaintTypeName || '-' },
-    { key: 'priority', header: 'Priority', type: 'priority', cssClass: 'f-14-r',
-      priorityClassMap: { 'HIGH': 'priority-high', 'MEDIUM': 'priority-medium', 'LOW': 'priority-low' } },
-    { key: 'status', header: 'Status', type: 'status',
-      valueGetter: (r) => r.status?.replace('_', ' '),
-      statusClassMap: { 'OPEN': 'status-open', 'IN PROGRESS': 'status-progress', 'CLOSED': 'status-closed', 'ON HOLD': 'status-hold' } },
-    { key: 'createdAt', header: 'Reported On', type: 'date', dateFormat: 'MMM d, h:mm a', cssClass: 'f-12-r text-muted' },
-    { key: 'actions', header: 'Action', type: 'actions', deleteIcon: 'bi bi-check-circle' }
-  ];
+  public tableColumns: TableColumn[] = [];
 
   // Active filters
   public activeFilters: Record<string, any> = {};
@@ -94,16 +95,29 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    // Server-side search: debounce input → reset to page 1 → re-fetch from API
+    this.tableColumns = [
+      { key: 'complaintNumber', header: 'ID', type: 'text', cssClass: 'text-brand-primary f-13-m' },
+      { key: 'raisedByUsername', header: 'Resident', type: 'template', cellTemplate: this.residentTpl },
+      { key: 'description', header: 'Complaint', type: 'template', cellTemplate: this.complaintTpl },
+      { key: 'complaintTypeName', header: 'Type', type: 'template', cellTemplate: this.typeTpl },
+      { key: 'priority', header: 'Priority', type: 'priority',
+        priorityClassMap: { 'HIGH': 'priority-high', 'MEDIUM': 'priority-medium', 'LOW': 'priority-low' } },
+      { key: 'status', header: 'Status', type: 'status',
+        valueGetter: (r: any) => r.status === 'IN_PROGRESS' ? 'IN PROGRESS' : r.status === 'ON_HOLD' ? 'ON HOLD' : r.status,
+        statusClassMap: { 'OPEN': 'status-open', 'IN PROGRESS': 'status-progress', 'CLOSED': 'status-closed', 'ON HOLD': 'status-hold' } },
+      { key: 'createdAt', header: 'SLA', type: 'template', cellTemplate: this.slaTpl },
+      { key: 'actions', header: 'Action', type: 'actions', deleteIcon: 'bi bi-check-circle' }
+    ];
+
     this.searchSubject.pipe(
       debounceTime(300),
       distinctUntilChanged()
     ).subscribe(text => {
       this.searchText = text;
-      // Removed automatic loadComplaints() to respect "search on button click" request
       this.cdr.markForCheck();
     });
     this.loadComplaints();
+    this.loadStats();
   }
 
   ngOnDestroy(): void {
@@ -134,6 +148,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
           this.pagedCases = res.data.records;
           this.totalItems = res.data.totalCount;
           this.noDataMessage = 'No complaints found.';
+          this.computePageStats(res.data.records);
         } else {
           this.pagedCases = [];
           this.totalItems = 0;
@@ -150,6 +165,32 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  loadStats(): void {
+    forkJoin({
+      total: this.complaintService.getComplaints(0, 1),
+      open: this.complaintService.searchComplaints({ status: 'OPEN', page: 0, size: 1 }),
+      inProgress: this.complaintService.searchComplaints({ status: 'IN_PROGRESS', page: 0, size: 1 }),
+      resolved: this.complaintService.searchComplaints({ status: 'CLOSED', page: 0, size: 1 })
+    }).subscribe({
+      next: ({ total, open, inProgress, resolved }) => {
+        this.complaintStats.total = total.data?.totalCount ?? 0;
+        this.complaintStats.open = open.data?.totalCount ?? 0;
+        this.complaintStats.inProgress = inProgress.data?.totalCount ?? 0;
+        this.complaintStats.resolvedTotal = resolved.data?.totalCount ?? 0;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private computePageStats(records: Complaint[]): void {
+    const closed = records.filter(c => c.status === 'CLOSED' && c.actionAt && c.createdAt);
+    if (closed.length > 0) {
+      const avgMs = closed.reduce((sum, c) => sum + (new Date(c.actionAt!).getTime() - new Date(c.createdAt!).getTime()), 0) / closed.length;
+      this.complaintStats.avgResolutionHours = (avgMs / (1000 * 60 * 60)).toFixed(1);
+    }
+    this.complaintStats.slaBreaches = records.filter(c => c.priority === 'HIGH' && c.status !== 'CLOSED').length;
   }
 
   // Pagination Getters
@@ -410,5 +451,40 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
       case 'LOW': return 'priority-low';
       default: return '';
     }
+  }
+
+  getInitials(name: string): string {
+    if (!name) return '?';
+    return name.trim().split(/\s+/).slice(0, 2).map(n => n[0]?.toUpperCase() ?? '').join('');
+  }
+
+  getAvatarClass(name: string): string {
+    const classes = ['av-teal', 'av-indigo', 'av-amber', 'av-purple', 'av-slate', 'av-rose'];
+    if (!name) return classes[0];
+    const code = name.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+    return classes[code % classes.length];
+  }
+
+  getRelativeTime(date: string | undefined): string {
+    if (!date) return '';
+    const diff = Date.now() - new Date(date).getTime();
+    const days = Math.floor(diff / 86_400_000);
+    if (days === 0) return 'Today';
+    if (days === 1) return 'Yesterday';
+    if (days < 7) return `${days}d ago`;
+    return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  getSlaInfo(row: Complaint): { label: string; cssClass: string } {
+    if (row.status === 'CLOSED') return { label: 'On time', cssClass: 'sla-ontime' };
+    if (!row.createdAt) return { label: '—', cssClass: '' };
+    const slaHours: Record<string, number> = { HIGH: 4, MEDIUM: 24, LOW: 72 };
+    const hours = slaHours[row.priority] ?? 24;
+    const remaining = new Date(row.createdAt).getTime() + hours * 3_600_000 - Date.now();
+    if (remaining <= 0) return { label: 'Overdue', cssClass: 'sla-overdue' };
+    const h = Math.floor(remaining / 3_600_000);
+    const d = Math.floor(h / 24);
+    if (d >= 1) return { label: `${d}d left`, cssClass: 'sla-ok' };
+    return { label: `${h}h left`, cssClass: h <= 4 ? 'sla-urgent' : 'sla-ok' };
   }
 }
