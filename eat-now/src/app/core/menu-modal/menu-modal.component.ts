@@ -1,5 +1,5 @@
-import { Component, ElementRef, ViewChild, OnInit, Inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { Component, ElementRef, ViewChild, OnInit, Inject, ChangeDetectionStrategy, ChangeDetectorRef, TemplateRef } from '@angular/core';
+import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { MealTypeService, MealType } from '../menu/services/meal-type.service';
 import { ApiService } from '../../common-library/services/api.service';
@@ -53,6 +53,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 })
 export class MenuModalComponent implements OnInit {
   @ViewChild('itemImageInput') itemImageInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('mealConfigTemplate') mealConfigTemplate!: TemplateRef<any>;
+  mealConfigDialogRef: any = null;
 
   // Item type options for template
   readonly itemTypeOptions: { value: ItemType; label: string; icon: string; colorClass: string }[] = [
@@ -87,7 +89,8 @@ export class MenuModalComponent implements OnInit {
     private mealTypeService: MealTypeService,
     private apiService: ApiService,
     private fileService: FileService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private dialog: MatDialog
   ) {
     if (data && data.menu) {
       this.menu = { ...data.menu };
@@ -152,6 +155,17 @@ export class MenuModalComponent implements OnInit {
   openMealTypeConfig(): void {
     this.showMealConfig = true;
     this.loadMealTypes();
+
+    this.mealConfigDialogRef = this.dialog.open(this.mealConfigTemplate, {
+      panelClass: 'meal-config-dialog-panel',
+      backdropClass: 'meal-config-backdrop',
+      disableClose: false,
+      autoFocus: false
+    });
+
+    this.mealConfigDialogRef.afterClosed().subscribe(() => {
+      this.closeConfig();
+    });
   }
 
   onDropdownOpened(opened: boolean): void {
@@ -162,7 +176,13 @@ export class MenuModalComponent implements OnInit {
 
   closeConfig(): void {
     this.showMealConfig = false;
+    if (this.mealConfigDialogRef) {
+      const ref = this.mealConfigDialogRef;
+      this.mealConfigDialogRef = null;
+      ref.close();
+    }
     this.resetMealForm();
+    this.cdr.markForCheck();
   }
 
   closeConfigWithSave(): void {
@@ -230,6 +250,7 @@ export class MenuModalComponent implements OnInit {
             }
             this.resetMealForm();
             this.apiService.openSnackBar('Meal type updated successfully', 'SUCCESS');
+            this.closeConfig();
           }
           this.cdr.markForCheck();
         },
@@ -246,6 +267,7 @@ export class MenuModalComponent implements OnInit {
             this.menu.mealTypeId = res.data.id; // Auto-select the newly created meal type
             this.resetMealForm();
             this.apiService.openSnackBar('Meal type added successfully', 'SUCCESS');
+            this.closeConfig();
           }
           this.cdr.markForCheck();
         },

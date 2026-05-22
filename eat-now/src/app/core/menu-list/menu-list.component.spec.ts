@@ -5,6 +5,8 @@ import { MenuItemService } from '../menu/services/menu-item.service';
 import { MealTypeService } from '../menu/services/meal-type.service';
 import { ApiService } from '../../common-library/services/api.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import { BranchService } from '../../common-library/services/branch.service';
+import { PreferenceService } from '../../common-library/services/preference.service';
 import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
@@ -15,11 +17,15 @@ describe('MenuListComponent', () => {
   let hostelMenuServiceSpy: jasmine.SpyObj<HostelMenuService>;
   let menuItemServiceSpy: jasmine.SpyObj<MenuItemService>;
   let mealTypeServiceSpy: jasmine.SpyObj<MealTypeService>;
+  let branchServiceSpy: jasmine.SpyObj<BranchService>;
+  let preferenceServiceSpy: jasmine.SpyObj<PreferenceService>;
 
   beforeEach(async () => {
     hostelMenuServiceSpy = jasmine.createSpyObj('HostelMenuService', ['listMenu', 'createMenu', 'updateMenu', 'deleteMenu']);
     menuItemServiceSpy = jasmine.createSpyObj('MenuItemService', ['listMenuItem']);
     mealTypeServiceSpy = jasmine.createSpyObj('MealTypeService', ['listMealType']);
+    branchServiceSpy = jasmine.createSpyObj('BranchService', ['getAllBranches', 'listBranch']);
+    preferenceServiceSpy = jasmine.createSpyObj('PreferenceService', ['getChildId', 'getClientId']);
     const apiSpy = jasmine.createSpyObj('ApiService', ['openSnackBar']);
     const confirmSpy = jasmine.createSpyObj('ConfirmService', ['confirmDelete']);
 
@@ -32,6 +38,16 @@ describe('MenuListComponent', () => {
     mealTypeServiceSpy.listMealType.and.returnValue(of({
       success: true, data: { records: [], totalCount: 0 }, message: ''
     }));
+    preferenceServiceSpy.getChildId.and.returnValue('branch-1');
+    preferenceServiceSpy.getClientId.and.returnValue('client-1');
+    branchServiceSpy.getAllBranches.and.returnValue(of({
+      success: true,
+      data: {
+        records: [
+          { id: 'branch-1', childId: 'branch-1', branchName: 'Test Branch' }
+        ]
+      }
+    }));
 
     await TestBed.configureTestingModule({
       imports: [MenuListComponent, NoopAnimationsModule],
@@ -41,6 +57,8 @@ describe('MenuListComponent', () => {
         { provide: MealTypeService, useValue: mealTypeServiceSpy },
         { provide: ApiService, useValue: apiSpy },
         { provide: ConfirmService, useValue: confirmSpy },
+        { provide: BranchService, useValue: branchServiceSpy },
+        { provide: PreferenceService, useValue: preferenceServiceSpy },
         ChangeDetectorRef
       ],
       schemas: [NO_ERRORS_SCHEMA]

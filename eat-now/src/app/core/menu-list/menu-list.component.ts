@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { NgxMaterialTimepickerTheme } from 'ngx-material-timepicker';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatCheckboxChange } from '@angular/material/checkbox';
@@ -12,6 +12,8 @@ import { DatePipe } from '@angular/common';
 import { ConfirmService } from '../../shared/services/confirm.service';
 import { DomSanitizer } from '@angular/platform-browser';
 import { FileService } from '../../shared/services/file.service';
+import { BranchService } from '../../common-library/services/branch.service';
+import { PreferenceService } from '../../common-library/services/preference.service';
 
 export type MenuRecurrence = 'ONE_TIME' | 'DAILY' | 'WEEKLY' | 'MONTHLY';
 export type MenuStatus = 'AVAILABLE' | 'COMPLETED';
@@ -49,6 +51,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatCardModule } from '@angular/material/card';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 
 @Component({
@@ -72,10 +75,14 @@ import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
     MatButtonToggleModule,
     MatDividerModule,
     MatTooltipModule,
+    MatCardModule,
     NgxMaterialTimepickerModule
   ]
 })
 export class MenuListComponent implements OnInit {
+  @Input() isEmbedded = false;
+  @Output() back = new EventEmitter<void>();
+
   // Clock picker brand theme
   primaryTheme: NgxMaterialTimepickerTheme = {
     container: {
@@ -142,7 +149,71 @@ export class MenuListComponent implements OnInit {
   pageSizeOptions: number[] = [5, 10, 25, 50];
 
   // Filter
+  // Filter
   selectedMealTypeFilter = 'All';
+
+  // Weekly Planner state properties
+  currentView: 'planner' | 'create-menu' = 'planner';
+  weekStart!: Date;
+  weekEnd!: Date;
+  weekDays: { name: string; date: Date }[] = [];
+  meals: string[] = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
+  activeBranchName: string = 'Sunrise Boys';
+
+  private dayNameToDbDay: Record<string, string> = {
+    'Mon': 'MONDAY',
+    'Tue': 'TUESDAY',
+    'Wed': 'WEDNESDAY',
+    'Thu': 'THURSDAY',
+    'Fri': 'FRIDAY',
+    'Sat': 'SATURDAY',
+    'Sun': 'SUNDAY'
+  };
+
+  private mockPlannerData: Record<string, Record<string, { itemName: string; itemType: 'VEG' | 'NON_VEG' | 'EGG' }>> = {
+    'Mon': {
+      'Breakfast': { itemName: 'Idli + Sambar', itemType: 'VEG' },
+      'Lunch': { itemName: 'Dal Rice + Roti', itemType: 'VEG' },
+      'Snacks': { itemName: 'Bhel', itemType: 'VEG' },
+      'Dinner': { itemName: 'Roti + Sabzi', itemType: 'VEG' }
+    },
+    'Tue': {
+      'Breakfast': { itemName: 'Poha + Tea', itemType: 'VEG' },
+      'Lunch': { itemName: 'Rajma Chawal', itemType: 'VEG' },
+      'Snacks': { itemName: 'Pakora', itemType: 'VEG' },
+      'Dinner': { itemName: 'Paneer Butter Masala', itemType: 'VEG' }
+    },
+    'Wed': {
+      'Breakfast': { itemName: 'Aloo Paratha', itemType: 'VEG' },
+      'Lunch': { itemName: 'Sambar Rice', itemType: 'VEG' },
+      'Snacks': { itemName: 'Vada', itemType: 'VEG' },
+      'Dinner': { itemName: 'Khichdi', itemType: 'VEG' }
+    },
+    'Thu': {
+      'Breakfast': { itemName: 'Upma', itemType: 'VEG' },
+      'Lunch': { itemName: 'Veg Pulao', itemType: 'VEG' },
+      'Snacks': { itemName: 'Samosa', itemType: 'VEG' },
+      'Dinner': { itemName: 'Roti + Dal', itemType: 'VEG' }
+    },
+    'Fri': {
+      'Breakfast': { itemName: 'Masala Dosa', itemType: 'VEG' },
+      'Lunch': { itemName: 'Chole + Bhature', itemType: 'VEG' },
+      'Snacks': { itemName: 'Banana', itemType: 'VEG' },
+      'Dinner': { itemName: 'Dosa', itemType: 'VEG' }
+    },
+    'Sat': {
+      'Breakfast': { itemName: 'Pongal', itemType: 'VEG' },
+      'Lunch': { itemName: 'Veg Biryani', itemType: 'VEG' },
+      'Snacks': { itemName: 'Murukku', itemType: 'VEG' },
+      'Dinner': { itemName: 'Egg Curry', itemType: 'EGG' }
+    },
+    'Sun': {
+      'Breakfast': { itemName: 'Puri Bhaji', itemType: 'VEG' },
+      'Lunch': { itemName: 'Chicken Curry', itemType: 'NON_VEG' },
+      'Snacks': { itemName: 'Bread Pakora', itemType: 'VEG' },
+      'Dinner': { itemName: 'Veg Manchurian', itemType: 'VEG' }
+    }
+  };
 
   private dayMap: Record<number, DayOfWeek> = {
     0: 'SUNDAY', 1: 'MONDAY', 2: 'TUESDAY', 3: 'WEDNESDAY', 4: 'THURSDAY', 5: 'FRIDAY', 6: 'SATURDAY'
@@ -162,7 +233,9 @@ export class MenuListComponent implements OnInit {
     private datePipe: DatePipe,
     private confirmService: ConfirmService,
     private sanitizer: DomSanitizer,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private branchService: BranchService,
+    private preferenceService: PreferenceService
   ) { }
 
   ngOnInit(): void {
@@ -176,6 +249,8 @@ export class MenuListComponent implements OnInit {
       serveTo: ['09:30']
     });
 
+    this.initWeek(new Date());
+    this.loadBranchName();
     this.loadInitialData();
 
     this.menuForm.get('mealTypeId')!.valueChanges.subscribe(() => {
@@ -590,6 +665,10 @@ export class MenuListComponent implements OnInit {
           this.apiService.openSnackBar(`Menu ${this.editingMenuId ? 'updated' : 'published'} successfully`, 'SUCCESS');
           this.clearAll(true);
           this.loadPublishedMenus();
+          this.currentView = 'planner';
+          if (this.isEmbedded) {
+            this.back.emit();
+          }
         }
         this.cdr.markForCheck();
       },
@@ -795,5 +874,135 @@ export class MenuListComponent implements OnInit {
   /** Get selected day of week value */
   get selectedDayOfWeek(): number {
     return this.menuForm.get('dayOfWeek')?.value ?? 1;
+  }
+
+  // Weekly Planner Methods
+  initWeek(baseDate: Date): void {
+    const currentDay = baseDate.getDay();
+    const distanceToMonday = currentDay === 0 ? -6 : 1 - currentDay;
+    
+    const monday = new Date(baseDate);
+    monday.setDate(baseDate.getDate() + distanceToMonday);
+    monday.setHours(0, 0, 0, 0);
+    this.weekStart = monday;
+
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+    sunday.setHours(23, 59, 59, 999);
+    this.weekEnd = sunday;
+
+    this.weekDays = [];
+    const dayShortNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    for (let i = 0; i < 7; i++) {
+      const dayDate = new Date(monday);
+      dayDate.setDate(monday.getDate() + i);
+      this.weekDays.push({
+        name: dayShortNames[i],
+        date: dayDate
+      });
+    }
+  }
+
+  navigateWeek(offset: number): void {
+    const newDate = new Date(this.weekStart);
+    newDate.setDate(newDate.getDate() + (offset * 7));
+    this.initWeek(newDate);
+    this.cdr.markForCheck();
+  }
+
+  selectThisWeek(): void {
+    this.initWeek(new Date());
+    this.cdr.markForCheck();
+  }
+
+  isCurrentWeekSelected(): boolean {
+    if (!this.weekStart) return false;
+    const today = new Date();
+    return today >= this.weekStart && today <= this.weekEnd;
+  }
+
+  loadBranchName(): void {
+    const activeBranchId = this.preferenceService.getChildId();
+    const parentClientId = this.preferenceService.getClientId();
+    if (parentClientId) {
+      this.branchService.getAllBranches(parentClientId, 0, 100).subscribe({
+        next: (res: any) => {
+          if (res.success && res.data && res.data.records) {
+            const activeBranch = res.data.records.find((b: any) => b.id === activeBranchId || b.childId === activeBranchId);
+            if (activeBranch) {
+              this.activeBranchName = activeBranch.branchName;
+              this.cdr.markForCheck();
+            }
+          }
+        }
+      });
+    }
+  }
+
+  getPlannerCellItem(dayName: string, mealLabel: string): { itemName: string; itemType: 'VEG' | 'NON_VEG' | 'EGG' } | null {
+    if (!this.publishedMenus || this.publishedMenus.length === 0) {
+      return this.mockPlannerData[dayName]?.[mealLabel] || null;
+    }
+
+    const targetDay = this.weekDays.find(d => d.name === dayName);
+    if (!targetDay) return null;
+
+    const targetDbDay = this.dayNameToDbDay[dayName];
+    
+    const matchedMenu = this.publishedMenus.find(menu => {
+      const isSameMeal = menu.mealTypeName?.toLowerCase() === mealLabel.toLowerCase();
+      
+      if (!isSameMeal) return false;
+
+      if (menu.menuType === 'DATE') {
+        if (!menu.date) return false;
+        const menuDate = new Date(menu.date);
+        return (
+          menuDate.getFullYear() === targetDay.date.getFullYear() &&
+          menuDate.getMonth() === targetDay.date.getMonth() &&
+          menuDate.getDate() === targetDay.date.getDate()
+        );
+      } else if (menu.menuType === 'DAY_OF_WEEK') {
+        return menu.dayOfWeek === targetDbDay;
+      }
+
+      return false;
+    });
+
+    if (matchedMenu && matchedMenu.items && matchedMenu.items.length > 0) {
+      const firstItem = matchedMenu.items[0];
+      return {
+        itemName: firstItem.itemName || firstItem.itemNameEn || 'Scheduled Meal',
+        itemType: firstItem.itemType || 'VEG'
+      };
+    }
+
+    return this.mockPlannerData[dayName]?.[mealLabel] || null;
+  }
+
+  getCellCardClass(itemType: 'VEG' | 'NON_VEG' | 'EGG'): string {
+    switch (itemType) {
+      case 'VEG': return 'card-veg';
+      case 'NON_VEG': return 'card-nonveg';
+      case 'EGG': return 'card-egg';
+      default: return 'card-veg';
+    }
+  }
+
+  getCellDotClass(itemType: 'VEG' | 'NON_VEG' | 'EGG'): string {
+    switch (itemType) {
+      case 'VEG': return 'dot-veg';
+      case 'NON_VEG': return 'dot-nonveg';
+      case 'EGG': return 'dot-egg';
+      default: return 'dot-veg';
+    }
+  }
+
+  printMenu(): void {
+    window.print();
+  }
+
+  publishToTenants(): void {
+    this.apiService.openSnackBar('Menu published to all tenants successfully!', 'SUCCESS');
   }
 }

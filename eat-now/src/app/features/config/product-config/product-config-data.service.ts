@@ -8,7 +8,9 @@ import { BedsService } from '../../../shared/services/beds.service';
 import { ComplaintTypeService } from '../../../shared/services/complaint-type.service';
 import { RoomConfigService } from '../../../shared/services/room-config.service';
 import { ApiService } from '../../../common-library/services/api.service';
-import { Floor, RoomType, Amenity, Room, ComplaintType } from '../../../common-library/model';
+import { Floor, RoomType, Amenity, ComplaintType } from '../../../common-library/model';
+import { MealTypeService } from '../../../core/menu/services/meal-type.service';
+import { MenuItemService, MenuItemRequest } from '../../../core/menu/services/menu-item.service';
 
 export interface SectionPage { page: number; size: number; query: string; }
 
@@ -23,6 +25,8 @@ export class ProductConfigDataService {
         private bedsService: BedsService,
         private complaintTypeService: ComplaintTypeService,
         private roomConfigService: RoomConfigService,
+        private mealTypeService: MealTypeService,
+        private menuItemService: MenuItemService,
         public apiService: ApiService
     ) {}
 
@@ -64,6 +68,12 @@ export class ProductConfigDataService {
             : this.bedsService.getAllBeds(p.page, p.size);
     }
 
+    loadMealTypes(p: SectionPage): Observable<any> {
+        return p.query.trim()
+            ? this.mealTypeService.searchMealType({ name: p.query }, p.page, p.size)
+            : this.mealTypeService.listMealType(p.page, p.size);
+    }
+
     loadDropdowns(): { floors$: Observable<any>; roomTypes$: Observable<any>; amenities$: Observable<any> } {
         return {
             floors$:    this.floorService.getFloors(0, 100),
@@ -94,6 +104,18 @@ export class ProductConfigDataService {
         return isEdit ? this.roomApiService.updateRoom(data) : this.roomApiService.createRoom(data);
     }
 
+    saveMealType(data: any, isEdit: boolean): Observable<any> {
+        return isEdit ? this.mealTypeService.updateMealType(data) : this.mealTypeService.saveMealType(data);
+    }
+
+    loadMenuItems(p: SectionPage): Observable<any> {
+        return this.menuItemService.listMenuItem(p.page, p.size, p.query);
+    }
+
+    saveMenuItem(data: MenuItemRequest, isEdit: boolean): Observable<any> {
+        return isEdit ? this.menuItemService.updateMenuItem(data) : this.menuItemService.saveMenuItem(data);
+    }
+
     // ─── Delete ───────────────────────────────────────────────────────────────
 
     deleteBySection(sectionId: string, itemId: string): Observable<any> | null {
@@ -119,6 +141,7 @@ export class ProductConfigDataService {
             'maintenance-category': 'maintenanceCategories',
             'expenses-category':    'expenseCategories',
             'room-management':      'rooms_detailed_list',
+            'meal-type-management': 'mealTypes_detailed'
         };
         const key = keyMap[sectionId];
         if (key) localStorage.setItem(key, JSON.stringify(data));

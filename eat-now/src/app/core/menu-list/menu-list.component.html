@@ -1,4 +1,118 @@
-<div class="hostel-menu-page page-container">
+<div class="page-container-wrapper" *ngIf="currentView === 'planner'">
+  <div class="page-container pt-3 px-3">
+    <!-- Heading Card -->
+    <mat-card class="heading-card mess-planner-header mb-4">
+      <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3 py-3">
+        <div class="d-flex align-items-center gap-3">
+          <button *ngIf="isEmbedded" mat-icon-button type="button" (click)="back.emit()" class="me-2" style="background: transparent; border: none; color: var(--text-color); min-width: unset; width: 36px; height: 36px; padding: 0;">
+            <mat-icon style="font-size: 20px; width: 20px; height: 20px; line-height: 20px;">arrow_back</mat-icon>
+          </button>
+          <div class="heading-avatar">
+            <span>O</span>
+          </div>
+          <div class="heading-content">
+            <h1 class="heading-title mb-1">Mess menu planner</h1>
+            <p class="heading-subtitle mb-0">
+              Week of {{ weekStart | date:'dd MMM' }} - {{ weekEnd | date:'dd MMM' }} · {{ activeBranchName }}
+            </p>
+          </div>
+        </div>
+        <div class="heading-actions d-flex align-items-center gap-2">
+          <button mat-stroked-button class="btn-print" (click)="printMenu()">
+            <i class="bi bi-printer me-2"></i> Print
+          </button>
+          <button mat-flat-button class="btn-publish-tenants" (click)="publishToTenants()">
+            <i class="bi bi-volume-up me-2"></i> Publish to tenants
+          </button>
+          <button mat-flat-button class="btn-create-menu" (click)="currentView = 'create-menu'">
+            <i class="bi bi-plus-lg me-2"></i> Create menu
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Controls & Legend Row -->
+    <div class="planner-controls-row d-flex align-items-center justify-content-between flex-wrap mb-4 gap-3">
+      <!-- Week Selector -->
+      <div class="week-selector-group d-flex align-items-center bg-white p-1 rounded-3 border">
+        <button mat-button class="btn-week-nav" (click)="navigateWeek(-1)">
+          &lt; Last week
+        </button>
+        <button mat-button class="btn-week-nav btn-this-week mx-1" [class.active]="isCurrentWeekSelected()" (click)="selectThisWeek()">
+          This week
+        </button>
+        <button mat-button class="btn-week-nav" (click)="navigateWeek(1)">
+          Next week &gt;
+        </button>
+      </div>
+
+      <!-- Legend -->
+      <div class="legend-group d-flex align-items-center gap-3 bg-white px-3 py-2 rounded-3 border">
+        <span class="legend-item"><span class="legend-dot dot-veg"></span> Veg</span>
+        <span class="legend-item"><span class="legend-dot dot-nonveg"></span> Non-Veg</span>
+        <span class="legend-item"><span class="legend-dot dot-egg"></span> Egg</span>
+      </div>
+    </div>
+
+    <!-- Weekly Planner Grid -->
+    <div class="planner-grid-wrapper mat-elevation-z1">
+      <div class="planner-grid-table-container">
+        <table class="planner-grid-table w-100">
+          <thead>
+            <tr>
+              <th class="cell-meal-header"></th>
+              <th *ngFor="let day of weekDays" class="cell-day-header text-center">
+                <div class="day-label">{{ day.name }}</div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let meal of meals">
+              <td class="cell-meal-label font-weight-bold">{{ meal }}</td>
+              <td *ngFor="let day of weekDays" class="cell-planner-card">
+                <div *ngIf="getPlannerCellItem(day.name, meal) as cellItem; else emptyCell" 
+                     class="meal-item-card" 
+                     [ngClass]="getCellCardClass(cellItem.itemType)">
+                  <span class="card-dot" [ngClass]="getCellDotClass(cellItem.itemType)"></span>
+                  <div class="meal-item-name" [title]="cellItem.itemName">{{ cellItem.itemName }}</div>
+                </div>
+                <ng-template #emptyCell>
+                  <div class="meal-item-card cell-empty">
+                    <span class="empty-text">-</span>
+                  </div>
+                </ng-template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Footer Stats Row -->
+    <div class="planner-footer-stats mt-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="stat-item d-flex align-items-center">
+        <span class="stat-label">Est. consumption:</span>
+        <span class="stat-value">186 plates &times; 28 meals = 5,208 plates</span>
+      </div>
+      <div class="stat-item d-flex align-items-center">
+        <span class="stat-label">Budget:</span>
+        <span class="stat-value">₹2.14 L · ₹41/plate</span>
+      </div>
+      <div class="stat-item d-flex align-items-center">
+        <span class="stat-label">RSVP rate:</span>
+        <span class="stat-value text-teal font-weight-bold">78% · 32 unconfirmed</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hostel-menu-page page-container" *ngIf="currentView === 'create-menu'">
+    <div class="back-navigation mb-3">
+        <button mat-button color="primary" class="d-inline-flex align-items-center gap-1" (click)="currentView = 'planner'">
+            <mat-icon>arrow_back</mat-icon>
+            <span class="f-14-m">Back to Mess Menu Planner</span>
+        </button>
+    </div>
     <!-- HEADER -->
     <div class="header-card">
         <div class="page-header">

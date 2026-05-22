@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -6,6 +6,10 @@ import { Floor, RoomType, Amenity, ComplaintType, Room } from '../../../common-l
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { RoomService } from '../../../shared/services/room.service';
 import { ProductConfigDataService } from './product-config-data.service';
+import { MealType, MealTypeService } from '../../../core/menu/services/meal-type.service';
+import { FileService } from '../../../shared/services/file.service';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { firstValueFrom } from 'rxjs';
 import {
     SearchFilterDialogComponent,
     SearchFilterDialogData,
@@ -21,6 +25,9 @@ interface ConfigItem { id: string; name: string; description?: string; extra?: a
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProductConfigComponent implements OnInit {
+    @ViewChild('menuItemImageInput') menuItemImageInput!: ElementRef<HTMLInputElement>;
+    @ViewChild('mealConfigTemplate') mealConfigTemplate!: any;
+    mealConfigDialogRef: any = null;
 
     // ─── UI state ─────────────────────────────────────────────────────────────
     activeSection = 'rooms';
@@ -43,7 +50,7 @@ export class ProductConfigComponent implements OnInit {
     masterData: Record<string, ConfigItem[]> = {
         'floors-management': [], 'room-type-management': [], 'beds-management': [],
         'amenities-management': [], 'complaints-category': [], 'maintenance-category': [],
-        'expenses-category': [], 'room-management': []
+        'expenses-category': [], 'room-management': [], 'meal-type-management': []
     };
     pagedData: ConfigItem[] = [];
 
@@ -71,6 +78,22 @@ export class ProductConfigComponent implements OnInit {
     selectedRoomTypeId: string | null = null;
     roomsList: any[] = [];
 
+    // ─── Menu item fields ─────────────────────────────────────────────────────
+    availableMealTypes: MealType[] = [];
+    menuImagePreviewUrl: SafeUrl | null = null;
+    menuImageFile: File | undefined;
+    showMealConfig = false;
+    newMealTypeName = '';
+    newMealDescription = '';
+    editingMealId: string | null = null;
+    isLoadingMealTypes = false;
+
+    readonly itemTypeOptions: { value: 'VEG' | 'NON_VEG' | 'EGG'; label: string; icon: string; colorClass: string }[] = [
+        { value: 'VEG',     label: 'Veg',     icon: 'bi-circle-fill', colorClass: 'text-success' },
+        { value: 'NON_VEG', label: 'Non-Veg', icon: 'bi-circle-fill', colorClass: 'text-danger'  },
+        { value: 'EGG',     label: 'Egg',     icon: 'bi-egg-fill',    colorClass: 'text-warning'  }
+    ];
+
     // ─── Password visibility ──────────────────────────────────────────────────
     showWiFiPassword = false;
     showRoomWiFiPassword = false;
@@ -87,6 +110,13 @@ export class ProductConfigComponent implements OnInit {
                 { id: 'beds-management',      label: 'Beds',         icon: 'bed',            theme: 'warning' },
                 { id: 'amenities-management', label: 'Amenities',    icon: 'bi-stars',       theme: 'error' },
                 { id: 'room-management',      label: 'Room Details', icon: 'bi-door-closed', theme: 'secondary' }
+            ]
+        },
+        {
+            id: 'menu-config', title: 'Menu Configuration', icon: 'restaurant',
+            description: 'Manage meal types and mess configuration.',
+            items: [
+                { id: 'meal-type-management', label: 'Meal Types', icon: 'restaurant_menu', theme: 'success' }
             ]
         },
         {
@@ -111,7 +141,10 @@ export class ProductConfigComponent implements OnInit {
         private confirmService: ConfirmService,
         private dialog: MatDialog,
         private cdr: ChangeDetectorRef,
-        private roomService: RoomService
+        private roomService: RoomService,
+        private mealTypeService: MealTypeService,
+        private fileService: FileService,
+        private sanitizer: DomSanitizer
     ) {}
 
     ngOnInit(): void {
@@ -133,7 +166,9 @@ export class ProductConfigComponent implements OnInit {
             monthlyRent: [''], securityDeposit: [''],
             status: ['Available'], amenities: [[]],
             wifiSSID: [''], wifiPassword: [''],
-            wifiZones: this.fb.array([]), wifiZoneId: ['']
+            wifiZones: this.fb.array([]), wifiZoneId: [''],
+            // Menu item fields
+            itemName: [''], mealTypeId: [''], itemType: [''], isAvailable: [null], imageUrl: ['']
         });
     }
 
@@ -161,7 +196,10 @@ export class ProductConfigComponent implements OnInit {
         this.isEditMode = false;
         this.editingId = null;
         this.wifiZonesControls.clear();
-        this.quickAddForm.patchValue({ extra: '', status: 'Available', amenities: [], wifiZoneId: '' });
+        this.quickAddForm.patchValue({ extra: '', status: 'Available', amenities: [], wifiZoneId: '', isAvailable: null, itemType: '', mealTypeId: '', itemName: '', imageUrl: '' });
+        this.menuImagePreviewUrl = null;
+        this.menuImageFile = undefined;
+        if (this.menuItemImageInput) this.menuItemImageInput.nativeElement.value = '';
         this.showForm = false;
     }
 
@@ -320,6 +358,13 @@ export class ProductConfigComponent implements OnInit {
             'complaints-category':  () => this.data.loadComplaintTypes(p),
             'room-management':      () => { this.data.loadDropdowns().floors$.subscribe(r => { if (r.success) this.floorsList = r.data.records; }); this.data.loadDropdowns().roomTypes$.subscribe(r => { if (r.success) this.roomTypesList = r.data.records; }); this.data.loadDropdowns().amenities$.subscribe(r => { if (r.success) this.amenityOptions = r.data.records; }); return this.data.loadRooms(p); },
             'beds-management':      () => this.data.loadBeds(p),
+            'meal-type-management': () => {
+                this.mealTypeService.listMealType(0, 100).subscribe(r => {
+                    if (r.success && r.data) this.availableMealTypes = r.data.records || [];
+                    this.cdr.markForCheck();
+                });
+                return this.data.loadMenuItems(p);
+            },
         };
 
         if (serverSections[itemId]) {
@@ -376,6 +421,7 @@ export class ProductConfigComponent implements OnInit {
             'complaints-category':  () => ({ id: r.id, name: r.name,        description: r.description, ...r }),
             'beds-management':      () => ({ id: r.id, name: r.bedNumber,   bedNumber: r.bedNumber, roomNumber: r.roomNumber, monthlyRent: r.monthlyRent, status: r.status, description: `Bed ${r.bedNumber} in Room ${r.roomNumber}`, ...r }),
             'room-management':      () => ({ id: r.id, name: r.roomNumber,  description: r.description, extra: r.beds, type: r.roomTypeName, floor: r.floorName, monthlyRent: r.monthlyRent, status: r.status, roomNumber: r.roomNumber, beds: r.beds, ...r }),
+            'meal-type-management': () => ({ id: r.id, name: r.itemNameEn, itemName: r.itemNameEn, description: r.descriptionEn, mealTypeId: r.mealTypeId, mealTypeName: this.availableMealTypes.find(t => t.id === r.mealTypeId)?.name || '', itemType: r.itemType, isAvailable: r.available, imageUrl: r.imageUrl, ...r }),
         };
         return maps[sectionId] ? maps[sectionId]() : { id: r.id, name: r.name, ...r };
     }
@@ -472,7 +518,7 @@ export class ProductConfigComponent implements OnInit {
 
     updatePagedData(): void {
         if (!this.selectedSubItem) { this.pagedData = []; return; }
-        const serverSide = ['floors-management','room-type-management','amenities-management','complaints-category','room-management','beds-management'];
+        const serverSide = ['floors-management','room-type-management','amenities-management','complaints-category','room-management','beds-management','meal-type-management'];
         if (serverSide.includes(this.selectedSubItem)) {
             this.pagedData = this.masterData[this.selectedSubItem];
         } else {
@@ -485,7 +531,7 @@ export class ProductConfigComponent implements OnInit {
         if (this.selectedSubItem === 'beds-management') {
             return this.floorLayouts.reduce((acc, curr) => acc + (curr.bedsCount || 0), 0);
         }
-        const serverSide = ['floors-management','room-type-management','amenities-management','complaints-category','room-management','beds-management'];
+        const serverSide = ['floors-management','room-type-management','amenities-management','complaints-category','room-management','beds-management','meal-type-management'];
         return serverSide.includes(this.selectedSubItem!) ? this.serverSideTotal : (this.masterData[this.selectedSubItem!]?.length ?? 0);
     }
     get totalPages(): number { return Math.max(1, Math.ceil(this.totalItems / this.pageSize)); }
@@ -501,6 +547,11 @@ export class ProductConfigComponent implements OnInit {
         this.showForm = true;
         if (this.selectedSubItem === 'room-management') {
             this.quickAddForm.patchValue({ roomNumber: item.roomNumber, floor: item.floorId, type: item.roomTypeId, beds: item.beds, monthlyRent: item.monthlyRent, securityDeposit: item.securityDeposit, status: item.status, amenities: item.amenityIds || [], description: item.description, wifiSSID: item.wifiSSID || '', wifiPassword: item.wifiPassword || '', wifiZoneId: item.wifiZoneId || '' });
+        } else if (this.selectedSubItem === 'meal-type-management') {
+            this.quickAddForm.patchValue({ itemName: item.itemName, description: item.description, mealTypeId: item.mealTypeId, itemType: item.itemType, isAvailable: item.isAvailable, imageUrl: item.imageUrl || '' });
+            this.menuImagePreviewUrl = null;
+            this.menuImageFile = undefined;
+            if (item.imageUrl) this.loadMenuImagePreview(item.imageUrl);
         } else {
             this.quickAddForm.patchValue({ name: item.name, description: item.description, extra: item.extra, wifiSSID: item.wifiSSID || '', wifiPassword: item.wifiPassword || '', wifiZoneId: item.wifiZoneId || '' });
             if (this.selectedSubItem === 'floors-management') {
@@ -539,8 +590,14 @@ export class ProductConfigComponent implements OnInit {
 
     // ─── Save ─────────────────────────────────────────────────────────────────
 
-    onSave(): void {
+    async onSave(): Promise<void> {
         if (!this.quickAddForm.valid || !this.selectedSubItem) return;
+
+        if (this.selectedSubItem === 'meal-type-management') {
+            await this.saveMenuItemWithImage();
+            return;
+        }
+
         const v = this.quickAddForm.getRawValue();
         const id = this.isEditMode && this.editingId ? this.editingId : undefined;
 
@@ -665,24 +722,207 @@ export class ProductConfigComponent implements OnInit {
     get currentSubItemLabel(): string { return this.currentSubItem?.label ?? 'Item'; }
     get currentSubItemIcon(): string  { return this.currentSubItem?.icon  ?? 'bi-stack'; }
 
+    get isMenuItemFormValid(): boolean {
+        const v = this.quickAddForm.value;
+        return !!(v.itemName?.trim() && v.mealTypeId && v.itemType && v.isAvailable !== null);
+    }
+
+    // ─── Menu item image handling ─────────────────────────────────────────────
+
+    onMenuImageSelected(event: Event): void {
+        const file = (event.target as HTMLInputElement).files?.[0];
+        if (file && file.type.startsWith('image/') && file.size <= 2 * 1024 * 1024) {
+            this.menuImageFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                if (e.target?.result) {
+                    this.menuImagePreviewUrl = this.sanitizer.bypassSecurityTrustUrl(e.target.result as string);
+                }
+                this.cdr.markForCheck();
+            };
+            reader.readAsDataURL(file);
+        } else if (file) {
+            this.data.apiService.openSnackBar('Please select a valid image under 2MB', 'ERROR');
+        }
+    }
+
+    removeMenuImage(): void {
+        this.menuImageFile = undefined;
+        this.quickAddForm.patchValue({ imageUrl: '' });
+        this.menuImagePreviewUrl = null;
+        if (this.menuItemImageInput) this.menuItemImageInput.nativeElement.value = '';
+    }
+
+    async loadMenuImagePreview(filename: string): Promise<void> {
+        if (!filename || filename.startsWith('data:') || filename.startsWith('blob:') || filename.startsWith('http')) {
+            this.menuImagePreviewUrl = filename;
+            this.cdr.markForCheck();
+            return;
+        }
+        try {
+            const res = await firstValueFrom(this.fileService.downloadFile(filename));
+            if (res?.success && res.data?.content) {
+                this.menuImagePreviewUrl = `data:image/png;base64,${res.data.content}`;
+            }
+        } catch { }
+        this.cdr.markForCheck();
+    }
+
+    async saveMenuItemWithImage(): Promise<void> {
+        const v = this.quickAddForm.getRawValue();
+        const id = this.isEditMode && this.editingId ? this.editingId : undefined;
+        this.isLoading = true;
+
+        let imageUrl = v.imageUrl || '';
+        if (this.menuImageFile) {
+            try {
+                const uploadRes = await firstValueFrom(this.fileService.uploadFiles([this.menuImageFile]));
+                if (uploadRes?.success && uploadRes.data?.length > 0) imageUrl = uploadRes.data[0];
+            } catch { }
+        }
+
+        this.data.saveMenuItem({ id, itemNameEn: v.itemName, descriptionEn: v.description, mealTypeId: v.mealTypeId, itemType: v.itemType, imageUrl }, !!id).subscribe({
+            next: (res: any) => {
+                this.isLoading = false;
+                this.data.apiService.openSnackBar(res.success ? (res.message || 'Saved') : (res.message || 'Failed'), res.success ? 'SUCCESS' : 'ERROR');
+                if (res.success) { this.fetchSection(this.selectedSubItem!); this.resetForm(); }
+                this.cdr.markForCheck();
+            },
+            error: (err: any) => {
+                this.isLoading = false;
+                this.data.apiService.openSnackBar(err.error?.message || 'Error saving', 'ERROR');
+                this.cdr.markForCheck();
+            }
+        });
+    }
+
+    // ─── Meal type config overlay ─────────────────────────────────────────────
+
+    openMealTypeConfig(): void {
+        this.showMealConfig = true;
+        this.isLoadingMealTypes = true;
+        this.mealTypeService.listMealType(0, 100).subscribe({
+            next: (res) => {
+                if (res.success && res.data) this.availableMealTypes = res.data.records || [];
+                this.isLoadingMealTypes = false;
+                this.cdr.markForCheck();
+            },
+            error: () => { this.isLoadingMealTypes = false; this.cdr.markForCheck(); }
+        });
+
+        this.mealConfigDialogRef = this.dialog.open(this.mealConfigTemplate, {
+            panelClass: 'meal-config-dialog-panel',
+            backdropClass: 'meal-config-backdrop',
+            disableClose: false,
+            autoFocus: false
+        });
+
+        this.mealConfigDialogRef.afterClosed().subscribe(() => {
+            this.closeMealConfig();
+        });
+    }
+
+    closeMealConfig(): void {
+        this.showMealConfig = false;
+        if (this.mealConfigDialogRef) {
+            const ref = this.mealConfigDialogRef;
+            this.mealConfigDialogRef = null;
+            ref.close();
+        }
+        this.resetMealTypeForm();
+        this.cdr.markForCheck();
+    }
+
+    onDropdownOpened(opened: boolean): void {
+        if (opened && this.availableMealTypes.length === 0) {
+            this.isLoadingMealTypes = true;
+            this.mealTypeService.listMealType(0, 100).subscribe({
+                next: (res) => {
+                    if (res.success && res.data) this.availableMealTypes = res.data.records || [];
+                    this.isLoadingMealTypes = false;
+                    this.cdr.markForCheck();
+                },
+                error: () => { this.isLoadingMealTypes = false; this.cdr.markForCheck(); }
+            });
+        }
+    }
+
+    addOrUpdateMealType(event?: Event): void {
+        if (event) { event.preventDefault(); event.stopPropagation(); }
+        const trimmed = this.newMealTypeName.trim();
+        if (!trimmed) return;
+
+        const payload: Partial<MealType> = { name: trimmed, description: this.newMealDescription || `${trimmed} meal` };
+
+        if (this.editingMealId) {
+            payload.id = this.editingMealId;
+            this.mealTypeService.updateMealType(payload).subscribe({
+                next: (res) => {
+                    if (res.success) {
+                        const idx = this.availableMealTypes.findIndex(t => t.id === this.editingMealId);
+                        if (idx !== -1) { const list = [...this.availableMealTypes]; list[idx] = res.data; this.availableMealTypes = list; }
+                        this.resetMealTypeForm();
+                        this.data.apiService.openSnackBar('Meal type updated', 'SUCCESS');
+                        this.closeMealConfig();
+                    }
+                    this.cdr.markForCheck();
+                },
+                error: () => { this.data.apiService.openSnackBar('Failed to update meal type', 'ERROR'); this.cdr.markForCheck(); }
+            });
+        } else {
+            this.mealTypeService.saveMealType(payload).subscribe({
+                next: (res) => {
+                    if (res.success) {
+                        this.availableMealTypes = [...this.availableMealTypes, res.data];
+                        this.quickAddForm.patchValue({ mealTypeId: res.data.id });
+                        this.resetMealTypeForm();
+                        this.data.apiService.openSnackBar('Meal type added', 'SUCCESS');
+                        this.closeMealConfig();
+                    }
+                    this.cdr.markForCheck();
+                },
+                error: () => { this.data.apiService.openSnackBar('Failed to save meal type', 'ERROR'); this.cdr.markForCheck(); }
+            });
+        }
+    }
+
+    onEditMealType(type: MealType): void {
+        this.editingMealId = type.id || null;
+        this.newMealTypeName = type.name;
+        this.newMealDescription = type.description;
+    }
+
+    resetMealTypeForm(): void {
+        this.newMealTypeName = '';
+        this.newMealDescription = '';
+        this.editingMealId = null;
+    }
+
+    trackByMealType(_: number, type: MealType): string { return type.id || _.toString(); }
+
     get displayedColumns(): string[] {
         if (this.selectedSubItem === 'room-type-management') return ['name', 'extra', 'description', 'actions'];
         if (this.selectedSubItem === 'room-management')      return ['roomNumber', 'type', 'floor', 'monthlyRent', 'status', 'actions'];
         if (this.selectedSubItem === 'beds-management')      return ['bedNumber', 'roomNumber', 'status'];
+        if (this.selectedSubItem === 'meal-type-management') return ['menuItemName', 'menuMealType', 'menuItemType', 'menuStatus', 'actions'];
         return ['name', 'description', 'actions'];
     }
 
     private setValidators(itemId: string): void {
         const c = (n: string) => this.quickAddForm.get(n);
-        ['name','roomNumber','floor','type','monthlyRent'].forEach(n => c(n)?.clearValidators());
+        ['name','roomNumber','floor','type','monthlyRent','itemName','mealTypeId','itemType'].forEach(n => c(n)?.clearValidators());
         if (itemId === 'room-management') {
             c('roomNumber')?.setValidators([Validators.required]);
             c('floor')?.setValidators([Validators.required]);
             c('type')?.setValidators([Validators.required]);
             c('monthlyRent')?.setValidators([Validators.required, Validators.min(0)]);
+        } else if (itemId === 'meal-type-management') {
+            c('itemName')?.setValidators([Validators.required]);
+            c('mealTypeId')?.setValidators([Validators.required]);
+            c('itemType')?.setValidators([Validators.required]);
         } else if (itemId !== 'beds-management') {
             c('name')?.setValidators([Validators.required]);
         }
-        ['name','roomNumber','floor','type','monthlyRent'].forEach(n => c(n)?.updateValueAndValidity());
+        ['name','roomNumber','floor','type','monthlyRent','itemName','mealTypeId','itemType'].forEach(n => c(n)?.updateValueAndValidity());
     }
 }

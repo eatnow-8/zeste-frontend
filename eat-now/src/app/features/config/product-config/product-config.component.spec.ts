@@ -12,6 +12,7 @@ import { BedsService } from '../../../shared/services/beds.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { ComplaintTypeService } from '../../../shared/services/complaint-type.service';
 import { ConfirmService } from '../../../shared/services/confirm.service';
+import { MealTypeService } from '../../../core/menu/services/meal-type.service';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { of } from 'rxjs';
 
@@ -35,7 +36,8 @@ describe('ProductConfigComponent', () => {
         { provide: BedsService, useValue: {} },
         { provide: ApiService, useValue: jasmine.createSpyObj('ApiService', ['openSnackBar']) },
         { provide: ComplaintTypeService, useValue: jasmine.createSpyObj('ComplaintTypeService', ['getAllComplaintTypes', 'createComplaintType', 'updateComplaintType']) },
-        { provide: ConfirmService, useValue: jasmine.createSpyObj('ConfirmService', ['confirmDelete']) }
+        { provide: ConfirmService, useValue: jasmine.createSpyObj('ConfirmService', ['confirmDelete']) },
+        { provide: MealTypeService, useValue: jasmine.createSpyObj('MealTypeService', ['listMealType', 'searchMealType', 'saveMealType', 'updateMealType']) }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -57,8 +59,8 @@ describe('ProductConfigComponent', () => {
     expect(component.selectedSubItem).toBeNull();
   });
 
-  it('should have 3 config sections', () => {
-    expect(component.configSections.length).toBe(3);
+  it('should have 4 config sections', () => {
+    expect(component.configSections.length).toBe(4);
   });
 
   it('should have pageSizeOptions defined', () => {

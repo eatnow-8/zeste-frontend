@@ -56,9 +56,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'person-vcard', roles: ['ADMIN', 'SUPER_ADMIN'] },
         { title: 'NAV.ANNOUNCEMENTS', route: '/core/operations/announcements', icon: 'megaphone-fill', iconFlipX: true, roles: ['ADMIN', 'SUPER_ADMIN'] },
         { title: 'NAV.COMPLAINTS', route: '/core/operations/complaints', icon: 'chat-left', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.CATEGORIES', route: '/core/inventory/items-categories', icon: 'tag', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.MENU', route: '/core/menu', icon: 'bell', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'list-ul', roles: ['SUPER_ADMIN'] }
+        { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'list-ul', roles: ['ADMIN', 'SUPER_ADMIN'] }
       ]
     },
     {
@@ -73,6 +71,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'INVENTORY',
       items: [
         { title: 'NAV.DASHBOARD', route: '/core/inventory/dashboard', icon: 'grid', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] },
+        { title: 'NAV.CATEGORIES', route: '/core/inventory/items-categories', icon: 'tag', roles: ['ADMIN', 'SUPER_ADMIN'] },
         { title: 'NAV.INVENTORY_ITEMS', route: '/core/inventory/items', icon: 'box-seam', roles: ['ADMIN', 'SUPER_ADMIN'] },
         { title: 'NAV.INVENTORY_STOCKS', route: '/core/inventory/stocks', icon: 'stack', roles: ['ADMIN', 'SUPER_ADMIN'] },
         { title: 'NAV.SUPPLIERS', route: '/core/inventory/suppliers', icon: 'truck', roles: ['ADMIN', 'SUPER_ADMIN'] },

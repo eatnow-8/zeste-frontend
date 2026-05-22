@@ -139,7 +139,7 @@
                     <!-- ── UNIFIED RESPONSIVE HEADER ── -->
                     <div class="page-header d-flex align-items-center flex-wrap gap-3 mb-3">
                         <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100"
-                            *ngIf="['floors-management', 'room-type-management', 'amenities-management', 'complaints-category', 'room-management', 'beds-management'].includes(selectedSubItem!)">
+                            *ngIf="['floors-management', 'room-type-management', 'amenities-management', 'complaints-category', 'room-management', 'beds-management', 'meal-type-management'].includes(selectedSubItem!)">
                             
                             <div class="search-input-wrapper flex-grow-1">
                                 <i class="bi bi-search search-icon text-muted"></i>
@@ -298,6 +298,36 @@
                                     </td>
                                 </ng-container>
 
+                                <!-- Menu Item Columns -->
+                                <ng-container matColumnDef="menuItemName">
+                                    <th mat-header-cell *matHeaderCellDef>ITEM NAME</th>
+                                    <td mat-cell *matCellDef="let element" class="f-14-m">{{ element.itemName || element.name }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="menuMealType">
+                                    <th mat-header-cell *matHeaderCellDef>MEAL TYPE</th>
+                                    <td mat-cell *matCellDef="let element" class="f-14-r">{{ element.mealTypeName || '--' }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="menuItemType">
+                                    <th mat-header-cell *matHeaderCellDef>TYPE</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span class="type-badge d-inline-flex align-items-center gap-1"
+                                            [ngClass]="{'type-veg': element.itemType === 'VEG', 'type-nonveg': element.itemType === 'NON_VEG', 'type-egg': element.itemType === 'EGG'}">
+                                            <i class="bi" [class.bi-circle-fill]="element.itemType === 'VEG'"
+                                                [class.bi-square-fill]="element.itemType === 'NON_VEG'"
+                                                [class.bi-egg-fill]="element.itemType === 'EGG'"></i>
+                                            <span class="f-13-m">{{ element.itemType === 'VEG' ? 'Veg' : element.itemType === 'NON_VEG' ? 'Non-Veg' : element.itemType === 'EGG' ? 'Egg' : '--' }}</span>
+                                        </span>
+                                    </td>
+                                </ng-container>
+                                <ng-container matColumnDef="menuStatus">
+                                    <th mat-header-cell *matHeaderCellDef>STATUS</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span class="status-badge" [ngClass]="element.isAvailable ? 'available' : 'inactive'">
+                                            {{ element.isAvailable ? 'Active' : 'Inactive' }}
+                                        </span>
+                                    </td>
+                                </ng-container>
+
                                 <ng-container matColumnDef="actions">
                                     <th mat-header-cell *matHeaderCellDef class="text-center">ACTION</th>
                                     <td mat-cell *matCellDef="let element" class="text-center action-cell">
@@ -307,6 +337,7 @@
                                                 <i class="bi bi-pencil-square f-14-r text-muted" style="font-size: 16px !important;"></i>
                                             </button>
                                             <button type="button" class="table-action-btn delete-btn m-0 p-0" style="width: 32px; height: 32px;"
+                                                *ngIf="selectedSubItem !== 'meal-type-management'"
                                                 (click)="onDelete(element)">
                                                 <i class="bi bi-trash f-14-r text-danger" style="font-size: 16px !important;"></i>
                                             </button>
@@ -393,7 +424,7 @@
                                     <button class="icon-btn" (click)="onEdit(element)">
                                         <i class="bi bi-pencil-square"></i>
                                     </button>
-                                    <button class="icon-btn text-danger" (click)="onDelete(element)">
+                                    <button class="icon-btn text-danger" *ngIf="selectedSubItem !== 'meal-type-management'" (click)="onDelete(element)">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </div>
@@ -505,6 +536,65 @@
                 </section>
             </div>
 
+            <!-- Meal Type Config Template -->
+            <ng-template #mealConfigTemplate>
+                <div class="meal-config-popup-dialog">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0 f-18-m">Manage Meal Types</h4>
+                        <button type="button" class="popup-close-btn" (click)="closeMealConfig()">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                    <div class="d-flex flex-column gap-2 mb-4">
+                        <div>
+                            <mat-label class="f-14-m d-block mb-1">Meal Type Name <span class="text-danger">*</span></mat-label>
+                            <mat-form-field appearance="outline" class="w-100 mb-0 add-meal-field">
+                                <input matInput [(ngModel)]="newMealTypeName" placeholder="e.g., Snacks, Brunch" autocomplete="off" />
+                            </mat-form-field>
+                        </div>
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <mat-label class="f-14-m text-dark">Description</mat-label>
+                                <button *ngIf="editingMealId" mat-button color="warn" class="p-0 f-12-m"
+                                    style="min-width: unset; height: auto;" (click)="resetMealTypeForm()">
+                                    Cancel Edit
+                                </button>
+                            </div>
+                            <mat-form-field appearance="outline" class="w-100 mb-0">
+                                <input matInput [(ngModel)]="newMealDescription" placeholder="Description of the meal"
+                                    (keydown.enter)="addOrUpdateMealType($event)" />
+                                <button matSuffix mat-icon-button type="button" class="add-btn"
+                                    (click)="addOrUpdateMealType($event)" [disabled]="!newMealTypeName.trim()">
+                                    <i class="bi" [ngClass]="editingMealId ? 'bi-check2' : 'bi-plus-lg'"></i>
+                                </button>
+                            </mat-form-field>
+                        </div>
+                    </div>
+                    <div class="meal-list">
+                        <div *ngIf="isLoadingMealTypes" class="text-center py-3">
+                            <mat-spinner diameter="30" class="mx-auto"></mat-spinner>
+                        </div>
+                        <div *ngFor="let type of availableMealTypes; trackBy: trackByMealType"
+                            class="meal-item d-flex align-items-center justify-content-between py-2 px-2 border-bottom">
+                            <div class="d-flex flex-column">
+                                <span class="f-14-m fw-bold">{{ type.name }}</span>
+                                <span class="f-12-r text-muted">{{ type.description }}</span>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button mat-icon-button class="text-secondary" (click)="onEditMealType(type)">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-end">
+                        <button type="button" class="btn btn-primary btn-sm" (click)="addOrUpdateMealType($event)">
+                            {{ editingMealId ? 'Update' : 'Save' }}
+                        </button>
+                    </div>
+                </div>
+            </ng-template>
+
             <!-- Right Side: Quick Add Form -->
             <div class="col-lg-4" *ngIf="showForm && selectedSubItem !== 'beds-management'">
                 <mat-card class="quick-add-card" appearance="outlined">
@@ -522,17 +612,119 @@
 
                             <!-- Generic Fields -->
                             <div *ngIf="selectedSubItem !== 'room-management' && selectedSubItem !== 'beds-management'">
-                                <p class="f-14-m mb-2 text-dark">Name / Title <span class="text-danger">*</span></p>
-                                <mat-form-field appearance="outline" class="w-100 mb-3">
-                                    <input matInput formControlName="name"
-                                        [placeholder]="'e.g. ' + currentSubItemLabel + ' name...'">
-                                </mat-form-field>
+                                <ng-container *ngIf="selectedSubItem === 'meal-type-management'; else defaultGenericFields">
+                                    <!-- Item Name -->
+                                    <p class="f-14-m mb-2 text-dark">Item Name (English) <span class="text-danger">*</span></p>
+                                    <mat-form-field appearance="outline" class="w-100 mb-3">
+                                        <input matInput formControlName="itemName" placeholder="e.g., Margherita Pizza" />
+                                    </mat-form-field>
 
-                                <p class="f-14-m mb-2 text-dark">Description</p>
-                                <mat-form-field appearance="outline" class="w-100 mb-3">
-                                    <textarea matInput formControlName="description" rows="3"
-                                        placeholder="Enter brief details..."></textarea>
-                                </mat-form-field>
+                                    <!-- Item Description -->
+                                    <p class="f-14-m mb-2 text-dark">Item Description (English)</p>
+                                    <mat-form-field appearance="outline" class="w-100 mb-3">
+                                        <textarea matInput rows="3" formControlName="description"
+                                            placeholder="e.g., A classic Italian pizza with fresh tomatoes and basil."></textarea>
+                                    </mat-form-field>
+
+                                    <!-- Meal Type -->
+                                    <p class="f-14-m mb-2 text-dark">Meal Type <span class="text-danger">*</span></p>
+                                    <mat-form-field appearance="outline" class="w-100 mb-3 final-meal-field">
+                                        <mat-select formControlName="mealTypeId" placeholder="--"
+                                            (openedChange)="onDropdownOpened($event)">
+                                            <mat-option *ngFor="let type of availableMealTypes" [value]="type.id">
+                                                {{ type.name }}
+                                            </mat-option>
+
+                                            <!-- Empty state -->
+                                            <mat-option *ngIf="availableMealTypes.length === 0" disabled>
+                                                No meal types found
+                                            </mat-option>
+
+                                            <!-- Setup Meal Type footer always visible -->
+                                            <mat-divider></mat-divider>
+                                            <mat-option [value]="''" class="setup-dropdown-option"
+                                                (click)="openMealTypeConfig(); $event.stopPropagation()">
+                                                <div class="d-flex align-items-center gap-2 py-1">
+                                                    <div class="dropdown-setup-icon">
+                                                        <i class="bi bi-gear-fill"></i>
+                                                    </div>
+                                                    <span class="f-14-m text-primary">Setup Meal Type</span>
+                                                </div>
+                                            </mat-option>
+                                        </mat-select>
+
+                                        <!-- Suffix: Divider + Gear Icon -->
+                                        <div matSuffix class="final-suffix" (click)="$event.stopPropagation(); $event.preventDefault()">
+                                            <div class="divider"></div>
+                                            <button mat-icon-button type="button" class="gear-btn"
+                                                (click)="openMealTypeConfig(); $event.stopPropagation(); $event.preventDefault()">
+                                                <mat-icon>settings</mat-icon>
+                                            </button>
+                                        </div>
+                                    </mat-form-field>
+
+                                    <!-- Item Type -->
+                                    <p class="f-14-m mb-2 text-dark">Item Type <span class="text-danger">*</span></p>
+                                    <mat-form-field appearance="outline" class="w-100 mb-3">
+                                        <mat-select formControlName="itemType" placeholder="Select item type">
+                                            <mat-option *ngFor="let opt of itemTypeOptions" [value]="opt.value">
+                                                <i class="bi me-2" [ngClass]="[opt.icon, opt.colorClass]"></i>
+                                                {{ opt.label }}
+                                            </mat-option>
+                                        </mat-select>
+                                    </mat-form-field>
+
+                                    <!-- Is Available -->
+                                    <p class="f-14-m mb-2 text-dark">Is Available <span class="text-danger">*</span></p>
+                                    <mat-form-field appearance="outline" class="w-100 mb-3">
+                                        <mat-select formControlName="isAvailable" placeholder="Select availability">
+                                            <mat-option [value]="true">Yes</mat-option>
+                                            <mat-option [value]="false">No</mat-option>
+                                        </mat-select>
+                                    </mat-form-field>
+
+                                    <!-- Item Image -->
+                                    <p class="f-14-m mb-2 text-dark">Item Image</p>
+                                    <div class="file-upload-dropzone mb-3" [class.has-file]="menuImagePreviewUrl">
+                                        <input type="file" #menuItemImageInput (change)="onMenuImageSelected($event)"
+                                            accept="image/*" />
+
+                                        <!-- Empty state -->
+                                        <div class="dropzone-content" *ngIf="!menuImagePreviewUrl">
+                                            <div class="dropzone-icon">
+                                                <i class="bi bi-cloud-arrow-up"></i>
+                                            </div>
+                                            <p class="dropzone-title"><span>Click to upload</span> or drag & drop</p>
+                                            <p class="dropzone-hint">JPEG, PNG, GIF, SVG — Max 2MB — 200×200 px recommended</p>
+                                        </div>
+
+                                        <!-- Preview state -->
+                                        <div class="file-upload-preview" *ngIf="menuImagePreviewUrl">
+                                            <img [src]="menuImagePreviewUrl" alt="Item preview" class="preview-thumb" />
+                                            <div class="preview-info">
+                                                <p class="preview-name">Item image uploaded</p>
+                                                <p class="preview-size">Click to replace</p>
+                                            </div>
+                                            <button type="button" class="preview-remove"
+                                                (click)="removeMenuImage(); $event.stopPropagation()">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </ng-container>
+                                <ng-template #defaultGenericFields>
+                                    <p class="f-14-m mb-2 text-dark">Name / Title <span class="text-danger">*</span></p>
+                                    <mat-form-field appearance="outline" class="w-100 mb-3">
+                                        <input matInput formControlName="name"
+                                            [placeholder]="'e.g. ' + currentSubItemLabel + ' name...'">
+                                    </mat-form-field>
+
+                                    <p class="f-14-m mb-2 text-dark">Description</p>
+                                    <mat-form-field appearance="outline" class="w-100 mb-3">
+                                        <textarea matInput formControlName="description" rows="3"
+                                            placeholder="Enter brief details..."></textarea>
+                                    </mat-form-field>
+                                </ng-template>
 
                                 <!-- WiFi Config for Floor (Optional) -->
                                 <!-- <div *ngIf="selectedSubItem === 'floors-management'">
@@ -746,7 +938,8 @@
                             </div>
 
                             <div class="d-flex gap-2">
-                                <button mat-flat-button color="primary" type="submit" [disabled]="quickAddForm.invalid"
+                                <button mat-flat-button color="primary" type="submit"
+                                    [disabled]="selectedSubItem === 'meal-type-management' ? !isMenuItemFormValid : quickAddForm.invalid"
                                     class="flex-grow-1 py-2 f-14-m" style="height: 48px; border-radius: 4px;">
                                     <mat-icon class="me-1">{{ isEditMode ? 'check' : 'add' }}</mat-icon>
                                     {{ isEditMode ? 'Update ' + currentSubItemLabel : 'Save ' + currentSubItemLabel }}
