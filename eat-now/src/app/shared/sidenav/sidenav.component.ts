@@ -56,7 +56,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'person-vcard', roles: ['ADMIN', 'SUPER_ADMIN'] },
         { title: 'NAV.ANNOUNCEMENTS', route: '/core/operations/announcements', icon: 'megaphone-fill', iconFlipX: true, roles: ['ADMIN', 'SUPER_ADMIN'] },
         { title: 'NAV.COMPLAINTS', route: '/core/operations/complaints', icon: 'chat-left', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'list-ul', roles: ['ADMIN', 'SUPER_ADMIN'] }
+        { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'egg', roles: ['ADMIN', 'SUPER_ADMIN'] }
       ]
     },
     {

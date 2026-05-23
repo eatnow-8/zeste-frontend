@@ -8,7 +8,7 @@
             <mat-icon style="font-size: 20px; width: 20px; height: 20px; line-height: 20px;">arrow_back</mat-icon>
           </button>
           <div class="heading-avatar">
-            <span>O</span>
+            <i class="bi bi-egg"></i>
           </div>
           <div class="heading-content">
             <h1 class="heading-title mb-1">Mess menu planner</h1>
@@ -71,14 +71,33 @@
               <td class="cell-meal-label font-weight-bold">{{ meal }}</td>
               <td *ngFor="let day of weekDays" class="cell-planner-card">
                 <div *ngIf="getPlannerCellItem(day.name, meal) as cellItem; else emptyCell" 
-                     class="meal-item-card" 
-                     [ngClass]="getCellCardClass(cellItem.itemType)">
+                     class="meal-item-card position-relative" 
+                     [ngClass]="getCellCardClass(cellItem.itemType)"
+                     (click)="getPlannerCellMenu(day.name, meal) ? editCellMenu(getPlannerCellMenu(day.name, meal)) : createCellMenu(day.name, meal)">
                   <span class="card-dot" [ngClass]="getCellDotClass(cellItem.itemType)"></span>
                   <div class="meal-item-name" [title]="cellItem.itemName">{{ cellItem.itemName }}</div>
+                  
+                  <div class="cell-action-overlay">
+                    <ng-container *ngIf="getPlannerCellMenu(day.name, meal) as cellMenu; else createNewCell">
+                      <button mat-icon-button class="btn-cell-edit" (click)="editCellMenu(cellMenu); $event.stopPropagation()" matTooltip="Edit Menu">
+                        <mat-icon>edit</mat-icon>
+                      </button>
+                    </ng-container>
+                    <ng-template #createNewCell>
+                      <button mat-icon-button class="btn-cell-add" (click)="createCellMenu(day.name, meal); $event.stopPropagation()" matTooltip="Configure Menu">
+                        <mat-icon>add_circle_outline</mat-icon>
+                      </button>
+                    </ng-template>
+                  </div>
                 </div>
                 <ng-template #emptyCell>
-                  <div class="meal-item-card cell-empty">
+                  <div class="meal-item-card cell-empty position-relative" (click)="createCellMenu(day.name, meal)">
                     <span class="empty-text">-</span>
+                    <div class="cell-action-overlay">
+                      <button mat-icon-button class="btn-cell-add" matTooltip="Configure Menu">
+                        <mat-icon>add_circle_outline</mat-icon>
+                      </button>
+                    </div>
                   </div>
                 </ng-template>
               </td>
@@ -107,21 +126,20 @@
 </div>
 
 <div class="hostel-menu-page page-container" *ngIf="currentView === 'create-menu'">
-    <div class="back-navigation mb-3">
-        <button mat-button color="primary" class="d-inline-flex align-items-center gap-1" (click)="currentView = 'planner'">
-            <mat-icon>arrow_back</mat-icon>
-            <span class="f-14-m">Back to Mess Menu Planner</span>
-        </button>
-    </div>
     <!-- HEADER -->
     <div class="header-card">
         <div class="page-header">
-            <div class="title-block">
-                <h2>Create Hostel Menu</h2>
-                <p>Select items from your configured list to show in tenants app.</p>
-                <div class="editing-badge" *ngIf="editingMenuId">
-                    <mat-icon>edit</mat-icon>
-                    <span>Editing Mode: All changes will update the existing menu.</span>
+            <div class="d-flex align-items-center gap-3">
+                <button mat-icon-button class="back-icon-btn" (click)="currentView = 'planner'">
+                    <mat-icon>arrow_back</mat-icon>
+                </button>
+                <div class="title-block">
+                    <h2>{{ editingMenuId ? 'Edit Hostel Menu' : 'Create Hostel Menu' }}</h2>
+                    <p>Select items from your configured list to show in tenants app.</p>
+                    <div class="editing-badge" *ngIf="editingMenuId">
+                        <mat-icon>edit</mat-icon>
+                        <span>Editing Mode: All changes will update the existing menu.</span>
+                    </div>
                 </div>
             </div>
 
