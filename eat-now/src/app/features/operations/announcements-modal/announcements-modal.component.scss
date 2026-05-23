@@ -46,27 +46,24 @@
   flex-shrink: 0;
 
   .btn-cancel {
-    /* Cancel button style matching tenant onboarding (Teal style) */
-    background-color: var(--brand-secondary-light);
-    border: 1px solid transparent;
-    color: var(--brand-secondary-dark);
+    height: 36px;
+    padding: 0 18px;
+    border-radius: var(--oh-radius-lg);
+    font-size: 13px;
     font-weight: 500;
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--text-secondary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 0 16px;
-    border-radius: 4px;
-    transition: all 0.2s ease;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    line-height: 1;
 
-    &:hover {
-      background-color: var(--brand-secondary);
-      color: var(--card-background);
-    }
-
-    i {
-      font-size: 1.1rem;
-    }
+    &:hover:not(:disabled) { background: var(--bg-page); }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
   }
 }
 

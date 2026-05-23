@@ -3,7 +3,7 @@
         <!-- <p class="f-16-m"> {{data.mode|titlecase}} {{data.mode == 'CREATE'? 'New
             ':''}}{{data.type|enum}}</p> -->
         <p class="f-16-m">Add {{data.type|titlecase}}</p>
-        <button mat-icon-button (click)="dialogClose()"> <mat-icon>close</mat-icon></button>
+        <button type="button" (click)="dialogClose()" class="dialog-close-btn"><i class="bi bi-x-lg"></i></button>
     </div>
     <mat-divider></mat-divider>
 </div>
@@ -48,9 +48,8 @@
     <mat-divider></mat-divider>
     <div class=" d-flex align-items-center px-4 py-3">
         <div class="ms-auto ">
-            <button mat-stroked-button color="accent" (click)="dialogClose()" class="me-5">Cancel</button>
-            <button mat-flat-button color="accent" (click)=" createCategory()">Save
-            </button>
+            <button type="button" class="btn-cancel" (click)="dialogClose()">Cancel</button>
+            <button type="button" class="btn-save" (click)="createCategory()">Save</button>
         </div>
 
     </div>

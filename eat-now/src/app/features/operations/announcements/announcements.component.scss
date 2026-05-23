@@ -335,7 +335,11 @@
     }
 
     &.edit-btn {
-      color: #10B981;
+      color: var(--brand-primary);
+      i, .bi, mat-icon { color: var(--brand-primary) !important; }
+      &:hover { background: var(--heading-icon-bg) !important; color: var(--heading-icon-color);
+        i, .bi, mat-icon { color: var(--heading-icon-color) !important; }
+      }
     }
 
     &.delete-btn {

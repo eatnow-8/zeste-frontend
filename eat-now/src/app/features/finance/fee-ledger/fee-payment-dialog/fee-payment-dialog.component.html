@@ -1,7 +1,7 @@
 <div class="modal-slide-in">
     <div class="modal-header">
         <h2>Complete Payment</h2>
-        <button mat-icon-button type="button" (click)="onCancel()" class="text-muted">
+        <button type="button" (click)="onCancel()" class="dialog-close-btn">
             <i class="bi bi-x-lg"></i>
         </button>
     </div>
@@ -128,10 +128,10 @@
     </div>
 
     <div class="modal-footer">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="onCancel()">
+        <button type="button" class="btn-cancel" (click)="onCancel()">
             Cancel
         </button>
-        <button type="button" class="btn btn-primary btn-sm" (click)="onConfirm()" [disabled]="paymentForm.invalid">
+        <button type="button" class="btn-save" (click)="onConfirm()" [disabled]="paymentForm.invalid">
             <i class="bi bi-check2-circle"></i> Proceed to Pay
         </button>
     </div>

@@ -128,8 +128,11 @@
     i { font-size: 16px; }
 
     &.edit-btn {
-        color: var(--status-success-color);
-        &:hover { background: var(--status-success-bg); border-color: var(--status-success-color); }
+        color: var(--brand-primary);
+        i, .bi, mat-icon { color: var(--brand-primary) !important; }
+        &:hover { background: var(--heading-icon-bg); color: var(--heading-icon-color); border-color: transparent;
+          i, .bi, mat-icon { color: var(--heading-icon-color) !important; }
+        }
     }
 
     &.delete-btn {

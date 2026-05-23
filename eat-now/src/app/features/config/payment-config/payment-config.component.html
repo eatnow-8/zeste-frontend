@@ -1,10 +1,14 @@
 <div class="page-container">
+
     <!-- Header Section -->
     <section class="case-card mb-4">
-        <div class="page-header no-border d-flex align-items-center justify-content-between">
+        <div class="page-header no-border d-flex align-items-center gap-3">
+            <div class="heading-avatar">
+                <i class="bi bi-credit-card-2-front"></i>
+            </div>
             <div class="page-header-title">
-                <h1 class="page-title mb-0 f-18-m text-high-contrast">Payment Configuration</h1>
-                <p class="subtitle f-12-r-07 text-secondary mb-0">Manage third-party payment gateways and API keys</p>
+                <h1 class="page-title mb-0">Payment Configuration</h1>
+                <p class="subtitle mb-0">Manage third-party payment gateways and API keys</p>
             </div>
         </div>
     </section>
@@ -25,9 +29,11 @@
                         {{ gw.connected ? 'Connected' : 'Not connected' }}
                     </span>
                 </div>
-                <p class="gateway-desc-text text-secondary">{{gw.description}}</p>
-                <button type="button" class="btn btn-sm gateway-action-btn" (click)="connect(gw)"
-                    [class.btn-primary]="!gw.connected" [class.btn-secondary]="gw.connected">
+                <p class="gateway-desc-text">{{gw.description}}</p>
+                <button type="button" class="gateway-action-btn"
+                    [class.gateway-action-btn--primary]="!gw.connected"
+                    [class.gateway-action-btn--manage]="gw.connected"
+                    (click)="connect(gw)">
                     <i class="bi" [class.bi-plug-fill]="!gw.connected" [class.bi-gear-fill]="gw.connected"></i>
                     {{ gw.connected ? 'Manage Integration' : 'Configure Gateway' }}
                 </button>
@@ -37,9 +43,19 @@
 
     <!-- Config Form Section -->
     <section class="case-card mt-4" *ngIf="selectedGateway">
-        <div class="page-header d-flex align-items-center justify-content-between mb-4">
-            <h2 class="f-18-m mb-0">Configure {{selectedGateway.name}}</h2>
-            <button mat-icon-button type="button" (click)="selectedGateway = null" class="text-muted">
+
+        <!-- Config Form Header -->
+        <div class="config-form-header d-flex align-items-center justify-content-between mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="heading-avatar">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+                <div>
+                    <h2 class="config-title mb-0">Configure {{selectedGateway.name}}</h2>
+                    <p class="config-subtitle mb-0">Enter your API credentials to connect the gateway</p>
+                </div>
+            </div>
+            <button type="button" (click)="selectedGateway = null" class="close-btn">
                 <i class="bi bi-x-lg"></i>
             </button>
         </div>
@@ -47,26 +63,31 @@
         <div class="toolbar-divider mb-4"></div>
 
         <div class="settings-form px-2">
+
+            <!-- Enable Toggle -->
+            <div class="toggle-row mb-4">
+                <mat-slide-toggle [(ngModel)]="paymentGatewayEnabled" color="primary">
+                    <span class="toggle-label ms-2">Enable Payment Gateway</span>
+                </mat-slide-toggle>
+            </div>
+
+            <!-- Fields -->
             <div class="row">
-                <div class="col-12 mb-4">
-                    <mat-slide-toggle [(ngModel)]="paymentGatewayEnabled" color="primary">
-                        <span class="f-14-m ms-2">Enable Payment Gateway</span>
-                    </mat-slide-toggle>
+                <div class="col-12 col-md-6 mb-3">
+                    <label class="field-label">API Key / Merchant ID <span class="required-mark">*</span></label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>key</mat-icon>
+                        <input matInput [(ngModel)]="selectedGateway.keyId" placeholder="Enter API key..." />
+                    </mat-form-field>
                 </div>
 
                 <div class="col-12 col-md-6 mb-3">
-                    <mat-label class="required f-14-sm d-block mb-2 text-muted">API Key / Merchant ID</mat-label>
+                    <label class="field-label">Secret Key <span class="required-mark">*</span></label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <input matInput [(ngModel)]="selectedGateway.keyId" placeholder="rzp_test_..." />
-                    </mat-form-field>
-                </div>
- 
-                <div class="col-12 col-md-6 mb-3">
-                    <mat-label class="required f-14-sm d-block mb-2 text-muted">Secret Key</mat-label>
-                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>lock</mat-icon>
                         <input matInput [type]="showSecret ? 'text' : 'password'"
-                            [(ngModel)]="selectedGateway.keySecret" />
-                        <button mat-icon-button matSuffix (click)="toggleSecret()" type="button" class="text-muted">
+                            [(ngModel)]="selectedGateway.keySecret" placeholder="Enter secret key..." />
+                        <button mat-icon-button matSuffix (click)="toggleSecret()" type="button">
                             <i class="bi" [class.bi-eye]="!showSecret" [class.bi-eye-slash]="showSecret"></i>
                         </button>
                     </mat-form-field>
@@ -75,38 +96,40 @@
 
             <!-- Verification Section -->
             <div class="col-12 mt-2" *ngIf="selectedGateway.id === 'razorpay'">
-                <div class="verification-box d-flex align-items-center justify-content-between p-3 rounded"
+                <div class="verification-box d-flex align-items-center justify-content-between"
                     [class.verified-bg]="isVerified" [class.unverified-bg]="!isVerified">
                     <div class="d-flex align-items-center gap-3">
-                        <div class="status-icon" [class.text-success]="isVerified" [class.text-warning]="!isVerified">
+                        <div class="verify-icon-wrap" [class.verified]="isVerified" [class.unverified]="!isVerified">
                             <i class="bi" [class.bi-check-circle-fill]="isVerified" [class.bi-info-circle]="!isVerified"></i>
                         </div>
                         <div>
-                            <p class="mb-0 f-14-m">{{ isVerified ? 'Credentials Verified' : 'Verify Credentials' }}</p>
-                            <small class="text-muted">Testing the connection with Razorpay API</small>
+                            <p class="verify-title mb-0">{{ isVerified ? 'Credentials Verified' : 'Verify Credentials' }}</p>
+                            <small class="verify-sub">Testing the connection with Razorpay API</small>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-sm px-4" 
-                        [class.btn-outline-primary]="!isVerifying"
-                        [class.btn-success]="isVerified"
+                    <button type="button" class="verify-btn"
+                        [class.verify-btn--warning]="!isVerified"
+                        [class.verify-btn--success]="isVerified"
                         (click)="verifyRazorpay()" [disabled]="isVerifying">
                         <span *ngIf="!isVerifying">
+                            <i class="bi me-1" [class.bi-shield-check]="!isVerified" [class.bi-arrow-repeat]="isVerified"></i>
                             {{ isVerified ? 'Re-verify' : 'Verify Now' }}
                         </span>
-                        <span *ngIf="isVerifying">
-                            <mat-spinner diameter="18" class="me-2 d-inline-block"></mat-spinner>
+                        <span *ngIf="isVerifying" class="d-flex align-items-center gap-2">
+                            <mat-spinner diameter="16"></mat-spinner>
                             Verifying...
                         </span>
                     </button>
                 </div>
             </div>
 
-            <div class="form-actions d-flex justify-content-end gap-3 mt-4 pt-4">
-                <button type="button" class="btn btn-secondary btn-sm" (click)="selectedGateway = null">
+            <!-- Form Actions -->
+            <div class="form-actions d-flex justify-content-end gap-3 mt-4 pt-3">
+                <button type="button" class="action-btn-cancel" (click)="selectedGateway = null">
                     Cancel
                 </button>
-                <button type="button" class="btn btn-primary btn-sm" (click)="saveConfig()">
-                    <i class="bi bi-check2-circle me-1"></i> Save Configuration
+                <button type="button" class="action-btn-save" (click)="saveConfig()">
+                    <i class="bi bi-check2-circle"></i> Save Configuration
                 </button>
             </div>
         </div>

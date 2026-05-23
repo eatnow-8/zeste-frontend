@@ -169,26 +169,24 @@
     gap: 12px;
 
     .btn-cancel {
-      height: 44px;
-      padding: 0 20px;
-      border: 1px solid var(--card-border) !important;
-      background: transparent !important;
-      border-radius: var(--oh-radius-lg, 8px) !important;
-      font-size: 14px;
+      height: 36px;
+      padding: 0 18px;
+      border: 1px solid var(--card-border);
+      background: transparent;
+      border-radius: var(--oh-radius-lg);
+      font-size: 13px;
       font-weight: 500;
-      color: var(--text-secondary) !important;
+      color: var(--text-secondary);
       cursor: pointer;
       transition: all 0.2s;
-      line-height: 42px;
-      box-sizing: border-box;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
 
-      &:hover:not(:disabled) { 
-        background: var(--bg-page) !important; 
-      }
-      &:disabled { 
-        opacity: 0.5; 
-        cursor: not-allowed; 
-      }
+      &:hover:not(:disabled) { background: var(--bg-page); }
+      &:disabled { opacity: 0.5; cursor: not-allowed; }
     }
 
     .btn-agree {

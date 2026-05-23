@@ -469,8 +469,11 @@
   }
 
   &.edit-btn {
-    color: var(--brand-secondary) !important;
-    &:hover { background: var(--brand-secondary-light) !important; transform: scale(1.1); }
+    color: var(--brand-primary) !important;
+    i, .bi, mat-icon { color: var(--brand-primary) !important; }
+    &:hover { background: var(--heading-icon-bg) !important; color: var(--heading-icon-color) !important; transform: scale(1.1);
+      i, .bi, mat-icon { color: var(--heading-icon-color) !important; }
+    }
   }
 
   &.delete-btn {
@@ -669,8 +672,11 @@ gap: 6px !important;
   }
 
   &.edit-btn {
-    color: var(--brand-secondary) !important;
-    &:hover { background: var(--brand-secondary-light) !important; transform: scale(1.1); }
+    color: var(--brand-primary) !important;
+    i, .bi, mat-icon { color: var(--brand-primary) !important; }
+    &:hover { background: var(--heading-icon-bg) !important; color: var(--heading-icon-color) !important; transform: scale(1.1);
+      i, .bi, mat-icon { color: var(--heading-icon-color) !important; }
+    }
   }
 
   &.delete-btn {

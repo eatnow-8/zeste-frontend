@@ -6,7 +6,7 @@
       {{ isEdit ? 'Edit Announcement' : 'Create New Announcement' }}
     </p>
 
-    <button mat-icon-button type="button" class="modal-close-btn text-muted" (click)="onCancel()">
+    <button type="button" class="dialog-close-btn" (click)="onCancel()">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
@@ -157,12 +157,12 @@
 
   <!-- FOOTER -->
   <div class="modal-footer d-flex justify-content-end gap-2">
-    <button type="button" class="btn btn-cancel btn-sm" (click)="onCancel()" [disabled]="isLoading">
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isLoading">
       <i class="bi bi-x-lg"></i>
       Cancel
     </button>
 
-    <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" (click)="onSubmit()"
+    <button type="button" class="btn-save" (click)="onSubmit()"
       [disabled]="isLoading || announcementForm.invalid">
       <ng-container *ngIf="!isLoading">
         <i class="bi" [ngClass]="isEdit ? 'bi-check-lg' : 'bi-send'"></i>

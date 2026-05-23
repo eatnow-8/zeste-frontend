@@ -255,11 +255,12 @@
     }
 
     &.edit-btn {
-      color: var(--status-success-color) !important;
+      color: var(--brand-primary) !important;
 
       &:hover {
-        background: var(--status-success-bg) !important;
-        border-color: var(--status-success-color) !important;
+        background: var(--heading-icon-bg) !important;
+        color: var(--heading-icon-color) !important;
+        border-color: transparent !important;
       }
     }
 

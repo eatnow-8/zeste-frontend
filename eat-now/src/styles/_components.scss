@@ -1,4 +1,78 @@
 /* ---------------------------------------------------------------
+   GLOBAL DIALOG CLOSE BUTTON
+   --------------------------------------------------------------- */
+.dialog-close-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  background: var(--bg-page);
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  overflow: hidden;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  flex-shrink: 0;
+
+  i, mat-icon {
+    font-size: 14px;
+    line-height: 1;
+    width: auto;
+    height: auto;
+  }
+
+  &:hover {
+    background: var(--heading-icon-bg);
+    border-color: transparent;
+    color: var(--heading-icon-color);
+  }
+}
+
+/* ---------------------------------------------------------------
+   GLOBAL MODAL ACTION BUTTONS
+   Matches staff onboarding button style (height 36px, radius 8px)
+   --------------------------------------------------------------- */
+.btn-cancel,
+.btn-save {
+  height: 36px;
+  padding: 0 18px;
+  border-radius: var(--oh-radius-lg);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.btn-cancel {
+  background: transparent;
+  border: 1px solid var(--card-border);
+  color: var(--text-secondary);
+  font-weight: 500;
+
+  &:hover:not(:disabled) { background: var(--bg-page); }
+}
+
+.btn-save {
+  background: var(--brand-primary);
+  border: none;
+  color: var(--pure-white);
+  font-weight: 600;
+
+  &:hover:not(:disabled) { background: var(--brand-primary-700); }
+}
+
+/* ---------------------------------------------------------------
    MEAL TYPE CONFIG OVERLAY & POPUP
    Defined globally so position:fixed + z-index sits above ALL
    compositing layers (header backdrop-filter, sidenav, etc.)
