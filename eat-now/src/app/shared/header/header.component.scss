@@ -22,8 +22,8 @@ $header-border: var(--header-border);
 $icon-bg: var(--icon-bg);
 $icon-border: transparent;
 $icon-color: var(--icon-color);
-$icon-hover-bg: var(--icon-hover-bg);
-$icon-hover-color: var(--icon-hover-color);
+$icon-hover-bg: var(--heading-icon-bg);
+$icon-hover-color: var(--heading-icon-color);
 $text-primary: var(--text-color);
 $text-secondary: var(--text-secondary);
 $text-muted: var(--text-muted);
@@ -347,8 +347,8 @@ $border-color: var(--card-border);
   }
 
   &:hover {
-    background: var(--slate-200) !important;
-    color: var(--brand-primary) !important;
+    background: var(--heading-icon-bg) !important;
+    color: var(--heading-icon-color) !important;
   }
 }
 

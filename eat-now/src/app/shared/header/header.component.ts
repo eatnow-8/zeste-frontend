@@ -226,6 +226,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
               const currentBranch = this.branchesList.find(b => b.childId === childId) || this.branchesList[0];
               if (currentBranch) {
                 this.selectedHostelName = `${currentBranch.hostelName} · ${currentBranch.city}`;
+                sessionStorage.setItem('active_branch_name', currentBranch.hostelName || currentBranch.branchName || '');
               }
             }
           },

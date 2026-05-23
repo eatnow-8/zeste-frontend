@@ -87,14 +87,14 @@ export class MenuListComponent implements OnInit {
   primaryTheme: NgxMaterialTimepickerTheme = {
     container: {
       bodyBackgroundColor: '#fff',
-      buttonColor: '#002B61'
+      buttonColor: '#0F766E'
     },
     dial: {
-      dialBackgroundColor: '#002B61',
+      dialBackgroundColor: '#0F766E',
     },
     clockFace: {
       clockFaceBackgroundColor: '#F1F5F9',
-      clockHandColor: '#002B61',
+      clockHandColor: '#0F766E',
       clockFaceTimeInactiveColor: '#64748B'
     }
   };
@@ -245,8 +245,8 @@ export class MenuListComponent implements OnInit {
       mealTypeId: ['', Validators.required],
       recurrence: ['ONE_TIME' as MenuRecurrence, Validators.required],
       validTill: [null],
-      serveFrom: ['08:00'],
-      serveTo: ['09:30']
+      serveFrom: [''],
+      serveTo: ['']
     });
 
     this.initWeek(new Date());
@@ -611,8 +611,8 @@ export class MenuListComponent implements OnInit {
       mealTypeId: this.availableMealTypesData[0]?.id || '',
       recurrence: currentMode === 'DAY_OF_WEEK' ? 'WEEKLY' : 'ONE_TIME',
       validTill: null,
-      serveFrom: '08:00',
-      serveTo: '09:30'
+      serveFrom: '',
+      serveTo: ''
     });
 
     this.searchText = '';
@@ -922,20 +922,10 @@ export class MenuListComponent implements OnInit {
   }
 
   loadBranchName(): void {
-    const activeBranchId = this.preferenceService.getChildId();
-    const parentClientId = this.preferenceService.getClientId();
-    if (parentClientId) {
-      this.branchService.getAllBranches(parentClientId, 0, 100).subscribe({
-        next: (res: any) => {
-          if (res.success && res.data && res.data.records) {
-            const activeBranch = res.data.records.find((b: any) => b.id === activeBranchId || b.childId === activeBranchId);
-            if (activeBranch) {
-              this.activeBranchName = activeBranch.branchName;
-              this.cdr.markForCheck();
-            }
-          }
-        }
-      });
+    const cachedName = sessionStorage.getItem('active_branch_name');
+    if (cachedName) {
+      this.activeBranchName = cachedName;
+      this.cdr.markForCheck();
     }
   }
 

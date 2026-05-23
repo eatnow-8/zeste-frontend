@@ -247,6 +247,13 @@
     --status-error-color: var(--oh-error);
     --status-error-bg: var(--oh-error-50);
 
+    /* ── Pastel card selection themes ────────────────────────── */
+    --oh-pastel-pink: #FCE7F3;
+    --oh-pastel-blue: #DBEAFE;
+    --oh-pastel-yellow: #FEF3C7;
+    --oh-pastel-green: #D1FAE5;
+    --oh-pastel-purple: #EDE9FE;
+
     /* ── Room status ─────────────────────────────────────────── */
     --status-available-color: var(--oh-success);
     --status-available-bg: var(--oh-success-50);
@@ -466,6 +473,13 @@
     --status-warning-bg: rgba(251, 191, 36, 0.15);
     --status-error-color: #f87171;
     --status-error-bg: rgba(248, 113, 113, 0.15);
+
+    /* ── Pastel card selection themes ────────────────────────── */
+    --oh-pastel-pink: rgba(244, 114, 182, 0.15);
+    --oh-pastel-blue: rgba(96, 165, 250, 0.15);
+    --oh-pastel-yellow: rgba(251, 191, 36, 0.15);
+    --oh-pastel-green: rgba(52, 211, 153, 0.15);
+    --oh-pastel-purple: rgba(167, 139, 250, 0.15);
 
     --status-available-color: #34d399;
     --status-available-bg: rgba(52, 211, 153, 0.20);

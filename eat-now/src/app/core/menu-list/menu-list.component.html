@@ -179,7 +179,7 @@
                 <!-- Date Mode Specific -->
                 <ng-container *ngIf="menuMode === 'DATE'">
                     <div class="filter-field">
-                        <label class="field-label">Menu Date</label>
+                        <label class="field-label">Menu Date <span class="required-mark">*</span></label>
                         <mat-form-field appearance="outline" class="w-100">
                             <input matInput [matDatepicker]="datePicker" formControlName="date" />
                             <mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
@@ -188,9 +188,9 @@
                     </div>
 
                     <div class="filter-field">
-                        <label class="field-label">Repeat</label>
+                        <label class="field-label">Repeat <span class="required-mark">*</span></label>
                         <mat-form-field appearance="outline" class="w-100">
-                            <mat-select formControlName="recurrence">
+                            <mat-select formControlName="recurrence" placeholder="Select">
                                 <mat-option *ngFor="let opt of recurrenceOptions" [value]="opt.value">{{ opt.label
                                     }}</mat-option>
                             </mat-select>
@@ -210,9 +210,9 @@
                 <!-- Day Mode Specific -->
                 <ng-container *ngIf="menuMode === 'DAY_OF_WEEK'">
                     <div class="filter-field">
-                        <label class="field-label">Select Day</label>
+                        <label class="field-label">Select Day <span class="required-mark">*</span></label>
                         <mat-form-field appearance="outline" class="w-100">
-                            <mat-select formControlName="dayOfWeek">
+                            <mat-select formControlName="dayOfWeek" placeholder="Select">
                                 <mat-option *ngFor="let day of daysOfWeek; trackBy: trackByDay" [value]="day.value">
                                     <div class="d-flex justify-content-between w-100">
                                         <span>{{ day.label }}</span>
@@ -233,9 +233,9 @@
 
                 <!-- Common -->
                 <div class="filter-field">
-                    <label class="field-label">Meal Type</label>
+                    <label class="field-label">Meal Type <span class="required-mark">*</span></label>
                     <mat-form-field appearance="outline" class="w-100">
-                        <mat-select formControlName="mealTypeId" (openedChange)="onMealTypeDropdownOpened($event)">
+                        <mat-select formControlName="mealTypeId" placeholder="Select" (openedChange)="onMealTypeDropdownOpened($event)">
                             <mat-option *ngFor="let type of availableMealTypesData" [value]="type.id">{{ type.name
                                 }}</mat-option>
                             <mat-option *ngIf="availableMealTypesData.length === 0" disabled>
@@ -245,26 +245,27 @@
                     </mat-form-field>
                 </div>
 
-                <div class="filter-field" style="max-width: 140px;">
-                    <label class="field-label">From</label>
-                    <mat-form-field appearance="outline" class="w-100">
-                        <input matInput [ngxTimepicker]="fromPicker" formControlName="serveFrom" readonly
-                            placeholder="Select" />
-                        <mat-icon matSuffix (click)="fromPicker.open()">schedule</mat-icon>
-                        <ngx-material-timepicker #fromPicker [format]="24"
-                            [theme]="primaryTheme"></ngx-material-timepicker>
-                    </mat-form-field>
-                </div>
-
-                <div class="filter-field" style="max-width: 140px;">
-                    <label class="field-label">Till</label>
-                    <mat-form-field appearance="outline" class="w-100">
-                        <input matInput [ngxTimepicker]="toPicker" formControlName="serveTo" readonly
-                            placeholder="Select" />
-                        <mat-icon matSuffix (click)="toPicker.open()">history</mat-icon>
-                        <ngx-material-timepicker #toPicker [format]="24"
-                            [theme]="primaryTheme"></ngx-material-timepicker>
-                    </mat-form-field>
+                <div class="time-range-group">
+                    <div class="filter-field">
+                        <label class="field-label">From <span class="required-mark">*</span></label>
+                        <mat-form-field appearance="outline" class="w-100">
+                            <input matInput [ngxTimepicker]="fromPicker" formControlName="serveFrom" readonly
+                                placeholder="Select" />
+                            <mat-icon matSuffix (click)="fromPicker.open()">schedule</mat-icon>
+                            <ngx-material-timepicker #fromPicker [format]="24"
+                                [theme]="primaryTheme"></ngx-material-timepicker>
+                        </mat-form-field>
+                    </div>
+                    <div class="filter-field">
+                        <label class="field-label">Till <span class="required-mark">*</span></label>
+                        <mat-form-field appearance="outline" class="w-100">
+                            <input matInput [ngxTimepicker]="toPicker" formControlName="serveTo" readonly
+                                placeholder="Select" />
+                            <mat-icon matSuffix (click)="toPicker.open()">schedule</mat-icon>
+                            <ngx-material-timepicker #toPicker [format]="24"
+                                [theme]="primaryTheme"></ngx-material-timepicker>
+                        </mat-form-field>
+                    </div>
                 </div>
             </form>
 
@@ -280,9 +281,8 @@
                         <mat-icon>check_circle</mat-icon>
                         <span>{{ selectedItemIds.size }} items selected</span>
                     </div>
-                    <button mat-button class="select-all-btn" color="primary" (click)="selectAllVisible()">Select
-                        All</button>
-                    <button mat-button class="clear-btn" color="warn" (click)="clearSelection()"
+                    <button mat-button class="select-all-btn" (click)="selectAllVisible()">Select All</button>
+                    <button mat-button class="clear-btn" (click)="clearSelection()"
                         [disabled]="!selectedItemIds.size">Clear</button>
                 </div>
             </div>
@@ -290,8 +290,11 @@
             <mat-divider></mat-divider>
 
             <div class="menu-grid" *ngIf="filteredItems.length; else noItems">
-                <div *ngFor="let item of filteredItems" class="menu-card" [class.selected-card]="isSelected(item)"
-                    (click)="onCardClick(item)">
+                <div *ngFor="let item of filteredItems; let i = index" 
+                     class="menu-card" 
+                     [class.selected-card]="isSelected(item)"
+                     [ngClass]="'color-' + (i % 5)"
+                     (click)="onCardClick(item)">
                     <mat-checkbox class="card-checkbox" [checked]="isSelected(item)" (click)="$event.stopPropagation()"
                         (change)="toggleSelection(item, $event)"></mat-checkbox>
 

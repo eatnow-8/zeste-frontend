@@ -118,8 +118,9 @@
       }
 
       &::ng-deep .mat-button-toggle-label-content {
-        line-height: 32px;
+        line-height: 1;
         padding: 0 16px;
+        height: 32px;
         display: flex;
         align-items: center;
         gap: 8px;
@@ -130,6 +131,10 @@
         font-size: 16px;
         width: 16px;
         height: 16px;
+        line-height: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
 
       &.mat-button-toggle-checked {
@@ -222,6 +227,12 @@
       margin-bottom: 5px;
       /* Increased for perfect gap */
       margin-left: 2px;
+
+      .required-mark {
+        color: var(--status-error-color);
+        font-weight: 700;
+        margin-left: 2px;
+      }
     }
 
     ::ng-deep {
@@ -248,18 +259,32 @@
     }
   }
 
+  .time-range-group {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-shrink: 0;
+
+    .filter-field {
+      width: 130px;
+      flex: none;
+    }
+  }
+
   .day-info-chip {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 16px;
-    background: var(--brand-primary-soft);
-    color: var(--brand-primary);
-    border-radius: 12px;
+    height: 42px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    align-self: flex-end;
+    background: var(--heading-icon-bg);
+    color: var(--heading-icon-color);
+    border-radius: 4px;
     font-size: 13.5px;
     font-weight: 600;
-    border: 1px solid var(--brand-primary-light);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    border: 1px solid transparent;
 
     mat-icon {
       font-size: 18px;
@@ -271,7 +296,7 @@
 
 .search-row {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 24px;
@@ -288,6 +313,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    margin-bottom: -1.25em;
 
     .selected-count {
       display: flex;
@@ -295,8 +321,10 @@
       gap: 6px;
       background: var(--status-success-bg);
       color: var(--status-success-color);
-      padding: 8px 16px;
-      border-radius: 30px;
+      padding: 0 16px;
+      height: 42px;
+      box-sizing: border-box;
+      border-radius: 4px;
       font-size: 13px;
       font-weight: 600;
 
@@ -311,6 +339,26 @@
     .clear-btn {
       font-weight: 600;
       font-size: 13px;
+      height: 42px;
+      line-height: 42px;
+      background: var(--card-background);
+      color: var(--heading-icon-color);
+      border-radius: 4px;
+      border: 1px solid var(--card-border);
+      transition: background 0.2s ease, border-color 0.2s ease;
+
+      /* Suppress Material state-layer overlay */
+      --mat-text-button-state-layer-color: transparent;
+      --mat-text-button-ripple-color: transparent;
+
+      &:hover {
+        background: var(--heading-icon-bg) !important;
+        border-color: transparent;
+
+        ::ng-deep .mat-mdc-button-persistent-ripple::before {
+          opacity: 0 !important;
+        }
+      }
     }
   }
 }
@@ -340,16 +388,26 @@
   }
 
   &.selected-card {
-    border-color: var(--brand-primary);
-    background: var(--brand-primary-light);
+    border-color: transparent !important;
 
     &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border: 2px solid var(--brand-primary);
-      border-radius: 4px;
-      z-index: 2;
+      display: none !important;
+    }
+
+    &.color-0 {
+      background: var(--oh-pastel-pink) !important;
+    }
+    &.color-1 {
+      background: var(--oh-pastel-blue) !important;
+    }
+    &.color-2 {
+      background: var(--oh-pastel-yellow) !important;
+    }
+    &.color-3 {
+      background: var(--oh-pastel-green) !important;
+    }
+    &.color-4 {
+      background: var(--oh-pastel-purple) !important;
     }
   }
 
@@ -844,7 +902,8 @@
           justify-content: center !important;
           gap: 6px !important;
           padding: 0 10px !important;
-          line-height: 38px !important;
+          height: 38px !important;
+          line-height: 1 !important;
           font-size: 13px !important;
           font-weight: 500 !important;
           white-space: nowrap;
@@ -973,8 +1032,8 @@
   .heading-avatar {
     width: 44px;
     height: 44px;
-    background-color: #f0fdf4;
-    color: #15803d;
+    background-color: var(--heading-icon-bg);
+    color: var(--heading-icon-color);
     border-radius: 10px;
     display: flex;
     align-items: center;
