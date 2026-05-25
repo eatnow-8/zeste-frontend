@@ -961,8 +961,8 @@ export class MenuListComponent implements OnInit {
       return false;
     });
 
-    if (matchedMenu && matchedMenu.itemIds && matchedMenu.itemIds.length > 0) {
-      const resolvedItems = matchedMenu.itemIds
+    if (matchedMenu) {
+      const resolvedItems = (matchedMenu.itemIds || [])
         .map((id: string) => this.allMenuItems.find(item => item.id === id))
         .filter((item: any): item is MenuItem => !!item);
 
@@ -976,6 +976,10 @@ export class MenuListComponent implements OnInit {
         }
         return { itemName, itemType };
       }
+
+      // Menu exists but items not yet loaded — still mark the cell as configured
+      const itemCount = matchedMenu.itemIds?.length ?? 0;
+      return { itemName: itemCount > 0 ? `${itemCount} item(s)` : 'Menu set', itemType: 'VEG' };
     }
 
     return null;

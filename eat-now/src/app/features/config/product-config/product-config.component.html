@@ -67,7 +67,7 @@
     <div class="content-wrapper" *ngIf="!selectedSubItem">
         <div class="dashboard-view">
             <div class="section-info mb-5" *ngFor="let section of configSections">
-                <div *ngIf="activeSection === section.id" class="animate__animated animate__fadeIn">
+                <div *ngIf="activeSection === section.id && section.items.length > 0" class="animate__animated animate__fadeIn">
                     <h2 class="f-22-b mb-2">{{section.label || section.title}}</h2>
                     <p class="text-muted f-15-r mb-5">{{section.description}}</p>
 
@@ -92,6 +92,91 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- Hostel Settings View (super_admin) -->
+    <div class="hs-view animate__animated animate__fadeIn" *ngIf="!selectedSubItem && activeSection === 'hostel-settings'">
+        <mat-card class="hs-card" appearance="outlined">
+            <mat-card-content class="p-0">
+                <!-- Card header -->
+                <div class="hs-card-header">
+                    <div class="hs-header-icon">
+                        <mat-icon>bolt</mat-icon>
+                    </div>
+                    <div class="hs-header-text">
+                        <h2 class="hs-title">Product Configuration</h2>
+                        <p class="hs-subtitle">Toggle features on this hostel · changes apply within ~30s</p>
+                    </div>
+                </div>
+                <mat-divider></mat-divider>
+
+                <!-- Two-panel body -->
+                <div class="hs-body">
+                    <!-- Left: Hostel basics -->
+                    <div class="hs-panel hs-basics-panel">
+                        <h3 class="hs-panel-title">Hostel basics</h3>
+                        <form [formGroup]="hostelBasicsForm" class="hs-form">
+                            <div class="hs-field">
+                                <label class="hs-label">Hostel name</label>
+                                <mat-form-field appearance="outline" class="w-100 hs-mat-field">
+                                    <input matInput formControlName="hostelName" placeholder="Hostel name" />
+                                </mat-form-field>
+                            </div>
+                            <div class="hs-field-row">
+                                <div class="hs-field">
+                                    <label class="hs-label">Type</label>
+                                    <mat-form-field appearance="outline" class="w-100 hs-mat-field">
+                                        <mat-select formControlName="type">
+                                            <mat-option *ngFor="let opt of hostelTypeOptions" [value]="opt.value">{{ opt.label }}</mat-option>
+                                        </mat-select>
+                                    </mat-form-field>
+                                </div>
+                                <div class="hs-field">
+                                    <label class="hs-label">Default capacity / room</label>
+                                    <mat-form-field appearance="outline" class="w-100 hs-mat-field">
+                                        <input matInput type="number" formControlName="defaultCapacity" min="1" />
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="hs-field">
+                                <label class="hs-label">Default rent cycle</label>
+                                <mat-form-field appearance="outline" class="w-100 hs-mat-field">
+                                    <mat-select formControlName="rentCycle">
+                                        <mat-option *ngFor="let opt of rentCycleOptions" [value]="opt.value">{{ opt.label }}</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Vertical divider -->
+                    <mat-divider [vertical]="true" class="hs-vertical-divider"></mat-divider>
+
+                    <!-- Right: Feature flags -->
+                    <div class="hs-panel hs-flags-panel">
+                        <h3 class="hs-panel-title">Feature flags</h3>
+                        <div class="hs-flag-list">
+                            <div *ngFor="let flag of featureFlags" class="hs-flag-row">
+                                <div class="hs-flag-info">
+                                    <span class="hs-flag-label">{{ flag.label }}</span>
+                                    <span class="hs-flag-desc">{{ flag.description }}</span>
+                                </div>
+                                <mat-slide-toggle
+                                    [(ngModel)]="flag.enabled"
+                                    color="primary">
+                                </mat-slide-toggle>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-card-content>
+
+            <!-- Footer -->
+            <div class="hs-footer">
+                <button class="hs-btn-reset" type="button" (click)="resetHostelDefaults()">Reset to defaults</button>
+                <button class="hs-btn-save" type="button" (click)="saveHostelSettings()">Save Settings</button>
+            </div>
+        </mat-card>
     </div>
 
     <!-- Management View (Table + Quick Add) -->

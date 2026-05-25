@@ -4,7 +4,7 @@
     <p class="f-18-m mb-0">
       {{ data.expense ? 'Edit' : 'Add' }} Expense
     </p>
-    <button mat-icon-button type="button" (click)="onCancel()" class="text-muted">
+    <button type="button" (click)="onCancel()" class="dialog-close-btn">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
@@ -28,7 +28,7 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Category</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <mat-select [(ngModel)]="expense.category" name="category" #category="ngModel" required>
+            <mat-select [(ngModel)]="expense.category" name="category" #category="ngModel" placeholder="Select" required>
               <mat-option *ngFor="let cat of categories" [value]="cat">
                 {{ cat }}
               </mat-option>
@@ -63,7 +63,7 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Payment Method</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <mat-select [(ngModel)]="expense.paymentMethod" name="paymentMethod" #paymentMethod="ngModel" required>
+            <mat-select [(ngModel)]="expense.paymentMethod" name="paymentMethod" #paymentMethod="ngModel" placeholder="Select" required>
               <mat-option *ngFor="let pm of paymentMethods" [value]="pm">
                 {{ pm }}
               </mat-option>
@@ -112,154 +112,63 @@
             </p>
           </div>
 
-          <!-- Upload Options Container -->
-          <div class="upload-container mt-2" *ngIf="!showCameraPreview">
-            <!-- No file selected state -->
-            <div *ngIf="!hasFile; else filePreviewBlock">
-              <!-- Desktop View - Only File Upload -->
-              <div *ngIf="!isMobileOrTablet" class="desktop-upload">
-                <input #fileInput type="file" (change)="onFileSelected($event)" accept="image/*,.pdf"
-                  style="display: none" />
-                <div class="upload-icon-wrapper">
-                  <i class="bi bi-receipt"></i>
-                </div>
-                <p class="upload-title">
-                  Drag & drop your receipt here
-                </p>
-                <p class="upload-subtitle">or</p>
-                <button mat-stroked-button color="primary" type="button" (click)="fileInput.click()">
-                  <i class="bi bi-upload me-2"></i>
-                  Upload Receipt
-                </button>
-                <small class="text-muted d-block mt-3">
-                  Supported formats: JPG, PNG, PDF • Max size: 10MB
-                </small>
+          <!-- Modern compact upload dropzone -->
+          <div class="file-upload-dropzone mt-2" [class.has-file]="hasFile" *ngIf="!showCameraPreview">
+            <!-- Hidden input for file picker -->
+            <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*,.pdf" />
+
+            <!-- Empty state (No file selected) -->
+            <div class="dropzone-content" *ngIf="!hasFile">
+              <div class="dropzone-icon">
+                <i class="bi bi-receipt"></i>
               </div>
-
-              <!-- Mobile/Tablet View - Both Options -->
-              <div *ngIf="isMobileOrTablet" class="mobile-upload">
-                <div class="upload-options">
-                  <!-- File Upload Option -->
-                  <div class="upload-option" (click)="mobileFileInput.click()">
-                    <input #mobileFileInput type="file" (change)="onFileSelected($event)" accept="image/*,.pdf"
-                      style="display: none" />
-                    <div class="option-icon file-icon">
-                      <i class="bi bi-folder2-open"></i>
-                    </div>
-                    <span class="option-label">
-                      Upload File
-                    </span>
-                    <small class="option-hint">
-                      From device storage
-                    </small>
-                  </div>
-
-                  <div class="option-divider">
-                    <span>OR</span>
-                  </div>
-
-                  <!-- Camera Capture Option -->
-                  <div class="upload-option" (click)="openCamera()" *ngIf="isCameraAvailable">
-                    <div class="option-icon camera-icon">
-                      <i class="bi bi-camera"></i>
-                    </div>
-                    <span class="option-label">
-                      Take Photo
-                    </span>
-                    <small class="option-hint">
-                      Capture receipt
-                    </small>
-                  </div>
-
-                  <!-- Native Camera Fallback -->
-                  <div class="upload-option" *ngIf="!isCameraAvailable" (click)="nativeCameraInput.click()">
-                    <input #nativeCameraInput type="file" accept="image/*" capture="environment"
-                      (change)="onNativeCameraCapture($event)" style="display: none" />
-                    <div class="option-icon camera-icon">
-                      <i class="bi bi-camera"></i>
-                    </div>
-                    <span class="option-label">
-                      Take Photo
-                    </span>
-                    <small class="option-hint">
-                      Use device camera
-                    </small>
-                  </div>
-                </div>
-
-                <small class="text-muted d-block mt-3 text-center">
-                  <i class="bi bi-info-circle me-1"></i>
-                  Supported: JPG, PNG, PDF • Max: 10MB
-                </small>
-              </div>
+              <p class="dropzone-title">
+                <span>Click to upload</span> or drag & drop receipt
+              </p>
+              <p class="dropzone-hint" [class.mb-2]="isMobileOrTablet && isCameraAvailable">
+                JPG, PNG, PDF — Max 10MB
+              </p>
+              <!-- Camera fallback option for mobile -->
+              <button *ngIf="isMobileOrTablet && isCameraAvailable" type="button" class="btn btn-outline-primary btn-sm py-1 px-2 d-inline-flex align-items-center gap-1" style="font-size: 11px; z-index: 5;" (click)="openCamera(); $event.stopPropagation(); $event.preventDefault()">
+                <i class="bi bi-camera-fill"></i>
+                Take Photo
+              </button>
             </div>
 
-            <!-- File/Image Preview -->
-            <ng-template #filePreviewBlock>
-              <div class="file-preview-container">
-                <!-- Image Preview (captured or uploaded) -->
-                <div *ngIf="isImage && (capturedImageUrl || imagePreviewUrl)" class="image-preview">
-                  <img [src]="capturedImageUrl || imagePreviewUrl" alt="Receipt preview" class="preview-image" />
-                  <div class="preview-badge">
-                    <i class="bi bi-check-circle-fill text-success"></i>
-                    <span>
-                      {{
-                      attachmentName.includes('capture')
-                      ? 'Captured'
-                      : 'Uploaded'
-                      }}
-                    </span>
-                  </div>
-                </div>
-
-                <!-- PDF Preview -->
-                <div *ngIf="!isImage" class="pdf-preview">
-                  <i class="bi bi-file-earmark-pdf"></i>
-                  <span>PDF Document</span>
-                </div>
-
-                <!-- File Info -->
-                <div class="file-info">
-                  <div class="file-details">
-                    <div class="file-name text-truncate">
-                      {{
-                      attachmentName ||
-                      expense.receiptFileName ||
-                      'Receipt'
-                      }}
-                    </div>
-                    <small class="file-size text-muted" *ngIf="attachmentSize">
-                      {{ formatFileSize(attachmentSize) }}
-                    </small>
-                  </div>
-
-                  <div class="file-actions">
-                    <button mat-icon-button color="primary" type="button" (click)="downloadFile()">
-                      <i class="bi bi-download"></i>
-                    </button>
-                    <button mat-icon-button color="warn" type="button" (click)="removeFile()">
-                      <i class="bi bi-trash"></i>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Re-upload/Re-capture Options for Mobile -->
-                <div class="retake-options" *ngIf="isMobileOrTablet">
-                  <button mat-stroked-button color="primary" type="button" (click)="mobileRetakeInput.click()">
-                    <i class="bi bi-upload me-1"></i>
-                    Re-upload
-                  </button>
-                  <input #mobileRetakeInput type="file" (change)="onFileSelected($event)" accept="image/*,.pdf"
-                    style="display: none" />
-
-                  <button mat-stroked-button color="accent" type="button" (click)="openCamera()"
-                    *ngIf="isCameraAvailable">
-                    <i class="bi bi-camera me-1"></i>
-                    Retake
-                  </button>
-                </div>
+            <!-- Preview state (File selected) -->
+            <div class="file-upload-preview" *ngIf="hasFile">
+              <!-- Thumbnail for Image -->
+              <img *ngIf="isImage && (capturedImageUrl || imagePreviewUrl)" [src]="capturedImageUrl || imagePreviewUrl" alt="Receipt preview" class="preview-thumb" />
+              <!-- Icon for PDF -->
+              <div *ngIf="!isImage" class="preview-thumb d-flex align-items-center justify-content-center bg-light text-danger">
+                <i class="bi bi-file-earmark-pdf fs-4"></i>
               </div>
-            </ng-template>
+
+              <!-- File details -->
+              <div class="preview-info text-start">
+                <p class="preview-name text-truncate" style="max-width: 250px;">
+                  {{ attachmentName || expense.receiptFileName || 'Receipt' }}
+                </p>
+                <p class="preview-size text-muted f-12" *ngIf="attachmentSize">
+                  {{ formatFileSize(attachmentSize) }}
+                </p>
+              </div>
+
+              <!-- Actions -->
+              <div class="d-flex align-items-center gap-2" style="z-index: 5;">
+                <!-- Retake option if camera is available on mobile -->
+                <button *ngIf="isMobileOrTablet && isCameraAvailable" type="button" class="btn btn-outline-primary btn-sm py-1 px-2 d-inline-flex align-items-center gap-1" style="font-size: 11px;" (click)="openCamera(); $event.stopPropagation(); $event.preventDefault()">
+                  <i class="bi bi-camera-fill"></i>
+                  Retake
+                </button>
+                <button type="button" class="btn btn-link text-primary p-1" style="min-width: unset; height: auto;" (click)="downloadFile(); $event.stopPropagation(); $event.preventDefault()">
+                  <i class="bi bi-download"></i>
+                </button>
+                <button type="button" class="preview-remove" (click)="removeFile(); $event.stopPropagation(); $event.preventDefault()">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -290,8 +199,8 @@
       <i class="bi bi-x-lg"></i>
       Cancel
     </button>
-    <button type="button" class="btn btn-primary btn-sm" [disabled]="!expenseForm.valid" (click)="onSave()">
-      <i class="bi bi-check2 me-1"></i>
+    <button type="button" class="btn-save" [disabled]="!expenseForm.valid" (click)="onSave()">
+      <i class="bi bi-check2"></i>
       {{ data.expense ? 'Update' : 'Save' }} Expense
     </button>
   </div>

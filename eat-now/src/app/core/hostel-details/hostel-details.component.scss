@@ -1,0 +1,253 @@
+@use '../../../styles/variables' as *;
+
+// ── Page shell ────────────────────────────────────────────────
+.hd-page {
+  padding: 24px;
+  min-height: 100%;
+  background: var(--bg-page);
+  box-sizing: border-box;
+}
+
+// ── Header ────────────────────────────────────────────────────
+.hd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
+  border-radius: var(--oh-radius-lg);
+  padding: 16px 24px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hd-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hd-header-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--oh-radius-md);
+  background: var(--brand-teal-light, #e6f7f5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  i { font-size: 20px; color: var(--brand-primary, #0F766E); }
+}
+
+.hd-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.hd-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 2px 0 0;
+}
+
+// ── Loading / Error ───────────────────────────────────────────
+.hd-loading,
+.hd-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  gap: 12px;
+  color: var(--text-muted);
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
+  border-radius: var(--oh-radius-lg);
+
+  p { margin: 0; font-size: 14px; }
+}
+
+.hd-error i { font-size: 36px; color: var(--danger, #e03131); }
+
+// ── Detail Grid ───────────────────────────────────────────────
+.hd-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ── Cards ─────────────────────────────────────────────────────
+.hd-card {
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
+  border-radius: var(--oh-radius-lg);
+  overflow: hidden;
+
+  &--full {
+    grid-column: 1 / -1;
+  }
+
+  &--empty-photos {
+    min-height: 120px;
+  }
+}
+
+// Overview card coloured header
+.hd-card--overview .hd-card-header {
+  padding: 20px 20px 16px;
+  background: #0F766E;
+
+  &.header-girls { background: #9B2C47; }
+  &.header-coed  { background: #6D28D9; }
+}
+
+.hd-card-header-badges {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.hd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+
+  &--active   { background: rgba(255,255,255,0.25); }
+  &--pending  { background: rgba(255,200,0,0.35); color: #ffe066; }
+}
+
+.hd-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.hd-hostel-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+}
+
+.hd-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--card-border);
+
+  &:last-child { border-bottom: none; }
+
+  i { color: var(--text-muted); font-size: 14px; margin-top: 1px; flex-shrink: 0; }
+}
+
+// Generic card title bar
+.hd-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--card-border);
+
+  i { color: var(--brand-primary, #0F766E); font-size: 15px; }
+}
+
+.hd-card-body {
+  padding: 4px 0;
+}
+
+// Field rows inside cards
+.hd-field {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--card-border);
+
+  &:last-child { border-bottom: none; }
+}
+
+.hd-field-label {
+  color: var(--text-muted);
+  font-size: 12px;
+  min-width: 120px;
+  flex-shrink: 0;
+}
+
+.hd-field-value {
+  color: var(--text-primary);
+  font-weight: 500;
+  text-align: right;
+  word-break: break-word;
+
+  &--muted { color: var(--text-muted); font-weight: 400; }
+}
+
+.hd-masked {
+  font-family: monospace;
+  letter-spacing: 1px;
+}
+
+// ── Photos grid ───────────────────────────────────────────────
+.hd-photos-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px 20px;
+}
+
+.hd-photo-thumb {
+  width: 120px;
+  height: 90px;
+  border-radius: var(--oh-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  background: var(--bg-page);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (max-width: 480px) { width: 90px; height: 68px; }
+}
+
+// Empty photos state
+.hd-empty-photos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px;
+  gap: 8px;
+  color: var(--text-muted);
+
+  i { font-size: 28px; }
+  p { margin: 0; font-size: 13px; }
+}

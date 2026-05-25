@@ -1,0 +1,137 @@
+<div class="hd-page">
+
+  <!-- ── Header ── -->
+  <div class="hd-header">
+    <div class="hd-header-left">
+      <div class="hd-header-icon">
+        <i class="bi bi-building-gear"></i>
+      </div>
+      <div>
+        <h1 class="hd-title">Hostel Details</h1>
+        <p class="hd-subtitle" *ngIf="hostel">{{ hostel.hostelName }}</p>
+      </div>
+    </div>
+    <div class="hd-header-actions" *ngIf="hostel && !loading">
+      <!-- Super Admin: full edit -->
+      <button *ngIf="isSuperAdmin" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="onEditHostel()">
+        <i class="bi bi-pencil-square"></i>
+        <span>Edit Hostel</span>
+      </button>
+      <!-- CEO: restricted edit (photos + FSSAI only) -->
+      <button *ngIf="isCeo" class="btn btn-outline-primary d-inline-flex align-items-center gap-2" (click)="onCeoEdit()">
+        <i class="bi bi-camera"></i>
+        <span>Update Photos &amp; Food License</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Loading ── -->
+  <div class="hd-loading" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Loading hostel details…</p>
+  </div>
+
+  <!-- ── Error ── -->
+  <div class="hd-error" *ngIf="error && !loading">
+    <i class="bi bi-exclamation-circle"></i>
+    <p>{{ error }}</p>
+  </div>
+
+  <!-- ── Detail Grid ── -->
+  <div class="hd-grid" *ngIf="hostel && !loading">
+
+    <!-- Card: Hostel Overview -->
+    <div class="hd-card hd-card--overview">
+      <div class="hd-card-header" [class.header-boys]="hostel.hostelType === 'BOYS'"
+        [class.header-girls]="hostel.hostelType === 'GIRLS'"
+        [class.header-coed]="hostel.hostelType === 'CO_ED'">
+        <div class="hd-card-header-badges">
+          <span class="hd-badge hd-badge--status" [class.hd-badge--active]="hostel.active"
+            [class.hd-badge--pending]="!hostel.active">
+            <span class="hd-badge-dot"></span>
+            {{ hostel.active ? 'Active' : 'Pending' }}
+          </span>
+          <span class="hd-badge hd-badge--type">{{ hostelTypeLabel }}</span>
+        </div>
+        <h2 class="hd-hostel-name">{{ hostel.hostelName }}</h2>
+      </div>
+      <div class="hd-card-body">
+        <div class="hd-info-row">
+          <i class="bi bi-geo-alt"></i>
+          <span>{{ hostel.addressLine1 }}<span *ngIf="hostel.addressLine2">, {{ hostel.addressLine2 }}</span></span>
+        </div>
+        <div class="hd-info-row">
+          <i class="bi bi-map"></i>
+          <span>{{ hostel.city }}, {{ hostel.state }} — {{ hostel.pincode }}</span>
+        </div>
+        <div class="hd-info-row" *ngIf="hostel.createdAt">
+          <i class="bi bi-calendar3"></i>
+          <span>Registered: {{ hostel.createdAt | date:'mediumDate' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card: Owner Details -->
+    <div class="hd-card">
+      <div class="hd-card-title">
+        <i class="bi bi-person-badge"></i> Owner Details
+      </div>
+      <div class="hd-card-body">
+        <div class="hd-field">
+          <span class="hd-field-label">Full Name</span>
+          <span class="hd-field-value">{{ hostel.ownerFullName || '—' }}</span>
+        </div>
+        <div class="hd-field">
+          <span class="hd-field-label">Email</span>
+          <span class="hd-field-value">{{ hostel.ownerEmail || '—' }}</span>
+        </div>
+        <div class="hd-field">
+          <span class="hd-field-label">Phone</span>
+          <span class="hd-field-value">{{ hostel.ownerPhone || '—' }}</span>
+        </div>
+        <div class="hd-field" *ngIf="hostel.aadharNumber">
+          <span class="hd-field-label">Aadhar</span>
+          <span class="hd-field-value hd-masked">XXXX XXXX {{ hostel.aadharNumber | slice:-4 }}</span>
+        </div>
+        <div class="hd-field" *ngIf="hostel.panNumber">
+          <span class="hd-field-label">PAN</span>
+          <span class="hd-field-value">{{ hostel.panNumber }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card: License & Property -->
+    <div class="hd-card">
+      <div class="hd-card-title">
+        <i class="bi bi-file-earmark-check"></i> License &amp; Property
+      </div>
+      <div class="hd-card-body">
+        <div class="hd-field">
+          <span class="hd-field-label">Property Ownership</span>
+          <span class="hd-field-value">{{ propertyOwnershipLabel }}</span>
+        </div>
+        <div class="hd-field">
+          <span class="hd-field-label">Food License (FSSAI)</span>
+          <span class="hd-field-value" *ngIf="hostel.foodLicenseFssai">
+            <i class="bi bi-shield-check text-success me-1"></i>{{ hostel.foodLicenseFssai }}
+          </span>
+          <span class="hd-field-value hd-field-value--muted" *ngIf="!hostel.foodLicenseFssai">
+            <i class="bi bi-shield-x text-muted me-1"></i>Not registered
+          </span>
+        </div>
+        <div class="hd-field">
+          <span class="hd-field-label">Terms Accepted</span>
+          <span class="hd-field-value">
+            <i class="bi" [class.bi-check-circle-fill]="hostel.termsAndConditionsAccepted"
+              [class.bi-x-circle-fill]="!hostel.termsAndConditionsAccepted"
+              [class.text-success]="hostel.termsAndConditionsAccepted"
+              [class.text-danger]="!hostel.termsAndConditionsAccepted"></i>
+            {{ hostel.termsAndConditionsAccepted ? 'Yes' : 'No' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+</div>

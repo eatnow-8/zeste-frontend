@@ -63,6 +63,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'FINANCE',
       items: [
         { title: 'NAV.PAYMENTS', route: '/core/finance/payments', icon: 'credit-card', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'FINANCE_MANAGER'] },
+        { title: 'NAV.EXPENSES', route: '/core/finance/expenses', icon: 'cash-coin', roles: ['SUPER_ADMIN'] },
         { title: 'NAV.SUBSCRIPTION', route: '/core/finance/subscription-packages', icon: 'box', roles: ['ADMIN', 'CEO'] },
         { title: 'NAV.FEE_LEDGER', route: '/core/finance/fee-ledger', icon: 'file-earmark-text', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'] }
       ]
@@ -87,13 +88,14 @@ export class SidenavComponent implements OnInit, OnDestroy {
     {
       title: 'USER MANAGEMENT',
       items: [
-        { title: 'NAV.USERS', route: '/uam/users', icon: 'person-badge', roles: ['CEO'] },
+        { title: 'NAV.USERS', route: '/uam/users', icon: 'person-gear', roles: ['CEO'] },
         { title: 'NAV.ROLES', route: '/uam/roles', icon: 'shield-check', roles: ['CEO'] }
       ]
     },
     {
       title: 'CONFIGURATION',
       items: [
+        { title: 'NAV.HOSTEL_DETAILS', route: '/core/hostel-details', icon: 'building-gear', roles: ['CEO', 'SUPER_ADMIN'] },
         { title: 'NAV.PRODUCT_CONFIG', route: '/features/config/product-config', icon: 'gear', roles: ['SUPER_ADMIN'] },
         { title: 'NAV.PAYMENT_CONFIG', route: '/features/config/payment-config', icon: 'credit-card', roles: ['SUPER_ADMIN', 'CEO'] },
         { title: 'NAV.SYSTEM_CONFIG', route: '/features/config/system-config', icon: 'sliders', roles: ['CEO'] }

@@ -12,10 +12,10 @@
       </div>
     </div>
     <div class="ob-topbar-right">
-      <button class="btn-topbar-cancel" (click)="router.navigate(['/core/outlet-getAll'])" [disabled]="saving">
+      <button class="btn-topbar-cancel" (click)="router.navigate([backRoute])" [disabled]="saving">
         {{ isViewOnly ? 'Back' : 'Cancel' }}
       </button>
-      <button *ngIf="!isViewOnly" class="btn-topbar-save" (click)="router.navigate(['/core/outlet-getAll'])" [disabled]="saving">
+      <button *ngIf="!isViewOnly && !isHostelDetailsMode" class="btn-topbar-save" (click)="router.navigate([backRoute])" [disabled]="saving">
         Save draft
       </button>
     </div>
@@ -33,7 +33,16 @@
           <mat-icon class="ob-policy-icon">info</mat-icon>
           <div class="ob-policy-text">
             <strong>Update Policy Note</strong>
-            <p>As a <strong>Super Admin</strong>, you can update hostel photos, license documents, and FSSAI details. Core data is locked.</p>
+            <p>As a <strong>Super Admin</strong>, you can update hostel photos, license documents, and FSSAI details. Core data is locked. To update core details, raise a request to the company.</p>
+          </div>
+        </div>
+
+        <!-- CEO Hostel Details Policy Banner -->
+        <div class="ob-policy-banner ob-policy-banner--ceo" *ngIf="isCeo && isHostelDetailsMode">
+          <mat-icon class="ob-policy-icon">info</mat-icon>
+          <div class="ob-policy-text">
+            <strong>Update Policy Note</strong>
+            <p>As a <strong>CEO</strong>, you can update hostel photos and food license (FSSAI) details. To request changes to other fields, raise a request with One Hostel.</p>
           </div>
         </div>
 
@@ -60,6 +69,10 @@
         <!-- Step 1: Owner Details -->
         <div class="step-view" *ngIf="activeStep === 1">
           <h2 class="ob-form-title">Owner Details</h2>
+          <div class="ceo-locked-notice" *ngIf="isCeo && isHostelDetailsMode">
+            <i class="bi bi-lock-fill"></i>
+            <span>Owner details are locked. To request changes, please raise a request with <strong>One Hostel</strong>.</span>
+          </div>
           <form [formGroup]="ownerForm" class="form-grid">
             <div class="form-item full-width">
               <label class="field-label">Full Name <span class="required">*</span></label>
@@ -127,6 +140,10 @@
         <!-- Step 2: Hostel Details -->
         <div class="step-view" *ngIf="activeStep === 2">
           <h2 class="ob-form-title">Hostel Details</h2>
+          <div class="ceo-locked-notice" *ngIf="isCeo && isHostelDetailsMode">
+            <i class="bi bi-lock-fill"></i>
+            <span>Basic hostel details are locked. You can update photos below. To request other changes, raise a request with <strong>One Hostel</strong>.</span>
+          </div>
           <form [formGroup]="hostelForm" class="form-grid">
             <div class="form-row">
               <div class="form-item flex-2">
@@ -220,7 +237,7 @@
 
             <div class="photo-upload-section">
               <label class="field-label">Hostel Photos</label>
-              <div class="upload-area" (click)="!isViewOnly && photoInput.click()" matRipple *ngIf="!isViewOnly">
+              <div class="upload-area" (click)="photoInput.click()" matRipple *ngIf="!isViewOnly">
                 <input type="file" #photoInput accept="image/*" multiple (change)="onPhotosSelect($event)" hidden>
                 <div class="upload-icon-box"><mat-icon>add_a_photo</mat-icon></div>
                 <p>Click to add hostel photos</p>
@@ -242,6 +259,10 @@
         <div class="step-view" *ngIf="activeStep === 3">
           <h2 class="ob-form-title">License & Property</h2>
           <form [formGroup]="licenseForm" class="form-grid">
+            <div class="ceo-locked-notice" *ngIf="isCeo && isHostelDetailsMode">
+              <i class="bi bi-lock-fill"></i>
+              <span>Property ownership is locked. You can update the food license section below. To request other changes, raise a request with <strong>One Hostel</strong>.</span>
+            </div>
             <div class="form-item">
               <label class="field-label">Property Ownership <span class="required">*</span></label>
               <mat-form-field appearance="outline" class="full-width">
@@ -312,7 +333,7 @@
             (activeStep === 3 && licenseForm.invalid)
           ))">
           <span *ngIf="!saving">
-            {{ activeStep === steps.length ? (isViewOnly ? 'Close' : (isEditMode ? 'Update Onboarding' : 'Submit Onboarding')) : 'Continue' }}
+            {{ activeStep === steps.length ? (isViewOnly ? 'Close' : (isHostelDetailsMode ? 'Save Changes' : (isEditMode ? 'Update Onboarding' : 'Submit Onboarding'))) : 'Continue' }}
           </span>
           <span *ngIf="saving">Submitting...</span>
           <mat-icon *ngIf="!saving">chevron_right</mat-icon>

@@ -139,6 +139,26 @@ describe('SidenavComponent', () => {
     expect(routes).not.toContain('/features/config/system-config');
   });
 
+  it('should show expenses in FINANCE section for SUPER_ADMIN role', () => {
+    loginServiceSpy.getUserRoles.and.returnValue(['ROLE_SUPER_ADMIN']);
+    (component as any).calculateVisibleMenu();
+
+    const financeSection = component.visibleSections.find(s => s.title === 'FINANCE');
+    expect(financeSection).toBeTruthy();
+    const routes = financeSection?.items.map(i => i.route);
+    expect(routes).toContain('/core/finance/expenses');
+  });
+
+  it('should not show expenses in FINANCE section for ADMIN role', () => {
+    loginServiceSpy.getUserRoles.and.returnValue(['ROLE_ADMIN']);
+    (component as any).calculateVisibleMenu();
+
+    const financeSection = component.visibleSections.find(s => s.title === 'FINANCE');
+    expect(financeSection).toBeTruthy();
+    const routes = financeSection?.items.map(i => i.route);
+    expect(routes).not.toContain('/core/finance/expenses');
+  });
+
   it('should show USER MANAGEMENT section for CEO role', () => {
     loginServiceSpy.getUserRoles.and.returnValue(['ROLE_CEO']);
     (component as any).calculateVisibleMenu();

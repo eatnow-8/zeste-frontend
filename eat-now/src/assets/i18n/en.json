@@ -62,7 +62,8 @@
         "COMMUNICATION": "Communication",
         "TEMPLATES": "Templates",
         "BRANCHES": "Branches",
-        "SETTINGS": "Settings"
+        "SETTINGS": "Settings",
+        "HOSTEL_DETAILS": "Hostel Details"
     },
     "PRODUCT_CONFIG": {
         "TITLE": "Product",

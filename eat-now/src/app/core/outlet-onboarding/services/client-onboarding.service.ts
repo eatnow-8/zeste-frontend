@@ -4,7 +4,7 @@ import { Observable, throwError, BehaviorSubject } from 'rxjs';
 import { catchError, tap, finalize } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import { TokenService } from '../../../common-library/services/token.service';
-import { PreferenceService } from '../../../common-library/services/preference.service';
+import { PreferenceService, PreferenceType } from '../../../common-library/services/preference.service';
 import { APIPath } from '../../../common-library/api-enum';
 import {
     ClientOnboardingRequest,
@@ -236,6 +236,28 @@ export class ClientOnboardingService {
 
         return this.http.post<GetAllOnboardingResponse>(apiUrl, requestBody, {
             headers: this.createHttpHeaders() // Don't use client ID for listing
+        }).pipe(
+            catchError(error => this.handleError(error)),
+            finalize(() => this.loadingSubject.next(false))
+        );
+    }
+
+    /**
+     * Get the current user's own hostel (always preference=YOURS, page 0, size 5)
+     * Used by the Hostel Details screen for Super Admin.
+     */
+    getMyOnboarding(): Observable<GetAllOnboardingResponse> {
+        const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_GET_ALL}`;
+
+        const requestBody: GetAllOnboardingRequest = {
+            preference: PreferenceType.YOURS,
+            requestObject: { page: 0, size: 5 }
+        };
+
+        this.loadingSubject.next(true);
+
+        return this.http.post<GetAllOnboardingResponse>(apiUrl, requestBody, {
+            headers: this.createHttpHeaders()
         }).pipe(
             catchError(error => this.handleError(error)),
             finalize(() => this.loadingSubject.next(false))

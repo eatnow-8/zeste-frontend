@@ -64,6 +64,8 @@ export class ExpensesManagementComponent implements OnDestroy {
       distinctUntilChanged()
     ).subscribe(text => {
       this.searchText = text;
+      this.currentPage = 1;
+      this.applyAllFilters();
       this.cdr.markForCheck();
     });
 
@@ -170,9 +172,16 @@ export class ExpensesManagementComponent implements OnDestroy {
     this.searchSubject.next(text);
   }
 
+  onSearch(): void {
+    this.currentPage = 1;
+    this.applyAllFilters();
+    this.cdr.markForCheck();
+  }
+
   onReset(): void {
     this.selectedCategoryFilter = 'All';
     this.hasActiveFilters = false;
+    this.searchText = '';
     this.pageSize = this.pageSizeOptions[0];
     this.currentPage = 1;
     this.applyAllFilters();

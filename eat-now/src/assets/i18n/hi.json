@@ -62,7 +62,8 @@
         "PAY_RENT": "किराया भुगतान",
         "COMMUNICATION": "संचार",
         "BRANCHES": "शाखाएं",
-        "SETTINGS": "सेटिंग्स"
+        "SETTINGS": "सेटिंग्स",
+        "HOSTEL_DETAILS": "हॉस्टल विवरण"
     },
     "PRODUCT_CONFIG": {
         "TITLE": "उत्पाद कॉन्फ़िगरेशन",

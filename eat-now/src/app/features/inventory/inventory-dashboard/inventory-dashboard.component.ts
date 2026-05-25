@@ -1,19 +1,5 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
-import {
-  ChartConfiguration,
-  ChartOptions,
-} from 'chart.js';
-
-interface Category {
-  id: number;
-  name: string;
-}
-
-interface Supplier {
-  id: number;
-  name: string;
-}
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { ChartConfiguration, ChartOptions } from 'chart.js';
 
 interface InventoryItem {
   id: number;
@@ -35,15 +21,6 @@ interface PurchaseOrder {
   totalAmount: number;
 }
 
-interface StockMovement {
-  id: number;
-  itemId: number;
-  itemName: string;
-  type: 'IN' | 'OUT';
-  quantity: number;
-  date: Date;
-}
-
 @Component({
   selector: 'app-inventory-dashboard',
   templateUrl: './inventory-dashboard.component.html',
@@ -51,138 +28,33 @@ interface StockMovement {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryDashboardComponent implements OnInit {
-  constructor(private router: Router) { }
-  categories: Category[] = [
-    { id: 1, name: 'Food & Groceries' },
-    { id: 2, name: 'Cleaning Supplies' },
-    { id: 3, name: 'Linen & Laundry' },
-    { id: 4, name: 'Miscellaneous' },
-  ];
+  constructor(private cdr: ChangeDetectorRef) {}
 
-  suppliers: Supplier[] = [
-    { id: 1, name: 'Reliance Fresh' },
-    { id: 2, name: 'Local Kirana' },
-    { id: 3, name: 'Online Supplier' },
-  ];
+  totalHostels = 6;
+  lastSyncText = '4 minutes ago';
+
+  chartToggle: 'items' | 'value' = 'items';
 
   items: InventoryItem[] = [
-    {
-      id: 1,
-      name: 'Basmati Rice',
-      categoryId: 1,
-      categoryName: 'Food & Groceries',
-      currentStock: 80,
-      minStockLevel: 50,
-      unitName: 'kg',
-      costPrice: 80,
-    },
-    {
-      id: 2,
-      name: 'Toor Dal',
-      categoryId: 1,
-      categoryName: 'Food & Groceries',
-      currentStock: 30,
-      minStockLevel: 60,
-      unitName: 'kg',
-      costPrice: 110,
-    },
-    {
-      id: 3,
-      name: 'Cooking Oil',
-      categoryId: 1,
-      categoryName: 'Food & Groceries',
-      currentStock: 10,
-      minStockLevel: 20,
-      unitName: 'L',
-      costPrice: 140,
-    },
-    {
-      id: 4,
-      name: 'Floor Cleaner',
-      categoryId: 2,
-      categoryName: 'Cleaning Supplies',
-      currentStock: 0,
-      minStockLevel: 10,
-      unitName: 'bottle',
-      costPrice: 90,
-    },
-    {
-      id: 5,
-      name: 'Bedsheets',
-      categoryId: 3,
-      categoryName: 'Linen & Laundry',
-      currentStock: 40,
-      minStockLevel: 30,
-      unitName: 'pcs',
-      costPrice: 450,
-    },
+    { id: 1, name: 'Basmati Rice',      categoryId: 1, categoryName: 'Food & Groceries',  currentStock: 80,  minStockLevel: 50,  unitName: 'kg',     costPrice: 80  },
+    { id: 2, name: 'Toor Dal (5kg)',     categoryId: 1, categoryName: 'Food & Groceries',  currentStock: 8,   minStockLevel: 10,  unitName: 'pack',   costPrice: 110 },
+    { id: 3, name: 'Cooking Oil',        categoryId: 1, categoryName: 'Food & Groceries',  currentStock: 10,  minStockLevel: 20,  unitName: 'L',      costPrice: 140 },
+    { id: 4, name: 'Floor Cleaner',      categoryId: 2, categoryName: 'Cleaning Supplies', currentStock: 0,   minStockLevel: 10,  unitName: 'bottle', costPrice: 90  },
+    { id: 5, name: 'Toilet Paper Roll',  categoryId: 2, categoryName: 'Cleaning Supplies', currentStock: 3,   minStockLevel: 12,  unitName: 'roll',   costPrice: 25  },
+    { id: 6, name: 'Bedsheets',          categoryId: 3, categoryName: 'Linen & Laundry',   currentStock: 40,  minStockLevel: 30,  unitName: 'pcs',    costPrice: 450 },
   ];
 
   purchaseOrders: PurchaseOrder[] = [
-    {
-      id: 1001,
-      supplierId: 1,
-      supplierName: 'Reliance Fresh',
-      status: 'Pending',
-      orderDate: new Date('2025-12-19'),
-      totalAmount: 14500,
-    },
-    {
-      id: 1002,
-      supplierId: 2,
-      supplierName: 'Local Kirana',
-      status: 'Ordered',
-      orderDate: new Date('2025-12-18'),
-      totalAmount: 7200,
-    },
-    {
-      id: 1003,
-      supplierId: 3,
-      supplierName: 'Online Supplier',
-      status: 'Received',
-      orderDate: new Date('2025-12-17'),
-      totalAmount: 9800,
-    },
+    { id: 1001, supplierId: 1, supplierName: 'Reliance Fresh', status: 'Pending',  orderDate: new Date('2025-12-19'), totalAmount: 14500 },
+    { id: 1002, supplierId: 2, supplierName: 'Local Kirana',   status: 'Ordered',  orderDate: new Date('2025-12-18'), totalAmount: 7200  },
+    { id: 1003, supplierId: 3, supplierName: 'Online Supplier',status: 'Approved', orderDate: new Date('2025-12-17'), totalAmount: 9800  },
+    { id: 1004, supplierId: 1, supplierName: 'Reliance Fresh', status: 'Pending',  orderDate: new Date('2025-12-16'), totalAmount: 3200  },
+    { id: 1005, supplierId: 2, supplierName: 'Local Kirana',   status: 'Ordered',  orderDate: new Date('2025-12-15'), totalAmount: 5600  },
+    { id: 1006, supplierId: 3, supplierName: 'Online Supplier',status: 'Pending',  orderDate: new Date('2025-12-14'), totalAmount: 4100  },
+    { id: 1007, supplierId: 1, supplierName: 'Reliance Fresh', status: 'Ordered',  orderDate: new Date('2025-12-13'), totalAmount: 6800  },
   ];
 
-  stockMovements: StockMovement[] = [
-    {
-      id: 1,
-      itemId: 1,
-      itemName: 'Basmati Rice',
-      type: 'IN',
-      quantity: 50,
-      date: new Date('2025-12-15'),
-    },
-    {
-      id: 2,
-      itemId: 2,
-      itemName: 'Toor Dal',
-      type: 'OUT',
-      quantity: 15,
-      date: new Date('2025-12-16'),
-    },
-    {
-      id: 3,
-      itemId: 3,
-      itemName: 'Cooking Oil',
-      type: 'IN',
-      quantity: 20,
-      date: new Date('2025-12-17'),
-    },
-    {
-      id: 4,
-      itemId: 4,
-      itemName: 'Floor Cleaner',
-      type: 'OUT',
-      quantity: 5,
-      date: new Date('2025-12-18'),
-    },
-  ];
-
-  totalItems = 0;
-  totalCategories = 0;
-  totalSuppliers = 0;
+  totalSuppliers = 18;
   totalStockValue = 0;
   lowStockCount = 0;
   outOfStockCount = 0;
@@ -192,129 +64,93 @@ export class InventoryDashboardComponent implements OnInit {
   outOfStockItems: InventoryItem[] = [];
   alertItems: InventoryItem[] = [];
 
-  stockByCategoryData!: ChartConfiguration<'bar'>['data'];
-  stockByCategoryOptions: ChartOptions<'bar'> = {
+  consumptionTrendData!: ChartConfiguration<'line'>['data'];
+  consumptionTrendOptions: ChartOptions<'line'> = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
       legend: { display: false },
-      tooltip: { enabled: true },
+      tooltip: { enabled: true, mode: 'index', intersect: false }
     },
     scales: {
-      x: { ticks: { maxRotation: 0, minRotation: 0 } },
-      y: { beginAtZero: true },
-    },
-  };
-
-  stockStatusData!: ChartConfiguration<'doughnut'>['data'];
-  stockStatusOptions: ChartOptions<'doughnut'> = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: { position: 'bottom' },
-    },
+      x: {
+        grid: { display: false },
+        border: { display: false },
+        ticks: { color: '#94a3b8', font: { size: 12 } }
+      },
+      y: {
+        grid: { color: 'rgba(148,163,184,0.12)', drawTicks: false },
+        border: { display: false },
+        ticks: { display: false },
+        beginAtZero: true
+      }
+    }
   };
 
   ngOnInit(): void {
     this.calculateStats();
-    this.buildCharts();
+    this.buildTrendChart();
   }
 
   private calculateStats(): void {
-    this.totalItems = this.items.length;
-    this.totalCategories = this.categories.length;
-    this.totalSuppliers = this.suppliers.length;
-
     this.totalStockValue = this.items.reduce(
-      (sum, item) => sum + (item.costPrice || 0) * item.currentStock,
-      0
+      (sum, item) => sum + (item.costPrice || 0) * item.currentStock, 0
     );
-
-    this.lowStockItems = this.items.filter(
-      (i) => i.currentStock > 0 && i.currentStock <= i.minStockLevel
-    );
-    this.outOfStockItems = this.items.filter((i) => i.currentStock === 0);
-
-    this.lowStockCount = this.lowStockItems.length;
-    this.outOfStockCount = this.outOfStockItems.length;
-
-    this.pendingOrderCount = this.purchaseOrders.filter((po) =>
+    this.lowStockItems    = this.items.filter(i => i.currentStock > 0 && i.currentStock <= i.minStockLevel);
+    this.outOfStockItems  = this.items.filter(i => i.currentStock === 0);
+    this.lowStockCount    = this.lowStockItems.length + this.outOfStockItems.length;
+    this.outOfStockCount  = this.outOfStockItems.length;
+    this.pendingOrderCount = this.purchaseOrders.filter(po =>
       ['Pending', 'Approved', 'Ordered'].includes(po.status)
     ).length;
-
-    this.alertItems = this.lowStockItems.concat(this.outOfStockItems);
+    this.alertItems = [...this.lowStockItems, ...this.outOfStockItems];
   }
 
-  private buildCharts(): void {
-    const categoryLabels = this.categories.map((c) => c.name);
-    const categoryStock = this.categories.map((cat) =>
-      this.items
-        .filter((i) => i.categoryId === cat.id)
-        .reduce((sum, i) => sum + i.currentStock, 0)
-    );
+  private buildTrendChart(): void {
+    const itemsData  = [28, 95, 18, 155, 88, 198];
+    const valueData  = [2800, 9500, 1800, 15500, 8800, 19800];
+    const data       = this.chartToggle === 'items' ? itemsData : valueData;
 
-    this.stockByCategoryData = {
-      labels: categoryLabels,
-      datasets: [
-        {
-          data: categoryStock,
-          backgroundColor: '#6366F1', // Primary
-          hoverBackgroundColor: '#4F46E5',
-          borderRadius: 6,
-          maxBarThickness: 40,
-        },
-      ],
-    };
-
-    const okCount = this.items.filter(
-      (i) => i.currentStock > i.minStockLevel
-    ).length;
-    const lowCount = this.lowStockCount;
-    const outCount = this.outOfStockCount;
-
-    this.stockStatusData = {
-      labels: ['In Stock', 'Low Stock', 'Out of Stock'],
-      datasets: [
-        {
-          data: [okCount, lowCount, outCount],
-          backgroundColor: ['#10B981', '#F59E0B', '#EF4444'], // success, warning, error
-          hoverBackgroundColor: ['#059669', '#D97706', '#DC2626'],
-        },
-      ],
+    this.consumptionTrendData = {
+      labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6'],
+      datasets: [{
+        data,
+        borderColor: '#0d9488',
+        backgroundColor: 'rgba(13,148,136,0.10)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 5,
+        pointBackgroundColor: '#ffffff',
+        pointBorderColor: '#0d9488',
+        pointBorderWidth: 2,
+        pointHoverRadius: 7,
+        borderWidth: 2
+      }]
     };
   }
 
-  getStockStatus(item: InventoryItem): 'ok' | 'low' | 'out' {
-    if (item.currentStock === 0) return 'out';
-    if (item.currentStock <= item.minStockLevel) return 'low';
-    return 'ok';
+  get stockValueFormatted(): string {
+    const v = this.totalStockValue;
+    if (v >= 100000) return `₹${(v / 100000).toFixed(2)} L`;
+    if (v >= 1000)   return `₹${(v / 1000).toFixed(1)} K`;
+    return `₹${v}`;
   }
 
-  getStockStatusText(item: InventoryItem): string {
-    const status = this.getStockStatus(item);
-    if (status === 'out') return 'Out of Stock';
-    if (status === 'low') return 'Low Stock';
-    return 'In Stock';
+  setChartToggle(t: 'items' | 'value'): void {
+    this.chartToggle = t;
+    this.buildTrendChart();
+    this.cdr.markForCheck();
   }
 
-  get recentPurchaseOrders(): PurchaseOrder[] {
-    return this.purchaseOrders
-      .slice()
-      .sort((a, b) => b.orderDate.getTime() - a.orderDate.getTime())
-      .slice(0, 5);
+  syncNow(): void {
+    this.lastSyncText = 'just now';
+    this.cdr.markForCheck();
   }
 
-  get recentMovements(): StockMovement[] {
-    return this.stockMovements
-      .slice()
-      .sort((a, b) => b.date.getTime() - a.date.getTime())
-      .slice(0, 5);
-  }
-
-  onAddItem(): void { }
-  onAddCategory(): void { }
-  onAddSupplier(): void { }
-  onAddUnit(): void { }
-  onStockMovement(): void { }
-  onCreatePO(): void { }
+  onAddItem(): void {}
+  onAddCategory(): void {}
+  onAddSupplier(): void {}
+  onAddUnit(): void {}
+  onStockMovement(): void {}
+  onCreatePO(): void {}
 }

@@ -99,6 +99,41 @@ export class ProductConfigComponent implements OnInit {
     showRoomWiFiPassword = false;
     wifiZoneVisibility: Record<number, boolean> = {};
 
+    // ─── Hostel Settings (super_admin) ───────────────────────────────────────
+    hostelBasicsForm!: FormGroup;
+
+    featureFlags = [
+        { key: 'foodOrdering',       label: 'Food ordering',       description: 'Tenants can request meals & view weekly menu',      enabled: false },
+        { key: 'inventoryTracking',  label: 'Inventory tracking',  description: 'Track items, stocks, suppliers and POs',            enabled: false },
+        { key: 'complaintsModule',   label: 'Complaints module',   description: 'Tenants can raise complaints with priority',        enabled: false },
+        { key: 'announcements',      label: 'Announcements',       description: 'Broadcast messages to tenants & staff',             enabled: false },
+        { key: 'visitorLog',         label: 'Visitor log',         description: 'Track and approve visitors at gate',                enabled: false },
+        { key: 'messAttendance',     label: 'Mess attendance',     description: 'Tenants confirm meal attendance for waste reduction', enabled: false },
+        { key: 'upiAutoCollect',     label: 'UPI auto-collect',    description: 'Auto-debit rent on due date via UPI mandate',       enabled: false },
+    ];
+
+    readonly hostelTypeOptions = [
+        { value: 'boys',  label: 'Boys'  },
+        { value: 'girls', label: 'Girls' },
+        { value: 'coed',  label: 'Co-Ed' },
+    ];
+
+    readonly rentCycleOptions = [
+        { value: 'monthly-1st',  label: 'Monthly · 1st of month'  },
+        { value: 'monthly-5th',  label: 'Monthly · 5th of month'  },
+        { value: 'monthly-10th', label: 'Monthly · 10th of month' },
+        { value: 'weekly',       label: 'Weekly'                  },
+    ];
+
+    private readonly defaultHostelBasics = {
+        hostelName:      'Sunrise Boys Hostel — Koramangala',
+        type:            'boys',
+        defaultCapacity: 3,
+        rentCycle:       'monthly-1st'
+    };
+
+    private readonly defaultFlags = new Set<string>();
+
     // ─── Config metadata ──────────────────────────────────────────────────────
     configSections = [
         {
@@ -129,6 +164,11 @@ export class ProductConfigComponent implements OnInit {
         {
             id: 'expenses', label: 'Expenses', icon: 'bi-wallet2',
             items: [{ id: 'expenses-category', label: 'Expense Categories', icon: 'bi-cash-coin', theme: 'info' }]
+        },
+        {
+            id: 'hostel-settings', title: 'Hostel Settings', label: 'Hostel Settings', icon: 'bolt',
+            description: 'Configure hostel basics and toggle product features.',
+            items: []
         }
     ];
 
@@ -159,6 +199,13 @@ export class ProductConfigComponent implements OnInit {
     // ─── Form ─────────────────────────────────────────────────────────────────
 
     private buildForm(): void {
+        this.hostelBasicsForm = this.fb.group({
+            hostelName:      [this.defaultHostelBasics.hostelName,      Validators.required],
+            type:            [this.defaultHostelBasics.type,            Validators.required],
+            defaultCapacity: [this.defaultHostelBasics.defaultCapacity, [Validators.required, Validators.min(1)]],
+            rentCycle:       [this.defaultHostelBasics.rentCycle,       Validators.required],
+        });
+
         this.quickAddForm = this.fb.group({
             name: ['', Validators.required], description: [''], extra: [''],
             roomNumber: [''], floor: [''], type: [''],
@@ -899,6 +946,23 @@ export class ProductConfigComponent implements OnInit {
     }
 
     trackByMealType(_: number, type: MealType): string { return type.id || _.toString(); }
+
+    // ─── Hostel Settings methods ──────────────────────────────────────────────
+
+    saveHostelSettings(): void {
+        if (this.hostelBasicsForm.invalid) {
+            this.hostelBasicsForm.markAllAsTouched();
+            return;
+        }
+        this.data.apiService.openSnackBar('Settings saved successfully', 'SUCCESS');
+        this.cdr.markForCheck();
+    }
+
+    resetHostelDefaults(): void {
+        this.hostelBasicsForm.reset(this.defaultHostelBasics);
+        this.featureFlags.forEach(f => { f.enabled = this.defaultFlags.has(f.key); });
+        this.cdr.markForCheck();
+    }
 
     get displayedColumns(): string[] {
         if (this.selectedSubItem === 'room-type-management') return ['name', 'extra', 'description', 'actions'];

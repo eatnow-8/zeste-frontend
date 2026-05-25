@@ -386,7 +386,7 @@
 
     &.active {
       border-color: var(--brand-primary);
-      background: var(--brand-primary-light);
+      background: var(--oh-primary-50);
       color: var(--brand-primary);
     }
 
@@ -569,6 +569,21 @@
   span { font-size: 11px; color: var(--text-muted); }
 
   &:hover { border-color: var(--brand-primary); background: var(--surface-hover); }
+}
+
+// ── API key eye toggle (matches login page style) ─────────────
+.key-eye-toggle {
+  background: none;
+  border: none;
+  color: var(--oh-gray-400, #9ca3af);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  line-height: 1;
+
+  &:hover { color: var(--text-secondary); }
 }
 
 // ── Utilities ─────────────────────────────────────────────────

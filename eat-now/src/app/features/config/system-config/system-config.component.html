@@ -63,14 +63,6 @@
                 </mat-form-field>
               </div>
             </div>
-            <div class="form-item">
-              <label class="field-label">About Us / Platform Description</label>
-              <mat-form-field appearance="outline" class="full-width">
-                <textarea matInput rows="4" [(ngModel)]="identitySettings.aboutUs" name="aboutUs"
-                  #aboutUs="ngModel" maxlength="500" placeholder="Company mission..."></textarea>
-                <mat-error *ngIf="aboutUs.errors?.['maxlength']">Max 500 characters allowed</mat-error>
-              </mat-form-field>
-            </div>
             <div class="form-row">
               <div class="form-item flex-1">
                 <label class="field-label">Company Name</label>
@@ -86,6 +78,14 @@
                   <mat-error *ngIf="supportEmail.errors?.['pattern']">Invalid email format</mat-error>
                 </mat-form-field>
               </div>
+            </div>
+            <div class="form-item">
+              <label class="field-label">About / Platform Description</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <textarea matInput rows="3" [(ngModel)]="identitySettings.aboutUs" name="aboutUs"
+                  #aboutUs="ngModel" maxlength="500" placeholder="Company mission..."></textarea>
+                <mat-error *ngIf="aboutUs.errors?.['maxlength']">Max 500 characters allowed</mat-error>
+              </mat-form-field>
             </div>
           </div>
         </div>
@@ -120,34 +120,25 @@
         <div class="step-view" *ngIf="activeStep === 3">
           <h2 class="ob-form-title">Regional & Financial Config</h2>
           <div class="form-grid">
-            <div class="form-row">
-              <div class="form-item flex-1">
-                <label class="field-label">System Currency</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-select [(ngModel)]="financeSettings.currency">
-                    <mat-option value="INR (₹)">INR (₹)</mat-option>
-                    <mat-option value="USD ($)">USD ($)</mat-option>
-                  </mat-select>
-                </mat-form-field>
-              </div>
-              <div class="form-item flex-1">
-                <label class="field-label">Primary Language</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-select [(ngModel)]="financeSettings.language">
-                    <mat-option value="English (India)">English (India)</mat-option>
-                    <mat-option value="Hindi">Hindi</mat-option>
-                  </mat-select>
-                </mat-form-field>
-              </div>
+            <div class="form-item">
+              <label class="field-label">System Currency</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-select [(ngModel)]="financeSettings.currency">
+                  <mat-option value="INR (₹)">INR (₹)</mat-option>
+                  <mat-option value="USD ($)">USD ($)</mat-option>
+                  <mat-option value="EUR (€)">EUR (€)</mat-option>
+                  <mat-option value="GBP (£)">GBP (£)</mat-option>
+                </mat-select>
+              </mat-form-field>
             </div>
-            <div class="config-box mt-3">
+            <div class="config-box">
               <div class="d-flex align-items-center justify-content-between mb-3">
                 <h3 class="f-15-m mb-0">Tax Configuration</h3>
                 <mat-slide-toggle [(ngModel)]="financeSettings.taxEnabled" color="primary">Enable Tax</mat-slide-toggle>
               </div>
               <div class="form-row" *ngIf="financeSettings.taxEnabled">
                 <div class="form-item flex-1">
-                  <label class="field-label">Tax ID (GST/VAT)</label>
+                  <label class="field-label">Tax ID (GST / VAT)</label>
                   <mat-form-field appearance="outline" class="full-width">
                     <input matInput [(ngModel)]="financeSettings.gstNumber" placeholder="Enter Tax ID">
                   </mat-form-field>
@@ -157,10 +148,16 @@
                   <mat-form-field appearance="outline" class="full-width">
                     <input matInput type="number" [(ngModel)]="financeSettings.taxPercentage"
                       name="taxPercentage" #taxPercentage="ngModel" min="0" max="100">
-                    <mat-error *ngIf="taxPercentage.errors?.['min'] || taxPercentage.errors?.['max']">Percentage must be 0-100</mat-error>
+                    <mat-error *ngIf="taxPercentage.errors?.['min'] || taxPercentage.errors?.['max']">Percentage must be 0–100</mat-error>
                   </mat-form-field>
                 </div>
               </div>
+            </div>
+            <div class="form-item">
+              <label class="field-label">Invoice Prefix</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <input matInput [(ngModel)]="financeSettings.invoicePrefix" placeholder="e.g. OHL-">
+              </mat-form-field>
             </div>
           </div>
         </div>
@@ -169,13 +166,17 @@
         <div class="step-view" *ngIf="activeStep === 4">
           <h2 class="ob-form-title">Communication Channels</h2>
           <div class="form-grid">
+
+            <!-- SMTP -->
             <div class="config-box">
-              <h3 class="f-15-m mb-3">SMTP / Email Settings</h3>
+              <h3 class="f-15-m mb-3">
+                <i class="bi bi-envelope-fill me-2" style="color: var(--brand-primary);"></i>SMTP / Email Settings
+              </h3>
               <div class="form-row">
                 <div class="form-item flex-2">
                   <label class="field-label">SMTP Host</label>
                   <mat-form-field appearance="outline" class="full-width">
-                    <input matInput [(ngModel)]="commSettings.smtpHost">
+                    <input matInput [(ngModel)]="commSettings.smtpHost" placeholder="smtp.gmail.com">
                   </mat-form-field>
                 </div>
                 <div class="form-item flex-1">
@@ -199,53 +200,106 @@
                   </mat-form-field>
                 </div>
               </div>
-            </div>
-            <div class="mt-4">
-              <h3 class="f-15-m mb-3">System Notification Triggers</h3>
-              <div class="form-grid">
+              <div class="d-flex flex-column gap-2 mt-2">
                 <mat-checkbox [(ngModel)]="commSettings.notifyOnNewBooking">Notify admin on new tenant booking</mat-checkbox>
                 <mat-checkbox [(ngModel)]="commSettings.notifyOnPayment">Notify tenant on successful payment</mat-checkbox>
               </div>
             </div>
-          </div>
-        </div>
 
-        <!-- Step 5: Connectivity -->
-        <div class="step-view" *ngIf="activeStep === 5">
-          <h2 class="ob-form-title">Integrations & Storage</h2>
-          <div class="form-grid">
+            <!-- WhatsApp -->
             <div class="config-box">
-              <h3 class="f-15-m mb-3">Payment Gateway (Razorpay)</h3>
-              <div class="form-item">
-                <label class="field-label">Key ID</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <input matInput [(ngModel)]="connSettings.razorpayKeyId" type="password">
-                </mat-form-field>
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h3 class="f-15-m mb-0">
+                  <i class="bi bi-whatsapp me-2" style="color: #25D366;"></i>WhatsApp Integration
+                </h3>
+                <mat-slide-toggle [(ngModel)]="commSettings.whatsappEnabled" color="primary"></mat-slide-toggle>
               </div>
-            </div>
-            <div class="config-box mt-4">
-              <h3 class="f-15-m mb-3">Cloud Asset Storage (AWS S3)</h3>
-              <div class="form-row">
-                <div class="form-item flex-2">
-                  <label class="field-label">Bucket Name</label>
+              <div *ngIf="commSettings.whatsappEnabled">
+                <div class="form-row">
+                  <div class="form-item flex-1">
+                    <label class="field-label">Provider</label>
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-select [(ngModel)]="commSettings.whatsappProvider">
+                        <mat-option *ngFor="let p of whatsappProviders" [value]="p.value">{{p.label}}</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                  <div class="form-item flex-1">
+                    <label class="field-label">Phone Number ID</label>
+                    <mat-form-field appearance="outline" class="full-width">
+                      <input matInput [(ngModel)]="commSettings.whatsappPhoneId" placeholder="Business Phone ID">
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="form-item">
+                  <label class="field-label">API Key / Access Token</label>
                   <mat-form-field appearance="outline" class="full-width">
-                    <input matInput [(ngModel)]="connSettings.s3Bucket">
+                    <input matInput [(ngModel)]="commSettings.whatsappApiKey"
+                      [type]="showWhatsappKey ? 'text' : 'password'" placeholder="Enter API key">
+                    <button matSuffix type="button" class="key-eye-toggle"
+                      (click)="showWhatsappKey = !showWhatsappKey">
+                      <i class="bi" [ngClass]="showWhatsappKey ? 'bi-eye' : 'bi-eye-slash'"></i>
+                    </button>
                   </mat-form-field>
                 </div>
-                <div class="form-item flex-1">
-                  <label class="field-label">Region</label>
-                  <mat-form-field appearance="outline" class="full-width">
-                    <input matInput [(ngModel)]="connSettings.s3Region">
-                  </mat-form-field>
+                <div class="d-flex flex-column gap-2 mt-1">
+                  <mat-checkbox [(ngModel)]="commSettings.whatsappOnBooking">Send confirmation on new booking</mat-checkbox>
+                  <mat-checkbox [(ngModel)]="commSettings.whatsappOnPayment">Send receipt on payment</mat-checkbox>
+                  <mat-checkbox [(ngModel)]="commSettings.whatsappOnDue">Send due-date reminder</mat-checkbox>
                 </div>
               </div>
             </div>
+
+            <!-- SMS -->
+            <div class="config-box">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h3 class="f-15-m mb-0">
+                  <i class="bi bi-chat-dots-fill me-2" style="color: var(--brand-primary);"></i>SMS Integration
+                </h3>
+                <mat-slide-toggle [(ngModel)]="commSettings.smsEnabled" color="primary"></mat-slide-toggle>
+              </div>
+              <div *ngIf="commSettings.smsEnabled">
+                <div class="form-row">
+                  <div class="form-item flex-1">
+                    <label class="field-label">Provider</label>
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-select [(ngModel)]="commSettings.smsProvider">
+                        <mat-option *ngFor="let p of smsProviders" [value]="p.value">{{p.label}}</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                  <div class="form-item flex-1">
+                    <label class="field-label">Sender ID</label>
+                    <mat-form-field appearance="outline" class="full-width">
+                      <input matInput [(ngModel)]="commSettings.smsSenderId" placeholder="e.g. ONEHST">
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="form-item">
+                  <label class="field-label">API Key</label>
+                  <mat-form-field appearance="outline" class="full-width">
+                    <input matInput [(ngModel)]="commSettings.smsApiKey"
+                      [type]="showSmsKey ? 'text' : 'password'" placeholder="Enter API key">
+                    <button matSuffix type="button" class="key-eye-toggle"
+                      (click)="showSmsKey = !showSmsKey">
+                      <i class="bi" [ngClass]="showSmsKey ? 'bi-eye' : 'bi-eye-slash'"></i>
+                    </button>
+                  </mat-form-field>
+                </div>
+                <div class="d-flex flex-column gap-2 mt-1">
+                  <mat-checkbox [(ngModel)]="commSettings.smsOnBooking">SMS on new booking</mat-checkbox>
+                  <mat-checkbox [(ngModel)]="commSettings.smsOnPayment">SMS on payment received</mat-checkbox>
+                  <mat-checkbox [(ngModel)]="commSettings.smsOnDue">SMS on overdue reminder</mat-checkbox>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
 
-        <!-- Step 6: Security & Backup -->
-        <div class="step-view" *ngIf="activeStep === 6">
-          <h2 class="ob-form-title">Maintenance & Disaster Recovery</h2>
+        <!-- Step 5: Security & Backup -->
+        <div class="step-view" *ngIf="activeStep === 5">
+          <h2 class="ob-form-title">Security & Backup</h2>
           <div class="form-grid">
             <div class="form-item">
               <label class="field-label">AES Encryption Key (System Level)</label>
@@ -254,7 +308,7 @@
                 <mat-icon matSuffix>lock</mat-icon>
               </mat-form-field>
             </div>
-            <div class="config-box mt-3">
+            <div class="config-box">
               <div class="d-flex align-items-center justify-content-between mb-3">
                 <div>
                   <h3 class="f-15-m mb-1">Automated Database Backups</h3>
@@ -273,13 +327,19 @@
                     </mat-select>
                   </mat-form-field>
                 </div>
+                <div class="form-item flex-1">
+                  <label class="field-label">Retention (Days)</label>
+                  <mat-form-field appearance="outline" class="full-width">
+                    <input matInput type="number" [(ngModel)]="securitySettings.retentionDays" min="1" max="365">
+                  </mat-form-field>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Step 7: Distribution -->
-        <div class="step-view" *ngIf="activeStep === 7">
+        <!-- Step 6: Distribution -->
+        <div class="step-view" *ngIf="activeStep === 6">
           <h2 class="ob-form-title">Application Distribution</h2>
           <div class="form-grid">
             <div class="config-box">
@@ -290,299 +350,11 @@
                 </div>
                 <mat-slide-toggle [(ngModel)]="distSettings.pwaEnabled" color="primary"></mat-slide-toggle>
               </div>
-              <button mat-stroked-button color="primary" class="full-width mt-2">
-                <mat-icon>download</mat-icon> Generate PWA Asset Manifest
-              </button>
-            </div>
-            <div class="config-box mt-4">
-              <h3 class="f-15-m mb-3">Desktop Binary Distribution</h3>
-              <div class="form-item">
-                <label class="field-label">Windows Build URL (.exe / .msi)</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <input matInput [(ngModel)]="distSettings.desktopAppWindows">
-                  <mat-icon matPrefix>window</mat-icon>
-                </mat-form-field>
-              </div>
-              <div class="form-item">
-                <label class="field-label">macOS Build URL (.dmg)</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <input matInput [(ngModel)]="distSettings.desktopAppMac">
-                  <mat-icon matPrefix>apple</mat-icon>
-                </mat-form-field>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 8: Hostel Settings -->
-        <div class="step-view" *ngIf="activeStep === 8">
-          <h2 class="ob-form-title">Property Profile (Hostel)</h2>
-          <div class="form-grid">
-            <div class="form-item">
-              <label class="field-label">Official Property Name</label>
-              <mat-form-field appearance="outline" class="full-width">
-                <input matInput [(ngModel)]="hostelSettings.propertyName" name="propertyName"
-                  #propertyName="ngModel" minlength="3" maxlength="100" placeholder="e.g. oneHostel Grand Residency">
-                <mat-icon matPrefix>business</mat-icon>
-                <mat-error *ngIf="propertyName.errors?.['minlength']">Min 3 characters required</mat-error>
-              </mat-form-field>
-            </div>
-            <div class="form-row">
-              <div class="form-item flex-1">
-                <label class="field-label">Hostel Email</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <input matInput [(ngModel)]="hostelSettings.hostelEmail" name="hostelEmail"
-                    #hostelEmail="ngModel" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$" type="email">
-                  <mat-icon matPrefix>email</mat-icon>
-                  <mat-error *ngIf="hostelEmail.errors?.['pattern']">Invalid email format</mat-error>
-                </mat-form-field>
-              </div>
-              <div class="form-item flex-1">
-                <label class="field-label">Contact Mobile</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-icon matPrefix>phone</mat-icon>
-                  <input matInput [(ngModel)]="hostelSettings.hostelMobile" name="hostelMobile"
-                    #hostelMobile="ngModel" minlength="10" maxlength="15" pattern="^[0-9+ ]*$">
-                  <mat-error *ngIf="hostelMobile.errors?.['minlength']">Min 10 digits required</mat-error>
-                  <mat-error *ngIf="hostelMobile.errors?.['pattern']">Invalid phone format</mat-error>
-                </mat-form-field>
-              </div>
-            </div>
-            <div class="form-item">
-              <label class="field-label">Property Address</label>
-              <mat-form-field appearance="outline" class="full-width">
-                <textarea matInput rows="2" [(ngModel)]="hostelSettings.hostelAddress"></textarea>
-                <mat-icon matPrefix>place</mat-icon>
-              </mat-form-field>
-            </div>
-            <div class="form-row mt-2">
-              <div class="form-item flex-1">
-                <label class="field-label">Check-in Time</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <input matInput [(ngModel)]="hostelSettings.checkInTime">
-                  <mat-icon matSuffix>schedule</mat-icon>
-                </mat-form-field>
-              </div>
-              <div class="form-item flex-1">
-                <label class="field-label">Check-out Time</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <input matInput [(ngModel)]="hostelSettings.checkOutTime">
-                  <mat-icon matSuffix>history</mat-icon>
-                </mat-form-field>
-              </div>
-            </div>
-            <div class="mt-2">
-              <label class="field-label">Enabled Amenities</label>
-              <div class="d-flex flex-wrap gap-2">
-                <mat-chip-set>
-                  <mat-chip *ngFor="let am of hostelSettings.amenities" highlighted color="accent">{{am}}</mat-chip>
-                </mat-chip-set>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 9: Tenant Protocol -->
-        <div class="step-view" *ngIf="activeStep === 9">
-          <h2 class="ob-form-title">Tenant Management Rules</h2>
-          <div class="form-grid">
-            <div class="config-box">
-              <h3 class="f-15-m mb-3">Billing & Penalties</h3>
-              <div class="form-row">
-                <div class="form-item flex-1">
-                  <label class="field-label">Monthly Rent Due Date</label>
-                  <mat-form-field appearance="outline" class="full-width">
-                    <mat-select [(ngModel)]="tenantSettings.rentDueDate">
-                      <mat-option *ngFor="let d of [1,2,3,4,5,10,15]" [value]="d">
-                        {{d}}{{d==1?'st':d==2?'nd':d==3?'rd':'th'}} of month
-                      </mat-option>
-                    </mat-select>
-                  </mat-form-field>
-                </div>
-                <div class="form-item flex-1">
-                  <label class="field-label">Late Payment Fine (Daily)</label>
-                  <mat-form-field appearance="outline" class="full-width">
-                    <span matPrefix>₹&nbsp;</span>
-                    <input matInput type="number" [(ngModel)]="tenantSettings.latePaymentFine">
-                  </mat-form-field>
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="form-item flex-1">
-                  <label class="field-label">Electricity Charging</label>
-                  <mat-form-field appearance="outline" class="full-width">
-                    <mat-select [(ngModel)]="tenantSettings.electricityChargeType">
-                      <mat-option value="Fixed">Fixed Monthly</mat-option>
-                      <mat-option value="Unit">Unit Based</mat-option>
-                    </mat-select>
-                  </mat-form-field>
-                </div>
-                <div class="form-item flex-1" *ngIf="tenantSettings.electricityChargeType === 'Fixed'">
-                  <label class="field-label">Fixed Amount</label>
-                  <mat-form-field appearance="outline" class="full-width">
-                    <span matPrefix>₹&nbsp;</span>
-                    <input matInput type="number" [(ngModel)]="tenantSettings.electricityFixedRate">
-                  </mat-form-field>
-                </div>
-              </div>
-            </div>
-            <div class="config-box mt-4">
-              <h3 class="f-15-m mb-3">Living Standards & Restrictions</h3>
-              <div class="form-row">
-                <div class="form-item flex-1">
-                  <label class="field-label">Visitor / Guest Entry</label>
-                  <mat-form-field appearance="outline" class="full-width">
-                    <mat-select [(ngModel)]="tenantSettings.visitorEntryRestriction">
-                      <mat-option value="Open">Unrestricted Entry</mat-option>
-                      <mat-option value="Strict">Restricted (After 8 PM)</mat-option>
-                      <mat-option value="No-Entry">No Boys/Girls Entry</mat-option>
-                    </mat-select>
-                  </mat-form-field>
-                </div>
-                <div class="form-item flex-1">
-                  <label class="field-label">Weekly Laundry Limit</label>
-                  <mat-form-field appearance="outline" class="full-width">
-                    <input matInput type="number" [(ngModel)]="tenantSettings.laundryLimitWeekly">
-                  </mat-form-field>
-                </div>
-              </div>
-              <div class="d-flex flex-column gap-2 mt-2">
-                <mat-checkbox [(ngModel)]="tenantSettings.allowRoommateRequests">Allow tenants to request internal roommate changes</mat-checkbox>
-                <mat-checkbox [(ngModel)]="tenantSettings.guestStayAllowed">Allow overnight guest stay (Paid)</mat-checkbox>
-              </div>
-            </div>
-            <div class="config-box mt-3">
-              <h3 class="f-15-m mb-3">Application Policies</h3>
-              <div class="d-flex flex-column gap-2">
-                <mat-checkbox [(ngModel)]="tenantSettings.autoApproveApplications">Auto-approve new applications (Instant Check-in)</mat-checkbox>
-                <mat-checkbox [(ngModel)]="tenantSettings.requireAadhar">Mandatory Aadhar/ID verification</mat-checkbox>
-              </div>
-            </div>
-            <div class="config-box mt-4">
-              <h3 class="f-15-m mb-3">Lease Financials</h3>
-              <div class="form-row">
-                <div class="form-item flex-1">
-                  <label class="field-label">Security Deposit (Months)</label>
-                  <mat-form-field appearance="outline" class="full-width">
-                    <input matInput type="number" [(ngModel)]="tenantSettings.securityDepositMonths">
-                  </mat-form-field>
-                </div>
-                <div class="form-item flex-1">
-                  <label class="field-label">Notice Period (Days)</label>
-                  <mat-form-field appearance="outline" class="full-width">
-                    <input matInput type="number" [(ngModel)]="tenantSettings.noticePeriodDays">
-                  </mat-form-field>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 10: Languages -->
-        <div class="step-view" *ngIf="activeStep === 10">
-          <h2 class="ob-form-title">Global Languages & Translation</h2>
-          <div class="form-grid">
-            <div class="form-row">
-              <div class="form-item flex-1">
-                <label class="field-label">Default System Language</label>
-                <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
-                  <mat-icon matPrefix>translate</mat-icon>
-                  <mat-select [(ngModel)]="languageSettings.defaultLanguage" (selectionChange)="onLanguageChange()">
-                    <mat-option *ngFor="let lang of availableLanguages" [value]="lang.code">
-                      {{lang.name}} ({{lang.code | uppercase}})
-                    </mat-option>
-                  </mat-select>
-                </mat-form-field>
-              </div>
-              <div class="form-item flex-1">
-                <label class="field-label">Translation Engine</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-icon matPrefix>settings_suggest</mat-icon>
-                  <mat-select [value]="'google'">
-                    <mat-option value="google">Google Translate API</mat-option>
-                    <mat-option value="deep-l">DeepL API</mat-option>
-                    <mat-option value="azure">Azure Cognitive Services</mat-option>
-                  </mat-select>
-                </mat-form-field>
-              </div>
-            </div>
-            <div class="config-box mb-4">
-              <div class="d-flex align-items-center justify-content-between">
-                <div class="d-flex align-items-center gap-3">
-                  <div style="color: var(--brand-primary);">
-                    <mat-icon>g_translate</mat-icon>
-                  </div>
-                  <div>
-                    <h3 class="f-15-m mb-0">Auto-Translation Sync</h3>
-                    <p class="text-muted small mb-0">Automatically translate UI content when adding new languages</p>
-                  </div>
-                </div>
-                <mat-slide-toggle color="primary" [(ngModel)]="languageSettings.autoTranslate"></mat-slide-toggle>
-              </div>
-              <div class="mt-4" *ngIf="languageSettings.autoTranslate">
-                <label class="field-label">Google Translate API Key</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-icon matPrefix>vpn_key</mat-icon>
-                  <input matInput type="password" [(ngModel)]="languageSettings.googleApiKey" placeholder="Enter your API key">
-                </mat-form-field>
-              </div>
-            </div>
-            <div class="config-box">
-              <div class="d-flex align-items-center justify-content-between mb-3">
-                <h3 class="f-15-m mb-0">Supported Languages</h3>
-                <button mat-flat-button class="btn btn-primary" style="height: 36px; border-radius: 8px;" (click)="toggleAddLangForm()">
-                  <mat-icon>{{showAddLangForm ? 'close' : 'add'}}</mat-icon>
-                  {{showAddLangForm ? 'Cancel' : 'Add Language'}}
+              <div *ngIf="distSettings.pwaEnabled">
+                <p class="text-muted small mb-3">PWA allows users to install the app directly from their browser on any device — no app store required.</p>
+                <button mat-stroked-button color="primary" class="full-width">
+                  <mat-icon>download</mat-icon> Generate PWA Asset Manifest
                 </button>
-              </div>
-              <div class="config-box mb-4" *ngIf="showAddLangForm"
-                style="border: 2px dashed var(--card-border); background: var(--bg-page) !important; animation: slideUp 0.3s ease-out;">
-                <div class="p-2">
-                  <label class="field-label mb-2" style="display: block;">Select Language to Add</label>
-                  <div class="d-flex align-items-center gap-3">
-                    <div class="flex-grow-1">
-                      <mat-form-field appearance="outline" class="full-width mb-0" subscriptSizing="dynamic">
-                        <mat-select [(ngModel)]="newLangCode" placeholder="Choose a language">
-                          <mat-option *ngFor="let lang of availableLanguages" [value]="lang.code">
-                            {{lang.name}} ({{lang.code | uppercase}})
-                          </mat-option>
-                        </mat-select>
-                      </mat-form-field>
-                    </div>
-                    <button mat-flat-button color="primary" class="btn btn-primary"
-                      (click)="addLanguage()" [disabled]="!newLangCode" style="height: 52px; border-radius: 10px;">
-                      Confirm Add
-                    </button>
-                  </div>
-                  <p class="text-muted small mt-2 mb-0" *ngIf="newLangCode">This language will be added as 'Pending' until content is synced.</p>
-                </div>
-              </div>
-              <div class="languages-list">
-                <div *ngFor="let lang of languageSettings.supportedLanguages"
-                  class="d-flex align-items-center justify-content-between p-3 border rounded-3 mb-2"
-                  style="border-color: var(--card-border) !important; background: var(--card-background);">
-                  <div class="d-flex align-items-center gap-3">
-                    <div class="lang-code-box"
-                      style="width: 44px; height: 44px; background: var(--slate-100); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text-secondary); font-size: 13px;">
-                      {{lang.code | uppercase}}
-                    </div>
-                    <div>
-                      <div class="fw-bold" style="color: var(--text-color);">{{lang.name}}</div>
-                      <div class="text-muted small" *ngIf="lang.isDefault">Primary System Language</div>
-                      <div class="text-muted small" *ngIf="!lang.isDefault">Secondary Language</div>
-                    </div>
-                  </div>
-                  <div class="d-flex align-items-center gap-2">
-                    <span [style.background]="lang.status === 'active' ? 'var(--status-success-bg)' : 'var(--status-warning-bg)'"
-                      [style.color]="lang.status === 'active' ? 'var(--status-success-color)' : 'var(--status-warning-color)'"
-                      style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
-                      {{lang.status}}
-                    </span>
-                    <button mat-icon-button color="warn" *ngIf="!lang.isDefault" (click)="removeLanguage(lang.code)">
-                      <mat-icon>delete_outline</mat-icon>
-                    </button>
-                  </div>
-                </div>
               </div>
             </div>
           </div>

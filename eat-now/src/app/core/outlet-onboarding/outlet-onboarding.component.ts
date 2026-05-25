@@ -98,6 +98,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   // Edit Mode Properties
   isEditMode = false;
   isViewOnly = false;
+  isHostelDetailsMode = false;
   onboardingId: string | null = null;
   isLoadingData = false;
 
@@ -174,7 +175,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   }
 
   isStepValid(stepId: number): boolean {
-    if (this.isSuperAdmin || this.isViewOnly) return true;
+    if (this.isSuperAdmin || this.isViewOnly || (this.isCeo && this.isHostelDetailsMode)) return true;
     if (stepId === 1) return this.ownerForm.valid && this.isEmailVerified;
     if (stepId === 2) return this.hostelForm.valid;
     if (stepId === 3) return this.licenseForm.valid;
@@ -237,7 +238,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       } else {
         // On last step
         if (this.isViewOnly) {
-          this.router.navigate(['/core/outlet-getAll']);
+          this.router.navigate([this.backRoute]);
         } else {
           // On last step - submit the form
           this.submitOnboarding();
@@ -321,11 +322,13 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
    */
   private updateBreadcrumbs(): void {
     const currentStepTitle = this.steps.find(s => s.id === this.activeStep)?.title || '';
-    const moduleTitle = this.isViewOnly ? 'View Onboarding' : (this.isEditMode ? 'Update Onboarding' : 'Outlet Onboarding');
-    
+    const moduleTitle = this.isHostelDetailsMode
+      ? 'Hostel Details'
+      : (this.isViewOnly ? 'View Onboarding' : (this.isEditMode ? 'Update Onboarding' : 'Outlet Onboarding'));
+
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
-      { label: 'Outlets', url: '/core/outlet-getAll' },
+      { label: 'Hostel Details', url: '/core/hostel-details' },
       { label: moduleTitle, url: this.router.url },
       { label: currentStepTitle, url: this.router.url }
     ]);
@@ -386,9 +389,21 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
         if (mode === 'view') {
           this.isViewOnly = true;
           this.isEditMode = false;
+          this.isHostelDetailsMode = false;
+        } else if (mode === 'hostel_edit') {
+          // Super Admin editing from hostel-details card → Cancel goes back to hostel-details
+          this.isHostelDetailsMode = true;
+          this.isEditMode = true;
+          this.isViewOnly = false;
+        } else if (mode === 'ceo_edit') {
+          // CEO editing from hostel-details card (restricted: photos + FSSAI only)
+          this.isHostelDetailsMode = true;
+          this.isEditMode = true;
+          this.isViewOnly = false;
         } else {
           this.isEditMode = true;
           this.isViewOnly = false;
+          this.isHostelDetailsMode = false;
         }
         this.loadOnboardingData(this.onboardingId);
       } else {
@@ -409,13 +424,17 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     return this.loginService.hasAnyRole(['SUPER_ADMIN']);
   }
 
+  get backRoute(): string {
+    return this.isHostelDetailsMode ? '/core/hostel-details' : '/core/outlet-getAll';
+  }
+
   private checkRoleRestrictions(): void {
-    if (this.isSuperAdmin) {
+    if (this.isSuperAdmin || (this.isCeo && this.isHostelDetailsMode)) {
       this.ownerForm.disable({ emitEvent: false });
       this.hostelForm.disable({ emitEvent: false });
       this.licenseForm.disable({ emitEvent: false });
 
-      // Partially re-enable FSSAI section for Super Admin
+      // Re-enable FSSAI section for Super Admin and CEO (hostel details mode)
       this.licenseForm.get('hasFoodLicense')?.enable({ emitEvent: false });
       this.licenseForm.get('fssaiNumber')?.enable({ emitEvent: false });
       this.licenseForm.get('fssaiDocument')?.enable({ emitEvent: false });
@@ -431,12 +450,12 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   private applyRestrictions(): void {
     if (this.isViewOnly) {
       this.disableAllForms();
-    } else if (this.isSuperAdmin) {
+    } else if (this.isSuperAdmin || (this.isCeo && this.isHostelDetailsMode)) {
       this.ownerForm.disable({ emitEvent: false });
       this.hostelForm.disable({ emitEvent: false });
       this.licenseForm.disable({ emitEvent: false });
 
-      // Partially re-enable FSSAI section for Super Admin
+      // Re-enable FSSAI section for Super Admin and CEO (hostel details mode)
       this.licenseForm.get('hasFoodLicense')?.enable({ emitEvent: false });
       this.licenseForm.get('fssaiNumber')?.enable({ emitEvent: false });
       this.licenseForm.get('fssaiDocument')?.enable({ emitEvent: false });
@@ -606,7 +625,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
    * Opens the acknowledgement dialog before checking the box
    */
   onTermsClick(event?: Event): void {
-    if (this.isSuperAdmin || this.isViewOnly) return;
+    if (this.isSuperAdmin || this.isViewOnly || (this.isCeo && this.isHostelDetailsMode)) return;
 
     if (event) {
       event.preventDefault();
@@ -658,7 +677,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
   // Form Validation
   canSubmit(): boolean {
-    if (this.isSuperAdmin) return true;
+    if (this.isSuperAdmin || (this.isCeo && this.isHostelDetailsMode)) return true;
     return this.ownerForm.valid &&
       this.isEmailVerified &&
       this.hostelForm.valid &&
@@ -825,7 +844,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
                 duration: 3000,
                 panelClass: ['success-snackbar']
               });
-              this.router.navigate(['/core/outlet-getAll']);
+              this.router.navigate([this.backRoute]);
             } else {
               this.snackBar.open(response.message || 'Operation failed.', 'Close', {
                 duration: 3000,

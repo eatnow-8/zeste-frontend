@@ -21,29 +21,31 @@
 
   <section class="case-card">
     <!-- ── UNIFIED RESPONSIVE HEADER ── -->
-    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+    <div class="page-header d-flex align-items-center flex-wrap gap-3 mb-3">
       <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
-          <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search expenses by title, category or vendor..." 
-            [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
-          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearchChange('')">
-            <mat-icon>close</mat-icon>
-          </button>
-        </mat-form-field>
 
-        <button *ngIf="searchText || selectedCategoryFilter !== 'All'" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <div class="search-input-wrapper flex-grow-1">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" placeholder="Search expenses by title, category or vendor..."
+            [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)" (keyup.enter)="onSearch()">
+          <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
+            <i class="bi bi-x-circle-fill"></i>
+          </button>
+        </div>
+
+        <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
           <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" (click)="onSearchChange(searchText)">
-          <i class="bi bi-search"></i>
-          <span class="f-12-m">Search</span>
+        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn" (click)="onSearch()">
+          <i class="bi bi-search text-white"></i>
+          <span class="f-14-m text-white">Search</span>
         </button>
 
-        <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
+          [class.active]="hasActiveFilters"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
           <span class="btn-text f-14-m">Filter {{ selectedCategoryFilter !== 'All' ? '(' + selectedCategoryFilter + ')' : '' }}</span>
