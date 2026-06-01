@@ -11,6 +11,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CleanBreadcrumbPipe } from './breadcrumb/clean-breadcrumb.pipe';
 import { MaskPipe } from './pipes/mask.pipe';
 import { MaskInputDirective } from './pipes/mask-input.directive';
+import { InrPipe } from './pipes/inr.pipe';
 
 
 @NgModule({
@@ -29,6 +30,7 @@ import { MaskInputDirective } from './pipes/mask-input.directive';
     ReactiveFormsModule,
     MaskPipe,
     MaskInputDirective,
+    InrPipe,
     EnCommonTableComponent
   ],
   exports: [
@@ -41,6 +43,7 @@ import { MaskInputDirective } from './pipes/mask-input.directive';
     CleanBreadcrumbPipe,
     MaskPipe,
     MaskInputDirective,
+    InrPipe,
     EnCommonTableComponent
   ]
 })

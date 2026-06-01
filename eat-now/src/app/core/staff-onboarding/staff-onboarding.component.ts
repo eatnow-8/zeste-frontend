@@ -95,6 +95,8 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
     { id: 'NIGHT', name: 'Night Shift', time: '8:00 PM - 8:00 AM' }
   ];
 
+  paymentTypes = ['Cash', 'Online', 'Bank'];
+
   private subscriptions: Subscription[] = [];
 
   constructor(
@@ -229,6 +231,7 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
       assignedShift: ['Day Shift', Validators.required],
       joiningDate: [new Date(), Validators.required],
       basicSalary: [null, [Validators.required, Validators.min(0)]],
+      paymentType: ['Cash', Validators.required],
 
       // Bank
       bankName: ['', [Validators.maxLength(100)]],

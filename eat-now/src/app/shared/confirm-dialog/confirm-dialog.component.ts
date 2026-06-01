@@ -2,6 +2,7 @@ import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 
 export interface ConfirmDialogData {
   title: string;
@@ -9,12 +10,14 @@ export interface ConfirmDialogData {
   confirmText?: string;
   cancelText?: string;
   type?: 'danger' | 'warning' | 'info';
+  icon?: string;
+  iconType?: 'bi' | 'mat';
 }
 
 @Component({
   selector: 'app-confirm-dialog',
   standalone: true,
-  imports: [CommonModule, MatDialogModule, MatButtonModule],
+  imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule],
   templateUrl: './confirm-dialog.component.html',
   styleUrl: './confirm-dialog.component.scss'
 })
@@ -29,6 +32,7 @@ export class ConfirmDialogComponent {
   get type(): string        { return this.data.type        ?? 'danger';  }
 
   get icon(): string {
+    if (this.data.icon) return this.data.icon;
     switch (this.type) {
       case 'warning': return 'bi-exclamation-triangle-fill';
       case 'info':    return 'bi-info-circle-fill';

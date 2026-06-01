@@ -55,6 +55,12 @@ export class AnnouncementPaginatorIntl extends MatPaginatorIntl {
   };
 }
 
+interface ScheduleEntry {
+  date: Date | null;
+  hour: string;
+  minute: string;
+}
+
 @Component({
   selector: 'app-announcements',
   templateUrl: './announcements.component.html',
@@ -86,9 +92,7 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
   quickSelectedRooms: string[] = [];
   quickSelectedFloors: string[] = [];
   showScheduleFields = false;
-  quickScheduleDate: Date | null = null;
-  quickScheduleHour = '';
-  quickScheduleMinute = '';
+  schedules: ScheduleEntry[] = [];
 
   scheduleHours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
   scheduleMinutes = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
@@ -280,6 +284,26 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
     return this.announcements.slice(start, start + this.paginator.pageSize);
   }
 
+  get allChannelsSelected(): boolean {
+    return this.quickChannels.push && this.quickChannels.email &&
+           this.quickChannels.sms && this.quickChannels.whatsapp;
+  }
+
+  get someChannelsSelected(): boolean {
+    const count = [this.quickChannels.push, this.quickChannels.email,
+                   this.quickChannels.sms, this.quickChannels.whatsapp].filter(Boolean).length;
+    return count > 0 && count < 4;
+  }
+
+  get isQuickFormValid(): boolean {
+    return this.quickTitle.trim().length > 0 && this.quickMessage.trim().length > 0;
+  }
+
+  toggleAllChannels(): void {
+    const val = !this.allChannelsSelected;
+    this.quickChannels = { push: val, email: val, sms: val, whatsapp: val };
+  }
+
   onSendNow(): void {
     if (!this.quickTitle.trim() || !this.quickMessage.trim()) {
       this.showSnackBar('Please fill in title and message.', 'error');
@@ -292,10 +316,21 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
 
   onToggleSchedule(): void {
     this.showScheduleFields = !this.showScheduleFields;
-    if (!this.showScheduleFields) {
-      this.quickScheduleDate = null;
-      this.quickScheduleHour = '';
-      this.quickScheduleMinute = '';
+    if (this.showScheduleFields) {
+      this.schedules = [{ date: null, hour: '', minute: '' }];
+    } else {
+      this.schedules = [];
+    }
+  }
+
+  addSchedule(): void {
+    this.schedules = [...this.schedules, { date: null, hour: '', minute: '' }];
+  }
+
+  removeSchedule(index: number): void {
+    this.schedules = this.schedules.filter((_, i) => i !== index);
+    if (this.schedules.length === 0) {
+      this.showScheduleFields = false;
     }
   }
 
@@ -304,16 +339,15 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
       this.showSnackBar('Please fill in title and message.', 'error');
       return;
     }
-    if (!this.quickScheduleDate) {
-      this.showSnackBar('Please select a schedule date.', 'error');
+    if (this.schedules.some(s => !s.date)) {
+      this.showSnackBar('Please select a date for all schedules.', 'error');
       return;
     }
-    this.showSnackBar('Announcement scheduled successfully.', 'success');
+    const count = this.schedules.length;
+    this.showSnackBar(`${count} schedule${count > 1 ? 's' : ''} confirmed successfully.`, 'success');
     this.quickTitle = '';
     this.quickMessage = '';
-    this.quickScheduleDate = null;
-    this.quickScheduleHour = '';
-    this.quickScheduleMinute = '';
+    this.schedules = [];
     this.showScheduleFields = false;
   }
 

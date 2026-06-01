@@ -264,6 +264,13 @@
           <label class="quick-label">Channels</label>
           <div class="channel-checkboxes">
             <label class="channel-check-label">
+              <input type="checkbox"
+                [checked]="allChannelsSelected"
+                [indeterminate]="someChannelsSelected"
+                (change)="toggleAllChannels()">
+              <span>All</span>
+            </label>
+            <label class="channel-check-label">
               <input type="checkbox" [(ngModel)]="quickChannels.push">
               <span>Push</span>
             </label>
@@ -284,42 +291,64 @@
 
         <!-- Schedule fields (shown when Schedule for later is toggled) -->
         <div class="quick-schedule-section" *ngIf="showScheduleFields">
-          <div class="quick-form-group">
-            <mat-label class="quick-label">Date <span class="required-mark">*</span></mat-label>
-            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-              <input matInput [matDatepicker]="schedulePicker" [(ngModel)]="quickScheduleDate"
-                name="quickScheduleDate" placeholder="Select date" readonly>
-              <mat-datepicker-toggle matIconSuffix [for]="schedulePicker"></mat-datepicker-toggle>
-              <mat-datepicker #schedulePicker></mat-datepicker>
-            </mat-form-field>
-          </div>
-          <div class="quick-form-group">
-            <label class="quick-label">Time</label>
-            <div class="schedule-time-row">
-              <mat-form-field appearance="outline" class="flex-1" subscriptSizing="dynamic">
-                <mat-select [(ngModel)]="quickScheduleHour" name="quickScheduleHour" placeholder="HH">
-                  <mat-option *ngFor="let h of scheduleHours" [value]="h">{{ h }}</mat-option>
-                </mat-select>
-              </mat-form-field>
-              <span class="time-colon">:</span>
-              <mat-form-field appearance="outline" class="flex-1" subscriptSizing="dynamic">
-                <mat-select [(ngModel)]="quickScheduleMinute" name="quickScheduleMinute" placeholder="MM">
-                  <mat-option *ngFor="let m of scheduleMinutes" [value]="m">{{ m }}</mat-option>
-                </mat-select>
-              </mat-form-field>
+
+          <ng-container *ngFor="let schedule of schedules; let i = index; let last = last">
+            <div class="schedule-entry">
+              <div class="schedule-entry-header">
+                <span class="schedule-entry-label">Schedule {{ i + 1 }}</span>
+                <button type="button" class="btn-remove-schedule" (click)="removeSchedule(i)" title="Remove">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </div>
+
+              <div class="quick-form-group">
+                <mat-label class="quick-label">Date <span class="required-mark">*</span></mat-label>
+                <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                  <input matInput [matDatepicker]="picker" [(ngModel)]="schedule.date"
+                    [name]="'scheduleDate_' + i" placeholder="Select date" readonly>
+                  <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                  <mat-datepicker #picker></mat-datepicker>
+                </mat-form-field>
+              </div>
+
+              <div class="quick-form-group" [class.mb-0]="last">
+                <label class="quick-label">Time</label>
+                <div class="schedule-time-row">
+                  <mat-form-field appearance="outline" class="flex-1" subscriptSizing="dynamic">
+                    <mat-select [(ngModel)]="schedule.hour" [name]="'scheduleHour_' + i" placeholder="HH">
+                      <mat-option *ngFor="let h of scheduleHours" [value]="h">{{ h }}</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                  <span class="time-colon">:</span>
+                  <mat-form-field appearance="outline" class="flex-1" subscriptSizing="dynamic">
+                    <mat-select [(ngModel)]="schedule.minute" [name]="'scheduleMinute_' + i" placeholder="MM">
+                      <mat-option *ngFor="let m of scheduleMinutes" [value]="m">{{ m }}</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
             </div>
-          </div>
+
+            <div class="schedule-divider" *ngIf="!last"></div>
+          </ng-container>
+
+          <button type="button" class="btn-add-schedule" (click)="addSchedule()">
+            <i class="bi bi-plus-circle"></i>
+            <span>Add another schedule</span>
+          </button>
         </div>
 
         <!-- Primary action button -->
         <button *ngIf="!showScheduleFields" type="button"
           class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 mb-2"
+          [disabled]="!isQuickFormValid"
           (click)="onSendNow()">
           <i class="bi bi-send text-white"></i>
           <span class="f-14-m text-white">Send now</span>
         </button>
         <button *ngIf="showScheduleFields" type="button"
           class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 mb-2"
+          [disabled]="!isQuickFormValid"
           (click)="onConfirmSchedule()">
           <i class="bi bi-calendar-check text-white"></i>
           <span class="f-14-m text-white">Confirm schedule</span>

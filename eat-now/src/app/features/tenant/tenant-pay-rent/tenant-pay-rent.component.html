@@ -10,7 +10,7 @@
         <!-- Monthly Summary Card -->
         <div class="summary-card">
             <div class="amount-title">Total Amount Due</div>
-            <div class="amount-value">₹{{ currentLedger.dueAmount | number:'1.2-2' }}</div>
+            <div class="amount-value">{{ currentLedger.dueAmount | inr }}</div>
             <div class="status-pill" [class.pending]="currentLedger.status === 'PENDING'">
                 {{ currentLedger.status }}
             </div>
@@ -87,7 +87,7 @@
     <!-- Bottom Action -->
     <div class="bottom-footer" *ngIf="currentLedger">
         <button class="btn-primary-mobile" (click)="onPayNow()" [disabled]="isProcessing || payableAmount <= 0">
-            <span *ngIf="!isProcessing">Proceed to Pay ₹{{ payableAmount | number:'1.2-2' }}</span>
+            <span *ngIf="!isProcessing">Proceed to Pay {{ payableAmount | inr }}</span>
             <span *ngIf="isProcessing" class="spinner-border"></span>
         </button>
     </div>
@@ -99,7 +99,7 @@
                 <i class="bi bi-check-circle-fill"></i>
             </div>
             <h2>Payment Successful!</h2>
-            <p>Your payment of ₹{{ payableAmount | number:'1.2-2' }} has been recorded.</p>
+            <p>Your payment of {{ payableAmount | inr }} has been recorded.</p>
             <div class="receipt-box">
                 <div class="receipt-row">
                     <span>Status</span>

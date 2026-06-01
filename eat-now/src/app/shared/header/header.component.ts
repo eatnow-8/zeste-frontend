@@ -9,18 +9,18 @@ import {
   HostListener
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { Subject, EMPTY } from 'rxjs';
+import { takeUntil, switchMap } from 'rxjs/operators';
 import { ThemeService } from '../services/theme.service';
 import { LayoutService } from '../services/layout.service';
 import { TranslateService } from '@ngx-translate/core';
 import { UamService } from '../../uam/services/uam.service';
 import { LoginService } from '../../auth/login.service';
-import { finalize } from 'rxjs/operators';
 import { NotificationService } from '../services/notification.service';
 import { Notification as AppNotification } from '../models/notification.model';
 import { PreferenceService, PreferenceType, PreferenceConfig } from '../../common-library/services/preference.service';
 import { BranchService } from '../../common-library/services/branch.service';
+import { ConfirmService } from '../services/confirm.service';
 
 type NotificationType = 'info' | 'success' | 'warning' | 'error';
 
@@ -75,7 +75,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     private loginService: LoginService,
     private notificationService: NotificationService,
     private preferenceService: PreferenceService,
-    private branchService: BranchService
+    private branchService: BranchService,
+    private confirmService: ConfirmService
   ) {
     this.currentLang = this.translate.currentLang || this.translate.defaultLang || 'en';
   }
@@ -348,19 +349,25 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   logout(): void {
-    const username = this.loginService.getUsername() || 'admin';
-
-    this.uamService.logout(username).pipe(
-      finalize(() => {
-        this.loginService.logout();
+    this.confirmService.confirm(
+      'Confirm Logout',
+      'Are you sure you want to log out of your session?',
+      {
+        confirmText: 'Yes, Logout',
+        cancelText: 'Cancel',
+        type: 'danger',
+        icon: 'logout',
+        iconType: 'mat'
+      }
+    ).pipe(
+      switchMap(confirmed => {
+        if (!confirmed) return EMPTY;
+        const username = this.loginService.getUsername() || 'admin';
+        return this.uamService.logout(username);
       })
     ).subscribe({
-      next: (res) => {
-        console.log('Logout successful:', res.message);
-      },
-      error: (err) => {
-        console.error('Logout error:', err);
-      }
+      next: () => this.loginService.logout(),
+      error: () => this.loginService.logout()
     });
   }
 }

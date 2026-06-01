@@ -8,6 +8,7 @@ import { UamService } from '../../uam/services/uam.service';
 import { NotificationService } from '../services/notification.service';
 import { PreferenceService, PreferenceType } from '../../common-library/services/preference.service';
 import { TranslateService } from '@ngx-translate/core';
+import { ConfirmService } from '../services/confirm.service';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { Notification as AppNotification } from '../models/notification.model';
@@ -23,6 +24,7 @@ describe('HeaderComponent', () => {
   let notifServiceSpy: jasmine.SpyObj<NotificationService>;
   let prefServiceSpy: jasmine.SpyObj<PreferenceService>;
   let translateSpy: jasmine.SpyObj<TranslateService>;
+  let confirmServiceSpy: jasmine.SpyObj<ConfirmService>;
 
   const collapsed$ = new BehaviorSubject<boolean>(false);
   const notifications$ = new Subject<AppNotification>();
@@ -97,6 +99,9 @@ describe('HeaderComponent', () => {
     (translateSpy as any).currentLang = 'en';
     (translateSpy as any).defaultLang = 'en';
 
+    confirmServiceSpy = jasmine.createSpyObj('ConfirmService', ['confirm']);
+    confirmServiceSpy.confirm.and.returnValue(of(true));
+
     await TestBed.configureTestingModule({
       declarations: [HeaderComponent],
       providers: [
@@ -107,7 +112,8 @@ describe('HeaderComponent', () => {
         { provide: UamService, useValue: uamServiceSpy },
         { provide: NotificationService, useValue: notifServiceSpy },
         { provide: PreferenceService, useValue: prefServiceSpy },
-        { provide: TranslateService, useValue: translateSpy }
+        { provide: TranslateService, useValue: translateSpy },
+        { provide: ConfirmService, useValue: confirmServiceSpy }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -420,13 +426,22 @@ describe('HeaderComponent', () => {
 
   // ── Logout ────────────────────────────────────────────────────────────────
 
-  it('should call uamService.logout() and loginService.logout() on logout()', () => {
+  it('should call uamService.logout() and loginService.logout() on logout() if confirmed', () => {
+    confirmServiceSpy.confirm.and.returnValue(of(true));
     component.logout();
     expect(uamServiceSpy.logout).toHaveBeenCalled();
     expect(loginServiceSpy.logout).toHaveBeenCalled();
   });
 
+  it('should not call uamService.logout() or loginService.logout() on logout() if cancelled', () => {
+    confirmServiceSpy.confirm.and.returnValue(of(false));
+    component.logout();
+    expect(uamServiceSpy.logout).not.toHaveBeenCalled();
+    expect(loginServiceSpy.logout).not.toHaveBeenCalled();
+  });
+
   it('should call loginService.logout() even when uamService.logout() errors', () => {
+    confirmServiceSpy.confirm.and.returnValue(of(true));
     uamServiceSpy.logout.and.returnValue(
       new (require('rxjs').Observable)((obs: any) => obs.error(new Error('Server error')))
     );
@@ -435,6 +450,7 @@ describe('HeaderComponent', () => {
   });
 
   it('should use "admin" as fallback username when getUsername() returns null', () => {
+    confirmServiceSpy.confirm.and.returnValue(of(true));
     loginServiceSpy.getUsername.and.returnValue(null);
     component.logout();
     expect(uamServiceSpy.logout).toHaveBeenCalledWith('admin');

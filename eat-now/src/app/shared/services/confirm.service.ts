@@ -16,7 +16,7 @@ export class ConfirmService {
   confirm(
     title: string,
     message: string,
-    options?: Partial<Pick<ConfirmDialogData, 'confirmText' | 'cancelText' | 'type'>>
+    options?: Partial<ConfirmDialogData>
   ): Observable<boolean> {
     const ref = this.dialog.open(ConfirmDialogComponent, {
       width: '360px',

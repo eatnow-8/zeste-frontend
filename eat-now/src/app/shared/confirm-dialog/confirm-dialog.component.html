@@ -2,7 +2,8 @@
 
   <!-- Icon -->
   <div class="confirm-icon-wrap" [ngClass]="'icon-' + type">
-    <i class="bi {{ icon }}"></i>
+    <mat-icon *ngIf="data.iconType === 'mat'">{{ icon }}</mat-icon>
+    <i *ngIf="data.iconType !== 'mat'" class="bi {{ icon }}"></i>
   </div>
 
   <!-- Title -->

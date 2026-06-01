@@ -209,16 +209,27 @@
               </div>
             </div>
 
-            <div class="form-item">
-              <label class="field-label">Basic Salary (Monthly) <span class="required">*</span></label>
-              <mat-form-field appearance="outline" class="full-width">
-                <span matPrefix>₹&nbsp;</span>
-                <input matInput type="number" formControlName="basicSalary" placeholder="e.g. 15000">
-                <mat-error *ngIf="staffForm.get('basicSalary')?.invalid">Please enter a valid salary amount</mat-error>
-              </mat-form-field>
+            <div class="form-row">
+              <div class="form-item flex-1">
+                <label class="field-label">Basic Salary (Monthly) <span class="required">*</span></label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <span matPrefix>₹&nbsp;</span>
+                  <input matInput type="number" formControlName="basicSalary" placeholder="e.g. 15000">
+                  <mat-error *ngIf="staffForm.get('basicSalary')?.invalid">Please enter a valid salary amount</mat-error>
+                </mat-form-field>
+              </div>
+              <div class="form-item flex-1">
+                <label class="field-label">Payment Type <span class="required">*</span></label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>payments</mat-icon>
+                  <mat-select formControlName="paymentType" placeholder="Select payment type">
+                    <mat-option *ngFor="let type of paymentTypes" [value]="type">{{ type }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
             </div>
 
-            <div class="sub-section-box mt-4">
+            <div class="sub-section-box mt-4" *ngIf="staffForm.get('paymentType')?.value === 'Bank'">
               <h3 class="sub-section-title">Salary Account Details</h3>
               <div class="form-item">
                 <label class="field-label">Bank Name</label>

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -16,7 +16,8 @@ import {
 @Component({
   selector: 'app-roles',
   templateUrl: './roles.component.html',
-  styleUrls: ['./roles.component.scss']
+  styleUrls: ['./roles.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RolesComponent implements OnInit, OnDestroy {
 
@@ -51,7 +52,8 @@ export class RolesComponent implements OnInit, OnDestroy {
     private snackBar: MatSnackBar,
     private dialog: MatDialog,
     public router: Router,
-    private confirmService: ConfirmService
+    private confirmService: ConfirmService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -81,13 +83,17 @@ export class RolesComponent implements OnInit, OnDestroy {
 
     request$.pipe(
       takeUntil(this.destroy$),
-      finalize(() => this.loading = false)
+      finalize(() => {
+        this.loading = false;
+        this.cdr.markForCheck();
+      })
     ).subscribe({
       next: (response) => {
         if (response.success && response.data) {
           this.roles = response.data.content || [];
           this.totalItems = response.data.totalElements || 0;
           this.totalPages = response.data.totalPages || Math.ceil(this.totalItems / this.pageSize);
+          this.cdr.markForCheck();
         } else {
           this.snackBar.open(response.message || 'Failed to load roles', 'Close', { duration: 3000 });
         }

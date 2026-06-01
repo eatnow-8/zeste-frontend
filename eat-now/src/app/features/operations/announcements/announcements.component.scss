@@ -746,6 +746,12 @@
         flex-shrink: 0;
       }
 
+      &:has(input:indeterminate) {
+        border-color: var(--brand-primary-700);
+        color: var(--brand-primary-700);
+        opacity: 0.7;
+      }
+
       &:has(input:checked) {
         border-color: var(--brand-primary-700);
         color: var(--brand-primary-700);
@@ -794,9 +800,67 @@
     padding: 12px;
     margin-bottom: 12px;
     background: color-mix(in srgb, var(--brand-primary), transparent 96%);
+  }
 
-    .quick-form-group:last-child {
-      margin-bottom: 0;
+  .schedule-entry {
+    .schedule-entry-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+
+      .schedule-entry-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--brand-primary-700);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .btn-remove-schedule {
+        background: none;
+        border: none;
+        color: var(--status-error-color);
+        cursor: pointer;
+        font-size: 11px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        line-height: 1;
+        transition: background 0.15s;
+
+        &:hover { background: var(--status-error-bg); }
+      }
+    }
+
+    .quick-form-group.mb-0 { margin-bottom: 0; }
+  }
+
+  .schedule-divider {
+    height: 1px;
+    background: var(--card-border);
+    margin: 12px 0;
+  }
+
+  .btn-add-schedule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 7px;
+    background: none;
+    border: 1.5px dashed var(--brand-primary-700);
+    border-radius: 8px;
+    color: var(--brand-primary-700);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+
+    &:hover {
+      background: color-mix(in srgb, var(--brand-primary), transparent 94%);
     }
   }
 }

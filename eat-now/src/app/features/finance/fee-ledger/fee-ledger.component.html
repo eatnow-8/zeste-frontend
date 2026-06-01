@@ -61,17 +61,17 @@
 
                     <ng-container matColumnDef="totalAmount">
                         <th mat-header-cell *matHeaderCellDef>Total</th>
-                        <td mat-cell *matCellDef="let row" class="f-14-m">₹{{row.totalAmount | number:'1.2-2'}}</td>
+                        <td mat-cell *matCellDef="let row" class="f-14-m">{{row.totalAmount | inr}}</td>
                     </ng-container>
 
                     <ng-container matColumnDef="paidAmount">
                         <th mat-header-cell *matHeaderCellDef>Paid</th>
-                        <td mat-cell *matCellDef="let row" class="f-14-m">₹{{row.paidAmount | number:'1.2-2'}}</td>
+                        <td mat-cell *matCellDef="let row" class="f-14-m">{{row.paidAmount | inr}}</td>
                     </ng-container>
 
                     <ng-container matColumnDef="dueAmount">
                         <th mat-header-cell *matHeaderCellDef>Due</th>
-                        <td mat-cell *matCellDef="let row" class="f-14-m text-danger">₹{{row.dueAmount | number:'1.2-2'}}</td>
+                        <td mat-cell *matCellDef="let row" class="f-14-m text-danger">{{row.dueAmount | inr}}</td>
                     </ng-container>
 
                     <ng-container matColumnDef="status">
@@ -133,15 +133,15 @@
                     <div class="ledger-amounts-grid">
                         <div class="amount-item">
                             <span class="amount-label">Total</span>
-                            <span class="amount-value">₹{{row.totalAmount | number:'1.2-2'}}</span>
+                            <span class="amount-value">{{row.totalAmount | inr}}</span>
                         </div>
                         <div class="amount-item">
                             <span class="amount-label">Paid</span>
-                            <span class="amount-value paid">₹{{row.paidAmount | number:'1.2-2'}}</span>
+                            <span class="amount-value paid">{{row.paidAmount | inr}}</span>
                         </div>
                         <div class="amount-item">
                             <span class="amount-label">Due</span>
-                            <span class="amount-value due">₹{{row.dueAmount | number:'1.2-2'}}</span>
+                            <span class="amount-value due">{{row.dueAmount | inr}}</span>
                         </div>
                     </div>
                 </div>
@@ -251,13 +251,13 @@
         <div class="col-6 col-md-3">
             <div class="ledger-stat-card">
                 <p class="ledger-stat-label">Outstanding</p>
-                <h3 class="ledger-stat-value lsv-danger">₹{{ detailOutstanding | number:'1.0-0' }}</h3>
+                <h3 class="ledger-stat-value lsv-danger">{{ detailOutstanding | inr }}</h3>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="ledger-stat-card">
                 <p class="ledger-stat-label">Lifetime paid</p>
-                <h3 class="ledger-stat-value lsv-success">₹{{ detailLifetimePaid | number:'1.0-0' }}</h3>
+                <h3 class="ledger-stat-value lsv-success">{{ detailLifetimePaid | inr }}</h3>
             </div>
         </div>
         <div class="col-6 col-md-3">
@@ -270,7 +270,7 @@
             <div class="ledger-stat-card">
                 <p class="ledger-stat-label">Security deposit</p>
                 <h3 class="ledger-stat-value lsv-blue">
-                    <ng-container *ngIf="selectedLedger.securityDeposit != null">₹{{ selectedLedger.securityDeposit | number:'1.0-0' }}</ng-container>
+                    <ng-container *ngIf="selectedLedger.securityDeposit != null">{{ selectedLedger.securityDeposit | inr }}</ng-container>
                     <ng-container *ngIf="selectedLedger.securityDeposit == null">--</ng-container>
                 </h3>
             </div>
@@ -318,15 +318,15 @@
                             <td class="f-14-r text-muted st-date">{{ entry.date | date:'d MMM' }}</td>
                             <td class="f-14-m st-desc">{{ entry.description }}</td>
                             <td class="f-14-r text-end st-amount">
-                                <span *ngIf="entry.debit != null">₹{{ entry.debit | number:'1.0-0' }}</span>
+                                <span *ngIf="entry.debit != null">{{ entry.debit | inr }}</span>
                                 <span *ngIf="entry.debit == null" class="text-muted">—</span>
                             </td>
                             <td class="f-14-r text-end st-amount">
-                                <span *ngIf="entry.credit != null" class="st-credit">₹{{ entry.credit | number:'1.0-0' }}</span>
+                                <span *ngIf="entry.credit != null" class="st-credit">{{ entry.credit | inr }}</span>
                                 <span *ngIf="entry.credit == null" class="text-muted">—</span>
                             </td>
                             <td class="f-14-m fw-semibold text-end st-amount" [class.st-zero]="entry.balance === 0">
-                                ₹{{ entry.balance | number:'1.0-0' }}
+                                {{ entry.balance | inr }}
                             </td>
                         </tr>
                         <tr *ngIf="getStatementEntries().length === 0 && !isLoading">
@@ -342,7 +342,7 @@
                         <tr class="st-footer-row">
                             <td colspan="3"></td>
                             <td class="f-14-m fw-semibold">Outstanding balance</td>
-                            <td class="f-14-m fw-bold text-end">₹{{ detailOutstanding | number:'1.0-0' }}</td>
+                            <td class="f-14-m fw-bold text-end">{{ detailOutstanding | inr }}</td>
                         </tr>
                     </tfoot>
                 </table>
@@ -357,15 +357,15 @@
                             <p class="f-14-m mb-0">{{ entry.description }}</p>
                         </div>
                         <div class="text-end">
-                            <p *ngIf="entry.debit != null" class="f-14-r mb-0">DR ₹{{ entry.debit | number:'1.0-0' }}</p>
-                            <p *ngIf="entry.credit != null" class="f-14-r mb-0 st-credit">CR ₹{{ entry.credit | number:'1.0-0' }}</p>
-                            <p class="f-14-m fw-semibold mb-0 mt-1" [class.st-zero]="entry.balance === 0">Bal ₹{{ entry.balance | number:'1.0-0' }}</p>
+                            <p *ngIf="entry.debit != null" class="f-14-r mb-0">DR {{ entry.debit | inr }}</p>
+                            <p *ngIf="entry.credit != null" class="f-14-r mb-0 st-credit">CR {{ entry.credit | inr }}</p>
+                            <p class="f-14-m fw-semibold mb-0 mt-1" [class.st-zero]="entry.balance === 0">Bal {{ entry.balance | inr }}</p>
                         </div>
                     </div>
                 </div>
                 <div *ngIf="getStatementEntries().length > 0" class="st-mobile-footer d-flex justify-content-between align-items-center">
                     <span class="f-14-m fw-semibold">Outstanding balance</span>
-                    <span class="f-14-m fw-bold">₹{{ detailOutstanding | number:'1.0-0' }}</span>
+                    <span class="f-14-m fw-bold">{{ detailOutstanding | inr }}</span>
                 </div>
             </div>
         </ng-container>

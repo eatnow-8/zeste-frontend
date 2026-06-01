@@ -8,7 +8,7 @@
         </div>
         <div class="heading-content">
           <h1 class="heading-title">Payments</h1>
-          <p class="heading-subtitle">₹{{ collectedAmount() | number:'1.0-0' }} collected · {{ totalItems() }} transactions this month</p>
+          <p class="heading-subtitle">{{ collectedAmount() | inr }} collected · {{ totalItems() }} transactions this month</p>
         </div>
       </div>
       <div class="heading-actions d-flex gap-2">
@@ -45,14 +45,14 @@
     <div class="col-6 col-md-3">
       <div class="payment-stat-card">
         <p class="payment-stat-label">Collected · {{ currentMonth }}</p>
-        <h3 class="payment-stat-value">₹{{ collectedAmount() | number:'1.0-0' }}</h3>
+        <h3 class="payment-stat-value">{{ collectedAmount() | inr }}</h3>
         <p class="payment-stat-trend trend-up">↑ {{ totalItems() }} transactions</p>
       </div>
     </div>
     <div class="col-6 col-md-3">
       <div class="payment-stat-card">
         <p class="payment-stat-label">Pending</p>
-        <h3 class="payment-stat-value">₹{{ pendingAmount() | number:'1.0-0' }}</h3>
+        <h3 class="payment-stat-value">{{ pendingAmount() | inr }}</h3>
         <p class="payment-stat-trend trend-warn">↓ {{ pendingCount() }} tenants</p>
       </div>
     </div>

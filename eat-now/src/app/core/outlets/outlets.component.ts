@@ -302,8 +302,7 @@ export class OutletsComponent implements OnInit, OnDestroy {
 
   onEditRoom(item: ClientOnboardingResponseData): void {
     if (this.isCeo) {
-      // CEO gets view-only; triggers POST /zestecore/onboarding/get { requestObject: { id } }
-      this.router.navigate(['/core/outlet-onboarding'], { queryParams: { id: item.id, mode: 'view' } });
+      this.router.navigate(['/core/outlet-onboarding'], { queryParams: { id: item.id, mode: 'ceo_edit', from: 'list' } });
     } else {
       this.router.navigate(['/core/outlet-onboarding'], { queryParams: { id: item.id } });
     }

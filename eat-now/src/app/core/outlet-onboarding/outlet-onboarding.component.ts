@@ -425,6 +425,9 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   }
 
   get backRoute(): string {
+    if (this.route.snapshot.queryParams['from'] === 'list') {
+      return '/core/outlet-getAll';
+    }
     return this.isHostelDetailsMode ? '/core/hostel-details' : '/core/outlet-getAll';
   }
 

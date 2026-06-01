@@ -88,8 +88,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
     {
       title: 'USER MANAGEMENT',
       items: [
-        { title: 'NAV.USERS', route: '/uam/users', icon: 'person-gear', roles: ['CEO'] },
-        { title: 'NAV.ROLES', route: '/uam/roles', icon: 'shield-check', roles: ['CEO'] }
+        { title: 'NAV.USERS', route: '/uam/users', icon: 'person-gear', roles: ['CEO', 'SUPER_ADMIN'] },
+        { title: 'NAV.ROLES', route: '/uam/roles', icon: 'shield-check', roles: ['CEO', 'SUPER_ADMIN'] }
       ]
     },
     {

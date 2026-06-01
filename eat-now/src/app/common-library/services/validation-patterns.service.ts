@@ -36,10 +36,10 @@ export class ValidationPatternsService {
      * Identity Document Patterns (India)
      */
     readonly IDENTITY = {
-        // Aadhar: 12 digits (with optional spaces: XXXX XXXX XXXX)
-        AADHAR: /^\d{4}\s?\d{4}\s?\d{4}$/,
-        // Aadhar without spaces
-        AADHAR_PLAIN: /^\d{12}$/,
+        // Aadhar: 12 digits, first digit must be 2-9 (with optional spaces: XXXX XXXX XXXX)
+        AADHAR: /^[2-9]\d{3}\s?\d{4}\s?\d{4}$/,
+        // Aadhar without spaces, first digit must be 2-9
+        AADHAR_PLAIN: /^[2-9]\d{11}$/,
         // PAN: 5 letters, 4 digits, 1 letter (ABCDE1234F)
         PAN: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/i,
         // GSTIN: 15 alphanumeric characters

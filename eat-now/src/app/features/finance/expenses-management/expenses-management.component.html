@@ -83,7 +83,7 @@
           <ng-container matColumnDef="amount">
             <th mat-header-cell *matHeaderCellDef>Amount</th>
             <td mat-cell *matCellDef="let expense" class="f-14-r">
-              {{ expense.amount | currency: 'USD':'symbol':'1.2-2' }}
+              {{ expense.amount | inr }}
             </td>
           </ng-container>
 
@@ -158,7 +158,7 @@
             {{ expense.title }}
           </div>
           <div class="expense-amount f-14-m fw-semibold">
-            {{ expense.amount | currency: 'USD':'symbol':'1.2-2' }}
+            {{ expense.amount | inr }}
           </div>
         </div>
 
