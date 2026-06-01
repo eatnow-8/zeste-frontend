@@ -624,6 +624,23 @@ export class MenuListComponent implements OnInit {
 
   // ---------- SAVE / UPDATE MENU ----------
 
+  private toTime24h(time: string): string {
+    if (!time) return '';
+    if (/^\d{2}:\d{2}:\d{2}$/.test(time)) return time;
+    if (/^\d{2}:\d{2}$/.test(time)) return `${time}:00`;
+    // Handle 12-hour format: "hh:mm AM/PM"
+    const match = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (match) {
+      let h = parseInt(match[1], 10);
+      const m = match[2];
+      const period = match[3].toUpperCase();
+      if (period === 'AM' && h === 12) h = 0;
+      if (period === 'PM' && h !== 12) h += 12;
+      return `${h.toString().padStart(2, '0')}:${m}:00`;
+    }
+    return time;
+  }
+
   onSaveMenu(): void {
     if (this.menuForm.invalid) {
       this.menuForm.markAllAsTouched();
@@ -640,8 +657,8 @@ export class MenuListComponent implements OnInit {
     const payload: HostelMenuRequest = {
       menuType: this.menuMode === 'DATE' ? 'DATE' : 'WEEKLY',
       mealTypeId: formValue.mealTypeId,
-      fromTime: formValue.serveFrom.includes(':00') ? formValue.serveFrom : `${formValue.serveFrom}:00`,
-      tillTime: formValue.serveTo.includes(':00') ? formValue.serveTo : `${formValue.serveTo}:00`,
+      fromTime: this.toTime24h(formValue.serveFrom),
+      tillTime: this.toTime24h(formValue.serveTo),
       itemIds: Array.from(this.selectedItemIds),
       active: true
     };
