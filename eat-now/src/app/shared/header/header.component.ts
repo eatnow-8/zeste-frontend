@@ -6,11 +6,12 @@ import {
   Input,
   Output,
   EventEmitter,
-  HostListener
+  HostListener,
+  ChangeDetectorRef
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, EMPTY } from 'rxjs';
-import { takeUntil, switchMap } from 'rxjs/operators';
+import { takeUntil, switchMap, map } from 'rxjs/operators';
 import { ThemeService } from '../services/theme.service';
 import { LayoutService } from '../services/layout.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -22,16 +23,6 @@ import { PreferenceService, PreferenceType, PreferenceConfig } from '../../commo
 import { BranchService } from '../../common-library/services/branch.service';
 import { ConfirmService } from '../services/confirm.service';
 
-type NotificationType = 'info' | 'success' | 'warning' | 'error';
-
-interface Notification {
-  id: number;
-  title: string;
-  description: string;
-  time: string;
-  type: NotificationType;
-  read: boolean;
-}
 
 @Component({
   selector: 'app-header',
@@ -76,7 +67,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     private notificationService: NotificationService,
     private preferenceService: PreferenceService,
     private branchService: BranchService,
-    private confirmService: ConfirmService
+    private confirmService: ConfirmService,
+    private readonly cdr: ChangeDetectorRef
   ) {
     this.currentLang = this.translate.currentLang || this.translate.defaultLang || 'en';
   }
@@ -229,6 +221,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
                 this.selectedHostelName = `${currentBranch.hostelName} · ${currentBranch.city}`;
                 sessionStorage.setItem('active_branch_name', currentBranch.hostelName || currentBranch.branchName || '');
               }
+              this.cdr.markForCheck();
             }
           },
           error: (err) => {
@@ -267,7 +260,10 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   private subscribeToLayoutChanges(): void {
     this.layout.collapsed$
       .pipe(takeUntil(this.destroy$))
-      .subscribe(collapsed => (this.sidebarCollapsed = collapsed));
+      .subscribe(collapsed => {
+        this.sidebarCollapsed = collapsed;
+        this.cdr.markForCheck();
+      });
   }
 
   toggleSidebar(): void {
@@ -276,26 +272,23 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // ================= Notifications =================
   private subscribeToNotifications(): void {
-    // Sync with existing notifications and count
-    this.notifications = this.notificationService.getNotifications();
-    
-    // Watch for new notifications in real-time
-    this.notificationService.notifications$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(notification => {
-        this.notifications = [notification, ...this.notifications.slice(0, 9)]; // Keep last 10
-        // No need to manually update count if we subscribe to unreadCount$
+    // Always show the latest 10 from the shared list (reacts to mark-read, delete, new arrivals)
+    this.notificationService.notificationsList$
+      .pipe(
+        takeUntil(this.destroy$),
+        map(list => list.slice(0, 10))
+      )
+      .subscribe(notifications => {
+        this.notifications = notifications;
+        this.cdr.markForCheck();
       });
 
     this.notificationService.unreadCount$
       .pipe(takeUntil(this.destroy$))
       .subscribe(count => {
         this.notificationCount = count;
+        this.cdr.markForCheck();
       });
-  }
-
-  private updateNotificationCount(): void {
-    // Handled by service unreadCount$ now
   }
 
   markAllAsRead(): void {
@@ -303,13 +296,20 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onNotificationClick(notification: AppNotification): void {
-    notification.isRead = true;
-    this.notificationCount = Math.max(0, this.notificationCount - 1);
+    if (!notification.isRead && notification.id) {
+      this.notificationService.markAsReadLocal(notification.id);
+    }
   }
 
   dismissNotification(notification: AppNotification, event: MouseEvent): void {
     event.stopPropagation();
-    this.notifications = this.notifications.filter(n => n.id !== notification.id);
+    if (notification.id) {
+      this.notificationService.deleteNotificationLocal(notification.id);
+    }
+  }
+
+  onNotificationIconClick(): void {
+    this.notificationService.loadUnreadNotifications();
   }
 
   viewAllNotifications(): void {
@@ -317,18 +317,40 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getNotificationIcon(type: string | any): string {
-    const t = (type || '').toLowerCase();
+    const t = (type || '').toUpperCase();
     switch (t) {
-      case 'success':
+      case 'PAYMENT_RECEIVED':
+      case 'SUCCESS':
         return 'bi-check-circle';
-      case 'warning':
+      case 'PAYMENT_DUE':
+      case 'COMPLAINT_CREATED':
+      case 'MAINTENANCE':
+      case 'WARNING':
         return 'bi-exclamation-triangle';
-      case 'error':
+      case 'ERROR':
         return 'bi-x-circle';
-      case 'info':
-        return 'bi-info-circle';
+      case 'ANNOUNCEMENT':
+      case 'INFO':
       default:
         return 'bi-info-circle';
+    }
+  }
+
+  getNotificationClass(type: string | any): string {
+    const t = (type || '').toUpperCase();
+    switch (t) {
+      case 'PAYMENT_RECEIVED':
+      case 'SUCCESS':
+        return 'success';
+      case 'PAYMENT_DUE':
+      case 'COMPLAINT_CREATED':
+      case 'MAINTENANCE':
+      case 'WARNING':
+        return 'warning';
+      case 'ERROR':
+        return 'error';
+      default:
+        return 'info';
     }
   }
 

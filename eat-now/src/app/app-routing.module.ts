@@ -47,6 +47,12 @@ const routes: Routes = [
     data: { breadcrumb: 'Communication' }
   },
   {
+    path: 'notifications',
+    loadChildren: () => import('./features/notifications/notifications.module').then(m => m.NotificationsModule),
+    canActivate: [authGuard],
+    data: { breadcrumb: 'Notifications' }
+  },
+  {
     path: 'uam',
     loadChildren: () => import('./uam/uam.module').then(m => m.UamModule),
     canActivate: [authGuard],

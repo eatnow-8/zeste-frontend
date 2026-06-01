@@ -1,159 +1,257 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, NgZone } from '@angular/core';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Client, IMessage } from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
 import { LoginService } from '../../auth/login.service';
 import { Notification, NotificationRequest } from '../models/notification.model';
-import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationService implements OnDestroy {
-  private ws: WebSocket | null = null;
-  private reconnectTimer: any = null;
-  private isDestroyed = false;
-  private isConnecting = false;
+  private stompClient: Client | null = null;
 
+  // Individual new notification stream (consumed by NgRx effects / toast)
   private notificationSubject = new Subject<Notification>();
   public notifications$ = this.notificationSubject.asObservable();
 
+  // Full list — header dropdown and notifications page subscribe to this
+  private notificationsListSubject = new BehaviorSubject<Notification[]>([]);
+  public notificationsList$ = this.notificationsListSubject.asObservable();
+
+  // Loading state for notifications page skeleton
+  private loadingSubject = new BehaviorSubject<boolean>(false);
+  public isLoading$ = this.loadingSubject.asObservable();
+
+  // Unread badge count
   private unreadCountSubject = new BehaviorSubject<number>(0);
   public unreadCount$ = this.unreadCountSubject.asObservable();
 
-  private notifications: Notification[] = [];
   private userName: string | null = null;
 
   constructor(
     private loginService: LoginService,
-    private http: HttpClient
+    private http: HttpClient,
+    private ngZone: NgZone
   ) {
     this.loginService.authState$.subscribe(isLoggedIn => {
       if (isLoggedIn) {
         this.userName = this.loginService.getUsername() || null;
         if (this.userName) {
+          this.loadNotificationsFromApi();
           this.connect();
         }
       } else {
         this.disconnect();
+        this.notificationsListSubject.next([]);
+        this.unreadCountSubject.next(0);
       }
     });
   }
 
-  private getWsUrl(): string {
-    let base = environment.wsBaseUrl;
-    
-    // Handle relative URLs for proxy support
-    if (base.startsWith('/')) {
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      base = `${protocol}//${window.location.host}${base}`;
-    } else {
-      base = base.replace(/^http:\/\//i, 'ws://').replace(/^https:\/\//i, 'wss://');
-    }
-
-    // Pass username as query param — browser WebSocket cannot set custom headers
-    return this.userName ? `${base}?username=${encodeURIComponent(this.userName)}` : base;
-  }
+  // ─── STOMP + SockJS connection ───────────────────────────────────────────────
 
   private connect(): void {
-    if (this.isDestroyed || this.isConnecting) return;
-    if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
-      return;
-    }
+    if (!this.userName) return;
+    this.disconnect(); // clean up any existing client
 
-    this.isConnecting = true;
-    const url = this.getWsUrl();
-    console.log(`[WS] Connecting to: ${url} as ${this.userName}`);
+    const username = this.userName.split('@')[0].toLowerCase();
+    const token    = this.loginService.getToken() || '';
 
-    try {
-      this.ws = new WebSocket(url);
-    } catch (err) {
-      console.error('[WS] Failed to create WebSocket:', err);
-      this.isConnecting = false;
-      this.scheduleReconnect();
-      return;
-    }
+    // SockJS fires a plain HTTP GET to /ws/info before the WebSocket upgrade.
+    // Angular's AuthInterceptor does NOT run for SockJS XHR — so we pass the
+    // JWT as a query param so the gateway auth filter sees it on every request.
+    const wsUrl = `${environment.wsBaseUrl}?token=${encodeURIComponent(token)}`;
+    console.log(`[STOMP] Connecting to ${environment.wsBaseUrl} as ${username}`);
 
-    this.ws.onopen = () => {
-      this.isConnecting = false;
-      console.log('[WS] Connected');
-      if (this.reconnectTimer) {
-        clearTimeout(this.reconnectTimer);
-        this.reconnectTimer = null;
+    this.stompClient = new Client({
+      webSocketFactory: () => new (SockJS as any)(wsUrl),
+
+      // Also pass token in STOMP CONNECT frame headers (belt-and-suspenders)
+      connectHeaders: {
+        Authorization: `Bearer ${token}`,
+        username
+      },
+
+      reconnectDelay: 5000,
+
+      onConnect: () => {
+        console.log(`[STOMP] Connected — subscribing to /topic/notifications/${username}`);
+        this.stompClient?.subscribe(
+          `/topic/notifications/${username}`,
+          (message: IMessage) => {
+            try {
+              const data = JSON.parse(message.body);
+              // STOMP callbacks fire outside Angular's NgZone — run() triggers change detection
+              this.ngZone.run(() => this.handleIncomingNotification(data));
+            } catch (err) {
+              console.error('[STOMP] Failed to parse notification payload:', err, message.body);
+            }
+          }
+        );
+      },
+
+      onStompError: (frame) => {
+        console.error('[STOMP] Broker error:', frame.headers['message'], frame.body);
+      },
+
+      onWebSocketError: () => {
+        console.warn('[STOMP] WebSocket error — will auto-reconnect in 5 s');
       }
-    };
+    });
 
-    this.ws.onmessage = (event: MessageEvent) => {
-      try {
-        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-        this.handleIncomingNotification(data);
-      } catch (err) {
-        console.error('[WS] Failed to parse message:', err, event.data);
-      }
-    };
-
-    this.ws.onerror = () => {
-      this.isConnecting = false;
-      console.warn('[WS] Connection error — will retry automatically');
-    };
-
-    this.ws.onclose = (event: CloseEvent) => {
-      this.isConnecting = false;
-      this.ws = null;
-      if (!this.isDestroyed && this.userName) {
-        console.log(`[WS] Connection closed (code=${event.code}), reconnecting in 5s...`);
-        this.scheduleReconnect();
-      }
-    };
-  }
-
-  private scheduleReconnect(): void {
-    if (this.reconnectTimer || this.isDestroyed) return;
-    this.reconnectTimer = setTimeout(() => {
-      this.reconnectTimer = null;
-      this.connect();
-    }, 5000);
+    this.stompClient.activate();
   }
 
   private disconnect(): void {
-    this.userName = null;
-    if (this.reconnectTimer) {
-      clearTimeout(this.reconnectTimer);
-      this.reconnectTimer = null;
-    }
-    if (this.ws) {
-      this.ws.onclose = null; // prevent reconnect trigger
-      this.ws.close();
-      this.ws = null;
+    if (this.stompClient) {
+      this.stompClient.deactivate();
+      this.stompClient = null;
     }
   }
 
-  private handleIncomingNotification(notification: any): void {
-    console.log('[WS] Notification received:', notification);
+  private playNotificationSound(): void {
+    try {
+      const audioUrl = window.location.origin + '/assets/audio/notification.wav';
+      const audio = new Audio(audioUrl);
+      audio.volume = 1.0;
+      audio.load();
+      audio.play().catch(err => {
+        console.warn('[Notification] Audio playback failed:', err);
+      });
+    } catch (err) {
+      console.warn('[Notification] Audio creation failed:', err);
+    }
+  }
+
+  private handleIncomingNotification(data: any): void {
+    console.log('[STOMP] Notification received:', data);
     const mapped: Notification = {
-      ...notification,
-      isRead: notification.isRead !== undefined ? notification.isRead : (notification.read ?? false)
+      id:         data.id,
+      clientId:   data.clientId   ?? '',
+      receiverId: data.receiverId ?? '',
+      title:      data.title      ?? 'New Notification',
+      message:    data.message    ?? '',
+      type:       data.type       ?? 'info',
+      isRead:     data.isRead !== undefined ? data.isRead : (data.read ?? false),
+      readAt:     data.readAt     ?? null,
+      createdAt:  data.createdAt  ?? new Date().toISOString()
     };
-    this.notifications.unshift(mapped);
+
+    const current = this.notificationsListSubject.value;
+    // Avoid duplicates when the HTTP load and STOMP message arrive for the same notification
+    if (!current.find(n => n.id === mapped.id)) {
+      this.notificationsListSubject.next([mapped, ...current]);
+      if (!mapped.isRead) {
+        this.unreadCountSubject.next(this.unreadCountSubject.value + 1);
+        this.playNotificationSound();
+      }
+    }
+    // Always forward so NgRx effects / toast can react
     this.notificationSubject.next(mapped);
-    this.unreadCountSubject.next(this.unreadCountSubject.value + 1);
+  }
+
+  // ─── REST API helpers ─────────────────────────────────────────────────────────
+
+  public loadNotificationsFromApi(): void {
+    if (!this.userName) return;
+    this.loadingSubject.next(true);
+    const parsedUser = this.userName.split('@')[0].toLowerCase();
+    const url = `${environment.apiBaseUrl}/communication/notifications/all`;
+    this.http.post<any[]>(url, { receiverId: parsedUser }).subscribe({
+      next: (list) => {
+        const mapped: Notification[] = list.map(n => ({
+          ...n,
+          isRead: n.isRead !== undefined ? n.isRead : (n.read ?? false)
+        }));
+        this.notificationsListSubject.next(mapped);
+        this.unreadCountSubject.next(mapped.filter(n => !n.isRead).length);
+        this.loadingSubject.next(false);
+      },
+      error: (err) => {
+        console.error('[Notification] Failed to load notifications:', err);
+        this.loadingSubject.next(false);
+      }
+    });
+  }
+
+  public loadUnreadNotifications(): void {
+    if (!this.userName) return;
+    this.loadingSubject.next(true);
+    const parsedUser = this.userName.split('@')[0].toLowerCase();
+    const url = `${environment.apiBaseUrl}/communication/notifications/unread`;
+    this.http.post<any[]>(url, { receiverId: parsedUser }).subscribe({
+      next: (list) => {
+        const mapped: Notification[] = list.map(n => ({
+          ...n,
+          isRead: n.isRead !== undefined ? n.isRead : (n.read ?? false)
+        }));
+        this.notificationsListSubject.next(mapped);
+        this.unreadCountSubject.next(mapped.filter(n => !n.isRead).length);
+        this.loadingSubject.next(false);
+      },
+      error: (err) => {
+        console.error('[Notification] Failed to load unread notifications:', err);
+        this.loadingSubject.next(false);
+      }
+    });
+  }
+
+  // Snapshot for one-shot reads
+  getNotifications(): Notification[] {
+    return this.notificationsListSubject.value;
   }
 
   sendManualNotification(req: NotificationRequest): Observable<any> {
-    const url = `${environment.apiBaseUrl}/communication/notify`;
-    return this.http.post(url, req);
+    return this.http.post(`${environment.apiBaseUrl}/communication/notify`, req);
   }
 
-  getNotifications(): Notification[] {
-    return this.notifications;
+  // Mark single as read: update local immediately, then sync to API
+  markAsReadLocal(id: string): void {
+    const current = this.notificationsListSubject.value;
+    const target = current.find(n => n.id === id);
+    if (!target || target.isRead) return;
+
+    this.notificationsListSubject.next(
+      current.map(n => n.id === id ? { ...n, isRead: true } : n)
+    );
+    this.unreadCountSubject.next(Math.max(0, this.unreadCountSubject.value - 1));
+
+    this.http.post<any>(`${environment.apiBaseUrl}/communication/notifications/mark-read`, { id })
+      .subscribe({ error: err => console.error('[Notification] Mark-read API failed:', err) });
   }
 
+  // Mark all read: update local immediately, then sync to API
   markAllAsRead(): void {
+    this.notificationsListSubject.next(
+      this.notificationsListSubject.value.map(n => ({ ...n, isRead: true }))
+    );
     this.unreadCountSubject.next(0);
-    this.notifications.forEach(n => (n.isRead = true));
+
+    if (!this.userName) return;
+    const parsedUser = this.userName.split('@')[0].toLowerCase();
+    this.http.post(
+      `${environment.apiBaseUrl}/communication/notifications/mark-all-read`,
+      { receiverId: parsedUser }
+    ).subscribe({ error: err => console.error('[Notification] Mark-all-read API failed:', err) });
+  }
+
+  // Delete: update local immediately, then sync to API
+  deleteNotificationLocal(id: string): void {
+    const current = this.notificationsListSubject.value;
+    const target = current.find(n => n.id === id);
+    this.notificationsListSubject.next(current.filter(n => n.id !== id));
+    if (target && !target.isRead) {
+      this.unreadCountSubject.next(Math.max(0, this.unreadCountSubject.value - 1));
+    }
+
+    this.http.post(`${environment.apiBaseUrl}/communication/notifications/delete`, { id })
+      .subscribe({ error: err => console.error('[Notification] Delete API failed:', err) });
   }
 
   ngOnDestroy(): void {
-    this.isDestroyed = true;
     this.disconnect();
   }
 }

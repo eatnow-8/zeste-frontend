@@ -28,7 +28,9 @@
       img-src 'self' data: blob: http://13.206.58.74:5000;
       connect-src 'self'
         http://13.206.58.74:5000
-        wss://13.206.58.74:5000
+        http://13.206.58.74:5003
+        ws://13.206.58.74:5003
+        wss://13.206.58.74:5003
         https://*.ingest.sentry.io;
       media-src 'self' blob:;
       worker-src 'self' blob:;

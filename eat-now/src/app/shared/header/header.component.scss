@@ -643,6 +643,12 @@ $border-color: var(--card-border);
 ::ng-deep .notification-menu {
   min-width: 320px !important;
   max-width: 380px !important;
+  background: var(--card-background) !important;
+  border: 1px solid var(--card-border) !important;
+
+  .mat-mdc-menu-content {
+    background: var(--card-background) !important;
+  }
 
   @include tablet {
     min-width: 300px !important;
@@ -758,20 +764,22 @@ $border-color: var(--card-border);
   padding: 12px 16px !important;
   min-height: 68px !important;
   display: flex !important;
-  align-items: flex-start !important;
-  gap: 12px !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
   white-space: normal !important;
+  cursor: pointer;
 
   @include mobile {
     padding: 10px 12px !important;
     min-height: 56px !important;
-    gap: 10px !important;
+    gap: 6px !important;
   }
 
   @include small-mobile {
     padding: 8px 10px !important;
     min-height: 50px !important;
-    gap: 8px !important;
+    gap: 4px !important;
   }
 
   &.unread {
@@ -780,6 +788,42 @@ $border-color: var(--card-border);
 
   &:hover {
     background: $hover-bg;
+  }
+
+  .notif-header-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+
+  .notif-body-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding-left: 46px !important;
+
+    @include mobile {
+      padding-left: 42px !important;
+      gap: 10px !important;
+    }
+
+    @include small-mobile {
+      padding-left: 36px !important;
+      gap: 8px !important;
+    }
+  }
+
+  .notif-desc-container {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    flex: 1 !important;
+    min-width: 0 !important;
+
+    @include mobile {
+      gap: 2px !important;
+    }
   }
 
   .notif-icon {
@@ -831,19 +875,6 @@ $border-color: var(--card-border);
     }
   }
 
-  .notif-content {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    overflow: hidden;
-
-    @include mobile {
-      gap: 2px;
-    }
-  }
-
   .notif-title {
     font-size: 14px;
     font-weight: 600;
@@ -851,6 +882,7 @@ $border-color: var(--card-border);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    flex: 1;
 
     @include mobile {
       font-size: 13px;
@@ -903,7 +935,7 @@ $border-color: var(--card-border);
   }
 
   .notif-dismiss {
-    margin-left: 8px;
+    margin-left: 0 !important;
     flex-shrink: 0;
     width: 26px;
     height: 26px;
@@ -914,14 +946,13 @@ $border-color: var(--card-border);
     justify-content: center;
     cursor: pointer;
     color: $text-muted;
-    align-self: flex-start;
+    align-self: center;
     transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
 
     @include mobile {
       width: 22px;
       height: 22px;
       min-width: 22px;
-      margin-left: 4px;
     }
 
     i {

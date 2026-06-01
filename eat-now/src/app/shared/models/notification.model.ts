@@ -6,6 +6,7 @@ export interface Notification {
     message: string;
     type: string;
     isRead: boolean;
+    readAt?: string | null;
     createdAt: Date | string;
 }
 

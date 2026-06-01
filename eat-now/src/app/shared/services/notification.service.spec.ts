@@ -14,7 +14,7 @@ import { environment } from '../../../environments/environment';
 
 class MockWebSocket {
   static instances: MockWebSocket[] = [];
-  readyState = WebSocket.CONNECTING;
+  readyState: number = WebSocket.CONNECTING;
   onopen:    ((e: Event) => void) | null = null;
   onmessage: ((e: MessageEvent) => void) | null = null;
   onerror:   ((e: Event) => void) | null = null;

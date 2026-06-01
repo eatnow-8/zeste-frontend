@@ -1,0 +1,77 @@
+<div class="notifications-page">
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="page-title">
+      <i class="bi bi-bell me-2"></i>
+      <h1>Notifications</h1>
+      <span class="unread-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+    </div>
+    <button mat-raised-button color="primary" *ngIf="unreadCount > 0" (click)="markAllAsRead()" type="button">
+      <i class="bi bi-check2-all me-1"></i> Mark All Read
+    </button>
+  </div>
+
+  <!-- Filter tabs -->
+  <div class="filter-tabs">
+    <button class="tab-btn" [class.active]="activeTab === 'all'" (click)="setTab('all')" type="button">
+      All
+      <span class="tab-count">{{ allNotifications.length }}</span>
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'unread'" (click)="setTab('unread')" type="button">
+      Unread
+      <span class="tab-count unread" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <mat-spinner diameter="36"></mat-spinner>
+    <p>Loading notifications…</p>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="!isLoading && filteredNotifications.length === 0">
+    <i class="bi bi-bell-slash"></i>
+    <p>{{ activeTab === 'unread' ? 'No unread notifications' : 'No notifications yet' }}</p>
+  </div>
+
+  <!-- Notifications list -->
+  <div class="notifications-list" *ngIf="!isLoading && filteredNotifications.length > 0">
+    <div
+      class="notification-card"
+      *ngFor="let notif of filteredNotifications"
+      [class.unread]="!notif.isRead"
+      (click)="markAsRead(notif)"
+      role="button"
+      tabindex="0">
+
+      <div class="notif-icon-wrap" [ngClass]="getNotificationClass(notif.type)">
+        <i class="bi" [ngClass]="getNotificationIcon(notif.type)"></i>
+      </div>
+
+      <div class="notif-body">
+        <div class="notif-title-row">
+          <span class="notif-title">{{ notif.title }}</span>
+          <span class="unread-dot" *ngIf="!notif.isRead" matTooltip="Unread"></span>
+        </div>
+        <span class="notif-message">{{ notif.message }}</span>
+        <span class="notif-time">
+          <i class="bi bi-clock me-1"></i>{{ notif.createdAt | date: 'MMM d, y, h:mm a' }}
+        </span>
+      </div>
+
+      <div class="notif-actions">
+        <button
+          mat-icon-button
+          class="delete-btn"
+          (click)="deleteNotification(notif, $event)"
+          matTooltip="Delete"
+          type="button">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

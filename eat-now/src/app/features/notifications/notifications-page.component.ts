@@ -1,0 +1,120 @@
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { NotificationService } from '../../shared/services/notification.service';
+import { Notification } from '../../shared/models/notification.model';
+
+@Component({
+  selector: 'app-notifications-page',
+  templateUrl: './notifications-page.component.html',
+  styleUrls: ['./notifications-page.component.scss']
+})
+export class NotificationsPageComponent implements OnInit, OnDestroy {
+  allNotifications: Notification[] = [];
+  filteredNotifications: Notification[] = [];
+  activeTab: 'all' | 'unread' = 'all';
+  isLoading = false;
+  unreadCount = 0;
+
+  private destroy$ = new Subject<void>();
+
+  constructor(
+    private notificationService: NotificationService,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this.notificationService.loadNotificationsFromApi();
+
+    this.notificationService.isLoading$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(loading => {
+        this.isLoading = loading;
+        this.cdr.markForCheck();
+      });
+
+    this.notificationService.notificationsList$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(list => {
+        this.allNotifications = list;
+        this.applyFilter();
+        this.cdr.markForCheck();
+      });
+
+    this.notificationService.unreadCount$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(count => {
+        this.unreadCount = count;
+        this.cdr.markForCheck();
+      });
+  }
+
+  setTab(tab: 'all' | 'unread'): void {
+    this.activeTab = tab;
+    this.applyFilter();
+  }
+
+  private applyFilter(): void {
+    this.filteredNotifications = this.activeTab === 'unread'
+      ? this.allNotifications.filter(n => !n.isRead)
+      : [...this.allNotifications];
+  }
+
+  markAsRead(notification: Notification): void {
+    if (!notification.isRead && notification.id) {
+      this.notificationService.markAsReadLocal(notification.id);
+    }
+  }
+
+  markAllAsRead(): void {
+    this.notificationService.markAllAsRead();
+  }
+
+  deleteNotification(notification: Notification, event: MouseEvent): void {
+    event.stopPropagation();
+    if (notification.id) {
+      this.notificationService.deleteNotificationLocal(notification.id);
+    }
+  }
+
+  getNotificationIcon(type: string): string {
+    const t = (type || '').toUpperCase();
+    switch (t) {
+      case 'PAYMENT_RECEIVED':
+      case 'SUCCESS':
+        return 'bi-check-circle';
+      case 'PAYMENT_DUE':
+      case 'COMPLAINT_CREATED':
+      case 'MAINTENANCE':
+      case 'WARNING':
+        return 'bi-exclamation-triangle';
+      case 'ERROR':
+        return 'bi-x-circle';
+      default:
+        return 'bi-info-circle';
+    }
+  }
+
+  getNotificationClass(type: string): string {
+    const t = (type || '').toUpperCase();
+    switch (t) {
+      case 'PAYMENT_RECEIVED':
+      case 'SUCCESS':
+        return 'success';
+      case 'PAYMENT_DUE':
+      case 'COMPLAINT_CREATED':
+      case 'MAINTENANCE':
+      case 'WARNING':
+        return 'warning';
+      case 'ERROR':
+        return 'error';
+      default:
+        return 'info';
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+}

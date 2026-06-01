@@ -8,7 +8,8 @@ import { AppEnvironment } from './environment.model';
  */
 
 // Single source of truth for the API host in this environment
-const API_HOST = 'http://3.216.48.104:5000';
+const API_HOST = 'http://13.206.58.74:5000';
+const COMMN_HOST = 'http://13.206.58.74:5003';
 
 export const environment: AppEnvironment = {
     production: false,
@@ -16,6 +17,6 @@ export const environment: AppEnvironment = {
     apiBaseUrl: API_HOST,
     uamApiBaseUrl: `${API_HOST}/uam`,
     zesteApiBaseUrl: `${API_HOST}`,
-    wsBaseUrl: `${API_HOST}/ws`,
+    wsBaseUrl: `${COMMN_HOST}/ws`,
     sentryDsn: ''
 };
