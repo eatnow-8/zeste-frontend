@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { InventoryUnitsPopupComponent } from '../inventory-units-popup/inventory-units-popup.component';
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 
 export type UnitStatusFilter = 'All' | 'Active' | 'Inactive';
 
@@ -47,12 +48,18 @@ export class InventoryUnitsComponent implements OnInit {
   ];
 
   constructor(
-    private dialog: MatDialog, 
+    private dialog: MatDialog,
     private confirmService: ConfirmService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService
   ) { }
 
   ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Inventory', url: '/core/inventory' },
+      { label: 'Units', url: '/core/inventory/units' }
+    ]);
     // Seed sample unit data
     this.allUnits = [
       {

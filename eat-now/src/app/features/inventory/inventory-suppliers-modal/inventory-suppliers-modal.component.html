@@ -32,8 +32,8 @@
       <div class="row g-3">
         <!-- Supplier Name -->
         <div class="col-12">
-          <mat-label class="required">Supplier Name</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
+          <label class="field-label required">Supplier Name</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-icon matPrefix>store</mat-icon>
             <input matInput [(ngModel)]="supplier.name" name="name" #name="ngModel" required minlength="3"
               maxlength="100" [pattern]="validationPatterns.NAME.BUSINESS_NAME"
@@ -52,8 +52,8 @@
 
         <!-- Contact Person -->
         <div class="col-12 col-md-6">
-          <mat-label>Contact Person</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
+          <label class="field-label">Contact Person</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-icon matPrefix>person</mat-icon>
             <input matInput [(ngModel)]="supplier.contactPerson" name="contactPerson" #contactPerson="ngModel"
               minlength="3" maxlength="50" [pattern]="validationPatterns.NAME.FULL_NAME"
@@ -69,8 +69,8 @@
 
         <!-- Phone -->
         <div class="col-12 col-md-6">
-          <mat-label class="required">Phone Number</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
+          <label class="field-label required">Phone Number</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-icon matPrefix>phone</mat-icon>
             <input matInput [(ngModel)]="supplier.phone" name="phone" #phone="ngModel" required maxlength="10"
               [pattern]="validationPatterns.PHONE.INDIAN_MOBILE" placeholder="9876543210" />
@@ -85,8 +85,8 @@
 
         <!-- Email -->
         <div class="col-12 col-md-6">
-          <mat-label>Email</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
+          <label class="field-label">Email</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-icon matPrefix>email</mat-icon>
             <input matInput type="email" [(ngModel)]="supplier.email" name="email" #email="ngModel"
               [pattern]="validationPatterns.EMAIL.STANDARD" placeholder="supplier@example.com" />
@@ -98,8 +98,8 @@
 
         <!-- GST -->
         <div class="col-12 col-md-6">
-          <mat-label>GST Number (Optional)</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
+          <label class="field-label">GST Number (Optional)</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <input matInput [(ngModel)]="supplier.gst" name="gst" #gst="ngModel"
               [pattern]="validationPatterns.IDENTITY.GSTIN" placeholder="22AAAAA0000A1Z5" />
             <mat-error *ngIf="gst.errors?.['pattern']">
@@ -110,12 +110,11 @@
 
         <!-- Address -->
         <div class="col-12">
-          <mat-label>Address</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
+          <label class="field-label">Address</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-icon matPrefix>location_on</mat-icon>
             <textarea matInput rows="3" [(ngModel)]="supplier.address" name="address" maxlength="200"
               placeholder="Full shop address..."></textarea>
-            <mat-hint align="end">{{supplier.address?.length || 0}}/200</mat-hint>
           </mat-form-field>
         </div>
 

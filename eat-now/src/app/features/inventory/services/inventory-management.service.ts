@@ -1,0 +1,184 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiService } from '../../../common-library/services/api.service';
+import { APIPath } from '../../../common-library/api-enum';
+
+@Injectable({ providedIn: 'root' })
+export class InventoryManagementService {
+  constructor(private apiService: ApiService) {}
+
+  // ─── WAREHOUSE ───────────────────────────────────────────────
+  createWarehouse(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_WAREHOUSE_CREATE, { requestObject: data });
+  }
+
+  updateWarehouse(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_WAREHOUSE_UPDATE, { requestObject: data });
+  }
+
+  getAllWarehouses(pageNo = 0, pageSize = 10, sortField = 'createdAt', sortOrder = 'DESC'): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_WAREHOUSE_GET_ALL, { pageNo, pageSize, sortField, sortOrder });
+  }
+
+  searchWarehouses(criteriaList: any[], page = 0, size = 10): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_WAREHOUSE_SEARCH, {
+      requestObject: { page, size, sortField: 'warehouseName', sortOrder: 'ASC', criteriaList }
+    });
+  }
+
+  inquiryWarehouse(id: string): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_WAREHOUSE_INQUIRY, { requestObject: { id } });
+  }
+
+  // ─── ITEM TYPE ────────────────────────────────────────────────
+  createItemType(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_ITEM_TYPE_CREATE, { requestObject: data });
+  }
+
+  updateItemType(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_ITEM_TYPE_UPDATE, { requestObject: data });
+  }
+
+  getAllItemTypes(page = 0, size = 10, sortOrder = 'DESC'): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_ITEM_TYPE_GET_ALL, { page, size, sortOrder });
+  }
+
+  searchItemTypes(criteriaList: any[], page = 0, size = 10): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_ITEM_TYPE_SEARCH, { page, size, criteriaList });
+  }
+
+  inquiryItemType(id: string): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_ITEM_TYPE_INQUIRY, { requestObject: { id } });
+  }
+
+  // ─── ITEM ─────────────────────────────────────────────────────
+  createItem(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_ITEM_CREATE, { requestObject: data });
+  }
+
+  updateItem(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_ITEM_UPDATE, { requestObject: data });
+  }
+
+  getAllItems(page = 0, size = 10, sortOrder = 'DESC'): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_ITEM_GET_ALL, { page, size, sortOrder });
+  }
+
+  searchItems(criteriaList: any[], page = 0, size = 10): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_ITEM_SEARCH, { page, size, criteriaList });
+  }
+
+  inquiryItem(id: string): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_ITEM_INQUIRY, { requestObject: { id } });
+  }
+
+  deleteItem(id: string): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_ITEM_DELETE, { requestObject: { id } });
+  }
+
+  // ─── STOCK ────────────────────────────────────────────────────
+  createStock(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_STOCK_CREATE, { requestObject: data });
+  }
+
+  updateStock(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_STOCK_UPDATE, { requestObject: data });
+  }
+
+  getAllStocks(page = 0, size = 10, sortOrder = 'DESC'): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_STOCK_GET_ALL, { page, size, sortOrder });
+  }
+
+  searchStocks(criteriaList: any[], page = 0, size = 10): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_STOCK_SEARCH, { page, size, criteriaList });
+  }
+
+  inquiryStock(id: string): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_STOCK_INQUIRY, { requestObject: { id } });
+  }
+
+  // ─── STOCK MOVEMENT ───────────────────────────────────────────
+  moveStock(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_STOCK_MOVEMENT_MOVE, { requestObject: data });
+  }
+
+  updateStockMovementStatus(id: string, status: string): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_STOCK_MOVEMENT_UPDATE_STATUS, { requestObject: { id, status } });
+  }
+
+  getAllStockMovements(page = 0, size = 10, sortField = 'createdAt', sortOrder = 'DESC'): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_STOCK_MOVEMENT_GET_ALL, { requestObject: { page, size, sortField, sortOrder } });
+  }
+
+  searchStockMovements(criteriaList: any[], page = 0, size = 10): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_STOCK_MOVEMENT_SEARCH, { page, size, criteriaList });
+  }
+
+  inquiryStockMovement(id: string): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_STOCK_MOVEMENT_INQUIRY, { requestObject: { id } });
+  }
+
+  // ─── OUT OF STOCK ─────────────────────────────────────────────
+  updateOutOfStock(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_OUT_OF_STOCK_UPDATE, { requestObject: data });
+  }
+
+  getAllOutOfStock(page = 0, size = 10, sortOrder = 'DESC'): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_OUT_OF_STOCK_GET_ALL, { page, size, sortOrder });
+  }
+
+  searchOutOfStock(criteriaList: any[], page = 0, size = 10): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_OUT_OF_STOCK_SEARCH, { page, size, criteriaList });
+  }
+
+  inquiryOutOfStock(id: string): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_OUT_OF_STOCK_INQUIRY, { requestObject: { id } });
+  }
+
+  // ─── PURCHASE ORDERS ──────────────────────────────────────────
+  createPurchaseOrder(items: any[]): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_CREATE, { requestObject: { items } });
+  }
+
+  updatePurchaseOrder(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_UPDATE, { requestObject: data });
+  }
+
+  getAllPurchaseOrders(page = 0, size = 10, sortField = 'createdAt', sortOrder = 'DESC'): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_GET_ALL, { requestObject: { page, size, sortField, sortOrder } });
+  }
+
+  searchPurchaseOrders(criteriaList: any[], page = 0, size = 10): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_SEARCH, { requestObject: { criteriaList, page, size } });
+  }
+
+  inquiryPurchaseOrder(id: string): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_INQUIRY, { requestObject: { id } });
+  }
+
+  requestPartialFulfillment(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_REQUEST_PARTIAL, { requestObject: data });
+  }
+
+  approveFulfillmentRequest(id: string): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_APPROVE_FULFILLMENT, { requestObject: { id } });
+  }
+
+  // ─── LEFTOVER PURCHASE ORDER ──────────────────────────────────
+  getAllLeftoverPOs(page = 0, size = 10, sortField = 'createdAt', sortOrder = 'DESC'): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_LEFTOVER_PO_GET_ALL, { requestObject: { page, size, sortField, sortOrder } });
+  }
+
+  searchLeftoverPOs(criteriaList: any[], page = 0, size = 10): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_LEFTOVER_PO_SEARCH, { page, size, criteriaList });
+  }
+
+  // ─── PARTIAL PURCHASE ORDER ───────────────────────────────────
+  getAllPartialPOs(page = 0, size = 10, sortField = 'createdAt', sortOrder = 'DESC'): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_PARTIAL_PO_GET_ALL, { page, size, sortField, sortOrder });
+  }
+
+  searchPartialPOs(criteriaList: any[], page = 0, size = 10): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_PARTIAL_PO_SEARCH, { page, size, criteriaList });
+  }
+}

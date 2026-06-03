@@ -1,16 +1,22 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { InventoryItemsCategoriesModalComponent } from '../inventory-items-categories-modal/inventory-items-categories-modal.component';
-import { ConfirmService } from '../../../shared/services/confirm.service';
-
+import { InventoryManagementService } from '../services/inventory-management.service';
+import { ApiService } from '../../../common-library/services/api.service';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 export type CategoryStatusFilter = 'All' | 'Active' | 'Inactive';
 
 export interface InventoryCategory {
   id: string;
+  itemTypeName: string;
   name: string;
-  parentId?: string | null;
   description?: string;
+  parentId?: string | null;
   isActive: boolean;
+  active?: boolean;
+  tenantId?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 @Component({
@@ -20,112 +26,113 @@ export interface InventoryCategory {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryItemsCategoriesComponent implements OnInit {
-  // Toolbar filter
   public selectedStatusFilter: CategoryStatusFilter = 'All';
-  public searchText: string = '';
+  public searchText = '';
+  public isLoading = false;
 
-  // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
-  public pageSize = 5;
-  public currentPage = 1;
+  public pageSize = 10;
+  public currentPage = 0;
+  public totalCount = 0;
 
-  // Data
-  private allCategories: InventoryCategory[] = [];
-  public filteredCategories: InventoryCategory[] = [];
+  public allCategories: InventoryCategory[] = [];
   public pagedCategories: InventoryCategory[] = [];
-  public displayedColumns: string[] = ['name', 'parent', 'description', 'status', 'actions'];
+  public displayedColumns: string[] = ['name', 'description', 'status', 'actions'];
 
   constructor(
     private dialog: MatDialog,
-    private confirmService: ConfirmService,
-    private cdr: ChangeDetectorRef
-  ) { }
+    private inventoryService: InventoryManagementService,
+    private apiService: ApiService,
+    private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService
+  ) {}
 
   ngOnInit(): void {
-    // Seed sample category data
-    this.allCategories = [
-      {
-        id: '1',
-        name: 'Food & Groceries',
-        parentId: null,
-        description: 'Rice, dal, oil, spices, vegetables',
-        isActive: true
-      },
-      {
-        id: '2',
-        name: 'Cleaning Supplies',
-        parentId: null,
-        description: 'Soap, broom, mop, detergents',
-        isActive: true
-      },
-      {
-        id: '3',
-        name: 'Snacks',
-        parentId: '1',
-        description: 'Biscuits, chips, chocolates',
-        isActive: true
-      },
-      {
-        id: '4',
-        name: 'Beverages',
-        parentId: '1',
-        description: 'Tea, coffee, soft drinks, juices',
-        isActive: true
-      },
-      {
-        id: '5',
-        name: 'Toiletries',
-        parentId: null,
-        description: 'Toothpaste, soap, shampoo',
-        isActive: false
-      },
-      {
-        id: '6',
-        name: 'Laundry',
-        parentId: '2',
-        description: 'Washing powder, fabric softener',
-        isActive: true
-      },
-      {
-        id: '7',
-        name: 'Paper Products',
-        parentId: null,
-        description: 'Tissues, napkins, toilet paper',
-        isActive: false
-      }
-    ];
-
-    this.applyAllFilters();
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Inventory', url: '/core/inventory' },
+      { label: 'Item Types', url: '/core/inventory/items-categories' }
+    ]);
+    this.loadCategories();
   }
 
-  /* ------------------- Pagination getters ------------------- */
-  get totalItems(): number {
-    return this.filteredCategories.length;
-  }
+  get totalItems(): number { return this.totalCount; }
 
   get totalPages(): number {
-    return Math.max(1, Math.ceil(this.totalItems / this.pageSize));
+    return Math.max(1, Math.ceil(this.totalCount / this.pageSize));
   }
 
   get showingFrom(): number {
-    return this.totalItems === 0
-      ? 0
-      : (this.currentPage - 1) * this.pageSize + 1;
+    return this.totalCount === 0 ? 0 : this.currentPage * this.pageSize + 1;
   }
 
   get showingTo(): number {
-    return Math.min(this.currentPage * this.pageSize, this.totalItems);
+    return Math.min((this.currentPage + 1) * this.pageSize, this.totalCount);
   }
 
   get pageNumbers(): number[] {
     return Array.from({ length: this.totalPages }, (_, i) => i + 1);
   }
 
-  /* ------------------- UI Actions ------------------- */
+  get currentPageDisplay(): number { return this.currentPage + 1; }
+
+  loadCategories(): void {
+    this.isLoading = true;
+
+    const obs = this.searchText.trim()
+      ? this.inventoryService.searchItemTypes(
+          [{ field: 'itemTypeName', operator: 'LIKE', value: this.searchText.trim() }],
+          this.currentPage, this.pageSize
+        )
+      : this.inventoryService.getAllItemTypes(this.currentPage, this.pageSize);
+
+    obs.subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          let data: InventoryCategory[] = (res.responseObject || []).map((item: any) => this.mapToCategory(item));
+          if (this.selectedStatusFilter !== 'All') {
+            const active = this.selectedStatusFilter === 'Active';
+            data = data.filter(c => c.isActive === active);
+          }
+          this.allCategories = data;
+          this.pagedCategories = data;
+          this.totalCount = res.totalCount ?? data.length;
+        }
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private mapToCategory(item: any): InventoryCategory {
+    return {
+      id: item.id,
+      itemTypeName: item.itemTypeName,
+      name: item.itemTypeName,
+      description: item.description,
+      parentId: null,
+      isActive: item.active ?? true,
+      active: item.active,
+      tenantId: item.tenantId,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt
+    };
+  }
+
+  onSearchChange(text: string): void {
+    this.searchText = text;
+    this.currentPage = 0;
+    this.loadCategories();
+  }
+
   onSelectStatusChange(value: CategoryStatusFilter): void {
     this.selectedStatusFilter = value;
-    this.currentPage = 1;
-    this.applyAllFilters();
+    this.currentPage = 0;
+    this.loadCategories();
   }
 
   onFilter(): void {
@@ -134,44 +141,38 @@ export class InventoryItemsCategoriesComponent implements OnInit {
     this.onSelectStatusChange(order[(idx + 1) % order.length]);
   }
 
-  onSearchChange(text: string): void {
-    this.searchText = text;
-    this.currentPage = 1;
-    this.applyAllFilters();
-  }
-
   onReset(): void {
     this.selectedStatusFilter = 'All';
     this.searchText = '';
     this.pageSize = this.pageSizeOptions[0];
-    this.currentPage = 1;
-    this.applyAllFilters();
+    this.currentPage = 0;
+    this.loadCategories();
   }
 
   onPageSizeChange(size: number): void {
     this.pageSize = +size;
-    this.currentPage = 1;
-    this.updatePagedCategories();
-    this.cdr.markForCheck();
+    this.currentPage = 0;
+    this.loadCategories();
   }
 
   goToPage(page: number): void {
-    if (page < 1 || page > this.totalPages) return;
-    this.currentPage = page;
-    this.updatePagedCategories();
+    const zeroPage = page - 1;
+    if (zeroPage < 0 || zeroPage >= this.totalPages) return;
+    this.currentPage = zeroPage;
+    this.loadCategories();
   }
 
   prevPage(): void {
-    if (this.currentPage > 1) {
+    if (this.currentPage > 0) {
       this.currentPage--;
-      this.updatePagedCategories();
+      this.loadCategories();
     }
   }
 
   nextPage(): void {
-    if (this.currentPage < this.totalPages) {
+    if (this.currentPage < this.totalPages - 1) {
       this.currentPage++;
-      this.updatePagedCategories();
+      this.loadCategories();
     }
   }
 
@@ -179,64 +180,14 @@ export class InventoryItemsCategoriesComponent implements OnInit {
     return category.id;
   }
 
-  /* ------------------- Core filtering + pagination ------------------- */
-  private applyAllFilters(): void {
-    let list = this.applyStatusFilter(
-      this.allCategories,
-      this.selectedStatusFilter
-    );
-
-    if (this.searchText.trim()) {
-      const q = this.searchText.trim().toLowerCase();
-      list = list.filter(c =>
-        (c.name || '').toLowerCase().includes(q) ||
-        (c.description || '').toLowerCase().includes(q)
-      );
-    }
-
-    this.filteredCategories = list;
-    this.updatePagedCategories();
+  getParentName(_parentId?: string | null): string | undefined {
+    return undefined;
   }
 
-  private applyStatusFilter(
-    list: InventoryCategory[],
-    selected: CategoryStatusFilter
-  ): InventoryCategory[] {
-    if (selected === 'All') return [...list];
-    const isActive = selected === 'Active';
-    return list.filter(c => c.isActive === isActive);
-  }
-
-  private updatePagedCategories(): void {
-    const start = (this.currentPage - 1) * this.pageSize;
-    const end = start + this.pageSize;
-    this.pagedCategories = this.filteredCategories.slice(start, end);
-    this.cdr.markForCheck();
-  }
-
-  /* ------------------- Helpers ------------------- */
-  getParentName(parentId?: string | null): string | undefined {
-    if (!parentId) return undefined;
-    const parent = this.allCategories.find(c => c.id === parentId);
-    return parent?.name;
-  }
-
-  /** Simple ID generator based on existing numeric IDs */
-  private generateId(): string {
-    const numericIds = this.allCategories
-      .map(c => parseInt(c.id, 10))
-      .filter(n => !isNaN(n));
-    const next = numericIds.length ? Math.max(...numericIds) + 1 : 1;
-    return next.toString();
-  }
-
-  /* ------------------- Modal handling ------------------- */
   onAddNewCategory(): void {
     const isMobile = window.innerWidth < 768;
-    const width = isMobile ? '100vw' : '600px';
-
     const dialogRef = this.dialog.open(InventoryItemsCategoriesModalComponent, {
-      width,
+      width: isMobile ? '100vw' : '600px',
       maxWidth: '100vw',
       height: '100vh',
       position: { right: '0', top: '0' },
@@ -245,33 +196,21 @@ export class InventoryItemsCategoriesComponent implements OnInit {
       backdropClass: 'cdk-overlay-dark-backdrop',
       disableClose: false,
       autoFocus: false,
-      data: {
-        category: null,
-        existingCategories: this.allCategories
-      }
+      data: { category: null, existingCategories: [] }
     });
 
-    dialogRef.afterClosed().subscribe(
-      (newCategory: InventoryCategory | undefined) => {
-        if (newCategory) {
-          if (!newCategory.id) {
-            newCategory.id = this.generateId();
-          }
-          this.allCategories.push(newCategory);
-          this.applyAllFilters();
-          console.log('New Category Created:', newCategory);
-          this.cdr.markForCheck();
-        }
+    dialogRef.afterClosed().subscribe((saved: boolean) => {
+      if (saved) {
+        this.currentPage = 0;
+        this.loadCategories();
       }
-    );
+    });
   }
 
   onEditCategory(category: InventoryCategory): void {
     const isMobile = window.innerWidth < 768;
-    const width = isMobile ? '100vw' : '600px';
-
     const dialogRef = this.dialog.open(InventoryItemsCategoriesModalComponent, {
-      width,
+      width: isMobile ? '100vw' : '600px',
       maxWidth: '100vw',
       height: '100vh',
       position: { right: '0', top: '0' },
@@ -280,36 +219,17 @@ export class InventoryItemsCategoriesComponent implements OnInit {
       backdropClass: 'cdk-overlay-dark-backdrop',
       disableClose: false,
       autoFocus: false,
-      data: {
-        category: { ...category },
-        existingCategories: this.allCategories
-      }
+      data: { category: { ...category }, existingCategories: [] }
     });
 
-    dialogRef.afterClosed().subscribe(
-      (updated: InventoryCategory | undefined) => {
-        if (updated) {
-          const idx = this.allCategories.findIndex(
-            c => c.id === category.id
-          );
-          if (idx > -1) {
-            this.allCategories[idx] = { ...updated };
-            this.applyAllFilters();
-            this.cdr.markForCheck();
-          }
-        }
+    dialogRef.afterClosed().subscribe((saved: boolean) => {
+      if (saved) {
+        this.loadCategories();
       }
-    );
+    });
   }
 
-  onDeleteCategory(category: InventoryCategory): void {
-    this.confirmService.confirmDelete(category.name).subscribe(confirmed => {
-      if (confirmed) {
-        this.allCategories = this.allCategories.filter(
-          c => c.id !== category.id
-        );
-        this.applyAllFilters();
-      }
-    });
+  onDeleteCategory(_category: InventoryCategory): void {
+    this.apiService.openSnackBar('Delete is not supported for Item Types.', 'WARN');
   }
 }

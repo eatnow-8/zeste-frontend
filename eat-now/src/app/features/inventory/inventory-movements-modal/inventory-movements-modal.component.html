@@ -1,175 +1,107 @@
-<!-- stock-movement-modal.component.html -->
 <div class="modal-slide-in">
-  <!-- Header -->
   <div class="modal-header d-flex align-items-center justify-content-between">
     <div>
-      <p class="f-18-m mb-0">
-        Stock Movement
-      </p>
-      <small class="text-muted">
-        Add stock (IN) or remove stock (OUT)
-      </small>
+      <p class="f-18-m mb-0">Move Stock</p>
+      <small class="text-muted">Record a stock IN or OUT movement for one or more items.</small>
     </div>
-    <button mat-icon-button type="button" (click)="onCancel()" class="text-muted">
+    <button type="button" (click)="onCancel()" class="dialog-close-btn">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
 
-  <!-- Body -->
   <div class="modal-body">
-    <!-- Help Box -->
-    <div class="help-box mb-4">
-      <div class="help-icon">
-        <i class="bi bi-lightbulb"></i>
-      </div>
-      <div class="help-content">
-        <strong>What is Stock Movement?</strong>
-        <p class="mb-0">
-          <strong>Stock IN:</strong> When you buy or receive items (adds to
-          stock)<br />
-          <strong>Stock OUT:</strong> When you use or give away items (removes
-          from stock)
-        </p>
-      </div>
+    <div *ngIf="isLoadingDropdowns" class="text-center py-3">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2 f-14-r">Loading options...</span>
     </div>
 
-    <!-- Type Toggle -->
-    <div class="type-toggle mb-4">
-      <button type="button" class="toggle-btn in" [class.active]="movement.type === 'IN'"
-        (click)="movement.type = 'IN'">
-        <i class="bi bi-arrow-down-circle"></i>
-        <span>Stock IN</span>
-        <small>Add items</small>
-      </button>
-      <button type="button" class="toggle-btn out" [class.active]="movement.type === 'OUT'"
-        (click)="movement.type = 'OUT'">
-        <i class="bi bi-arrow-up-circle"></i>
-        <span>Stock OUT</span>
-        <small>Remove items</small>
-      </button>
-    </div>
-
-    <form #movementForm="ngForm">
-      <div class="row g-3">
-        <!-- Select Item -->
-        <div class="col-12">
-          <mat-label class="required">Select Item</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-select [(ngModel)]="movement.itemId" name="itemId" required (selectionChange)="onItemChange()">
-              <mat-option *ngFor="let item of items" [value]="item.id">
-                {{ item.name }}
-                <span class="text-muted">
-                  (Current: {{ item.currentStock }} {{ item.unitName }})
-                </span>
-              </mat-option>
+    <div *ngIf="!isLoadingDropdowns">
+      <!-- Movement type & remarks -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="field-label required">Movement Type</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select [(ngModel)]="form.type" name="type">
+              <mat-option value="IN">IN — Receiving stock</mat-option>
+              <mat-option value="OUT">OUT — Dispatching stock</mat-option>
             </mat-select>
           </mat-form-field>
         </div>
+        <div class="col-md-6">
+          <label class="field-label">Remarks</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput [(ngModel)]="form.remarks" name="remarks"
+              placeholder="e.g. Order dispatch, Goods received" maxlength="200" />
+          </mat-form-field>
+        </div>
+      </div>
 
-        <!-- Current → New Stock Display -->
-        <div class="col-12" *ngIf="selectedItem">
-          <div class="current-stock-display">
-            <div class="stock-box current">
-              <span class="label">Current Stock</span>
-              <span class="value">
-                {{ selectedItem.currentStock }} {{ selectedItem.unitName }}
-              </span>
-            </div>
+      <!-- Add item row -->
+      <div class="form-section-title f-14-m mb-2">Add Items</div>
+      <div class="row g-2 align-items-end mb-3">
+        <div class="col-md-5">
+          <label class="field-label">Item</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select [(ngModel)]="form.selectedItemId" name="selectedItemId" placeholder="Select item">
+              <mat-option *ngFor="let item of items" [value]="item.id">{{ item.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-md-4">
+          <label class="field-label">Warehouse</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select [(ngModel)]="form.selectedWarehouseId" name="selectedWarehouseId" placeholder="Select warehouse">
+              <mat-option *ngFor="let w of warehouses" [value]="w.id">{{ w.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-md-2">
+          <label class="field-label">Qty</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput type="number" [(ngModel)]="form.selectedQty" name="qty" min="1" />
+          </mat-form-field>
+        </div>
+        <div class="col-md-1 d-flex align-items-center pb-1">
+          <button type="button" class="btn btn-primary btn-sm"
+            [disabled]="!form.selectedItemId || !form.selectedWarehouseId || form.selectedQty <= 0"
+            (click)="addItem()">
+            <i class="bi bi-plus-lg"></i>
+          </button>
+        </div>
+      </div>
 
-            <div class="arrow">
-              <i class="bi" [class.bi-arrow-right]="movement.type === 'IN'"
-                [class.bi-arrow-left]="movement.type === 'OUT'"></i>
-              <span [class.text-success]="movement.type === 'IN'" [class.text-danger]="movement.type === 'OUT'">
-                {{ movement.type === 'IN' ? '+' : '-' }}
-                {{ movement.quantity || 0 }}
-              </span>
-            </div>
-
-            <div class="stock-box new" [class.increased]="movement.type === 'IN'"
-              [class.decreased]="movement.type === 'OUT'">
-              <span class="label">New Stock</span>
-              <span class="value">
-                {{ getNewStock() }} {{ selectedItem.unitName }}
-              </span>
-            </div>
+      <!-- Items list -->
+      <div *ngIf="movementItems.length > 0" class="movement-items-list mb-3">
+        <div *ngFor="let mi of movementItems; let i = index"
+          class="movement-item-row d-flex justify-content-between align-items-center">
+          <div class="f-14-r">
+            <strong>{{ getItemLabel(mi.itemId) }}</strong>
+            <span class="text-muted ms-2">&#64; {{ getWarehouseLabel(mi.warehouseId) }}</span>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="f-14-m fw-bold">{{ mi.quantity }} units</span>
+            <button type="button" class="icon-btn" (click)="removeItem(i)">
+              <i class="bi bi-trash text-danger"></i>
+            </button>
           </div>
         </div>
-
-        <!-- Quantity -->
-        <div class="col-12 col-md-6">
-          <mat-label class="required">Quantity</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <input matInput type="number" [(ngModel)]="movement.quantity" name="quantity" #qty="ngModel" min="1"
-              required />
-            <span matSuffix *ngIf="selectedItem">
-              {{ selectedItem.unitName }}
-            </span>
-            <mat-error *ngIf="qty.errors?.['required']">
-              Quantity is required
-            </mat-error>
-            <mat-error *ngIf="qty.errors?.['min']">
-              Quantity must be at least 1
-            </mat-error>
-          </mat-form-field>
-        </div>
-
-        <!-- Reference -->
-        <div class="col-12 col-md-6">
-          <mat-label>Reference Number</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="movement.reference" name="reference" readonly />
-          </mat-form-field>
-        </div>
-
-        <!-- Reason -->
-        <div class="col-12">
-          <mat-label class="required">Reason</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-select [(ngModel)]="movement.reason" name="reason" #reason="ngModel" required>
-              <mat-option *ngFor="let r of (movement.type === 'IN' ? reasonsIN : reasonsOUT)" [value]="r">
-                {{ r }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="reason.errors?.['required']">
-              Please select a reason
-            </mat-error>
-          </mat-form-field>
-        </div>
-
-        <!-- Performed By & Notes -->
-        <div class="col-12 col-md-6">
-          <mat-label>Done By</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="movement.performedBy" name="performedBy" #doneBy="ngModel" maxlength="100"
-              [pattern]="validationPatterns.NAME.FULL_NAME" />
-            <mat-error *ngIf="doneBy.errors?.['pattern']">
-              Only letters and spaces allowed
-            </mat-error>
-          </mat-form-field>
-        </div>
-
-        <div class="col-12 col-md-6">
-          <mat-label>Notes</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="movement.notes" name="notes" maxlength="200" />
-            <mat-hint align="end">{{movement.notes?.length || 0}}/200</mat-hint>
-          </mat-form-field>
-        </div>
       </div>
-    </form>
+
+      <div *ngIf="movementItems.length === 0" class="text-muted f-13-r mb-3">
+        No items added yet. Use the fields above to add items.
+      </div>
+    </div>
   </div>
 
-  <!-- Footer -->
   <div class="modal-footer d-flex justify-content-end gap-3">
-    <button type="button" class="btn-cancel" (click)="onCancel()">
-      <i class="bi bi-x-lg"></i>
-      Cancel
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
+      <i class="bi bi-x-lg"></i> Cancel
     </button>
-    <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1" (click)="onSave()"
-      [disabled]="!movementForm.valid || !movement.itemId">
-      <i class="bi" [class.bi-plus-circle]="movement.type === 'IN'"
-        [class.bi-dash-circle]="movement.type === 'OUT'"></i>
-      {{ movement.type === 'IN' ? 'Add' : 'Remove' }} Stock
+    <button type="button" class="btn-save"
+      (click)="onSave()" [disabled]="isSaving || movementItems.length === 0">
+      <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!isSaving" class="bi bi-arrow-left-right"></i>
+      {{ isSaving ? 'Processing...' : 'Move Stock' }}
     </button>
   </div>
 </div>

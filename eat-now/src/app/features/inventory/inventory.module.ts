@@ -36,6 +36,12 @@ import { InventorySuppliersComponent } from './inventory-suppliers/inventory-sup
 import { InventorySuppliersModalComponent } from './inventory-suppliers-modal/inventory-suppliers-modal.component';
 import { InventoryUnitsComponent } from './inventory-units/inventory-units.component';
 import { InventoryUnitsPopupComponent } from './inventory-units-popup/inventory-units-popup.component';
+import { InventoryWarehouseComponent } from './inventory-warehouse/inventory-warehouse.component';
+import { InventoryWarehouseModalComponent } from './inventory-warehouse-modal/inventory-warehouse-modal.component';
+import { InventoryOutOfStockComponent } from './inventory-out-of-stock/inventory-out-of-stock.component';
+import { InventoryPartialOrdersComponent } from './inventory-partial-orders/inventory-partial-orders.component';
+import { InventoryLeftoverOrdersComponent } from './inventory-leftover-orders/inventory-leftover-orders.component';
+import { InventoryVendorMappingComponent } from './inventory-vendor-mapping/inventory-vendor-mapping.component';
 
 @NgModule({
     declarations: [
@@ -55,7 +61,13 @@ import { InventoryUnitsPopupComponent } from './inventory-units-popup/inventory-
         InventorySuppliersComponent,
         InventorySuppliersModalComponent,
         InventoryUnitsComponent,
-        InventoryUnitsPopupComponent
+        InventoryUnitsPopupComponent,
+        InventoryWarehouseComponent,
+        InventoryWarehouseModalComponent,
+        InventoryOutOfStockComponent,
+        InventoryPartialOrdersComponent,
+        InventoryLeftoverOrdersComponent,
+        InventoryVendorMappingComponent
     ],
     imports: [
         CommonModule,

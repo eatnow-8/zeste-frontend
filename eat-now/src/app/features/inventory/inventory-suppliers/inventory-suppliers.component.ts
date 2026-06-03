@@ -5,6 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { InventorySuppliersModalComponent } from '../inventory-suppliers-modal/inventory-suppliers-modal.component';
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 
 export type SupplierFilter = 'All' | 'Active' | 'Inactive';
 
@@ -59,10 +60,16 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
   constructor(
     private dialog: MatDialog,
     private confirmService: ConfirmService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService
   ) { }
 
   ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Inventory', url: '/core/inventory' },
+      { label: 'Suppliers', url: '/core/inventory/suppliers' }
+    ]);
     this.searchSubject.pipe(
       debounceTime(300),
       distinctUntilChanged()

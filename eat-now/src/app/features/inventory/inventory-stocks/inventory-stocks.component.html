@@ -1,159 +1,186 @@
 <div class="page-container">
-  <!-- Standardized Heading Card -->
   <mat-card class="heading-card">
     <mat-card-content>
       <div class="heading-icon-wrapper">
         <i class="bi bi-boxes"></i>
       </div>
       <div class="heading-content">
-        <h1 class="heading-title">Stock Overview</h1>
-        <p class="heading-subtitle">Monitor real-time stock levels, available quantities and low stock alerts.</p>
+        <h1 class="heading-title">Inventory Stock</h1>
+        <p class="heading-subtitle">Track available, reserved, damaged and RTO quantities per warehouse.</p>
       </div>
       <div class="heading-actions">
-        <!-- Optional Add logic if applicable, otherwise keep standard spacing -->
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="onAddNew()">
+          <i class="bi bi-plus-circle"></i>
+          <span class="btn-text-primary f-14-m">Add Stock</span>
+        </button>
       </div>
     </mat-card-content>
   </mat-card>
 
-  <!-- SUMMARY CARDS (Integrated) -->
-  <section class="summary-section mb-4">
-    <div class="summary-cards">
-      <div class="summary-card total">
-        <div class="left-stripe"></div>
-        <div class="content">
-          <div class="icon-circle"><i class="bi bi-box"></i></div>
-          <div class="text">
-            <div class="label f-12-r text-muted">Total Items</div>
-            <div class="value f-20-b">{{ items.length }}</div>
-          </div>
-        </div>
-      </div>
-      <div class="summary-card ok">
-        <div class="left-stripe"></div>
-        <div class="content">
-          <div class="icon-circle text-success"><i class="bi bi-check-circle"></i></div>
-          <div class="text">
-            <div class="label f-12-r text-muted">In Stock</div>
-            <div class="value f-20-b">{{ inStockCount }}</div>
-          </div>
-        </div>
-      </div>
-      <div class="summary-card low">
-        <div class="left-stripe"></div>
-        <div class="content">
-          <div class="icon-circle text-warning"><i class="bi bi-exclamation-triangle"></i></div>
-          <div class="text">
-            <div class="label f-12-r text-muted">Low Stock</div>
-            <div class="value f-20-b">{{ lowStockCount }}</div>
-          </div>
-        </div>
-      </div>
-      <div class="summary-card out">
-        <div class="left-stripe"></div>
-        <div class="content">
-          <div class="icon-circle text-danger"><i class="bi bi-x-circle"></i></div>
-          <div class="text">
-            <div class="label f-12-r text-muted">Out of Stock</div>
-            <div class="value f-20-b">{{ outOfStockCount }}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="case-card">
-    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
     <div class="page-header d-flex align-items-center flex-wrap gap-3">
       <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
           <mat-icon matPrefix class="text-muted">search</mat-icon>
-            <input matInput placeholder="Search items..." [(ngModel)]="searchTerm" (ngModelChange)="filterItems()" />
-          <button *ngIf="searchTerm" matSuffix mat-icon-button (click)="searchTerm=''; filterItems()">
+          <input matInput placeholder="Search by item name..."
+            [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
+          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearchChange('')">
             <mat-icon>close</mat-icon>
           </button>
         </mat-form-field>
-
-        <button *ngIf="filterStatus !== 'all' || filterCategory || searchTerm" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="searchTerm=''; filterCategory=''; filterStatus='all'; filterItems()">
+        <button *ngIf="searchText" type="button"
+          class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-14-m">Reset all filters</span>
-        </button>
-
-        <!-- Category filter -->
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-select-field">
-            <mat-select [(ngModel)]="filterCategory" (ngModelChange)="filterItems()" placeholder="All Categories">
-              <mat-option [value]="''">All Categories</mat-option>
-              <mat-option *ngFor="let cat of categories" [value]="cat.id">
-                {{ cat.name }}
-              </mat-option>
-            </mat-select>
-        </mat-form-field>
-
-        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
-          [class.btn-secondary]="filterStatus === 'all'"
-          [class.btn-primary]="filterStatus !== 'all'"
-          (click)="filterStatus = filterStatus === 'all' ? 'low' : (filterStatus === 'low' ? 'out' : 'all'); filterItems()">
-          <i class="bi bi-funnel"></i>
-          <span class="btn-text f-14-m">Status{{ filterStatus !== 'all' ? ': ' + filterStatus : '' }}</span>
+          <span class="btn-text f-14-m">Reset</span>
         </button>
       </div>
     </div>
 
     <div class="toolbar-divider d-none d-md-block"></div>
 
-    <div class="stock-list pb-4" *ngIf="filteredItems.length; else noItemsTpl">
-        <div class="stock-item" *ngFor="
-            let item of filteredItems;
-            trackBy: trackByItemId
-          " [class.status-ok]="getStockStatus(item) === 'ok'" [class.status-low]="getStockStatus(item) === 'low'"
-          [class.status-out]="getStockStatus(item) === 'out'">
-          <div class="item-info">
-            <span class="item-name f-16-m fw-bold">{{ item.name }}</span>
-            <span class="item-category f-12-r text-muted">
-              {{ item.categoryName || 'Uncategorized' }}
-            </span>
-          </div>
-
-          <div class="stock-info">
-            <div class="current-stock text-end">
-              <span class="stock-number f-20-b">
-                {{ item.currentStock }}
-              </span>
-              <span class="unit f-12-r text-muted ms-1">
-                {{ item.unitName || 'units' }}
-              </span>
-            </div>
-            <div class="stock-meta text-end mt-1">
-              <span class="min-level f-12-r text-muted me-2">
-                Min: {{ item.minStockLevel }}
-              </span>
-              <span class="status-badge" [ngClass]="'status-' + getStockStatus(item)">
-                {{ getStockStatusText(item) }}
-              </span>
-            </div>
-          </div>
-        </div>
+    <div *ngIf="isLoading" class="text-center py-4">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2 f-14-r text-muted">Loading...</span>
     </div>
 
-    <ng-template #noItemsTpl>
-        <div class="no-records-container text-center py-5">
-            <div class="no-records-icon-shell">
-                <i class="bi" [class.bi-search]="filterStatus !== 'all' || filterCategory || searchTerm" 
-                   [class.bi-arrow-counterclockwise]="!(filterStatus !== 'all' || filterCategory || searchTerm)"></i>
-            </div>
-            <p class="no-records-title">
-              {{ (filterStatus !== 'all' || filterCategory || searchTerm) ? 'No results found.' : 'No stock records found.' }}
-            </p>
-            <p class="no-records-subtitle">Try adjusting your filters or search text to find items.</p>
-            <button *ngIf="filterStatus !== 'all' || filterCategory || searchTerm" type="button" class="btn btn-secondary btn-sm px-4" (click)="searchTerm=''; filterCategory=''; filterStatus='all'; filterItems()">
-                Clear Search & Filters
-            </button>
-        </div>
-    </ng-template>
+    <!-- Desktop Table -->
+    <div class="desktop-view" *ngIf="!isLoading">
+      <div class="table-container mat-elevation-z0">
+        <table mat-table [dataSource]="stocks" class="mat-mdc-table" role="table" aria-label="Inventory Stock">
 
-    <div class="total-value-bar mt-auto p-3 bg-light border-top d-flex justify-content-between align-items-center rounded-bottom" *ngIf="filteredItems.length">
-        <span class="label f-14-m text-muted">Total Stock Value:</span>
-        <span class="value f-18-b text-primary">₹ {{ getTotalValue() | number: '1.2-2' }}</span>
+          <ng-container matColumnDef="itemName">
+            <th mat-header-cell *matHeaderCellDef>Item</th>
+            <td mat-cell *matCellDef="let s" class="f-14-m">
+              <div>{{ s.itemName || '-' }}</div>
+              <small class="text-muted f-12-r">{{ s.itemTypeName || '' }}</small>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="warehouseName">
+            <th mat-header-cell *matHeaderCellDef>Warehouse</th>
+            <td mat-cell *matCellDef="let s" class="f-14-r">{{ s.warehouseName || '-' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="availableQty">
+            <th mat-header-cell *matHeaderCellDef>Available</th>
+            <td mat-cell *matCellDef="let s" class="f-14-r">
+              <span [class]="getStockStatusClass(s)" style="font-weight:600">{{ s.availableQty }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="reservedQty">
+            <th mat-header-cell *matHeaderCellDef>Reserved</th>
+            <td mat-cell *matCellDef="let s" class="f-14-r">{{ s.reservedQty }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="damagedQty">
+            <th mat-header-cell *matHeaderCellDef>Damaged</th>
+            <td mat-cell *matCellDef="let s" class="f-14-r">{{ s.damagedQty }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="minCapacity">
+            <th mat-header-cell *matHeaderCellDef>Min</th>
+            <td mat-cell *matCellDef="let s" class="f-14-r">{{ s.minCapacity }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="maxCapacity">
+            <th mat-header-cell *matHeaderCellDef>Max</th>
+            <td mat-cell *matCellDef="let s" class="f-14-r">{{ s.maxCapacity }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
+            <td mat-cell *matCellDef="let s" class="text-center">
+              <div class="table-action-icons">
+                <button class="table-action-btn edit-btn" (click)="onEdit(s)">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell text-center py-5" colspan="8">
+              <div class="no-records-container">
+                <div class="no-records-icon-shell"><i class="bi bi-boxes"></i></div>
+                <p class="no-records-title">No stock records found.</p>
+                <p class="no-records-subtitle">Add stock entries to start tracking inventory quantities.</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile Cards -->
+    <div class="mobile-cards" *ngIf="!isLoading">
+      <div *ngFor="let s of stocks; trackBy: trackByStockId" class="mobile-card">
+        <div class="mobile-card-header d-flex justify-content-between align-items-center">
+          <div class="f-16-m fw-bold">{{ s.itemName || '-' }}</div>
+          <span class="status-pill" [ngClass]="getStockStatusClass(s)">
+            <span class="status-dot"></span>
+            {{ getStockStatusLabel(s) }}
+          </span>
+        </div>
+        <div class="mobile-card-body">
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Warehouse:</strong></span>
+            <span class="info-value">{{ s.warehouseName || '-' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Available:</strong></span>
+            <span class="info-value fw-bold">{{ s.availableQty }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Reserved / Damaged:</strong></span>
+            <span class="info-value">{{ s.reservedQty }} / {{ s.damagedQty }}</span>
+          </p>
+        </div>
+        <div class="mobile-card-footer d-flex justify-content-end">
+          <button type="button" class="icon-btn" (click)="onEdit(s)">
+            <i class="bi bi-pencil-square"></i>
+          </button>
+        </div>
+      </div>
+      <div *ngIf="stocks.length === 0 && !isLoading" class="no-records-container text-center py-5">
+        <div class="no-records-icon-shell"><i class="bi bi-boxes"></i></div>
+        <p class="no-records-title">No stock records found.</p>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="table-footer">
+      <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
+        <div class="f-12-r text-muted text-high-contrast">
+          Showing {{ showingFrom }} to {{ showingTo }} of {{ totalCount }} entries
+        </div>
+        <div class="d-inline-flex align-items-center gap-2">
+          <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
+          <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+          </select>
+        </div>
+      </div>
+      <nav aria-label="Table pagination">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="currentPage === 0">
+            <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 0">
+              <i class="bi bi-chevron-left"></i><span class="prev-next-text">Previous</span>
+            </button>
+          </li>
+          <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPageDisplay">
+            <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
+          </li>
+          <li class="page-item" [class.disabled]="currentPageDisplay === totalPages">
+            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPageDisplay === totalPages">
+              <span class="prev-next-text">Next</span><i class="bi bi-chevron-right"></i>
+            </button>
+          </li>
+        </ul>
+      </nav>
     </div>
   </section>
 </div>

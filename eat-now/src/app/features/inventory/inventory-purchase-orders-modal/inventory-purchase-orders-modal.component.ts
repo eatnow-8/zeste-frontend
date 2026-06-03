@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { InventoryService, InventoryItem, Supplier, PurchaseOrder, PurchaseOrderItem } from '../../../shared/services/inventory.service';
-import { ValidationPatternsService } from '../../../common-library/services/validation-patterns.service';
-import { ErrorMessagesService } from '../../../common-library/services/error-messages.service';
+import { InventoryManagementService } from '../services/inventory-management.service';
+import { ApiService } from '../../../common-library/services/api.service';
+import { PurchaseOrder, PurchaseOrderStatus } from '../inventory-purchase-orders/inventory-purchase-orders.component';
+
+interface DropdownOption { id: string; label: string; }
 
 @Component({
   selector: 'app-inventory-purchase-orders-modal',
@@ -11,134 +13,176 @@ import { ErrorMessagesService } from '../../../common-library/services/error-mes
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryPurchaseOrdersModalComponent implements OnInit {
+  mode: 'create' | 'update' | 'partial';
+  isSaving = false;
+  isLoadingDropdowns = false;
 
-  order: Partial<PurchaseOrder> = {
-    supplierId: '',
-    items: [],
-    orderDate: new Date(),
-    expectedDate: new Date(),
-    status: 'Draft',
-    totalAmount: 0,
-    notes: ''
+  items: DropdownOption[] = [];
+  warehouses: DropdownOption[] = [];
+
+  // For create mode
+  createForm = {
+    selectedItemId: '',
+    selectedWarehouseId: '',
+    selectedVendorId: '',
+    ordQty: 1
+  };
+  createItems: { warehouseId: string; vendorId: string; itemId: string; ordQty: number }[] = [];
+
+  // For update mode
+  updateForm = {
+    status: '' as PurchaseOrderStatus | '',
+    remarks: ''
   };
 
-  suppliers: Supplier[] = [];
-  availableItems: InventoryItem[] = [];
-  isEditMode = false;
+  // For partial fulfillment mode
+  partialForm = {
+    remarks: '',
+    items: [] as { itemId: string; receivedQty: number; itemName?: string; orderedQty?: number }[]
+  };
 
-  selectedItemId = '';
-  selectedQuantity = 1;
-  selectedUnitPrice = 0;
+  readonly statusOptions: PurchaseOrderStatus[] = ['CREATED', 'SHIPPED', 'RECEIVED', 'PARTIALLY_ACCEPTED', 'CANCELLED'];
 
   constructor(
     public dialogRef: MatDialogRef<InventoryPurchaseOrdersModalComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { order?: PurchaseOrder },
-    private inventoryService: InventoryService,
-    public validationPatterns: ValidationPatternsService,
-    public errorMessages: ErrorMessagesService,
+    @Inject(MAT_DIALOG_DATA) public data: { order: PurchaseOrder | null; mode: 'create' | 'update' | 'partial' },
+    private inventoryService: InventoryManagementService,
+    private apiService: ApiService,
     private cdr: ChangeDetectorRef
   ) {
-    if (data?.order) {
-      this.order = { ...data.order, items: [...data.order.items] };
-      this.isEditMode = true;
+    this.mode = data.mode;
+    if (this.mode === 'update' && data.order) {
+      this.updateForm.status = data.order.status;
+      this.updateForm.remarks = data.order.remarks || '';
     }
+    if (this.mode === 'partial' && data.order) {
+      this.partialForm.remarks = data.order.remarks || '';
+      this.partialForm.items = (data.order.items || []).map(i => ({
+        itemId: i.itemId,
+        itemName: i.itemName,
+        orderedQty: i.orderedQty,
+        receivedQty: i.orderedQty || 0
+      }));
+    }
+  }
+
+  get title(): string {
+    if (this.mode === 'create') return 'Create Purchase Order';
+    if (this.mode === 'partial') return 'Request Partial Fulfillment';
+    return 'Update Purchase Order';
   }
 
   ngOnInit(): void {
-    this.inventoryService.suppliers$.subscribe(suppliers => {
-      this.suppliers = suppliers.filter(s => s.isActive);
-      this.cdr.markForCheck();
+    if (this.mode !== 'create') return;
+    this.isLoadingDropdowns = true;
+    let loaded = 0;
+    const checkDone = () => { if (++loaded === 2) { this.isLoadingDropdowns = false; this.cdr.markForCheck(); } };
+
+    this.inventoryService.getAllItems(0, 100).subscribe({
+      next: (res: any) => {
+        if (res?.success) this.items = (res.responseObject || []).map((i: any) => ({ id: i.id, label: i.itemName }));
+        checkDone();
+      },
+      error: () => checkDone()
     });
 
-    this.inventoryService.items$.subscribe(items => {
-      this.availableItems = items.filter(i => i.isActive);
-      this.cdr.markForCheck();
+    this.inventoryService.getAllWarehouses(0, 100).subscribe({
+      next: (res: any) => {
+        if (res?.success) this.warehouses = (res.responseObject || []).map((w: any) => ({ id: w.id, label: w.warehouseName }));
+        checkDone();
+      },
+      error: () => checkDone()
     });
-
-    if (!this.isEditMode) {
-      const today = new Date();
-      this.order.orderDate = today;
-      const nextWeek = new Date();
-      nextWeek.setDate(today.getDate() + 7);
-      this.order.expectedDate = nextWeek;
-    }
   }
 
-  onItemSelect(): void {
-    const item = this.availableItems.find(i => i.id === this.selectedItemId);
-    if (item) {
-      this.selectedUnitPrice = item.costPrice;
-    }
-  }
+  getItemLabel(id: string): string { return this.items.find(i => i.id === id)?.label || id; }
+  getWarehouseLabel(id: string): string { return this.warehouses.find(w => w.id === id)?.label || id; }
 
-  addItem(): void {
-    if (!this.selectedItemId || this.selectedQuantity <= 0) return;
-
-    const item = this.availableItems.find(i => i.id === this.selectedItemId);
-    if (!item) return;
-
-    if (!this.order.items) this.order.items = [];
-
-    const existingIndex = this.order.items.findIndex(i => i.itemId === this.selectedItemId);
-    if (existingIndex >= 0) {
-      this.order.items[existingIndex].quantity += this.selectedQuantity;
-      this.order.items[existingIndex].totalPrice =
-        this.order.items[existingIndex].quantity * this.order.items[existingIndex].unitPrice;
+  addCreateItem(): void {
+    if (!this.createForm.selectedItemId || !this.createForm.selectedWarehouseId || this.createForm.ordQty <= 0) return;
+    const existing = this.createItems.findIndex(
+      i => i.itemId === this.createForm.selectedItemId && i.warehouseId === this.createForm.selectedWarehouseId
+    );
+    if (existing >= 0) {
+      this.createItems[existing].ordQty += this.createForm.ordQty;
     } else {
-      const orderItem: PurchaseOrderItem = {
-        itemId: item.id,
-        itemName: item.name,
-        quantity: this.selectedQuantity,
-        unitPrice: this.selectedUnitPrice,
-        totalPrice: this.selectedQuantity * this.selectedUnitPrice
-      };
-      this.order.items.push(orderItem);
+      this.createItems.push({
+        warehouseId: this.createForm.selectedWarehouseId,
+        vendorId: this.createForm.selectedVendorId,
+        itemId: this.createForm.selectedItemId,
+        ordQty: this.createForm.ordQty
+      });
     }
-
-    this.calculateTotal();
-    this.resetItemForm();
+    this.createForm.selectedItemId = '';
+    this.createForm.selectedWarehouseId = '';
+    this.createForm.ordQty = 1;
+    this.cdr.markForCheck();
   }
 
-  removeItem(index: number): void {
-    if (this.order.items) {
-      this.order.items.splice(index, 1);
-      this.calculateTotal();
-    }
-  }
+  removeCreateItem(index: number): void { this.createItems.splice(index, 1); this.cdr.markForCheck(); }
 
-  updateItemTotal(item: PurchaseOrderItem): void {
-    item.totalPrice = item.quantity * item.unitPrice;
-    this.calculateTotal();
-  }
-
-  calculateTotal(): void {
-    this.order.totalAmount = this.order.items
-      ? this.order.items.reduce((sum, item) => sum + item.totalPrice, 0)
-      : 0;
-  }
-
-  resetItemForm(): void {
-    this.selectedItemId = '';
-    this.selectedQuantity = 1;
-    this.selectedUnitPrice = 0;
-  }
-
-  onCancel(): void {
-    this.dialogRef.close();
-  }
+  onCancel(): void { this.dialogRef.close(false); }
 
   onSave(): void {
-    if (!this.order.supplierId || !this.order.items?.length) return;
+    this.isSaving = true;
 
-    const supplier = this.suppliers.find(s => s.id === this.order.supplierId);
-    this.order.supplierName = supplier?.name;
+    if (this.mode === 'create') {
+      if (this.createItems.length === 0) {
+        this.apiService.openSnackBar('Add at least one item.', 'WARN');
+        this.isSaving = false;
+        return;
+      }
+      this.inventoryService.createPurchaseOrder(this.createItems).subscribe({
+        next: (res: any) => {
+          if (res?.success) {
+            this.apiService.openSnackBar(res.message || 'Purchase order created.', 'SUCCESS');
+            this.dialogRef.close(true);
+          }
+          this.isSaving = false;
+          this.cdr.markForCheck();
+        },
+        error: () => { this.isSaving = false; this.cdr.markForCheck(); }
+      });
 
-    if (this.isEditMode && this.data.order?.id) {
-      this.inventoryService.updatePurchaseOrder(this.data.order.id, this.order);
-    } else {
-      this.inventoryService.addPurchaseOrder(this.order as Omit<PurchaseOrder, 'id' | 'orderNumber' | 'createdAt'>);
+    } else if (this.mode === 'update') {
+      if (!this.updateForm.status) {
+        this.apiService.openSnackBar('Please select a status.', 'WARN');
+        this.isSaving = false;
+        return;
+      }
+      this.inventoryService.updatePurchaseOrder({
+        id: this.data.order!.id,
+        status: this.updateForm.status,
+        remarks: this.updateForm.remarks
+      }).subscribe({
+        next: (res: any) => {
+          if (res?.success) {
+            this.apiService.openSnackBar(res.message || 'Purchase order updated.', 'SUCCESS');
+            this.dialogRef.close(true);
+          }
+          this.isSaving = false;
+          this.cdr.markForCheck();
+        },
+        error: () => { this.isSaving = false; this.cdr.markForCheck(); }
+      });
+
+    } else if (this.mode === 'partial') {
+      const payload = {
+        id: this.data.order!.id,
+        remarks: this.partialForm.remarks,
+        items: this.partialForm.items.map(i => ({ itemId: i.itemId, receivedQty: i.receivedQty }))
+      };
+      this.inventoryService.requestPartialFulfillment(payload).subscribe({
+        next: (res: any) => {
+          if (res?.success) {
+            this.apiService.openSnackBar(res.message || 'Partial fulfillment requested.', 'SUCCESS');
+            this.dialogRef.close(true);
+          }
+          this.isSaving = false;
+          this.cdr.markForCheck();
+        },
+        error: () => { this.isSaving = false; this.cdr.markForCheck(); }
+      });
     }
-
-    this.dialogRef.close(this.order);
   }
 }

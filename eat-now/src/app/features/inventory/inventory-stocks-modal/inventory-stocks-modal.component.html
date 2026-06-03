@@ -1,117 +1,96 @@
 <div class="modal-slide-in">
-  <!-- Header -->
   <div class="modal-header d-flex align-items-center justify-content-between">
     <div>
-      <p class="f-18-m mb-0">
-        Current Stock Overview
-      </p>
-      <small class="text-muted">See how much stock you have for each item</small>
+      <p class="f-18-m mb-0">{{ isEditMode ? 'Update Stock' : 'Add Stock' }}</p>
+      <small class="text-muted">Manage stock quantities for an item at a warehouse.</small>
     </div>
-    <button mat-icon-button (click)="onClose()" class="text-muted">
+    <button type="button" (click)="onCancel()" class="dialog-close-btn">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
 
-  <!-- Body -->
   <div class="modal-body">
-    <!-- Summary Cards -->
-    <div class="summary-cards mb-4">
-      <div class="summary-card total">
-        <i class="bi bi-box-seam"></i>
-        <div class="info">
-          <span class="label">Total Items</span>
-          <span class="value">{{ items.length }}</span>
-        </div>
-      </div>
-      <div class="summary-card ok">
-        <i class="bi bi-check-circle"></i>
-        <div class="info">
-          <span class="label">In Stock</span>
-          <span class="value">{{ inStockCount }}</span>
-        </div>
-      </div>
-      <div class="summary-card low">
-        <i class="bi bi-exclamation-triangle"></i>
-        <div class="info">
-          <span class="label">Low Stock</span>
-          <span class="value">{{ lowStockCount }}</span>
-        </div>
-      </div>
-      <div class="summary-card out">
-        <i class="bi bi-x-circle"></i>
-        <div class="info">
-          <span class="label">Out of Stock</span>
-          <span class="value">{{ outOfStockCount }}</span>
-        </div>
-      </div>
+    <div *ngIf="isLoadingDropdowns" class="text-center py-3">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2 f-14-r">Loading options...</span>
     </div>
 
-    <!-- Help Legend -->
-    <div class="help-box-inline mb-4">
-      <i class="bi bi-info-circle"></i>
-      <span>
-        <strong class="text-danger">Red</strong> = Out of stock |
-        <strong class="text-warning">Yellow</strong> = Low stock |
-        <strong class="text-success">Green</strong> = Enough stock
-      </span>
-    </div>
-
-    <!-- Filters -->
-    <div class="filter-bar mb-4">
-      <div class="search-box">
-        <i class="bi bi-search"></i>
-        <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="filterItems()" placeholder="Search items..." />
-      </div>
-      <select [(ngModel)]="filterCategory" (ngModelChange)="filterItems()" class="filter-select">
-        <option value="">All Categories</option>
-        <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
-      </select>
-      <select [(ngModel)]="filterStatus" (ngModelChange)="filterItems()" class="filter-select">
-        <option value="all">All Status</option>
-        <option value="ok">In Stock</option>
-        <option value="low">Low Stock</option>
-        <option value="out">Out of Stock</option>
-      </select>
-    </div>
-
-    <!-- Stock List -->
-    <div class="stock-list">
-      <div class="stock-item" *ngFor="let item of filteredItems" [class.status-ok]="getStockStatus(item) === 'ok'"
-        [class.status-low]="getStockStatus(item) === 'low'" [class.status-out]="getStockStatus(item) === 'out'">
-        <div class="item-info">
-          <span class="item-name">{{ item.name }}</span>
-          <span class="item-category">{{ item.categoryName || 'Uncategorized' }}</span>
+    <div *ngIf="!isLoadingDropdowns">
+      <!-- Item & Warehouse (only in create mode) -->
+      <div *ngIf="!isEditMode" class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="field-label required">Item</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select [(ngModel)]="form.itemId" name="itemId" placeholder="Select item">
+              <mat-option *ngFor="let item of items" [value]="item.id">{{ item.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
         </div>
-        <div class="stock-info">
-          <div class="current-stock">
-            <span class="stock-number">{{ item.currentStock }}</span>
-            <span class="unit">{{ item.unitName || 'units' }}</span>
-          </div>
-          <div class="stock-meta">
-            <span class="min-level">Min: {{ item.minStockLevel }}</span>
-            <span class="status-badge" [class]="'status-' + getStockStatus(item)">
-              {{ getStockStatusText(item) }}
-            </span>
-          </div>
+        <div class="col-md-6">
+          <label class="field-label required">Warehouse</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select [(ngModel)]="form.warehouseId" name="warehouseId" placeholder="Select warehouse">
+              <mat-option *ngFor="let w of warehouses" [value]="w.id">{{ w.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
         </div>
       </div>
 
-      <div class="no-items" *ngIf="filteredItems.length === 0">
-        <i class="bi bi-inbox fs-1"></i>
-        <p>No items found</p>
-        <small>Try adjusting your search or filters</small>
+      <!-- Quantities -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="field-label">Available Qty</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput type="number" [(ngModel)]="form.availableQty" name="availableQty" min="0" />
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Reserved Qty</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput type="number" [(ngModel)]="form.reservedQty" name="reservedQty" min="0" />
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Damaged Qty</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput type="number" [(ngModel)]="form.damagedQty" name="damagedQty" min="0" />
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">RTO Qty</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput type="number" [(ngModel)]="form.rtoQty" name="rtoQty" min="0" />
+          </mat-form-field>
+        </div>
       </div>
-    </div>
 
-    <!-- Total Value -->
-    <div class="total-value-bar mt-4">
-      <span class="label">Total Stock Value:</span>
-      <span class="value">₹ {{ getTotalValue() | number:'1.2-2' }}</span>
+      <!-- Capacity -->
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="field-label">Min Capacity</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput type="number" [(ngModel)]="form.minCapacity" name="minCapacity" min="0" />
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Max Capacity</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput type="number" [(ngModel)]="form.maxCapacity" name="maxCapacity" min="0" />
+          </mat-form-field>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Footer -->
-  <div class="modal-footer d-flex justify-content-end">
-    <button mat-stroked-button (click)="onClose()">Close</button>
+  <div class="modal-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
+      <i class="bi bi-x-lg"></i> Cancel
+    </button>
+    <button type="button" class="btn-save"
+      (click)="onSave()" [disabled]="isSaving">
+      <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!isSaving" class="bi bi-check2"></i>
+      {{ isSaving ? 'Saving...' : (isEditMode ? 'Update Stock' : 'Add Stock') }}
+    </button>
   </div>
 </div>

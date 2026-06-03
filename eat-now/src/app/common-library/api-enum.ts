@@ -178,4 +178,65 @@ export enum APIPath {
     PAYMENT_GATEWAY_CREATE = "/zestecore/payment-gateway/create",
     PAYMENT_GATEWAY_GET = "/zestecore/payment-gateway/get",
     PAYMENT_GATEWAY_UPDATE = "/zestecore/payment-gateway/update",
+
+    // INVENTORY MANAGEMENT - WAREHOUSE
+    INV_WAREHOUSE_CREATE = "/api/v1/inv/warehouse/create",
+    INV_WAREHOUSE_UPDATE = "/api/v1/inv/warehouse/update",
+    INV_WAREHOUSE_GET_ALL = "/api/v1/inv/warehouse/get-all",
+    INV_WAREHOUSE_INQUIRY = "/api/v1/inv/warehouse/inquiry",
+    INV_WAREHOUSE_SEARCH = "/api/v1/inv/warehouse/search",
+
+    // INVENTORY MANAGEMENT - PURCHASE ORDERS
+    INV_PURCHASE_ORDER_CREATE = "/api/v1/inv/purchase-order/create",
+    INV_PURCHASE_ORDER_UPDATE = "/api/v1/inv/purchase-order/update",
+    INV_PURCHASE_ORDER_GET_ALL = "/api/v1/inv/purchase-order/get-all",
+    INV_PURCHASE_ORDER_INQUIRY = "/api/v1/inv/purchase-order/inquiry",
+    INV_PURCHASE_ORDER_SEARCH = "/api/v1/inv/purchase-order/search",
+    INV_PURCHASE_ORDER_REQUEST_PARTIAL = "/api/v1/inv/purchase-order/request-partial-fulfillment",
+    INV_PURCHASE_ORDER_APPROVE_FULFILLMENT = "/api/v1/inv/purchase-order/approve-fulfillment-request",
+
+    // INVENTORY MANAGEMENT - ITEM TYPE
+    INV_ITEM_TYPE_CREATE = "/api/v1/inv/item-type/create",
+    INV_ITEM_TYPE_UPDATE = "/api/v1/inv/item-type/update",
+    INV_ITEM_TYPE_GET_ALL = "/api/v1/inv/item-type/get-all",
+    INV_ITEM_TYPE_INQUIRY = "/api/v1/inv/item-type/inquiry",
+    INV_ITEM_TYPE_SEARCH = "/api/v1/inv/item-type/search",
+
+    // INVENTORY MANAGEMENT - ITEM
+    INV_ITEM_CREATE = "/api/v1/inv/item/create",
+    INV_ITEM_UPDATE = "/api/v1/inv/item/update",
+    INV_ITEM_GET_ALL = "/api/v1/inv/item/get-all",
+    INV_ITEM_INQUIRY = "/api/v1/inv/item/inquiry",
+    INV_ITEM_SEARCH = "/api/v1/inv/item/search",
+    INV_ITEM_DELETE = "/api/v1/inv/item/delete",
+
+    // INVENTORY MANAGEMENT - STOCK
+    INV_STOCK_CREATE = "/api/v1/inv/stock/create",
+    INV_STOCK_UPDATE = "/api/v1/inv/stock/update",
+    INV_STOCK_GET_ALL = "/api/v1/inv/stock/get-all",
+    INV_STOCK_INQUIRY = "/api/v1/inv/stock/inquiry",
+    INV_STOCK_SEARCH = "/api/v1/inv/stock/search",
+
+    // INVENTORY MANAGEMENT - STOCK MOVEMENT
+    INV_STOCK_MOVEMENT_MOVE = "/api/v1/inv/stock-movement/move",
+    INV_STOCK_MOVEMENT_UPDATE_STATUS = "/api/v1/inv/stock-movement/update-status",
+    INV_STOCK_MOVEMENT_GET_ALL = "/api/v1/inv/stock-movement/get-all",
+    INV_STOCK_MOVEMENT_INQUIRY = "/api/v1/inv/stock-movement/inquiry",
+    INV_STOCK_MOVEMENT_SEARCH = "/api/v1/inv/stock-movement/search",
+
+    // INVENTORY MANAGEMENT - OUT OF STOCK
+    INV_OUT_OF_STOCK_UPDATE = "/api/v1/inv/out-of-stock/update",
+    INV_OUT_OF_STOCK_GET_ALL = "/api/v1/inv/out-of-stock/get-all",
+    INV_OUT_OF_STOCK_INQUIRY = "/api/v1/inv/out-of-stock/inquiry",
+    INV_OUT_OF_STOCK_SEARCH = "/api/v1/inv/out-of-stock/search",
+
+    // INVENTORY MANAGEMENT - LEFTOVER PURCHASE ORDER
+    INV_LEFTOVER_PO_GET_ALL = "/api/v1/inv/leftover-purchase-order/get-all",
+    INV_LEFTOVER_PO_INQUIRY = "/api/v1/inv/leftover-purchase-order/inquiry",
+    INV_LEFTOVER_PO_SEARCH = "/api/v1/inv/leftover-purchase-order/search",
+
+    // INVENTORY MANAGEMENT - PARTIAL PURCHASE ORDER
+    INV_PARTIAL_PO_GET_ALL = "/api/v1/inv/partial-purchase-order/get-all",
+    INV_PARTIAL_PO_INQUIRY = "/api/v1/inv/partial-purchase-order/inquiry",
+    INV_PARTIAL_PO_SEARCH = "/api/v1/inv/partial-purchase-order/search",
 }

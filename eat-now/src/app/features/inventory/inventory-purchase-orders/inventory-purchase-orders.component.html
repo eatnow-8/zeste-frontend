@@ -1,5 +1,4 @@
 <div class="page-container">
-  <!-- Standardized Heading Card -->
   <mat-card class="heading-card">
     <mat-card-content>
       <div class="heading-icon-wrapper">
@@ -7,11 +6,10 @@
       </div>
       <div class="heading-content">
         <h1 class="heading-title">Purchase Orders</h1>
-        <p class="heading-subtitle">Create and track inventory purchase orders from your suppliers.</p>
+        <p class="heading-subtitle">Create and track inventory purchase orders with full lifecycle management.</p>
       </div>
       <div class="heading-actions">
-        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
-          (click)="onAddNewOrder()">
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="onAddNewOrder()">
           <i class="bi bi-plus-circle"></i>
           <span class="btn-text-primary f-14-m">Add New Order</span>
         </button>
@@ -20,21 +18,19 @@
   </mat-card>
 
   <section class="case-card">
-
-    <!-- ── UNIFIED RESPONSIVE HEADER ── -->
     <div class="page-header d-flex align-items-center flex-wrap gap-3">
       <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
           <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search by PO no. or supplier..." 
+          <input matInput placeholder="Search by PO number..."
             [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
           <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearchChange('')">
             <mat-icon>close</mat-icon>
           </button>
         </mat-form-field>
 
-        <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onReset()">
+        <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button"
+          class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
           <span class="btn-text f-14-m">Reset all filters</span>
         </button>
@@ -49,94 +45,69 @@
       </div>
     </div>
 
-    <!-- Divider Line -->
     <div class="toolbar-divider d-none d-md-block"></div>
 
-    <!-- Desktop/Tablet: Table View -->
-    <div class="desktop-view">
+    <div *ngIf="isLoading" class="text-center py-4">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2 f-14-r text-muted">Loading...</span>
+    </div>
+
+    <!-- Desktop Table -->
+    <div class="desktop-view" *ngIf="!isLoading">
       <div class="table-container mat-elevation-z0">
-        <table mat-table [dataSource]="pagedOrders" class="mat-mdc-table" role="table" aria-label="Purchase Orders">
+        <table mat-table [dataSource]="orders" class="mat-mdc-table" role="table" aria-label="Purchase Orders">
 
-          <!-- PO No Column -->
-          <ng-container matColumnDef="orderNumber">
+          <ng-container matColumnDef="poNumber">
             <th mat-header-cell *matHeaderCellDef>PO No</th>
-            <td mat-cell *matCellDef="let order" class="f-14-m">
-              <span class="text-truncate-cell">{{ order.orderNumber || order.id }}</span>
-            </td>
+            <td mat-cell *matCellDef="let o" class="f-14-m">{{ o.poNumber || o.id }}</td>
           </ng-container>
 
-          <!-- Supplier Column -->
-          <ng-container matColumnDef="supplier">
-            <th mat-header-cell *matHeaderCellDef>Supplier</th>
-            <td mat-cell *matCellDef="let order" class="f-14-r">
-              <span class="text-truncate-cell" [title]="getSupplierName(order.supplierId)">
-                {{ getSupplierName(order.supplierId) || 'Unknown' }}
-              </span>
-            </td>
+          <ng-container matColumnDef="vendorName">
+            <th mat-header-cell *matHeaderCellDef>Vendor</th>
+            <td mat-cell *matCellDef="let o" class="f-14-r">{{ o.vendorName || '-' }}</td>
           </ng-container>
 
-          <!-- Order Date Column -->
-          <ng-container matColumnDef="orderDate">
-            <th mat-header-cell *matHeaderCellDef>Order Date</th>
-            <td mat-cell *matCellDef="let order" class="f-14-r">
-              {{ order.orderDate | date: 'dd MMM yy' }}
-            </td>
+          <ng-container matColumnDef="warehouseName">
+            <th mat-header-cell *matHeaderCellDef>Warehouse</th>
+            <td mat-cell *matCellDef="let o" class="f-14-r">{{ o.warehouseName || '-' }}</td>
           </ng-container>
 
-          <!-- Expected Date Column -->
-          <ng-container matColumnDef="expectedDate">
-            <th mat-header-cell *matHeaderCellDef>Expected</th>
-            <td mat-cell *matCellDef="let order" class="f-14-r">
-              {{ order.expectedDate | date: 'dd MMM yy' }}
-            </td>
-          </ng-container>
-
-          <!-- Items Column -->
           <ng-container matColumnDef="items">
             <th mat-header-cell *matHeaderCellDef>Items</th>
-            <td mat-cell *matCellDef="let order" class="f-14-r">
-              {{ order.items.length || 0 }}
-            </td>
+            <td mat-cell *matCellDef="let o" class="f-14-r">{{ o.items?.length || 0 }}</td>
           </ng-container>
 
-          <!-- Total Column -->
-          <ng-container matColumnDef="total">
-            <th mat-header-cell *matHeaderCellDef>Total</th>
-            <td mat-cell *matCellDef="let order" class="f-14-r">
-              {{ order.totalAmount | inr }}
-            </td>
-          </ng-container>
-
-          <!-- Status Column -->
           <ng-container matColumnDef="status">
             <th mat-header-cell *matHeaderCellDef>Status</th>
-            <td mat-cell *matCellDef="let order">
-              <span class="status-pill" [ngClass]="{
-                  'status-available':
-                    order.status === 'Pending' ||
-                    order.status === 'Approved' ||
-                    order.status === 'Ordered',
-                  'status-occupied': order.status === 'Received',
-                  'status-maintenance':
-                    order.status === 'Draft' ||
-                    order.status === 'Cancelled'
-                }">
+            <td mat-cell *matCellDef="let o">
+              <span class="status-pill" [ngClass]="getStatusClass(o.status)">
                 <span class="status-dot"></span>
-                <span class="status-text">{{ order.status }}</span>
+                <span class="status-text">{{ o.status }}</span>
               </span>
             </td>
           </ng-container>
 
-          <!-- Actions Column -->
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef>Created</th>
+            <td mat-cell *matCellDef="let o" class="f-14-r">{{ o.createdAt | date: 'dd MMM yy' }}</td>
+          </ng-container>
+
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
-            <td mat-cell *matCellDef="let order" class="text-center">
+            <td mat-cell *matCellDef="let o" class="text-center">
               <div class="table-action-icons">
-                <button class="table-action-btn edit-btn" (click)="onEditOrder(order)">
+                <button class="table-action-btn edit-btn" (click)="onEditOrder(o)" title="Update Status">
                   <i class="bi bi-pencil-square"></i>
                 </button>
-                <button class="table-action-btn delete-btn" (click)="onDeleteOrder(order)">
-                  <i class="bi bi-trash"></i>
+                <button *ngIf="o.status === 'CREATED' || o.status === 'SHIPPED'"
+                  class="table-action-btn" style="color:var(--primary-color)"
+                  (click)="onRequestPartialFulfillment(o)" title="Request Partial Fulfillment">
+                  <i class="bi bi-scissors"></i>
+                </button>
+                <button *ngIf="o.status === 'PARTIALLY_ACCEPTED'"
+                  class="table-action-btn" style="color:green"
+                  (click)="onApproveFulfillment(o)" title="Approve Fulfillment">
+                  <i class="bi bi-check2-all"></i>
                 </button>
               </div>
             </td>
@@ -145,23 +116,18 @@
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
           <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
 
-          <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-5" colspan="8">
+            <td class="mat-cell text-center py-5" colspan="7">
               <div class="no-records-container">
                 <div class="no-records-icon-shell">
-                  <i class="bi" [class.bi-search]="selectedStatusFilter !== 'All' || searchText" 
-                     [class.bi-arrow-counterclockwise]="!(selectedStatusFilter !== 'All' || searchText)"></i>
+                  <i class="bi" [class.bi-search]="selectedStatusFilter !== 'All' || searchText"
+                    [class.bi-cart-check]="!(selectedStatusFilter !== 'All' || searchText)"></i>
                 </div>
                 <p class="no-records-title">
-                  {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No purchase order records found.' }}
+                  {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No purchase orders found.' }}
                 </p>
-                <p class="no-records-subtitle">
-                  {{ (selectedStatusFilter !== 'All' || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Register your first purchase order to start restocking inventory.' }}
-                </p>
-                <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
-                  Clear Search & Filters
-                </button>
+                <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button"
+                  class="btn btn-secondary btn-sm px-4" (click)="onReset()">Clear Search & Filters</button>
               </div>
             </td>
           </tr>
@@ -169,100 +135,71 @@
       </div>
     </div>
 
-    <!-- Mobile: Card View -->
-    <div class="mobile-cards">
-      <div *ngFor="let order of pagedOrders; trackBy: trackByOrderId" class="mobile-card">
+    <!-- Mobile Cards -->
+    <div class="mobile-cards" *ngIf="!isLoading">
+      <div *ngFor="let o of orders; trackBy: trackByOrderId" class="mobile-card">
         <div class="mobile-card-header d-flex justify-content-between align-items-center">
-          <div class="f-16-m fw-bold">
-            {{ order.orderNumber || order.id }}
-          </div>
-          <span class="status-pill" [ngClass]="{
-              'status-active': order.status === 'Received',
-              'status-pending': order.status === 'Pending' || order.status === 'Approved' || order.status === 'Ordered',
-              'status-inactive': order.status === 'Draft' || order.status === 'Cancelled'
-            }">
-            <span class="status-dot"></span>
-            {{ order.status }}
+          <div class="f-16-m fw-bold">{{ o.poNumber || o.id }}</div>
+          <span class="status-pill" [ngClass]="getStatusClass(o.status)">
+            <span class="status-dot"></span>{{ o.status }}
           </span>
         </div>
-
         <div class="mobile-card-body">
-          <p class="f-14-r info-row">
-            <span class="info-label"><strong>Supplier:</strong></span>
-            <span class="info-value">{{ getSupplierName(order.supplierId) || '-' }}</span>
+          <p class="f-14-r info-row" *ngIf="o.vendorName">
+            <span class="info-label"><strong>Vendor:</strong></span>
+            <span class="info-value">{{ o.vendorName }}</span>
+          </p>
+          <p class="f-14-r info-row" *ngIf="o.warehouseName">
+            <span class="info-label"><strong>Warehouse:</strong></span>
+            <span class="info-value">{{ o.warehouseName }}</span>
           </p>
           <p class="f-14-r info-row">
-            <span class="info-label"><strong>Order Date:</strong></span>
-            <span class="info-value">{{ order.orderDate | date: 'dd MMM yyyy' }}</span>
-          </p>
-          <p class="f-14-r info-row">
-            <span class="info-label"><strong>Total:</strong></span>
-            <span class="info-value fw-bold text-primary">{{ order.totalAmount | inr }}</span>
+            <span class="info-label"><strong>Items:</strong></span>
+            <span class="info-value">{{ o.items?.length || 0 }}</span>
           </p>
         </div>
-
         <div class="mobile-card-footer d-flex justify-content-end gap-3">
-          <button type="button" class="icon-btn" (click)="onEditOrder(order)">
+          <button type="button" class="icon-btn" (click)="onEditOrder(o)">
             <i class="bi bi-pencil-square"></i>
           </button>
-          <button type="button" class="icon-btn" (click)="onDeleteOrder(order)">
-            <i class="bi bi-trash text-danger"></i>
+          <button *ngIf="o.status === 'CREATED' || o.status === 'SHIPPED'" type="button"
+            class="icon-btn" (click)="onRequestPartialFulfillment(o)">
+            <i class="bi bi-scissors"></i>
+          </button>
+          <button *ngIf="o.status === 'PARTIALLY_ACCEPTED'" type="button"
+            class="icon-btn" (click)="onApproveFulfillment(o)">
+            <i class="bi bi-check2-all text-success"></i>
           </button>
         </div>
-      </div>
-
-      <div *ngIf="pagedOrders.length === 0" class="no-records-container text-center py-5">
-        <div class="no-records-icon-shell">
-            <i class="bi" [class.bi-search]="selectedStatusFilter !== 'All' || searchText" 
-               [class.bi-arrow-counterclockwise]="!(selectedStatusFilter !== 'All' || searchText)"></i>
-        </div>
-        <p class="no-records-title">
-          {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No orders found.' }}
-        </p>
-        <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
-            Clear Search & Filters
-        </button>
       </div>
     </div>
 
-    <!-- Footer: Pagination -->
+    <!-- Pagination -->
     <div class="table-footer">
       <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
         <div class="f-12-r text-muted text-high-contrast">
-          Showing {{ showingFrom }} to {{ showingTo }} of {{ totalItems }} entries
+          Showing {{ showingFrom }} to {{ showingTo }} of {{ totalCount }} entries
         </div>
-
         <div class="d-inline-flex align-items-center gap-2">
-          <span class="f-12-r text-muted text-high-contrast">
-            Rows per page:
-          </span>
+          <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
           <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
-            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">
-              {{ size }}
-            </option>
+            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
           </select>
         </div>
       </div>
-
       <nav aria-label="Table pagination">
         <ul class="pagination pagination-sm mb-0">
-          <li class="page-item" [class.disabled]="currentPage === 1">
-            <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 1">
-              <i class="bi bi-chevron-left"></i>
-              <span class="prev-next-text">Previous</span>
+          <li class="page-item" [class.disabled]="currentPage === 0">
+            <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 0">
+              <i class="bi bi-chevron-left"></i><span class="prev-next-text">Previous</span>
             </button>
           </li>
-
-          <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPage">
-            <button type="button" class="page-link" (click)="goToPage(page)">
-              {{ page }}
-            </button>
+          <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPageDisplay">
+            <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
           </li>
-
-          <li class="page-item" [class.disabled]="currentPage === totalPages">
-            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages">
-              <span class="prev-next-text">Next</span>
-              <i class="bi bi-chevron-right"></i>
+          <li class="page-item" [class.disabled]="currentPageDisplay === totalPages">
+            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPageDisplay === totalPages">
+              <span class="prev-next-text">Next</span><i class="bi bi-chevron-right"></i>
             </button>
           </li>
         </ul>

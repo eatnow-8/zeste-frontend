@@ -208,21 +208,21 @@
 
       <nav aria-label="Table pagination">
         <ul class="pagination pagination-sm mb-0">
-          <li class="page-item" [class.disabled]="currentPage === 1">
-            <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 1">
+          <li class="page-item" [class.disabled]="currentPage === 0">
+            <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 0">
               <i class="bi bi-chevron-left"></i>
               <span class="prev-next-text">Previous</span>
             </button>
           </li>
 
-          <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPage">
+          <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPage + 1">
             <button type="button" class="page-link" (click)="goToPage(page)">
               {{ page }}
             </button>
           </li>
 
-          <li class="page-item" [class.disabled]="currentPage === totalPages">
-            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages">
+          <li class="page-item" [class.disabled]="currentPage === totalPages - 1">
+            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages - 1">
               <span class="prev-next-text">Next</span>
               <i class="bi bi-chevron-right"></i>
             </button>

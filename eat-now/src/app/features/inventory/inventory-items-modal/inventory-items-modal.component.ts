@@ -1,17 +1,13 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { FileService } from '../../../shared/services/file.service';
-import {
-  InventoryItem,
-  Category,
-  Unit,
-  InventoryService
-} from '../../../shared/services/inventory.service';
-import { ValidationPatternsService } from '../../../common-library/services/validation-patterns.service';
-import { ErrorMessagesService } from '../../../common-library/services/error-messages.service';
+import { InventoryManagementService } from '../services/inventory-management.service';
 import { ApiService } from '../../../common-library/services/api.service';
+import { InventoryItem } from '../inventory-items/inventory-items.component';
+
+interface ItemTypeOption {
+  id: string;
+  itemTypeName: string;
+}
 
 @Component({
   selector: 'app-inventory-items-modal',
@@ -20,162 +16,89 @@ import { ApiService } from '../../../common-library/services/api.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryItemsModalComponent implements OnInit {
+  isEditMode: boolean;
+  isSaving = false;
+  isLoadingTypes = false;
 
-  item: Partial<InventoryItem> = {
-    name: '',
-    categoryId: '',
-    unitId: '',
-    sku: '',
-    minStockLevel: 10,
-    costPrice: 0,
-    description: '',
-    imageUrl: '',
-    isActive: true
+  form = {
+    itemName: '',
+    itemTypeId: ''
   };
 
-  imageFile?: File;
-  imagePreviewUrl: SafeUrl | null = null;
-  isUploading = false;
-
-  categories: Category[] = [];
-  units: Unit[] = [];
-  isEditMode = false;
+  itemTypes: ItemTypeOption[] = [];
 
   constructor(
     public dialogRef: MatDialogRef<InventoryItemsModalComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { item?: InventoryItem },
-    private inventoryService: InventoryService,
-    private fileService: FileService,
-    private sanitizer: DomSanitizer,
-    public validationPatterns: ValidationPatternsService,
-    public errorMessages: ErrorMessagesService,
+    @Inject(MAT_DIALOG_DATA) public data: { item: InventoryItem | null },
+    private inventoryService: InventoryManagementService,
     private apiService: ApiService,
     private cdr: ChangeDetectorRef
   ) {
+    this.isEditMode = !!data?.item?.id;
     if (data?.item) {
-      this.item = { ...data.item };
-      this.isEditMode = true;
-      if (this.item.imageUrl) {
-        this.downloadExistingImage(this.item.imageUrl);
-      }
-    }
-  }
-
-  async downloadExistingImage(filename: string) {
-    if (!filename || filename.startsWith('data:') || filename.startsWith('blob:') || filename.startsWith('http')) {
-      this.imagePreviewUrl = filename;
-      this.cdr.markForCheck();
-      return;
-    }
-
-    try {
-      const res = await firstValueFrom(this.fileService.downloadFile(filename));
-      if (res && res.success && res.data && res.data.content) {
-        this.imagePreviewUrl = `data:image/png;base64,${res.data.content}`;
-        this.cdr.markForCheck();
-      }
-    } catch (error) {
-      console.error('Failed to download inventory image:', error);
+      this.form.itemName = data.item.itemName || '';
+      this.form.itemTypeId = data.item.itemTypeId || '';
     }
   }
 
   ngOnInit(): void {
-    this.inventoryService.categories$.subscribe(cats => {
-      this.categories = cats.filter(c => c.isActive);
-      this.cdr.markForCheck();
-    });
-
-    this.inventoryService.units$.subscribe(units => {
-      this.units = units.filter(u => u.isActive);
-      this.cdr.markForCheck();
-    });
-
-    if (!this.isEditMode) {
-      this.item.sku = this.generateSKU();
-    }
+    this.loadItemTypes();
   }
 
-  generateSKU(): string {
-    const prefix = 'ITM';
-    const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
-    return `${prefix}${random}`;
-  }
-
-  regenerateSKU(): void {
-    this.item.sku = this.generateSKU();
-  }
-
-  getCategoryName(categoryId: string | undefined): string {
-    if (!categoryId) return '';
-    return this.categories.find(c => c.id === categoryId)?.name ?? '';
-  }
-
-  getUnitName(unitId: string | undefined): string {
-    if (!unitId) return '';
-    return this.units.find(u => u.id === unitId)?.name ?? '';
-  }
-
-  getUnitShortName(unitId: string | undefined): string {
-    if (!unitId) return '';
-    return this.units.find(u => u.id === unitId)?.shortName ?? '';
-  }
-
-  onImageSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-
-    if (file && file.type.startsWith('image/')) {
-      this.imageFile = file;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        if (e.target?.result) {
-          this.imagePreviewUrl = this.sanitizer.bypassSecurityTrustUrl(e.target.result as string);
-          this.cdr.markForCheck();
+  loadItemTypes(): void {
+    this.isLoadingTypes = true;
+    this.inventoryService.getAllItemTypes(0, 100).subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          this.itemTypes = (res.responseObject || []).filter((t: any) => t.active !== false);
         }
-      };
-      reader.readAsDataURL(file);
-    }
-  }
-
-  removeImage(): void {
-    this.imageFile = undefined;
-    this.imagePreviewUrl = null;
-    this.item.imageUrl = '';
+        this.isLoadingTypes = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoadingTypes = false;
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   onCancel(): void {
-    this.dialogRef.close();
+    this.dialogRef.close(false);
   }
 
-  async onSave() {
-    if (!this.item.name || !this.item.categoryId || !this.item.unitId) {
-      this.apiService.openSnackBar('Please fill in all required fields: Item Name, Category, and Unit', 'WARN');
+  onSave(): void {
+    if (!this.form.itemName.trim() || !this.form.itemTypeId) {
+      this.apiService.openSnackBar('Please fill in all required fields.', 'WARN');
       return;
     }
+    this.isSaving = true;
 
-    this.isUploading = true;
-
-    if (this.imageFile) {
-      try {
-        const uploadRes = await firstValueFrom(this.fileService.uploadFiles([this.imageFile]));
-        if (uploadRes && uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
-          this.item.imageUrl = uploadRes.data[0];
-        }
-      } catch (error) {
-        console.error('Image upload failed:', error);
-      }
-    }
-
-    this.item.categoryName = this.getCategoryName(this.item.categoryId);
-    this.item.unitName = this.getUnitName(this.item.unitId);
+    const payload: any = {
+      itemName: this.form.itemName.trim(),
+      itemTypeId: this.form.itemTypeId
+    };
 
     if (this.isEditMode && this.data.item?.id) {
-      this.inventoryService.updateItem(this.data.item.id, this.item);
-    } else {
-      this.inventoryService.addItem(this.item as Omit<InventoryItem, 'id' | 'createdAt' | 'currentStock'>);
+      payload.id = this.data.item.id;
     }
 
-    this.isUploading = false;
-    this.dialogRef.close(this.item);
+    const obs = this.isEditMode
+      ? this.inventoryService.updateItem(payload)
+      : this.inventoryService.createItem(payload);
+
+    obs.subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          this.apiService.openSnackBar(res.message || (this.isEditMode ? 'Item updated.' : 'Item created.'), 'SUCCESS');
+          this.dialogRef.close(true);
+        }
+        this.isSaving = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isSaving = false;
+        this.cdr.markForCheck();
+      }
+    });
   }
 }

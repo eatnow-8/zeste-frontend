@@ -9,7 +9,7 @@
         Define how items are measured (kg, pcs, liters, etc.)
       </small>
     </div>
-    <button mat-icon-button type="button" (click)="onCancel()" class="text-muted">
+    <button type="button" (click)="onCancel()" class="dialog-close-btn">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
@@ -40,26 +40,25 @@
       <div class="row g-3">
         <!-- Full Name -->
         <div class="col-12 col-md-6">
-          <mat-label class="required">Full Name</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <label class="field-label required">Full Name</label>
+          <mat-form-field appearance="outline" class="w-100 mt-1" subscriptSizing="dynamic">
             <input matInput [(ngModel)]="unit.name" name="name" required placeholder="e.g. Kilograms" />
           </mat-form-field>
         </div>
 
         <!-- Short Name -->
         <div class="col-12 col-md-6">
-          <mat-label class="required">Short Name</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <label class="field-label required">Short Name</label>
+          <mat-form-field appearance="outline" class="w-100 mt-1" subscriptSizing="dynamic">
             <input matInput [(ngModel)]="unit.shortName" name="shortName" required maxlength="10"
               placeholder="e.g. kg" />
-            <mat-hint>Max 10 characters</mat-hint>
           </mat-form-field>
         </div>
 
         <!-- Description -->
         <div class="col-12">
-          <mat-label>Description (Optional)</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
+          <label class="field-label">Description (Optional)</label>
+          <mat-form-field appearance="outline" class="w-100 mt-1" subscriptSizing="dynamic">
             <textarea matInput rows="3" [(ngModel)]="unit.description" name="description"
               placeholder="When to use this unit..."></textarea>
           </mat-form-field>
@@ -89,7 +88,7 @@
       <i class="bi bi-x-lg"></i>
       Cancel
     </button>
-    <button type="button" class="btn btn-primary btn-sm" (click)="onSave()" [disabled]="!unitForm.valid">
+    <button type="button" class="btn-save" (click)="onSave()" [disabled]="!unitForm.valid">
       <i class="bi bi-check2 me-1"></i>
       {{ isEditMode ? 'Update' : 'Add' }} Unit
     </button>

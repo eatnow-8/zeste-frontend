@@ -11,16 +11,26 @@ import { InventoryPurchaseOrdersComponent } from './inventory-purchase-orders/in
 import { InventorySuppliersComponent } from './inventory-suppliers/inventory-suppliers.component';
 import { InventoryReportsComponent } from './inventory-reports/inventory-reports.component';
 import { InventorySettingsComponent } from './inventory-settings/inventory-settings.component';
+import { InventoryWarehouseComponent } from './inventory-warehouse/inventory-warehouse.component';
+import { InventoryOutOfStockComponent } from './inventory-out-of-stock/inventory-out-of-stock.component';
+import { InventoryPartialOrdersComponent } from './inventory-partial-orders/inventory-partial-orders.component';
+import { InventoryLeftoverOrdersComponent } from './inventory-leftover-orders/inventory-leftover-orders.component';
+import { InventoryVendorMappingComponent } from './inventory-vendor-mapping/inventory-vendor-mapping.component';
 
 const routes: Routes = [
     { path: 'dashboard', component: InventoryDashboardComponent, data: { breadcrumb: 'Inventory Dashboard' } },
     { path: 'units', component: InventoryUnitsComponent, data: { breadcrumb: 'Units' } },
     { path: 'items', component: InventoryItemsComponent, data: { breadcrumb: 'Items' } },
-    { path: 'items-categories', component: InventoryItemsCategoriesComponent, data: { breadcrumb: 'Item Categories' } },
+    { path: 'items-categories', component: InventoryItemsCategoriesComponent, data: { breadcrumb: 'Item Types' } },
     { path: 'stocks', component: InventoryStocksComponent, data: { breadcrumb: 'Stock Management' } },
-    { path: 'movements', component: InventoryMovementsComponent, data: { breadcrumb: 'Movements' } },
+    { path: 'movements', component: InventoryMovementsComponent, data: { breadcrumb: 'Stock Movements' } },
     { path: 'purchase-orders', component: InventoryPurchaseOrdersComponent, data: { breadcrumb: 'Purchase Orders' } },
     { path: 'suppliers', component: InventorySuppliersComponent, data: { breadcrumb: 'Suppliers' } },
+    { path: 'warehouse', component: InventoryWarehouseComponent, data: { breadcrumb: 'Warehouses' } },
+    { path: 'out-of-stock', component: InventoryOutOfStockComponent, data: { breadcrumb: 'Out of Stock Alerts' } },
+    { path: 'partial-orders', component: InventoryPartialOrdersComponent, data: { breadcrumb: 'Partial Orders' } },
+    { path: 'leftover-orders', component: InventoryLeftoverOrdersComponent, data: { breadcrumb: 'Leftover Orders' } },
+    { path: 'vendor-mapping', component: InventoryVendorMappingComponent, data: { breadcrumb: 'Vendor Mapping' } },
     { path: 'reports', component: InventoryReportsComponent, data: { breadcrumb: 'Reports' } },
     { path: 'settings', component: InventorySettingsComponent, data: { breadcrumb: 'Settings' } },
     { path: '', redirectTo: 'dashboard', pathMatch: 'full' }

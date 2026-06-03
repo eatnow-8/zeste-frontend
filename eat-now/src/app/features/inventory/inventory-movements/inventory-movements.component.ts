@@ -1,14 +1,29 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { InventoryMovementsModalComponent } from '../inventory-movements-modal/inventory-movements-modal.component';
-import { ConfirmService } from '../../../shared/services/confirm.service';
-import {
-  InventoryItem,
-  Movement,
-  InventoryService
-} from '../../../shared/services/inventory.service';
+import { InventoryManagementService } from '../services/inventory-management.service';
+import { ApiService } from '../../../common-library/services/api.service';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 
-export type MovementFilter = 'All' | 'IN' | 'OUT';
+export interface StockMovement {
+  id: string;
+  batchId?: string;
+  itemId: string;
+  itemName?: string;
+  itemTypeId?: string;
+  itemTypeName?: string;
+  warehouseId: string;
+  warehouseName?: string;
+  type: string;
+  quantity: number;
+  referenceId?: string;
+  remarks?: string;
+  tenantId?: string;
+  createdAt?: string;
+  status?: string;
+}
+
+export type MovementTypeFilter = 'All' | 'IN' | 'OUT';
 
 @Component({
   selector: 'app-inventory-movements',
@@ -17,210 +32,111 @@ export type MovementFilter = 'All' | 'IN' | 'OUT';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryMovementsComponent implements OnInit {
-  // Filter by movement type
-  public selectedTypeFilter: MovementFilter = 'All';
-  public searchText: string = '';
+  public selectedTypeFilter: MovementTypeFilter = 'All';
+  public searchText = '';
+  public isLoading = false;
 
-  // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
-  public pageSize = 5;
-  public currentPage = 1;
+  public pageSize = 10;
+  public currentPage = 0;
+  public totalCount = 0;
 
-  // Lookups
-  public items: InventoryItem[] = [];
-
-  // Data
-  private allMovements: Movement[] = [];
-  public filteredMovements: Movement[] = [];
-  public pagedMovements: Movement[] = [];
-  public displayedColumns: string[] = ['date', 'item', 'type', 'quantity', 'reason', 'reference', 'performedBy', 'actions'];
+  public movements: StockMovement[] = [];
+  public displayedColumns: string[] = ['referenceId', 'itemName', 'warehouseName', 'type', 'quantity', 'remarks', 'createdAt', 'actions'];
 
   constructor(
     private dialog: MatDialog,
-    private inventoryService: InventoryService,
-    private confirmService: ConfirmService,
-    private cdr: ChangeDetectorRef
-  ) { }
+    private inventoryService: InventoryManagementService,
+    private apiService: ApiService,
+    private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService
+  ) {}
 
   ngOnInit(): void {
-    // Subscribe to items (for item name / unit in list)
-    this.inventoryService.items$.subscribe(items => {
-      this.items = items;
-      this.cdr.markForCheck();
-    });
-
-    // Subscribe to movements
-    this.inventoryService.movements$.subscribe(movements => {
-      this.allMovements = movements;
-      this.applyAllFilters();
-      this.cdr.markForCheck();
-    });
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Inventory', url: '/core/inventory' },
+      { label: 'Stock Movements', url: '/core/inventory/movements' }
+    ]);
+    this.loadMovements();
   }
 
-  /* ------------------- Pagination getters ------------------- */
-  get totalItems(): number {
-    return this.filteredMovements.length;
-  }
+  get showingFrom(): number { return this.totalCount === 0 ? 0 : this.currentPage * this.pageSize + 1; }
+  get showingTo(): number { return Math.min((this.currentPage + 1) * this.pageSize, this.totalCount); }
+  get totalPages(): number { return Math.max(1, Math.ceil(this.totalCount / this.pageSize)); }
+  get pageNumbers(): number[] { return Array.from({ length: this.totalPages }, (_, i) => i + 1); }
+  get currentPageDisplay(): number { return this.currentPage + 1; }
 
-  get totalPages(): number {
-    return Math.max(1, Math.ceil(this.totalItems / this.pageSize));
-  }
-
-  get showingFrom(): number {
-    return this.totalItems === 0
-      ? 0
-      : (this.currentPage - 1) * this.pageSize + 1;
-  }
-
-  get showingTo(): number {
-    return Math.min(this.currentPage * this.pageSize, this.totalItems);
-  }
-
-  get pageNumbers(): number[] {
-    return Array.from({ length: this.totalPages }, (_, i) => i + 1);
-  }
-
-  /* ------------------- UI Actions ------------------- */
-  onSelectTypeChange(value: MovementFilter): void {
-    this.selectedTypeFilter = value;
-    this.currentPage = 1;
-    this.applyAllFilters();
-  }
-
-  onFilter(): void {
-    const order: MovementFilter[] = ['All', 'IN', 'OUT'];
-    const idx = order.indexOf(this.selectedTypeFilter);
-    this.onSelectTypeChange(order[(idx + 1) % order.length]);
-  }
-
-  onSearchChange(text: string): void {
-    this.searchText = text;
-    this.currentPage = 1;
-    this.applyAllFilters();
-  }
-
-  onReset(): void {
-    this.selectedTypeFilter = 'All';
-    this.searchText = '';
-    this.pageSize = this.pageSizeOptions[0];
-    this.currentPage = 1;
-    this.applyAllFilters();
-  }
-
-  onPageSizeChange(size: number): void {
-    this.pageSize = +size;
-    this.currentPage = 1;
-    this.updatePagedMovements();
-  }
-
-  goToPage(page: number): void {
-    if (page < 1 || page > this.totalPages) return;
-    this.currentPage = page;
-    this.updatePagedMovements();
-  }
-
-  prevPage(): void {
-    if (this.currentPage > 1) {
-      this.currentPage--;
-      this.updatePagedMovements();
+  loadMovements(): void {
+    this.isLoading = true;
+    const criteria: any[] = [];
+    if (this.selectedTypeFilter !== 'All') {
+      criteria.push({ field: 'type', operator: 'EQUALS', value: this.selectedTypeFilter });
     }
-  }
-
-  nextPage(): void {
-    if (this.currentPage < this.totalPages) {
-      this.currentPage++;
-      this.updatePagedMovements();
-    }
-  }
-
-  trackByMovementId(_: number, mv: Movement): string {
-    return mv.id;
-  }
-
-  /* ------------------- Core filtering + pagination ------------------- */
-  private applyAllFilters(): void {
-    let list = this.applyTypeFilter(
-      this.allMovements,
-      this.selectedTypeFilter
-    );
-
     if (this.searchText.trim()) {
-      const q = this.searchText.trim().toLowerCase();
-      list = list.filter(m =>
-        (m.reference || '').toLowerCase().includes(q) ||
-        (this.getItemName(m.itemId) || '').toLowerCase().includes(q) ||
-        (m.reason || '').toLowerCase().includes(q)
-      );
+      criteria.push({ field: 'itemName', operator: 'LIKE', value: this.searchText.trim() });
     }
 
-    this.filteredMovements = list;
-    this.updatePagedMovements();
-    this.cdr.markForCheck();
+    const obs = criteria.length > 0
+      ? this.inventoryService.searchStockMovements(criteria, this.currentPage, this.pageSize)
+      : this.inventoryService.getAllStockMovements(this.currentPage, this.pageSize);
+
+    obs.subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          this.movements = res.responseObject || [];
+          this.totalCount = res.totalCount ?? this.movements.length;
+        }
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => { this.isLoading = false; this.cdr.markForCheck(); }
+    });
   }
 
-  private applyTypeFilter(
-    list: Movement[],
-    selected: MovementFilter
-  ): Movement[] {
-    if (selected === 'All') return [...list];
-    return list.filter(m => m.type === selected);
+  onSearchChange(text: string): void { this.searchText = text; this.currentPage = 0; this.loadMovements(); }
+  onTypeFilterChange(value: MovementTypeFilter): void { this.selectedTypeFilter = value; this.currentPage = 0; this.loadMovements(); }
+  onFilter(): void {
+    const order: MovementTypeFilter[] = ['All', 'IN', 'OUT'];
+    const idx = order.indexOf(this.selectedTypeFilter);
+    this.onTypeFilterChange(order[(idx + 1) % order.length]);
+  }
+  onReset(): void { this.selectedTypeFilter = 'All'; this.searchText = ''; this.pageSize = 10; this.currentPage = 0; this.loadMovements(); }
+  onPageSizeChange(size: number): void { this.pageSize = +size; this.currentPage = 0; this.loadMovements(); }
+  goToPage(page: number): void { const z = page - 1; if (z < 0 || z >= this.totalPages) return; this.currentPage = z; this.loadMovements(); }
+  prevPage(): void { if (this.currentPage > 0) { this.currentPage--; this.loadMovements(); } }
+  nextPage(): void { if (this.currentPage < this.totalPages - 1) { this.currentPage++; this.loadMovements(); } }
+  trackByMovementId(_: number, m: StockMovement): string { return m.id; }
+
+  getTypeClass(type: string): string {
+    if (type === 'IN') return 'status-available';
+    if (type === 'OUT') return 'status-maintenance';
+    return 'status-occupied';
   }
 
-  private updatePagedMovements(): void {
-    const start = (this.currentPage - 1) * this.pageSize;
-    const end = start + this.pageSize;
-    this.pagedMovements = this.filteredMovements.slice(start, end);
-  }
-
-  /* ------------------- Lookup helpers ------------------- */
-  getItemName(itemId?: string): string | undefined {
-    if (!itemId) return undefined;
-    return this.items.find(i => i.id === itemId)?.name;
-  }
-
-  getItemUnitName(itemId?: string): string | undefined {
-    if (!itemId) return undefined;
-    // Assuming InventoryItem has unitName; adjust if different
-    return (this.items.find(i => i.id === itemId) as any)?.unitName;
-  }
-
-  /* ------------------- Modal handling ------------------- */
-  onAddNewMovement(): void {
+  onAddMovement(): void {
     const isMobile = window.innerWidth < 768;
-    const width = isMobile ? '100vw' : '600px';
-
     const dialogRef = this.dialog.open(InventoryMovementsModalComponent, {
-      width,
-      maxWidth: '100vw',
-      height: '100vh',
+      width: isMobile ? '100vw' : '700px',
+      maxWidth: '100vw', height: '100vh',
       position: { right: '0', top: '0' },
       panelClass: 'custom-dialog-container',
-      hasBackdrop: true,
-      backdropClass: 'cdk-overlay-dark-backdrop',
-      disableClose: false,
-      autoFocus: false,
-      data: {} as { itemId?: string } // matches modal's data type
+      hasBackdrop: true, backdropClass: 'cdk-overlay-dark-backdrop',
+      disableClose: false, autoFocus: false,
+      data: {}
     });
-
-    dialogRef.afterClosed().subscribe(result => {
-      // Movement is already added in the service inside the modal (addMovement),
-      // so we just rely on movements$ subscription to refresh.
-      if (result) {
-        console.log('Movement recorded:', result);
-      }
+    dialogRef.afterClosed().subscribe((saved: boolean) => {
+      if (saved) { this.currentPage = 0; this.loadMovements(); }
     });
   }
 
-  onDeleteMovement(mv: Movement): void {
-    this.confirmService.confirmDelete(mv.reference || mv.id).subscribe(confirmed => {
-      if (confirmed) {
-        // Assuming InventoryService exposes deleteMovement; implement there if not yet done.
-        if (typeof this.inventoryService.deleteMovement === 'function') {
-          this.inventoryService.deleteMovement(mv.id);
-        } else {
-          // Fallback: remove from local list only (does NOT adjust stock)
-          this.allMovements = this.allMovements.filter(m => m.id !== mv.id);
-          this.applyAllFilters();
+  onUpdateStatus(movement: StockMovement): void {
+    const newStatus = movement.status === 'CONFIRMED' ? 'RELEASED' : 'CONFIRMED';
+    this.inventoryService.updateStockMovementStatus(movement.id, newStatus).subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          this.apiService.openSnackBar(res.message || 'Status updated.', 'SUCCESS');
+          this.loadMovements();
         }
       }
     });

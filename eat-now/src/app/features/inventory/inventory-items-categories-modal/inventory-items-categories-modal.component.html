@@ -1,142 +1,63 @@
-<!-- inventory-categories-modal.component.html -->
 <div class="modal-slide-in">
   <!-- Header -->
   <div class="modal-header d-flex align-items-center justify-content-between">
     <div>
-      <p class="f-18-m mb-0">
-        {{ isEditMode ? 'Edit Category' : 'Add New Category' }}
-      </p>
-      <small class="text-muted">
-        Categories help organize your items into groups
-      </small>
+      <p class="f-18-m mb-0">{{ isEditMode ? 'Edit Item Type' : 'Add Item Type' }}</p>
+      <small class="text-muted">Item types help group and classify inventory items.</small>
     </div>
-    <button mat-icon-button type="button" (click)="onCancel()" class="text-muted">
+    <button type="button" (click)="onCancel()" class="dialog-close-btn">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
 
   <!-- Body -->
   <div class="modal-body">
-    <!-- Help Section -->
-    <div class="help-box mb-4">
-      <div class="help-icon">
-        <i class="bi bi-lightbulb"></i>
-      </div>
-      <div class="help-content">
-        <strong>What is a Category?</strong>
-        <p class="mb-0">
-          Categories help you organize items. For example:
-          "Food &amp; Groceries" can have items like Rice, Dal, Oil.
-          "Cleaning Supplies" can have Soap, Broom, Mop.
-        </p>
-      </div>
-    </div>
-
-    <!-- Suggested Categories -->
+    <!-- Suggested Types -->
     <div class="suggested-section mb-4">
       <label class="form-label">
         <i class="bi bi-stars me-1"></i>
-        Suggested Categories (Click to use)
+        Suggested Types (Click to use)
       </label>
       <div class="suggested-grid">
-        <button *ngFor="let sug of suggestedCategories" type="button" class="suggested-card"
-          [class.selected]="category.name === sug.name" (click)="selectSuggested(sug)">
+        <button *ngFor="let sug of suggestedTypes" type="button" class="suggested-card"
+          [class.selected]="form.itemTypeName === sug.name" (click)="selectSuggested(sug)">
           <i [class]="sug.icon + ' icon'"></i>
           <span class="name">{{ sug.name }}</span>
         </button>
       </div>
     </div>
 
-    <form #categoryForm="ngForm">
-      <div class="row">
-        <!-- Category Name -->
-        <div class="col-12">
-          <mat-label class="required">Category Name</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="category.name" name="name" #name="ngModel"
-              placeholder="e.g. Food & Groceries, Cleaning Supplies" required minlength="3" maxlength="100"
-              [pattern]="validationPatterns.NAME.SIMPLE_NAME" />
-            <mat-hint>Give a clear, simple name</mat-hint>
-            <mat-error *ngIf="name.errors?.['required']">
-              {{ errorMessages.REQUIRED.NAME }}
-            </mat-error>
-            <mat-error *ngIf="name.errors?.['minlength']">
-              {{ errorMessages.LENGTH.MIN_NAME }}
-            </mat-error>
-            <mat-error *ngIf="name.errors?.['pattern']">
-              Special characters not allowed in category name
-            </mat-error>
-          </mat-form-field>
-        </div>
-
-        <!-- Parent Category (Optional) -->
-        <div class="col-12 mt-3">
-          <mat-label>Parent Category (Optional)</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-select [(ngModel)]="category.parentId" name="parentId">
-              <mat-option [value]="null">
-                -- No Parent (Main Category) --
-              </mat-option>
-              <mat-option *ngFor="let cat of existingCategories" [value]="cat.id">
-                {{ cat.name }}
-              </mat-option>
-            </mat-select>
-            <mat-hint>
-              Select if this is a sub-category of another
-            </mat-hint>
-          </mat-form-field>
-        </div>
-
-        <!-- Description -->
-        <div class="col-12 mt-3">
-          <mat-label>Description</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <textarea matInput rows="3" [(ngModel)]="category.description" name="description" maxlength="500"
-              placeholder="List some items that will be in this category..."></textarea>
-            <mat-hint>
-              Help others understand what items belong here (Max 500 chars)
-            </mat-hint>
-          </mat-form-field>
-        </div>
-
-        <!-- Status -->
-        <div class="col-12 mt-3">
-          <mat-checkbox [(ngModel)]="category.isActive" name="isActive" color="primary">
-            <span class="ms-2">
-              Active (can be used for new items)
-            </span>
-          </mat-checkbox>
-        </div>
+    <div class="row">
+      <!-- Item Type Name -->
+      <div class="col-12">
+        <label class="field-label required">Item Type Name</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput [(ngModel)]="form.itemTypeName" name="itemTypeName"
+            placeholder="e.g. Electronics, Food & Groceries" maxlength="100" />
+        </mat-form-field>
       </div>
-    </form>
 
-    <!-- Example Items -->
-    <div class="example-box mt-4" *ngIf="category.name">
-      <label class="form-label">
-        <i class="bi bi-box me-1"></i>
-        Example Items for "{{ category.name }}"
-      </label>
-      <div class="example-items">
-        <span class="example-item" *ngFor="
-            let item of (category.description || '')
-              .split(',')
-              .slice(0, 5)
-          ">
-          {{ item.trim() }}
-        </span>
+      <!-- Description -->
+      <div class="col-12 mt-3">
+        <label class="field-label">Description</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <textarea matInput rows="3" [(ngModel)]="form.description" name="description" maxlength="500"
+            placeholder="Describe the types of items that belong here..."></textarea>
+        </mat-form-field>
       </div>
     </div>
   </div>
 
   <!-- Footer -->
   <div class="modal-footer d-flex justify-content-end gap-3">
-    <button type="button" class="btn-cancel" (click)="onCancel()">
-      <i class="bi bi-x-lg"></i>
-      Cancel
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
+      <i class="bi bi-x-lg"></i> Cancel
     </button>
-    <button type="button" class="btn btn-primary btn-sm" (click)="onSave()" [disabled]="!categoryForm.valid">
-      <i class="bi bi-check2 me-1"></i>
-      {{ isEditMode ? 'Update Category' : 'Add Category' }}
+    <button type="button" class="btn-save"
+      (click)="onSave()" [disabled]="isSaving || !form.itemTypeName.trim()">
+      <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!isSaving" class="bi bi-check2"></i>
+      {{ isSaving ? 'Saving...' : (isEditMode ? 'Update Type' : 'Add Type') }}
     </button>
   </div>
 </div>

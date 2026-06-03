@@ -1,14 +1,9 @@
-<!-- inventory-item-modal.component.html -->
 <div class="modal-slide-in">
   <!-- Header -->
   <div class="modal-header d-flex align-items-center justify-content-between">
     <div>
-      <p class="f-18-m mb-0">
-        {{ isEditMode ? 'Edit Item' : 'Add New Item' }}
-      </p>
-      <small class="text-muted">
-        Add items you want to track in your inventory
-      </small>
+      <p class="f-18-m mb-0">{{ isEditMode ? 'Edit Item' : 'Add New Item' }}</p>
+      <small class="text-muted">Define an inventory item linked to its type.</small>
     </div>
     <button type="button" (click)="onCancel()" class="dialog-close-btn">
       <i class="bi bi-x-lg"></i>
@@ -17,219 +12,42 @@
 
   <!-- Body -->
   <div class="modal-body">
-    <!-- Help Box -->
-    <div class="help-box mb-4">
-      <div class="help-icon">
-        <i class="bi bi-lightbulb"></i>
+    <div class="row">
+      <!-- Item Name -->
+      <div class="col-12 mb-3">
+        <label class="field-label required">Item Name</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput [(ngModel)]="form.itemName" name="itemName"
+            placeholder="e.g. Laptop, Rice, Hand Soap" maxlength="200" />
+        </mat-form-field>
       </div>
-      <div class="help-content">
-        <strong>What is an Inventory Item?</strong>
-        <p class="mb-0">
-          An item is anything you want to keep track of, like
-          "Rice", "Soap", "Bedsheets", "Brooms", etc.
-        </p>
-      </div>
-    </div>
 
-    <!-- Step Indicator -->
-    <div class="step-indicator mb-4">
-      <div class="step active">
-        <span class="step-number">1</span>
-        <span class="step-text">Basic Info</span>
-      </div>
-      <div class="step-line"></div>
-      <div class="step" [class.active]="item.categoryId && item.unitId">
-        <span class="step-number">2</span>
-        <span class="step-text">Category &amp; Unit</span>
-      </div>
-      <div class="step-line"></div>
-      <div class="step" [class.active]="item.minStockLevel">
-        <span class="step-number">3</span>
-        <span class="step-text">Stock Details</span>
-      </div>
-    </div>
-
-    <form #itemForm="ngForm">
-      <div class="row g-3">
-        <!-- Item Name -->
-        <div class="col-12 col-lg-8">
-          <mat-label class="required">Item Name</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="item.name" name="name" #name="ngModel" required minlength="3" maxlength="100"
-              [pattern]="validationPatterns.NAME.SIMPLE_NAME" placeholder="e.g. Basmati Rice" />
-            <mat-hint>Clear name for easy identification</mat-hint>
-            <mat-error *ngIf="name.errors?.['required']">
-              {{ errorMessages.REQUIRED.NAME }}
-            </mat-error>
-            <mat-error *ngIf="name.errors?.['minlength']">
-              {{ errorMessages.LENGTH.MIN_NAME }}
-            </mat-error>
-            <mat-error *ngIf="name.errors?.['pattern']">
-              Only letters and spaces allowed
-            </mat-error>
-          </mat-form-field>
-        </div>
-
-        <!-- SKU -->
-        <div class="col-12 col-lg-4">
-          <mat-label>Item Code (SKU)</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <input matInput [(ngModel)]="item.sku" name="sku" placeholder="Auto-generated" readonly />
-            <button type="button" mat-icon-button matSuffix (click)="regenerateSKU()">
-              <i class="bi bi-arrow-clockwise"></i>
-            </button>
-          </mat-form-field>
-        </div>
-
-        <!-- Category -->
-        <div class="col-12 col-md-6">
-          <mat-label class="required">Category</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-select [(ngModel)]="item.categoryId" name="categoryId" #categoryId="ngModel" required>
-              <mat-option *ngFor="let cat of categories" [value]="cat.id">
-                {{ cat.name }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="categoryId.errors?.['required']">Category is required</mat-error>
-          </mat-form-field>
-        </div>
-
-        <!-- Unit -->
-        <div class="col-12 col-md-6">
-          <mat-label class="required">Measuring Unit</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-select [(ngModel)]="item.unitId" name="unitId" #unitId="ngModel" required>
-              <mat-option *ngFor="let u of units" [value]="u.id">
-                {{ u.name }} ({{ u.shortName }})
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="unitId.errors?.['required']">Unit is required</mat-error>
-          </mat-form-field>
-        </div>
-
-        <!-- Min Stock Level -->
-        <div class="col-12 col-md-6">
-          <mat-label class="required">
-            Minimum Stock Level
-          </mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <input matInput type="number" [(ngModel)]="item.minStockLevel" name="minStockLevel" #minStockLevel="ngModel"
-              required min="0" />
-            <mat-hint>Low stock alert threshold</mat-hint>
-            <mat-error *ngIf="minStockLevel.errors?.['required']">Stock level is required</mat-error>
-            <mat-error *ngIf="minStockLevel.errors?.['min']">Cannot be negative</mat-error>
-          </mat-form-field>
-        </div>
-
-        <!-- Cost Price -->
-        <div class="col-12 col-md-6">
-          <mat-label>Cost Price (per unit)</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <span matTextPrefix>₹&nbsp;</span>
-            <input matInput type="number" [(ngModel)]="item.costPrice" name="costPrice" #costPrice="ngModel" min="0" />
-            <mat-error *ngIf="costPrice.errors?.['min']">Price cannot be negative</mat-error>
-          </mat-form-field>
-        </div>
-
-        <!-- Description -->
-        <div class="col-12">
-          <mat-label>Description</mat-label>
-          <mat-form-field appearance="outline" class="w-100">
-            <textarea matInput rows="4" [(ngModel)]="item.description" name="description" maxlength="500"
-              placeholder="Brand, size, specifications..."></textarea>
-            <mat-hint align="end">{{item.description?.length || 0}}/500</mat-hint>
-          </mat-form-field>
-        </div>
-
-        <!-- Image Upload Section -->
-        <div class="col-12 mt-3">
-          <mat-label class="d-block mb-2">Item Image (Optional)</mat-label>
-          <div class="image-upload-wrapper">
-            <!-- Hidden Input -->
-            <input #itemImageInput type="file" (change)="onImageSelected($event)" accept="image/*" style="display: none" />
-
-            <!-- No image state -->
-            <div *ngIf="!imagePreviewUrl" class="upload-placeholder" (click)="itemImageInput.click()">
-              <div class="placeholder-icon">
-                <i class="bi bi-camera"></i>
-              </div>
-              <p class="placeholder-text">Click to upload image</p>
-              <small class="text-muted">JPG, PNG allowed • Max 2MB</small>
-            </div>
-
-            <!-- Image preview state -->
-            <div *ngIf="imagePreviewUrl" class="image-preview-container">
-              <img [src]="imagePreviewUrl" alt="Item preview" class="preview-img" />
-              <div class="preview-overlay">
-                <button mat-mini-fab color="warn" (click)="removeImage()">
-                  <i class="bi bi-trash"></i>
-                </button>
-                <button mat-mini-fab color="primary" (click)="itemImageInput.click()"
-                  class="ms-2">
-                  <i class="bi bi-pencil"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Active Status -->
-        <div class="col-12">
-          <mat-checkbox [(ngModel)]="item.isActive" name="isActive" color="primary">
-            Active Item (visible in inventory)
-          </mat-checkbox>
-        </div>
-      </div>
-    </form>
-
-    <!-- Preview Summary -->
-    <div class="summary-card mt-5" *ngIf="item.name">
-      <div class="summary-header">
-        <i class="bi bi-eye me-2"></i>
-        Item Preview
-      </div>
-      <div class="summary-body">
-        <div class="summary-row">
-          <span class="label">Name:</span>
-          <span class="value">{{ item.name }}</span>
-        </div>
-        <div class="summary-row" *ngIf="item.categoryId">
-          <span class="label">Category:</span>
-          <span class="value badge-category">
-            {{ getCategoryName(item.categoryId) }}
-          </span>
-        </div>
-        <div class="summary-row" *ngIf="item.unitId">
-          <span class="label">Unit:</span>
-          <span class="value">
-            {{ getUnitName(item.unitId) }}
-          </span>
-        </div>
-        <div class="summary-row">
-          <span class="label">Min Stock:</span>
-          <span class="value">
-            {{ item.minStockLevel || 0 }}
-          </span>
-        </div>
-        <div class="summary-row" *ngIf="item.costPrice">
-          <span class="label">Cost Price:</span>
-          <span class="value">
-            ₹{{ item.costPrice }}
-          </span>
-        </div>
+      <!-- Item Type -->
+      <div class="col-12 mb-3">
+        <label class="field-label required">Item Type</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-select [(ngModel)]="form.itemTypeId" name="itemTypeId"
+            [disabled]="isLoadingTypes" placeholder="Select item type">
+            <mat-option *ngIf="isLoadingTypes" disabled>Loading types...</mat-option>
+            <mat-option *ngFor="let type of itemTypes" [value]="type.id">
+              {{ type.itemTypeName }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
       </div>
     </div>
   </div>
 
   <!-- Footer -->
   <div class="modal-footer d-flex justify-content-end gap-3">
-    <button type="button" class="btn-cancel" (click)="onCancel()">
-      <i class="bi bi-x-lg"></i>
-      Cancel
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
+      <i class="bi bi-x-lg"></i> Cancel
     </button>
-    <button type="button" class="btn-save" (click)="onSave()" [disabled]="!itemForm.valid">
-      <i class="bi bi-check2"></i>
-      {{ isEditMode ? 'Update' : 'Add' }} Item
+    <button type="button" class="btn-save"
+      (click)="onSave()" [disabled]="isSaving || !form.itemName.trim() || !form.itemTypeId">
+      <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!isSaving" class="bi bi-check2"></i>
+      {{ isSaving ? 'Saving...' : (isEditMode ? 'Update Item' : 'Add Item') }}
     </button>
   </div>
 </div>

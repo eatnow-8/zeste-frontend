@@ -72,11 +72,17 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'INVENTORY',
       items: [
         { title: 'NAV.DASHBOARD', route: '/core/inventory/dashboard', icon: 'grid', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] },
-        { title: 'NAV.CATEGORIES', route: '/core/inventory/items-categories', icon: 'tag', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.INVENTORY_ITEMS', route: '/core/inventory/items', icon: 'box-seam', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.INVENTORY_STOCKS', route: '/core/inventory/stocks', icon: 'stack', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.SUPPLIERS', route: '/core/inventory/suppliers', icon: 'truck', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.PURCHASE_ORDERS', route: '/core/inventory/purchase-orders', icon: 'file-earmark-text', roles: ['ADMIN', 'SUPER_ADMIN'] }
+        { title: 'NAV.WAREHOUSE', route: '/core/inventory/warehouse', icon: 'building', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.ITEM_TYPES', route: '/core/inventory/items-categories', icon: 'tag', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.ITEMS', route: '/core/inventory/items', icon: 'box-seam', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.VENDOR', route: '/core/inventory/suppliers', icon: 'truck', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.VENDOR_MAPPING', route: '/core/inventory/vendor-mapping', icon: 'diagram-3', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.STOCK_LEVEL', route: '/core/inventory/stocks', icon: 'stack', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] },
+        { title: 'NAV.OUT_OF_STOCK', route: '/core/inventory/out-of-stock', icon: 'exclamation-triangle', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] },
+        { title: 'NAV.PURCHASE_ORDERS', route: '/core/inventory/purchase-orders', icon: 'file-earmark-text', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.PARTIAL_ORDERS', route: '/core/inventory/partial-orders', icon: 'file-earmark-diff', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.LEFTOVER_ORDERS', route: '/core/inventory/leftover-orders', icon: 'archive', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.STOCK_MOVEMENT', route: '/core/inventory/movements', icon: 'arrow-left-right', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] }
       ]
     },
     {

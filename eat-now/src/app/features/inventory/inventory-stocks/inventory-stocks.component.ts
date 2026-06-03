@@ -1,111 +1,181 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
-import {
-  InventoryService,
-  InventoryItem
-} from '../../../shared/services/inventory.service';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { InventoryStocksModalComponent } from '../inventory-stocks-modal/inventory-stocks-modal.component';
+import { InventoryManagementService } from '../services/inventory-management.service';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 
-type StockStatus = 'all' | 'ok' | 'low' | 'out';
+export interface InventoryStock {
+  id: string;
+  itemId: string;
+  itemName?: string;
+  itemTypeId?: string;
+  itemTypeName?: string;
+  warehouseId: string;
+  warehouseName?: string;
+  availableQty: number;
+  reservedQty: number;
+  damagedQty: number;
+  rtoQty: number;
+  minCapacity: number;
+  maxCapacity: number;
+  tenantId?: string;
+  updatedAt?: string;
+}
 
 @Component({
   selector: 'app-inventory-stocks',
   templateUrl: './inventory-stocks.component.html',
-  styleUrls: ['./inventory-stocks.component.scss']
+  styleUrl: './inventory-stocks.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class InventoryStocksComponent implements OnInit, OnDestroy {
-  items: InventoryItem[] = [];
-  filteredItems: InventoryItem[] = [];
+export class InventoryStocksComponent implements OnInit {
+  public searchText = '';
+  public isLoading = false;
 
-  searchTerm = '';
-  filterCategory = '';
-  filterStatus: StockStatus = 'all';
+  public pageSizeOptions: number[] = [5, 10, 25];
+  public pageSize = 10;
+  public currentPage = 0;
+  public totalCount = 0;
 
-  categories: any[] = [];
+  public stocks: InventoryStock[] = [];
+  public displayedColumns: string[] = ['itemName', 'warehouseName', 'availableQty', 'reservedQty', 'damagedQty', 'minCapacity', 'maxCapacity', 'actions'];
 
-  private destroy$ = new Subject<void>();
-
-  constructor(private inventoryService: InventoryService) {}
+  constructor(
+    private dialog: MatDialog,
+    private inventoryService: InventoryManagementService,
+    private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService
+  ) {}
 
   ngOnInit(): void {
-    this.inventoryService.items$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(items => {
-        this.items = items || [];
-        this.filterItems();
-      });
-
-    this.inventoryService.categories$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(cats => {
-        this.categories = cats || [];
-      });
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Inventory', url: '/core/inventory' },
+      { label: 'Stock Management', url: '/core/inventory/stocks' }
+    ]);
+    this.loadStocks();
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
+  get showingFrom(): number {
+    return this.totalCount === 0 ? 0 : this.currentPage * this.pageSize + 1;
   }
 
-  // Summary counts
-  get inStockCount(): number {
-    return this.items.filter(i => i.currentStock > i.minStockLevel).length;
+  get showingTo(): number {
+    return Math.min((this.currentPage + 1) * this.pageSize, this.totalCount);
   }
 
-  get lowStockCount(): number {
-    return this.items.filter(
-      i => i.currentStock <= i.minStockLevel && i.currentStock > 0
-    ).length;
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.totalCount / this.pageSize));
   }
 
-  get outOfStockCount(): number {
-    return this.items.filter(i => i.currentStock === 0).length;
+  get pageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, i) => i + 1);
   }
 
-  // Filtering
-  filterItems(): void {
-    const term = this.searchTerm.toLowerCase().trim();
+  get currentPageDisplay(): number { return this.currentPage + 1; }
 
-    this.filteredItems = this.items.filter(item => {
-      const matchesSearch =
-        !term || item.name.toLowerCase().includes(term);
+  loadStocks(): void {
+    this.isLoading = true;
+    const obs = this.searchText.trim()
+      ? this.inventoryService.searchStocks(
+          [{ field: 'itemName', operator: 'LIKE', value: this.searchText.trim() }],
+          this.currentPage, this.pageSize
+        )
+      : this.inventoryService.getAllStocks(this.currentPage, this.pageSize);
 
-      const matchesCategory =
-        !this.filterCategory ||
-        String(item.categoryId) === String(this.filterCategory);
-
-      const status = this.getStockStatus(item);
-      const matchesStatus =
-        this.filterStatus === 'all' || this.filterStatus === status;
-
-      return matchesSearch && matchesCategory && matchesStatus;
+    obs.subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          this.stocks = res.responseObject || [];
+          this.totalCount = res.totalCount ?? this.stocks.length;
+        }
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      }
     });
   }
 
-  // Status helpers
-  getStockStatus(item: InventoryItem): Exclude<StockStatus, 'all'> {
-    if (item.currentStock === 0) return 'out';
-    if (item.currentStock <= item.minStockLevel) return 'low';
-    return 'ok';
+  onSearchChange(text: string): void {
+    this.searchText = text;
+    this.currentPage = 0;
+    this.loadStocks();
   }
 
-  getStockStatusText(item: InventoryItem): string {
-    const status = this.getStockStatus(item);
-    if (status === 'out') return 'Out of Stock';
-    if (status === 'low') return 'Low Stock';
+  onReset(): void {
+    this.searchText = '';
+    this.pageSize = 10;
+    this.currentPage = 0;
+    this.loadStocks();
+  }
+
+  onPageSizeChange(size: number): void {
+    this.pageSize = +size;
+    this.currentPage = 0;
+    this.loadStocks();
+  }
+
+  goToPage(page: number): void {
+    const zeroPage = page - 1;
+    if (zeroPage < 0 || zeroPage >= this.totalPages) return;
+    this.currentPage = zeroPage;
+    this.loadStocks();
+  }
+
+  prevPage(): void {
+    if (this.currentPage > 0) { this.currentPage--; this.loadStocks(); }
+  }
+
+  nextPage(): void {
+    if (this.currentPage < this.totalPages - 1) { this.currentPage++; this.loadStocks(); }
+  }
+
+  trackByStockId(_: number, stock: InventoryStock): string { return stock.id; }
+
+  getStockStatusClass(stock: InventoryStock): string {
+    if (stock.availableQty === 0) return 'status-maintenance';
+    if (stock.availableQty <= stock.minCapacity) return 'status-occupied';
+    return 'status-available';
+  }
+
+  getStockStatusLabel(stock: InventoryStock): string {
+    if (stock.availableQty === 0) return 'Out of Stock';
+    if (stock.availableQty <= stock.minCapacity) return 'Low Stock';
     return 'In Stock';
   }
 
-  // Total value
-  getTotalValue(): number {
-    return this.filteredItems.reduce(
-      (sum, item) => sum + item.currentStock * (item.costPrice || 0),
-      0
-    );
+  onAddNew(): void {
+    const isMobile = window.innerWidth < 768;
+    const dialogRef = this.dialog.open(InventoryStocksModalComponent, {
+      width: isMobile ? '100vw' : '700px',
+      maxWidth: '100vw', height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container',
+      hasBackdrop: true, backdropClass: 'cdk-overlay-dark-backdrop',
+      disableClose: false, autoFocus: false,
+      data: { stock: null }
+    });
+    dialogRef.afterClosed().subscribe((saved: boolean) => {
+      if (saved) { this.currentPage = 0; this.loadStocks(); }
+    });
   }
 
-  // TrackBy for performance
-  trackByItemId(index: number, item: InventoryItem): any {
-    return item.id ?? index;
+  onEdit(stock: InventoryStock): void {
+    const isMobile = window.innerWidth < 768;
+    const dialogRef = this.dialog.open(InventoryStocksModalComponent, {
+      width: isMobile ? '100vw' : '700px',
+      maxWidth: '100vw', height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container',
+      hasBackdrop: true, backdropClass: 'cdk-overlay-dark-backdrop',
+      disableClose: false, autoFocus: false,
+      data: { stock: { ...stock } }
+    });
+    dialogRef.afterClosed().subscribe((saved: boolean) => {
+      if (saved) { this.loadStocks(); }
+    });
   }
 }

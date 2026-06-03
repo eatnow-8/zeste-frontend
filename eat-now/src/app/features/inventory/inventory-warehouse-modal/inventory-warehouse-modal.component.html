@@ -1,0 +1,102 @@
+<div class="modal-slide-in">
+  <!-- Header -->
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">{{ isEditMode ? 'Edit Warehouse' : 'Add Warehouse' }}</p>
+      <small class="text-muted">{{ isEditMode ? 'Update warehouse details.' : 'Fill in the details to register a new warehouse.' }}</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="onCancel()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="modal-body">
+    <div class="form-section-title f-14-m mb-3">Basic Information</div>
+
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="field-label required">Warehouse Name</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="text" placeholder="e.g. South Hub Logistics"
+            [(ngModel)]="form.warehouseName" maxlength="100">
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-6">
+        <label class="field-label required">City</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="text" placeholder="e.g. Hyderabad" [(ngModel)]="form.city" maxlength="100">
+        </mat-form-field>
+      </div>
+      <div class="col-md-6">
+        <label class="field-label">State</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="text" placeholder="e.g. Telangana" [(ngModel)]="form.state" maxlength="100">
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-6">
+        <label class="field-label">Country</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="text" placeholder="e.g. India" [(ngModel)]="form.country" maxlength="100">
+        </mat-form-field>
+      </div>
+      <div class="col-md-6">
+        <label class="field-label">Pin Code</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="text" placeholder="e.g. 500081" [(ngModel)]="form.pinCode" maxlength="10">
+        </mat-form-field>
+      </div>
+
+      <div class="col-12">
+        <label class="field-label">Address</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <textarea matInput rows="2" placeholder="Street address, area..."
+            [(ngModel)]="form.address" maxlength="300"></textarea>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="form-section-title f-14-m mb-3 mt-2">Contact Details</div>
+
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="field-label">Contact Name</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="text" placeholder="e.g. Gowtham Shankar"
+            [(ngModel)]="form.contactName" maxlength="100">
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-6">
+        <label class="field-label">Phone</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="tel" placeholder="e.g. 9502082354"
+            [(ngModel)]="form.phone" maxlength="20">
+        </mat-form-field>
+      </div>
+      <div class="col-md-6">
+        <label class="field-label">Email</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="email" placeholder="e.g. manager@example.com"
+            [(ngModel)]="form.email" maxlength="150">
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="modal-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
+      <i class="bi bi-x-lg"></i> Cancel
+    </button>
+    <button type="button" class="btn-save"
+      (click)="onSave()"
+      [disabled]="isSaving || !form.warehouseName?.trim() || !form.city?.trim()">
+      <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!isSaving" class="bi bi-check2"></i>
+      {{ isSaving ? 'Saving...' : (isEditMode ? 'Update' : 'Create') }}
+    </button>
+  </div>
+</div>
