@@ -170,51 +170,6 @@ export class MenuListComponent implements OnInit {
     'Sun': 'SUNDAY'
   };
 
-  private mockPlannerData: Record<string, Record<string, { itemName: string; itemType: 'VEG' | 'NON_VEG' | 'EGG' }>> = {
-    'Mon': {
-      'Breakfast': { itemName: 'Idli + Sambar', itemType: 'VEG' },
-      'Lunch': { itemName: 'Dal Rice + Roti', itemType: 'VEG' },
-      'Snacks': { itemName: 'Bhel', itemType: 'VEG' },
-      'Dinner': { itemName: 'Roti + Sabzi', itemType: 'VEG' }
-    },
-    'Tue': {
-      'Breakfast': { itemName: 'Poha + Tea', itemType: 'VEG' },
-      'Lunch': { itemName: 'Rajma Chawal', itemType: 'VEG' },
-      'Snacks': { itemName: 'Pakora', itemType: 'VEG' },
-      'Dinner': { itemName: 'Paneer Butter Masala', itemType: 'VEG' }
-    },
-    'Wed': {
-      'Breakfast': { itemName: 'Aloo Paratha', itemType: 'VEG' },
-      'Lunch': { itemName: 'Sambar Rice', itemType: 'VEG' },
-      'Snacks': { itemName: 'Vada', itemType: 'VEG' },
-      'Dinner': { itemName: 'Khichdi', itemType: 'VEG' }
-    },
-    'Thu': {
-      'Breakfast': { itemName: 'Upma', itemType: 'VEG' },
-      'Lunch': { itemName: 'Veg Pulao', itemType: 'VEG' },
-      'Snacks': { itemName: 'Samosa', itemType: 'VEG' },
-      'Dinner': { itemName: 'Roti + Dal', itemType: 'VEG' }
-    },
-    'Fri': {
-      'Breakfast': { itemName: 'Masala Dosa', itemType: 'VEG' },
-      'Lunch': { itemName: 'Chole + Bhature', itemType: 'VEG' },
-      'Snacks': { itemName: 'Banana', itemType: 'VEG' },
-      'Dinner': { itemName: 'Dosa', itemType: 'VEG' }
-    },
-    'Sat': {
-      'Breakfast': { itemName: 'Pongal', itemType: 'VEG' },
-      'Lunch': { itemName: 'Veg Biryani', itemType: 'VEG' },
-      'Snacks': { itemName: 'Murukku', itemType: 'VEG' },
-      'Dinner': { itemName: 'Egg Curry', itemType: 'EGG' }
-    },
-    'Sun': {
-      'Breakfast': { itemName: 'Puri Bhaji', itemType: 'VEG' },
-      'Lunch': { itemName: 'Chicken Curry', itemType: 'NON_VEG' },
-      'Snacks': { itemName: 'Bread Pakora', itemType: 'VEG' },
-      'Dinner': { itemName: 'Veg Manchurian', itemType: 'VEG' }
-    }
-  };
-
   private dayMap: Record<number, DayOfWeek> = {
     0: 'SUNDAY', 1: 'MONDAY', 2: 'TUESDAY', 3: 'WEDNESDAY', 4: 'THURSDAY', 5: 'FRIDAY', 6: 'SATURDAY'
   };
@@ -738,16 +693,14 @@ export class MenuListComponent implements OnInit {
 
   private buildMenuItemsCache(menus: any[]): void {
     for (const m of menus) {
-      if (!this.menuItemsCache[m.id]) {
-        const arr: { menuItem: MenuItem; status: MenuStatus }[] = [];
-        for (const itemId of m.itemIds) {
-          const item = this.allMenuItems.find(i => i.id === itemId);
-          if (item) {
-            arr.push({ menuItem: item, status: m.active ? 'AVAILABLE' : 'COMPLETED' });
-          }
+      const arr: { menuItem: MenuItem; status: MenuStatus }[] = [];
+      for (const itemId of m.itemIds) {
+        const item = this.allMenuItems.find(i => i.id === itemId);
+        if (item) {
+          arr.push({ menuItem: item, status: m.active ? 'AVAILABLE' : 'COMPLETED' });
         }
-        this.menuItemsCache[m.id] = arr;
       }
+      this.menuItemsCache[m.id] = arr;
     }
   }
 
@@ -948,7 +901,7 @@ export class MenuListComponent implements OnInit {
 
   getPlannerCellItem(dayName: string, mealLabel: string): { itemName: string; itemType: 'VEG' | 'NON_VEG' | 'EGG' } | null {
     if (!this.publishedMenus || this.publishedMenus.length === 0) {
-      return this.mockPlannerData[dayName]?.[mealLabel] || null;
+      return null;
     }
 
     const targetDay = this.weekDays.find(d => d.name === dayName);
