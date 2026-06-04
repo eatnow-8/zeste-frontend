@@ -11,6 +11,7 @@ interface CommunicationType {
     description: string;
     icon: string;
     theme: string;
+    upcoming?: boolean;
 }
 
 @Component({
@@ -34,21 +35,24 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
             label: 'SMS',
             description: 'Manage SMS alert and reminder templates',
             icon: 'bi-chat-text-fill',
-            theme: 'info'
+            theme: 'info',
+            upcoming: true
         },
         {
             id: 'NOTIFICATION',
             label: 'Push Notification',
             description: 'Manage in-app push notification templates',
             icon: 'bi-bell-fill',
-            theme: 'warning'
+            theme: 'warning',
+            upcoming: true
         },
         {
             id: 'WHATSAPP',
             label: 'WhatsApp',
             description: 'Manage WhatsApp message and campaign templates',
             icon: 'bi-whatsapp',
-            theme: 'success'
+            theme: 'success',
+            upcoming: true
         }
     ];
 

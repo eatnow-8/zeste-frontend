@@ -26,23 +26,32 @@
 
         <!-- Channel Cards Grid -->
         <div class="channel-cards-grid">
-            <mat-card *ngFor="let type of communicationTypes" class="channel-card" (click)="selectType(type)"
-                matRipple>
-                <div class="channel-card-inner">
-                    <div class="channel-icon-box" [ngClass]="'theme-' + type.theme">
-                        <i class="bi" [ngClass]="type.icon"></i>
+            <div *ngFor="let type of communicationTypes" class="card-wrapper">
+                <mat-card class="channel-card" [class.upcoming-card]="type.upcoming"
+                    (click)="!type.upcoming && selectType(type)"
+                    matRipple [matRippleDisabled]="!!type.upcoming">
+                    <div class="channel-card-inner">
+                        <div class="channel-icon-box" [ngClass]="'theme-' + type.theme">
+                            <i class="bi" [ngClass]="type.icon"></i>
+                        </div>
+                        <div class="channel-label">{{ type.label }}</div>
+                        <div class="channel-desc">{{ type.description }}</div>
+                        <div class="channel-action-row">
+                            <button mat-stroked-button class="manage-list-btn"
+                                (click)="$event.stopPropagation(); !type.upcoming && selectType(type)">
+                                <span>Manage Templates</span>
+                                <i class="bi bi-arrow-right-short ms-1"></i>
+                            </button>
+                        </div>
                     </div>
-                    <div class="channel-label">{{ type.label }}</div>
-                    <div class="channel-desc">{{ type.description }}</div>
-                    <div class="channel-action-row">
-                        <button mat-stroked-button class="manage-list-btn"
-                            (click)="$event.stopPropagation(); selectType(type)">
-                            <span>Manage Templates</span>
-                            <i class="bi bi-arrow-right-short ms-1"></i>
-                        </button>
-                    </div>
+                </mat-card>
+                <div class="upcoming-overlay" *ngIf="type.upcoming">
+                    <span class="upcoming-badge">
+                        <i class="bi bi-clock-history"></i>
+                        Upcoming
+                    </span>
                 </div>
-            </mat-card>
+            </div>
         </div>
 
     </ng-container>

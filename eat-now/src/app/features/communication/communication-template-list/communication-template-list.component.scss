@@ -81,6 +81,10 @@
     gap: 20px;
 }
 
+.card-wrapper {
+    position: relative;
+}
+
 .channel-card {
     border-radius: 12px !important;
     border: 1px solid var(--card-border) !important;
@@ -93,6 +97,46 @@
         transform: translateY(-4px);
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
     }
+
+    &.upcoming-card {
+        cursor: default !important;
+
+        &:hover {
+            transform: none !important;
+            box-shadow: none !important;
+        }
+    }
+}
+
+.upcoming-overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    background: rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    cursor: default;
+}
+
+.upcoming-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(99, 102, 241, 0.92);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 20px;
+    letter-spacing: 0.6px;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45);
+    text-transform: uppercase;
+
+    i { font-size: 0.9rem; }
 }
 
 .channel-card-inner {
