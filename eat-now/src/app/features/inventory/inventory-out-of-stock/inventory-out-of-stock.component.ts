@@ -1,7 +1,9 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { InventoryManagementService } from '../services/inventory-management.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+import { SearchFilterDialogComponent, SearchFilterDialogData } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 
 export interface OutOfStockAlert {
   id: string;
@@ -48,6 +50,7 @@ export class InventoryOutOfStockComponent implements OnInit {
   readonly statusOptions = ['OPEN', 'IN_PROGRESS', 'RESOLVED'];
 
   constructor(
+    private dialog: MatDialog,
     private inventoryService: InventoryManagementService,
     private apiService: ApiService,
     private cdr: ChangeDetectorRef,
@@ -98,11 +101,33 @@ export class InventoryOutOfStockComponent implements OnInit {
 
   onSearchChange(text: string): void { this.searchText = text; this.currentPage = 0; this.loadAlerts(); }
   onFilter(): void {
-    const order: OOSStatusFilter[] = ['All', 'OPEN', 'IN_PROGRESS', 'RESOLVED'];
-    const idx = order.indexOf(this.selectedStatusFilter);
-    this.selectedStatusFilter = order[(idx + 1) % order.length];
-    this.currentPage = 0;
-    this.loadAlerts();
+    const data: SearchFilterDialogData = {
+      title: 'Filter Alerts',
+      fields: [
+        {
+          key: 'status', label: 'Status', type: 'select', icon: 'bi-check-circle',
+          options: [
+            { value: 'OPEN', label: 'Open' },
+            { value: 'IN_PROGRESS', label: 'In Progress' },
+            { value: 'RESOLVED', label: 'Resolved' }
+          ]
+        }
+      ],
+      currentFilters: { status: this.selectedStatusFilter !== 'All' ? this.selectedStatusFilter : '' }
+    };
+    const ref = this.dialog.open(SearchFilterDialogComponent, {
+      width: '420px', maxWidth: '100vw', height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      hasBackdrop: true, disableClose: false, autoFocus: false, data
+    });
+    ref.afterClosed().subscribe((result: Record<string, any> | null) => {
+      if (result === null) return;
+      this.selectedStatusFilter = (result['status'] as OOSStatusFilter) || 'All';
+      this.currentPage = 0;
+      this.loadAlerts();
+    });
   }
   onReset(): void { this.selectedStatusFilter = 'All'; this.searchText = ''; this.pageSize = 10; this.currentPage = 0; this.loadAlerts(); }
   onPageSizeChange(size: number): void { this.pageSize = +size; this.currentPage = 0; this.loadAlerts(); }

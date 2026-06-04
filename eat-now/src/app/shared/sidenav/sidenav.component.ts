@@ -15,6 +15,13 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { LoginService } from '../../auth/login.service';
 import { PreferenceService } from '../../common-library/services/preference.service';
 
+interface MenuChildItem {
+  title: string;
+  route: string;
+  icon: string;
+  iconFlipX?: boolean;
+}
+
 interface MenuItem {
   title: string;
   route: string;
@@ -22,6 +29,7 @@ interface MenuItem {
   roles?: string[];
   requiresBranches?: boolean;
   iconFlipX?: boolean;
+  children?: MenuChildItem[];
 }
 
 interface MenuSection {
@@ -41,7 +49,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
 
   isMobile = false;
   selectedMenu = 'dashboard';
-  
+  expandedGroups = new Set<string>();
+
   // Starter Plan data
   hostelsUsed = 2;
   totalHostels = 5;
@@ -73,15 +82,23 @@ export class SidenavComponent implements OnInit, OnDestroy {
       items: [
         { title: 'NAV.DASHBOARD', route: '/core/inventory/dashboard', icon: 'grid', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] },
         { title: 'NAV.WAREHOUSE', route: '/core/inventory/warehouse', icon: 'building', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.ITEM_TYPES', route: '/core/inventory/items-categories', icon: 'tag', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.ITEMS', route: '/core/inventory/items', icon: 'box-seam', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.ITEM_TYPES', route: '/core/inventory/items-categories', icon: 'tags', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.ITEMS', route: '/core/inventory/items', icon: 'archive', roles: ['ADMIN', 'SUPER_ADMIN'] },
         { title: 'NAV.VENDOR', route: '/core/inventory/suppliers', icon: 'truck', roles: ['ADMIN', 'SUPER_ADMIN'] },
         { title: 'NAV.VENDOR_MAPPING', route: '/core/inventory/vendor-mapping', icon: 'diagram-3', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.STOCK_LEVEL', route: '/core/inventory/stocks', icon: 'stack', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] },
+        { title: 'NAV.STOCK_LEVEL', route: '/core/inventory/stocks', icon: 'boxes', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] },
         { title: 'NAV.OUT_OF_STOCK', route: '/core/inventory/out-of-stock', icon: 'exclamation-triangle', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] },
-        { title: 'NAV.PURCHASE_ORDERS', route: '/core/inventory/purchase-orders', icon: 'file-earmark-text', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.PARTIAL_ORDERS', route: '/core/inventory/partial-orders', icon: 'file-earmark-diff', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.LEFTOVER_ORDERS', route: '/core/inventory/leftover-orders', icon: 'archive', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        {
+          title: 'Orders',
+          route: '',
+          icon: 'cart-check',
+          roles: ['ADMIN', 'SUPER_ADMIN'],
+          children: [
+            { title: 'NAV.PURCHASE_ORDERS', route: '/core/inventory/purchase-orders', icon: 'cart-check' },
+            { title: 'NAV.PARTIAL_ORDERS', route: '/core/inventory/partial-orders', icon: 'file-earmark-diff' },
+            { title: 'NAV.LEFTOVER_ORDERS', route: '/core/inventory/leftover-orders', icon: 'archive' }
+          ]
+        },
         { title: 'NAV.STOCK_MOVEMENT', route: '/core/inventory/movements', icon: 'arrow-left-right', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] }
       ]
     },
@@ -169,6 +186,23 @@ export class SidenavComponent implements OnInit, OnDestroy {
       .includes(role.toUpperCase());
   }
 
+  toggleGroup(key: string): void {
+    if (this.isCollapsed && !this.isMobile) {
+      this.isCollapsed = false;
+      this.toggle.emit();
+    }
+    if (this.expandedGroups.has(key)) {
+      this.expandedGroups.delete(key);
+    } else {
+      this.expandedGroups.add(key);
+    }
+    this.cdr.markForCheck();
+  }
+
+  isGroupActive(item: MenuItem): boolean {
+    return !!item.children?.some(child => this.isRouteActive(child.route));
+  }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
@@ -223,6 +257,15 @@ export class SidenavComponent implements OnInit, OnDestroy {
     const urlPath = url.split('?')[0];
     for (const section of this.visibleSections) {
       for (const item of section.items) {
+        if (item.children?.length) {
+          const activeChild = item.children.find(child => urlPath.includes(child.route.split('|')[0]));
+          if (activeChild) {
+            this.expandedGroups.add(item.title);
+            this.selectedMenu = activeChild.route;
+            return;
+          }
+          continue;
+        }
         const itemPath = item.route.split('|')[0];
         if (urlPath.includes(itemPath)) {
           this.selectedMenu = item.route;
@@ -288,6 +331,6 @@ export class SidenavComponent implements OnInit, OnDestroy {
   }
 
   trackByRoute(_index: number, item: MenuItem): string {
-    return item.route;
+    return item.title + item.route;
   }
 }

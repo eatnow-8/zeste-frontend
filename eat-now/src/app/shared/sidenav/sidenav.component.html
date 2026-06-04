@@ -32,12 +32,41 @@
           {{ section.title }}
         </span>
         
-        <div class="menu-item" *ngFor="let item of section.items; trackBy: trackByRoute"
-          [class.active]="isRouteActive(item.route)" (click)="navigateTo(item.route)" role="button" tabindex="0"
-          (keydown.enter)="navigateTo(item.route)">
-          <i class="bi" [ngClass]="'bi-' + item.icon" [class.icon-flip-x]="item.iconFlipX"></i>
-          <span *ngIf="!isCollapsed || isMobile">{{ item.title | translate }}</span>
-        </div>
+        <ng-container *ngFor="let item of section.items; trackBy: trackByRoute">
+
+          <!-- Group item with children (dropdown) -->
+          <ng-container *ngIf="item.children?.length">
+            <div class="menu-item menu-group-header"
+              [class.active]="isGroupActive(item)"
+              (click)="toggleGroup(item.title)" role="button" tabindex="0"
+              (keydown.enter)="toggleGroup(item.title)">
+              <i class="bi" [ngClass]="'bi-' + item.icon"></i>
+              <span *ngIf="!isCollapsed || isMobile">{{ item.title | translate }}</span>
+              <i *ngIf="!isCollapsed || isMobile" class="bi bi-chevron-down group-chevron"
+                [class.rotated]="expandedGroups.has(item.title)"></i>
+            </div>
+            <div class="menu-children"
+              *ngIf="(!isCollapsed || isMobile) && expandedGroups.has(item.title)">
+              <div *ngFor="let child of item.children" class="menu-item menu-child-item"
+                [class.active]="isRouteActive(child.route)"
+                (click)="navigateTo(child.route)" role="button" tabindex="0"
+                (keydown.enter)="navigateTo(child.route)">
+                <i class="bi" [ngClass]="'bi-' + child.icon" [class.icon-flip-x]="child.iconFlipX"></i>
+                <span>{{ child.title | translate }}</span>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- Regular item -->
+          <div *ngIf="!item.children?.length" class="menu-item"
+            [class.active]="isRouteActive(item.route)"
+            (click)="navigateTo(item.route)" role="button" tabindex="0"
+            (keydown.enter)="navigateTo(item.route)">
+            <i class="bi" [ngClass]="'bi-' + item.icon" [class.icon-flip-x]="item.iconFlipX"></i>
+            <span *ngIf="!isCollapsed || isMobile">{{ item.title | translate }}</span>
+          </div>
+
+        </ng-container>
       </div>
     </div>
 

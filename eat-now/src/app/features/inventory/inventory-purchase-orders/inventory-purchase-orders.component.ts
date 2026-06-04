@@ -5,6 +5,7 @@ import { InventoryManagementService } from '../services/inventory-management.ser
 import { ApiService } from '../../../common-library/services/api.service';
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+import { SearchFilterDialogComponent, SearchFilterDialogData } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 
 export type PurchaseOrderStatus = 'CREATED' | 'SHIPPED' | 'RECEIVED' | 'PARTIALLY_ACCEPTED' | 'CANCELLED';
 export type PurchaseOrderFilter = 'All' | PurchaseOrderStatus;
@@ -112,9 +113,33 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
   }
 
   onFilter(): void {
-    const order: PurchaseOrderFilter[] = ['All', 'CREATED', 'SHIPPED', 'RECEIVED', 'PARTIALLY_ACCEPTED', 'CANCELLED'];
-    const idx = order.indexOf(this.selectedStatusFilter);
-    this.onSelectStatusChange(order[(idx + 1) % order.length]);
+    const data: SearchFilterDialogData = {
+      title: 'Filter Orders',
+      fields: [
+        {
+          key: 'status', label: 'Status', type: 'select', icon: 'bi-check-circle',
+          options: [
+            { value: 'CREATED', label: 'Created' },
+            { value: 'SHIPPED', label: 'Shipped' },
+            { value: 'RECEIVED', label: 'Received' },
+            { value: 'PARTIALLY_ACCEPTED', label: 'Partially Accepted' },
+            { value: 'CANCELLED', label: 'Cancelled' }
+          ]
+        }
+      ],
+      currentFilters: { status: this.selectedStatusFilter !== 'All' ? this.selectedStatusFilter : '' }
+    };
+    const ref = this.dialog.open(SearchFilterDialogComponent, {
+      width: '420px', maxWidth: '100vw', height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      hasBackdrop: true, disableClose: false, autoFocus: false, data
+    });
+    ref.afterClosed().subscribe((result: Record<string, any> | null) => {
+      if (result === null) return;
+      this.onSelectStatusChange((result['status'] as PurchaseOrderFilter) || 'All');
+    });
   }
 
   onReset(): void {

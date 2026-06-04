@@ -20,18 +20,19 @@
   <section class="case-card">
     <div class="page-header d-flex align-items-center flex-wrap gap-3">
       <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
-          <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search by item name..."
+        <div class="search-input-wrapper flex-grow-1">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" placeholder="Search by item name..."
             [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
-          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearchChange('')">
-            <mat-icon>close</mat-icon>
+          <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearchChange('')">
+            <i class="bi bi-x-circle-fill"></i>
           </button>
-        </mat-form-field>
+        </div>
+
         <button *ngIf="searchText" type="button"
           class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-14-m">Reset</span>
+          <span class="btn-text f-14-m">Reset all filters</span>
         </button>
       </div>
     </div>

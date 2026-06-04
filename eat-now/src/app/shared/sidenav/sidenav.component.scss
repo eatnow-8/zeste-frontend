@@ -159,6 +159,44 @@ $transition-speed: 0.3s;
   }
 }
 
+// ===== Group Header & Dropdown =====
+.menu-group-header {
+  // Inherits .menu-item — just needs the chevron pushed right
+  span {
+    flex: 1;
+  }
+}
+
+.group-chevron {
+  font-size: 11px;
+  flex-shrink: 0;
+  color: $text-light-gray;
+  transition: transform 0.2s ease;
+
+  &.rotated {
+    transform: rotate(-180deg);
+  }
+}
+
+.menu-children {
+  margin: 0 0 4px 16px;
+  padding-left: 10px;
+  border-left: 2px solid #e8f0ee;
+}
+
+.menu-child-item {
+  height: 40px;
+  padding: 0 10px;
+
+  i {
+    font-size: 15px;
+  }
+
+  span {
+    font-size: 13px;
+  }
+}
+
 // ===== Footer (Plan Card) =====
 .sidenav-footer {
   padding: 20px 16px;

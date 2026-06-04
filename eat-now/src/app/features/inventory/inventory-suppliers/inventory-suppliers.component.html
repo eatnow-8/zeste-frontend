@@ -3,7 +3,7 @@
   <mat-card class="heading-card">
     <mat-card-content>
       <div class="heading-icon-wrapper">
-        <i class="bi bi-truck-fill"></i>
+        <i class="bi bi-truck"></i>
       </div>
       <div class="heading-content">
         <h1 class="heading-title">Supplier Directory</h1>
@@ -24,27 +24,27 @@
     <!-- ── UNIFIED RESPONSIVE HEADER ── -->
     <div class="page-header d-flex align-items-center flex-wrap gap-3">
       <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-form-field">
-          <mat-icon matPrefix class="text-muted">search</mat-icon>
-          <input matInput placeholder="Search by name, phone or email..." 
+        <div class="search-input-wrapper flex-grow-1">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" placeholder="Search by name, phone or email..."
             [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
-          <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText=''; onSearchChange('')">
-            <mat-icon>close</mat-icon>
+          <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearchChange('')">
+            <i class="bi bi-x-circle-fill"></i>
           </button>
-        </mat-form-field>
+        </div>
 
-        <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onReset()">
+        <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button"
+          class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
           <span class="btn-text f-14-m">Reset all filters</span>
         </button>
 
-        <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2"
-          [class.btn-secondary]="selectedStatusFilter === 'All'"
-          [class.btn-primary]="selectedStatusFilter !== 'All'"
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
+          [class.active]="selectedStatusFilter !== 'All'"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
-          <span class="btn-text f-14-m">Filter{{ selectedStatusFilter !== 'All' ? ' (1)' : '' }}</span>
+          <span class="btn-text f-14-m">Filter</span>
+          <span class="filter-badge" *ngIf="selectedStatusFilter !== 'All'">1</span>
         </button>
       </div>
     </div>

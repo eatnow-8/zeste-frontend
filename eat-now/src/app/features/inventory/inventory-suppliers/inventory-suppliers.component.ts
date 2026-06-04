@@ -6,6 +6,7 @@ import { InventorySuppliersModalComponent } from '../inventory-suppliers-modal/i
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+import { SearchFilterDialogComponent, SearchFilterDialogData } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 
 export type SupplierFilter = 'All' | 'Active' | 'Inactive';
 
@@ -190,9 +191,27 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
   }
 
   onFilter(): void {
-    const order: SupplierFilter[] = ['All', 'Active', 'Inactive'];
-    const idx = order.indexOf(this.selectedStatusFilter);
-    this.onSelectStatusChange(order[(idx + 1) % order.length]);
+    const data: SearchFilterDialogData = {
+      title: 'Filter Suppliers',
+      fields: [
+        {
+          key: 'status', label: 'Status', type: 'select', icon: 'bi-check-circle',
+          options: [{ value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' }]
+        }
+      ],
+      currentFilters: { status: this.selectedStatusFilter !== 'All' ? this.selectedStatusFilter : '' }
+    };
+    const ref = this.dialog.open(SearchFilterDialogComponent, {
+      width: '420px', maxWidth: '100vw', height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      hasBackdrop: true, disableClose: false, autoFocus: false, data
+    });
+    ref.afterClosed().subscribe((result: Record<string, any> | null) => {
+      if (result === null) return;
+      this.onSelectStatusChange((result['status'] as SupplierFilter) || 'All');
+    });
   }
 
   onSearchChange(text: string): void {

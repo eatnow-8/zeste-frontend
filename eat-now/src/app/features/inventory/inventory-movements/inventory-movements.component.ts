@@ -4,6 +4,7 @@ import { InventoryMovementsModalComponent } from '../inventory-movements-modal/i
 import { InventoryManagementService } from '../services/inventory-management.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+import { SearchFilterDialogComponent, SearchFilterDialogData } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 
 export interface StockMovement {
   id: string;
@@ -97,9 +98,30 @@ export class InventoryMovementsComponent implements OnInit {
   onSearchChange(text: string): void { this.searchText = text; this.currentPage = 0; this.loadMovements(); }
   onTypeFilterChange(value: MovementTypeFilter): void { this.selectedTypeFilter = value; this.currentPage = 0; this.loadMovements(); }
   onFilter(): void {
-    const order: MovementTypeFilter[] = ['All', 'IN', 'OUT'];
-    const idx = order.indexOf(this.selectedTypeFilter);
-    this.onTypeFilterChange(order[(idx + 1) % order.length]);
+    const data: SearchFilterDialogData = {
+      title: 'Filter Movements',
+      fields: [
+        {
+          key: 'type', label: 'Movement Type', type: 'select', icon: 'bi-arrow-left-right',
+          options: [
+            { value: 'IN', label: 'IN — Receiving stock' },
+            { value: 'OUT', label: 'OUT — Dispatching stock' }
+          ]
+        }
+      ],
+      currentFilters: { type: this.selectedTypeFilter !== 'All' ? this.selectedTypeFilter : '' }
+    };
+    const ref = this.dialog.open(SearchFilterDialogComponent, {
+      width: '420px', maxWidth: '100vw', height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      hasBackdrop: true, disableClose: false, autoFocus: false, data
+    });
+    ref.afterClosed().subscribe((result: Record<string, any> | null) => {
+      if (result === null) return;
+      this.onTypeFilterChange((result['type'] as MovementTypeFilter) || 'All');
+    });
   }
   onReset(): void { this.selectedTypeFilter = 'All'; this.searchText = ''; this.pageSize = 10; this.currentPage = 0; this.loadMovements(); }
   onPageSizeChange(size: number): void { this.pageSize = +size; this.currentPage = 0; this.loadMovements(); }
