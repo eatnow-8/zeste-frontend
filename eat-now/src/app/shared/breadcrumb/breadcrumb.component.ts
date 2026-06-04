@@ -36,13 +36,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef
   ) {
-    this.breadcrumbs$ = this.breadcrumbService.breadcrumbs.pipe(
-      map(breadcrumbs => breadcrumbs.map(bc => ({
-        ...bc,
-        // UI-LEVEL COMPONENET CLEANUP: Apply aggressive character filtering
-        label: this.cleanLabel(bc.label)
-      })))
-    );
+    this.breadcrumbs$ = this.breadcrumbService.breadcrumbs;
   }
 
   ngOnInit(): void {
@@ -54,31 +48,6 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-  }
-
-  /**
-   * Aggressively cleans a label by removing slashes, whitelisting characters,
-   * and normalizing capitalization.
-   * @param label The label to clean.
-   * @returns The cleaned label.
-   */
-  private cleanLabel(value: any): string {
-    if (!value) return '';
-    let str = String(value).trim();
-
-    // 1. ABSOLUTE PURGE: Remove all slashes manually
-    while (str.indexOf('/') !== -1) str = str.replace('/', '');
-    while (str.indexOf('\\') !== -1) str = str.replace('\\', '');
-
-    // 2. WHITELIST: Only allow alphanumeric and spaces
-    str = str.replace(/[^a-zA-Z0-9\s]/g, '');
-
-    const segments = str.split(/\s+/).filter(s => !!s);
-    if (segments.length === 0) return '';
-
-    return segments
-      .map((seg: string) => seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase())
-      .join(' ');
   }
   /**
    * Handle window resize

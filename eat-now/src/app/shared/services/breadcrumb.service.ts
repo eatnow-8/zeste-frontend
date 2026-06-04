@@ -1,19 +1,22 @@
 import { Injectable } from '@angular/core';
 import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { filter, distinctUntilChanged, startWith } from 'rxjs/operators';
+import { filter, startWith } from 'rxjs/operators';
 import { BreadcrumbItem } from '../../common-library/breadcrumb.model';
+import { TranslateService } from '@ngx-translate/core';
 
 @Injectable({
   providedIn: 'root'
 })
 export class BreadcrumbService {
   private breadcrumbsSubject = new BehaviorSubject<BreadcrumbItem[]>([]);
+  private overrideUrl: string | null = null;
 
   readonly breadcrumbs: Observable<BreadcrumbItem[]> = this.breadcrumbsSubject.asObservable();
 
   constructor(
-    private router: Router
+    private router: Router,
+    private translateService: TranslateService
   ) {
     this.initializeBreadcrumbs();
   }
@@ -29,7 +32,14 @@ export class BreadcrumbService {
         // Force an initial update
         startWith(new NavigationEnd(0, this.router.url, this.router.url))
       )
-      .subscribe(() => {
+      .subscribe((event) => {
+        // If there's a manual override set for this exact URL, preserve it
+        if (this.overrideUrl === event.urlAfterRedirects || this.overrideUrl === this.router.url) {
+          return;
+        }
+
+        // Reset override for new navigation
+        this.overrideUrl = null;
         // Use a small timeout to ensure the router state is fully updated
         setTimeout(() => this.buildBreadcrumbs(), 0);
       });
@@ -52,6 +62,16 @@ export class BreadcrumbService {
         uniqueBreadcrumbs.push(bc);
         seenLabels.add(bc.label);
       }
+    }
+
+    // Always prepend a Home link if not already starting with Home (Dashboard)
+    if (uniqueBreadcrumbs.length > 0 && uniqueBreadcrumbs[0].label !== 'Home') {
+      uniqueBreadcrumbs.unshift({
+        label: 'Home',
+        url: '/core/dashboard',
+        icon: 'dashboard',
+        clickable: true
+      });
     }
 
     this.breadcrumbsSubject.next(this.cleanBreadcrumbList(uniqueBreadcrumbs));
@@ -91,6 +111,12 @@ export class BreadcrumbService {
 
       let label = child.snapshot.data['breadcrumb'];
       const icon = child.snapshot.data['icon'];
+      
+      // Determine if route represents a clickable view component (rather than layout/redirect wrapper)
+      let clickable = true;
+      if (child.routeConfig) {
+        clickable = !!(child.routeConfig.component || child.routeConfig.loadComponent);
+      }
 
       if (label !== false) {
         if (typeof label === 'function') {
@@ -112,7 +138,8 @@ export class BreadcrumbService {
           breadcrumbs.push({
             label: this.cleanLabel(label),
             url: nextUrl || '/',
-            icon
+            icon,
+            clickable
           });
         }
       }
@@ -128,11 +155,15 @@ export class BreadcrumbService {
     if (!value) return '';
     let str = String(value).trim();
 
-    // 1. ABSOLUTE PURGE: Remove all slashes manually
-    while (str.indexOf('/') !== -1) str = str.replace('/', '');
-    while (str.indexOf('\\') !== -1) str = str.replace('\\', '');
+    // 1. Translate if it's a dynamic lookup key
+    if (this.translateService) {
+      str = this.translateService.instant(str);
+    }
 
-    // 2. WHITELIST: Only allow alphanumeric and spaces
+    // 2. ABSOLUTE PURGE: Replace hyphens, underscores, slashes, and backslashes with spaces
+    str = str.replace(/[-_/\\]/g, ' ');
+
+    // 3. WHITELIST: Only allow alphanumeric and spaces
     str = str.replace(/[^a-zA-Z0-9\s]/g, '');
 
     const segments = str.split(/\s+/).filter(s => !!s);
@@ -165,6 +196,7 @@ export class BreadcrumbService {
    * Manually set breadcrumbs (for custom pages)
    */
   setBreadcrumbs(breadcrumbs: BreadcrumbItem[]): void {
+    this.overrideUrl = this.router.url;
     this.breadcrumbsSubject.next(this.cleanBreadcrumbList(breadcrumbs));
   }
 

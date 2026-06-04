@@ -6,6 +6,7 @@ export interface BreadcrumbConfig {
   label: BreadcrumbLabel;
   icon?: string;
   skip?: boolean;
+  clickable?: boolean;
 }
 
 export interface BreadcrumbItem {
@@ -13,4 +14,5 @@ export interface BreadcrumbItem {
   url: string;
   icon?: string;
   isLast?: boolean;
+  clickable?: boolean;
 }

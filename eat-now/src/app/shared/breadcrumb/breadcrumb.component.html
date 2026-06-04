@@ -13,10 +13,15 @@
           *ngFor="let bc of breadcrumbs$ | async; let last = last; let first = first; trackBy: trackByUrl"
           role="listitem">
 
-          <!-- Link (not last item) -->
-          <a *ngIf="!last" class="breadcrumb-link" [routerLink]="bc.url" [attr.aria-label]="bc.label">
+          <!-- Link (not last item and clickable) -->
+          <a *ngIf="!last && bc.clickable !== false" class="breadcrumb-link" [routerLink]="bc.url" [attr.aria-label]="bc.label">
             <span>{{ bc.label | cleanBreadcrumb }}</span>
           </a>
+
+          <!-- Non-clickable (intermediate wrapper with no component) -->
+          <span *ngIf="!last && bc.clickable === false" class="breadcrumb-non-clickable">
+            <span>{{ bc.label | cleanBreadcrumb }}</span>
+          </span>
 
           <!-- Current (last item) -->
           <span *ngIf="last" class="breadcrumb-current-item" aria-current="page">

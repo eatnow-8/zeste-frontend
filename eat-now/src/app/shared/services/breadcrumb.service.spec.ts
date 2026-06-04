@@ -2,11 +2,13 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { BreadcrumbService } from './breadcrumb.service';
 import { Router, NavigationEnd } from '@angular/router';
 import { Subject } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
 
 describe('BreadcrumbService', () => {
   let service: BreadcrumbService;
   let routerSpy: jasmine.SpyObj<Router>;
   let routerEvents$: Subject<any>;
+  let translateSpy: jasmine.SpyObj<TranslateService>;
 
   /**
    * Minimal mock of ActivatedRoute with children, used inside the router state root.
@@ -39,10 +41,14 @@ describe('BreadcrumbService', () => {
       }
     });
 
+    translateSpy = jasmine.createSpyObj('TranslateService', ['instant']);
+    translateSpy.instant.and.callFake((key: string) => key);
+
     TestBed.configureTestingModule({
       providers: [
         BreadcrumbService,
-        { provide: Router, useValue: routerSpy }
+        { provide: Router, useValue: routerSpy },
+        { provide: TranslateService, useValue: translateSpy }
       ]
     });
 

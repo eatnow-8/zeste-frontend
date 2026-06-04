@@ -149,6 +149,15 @@ $tablet-breakpoint: 1024px;
   }
 }
 
+.breadcrumb-non-clickable {
+  color: var(--text-secondary);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: normal;
+  cursor: default;
+  user-select: none;
+}
+
 .breadcrumb-current-item {
   color: var(--text-color); // Slate 800 (Balanced with title)
   font-size: 14.5px;
