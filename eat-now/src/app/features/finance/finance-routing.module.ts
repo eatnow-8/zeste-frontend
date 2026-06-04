@@ -6,6 +6,7 @@ import { ExpensesManagementComponent } from './expenses-management/expenses-mana
 import { SubscriptionPackagesComponent } from './subscription-packages/subscription-packages.component';
 import { SubscriptionPackagesModalComponent } from './subscription-packages-modal/subscription-packages-modal.component';
 import { SubscriptionBillingHistoryComponent } from './subscription-billing-history/subscription-billing-history.component';
+import { SubscriptionUpgradeComponent } from './subscription-upgrade/subscription-upgrade.component';
 import { FeeLedgerComponent } from './fee-ledger/fee-ledger.component';
 import { roleGuard } from '../../auth/role.guard';
 
@@ -42,6 +43,12 @@ const routes: Routes = [
         path: 'subscription-packages-modal',
         component: SubscriptionPackagesModalComponent,
         data: { breadcrumb: 'Package Details' }
+    },
+    {
+        path: 'subscription-upgrade',
+        component: SubscriptionUpgradeComponent,
+        canActivate: [roleGuard],
+        data: { roles: ['SUPER_ADMIN'], breadcrumb: 'Upgrade Plan' }
     },
     { path: '', redirectTo: 'payments', pathMatch: 'full' }
 ];

@@ -32,6 +32,7 @@ import { SubscriptionPackagesModalComponent } from './subscription-packages-moda
 import { SubscriptionBillingHistoryComponent } from './subscription-billing-history/subscription-billing-history.component';
 import { FeeLedgerComponent } from './fee-ledger/fee-ledger.component';
 import { FeePaymentDialogComponent } from './fee-ledger/fee-payment-dialog/fee-payment-dialog.component';
+import { SubscriptionUpgradeComponent } from './subscription-upgrade/subscription-upgrade.component';
 
 @NgModule({
     declarations: [
@@ -43,7 +44,8 @@ import { FeePaymentDialogComponent } from './fee-ledger/fee-payment-dialog/fee-p
         SubscriptionPackagesModalComponent,
         SubscriptionBillingHistoryComponent,
         FeeLedgerComponent,
-        FeePaymentDialogComponent
+        FeePaymentDialogComponent,
+        SubscriptionUpgradeComponent
     ],
     imports: [
         CommonModule,
