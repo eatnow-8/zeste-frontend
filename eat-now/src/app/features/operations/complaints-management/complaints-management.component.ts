@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef } from '@angular/core';
 import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { Subject, forkJoin } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
@@ -91,10 +92,16 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
     private apiService: ApiService,
     private confirmService: ConfirmService,
     private notificationService: NotificationService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService
   ) { }
 
   ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Operations', url: '/core/operations' },
+      { label: 'Complaints', url: '/core/operations/complaints' }
+    ]);
     this.tableColumns = [
       { key: 'complaintNumber', header: 'ID', type: 'text', cssClass: 'text-brand-primary f-13-m' },
       { key: 'raisedByUsername', header: 'Resident', type: 'template', cellTemplate: this.residentTpl },

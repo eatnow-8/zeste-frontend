@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
 import { Subject } from 'rxjs';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { CommunicationTemplateService } from '../communication-template.service';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -75,10 +76,16 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
         private communicationService: CommunicationTemplateService,
         private router: Router,
         private route: ActivatedRoute,
-        private cdr: ChangeDetectorRef
+        private cdr: ChangeDetectorRef,
+        private breadcrumbService: BreadcrumbService
     ) { }
 
     ngOnInit(): void {
+        this.breadcrumbService.setBreadcrumbs([
+            { label: 'Home', url: '/core/dashboard' },
+            { label: 'Communication', url: '/communication/templates' },
+            { label: 'Templates', url: '/communication/templates' }
+        ]);
         console.log('Communication List: ngOnInit fired');
         this.searchSubject.pipe(
             debounceTime(300),

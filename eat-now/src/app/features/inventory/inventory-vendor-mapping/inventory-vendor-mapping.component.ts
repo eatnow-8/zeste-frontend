@@ -13,7 +13,7 @@ export class InventoryVendorMappingComponent implements OnInit {
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
-      { label: 'Inventory', url: '/core/inventory' },
+      { label: 'Inventory', url: '/core/inventory/dashboard' },
       { label: 'Vendor Mapping', url: '/core/inventory/vendor-mapping' }
     ]);
   }

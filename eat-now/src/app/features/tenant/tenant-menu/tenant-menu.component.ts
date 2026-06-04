@@ -1,6 +1,7 @@
 // tenant-menu.component.ts
 import { ChangeDetectionStrategy, Component, OnInit, OnDestroy } from '@angular/core';
 import { Subject, takeUntil, firstValueFrom } from 'rxjs';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { HostelMenuService } from '../../../core/menu/services/hostel-menu.service';
 import { MenuItemService } from '../../../core/menu/services/menu-item.service';
 import { MealTypeService } from '../../../core/menu/services/meal-type.service';
@@ -78,10 +79,16 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
     private mealTypeService: MealTypeService,
     private fileService: FileService,
     private sanitizer: DomSanitizer,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService
   ) { }
 
   ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Tenants', url: '/core/tenant' },
+      { label: 'Menu', url: '/core/tenant/menu' }
+    ]);
     this.loadTodayMenus();
     this.loadWeeklyMenus();
 

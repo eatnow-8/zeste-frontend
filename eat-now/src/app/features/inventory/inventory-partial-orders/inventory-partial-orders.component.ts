@@ -46,7 +46,8 @@ export class InventoryPartialOrdersComponent implements OnInit {
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
-      { label: 'Inventory', url: '/core/inventory' },
+      { label: 'Inventory', url: '/core/inventory/dashboard' },
+      { label: 'Orders', url: '/core/inventory/purchase-orders' },
       { label: 'Partial Orders', url: '/core/inventory/partial-orders' }
     ]);
     this.loadOrders();

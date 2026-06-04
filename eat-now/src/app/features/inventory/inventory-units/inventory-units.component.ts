@@ -57,7 +57,7 @@ export class InventoryUnitsComponent implements OnInit {
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
-      { label: 'Inventory', url: '/core/inventory' },
+      { label: 'Inventory', url: '/core/inventory/dashboard' },
       { label: 'Units', url: '/core/inventory/units' }
     ]);
     // Seed sample unit data

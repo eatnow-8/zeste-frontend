@@ -1,6 +1,7 @@
 // tenant-announcements.component.ts
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 
 interface Announcement {
   id: string;
@@ -45,7 +46,14 @@ export class TenantAnnouncementsComponent implements OnInit, OnDestroy {
     { value: 'important', label: 'Important', icon: 'bi-star-fill' }
   ];
 
+  constructor(private breadcrumbService: BreadcrumbService) {}
+
   ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Tenants', url: '/core/tenant' },
+      { label: 'Announcements', url: '/core/tenant/announcements' }
+    ]);
     this.loadAnnouncements();
   }
 

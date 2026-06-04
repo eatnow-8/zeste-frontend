@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from '../../../common-library/services/api.service';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 
 export type PlanType = 'paid' | 'free';
 
@@ -128,10 +129,17 @@ export class SubscriptionPackagesComponent implements OnInit {
   constructor(
     public router: Router,
     private api: ApiService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService
   ) { }
 
   ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Finance', url: '/core/finance' },
+      { label: 'Subscription', url: '/core/finance/subscription-packages' },
+      { label: 'Packages', url: '/core/finance/subscription-packages' }
+    ]);
     this.calculateStats();
     this.cdr.markForCheck();
   }

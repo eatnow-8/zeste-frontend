@@ -7,6 +7,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import {
   MatPaginator,
   MatPaginatorIntl,
@@ -214,10 +215,16 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
     private dialog: MatDialog,
     private snackBar: MatSnackBar,
     private confirmService: ConfirmService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService
   ) { }
 
   ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Operations', url: '/core/operations' },
+      { label: 'Announcements', url: '/core/operations/announcements' }
+    ]);
     this.searchSubject.pipe(
       debounceTime(300),
       distinctUntilChanged()

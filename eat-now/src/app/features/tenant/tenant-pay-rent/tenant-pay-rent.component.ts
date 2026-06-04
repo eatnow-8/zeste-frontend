@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { LedgerService } from '../../../shared/services/ledger.service';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TenantFeeLedger } from '../../../shared/models/ledger.model';
@@ -29,10 +30,16 @@ export class TenantPayRentComponent implements OnInit {
   constructor(
     private ledgerService: LedgerService,
     private paymentService: PaymentService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private breadcrumbService: BreadcrumbService
   ) { }
 
   ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Tenants', url: '/core/tenant' },
+      { label: 'Pay Rent', url: '/core/tenant/pay-rent' }
+    ]);
     this.loadCurrentLedger();
   }
 

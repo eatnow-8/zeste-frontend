@@ -1,5 +1,6 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 
 type BillingStatus = 'paid' | 'pending' | 'failed' | 'refunded';
 type PaymentMethod = 'card' | 'upi' | 'netbanking' | 'cash';
@@ -28,8 +29,17 @@ interface BillingRecord {
   styleUrls: ['./subscription-billing-history.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SubscriptionBillingHistoryComponent {
-  constructor(private router: Router) { }
+export class SubscriptionBillingHistoryComponent implements OnInit {
+  constructor(private router: Router, private breadcrumbService: BreadcrumbService) { }
+
+  ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Finance', url: '/core/finance' },
+      { label: 'Subscription', url: '/core/finance/subscription-packages' },
+      { label: 'Billing History', url: '/core/finance/subscription-billing-history' }
+    ]);
+  }
   searchTerm = '';
   statusFilter: BillingStatus | 'all' = 'all';
   pageIndex = 0;

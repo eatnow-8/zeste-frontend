@@ -1,5 +1,6 @@
-import { Component, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Subject } from 'rxjs';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmService } from '../../../shared/services/confirm.service';
@@ -55,7 +56,7 @@ import { EnCommonTableComponent, TableColumn } from '../../../shared/en-common-t
     EnCommonTableComponent
   ]
 })
-export class TenantManagementComponent implements OnDestroy {
+export class TenantManagementComponent implements OnInit, OnDestroy {
   // Data
   private allTenants: Tenant[] = [];
 
@@ -118,10 +119,16 @@ export class TenantManagementComponent implements OnDestroy {
     private tenantService: TenantService,
     private snackBar: MatSnackBar,
     private confirmService: ConfirmService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService
   ) { }
 
   ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Tenants', url: '/core/tenant' },
+      { label: 'Management', url: '/core/tenant/management' }
+    ]);
     // Server-side search: debounce input → reset to page 1 → re-fetch from API
     this.searchSubject.pipe(
       debounceTime(300),

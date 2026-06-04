@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 
 interface PlanFeature {
   label: string;
@@ -102,9 +103,16 @@ export class SubscriptionUpgradeComponent implements OnInit {
     }
   ];
 
-  constructor(private router: Router, private cdr: ChangeDetectorRef) {}
+  constructor(private router: Router, private cdr: ChangeDetectorRef, private breadcrumbService: BreadcrumbService) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Finance', url: '/core/finance' },
+      { label: 'Subscription', url: '/core/finance/subscription-packages' },
+      { label: 'Upgrade Plan', url: '/core/finance/subscription-upgrade' }
+    ]);
+  }
 
   getPrice(plan: Plan): number | null {
     if (plan.planType === 'free') return null;

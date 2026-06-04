@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { ExpensesManagementModalComponent } from '../expenses-management-modal/expenses-management-modal.component';
@@ -25,7 +26,7 @@ export interface ExpenseItem {
   styleUrl: './expenses-management.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ExpensesManagementComponent implements OnDestroy {
+export class ExpensesManagementComponent implements OnInit, OnDestroy {
   // Toolbar filters
   public selectedCategoryFilter: string = 'All';
   public searchText: string = '';
@@ -55,10 +56,16 @@ export class ExpensesManagementComponent implements OnDestroy {
   constructor(
     private dialog: MatDialog,
     private confirmService: ConfirmService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService
   ) { }
 
   ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Finance', url: '/core/finance' },
+      { label: 'Expenses', url: '/core/finance/expenses' }
+    ]);
     this.searchSubject.pipe(
       debounceTime(300),
       distinctUntilChanged()

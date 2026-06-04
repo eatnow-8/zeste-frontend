@@ -56,7 +56,7 @@ export class InventoryMovementsComponent implements OnInit {
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
-      { label: 'Inventory', url: '/core/inventory' },
+      { label: 'Inventory', url: '/core/inventory/dashboard' },
       { label: 'Stock Movements', url: '/core/inventory/movements' }
     ]);
     this.loadMovements();

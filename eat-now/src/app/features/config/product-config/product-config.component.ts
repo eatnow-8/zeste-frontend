@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Floor, RoomType, Amenity, ComplaintType, Room } from '../../../common-library/model';
@@ -184,10 +185,16 @@ export class ProductConfigComponent implements OnInit {
         private roomService: RoomService,
         private mealTypeService: MealTypeService,
         private fileService: FileService,
-        private sanitizer: DomSanitizer
+        private sanitizer: DomSanitizer,
+        private breadcrumbService: BreadcrumbService
     ) {}
 
     ngOnInit(): void {
+        this.breadcrumbService.setBreadcrumbs([
+            { label: 'Home', url: '/core/dashboard' },
+            { label: 'Configuration', url: '/features/config' },
+            { label: 'Product', url: '/features/config/product-config' }
+        ]);
         this.buildForm();
         this.route.queryParams.subscribe(params => {
             if (params['section']) this.activeSection = params['section'];

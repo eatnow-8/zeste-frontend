@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, ChangeDetectionStrategy, signal, computed, effect, ViewChild, TemplateRef } from '@angular/core';
 import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
@@ -84,10 +85,17 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
     private dialog: MatDialog,
     private paymentService: PaymentService,
     private confirmService: ConfirmService,
-    private exportService: ExportService
+    private exportService: ExportService,
+    private breadcrumbService: BreadcrumbService
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Finance', url: '/core/finance' },
+      { label: 'Payments', url: '/core/finance/payments' }
+    ]);
+  }
 
   ngAfterViewInit(): void {
     this.tableColumns.update(cols => cols.map(col => {

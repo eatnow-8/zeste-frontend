@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { CommunicationTemplateService } from '../communication-template.service';
@@ -47,12 +48,19 @@ export class CommunicationTemplateDetailComponent implements OnInit {
         private router: Router,
         private communicationService: CommunicationTemplateService,
         private sanitizer: DomSanitizer,
-        private cdr: ChangeDetectorRef
+        private cdr: ChangeDetectorRef,
+        private breadcrumbService: BreadcrumbService
     ) {
         this.initForm();
     }
 
     ngOnInit(): void {
+        this.breadcrumbService.setBreadcrumbs([
+            { label: 'Home', url: '/core/dashboard' },
+            { label: 'Communication', url: '/communication/templates' },
+            { label: 'Templates', url: '/communication/templates' },
+            { label: 'Template Detail', url: '/communication/templates/detail' }
+        ]);
         this.templateId = this.route.snapshot.paramMap.get('id');
         this.returnType = this.route.snapshot.queryParamMap.get('type');
         if (this.templateId && this.templateId !== 'new') {

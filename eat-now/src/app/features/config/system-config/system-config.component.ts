@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { DynamicFieldService, DynamicField } from '../../../shared/services/dynamic-field.service';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { ThemeService } from '../../../shared/services/theme.service';
 import { Router } from '@angular/router';
 import { APP_VERSION } from '../../../common-library/constants/app-version';
@@ -117,10 +118,16 @@ export class SystemConfigComponent implements OnInit {
     private fieldService: DynamicFieldService,
     private theme: ThemeService,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService
   ) {}
 
   ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Configuration', url: '/features/config' },
+      { label: 'System', url: '/features/config/system-config' }
+    ]);
     this.themeState = this.theme.getState();
     this.fieldService.fields$.subscribe(fields => {
       this.dynamicFields = fields.filter(f => f.page === 'system');

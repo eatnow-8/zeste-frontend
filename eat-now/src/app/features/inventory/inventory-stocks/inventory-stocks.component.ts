@@ -50,8 +50,8 @@ export class InventoryStocksComponent implements OnInit {
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
-      { label: 'Inventory', url: '/core/inventory' },
-      { label: 'Stock Management', url: '/core/inventory/stocks' }
+      { label: 'Inventory', url: '/core/inventory/dashboard' },
+      { label: 'Stock Level', url: '/core/inventory/stocks' }
     ]);
     this.loadStocks();
   }

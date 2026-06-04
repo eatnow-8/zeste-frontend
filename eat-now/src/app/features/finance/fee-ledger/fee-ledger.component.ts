@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChil
 import { firstValueFrom } from 'rxjs';
 import { LedgerService } from '../../../shared/services/ledger.service';
 import { PaymentService } from '../../../shared/services/payment.service';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { TenantFeeLedger, StatementEntry } from '../../../shared/models/ledger.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -43,10 +44,16 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
         private paymentService: PaymentService,
         private snackBar: MatSnackBar,
         private dialog: MatDialog,
-        private cdr: ChangeDetectorRef
+        private cdr: ChangeDetectorRef,
+        private breadcrumbService: BreadcrumbService
     ) { }
 
     ngOnInit(): void {
+        this.breadcrumbService.setBreadcrumbs([
+            { label: 'Home', url: '/core/dashboard' },
+            { label: 'Finance', url: '/core/finance' },
+            { label: 'Fee Ledger', url: '/core/finance/fee-ledger' }
+        ]);
         this.loadLedgers(this.currentPage, this.pageSize);
     }
 

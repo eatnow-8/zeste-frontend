@@ -1,4 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { ChartConfiguration, ChartOptions } from 'chart.js';
 
 interface InventoryItem {
@@ -28,7 +29,7 @@ interface PurchaseOrder {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryDashboardComponent implements OnInit {
-  constructor(private cdr: ChangeDetectorRef) {}
+  constructor(private cdr: ChangeDetectorRef, private breadcrumbService: BreadcrumbService) {}
 
   totalHostels = 6;
   lastSyncText = '4 minutes ago';
@@ -88,6 +89,10 @@ export class InventoryDashboardComponent implements OnInit {
   };
 
   ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Inventory', url: '/core/inventory/dashboard' }
+    ]);
     this.calculateStats();
     this.buildTrendChart();
   }

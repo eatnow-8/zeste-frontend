@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { Subject, firstValueFrom } from 'rxjs';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { FileService } from '../../../shared/services/file.service';
 import { ComplaintService } from '../../../shared/services/complaint.service';
@@ -64,10 +65,16 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
     private fileService: FileService,
     private complaintService: ComplaintService,
     private complaintTypeService: ComplaintTypeService,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private breadcrumbService: BreadcrumbService
   ) {}
 
   ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Tenants', url: '/core/tenant' },
+      { label: 'Complaints', url: '/core/tenant/complaints' }
+    ]);
     this.checkDeviceType();
     this.checkCameraAvailability();
     this.loadMyComplaints();

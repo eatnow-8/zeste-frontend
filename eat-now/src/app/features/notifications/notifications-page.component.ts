@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Subject } from 'rxjs';
+import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { takeUntil } from 'rxjs/operators';
 import { NotificationService } from '../../shared/services/notification.service';
 import { Notification } from '../../shared/models/notification.model';
@@ -20,10 +21,15 @@ export class NotificationsPageComponent implements OnInit, OnDestroy {
 
   constructor(
     private notificationService: NotificationService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService
   ) {}
 
   ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Notifications', url: '/notifications' }
+    ]);
     this.notificationService.loadNotificationsFromApi();
 
     this.notificationService.isLoading$

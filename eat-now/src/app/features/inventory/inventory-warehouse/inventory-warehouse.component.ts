@@ -53,7 +53,7 @@ export class InventoryWarehouseComponent implements OnInit {
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
-      { label: 'Inventory', url: '/core/inventory' },
+      { label: 'Inventory', url: '/core/inventory/dashboard' },
       { label: 'Warehouses', url: '/core/inventory/warehouse' }
     ]);
     this.loadWarehouses();

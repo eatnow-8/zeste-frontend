@@ -68,7 +68,7 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
-      { label: 'Inventory', url: '/core/inventory' },
+      { label: 'Inventory', url: '/core/inventory/dashboard' },
       { label: 'Suppliers', url: '/core/inventory/suppliers' }
     ]);
     this.searchSubject.pipe(

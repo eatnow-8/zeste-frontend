@@ -1,5 +1,6 @@
-import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnInit } from '@angular/core';
 import { PaymentService } from '../../../shared/services/payment.service';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { ApiService } from '../../../common-library/services/api.service';
 
 @Component({
@@ -8,7 +9,7 @@ import { ApiService } from '../../../common-library/services/api.service';
   styleUrls: ['./payment-config.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PaymentConfigComponent {
+export class PaymentConfigComponent implements OnInit {
   // Razorpay Configuration
   paymentGatewayEnabled: boolean = true;
   showSecret: boolean = false;
@@ -18,8 +19,17 @@ export class PaymentConfigComponent {
   constructor(
     private paymentService: PaymentService,
     private apiService: ApiService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService
   ) {}
+
+  ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/dashboard' },
+      { label: 'Configuration', url: '/features/config' },
+      { label: 'Payments', url: '/features/config/payment-config' }
+    ]);
+  }
 
   gateways = [
     {
