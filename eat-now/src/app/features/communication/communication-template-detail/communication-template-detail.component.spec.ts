@@ -5,24 +5,31 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { of } from 'rxjs';
+import { TranslateModule } from '@ngx-translate/core';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+import { MaterialModule } from '../../../material/material.module';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 describe('CommunicationTemplateDetailComponent', () => {
   let component: CommunicationTemplateDetailComponent;
   let fixture: ComponentFixture<CommunicationTemplateDetailComponent>;
   let routerSpy: jasmine.SpyObj<Router>;
   let commServiceSpy: jasmine.SpyObj<CommunicationTemplateService>;
+  let breadcrumbServiceSpy: jasmine.SpyObj<BreadcrumbService>;
 
   beforeEach(async () => {
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-    commServiceSpy = jasmine.createSpyObj('CommunicationTemplateService', ['getTemplateById', 'createTemplate', 'updateTemplate']);
-    commServiceSpy.getTemplateById = jasmine.createSpy().and.returnValue(of({ success: true, data: null, message: '' }));
+    commServiceSpy = jasmine.createSpyObj('CommunicationTemplateService', ['inquiryCommunication', 'saveCommunication', 'sendTest']);
+    commServiceSpy.inquiryCommunication.and.returnValue(of({ success: true, data: null, message: '' }));
+    breadcrumbServiceSpy = jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']);
 
     await TestBed.configureTestingModule({
       declarations: [CommunicationTemplateDetailComponent],
-      imports: [ReactiveFormsModule],
+      imports: [ReactiveFormsModule, MaterialModule, BrowserAnimationsModule, TranslateModule.forRoot()],
       providers: [
         { provide: CommunicationTemplateService, useValue: commServiceSpy },
         { provide: Router, useValue: routerSpy },
+        { provide: BreadcrumbService, useValue: breadcrumbServiceSpy },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -64,14 +71,9 @@ describe('CommunicationTemplateDetailComponent', () => {
     expect(component.templateForm.get('subject')?.hasError('required')).toBeTrue();
   });
 
-  it('should have predefined attributes list', () => {
-    expect(component.attributes.length).toBeGreaterThan(0);
-    expect(component.attributes).toContain('{{otp}}');
-    expect(component.attributes).toContain('{{username}}');
-  });
-
-  it('should have predefined events list', () => {
-    expect(component.events.length).toBeGreaterThan(0);
-    expect(component.events).toContain('Payment Success');
+  it('should have predefined variables list', () => {
+    expect(component.variables.length).toBeGreaterThan(0);
+    expect(component.variables).toContain('{{tenant_name}}');
+    expect(component.variables).toContain('{{due_date}}');
   });
 });

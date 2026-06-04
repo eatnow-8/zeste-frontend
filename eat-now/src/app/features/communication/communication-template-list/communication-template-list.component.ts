@@ -128,12 +128,13 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
                 next: (res: any) => {
                     this.loading = false;
                     const data = res?.data || res;
-                    if (res.success && data) {
+                    const isSuccess = res && (res.success || Array.isArray(res) || Array.isArray(res?.data));
+                    if (isSuccess && data) {
                         this.allTemplates = Array.isArray(data) ? data : (data?.records || data?.content || []);
                         this.noDataMessage = 'No templates found.';
                     } else {
                         this.allTemplates = [];
-                        this.noDataMessage = res.message || 'No matching templates found';
+                        this.noDataMessage = res?.message || 'No matching templates found';
                     }
                     this.applyFilterAndPaginate();
                     this.cdr.markForCheck();

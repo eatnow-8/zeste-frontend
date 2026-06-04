@@ -64,7 +64,7 @@ describe('CommunicationTemplateService', () => {
         service.getAllCommunication('  otp  ');
 
         const call = apiSpy.doPost.calls.mostRecent();
-        expect(call.args[1].requestObject.search).toBe('otp');
+        expect((call.args[1] as any).requestObject.search).toBe('otp');
     });
 
     it('getAllCommunication omits search key when query is empty string', () => {
@@ -73,7 +73,7 @@ describe('CommunicationTemplateService', () => {
         service.getAllCommunication('');
 
         const call = apiSpy.doPost.calls.mostRecent();
-        expect(call.args[1].requestObject.search).toBeUndefined();
+        expect((call.args[1] as any).requestObject.search).toBeUndefined();
     });
 
     // ─── saveCommunication ────────────────────────────────────────────────────

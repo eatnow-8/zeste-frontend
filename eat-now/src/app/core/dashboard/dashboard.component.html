@@ -1,5 +1,5 @@
 <div class="dashboard-container">
-  <!-- Top Section: Welcome, Total Residents, Revenue Overview -->
+  <!-- Top Section: Welcome, Revenue/Residents Sparkline, Occupancy/Revenue Doughnut -->
   <div class="dashboard-top-grid">
     <!-- Welcome Card -->
     <mat-card class="welcome-card">
@@ -13,19 +13,23 @@
             <i class="bi bi-clock"></i>
             <span>{{ currentDate | date:'h:mm a' }}</span>
           </div>
-          <p>{{ 'DASHBOARD.WELCOME_DESC' | translate }}</p>
-          <button class="btn-latest">{{ 'DASHBOARD.LATEST_REPORTS' | translate }}</button>
+          <p *ngIf="!isCeoRole">{{ 'DASHBOARD.WELCOME_DESC' | translate }}</p>
+          <p *ngIf="isCeoRole">Your executive summary is ready. Review performance, track revenue, and monitor all branches at a glance.</p>
+          <button class="btn-latest">{{ isCeoRole ? 'Executive Report' : ('DASHBOARD.LATEST_REPORTS' | translate) }}</button>
         </div>
         <div class="welcome-illustration">
-          <img src="https://illustrations.popsy.co/blue/presentation.svg" alt="Illustration" class="illustration-img">
+          <img
+            [src]="isCeoRole ? 'https://illustrations.popsy.co/blue/business-analytics.svg' : 'https://illustrations.popsy.co/blue/presentation.svg'"
+            alt="Illustration"
+            class="illustration-img">
         </div>
       </mat-card-content>
     </mat-card>
 
-    <!-- Mobile Quick Access Icons (Navigation Hub) -->
+    <!-- Mobile Quick Access Icons -->
     <div class="mobile-quick-access" *ngIf="isMobileView">
       <div class="quick-access-grid">
-        <div class="quick-access-item" *ngFor="let action of visibleQuickActions" (click)="navigateTo(action.route)">
+        <div class="quick-access-item" *ngFor="let action of visibleQuickActions; trackBy: trackByIndex" (click)="navigateTo(action.route)">
           <div class="action-icon">
             <i [class]="'bi ' + action.icon"></i>
           </div>
@@ -34,37 +38,43 @@
       </div>
     </div>
 
-    <!-- Total Residents Sparkline -->
+    <!-- Sparkline: Total Residents (Admin) | Revenue MTD (CEO) -->
     <mat-card class="chart-card issued-cards-card">
       <mat-card-header>
-        <span class="card-title">{{ 'DASHBOARD.RESIDENT_POPULATION' | translate }}</span>
-        <h2 class="card-value">3,652</h2>
+        <span class="card-title">{{ isCeoRole ? 'Total Revenue (MTD)' : ('DASHBOARD.RESIDENT_POPULATION' | translate) }}</span>
+        <h2 class="card-value">{{ isCeoRole ? '₹40 Lakhs' : '3,652' }}</h2>
       </mat-card-header>
       <mat-card-content>
         <div class="sparkline-container">
-          <canvas baseChart [type]="issuedCardsChartType" [data]="issuedCardsChartData"
+          <canvas baseChart
+            [type]="issuedCardsChartType"
+            [data]="isCeoRole ? ceoRevenueSparklineData : issuedCardsChartData"
             [options]="issuedCardsChartOptions"></canvas>
         </div>
       </mat-card-content>
     </mat-card>
 
-    <!-- Bed Occupancy Donut -->
+    <!-- Doughnut: Bed Occupancy (Admin) | Revenue by Hostel (CEO) -->
     <mat-card class="chart-card overview-card">
       <mat-card-header>
-        <span class="card-title">Bed occupancy</span>
-        <span class="card-subtitle">Across all hostels</span>
+        <span class="card-title">{{ isCeoRole ? 'Revenue by Branch' : 'Bed occupancy' }}</span>
+        <span class="card-subtitle">{{ isCeoRole ? 'Top 5 hostel branches' : 'Across all hostels' }}</span>
       </mat-card-header>
       <mat-card-content>
         <div class="donut-layout">
           <div class="donut-chart-wrapper">
-            <canvas baseChart [type]="overviewChartType" [data]="overviewChartData"
+            <canvas baseChart
+              [type]="overviewChartType"
+              [data]="isCeoRole ? ceoOverviewChartData : overviewChartData"
               [options]="overviewChartOptions"></canvas>
             <div class="donut-center">
-              <span class="center-label">of 198 beds</span>
-              <span class="center-value">186</span>
+              <span class="center-label">{{ isCeoRole ? 'total ₹ lakhs' : 'of 198 beds' }}</span>
+              <span class="center-value">{{ isCeoRole ? '157' : '186' }}</span>
             </div>
           </div>
-          <div class="donut-legend">
+
+          <!-- Admin Legend -->
+          <div class="donut-legend" *ngIf="!isCeoRole">
             <div class="legend-item" *ngFor="let item of ['Occupied', 'Reserved', 'Vacant']; let i = index">
               <span class="dot" [ngClass]="['occupied', 'reserved', 'vacant'][i]"></span>
               <span class="label">{{ item }}</span>
@@ -72,21 +82,33 @@
               <span class="percent">{{ [94, 3, 3][i] }}%</span>
             </div>
           </div>
+
+          <!-- CEO Legend -->
+          <div class="donut-legend" *ngIf="isCeoRole">
+            <div class="legend-item" *ngFor="let hostel of ceoHostelData; trackBy: trackByIndex">
+              <span class="dot" [style.background-color]="hostel.color"></span>
+              <span class="label">{{ hostel.name }}</span>
+              <span class="value">₹{{ hostel.revenue }}L</span>
+              <span class="percent">{{ hostel.percent }}%</span>
+            </div>
+          </div>
         </div>
       </mat-card-content>
     </mat-card>
   </div>
 
-  <!-- Middle Section: Booking Status, Service Requests, Occupancy Stats -->
+  <!-- Middle Section -->
   <div class="dashboard-middle-grid">
-    <!-- Booking Status -->
+    <!-- KPI Status Cards -->
     <mat-card class="status-section">
       <mat-card-header>
-        <h3>{{ 'DASHBOARD.BOOKING_STATUS' | translate }}</h3>
+        <h3>{{ isCeoRole ? 'Key Performance Indicators' : ('DASHBOARD.BOOKING_STATUS' | translate) }}</h3>
       </mat-card-header>
       <mat-card-content>
         <div class="status-grid">
-          <mat-card class="status-box" *ngFor="let stat of applicationStatus" [style.--card-bg]="stat.bgColor"
+          <mat-card class="status-box"
+            *ngFor="let stat of (isCeoRole ? ceoApplicationStatus : applicationStatus); trackBy: trackByIndex"
+            [style.--card-bg]="stat.bgColor"
             [class.highlight-card]="stat.isHighlight">
             <mat-card-content>
               <div class="status-icon" [style.background-color]="stat.iconBg" [style.color]="stat.color">
@@ -102,13 +124,15 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- Service Requests Table -->
+    <!-- Service Requests (Admin) | Top Performing Hostels (CEO) -->
     <mat-card class="products-card">
       <mat-card-header>
-        <h3>{{ 'DASHBOARD.SERVICE_REQUESTS' | translate }}</h3>
+        <h3>{{ isCeoRole ? 'Top Performing Hostels' : ('DASHBOARD.SERVICE_REQUESTS' | translate) }}</h3>
       </mat-card-header>
       <mat-card-content>
-        <div class="table-responsive">
+
+        <!-- Admin: Service Requests Table -->
+        <div class="table-responsive" *ngIf="!isCeoRole">
           <table class="products-table">
             <thead>
               <tr>
@@ -119,12 +143,13 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let product of onDemandProducts">
+              <tr *ngFor="let product of onDemandProducts; trackBy: trackByIndex">
                 <td>{{ product.name }}</td>
                 <td>{{ product.type }}</td>
                 <td>{{ product.scheme }}</td>
                 <td>
-                  <span class="status-badge" [class.active]="product.status === 'Active'"
+                  <span class="status-badge"
+                    [class.active]="product.status === 'Active'"
                     [class.blocked]="product.status === 'Blocked'">
                     {{ product.status }}
                   </span>
@@ -133,15 +158,52 @@
             </tbody>
           </table>
         </div>
+
+        <!-- CEO: Top Hostels Table -->
+        <div class="table-responsive" *ngIf="isCeoRole">
+          <table class="products-table">
+            <thead>
+              <tr>
+                <th>Branch</th>
+                <th>Occupancy</th>
+                <th>Revenue</th>
+                <th>Growth</th>
+                <th>Rank</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let hostel of ceoTopHostels; trackBy: trackByIndex">
+                <td class="tx-name">{{ hostel.name }}</td>
+                <td>{{ hostel.occupancy }}</td>
+                <td class="tx-amount">{{ hostel.revenue }}</td>
+                <td>
+                  <span [class.growth-positive]="hostel.growth.startsWith('+')"
+                        [class.growth-negative]="hostel.growth.startsWith('-')">
+                    {{ hostel.growth }}
+                  </span>
+                </td>
+                <td>
+                  <span class="status-badge"
+                    [class.badge-top]="hostel.status === 'Top'"
+                    [class.badge-good]="hostel.status === 'Good'"
+                    [class.badge-watch]="hostel.status === 'Watch'">
+                    {{ hostel.status }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
       </mat-card-content>
     </mat-card>
 
-    <!-- Revenue Collected Bar Chart -->
+    <!-- Revenue Chart: Admin (Revenue Collected) | CEO (Revenue vs Target) -->
     <mat-card class="chart-card project-stats-card">
       <mat-card-header class="header-with-action">
         <div class="header-text">
-          <h3>Revenue collected</h3>
-          <span class="card-subtitle">Last 6 months · in ₹ thousands</span>
+          <h3>{{ isCeoRole ? 'Revenue vs Target' : 'Revenue collected' }}</h3>
+          <span class="card-subtitle">{{ isCeoRole ? 'Last 6 months · in ₹ thousands' : 'Last 6 months · in ₹ thousands' }}</span>
         </div>
         <div class="time-filter">
           <span class="filter-item">Week</span>
@@ -152,10 +214,12 @@
       </mat-card-header>
       <mat-card-content>
         <div class="bar-chart-container">
-          <canvas baseChart [type]="projectStatsChartType" [data]="projectStatsChartData"
-            [options]="projectStatsChartOptions"></canvas>
+          <canvas baseChart
+            [type]="projectStatsChartType"
+            [data]="isCeoRole ? ceoBarChartData : projectStatsChartData"
+            [options]="isCeoRole ? ceoBarChartOptions : projectStatsChartOptions"></canvas>
         </div>
-        <div class="chart-footer-stats">
+        <div class="chart-footer-stats" *ngIf="!isCeoRole">
           <div class="footer-stat">
             <span class="stat-label">Avg / month</span>
             <span class="stat-value">₹4,30,333</span>
@@ -169,36 +233,53 @@
             <span class="stat-value">₹38,000 (4 tenants)</span>
           </div>
         </div>
+        <div class="chart-footer-stats" *ngIf="isCeoRole">
+          <div class="footer-stat">
+            <span class="stat-label">Total Revenue</span>
+            <span class="stat-value">₹26,20,000</span>
+          </div>
+          <div class="footer-stat">
+            <span class="stat-label">Best Month</span>
+            <span class="stat-value">Apr - ₹5,00,000</span>
+          </div>
+          <div class="footer-stat">
+            <span class="stat-label">vs Target</span>
+            <span class="stat-value" style="color: var(--status-success-color)">+₹1,40,000 ahead</span>
+          </div>
+        </div>
       </mat-card-content>
     </mat-card>
   </div>
 
-  <!-- Bottom Section: Reports, Transactions -->
+  <!-- Bottom Section: Reports Chart + Transactions -->
   <div class="dashboard-bottom-grid">
-    <!-- Reports Line Chart -->
+    <!-- Reports Chart: Monthly Revenue (Admin) | YTD Revenue + Target (CEO) -->
     <mat-card class="chart-card reports-card">
       <mat-card-header>
-        <h3>{{ 'DASHBOARD.MONTHLY_REVENUE' | translate }}</h3>
+        <h3>{{ isCeoRole ? 'YTD Revenue vs Target' : ('DASHBOARD.MONTHLY_REVENUE' | translate) }}</h3>
+        <span class="card-subtitle" *ngIf="isCeoRole">Full year · Revenue & Target in ₹ Lakhs</span>
       </mat-card-header>
       <mat-card-content>
         <div class="line-chart-container">
-          <canvas baseChart [type]="reportsChartType" [data]="reportsChartData"
-            [options]="reportsChartOptions"></canvas>
+          <canvas baseChart
+            [type]="reportsChartType"
+            [data]="isCeoRole ? ceoReportsChartData : reportsChartData"
+            [options]="isCeoRole ? ceoReportsChartOptions : reportsChartOptions"></canvas>
         </div>
       </mat-card-content>
     </mat-card>
 
-    <!-- Transactions Table -->
+    <!-- Transactions: Recent Payments (Admin) | Executive Summary (CEO) -->
     <mat-card class="transactions-card">
       <mat-card-header>
-        <h3>{{ 'DASHBOARD.RECENT_PAYMENTS' | translate }}</h3>
+        <h3>{{ isCeoRole ? 'Executive Summary' : ('DASHBOARD.RECENT_PAYMENTS' | translate) }}</h3>
       </mat-card-header>
       <mat-card-content>
         <div class="table-responsive">
           <table class="products-table">
             <thead>
               <tr>
-                <th>{{ 'DASHBOARD.RESIDENT' | translate }}</th>
+                <th>{{ isCeoRole ? 'Branch' : ('DASHBOARD.RESIDENT' | translate) }}</th>
                 <th>{{ 'DASHBOARD.DESCRIPTION' | translate }}</th>
                 <th>{{ 'DASHBOARD.METHOD' | translate }}</th>
                 <th>{{ 'DASHBOARD.STATUS' | translate }}</th>
@@ -206,12 +287,13 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let tx of recentTransactions">
+              <tr *ngFor="let tx of (isCeoRole ? ceoTransactions : recentTransactions); trackBy: trackByIndex">
                 <td class="tx-name">{{ tx.name }}</td>
                 <td>{{ tx.type }}</td>
                 <td>{{ tx.scheme }}</td>
                 <td>
-                  <span class="status-badge" [class.active]="tx.status === 'Success'"
+                  <span class="status-badge"
+                    [class.active]="tx.status === 'Success'"
                     [class.pending]="tx.status === 'Pending'">
                     {{ tx.status }}
                   </span>

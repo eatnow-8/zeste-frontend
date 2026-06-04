@@ -304,15 +304,31 @@
       display: flex !important;
       flex-direction: row !important;
       align-items: center !important;
-      justify-content: flex-start !important;
+      justify-content: space-between !important;
       padding: 18px 20px 8px !important;
+      gap: 12px;
+
+      .header-text {
+        flex: 1;
+        min-width: 0;
+        text-align: left !important;
+      }
 
       h3 {
         margin-bottom: 0 !important;
         font-size: 18px;
         font-weight: 700;
         color: var(--text-color);
-        margin-right: auto;
+        text-align: left !important;
+      }
+
+      .card-subtitle {
+        text-align: left !important;
+      }
+
+      .time-filter {
+        flex-shrink: 0;
+        margin-left: 0;
       }
     }
 
@@ -735,6 +751,37 @@
       color: var(--status-error-color);
       border: 1px solid var(--status-error-color);
     }
+
+    // CEO hostel rank badges
+    &.badge-top {
+      background: var(--status-success-bg);
+      color: var(--status-success-color);
+      border: 1px solid var(--status-success-color);
+    }
+
+    &.badge-good {
+      background: var(--status-info-bg);
+      color: var(--brand-primary);
+      border: 1px solid var(--brand-primary);
+    }
+
+    &.badge-watch {
+      background: var(--oh-pastel-yellow);
+      color: var(--oh-accent-600);
+      border: 1px solid var(--oh-accent-600);
+    }
+  }
+
+  .growth-positive {
+    color: var(--status-success-color);
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  .growth-negative {
+    color: var(--status-error-color);
+    font-weight: 600;
+    font-size: 13px;
   }
 }
 
