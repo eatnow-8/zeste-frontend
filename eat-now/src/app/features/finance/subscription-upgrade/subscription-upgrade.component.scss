@@ -12,7 +12,7 @@
 }
 
 .back-btn {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
   background: none;
@@ -22,7 +22,8 @@
   font-family: var(--font-family);
   cursor: pointer;
   padding: 6px 0;
-  margin-bottom: 28px;
+  margin-bottom: 20px;
+  width: fit-content;
   transition: color 0.2s;
 
   &:hover {
