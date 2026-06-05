@@ -15,6 +15,21 @@
       <p class="header-subtitle">Scale your hostel operations with the features you need. Upgrade or downgrade anytime.</p>
     </div>
 
+    <!-- Current plan indicator -->
+    <div class="current-plan-banner" *ngIf="activeSubscription">
+      <i class="bi bi-check-circle-fill me-2"></i>
+      You are currently on the <strong>{{ activeSubscription.packageName }}</strong> plan
+      <span *ngIf="activeSubscription.billingCycle !== 'free'">
+        &nbsp;({{ activeSubscription.billingCycle }})
+      </span>
+    </div>
+
+    <!-- Success Banner -->
+    <div class="success-banner" *ngIf="upgradeSuccess">
+      <i class="bi bi-check-circle-fill me-2"></i>
+      Plan upgraded successfully! Your new plan is now active.
+    </div>
+
     <!-- Billing Toggle -->
     <div class="billing-toggle-wrapper">
       <div class="billing-toggle">
@@ -29,79 +44,82 @@
     </div>
   </div>
 
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="packages.length === 0">
+    <i class="bi bi-box-seam"></i>
+    <p>No subscription plans available at the moment.</p>
+  </div>
+
   <!-- Plans Grid -->
-  <div class="plans-grid">
-    <div *ngFor="let plan of plans" class="plan-card"
-      [class.recommended]="plan.recommended"
-      [class.current]="plan.isCurrent"
-      [class.selected]="selectedPlanId === plan.id && !plan.isCurrent">
+  <div class="plans-grid" *ngIf="packages.length > 0">
+    <div *ngFor="let pkg of packages" class="plan-card"
+      [class.recommended]="pkg.recommended && (selectedPlanId === null || selectedPlanId === pkg.id)"
+      [class.current]="isCurrentPlan(pkg)"
+      [class.selected]="selectedPlanId === pkg.id && !isCurrentPlan(pkg)"
+      (click)="selectPlan(pkg)">
 
       <!-- Card Badge -->
-      <div class="plan-badge" *ngIf="plan.badge">
-        <i class="bi bi-star-fill me-1"></i>{{ plan.badge }}
+      <div class="plan-badge" *ngIf="pkg.recommended && !isCurrentPlan(pkg) && (selectedPlanId === null || selectedPlanId === pkg.id)">
+        <i class="bi bi-star-fill me-1"></i>Most Popular
       </div>
-      <div class="plan-badge current-badge" *ngIf="plan.isCurrent && !plan.badge">
+      <div class="plan-badge current-badge" *ngIf="isCurrentPlan(pkg)">
         <i class="bi bi-check-circle-fill me-1"></i>Current Plan
       </div>
 
       <!-- Plan Header -->
       <div class="plan-header">
-        <div class="plan-icon-wrap" [class.icon-free]="plan.planType === 'free'"
-          [class.icon-growth]="plan.id === 'growth'" [class.icon-ultimate]="plan.id === 'ultimate'">
-          <i class="bi"
-            [class.bi-house-door]="plan.id === 'starter'"
-            [class.bi-graph-up-arrow]="plan.id === 'growth'"
-            [class.bi-gem]="plan.id === 'ultimate'"></i>
+        <div class="plan-icon-wrap" [ngClass]="getPlanIconClass(pkg)">
+          <i class="bi" [ngClass]="getPlanIcon(pkg)"></i>
         </div>
-        <h2 class="plan-name">{{ plan.name }}</h2>
-        <p class="plan-tagline">{{ plan.tagline }}</p>
+        <h2 class="plan-name">{{ pkg.name }}</h2>
+        <p class="plan-tagline">{{ pkg.description }}</p>
       </div>
 
       <!-- Pricing -->
       <div class="plan-pricing">
-        <ng-container *ngIf="plan.planType === 'free'">
+        <ng-container *ngIf="pkg.planType === 'free'">
           <div class="price-amount free-price">Free</div>
           <div class="price-period">Always free</div>
         </ng-container>
-        <ng-container *ngIf="plan.planType === 'paid'">
+        <ng-container *ngIf="pkg.planType === 'paid'">
           <div class="price-amount">
-            <span class="currency">₹</span>{{ getPrice(plan) | number }}
+            <span class="currency">₹</span>{{ getPrice(pkg) | number }}
           </div>
           <div class="price-period">per {{ billingCycle === 'annual' ? 'year' : 'month' }}</div>
-          <div class="annual-savings" *ngIf="billingCycle === 'annual' && getAnnualSavings(plan) > 0">
+          <div class="annual-savings" *ngIf="billingCycle === 'annual' && getAnnualSavings(pkg) > 0">
             <i class="bi bi-tag-fill me-1"></i>
-            Save ₹{{ getAnnualSavings(plan) | number }} vs monthly
+            Save ₹{{ getAnnualSavings(pkg) | number }} vs monthly
           </div>
-          <div class="trial-note" *ngIf="billingCycle === 'monthly'">
+          <div class="trial-note" *ngIf="billingCycle === 'monthly' && pkg.trialDays">
             <i class="bi bi-clock me-1"></i>
-            {{ plan.id === 'growth' ? '14' : '30' }}-day free trial
+            {{ pkg.trialDays }}-day free trial
           </div>
         </ng-container>
       </div>
 
       <!-- Feature List -->
       <ul class="feature-list">
-        <li *ngFor="let feature of plan.features" class="feature-item"
-          [class.included]="feature.included" [class.excluded]="!feature.included">
-          <i class="bi" [class.bi-check-circle-fill]="feature.included"
-            [class.bi-x-circle]="!feature.included"></i>
-          <span>{{ feature.label }}</span>
+        <li *ngFor="let mod of pkg.modules" class="feature-item"
+          [class.included]="mod.included" [class.excluded]="!mod.included">
+          <i class="bi" [class.bi-check-circle-fill]="mod.included"
+            [class.bi-x-circle]="!mod.included"></i>
+          <span>{{ mod.label }}</span>
         </li>
       </ul>
 
       <!-- CTA Button -->
       <button type="button" class="plan-cta"
-        [class.cta-current]="plan.isCurrent"
-        [class.cta-recommended]="plan.recommended && !plan.isCurrent"
-        [class.cta-default]="!plan.recommended && !plan.isCurrent"
-        [disabled]="plan.isCurrent || isProcessing"
-        (click)="onUpgrade(plan)">
-        <span *ngIf="isProcessing && selectedPlanId === plan.id"
+        [class.cta-current]="isCurrentPlan(pkg)"
+        [class.cta-recommended]="!isCurrentPlan(pkg) && (selectedPlanId === pkg.id || (pkg.recommended && selectedPlanId === null))"
+        [class.cta-default]="!isCurrentPlan(pkg) && selectedPlanId !== pkg.id && !(pkg.recommended && selectedPlanId === null)"
+        [disabled]="isCurrentPlan(pkg) || isProcessing"
+        (click)="$event.stopPropagation(); onUpgrade(pkg)">
+        <span *ngIf="isProcessing && selectedPlanId === pkg.id"
           class="spinner-border spinner-border-sm me-2" role="status"></span>
-        <i *ngIf="!isProcessing || selectedPlanId !== plan.id" class="bi me-2"
-          [class.bi-check2]="plan.isCurrent"
-          [class.bi-lightning-charge-fill]="!plan.isCurrent"></i>
-        {{ isProcessing && selectedPlanId === plan.id ? 'Processing...' : plan.ctaLabel }}
+        <i *ngIf="!isProcessing || selectedPlanId !== pkg.id" class="bi me-2"
+          [class.bi-check2]="isCurrentPlan(pkg)"
+          [class.bi-lightning-charge-fill]="!isCurrentPlan(pkg)"></i>
+        {{ isProcessing && selectedPlanId === pkg.id ? 'Processing...' : getCtaLabel(pkg) }}
       </button>
     </div>
   </div>

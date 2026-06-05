@@ -6,6 +6,8 @@ import {
   SubscriptionPackage,
   PlanType,
 } from '../subscription-packages/subscription-packages.component';
+import { SubscriptionService } from '../services/subscription.service';
+import { ApiService } from '../../../common-library/services/api.service';
 
 export interface SubscriptionPackagesModalData {
   mode: 'create' | 'edit';
@@ -25,7 +27,9 @@ export class SubscriptionPackagesModalComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private router: Router
+    private router: Router,
+    private subscriptionService: SubscriptionService,
+    private apiService: ApiService
   ) {
     // Read data from router navigation state (set in list component)
     const nav = this.router.getCurrentNavigation();
@@ -119,16 +123,13 @@ export class SubscriptionPackagesModalComponent implements OnInit {
     }
 
     const data = this.form.getRawValue() as SubscriptionPackage;
+    this.subscriptionService.savePackage(data);
 
-    // Integration pending: Call subscription service to create/update package
-    // const request$ = this.mode === 'create' 
-    //   ? this.subscriptionService.createPackage(data) 
-    //   : this.subscriptionService.updatePackage(this.form.get('id')?.value, data);
+    const msg = this.mode === 'create'
+      ? `Package "${data.name}" created successfully.`
+      : `Package "${data.name}" updated successfully.`;
+    this.apiService.openSnackBar(msg, 'SUCCESS');
 
-    // Integration pending: submit via subscription service
-
-    this.router.navigate(['/core/finance/subscription-packages'], {
-      state: { savedPackage: data, mode: this.mode },
-    });
+    this.router.navigate(['/core/finance/subscription-packages']);
   }
 }

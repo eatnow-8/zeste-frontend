@@ -32,23 +32,26 @@ const routes: Routes = [
     {
         path: 'subscription-packages',
         component: SubscriptionPackagesComponent,
-        data: { breadcrumb: 'Packages' }
+        canActivate: [roleGuard],
+        data: { roles: ['CEO'], breadcrumb: 'Packages' }
     },
     {
         path: 'subscription-billing-history',
         component: SubscriptionBillingHistoryComponent,
-        data: { breadcrumb: 'Billing History' }
+        canActivate: [roleGuard],
+        data: { roles: ['CEO', 'ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'], breadcrumb: 'Billing History' }
     },
     {
         path: 'subscription-packages-modal',
         component: SubscriptionPackagesModalComponent,
-        data: { breadcrumb: 'Package Details' }
+        canActivate: [roleGuard],
+        data: { roles: ['CEO'], breadcrumb: 'Package Details' }
     },
     {
         path: 'subscription-upgrade',
         component: SubscriptionUpgradeComponent,
         canActivate: [roleGuard],
-        data: { roles: ['SUPER_ADMIN'], breadcrumb: 'Upgrade Plan' }
+        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'], breadcrumb: 'Upgrade Plan' }
     },
     { path: '', redirectTo: 'payments', pathMatch: 'full' }
 ];

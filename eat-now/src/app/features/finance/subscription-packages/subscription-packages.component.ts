@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { ApiService } from '../../../common-library/services/api.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+import { SubscriptionService } from '../services/subscription.service';
 
 export type PlanType = 'paid' | 'free';
 
@@ -35,103 +38,23 @@ export interface SubscriptionPackage {
   styleUrls: ['./subscription-packages.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SubscriptionPackagesComponent implements OnInit {
+export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
   searchTerm = '';
   pageIndex = 0;
   pageSize = 5;
   pageSizeOptions = [5, 10, 25, 50, 100];
-  stats = {
-    total: 0,
-    active: 0,
-    premium: 0,
-    free: 0
-  };
+  stats = { total: 0, active: 0, premium: 0, free: 0 };
+  packages: SubscriptionPackage[] = [];
 
-  packages: SubscriptionPackage[] = [
-    {
-      id: 1,
-      name: 'Default',
-      description: 'Base access used when no package is selected.',
-      planType: 'free',
-      packageType: 'standard',
-      currency: 'INR',
-      monthlyPrice: null,
-      annualPrice: null,
-      lifetimePrice: null,
-      trialDays: null,
-      recommended: false,
-      isPrivate: false,
-      isActive: true,
-      isDefault: true,
-      modules: [
-        { key: 'hostel', label: 'Hostel Management', included: true },
-        { key: 'rooms', label: 'Room & Bed Allocation', included: true },
-        { key: 'fees', label: 'Fees & Invoicing', included: false },
-        { key: 'online-pay', label: 'Online Payments', included: false },
-        { key: 'reports', label: 'Reports & Analytics', included: true },
-      ],
-    },
-    {
-      id: 2,
-      name: 'Growth',
-      description: 'For growing hostels and PGs.',
-      planType: 'paid',
-      packageType: 'standard',
-      currency: 'INR',
-      monthlyPrice: 999,
-      annualPrice: 9999,
-      lifetimePrice: null,
-      trialDays: 14,
-      recommended: true,
-      isPrivate: false,
-      isActive: true,
-      isDefault: false,
-      modules: [
-        { key: 'hostel', label: 'Hostel Management', included: true },
-        { key: 'rooms', label: 'Room & Bed Allocation', included: true },
-        { key: 'fees', label: 'Fees & Invoicing', included: true },
-        { key: 'online-pay', label: 'Online Payments', included: true },
-        { key: 'visitors', label: 'Visitor Log', included: true },
-        { key: 'maintenance', label: 'Maintenance Tickets', included: true },
-        { key: 'reports', label: 'Reports & Analytics', included: true },
-      ],
-    },
-    {
-      id: 3,
-      name: 'Ultimate Access',
-      description: 'Unlimited modules and premium support.',
-      planType: 'paid',
-      packageType: 'custom',
-      currency: 'INR',
-      monthlyPrice: 2499,
-      annualPrice: 24999,
-      lifetimePrice: 79999,
-      trialDays: 30,
-      recommended: false,
-      isPrivate: false,
-      isActive: true,
-      isDefault: false,
-      modules: [
-        { key: 'hostel', label: 'Hostel Management', included: true },
-        { key: 'rooms', label: 'Room & Bed Allocation', included: true },
-        { key: 'fees', label: 'Fees & Invoicing', included: true },
-        { key: 'online-pay', label: 'Online Payments', included: true },
-        { key: 'visitors', label: 'Visitor Log', included: true },
-        { key: 'maintenance', label: 'Maintenance Tickets', included: true },
-        { key: 'inventory', label: 'Inventory', included: true },
-        { key: 'mess', label: 'Mess / Canteen', included: true },
-        { key: 'integrations', label: 'Payment / SMS Integrations', included: true },
-        { key: 'reports', label: 'Advanced Reports', included: true },
-      ],
-    },
-  ];
+  private destroy$ = new Subject<void>();
 
   constructor(
     public router: Router,
     private api: ApiService,
     private cdr: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService
-  ) { }
+    private breadcrumbService: BreadcrumbService,
+    private subscriptionService: SubscriptionService
+  ) {}
 
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
@@ -140,8 +63,19 @@ export class SubscriptionPackagesComponent implements OnInit {
       { label: 'Subscription', url: '/core/finance/subscription-packages' },
       { label: 'Packages', url: '/core/finance/subscription-packages' }
     ]);
-    this.calculateStats();
-    this.cdr.markForCheck();
+
+    this.subscriptionService.packages$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(pkgs => {
+        this.packages = pkgs;
+        this.calculateStats();
+        this.cdr.markForCheck();
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   calculateStats(): void {
@@ -168,18 +102,12 @@ export class SubscriptionPackagesComponent implements OnInit {
     this.pageIndex = index;
   }
 
-  onPageSizeChange(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    this.pageSize = Number(target.value);
+  onPageSizeChange(size: number): void {
+    this.pageSize = size;
     this.pageIndex = 0;
   }
 
   onFilter(): void {
-    // Basic cycling for 'status' filter conceptually if it existed, 
-    // or just a placeholder if no specific filter is selected yet.
-    // Let's implement active/inactive toggle for now.
-    const activeOnly = this.packages.every(p => p.isActive);
-    // This is just a conceptual placeholder matching the reference's "cycle" pattern
     console.log('Filter clicked');
   }
 
@@ -187,12 +115,10 @@ export class SubscriptionPackagesComponent implements OnInit {
     this.searchTerm = '';
     this.pageIndex = 0;
     this.pageSize = 5;
-    this.calculateStats();
   }
 
   getPageNumbers(): number[] {
-    const total = this.filteredPackages.length;
-    const pages = Math.ceil(total / this.pageSize);
+    const pages = Math.ceil(this.filteredPackages.length / this.pageSize);
     return Array.from({ length: pages }, (_, i) => i);
   }
 
@@ -222,7 +148,8 @@ export class SubscriptionPackagesComponent implements OnInit {
 
   deletePackage(pkg: SubscriptionPackage): void {
     if (pkg.isDefault) return;
-    this.packages = this.packages.filter((p) => p.id !== pkg.id);
+    this.subscriptionService.deletePackage(pkg.id);
+    this.api.openSnackBar(`Package "${pkg.name}" deleted.`, 'SUCCESS');
   }
 
   countIncludedModules(pkg: SubscriptionPackage): number {
