@@ -7,10 +7,12 @@ import { ConfirmService } from '../../../shared/services/confirm.service';
 import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { SearchFilterDialogComponent, SearchFilterDialogData } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
+import { InventoryManagementService } from '../services/inventory-management.service';
+import { ApiService } from '../../../common-library/services/api.service';
 
-export type SupplierFilter = 'All' | 'Active' | 'Inactive';
+export type VendorFilter = 'All' | 'Active' | 'Inactive';
 
-export interface Supplier {
+export interface Vendor {
   id: string;
   name: string;
   contactPerson?: string;
@@ -29,8 +31,8 @@ export interface Supplier {
 })
 export class InventorySuppliersComponent implements OnInit, OnDestroy {
   // Toolbar filters
-  public selectedStatusFilter: SupplierFilter = 'All';
-  public searchText: string = '';
+  public selectedStatusFilter: VendorFilter = 'All';
+  public searchText = '';
 
   private searchSubject = new Subject<string>();
 
@@ -38,15 +40,15 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
   public pageSizeOptions: number[] = [5, 10, 25];
   public pageSize = 5;
   public currentPage = 1;
+  public totalCount = 0;
+  public isLoading = false;
 
   // Data
-  private allSuppliers: Supplier[] = [];
-  public filteredSuppliers: Supplier[] = [];
-  public pagedSuppliers: Supplier[] = [];
+  public pagedVendors: Vendor[] = [];
   public displayedColumns: string[] = ['name', 'contactPerson', 'phone', 'email', 'status', 'actions'];
 
   public tableColumns: TableColumn[] = [
-    { key: 'name', header: 'Supplier Name', type: 'text', truncate: true, cssClass: 'f-14-m' },
+    { key: 'name', header: 'Vendor Name', type: 'text', truncate: true, cssClass: 'f-14-m' },
     { key: 'contactPerson', header: 'Contact Person', type: 'text', truncate: true, cssClass: 'f-14-r',
       valueGetter: (row) => row.contactPerson || '-' },
     { key: 'phone', header: 'Phone', type: 'text', cssClass: 'f-14-r' },
@@ -62,98 +64,27 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
     private confirmService: ConfirmService,
     private cdr: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService
+    private breadcrumbService: BreadcrumbService,
+    private inventoryService: InventoryManagementService,
+    private apiService: ApiService
   ) { }
 
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Inventory', url: '/core/inventory/dashboard' },
-      { label: 'Suppliers', url: '/core/inventory/suppliers' }
+      { label: 'Vendors', url: '/core/inventory/suppliers' }
     ]);
     this.searchSubject.pipe(
       debounceTime(300),
       distinctUntilChanged()
     ).subscribe(text => {
       this.searchText = text;
-      this.cdr.markForCheck();
+      this.currentPage = 1;
+      this.loadVendors();
     });
 
-    // Seed sample suppliers
-    this.allSuppliers = [
-      {
-        id: '1',
-        name: 'Reliance Fresh',
-        contactPerson: 'Mr. Rajesh',
-        phone: '9876543210',
-        email: 'contact@reliancefresh.com',
-        gst: '22AAAAA0000A1Z5',
-        address: 'MG Road, Bangalore',
-        isActive: true
-      },
-      {
-        id: '2',
-        name: 'Big Basket',
-        contactPerson: 'Ms. Anjali',
-        phone: '9876500000',
-        email: 'support@bigbasket.com',
-        gst: '29BBBBB1111B2Z6',
-        address: 'Online Supplier',
-        isActive: true
-      },
-      {
-        id: '3',
-        name: 'Local Kirana Store',
-        contactPerson: 'Mr. Kumar',
-        phone: '9000011111',
-        email: '',
-        gst: '',
-        address: 'Near Hostel Gate',
-        isActive: true
-      },
-      {
-        id: '4',
-        name: 'Comfort Bedding Co.',
-        contactPerson: 'Mr. Sharma',
-        phone: '9123456780',
-        email: 'sales@comfortbedding.com',
-        gst: '27CCCCC2222C3Z7',
-        address: 'Industrial Area, Pune',
-        isActive: false
-      },
-      {
-        id: '5',
-        name: 'Clean & Shine Distributors',
-        contactPerson: 'Ms. Pooja',
-        phone: '9988776655',
-        email: 'info@cleanandshine.com',
-        gst: '29DDDDD3333D4Z8',
-        address: 'Warehouse Road, Mumbai',
-        isActive: true
-      },
-      {
-        id: '6',
-        name: 'Online Essentials',
-        contactPerson: '',
-        phone: '9111222333',
-        email: 'orders@onlineessentials.in',
-        gst: '',
-        address: 'Online Supplier',
-        isActive: false
-      },
-      {
-        id: '7',
-        name: 'Metro Wholesale',
-        contactPerson: 'Mr. Arjun',
-        phone: '9000090000',
-        email: 'metro@wholesale.com',
-        gst: '19EEEEE4444E5Z9',
-        address: 'Outer Ring Road, Hyderabad',
-        isActive: true
-      }
-    ];
-
-    this.applyAllFilters();
+    this.loadVendors();
   }
 
   ngOnDestroy(): void {
@@ -162,7 +93,7 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
 
   /* ------------------- Pagination getters ------------------- */
   get totalItems(): number {
-    return this.filteredSuppliers.length;
+    return this.totalCount;
   }
 
   get totalPages(): number {
@@ -183,16 +114,49 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
     return Array.from({ length: this.totalPages }, (_, i) => i + 1);
   }
 
+  /* ------------------- Core loading ------------------- */
+  loadVendors(): void {
+    this.isLoading = true;
+    this.cdr.markForCheck();
+
+    const obs = this.searchText.trim()
+      ? this.inventoryService.searchVendors(
+          [{ field: 'name', operator: 'LIKE', value: this.searchText.trim() }],
+          this.currentPage - 1, this.pageSize
+        )
+      : this.inventoryService.getAllVendors(this.currentPage - 1, this.pageSize);
+
+    obs.subscribe({
+      next: (res: { success: boolean; responseObject?: unknown; data?: unknown; totalCount?: number }) => {
+        if (res?.success) {
+          let data = (res.responseObject || res.data || []) as Vendor[];
+          if (this.selectedStatusFilter !== 'All') {
+            const active = this.selectedStatusFilter === 'Active';
+            data = data.filter(s => s.isActive === active);
+          }
+          this.pagedVendors = data;
+          this.totalCount = res.totalCount ?? data.length;
+        }
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   /* ------------------- UI Actions ------------------- */
-  onSelectStatusChange(value: SupplierFilter): void {
+  onSelectStatusChange(value: VendorFilter): void {
     this.selectedStatusFilter = value;
     this.currentPage = 1;
-    this.applyAllFilters();
+    this.loadVendors();
   }
 
   onFilter(): void {
     const data: SearchFilterDialogData = {
-      title: 'Filter Suppliers',
+      title: 'Filter Vendors',
       fields: [
         {
           key: 'status', label: 'Status', type: 'select', icon: 'bi-check-circle',
@@ -208,9 +172,9 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
       backdropClass: 'cdk-overlay-dark-backdrop',
       hasBackdrop: true, disableClose: false, autoFocus: false, data
     });
-    ref.afterClosed().subscribe((result: Record<string, any> | null) => {
+    ref.afterClosed().subscribe((result: Record<string, unknown> | null) => {
       if (result === null) return;
-      this.onSelectStatusChange((result['status'] as SupplierFilter) || 'All');
+      this.onSelectStatusChange((result['status'] as VendorFilter) || 'All');
     });
   }
 
@@ -220,75 +184,44 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
 
   onReset(): void {
     this.selectedStatusFilter = 'All';
+    this.searchText = '';
     this.pageSize = this.pageSizeOptions[0];
     this.currentPage = 1;
-    this.applyAllFilters();
+    this.loadVendors();
   }
 
   onPageSizeChange(size: number): void {
     this.pageSize = +size;
     this.currentPage = 1;
-    this.updatePagedSuppliers();
+    this.loadVendors();
   }
 
   goToPage(page: number): void {
     if (page < 1 || page > this.totalPages) return;
     this.currentPage = page;
-    this.updatePagedSuppliers();
+    this.loadVendors();
   }
 
   prevPage(): void {
     if (this.currentPage > 1) {
       this.currentPage--;
-      this.updatePagedSuppliers();
+      this.loadVendors();
     }
   }
 
   nextPage(): void {
     if (this.currentPage < this.totalPages) {
       this.currentPage++;
-      this.updatePagedSuppliers();
+      this.loadVendors();
     }
   }
 
-  trackBySupplierId(_: number, supplier: Supplier): string {
-    return supplier.id;
-  }
-
-  /* ------------------- Core filtering + pagination ------------------- */
-  private applyAllFilters(): void {
-    let list = this.applyStatusFilter(this.allSuppliers, this.selectedStatusFilter);
-    if (this.searchText.trim()) {
-      const q = this.searchText.trim().toLowerCase();
-      list = list.filter(s =>
-        (s.name || '').toLowerCase().includes(q) ||
-        (s.contactPerson || '').toLowerCase().includes(q) ||
-        (s.phone || '').toLowerCase().includes(q) ||
-        (s.email || '').toLowerCase().includes(q)
-      );
-    }
-    this.filteredSuppliers = list;
-    this.updatePagedSuppliers();
-    this.cdr.markForCheck();
-  }
-
-  private applyStatusFilter(
-    list: Supplier[],
-    selected: SupplierFilter
-  ): Supplier[] {
-    if (selected === 'All') return [...list];
-    const isActive = selected === 'Active';
-    return list.filter(s => s.isActive === isActive);
-  }
-
-  private updatePagedSuppliers(): void {
-    const start = (this.currentPage - 1) * this.pageSize;
-    const end = start + this.pageSize;
-    this.pagedSuppliers = this.filteredSuppliers.slice(start, end);
+  trackByVendorId(_: number, vendor: Vendor): string {
+    return vendor.id;
   }
 
   /* ------------------- Modal handling ------------------- */
-  onAddNewSupplier(): void {
+  onAddNewVendor(): void {
     const isMobile = window.innerWidth < 768;
     const width = isMobile ? '100vw' : '600px';
 
@@ -303,25 +236,21 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
       disableClose: false,
       autoFocus: false,
       data: {
-        supplier: null
+        vendor: null
       }
     });
 
     dialogRef.afterClosed().subscribe(
-      (newSupplier: Supplier | undefined) => {
-        if (newSupplier) {
-          if (!newSupplier.id) {
-            newSupplier.id = this.generateId();
-          }
-          this.allSuppliers.push(newSupplier);
-          this.applyAllFilters();
-          console.log('New Supplier Created:', newSupplier);
+      (saved: boolean) => {
+        if (saved) {
+          this.currentPage = 1;
+          this.loadVendors();
         }
       }
     );
   }
 
-  onEditSupplier(supplier: Supplier): void {
+  onEditVendor(vendor: Vendor): void {
     const isMobile = window.innerWidth < 768;
     const width = isMobile ? '100vw' : '600px';
 
@@ -336,42 +265,41 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
       disableClose: false,
       autoFocus: false,
       data: {
-        supplier: { ...supplier }
+        vendor: { ...vendor }
       }
     });
 
     dialogRef.afterClosed().subscribe(
-      (updated: Supplier | undefined) => {
-        if (updated) {
-          const idx = this.allSuppliers.findIndex(
-            s => s.id === supplier.id
-          );
-          if (idx > -1) {
-            this.allSuppliers[idx] = { ...updated };
-            this.applyAllFilters();
-          }
+      (saved: boolean) => {
+        if (saved) {
+          this.loadVendors();
         }
       }
     );
   }
 
-  onDeleteSupplier(supplier: Supplier): void {
-    this.confirmService.confirmDelete(supplier.name).subscribe(confirmed => {
+  onDeleteVendor(vendor: Vendor): void {
+    this.confirmService.confirmDelete(vendor.name).subscribe(confirmed => {
       if (confirmed) {
-        this.allSuppliers = this.allSuppliers.filter(
-          s => s.id !== supplier.id
-        );
-        this.applyAllFilters();
+        this.isLoading = true;
+        this.cdr.markForCheck();
+        this.inventoryService.deleteVendor(vendor.id).subscribe({
+          next: (res: { success: boolean; message?: string }) => {
+            if (res?.success) {
+              this.apiService.openSnackBar(res.message || 'Vendor deleted successfully.', 'SUCCESS');
+              this.currentPage = 1;
+              this.loadVendors();
+            } else {
+              this.isLoading = false;
+              this.cdr.markForCheck();
+            }
+          },
+          error: () => {
+            this.isLoading = false;
+            this.cdr.markForCheck();
+          }
+        });
       }
     });
-  }
-
-  /** Simple numeric ID generator */
-  private generateId(): string {
-    const numericIds = this.allSuppliers
-      .map(s => parseInt(s.id, 10))
-      .filter(n => !isNaN(n));
-    const next = numericIds.length ? Math.max(...numericIds) + 1 : 1;
-    return next.toString();
   }
 }

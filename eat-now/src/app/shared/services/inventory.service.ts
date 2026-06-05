@@ -61,7 +61,7 @@ export interface Movement {
   notes: string;
 }
 
-export interface Supplier {
+export interface Vendor {
   id: string;
   name: string;
   gst: string;
@@ -128,7 +128,7 @@ export class InventoryService {
   private itemsSubject = new BehaviorSubject<InventoryItem[]>([]);
   private stocksSubject = new BehaviorSubject<Stock[]>([]);
   private movementsSubject = new BehaviorSubject<Movement[]>([]);
-  private suppliersSubject = new BehaviorSubject<Supplier[]>([]);
+  private vendorsSubject = new BehaviorSubject<Vendor[]>([]);
   private purchaseOrdersSubject = new BehaviorSubject<PurchaseOrder[]>([]);
   
   private settingsSubject = new BehaviorSubject<InventorySettings>({
@@ -145,7 +145,7 @@ export class InventoryService {
   items$ = this.itemsSubject.asObservable();
   stocks$ = this.stocksSubject.asObservable();
   movements$ = this.movementsSubject.asObservable();
-  suppliers$ = this.suppliersSubject.asObservable();
+  vendors$ = this.vendorsSubject.asObservable();
   purchaseOrders$ = this.purchaseOrdersSubject.asObservable();
   settings$ = this.settingsSubject.asObservable();
 
@@ -153,7 +153,7 @@ export class InventoryService {
   readonly unitsSignal: Signal<Unit[]> = toSignal(this.units$, { initialValue: [] as Unit[] });
   readonly categoriesSignal: Signal<Category[]> = toSignal(this.categories$, { initialValue: [] as Category[] });
   readonly itemsSignal: Signal<InventoryItem[]> = toSignal(this.items$, { initialValue: [] as InventoryItem[] });
-  readonly suppliersSignal: Signal<Supplier[]> = toSignal(this.suppliers$, { initialValue: [] as Supplier[] });
+  readonly vendorsSignal: Signal<Vendor[]> = toSignal(this.vendors$, { initialValue: [] as Vendor[] });
   readonly movementsSignal: Signal<Movement[]> = toSignal(this.movements$, { initialValue: [] as Movement[] });
 
   // ============ UNIT METHODS ============
@@ -262,27 +262,27 @@ export class InventoryService {
     this.itemsSubject.next(items);
   }
 
-  // ============ SUPPLIER METHODS ============
-  addSupplier(supplier: Omit<Supplier, 'id' | 'createdAt'>): void {
-    const suppliers = this.suppliersSubject.value;
-    const newSupplier: Supplier = {
-      ...supplier,
+  // ============ VENDOR METHODS ============
+  addVendor(vendor: Omit<Vendor, 'id' | 'createdAt'>): void {
+    const vendors = this.vendorsSubject.value;
+    const newVendor: Vendor = {
+      ...vendor,
       id: this.generateId(),
       createdAt: new Date()
     };
-    this.suppliersSubject.next([...suppliers, newSupplier]);
+    this.vendorsSubject.next([...vendors, newVendor]);
   }
 
-  updateSupplier(id: string, supplier: Partial<Supplier>): void {
-    const suppliers = this.suppliersSubject.value.map(s => 
-      s.id === id ? { ...s, ...supplier } : s
+  updateVendor(id: string, vendor: Partial<Vendor>): void {
+    const vendors = this.vendorsSubject.value.map((s: Vendor) =>
+      s.id === id ? { ...s, ...vendor } : s
     );
-    this.suppliersSubject.next(suppliers);
+    this.vendorsSubject.next(vendors);
   }
 
-  deleteSupplier(id: string): void {
-    const suppliers = this.suppliersSubject.value.filter(s => s.id !== id);
-    this.suppliersSubject.next(suppliers);
+  deleteVendor(id: string): void {
+    const vendors = this.vendorsSubject.value.filter((s: Vendor) => s.id !== id);
+    this.vendorsSubject.next(vendors);
   }
 
   // ============ PURCHASE ORDER METHODS ============

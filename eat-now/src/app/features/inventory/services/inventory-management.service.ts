@@ -181,4 +181,31 @@ export class InventoryManagementService {
   searchPartialPOs(criteriaList: any[], page = 0, size = 10): Observable<any> {
     return this.apiService.doPost(APIPath.INV_PARTIAL_PO_SEARCH, { page, size, criteriaList });
   }
+
+  // ─── VENDOR ───────────────────────────────────────────────
+  createVendor(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_VENDOR_CREATE, { requestObject: data });
+  }
+
+  updateVendor(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_VENDOR_UPDATE, { requestObject: data });
+  }
+
+  getAllVendors(page = 0, size = 10, sortField = 'createdAt', sortOrder = 'DESC'): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_VENDOR_GET_ALL, { page, size, sortField, sortOrder });
+  }
+
+  searchVendors(criteriaList: any[], page = 0, size = 10): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_VENDOR_SEARCH, {
+      requestObject: { page, size, sortField: 'name', sortOrder: 'ASC', criteriaList }
+    });
+  }
+
+  inquiryVendor(id: string): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_VENDOR_INQUIRY, { requestObject: { id } });
+  }
+
+  deleteVendor(id: string): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_VENDOR_DELETE, { requestObject: { id } });
+  }
 }

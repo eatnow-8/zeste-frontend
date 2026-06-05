@@ -239,4 +239,12 @@ export enum APIPath {
     INV_PARTIAL_PO_GET_ALL = "/api/v1/inv/partial-purchase-order/get-all",
     INV_PARTIAL_PO_INQUIRY = "/api/v1/inv/partial-purchase-order/inquiry",
     INV_PARTIAL_PO_SEARCH = "/api/v1/inv/partial-purchase-order/search",
+
+    // INVENTORY MANAGEMENT - VENDOR
+    INV_VENDOR_CREATE = "/api/v1/inv/vendor/create",
+    INV_VENDOR_UPDATE = "/api/v1/inv/vendor/update",
+    INV_VENDOR_GET_ALL = "/api/v1/inv/vendor/get-all",
+    INV_VENDOR_INQUIRY = "/api/v1/inv/vendor/inquiry",
+    INV_VENDOR_SEARCH = "/api/v1/inv/vendor/search",
+    INV_VENDOR_DELETE = "/api/v1/inv/vendor/delete",
 }

@@ -70,17 +70,25 @@
       </div>
 
       <div class="col-md-6">
-        <label class="field-label">Phone</label>
+        <label class="field-label">Mobile</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <input matInput type="tel" placeholder="e.g. 9502082354"
-            [(ngModel)]="form.phone" maxlength="20">
+            [(ngModel)]="form.phone" name="phone" #mobileField="ngModel"
+            [pattern]="phonePattern" maxlength="10" (keypress)="onlyNumbers($event)">
+          <mat-error *ngIf="mobileField.invalid && (mobileField.dirty || mobileField.touched)">
+            Please enter a valid 10-digit mobile number.
+          </mat-error>
         </mat-form-field>
       </div>
       <div class="col-md-6">
         <label class="field-label">Email</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <input matInput type="email" placeholder="e.g. manager@example.com"
-            [(ngModel)]="form.email" maxlength="150">
+            [(ngModel)]="form.email" name="email" #emailField="ngModel"
+            [pattern]="emailPattern" maxlength="150">
+          <mat-error *ngIf="emailField.invalid && (emailField.dirty || emailField.touched)">
+            Please enter a valid email address.
+          </mat-error>
         </mat-form-field>
       </div>
     </div>
@@ -88,15 +96,15 @@
 
   <!-- Footer -->
   <div class="modal-footer d-flex justify-content-end gap-3">
-    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving || isLoadingDetails">
       <i class="bi bi-x-lg"></i> Cancel
     </button>
     <button type="button" class="btn-save"
       (click)="onSave()"
-      [disabled]="isSaving || !form.warehouseName?.trim() || !form.city?.trim()">
-      <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
-      <i *ngIf="!isSaving" class="bi bi-check2"></i>
-      {{ isSaving ? 'Saving...' : (isEditMode ? 'Update' : 'Create') }}
+      [disabled]="isSaving || isLoadingDetails || !form.warehouseName?.trim() || !form.city?.trim() || mobileField.invalid || emailField.invalid">
+      <span *ngIf="isSaving || isLoadingDetails" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!isSaving && !isLoadingDetails" class="bi bi-check2"></i>
+      {{ isSaving ? 'Saving...' : (isLoadingDetails ? 'Loading...' : (isEditMode ? 'Update' : 'Create')) }}
     </button>
   </div>
 </div>
