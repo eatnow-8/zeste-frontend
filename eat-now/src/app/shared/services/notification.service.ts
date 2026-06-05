@@ -2,7 +2,6 @@ import { Injectable, OnDestroy, NgZone } from '@angular/core';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Client, IMessage } from '@stomp/stompjs';
-import SockJS from 'sockjs-client';
 import { LoginService } from '../../auth/login.service';
 import { Notification, NotificationRequest } from '../models/notification.model';
 import { environment } from '../../../environments/environment';
@@ -51,7 +50,7 @@ export class NotificationService implements OnDestroy {
     });
   }
 
-  // ─── STOMP + SockJS connection ───────────────────────────────────────────────
+  // ─── STOMP + Native WebSocket connection ───────────────────────────────────────
 
   private connect(): void {
     if (!this.userName) return;
@@ -60,14 +59,24 @@ export class NotificationService implements OnDestroy {
     const username = this.userName.split('@')[0].toLowerCase();
     const token    = this.loginService.getToken() || '';
 
-    // SockJS fires a plain HTTP GET to /ws/info before the WebSocket upgrade.
-    // Angular's AuthInterceptor does NOT run for SockJS XHR — so we pass the
-    // JWT as a query param so the gateway auth filter sees it on every request.
-    const wsUrl = `${environment.wsBaseUrl}?token=${encodeURIComponent(token)}`;
-    console.log(`[STOMP] Connecting to ${environment.wsBaseUrl} as ${username}`);
+    // Convert http/https to ws/wss protocols for native WebSocket
+    let rawWsUrl = environment.wsBaseUrl;
+    if (rawWsUrl.startsWith('http://')) {
+      rawWsUrl = rawWsUrl.replace('http://', 'ws://');
+    } else if (rawWsUrl.startsWith('https://')) {
+      rawWsUrl = rawWsUrl.replace('https://', 'wss://');
+    }
+
+    // Spring STOMP / SockJS fallback allows raw WebSocket connection at /websocket
+    if (!rawWsUrl.endsWith('/websocket')) {
+      rawWsUrl = `${rawWsUrl}/websocket`;
+    }
+
+    const wsUrl = `${rawWsUrl}?token=${encodeURIComponent(token)}`;
+    console.log(`[STOMP] Connecting to ${rawWsUrl} as ${username}`);
 
     this.stompClient = new Client({
-      webSocketFactory: () => new (SockJS as any)(wsUrl),
+      webSocketFactory: () => new WebSocket(wsUrl),
 
       // Also pass token in STOMP CONNECT frame headers (belt-and-suspenders)
       connectHeaders: {
