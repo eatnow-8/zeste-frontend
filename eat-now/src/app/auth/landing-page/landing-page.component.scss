@@ -1,67 +1,72 @@
-// ===================================
-// EXACT FINPAY LANDING PAGE REPLICA
-// ===================================
+// ==========================================
+// ONEHOSTEL LANDING PAGE SCSS REDESIGN
+// ==========================================
 
-// Design System Tokens – Pixel-accurate from brand guidelines
-$navy: var(--brand-primary);
-$teal: var(--brand-secondary);
-$dark-bg: var(--brand-primary-dark);
-$premium-teal: var(--brand-secondary-dark);
-$text-black: var(--text-color);
-$text-dark: var(--text-color);
-$text-gray: var(--text-secondary);
-$text-light-gray: var(--text-muted);
-$bg-white: var(--card-background);
-$bg-light: var(--bg-page);
-$bg-card: var(--slate-100);
-$border-light: var(--card-border);
-$border-input: var(--card-border);
+// Color Tokens mapped to theme.scss variables (NO hardcoded hex colors)
+$brand-primary: var(--brand-primary);
+$brand-primary-light: var(--brand-primary-light);
+$brand-primary-dark: var(--brand-primary-dark);
+$brand-secondary: var(--brand-secondary);
+$text-color: var(--text-color);
+$text-secondary: var(--text-secondary);
+$text-muted: var(--text-muted);
+$card-border: var(--card-border);
+$bg-page: var(--bg-page);
+$oh-success: var(--oh-success);
+$oh-success-100: var(--oh-success-100);
+$oh-warning: var(--oh-warning);
+$oh-warning-50: var(--oh-warning-50);
+$oh-warning-100: var(--oh-warning-100);
+$pure-white: var(--pure-white, #ffffff);
 
 :host {
   display: block;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background-color: $bg-white;
-  color: $text-black;
+  background-color: $pure-white;
+  color: $text-color;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 .landing-page {
   overflow-x: hidden;
+  background-color: $pure-white;
 }
 
-// Container – full width for laptop, minimal side padding
 .lp-container {
-  max-width: 1440px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 0 32px;
+  padding: 0 24px;
+  width: 100%;
 }
 
-// ===================================
-// HEADER
-// ===================================
+// ==========================================
+// 1. HEADER & NAVIGATION
+// ==========================================
 .lp-header {
-  padding: 20px 0;
-  background: $bg-white;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 1000;
+  border-bottom: 1px solid var(--black-alpha-05);
 
   .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    height: 72px;
   }
 
   .logo-area {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    cursor: pointer;
 
     .logo-text {
       font-size: 20px;
-      font-weight: 800;
-      color: $text-black;
+      font-weight: 700;
+      color: $brand-primary-dark;
       letter-spacing: -0.5px;
     }
   }
@@ -73,12 +78,12 @@ $border-input: var(--card-border);
     .nav-item {
       font-size: 14px;
       font-weight: 500;
-      color: $text-gray;
+      color: $text-secondary;
       text-decoration: none;
-      transition: color 0.2s;
+      transition: color 0.2s ease;
 
       &:hover {
-        color: $text-black;
+        color: $brand-primary;
       }
     }
   }
@@ -86,975 +91,844 @@ $border-input: var(--card-border);
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
-  }
+    gap: 20px;
 
-  .btn-login {
-    font-size: 14px;
-    font-weight: 600;
-    color: $text-black;
-    background: $bg-card;
-    border: none;
-    padding: 10px 24px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.2s;
+    .btn-signin {
+      font-size: 14px;
+      font-weight: 600;
+      color: $text-secondary;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.2s ease;
 
-    &:hover {
-      background: var(--slate-200);
+      &:hover {
+        color: $brand-primary;
+      }
     }
-  }
 
-  .btn-signup {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--pure-white);
-    background: $teal;
-    border: none;
-    padding: 10px 24px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.2s;
+    .btn-signup {
+      background: $brand-primary;
+      color: $pure-white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
 
-    &:hover {
-      background: var(--brand-secondary-dark);
+      .arrow {
+        transition: transform 0.2s ease;
+      }
+
+      &:hover {
+        background: $brand-primary-dark;
+        .arrow {
+          transform: translateX(3px);
+        }
+      }
+
+      &:active {
+        transform: scale(0.98);
+      }
     }
   }
 }
 
-// ===================================
-// HERO SECTION
-// ===================================
+// ==========================================
+// 2. HERO SECTION
+// ==========================================
 .hero-section {
-  padding: 60px 0 80px;
+  padding: 80px 0;
+  background-color: $pure-white;
 
   .hero-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 60px;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 48px;
     align-items: center;
   }
 
+  // Hero Left
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .trust-badge {
+    background: $brand-primary-light;
+    color: $brand-primary-dark;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      background-color: $brand-primary;
+      border-radius: 50%;
+    }
+  }
+
   .hero-title {
-    font-size: 64px;
-    font-weight: 700;
-    line-height: 1.08;
-    letter-spacing: -2.5px;
-    color: $text-black;
-    margin: 0 0 24px 0;
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -1.5px;
+    color: $text-color;
+    margin: 0 0 20px 0;
+
+    .highlight {
+      color: $brand-primary;
+      position: relative;
+      display: inline-block;
+
+      .underline {
+        position: absolute;
+        bottom: 4px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background-color: $brand-primary;
+      }
+    }
   }
 
   .hero-desc {
     font-size: 17px;
-    color: $text-gray;
-    line-height: 1.7;
-    margin-bottom: 36px;
+    color: $text-secondary;
+    line-height: 1.6;
+    margin: 0 0 32px 0;
     max-width: 500px;
   }
 
-  .hero-email-box {
+  .hero-actions-row {
     display: flex;
-    gap: 12px;
-    max-width: 480px;
-    margin-bottom: 48px;
+    gap: 16px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
 
-    input {
-      flex: 1;
-      padding: 14px 18px;
-      border: 1px solid $border-input;
-      border-radius: 10px;
-      font-size: 14px;
-      outline: none;
-      font-family: inherit;
+    .btn-hero-primary {
+      background: $brand-primary;
+      color: $pure-white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
 
-      &::placeholder {
-        color: $text-light-gray;
+      .arrow {
+        transition: transform 0.2s ease;
       }
 
-      &:focus {
-        border-color: $teal;
+      &:hover {
+        background: $brand-primary-dark;
+        .arrow {
+          transform: translateX(3px);
+        }
+      }
+
+      &:active {
+        transform: scale(0.98);
       }
     }
 
-    .btn-hero-cta {
-      background: $teal;
-      color: var(--pure-white);
-      border: none;
+    .btn-hero-secondary {
+      background: $pure-white;
+      color: $text-secondary;
+      border: 1px solid $card-border;
       padding: 14px 24px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 14px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+
+      .play-btn-circle {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background-color: $brand-primary-light;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      &:hover {
+        background-color: $bg-page;
+        border-color: $brand-primary;
+        color: $brand-primary;
+      }
+    }
+  }
+
+  .hero-features-list {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+
+    .feature-tick {
       display: flex;
       align-items: center;
       gap: 8px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.2s;
+      font-size: 13px;
+      font-weight: 500;
+      color: $text-secondary;
 
-      &:hover {
-        background: var(--brand-secondary-dark);
+      .tick-icon {
+        color: $oh-success;
+        font-weight: bold;
       }
     }
   }
 
-  // Brand logos
-  .brand-logos {
-    display: flex;
-    gap: 28px;
-    align-items: center;
-
-    .brand-name {
-      font-weight: 900;
-      font-size: 18px;
-      color: var(--text-color);
-      letter-spacing: -0.5px;
-    }
-
-    .brand-klarna {
-      font-style: italic;
-    }
-
-    .brand-coinbase {
-      font-weight: 700;
-      letter-spacing: 0;
-    }
-  }
-
-  // Hero right – dark card dashboard
+  // Hero Right (Browser mockup & overlays)
   .hero-right {
     display: flex;
-    justify-content: flex-end;
+    justify-content: center;
+    position: relative;
   }
 
-  .hero-dashboard-card {
-    background: $dark-bg;
-    border-radius: 20px;
-    padding: 28px;
-    width: 420px;
-    color: var(--pure-white);
-    box-shadow: 0 30px 80px var(--black-alpha-15);
+  .browser-mockup {
+    background: $pure-white;
+    border: 1px solid $card-border;
+    border-radius: 16px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    max-width: 440px;
+    overflow: visible;
     position: relative;
 
-    .dashboard-notif {
+    .browser-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid $card-border;
+      background: $bg-page;
+      border-top-left-radius: 15px;
+      border-top-right-radius: 15px;
+
+      .control-dots {
+        display: flex;
+        gap: 6px;
+
+        .dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+
+          &.red { background-color: #ef4444; }
+          &.yellow { background-color: #f59e0b; }
+          &.green { background-color: #10b981; }
+        }
+      }
+    }
+
+    .browser-content {
+      padding: 24px;
+    }
+
+    .metric-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+
+      .metric-info {
+        display: flex;
+        flex-direction: column;
+
+        .metric-label {
+          font-size: 11px;
+          font-weight: 500;
+          color: $text-muted;
+          margin-bottom: 4px;
+        }
+
+        .metric-value {
+          font-size: 32px;
+          font-weight: 700;
+          color: $text-color;
+          letter-spacing: -0.5px;
+        }
+      }
+
+      .metric-badge {
+        background: $oh-success-100;
+        color: $oh-success;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        .dot {
+          width: 5px;
+          height: 5px;
+          background-color: $oh-success;
+          border-radius: 50%;
+        }
+      }
+    }
+
+    .chart-container {
+      height: 120px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      border-top: 1px solid $card-border;
+      padding-top: 18px;
+
+      .grid-card {
+        display: flex;
+        flex-direction: column;
+        background-color: $bg-page;
+        padding: 12px;
+        border-radius: 8px;
+
+        .card-label {
+          font-size: 11px;
+          font-weight: 500;
+          color: $text-muted;
+          margin-bottom: 4px;
+        }
+
+        .card-value {
+          font-size: 15px;
+          font-weight: 700;
+
+          &.brand-color { color: $brand-primary; }
+          &.success-color { color: $oh-success; }
+          &.warning-color { color: $brand-secondary; }
+        }
+      }
+    }
+
+    // Overlay Notification Card
+    .overlay-card {
+      position: absolute;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       gap: 12px;
-      background: var(--white-alpha-08);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      z-index: 10;
+      transition: transform 0.3s ease;
 
-      .notif-icon {
+      &:hover {
+        transform: translateY(-2px);
+      }
+    }
+
+    .notification-card {
+      top: -24px;
+      right: -24px;
+      background: $oh-warning-50;
+      border: 1px solid $oh-warning-100;
+      padding: 12px 16px;
+      max-width: 210px;
+
+      .notif-icon-circle {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: $oh-warning-100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         flex-shrink: 0;
       }
 
-      .notif-text {
-        flex: 1;
+      .notif-content {
         display: flex;
         flex-direction: column;
 
         .notif-title {
-          font-size: 13px;
-          font-weight: 700;
-          color: var(--pure-white);
-        }
-
-        .notif-sub {
           font-size: 11px;
-          color: var(--white-alpha-50);
-        }
-      }
-
-      .notif-badges {
-        display: flex;
-        gap: 4px;
-
-        .badge-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: var(--white-alpha-20);
-
-          &.green {
-            background: $teal;
-          }
-        }
-      }
-    }
-
-    .dashboard-balance {
-      margin-bottom: 20px;
-
-      .balance-label {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 8px;
-
-        .bal-title {
-          font-size: 12px;
-          color: var(--white-alpha-50);
-          font-weight: 500;
-        }
-
-        .bal-badge {
-          font-size: 10px;
-          background: color-mix(in srgb, var(--brand-secondary), transparent 80%);
-          color: $teal;
-          padding: 2px 8px;
-          border-radius: 20px;
           font-weight: 700;
+          color: $text-color;
+          margin-bottom: 2px;
+        }
+
+        .notif-desc {
+          font-size: 10px;
+          color: $text-secondary;
+          line-height: 1.2;
         }
       }
+    }
 
-      .balance-amount {
-        font-size: 32px;
+    // Overlay Payment Card
+    .payment-card {
+      bottom: 24px;
+      left: -48px;
+      background: $pure-white;
+      border: 1px solid $card-border;
+      padding: 12px 16px;
+      min-width: 240px;
+
+      .avatar-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background-color: rgba(139, 92, 246, 0.12);
+        color: rgb(139, 92, 246);
         font-weight: 700;
-        letter-spacing: -1px;
-        margin-bottom: 16px;
-      }
-
-      .visa-card-mini {
-        background: linear-gradient(135deg, var(--color-primary-600) 0%, var(--color-primary-500) 100%);
-        border-radius: 10px;
-        padding: 16px 20px;
+        font-size: 12px;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        width: 100%;
+        justify-content: center;
+        flex-shrink: 0;
+      }
 
-        .visa-chip {
-          width: 28px;
-          height: 20px;
-          background: linear-gradient(135deg, var(--brand-gold), var(--brand-gold-dark));
-          border-radius: 4px;
+      .payment-info {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+
+        .payment-title {
+          font-size: 12px;
+          font-weight: 700;
+          color: $text-color;
+          margin-bottom: 2px;
         }
 
-        .visa-text {
-          font-size: 16px;
-          font-weight: 800;
-          letter-spacing: 2px;
-          color: var(--pure-white);
-          font-style: italic;
+        .payment-desc {
+          font-size: 10px;
+          color: $text-muted;
         }
       }
-    }
 
-    .dashboard-actions {
-      display: flex;
-      gap: 8px;
-      margin: 16px 0 12px;
-
-      .action-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        background: var(--white-alpha-15);
-
-        &:first-child {
-          background: $teal;
-        }
-      }
-    }
-
-    .dashboard-pay-btn {
-      width: 100%;
-      background: $teal;
-      color: var(--pure-white);
-      border: none;
-      padding: 14px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 15px;
-      cursor: pointer;
-      transition: background 0.2s;
-
-      &:hover {
-        background: var(--brand-secondary-dark);
+      .verified-badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
       }
     }
   }
 }
 
-// ===================================
-// DIVIDER
-// ===================================
-.section-divider {
-  .divider-line {
-    border: none;
-    border-top: 1px solid $border-light;
-    margin: 0;
-  }
-}
+// ==========================================
+// 3. GREEN STATISTICS BANNER
+// ==========================================
+.stats-banner-section {
+  background-color: $brand-primary;
+  padding: 44px 0;
+  color: $pure-white;
 
-// ===================================
-// EXPERIENCE SECTION
-// ===================================
-.experience-section {
-  padding: 80px 0;
-  background: $bg-white;
-
-  .exp-header {
+  .stats-banner-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 60px;
-    margin-bottom: 60px;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
   }
 
-  .section-tag {
-    font-size: 11px;
-    font-weight: 800;
-    color: $teal;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    display: block;
-    margin-bottom: 16px;
-  }
-
-  .exp-title {
-    font-size: 42px;
-    font-weight: 700;
-    line-height: 1.1;
-    margin: 0;
-    letter-spacing: -1px;
-    color: $text-black;
-  }
-
-  .exp-desc {
-    font-size: 15px;
-    color: $text-gray;
-    line-height: 1.7;
-    margin-top: 8px;
-  }
-
-  .features-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 40px;
-    padding-top: 40px;
-    border-top: 1px solid $border-light;
-  }
-
-  .feature-item {
-    .feature-icon {
-      width: 44px;
-      height: 44px;
-      background: $bg-light;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 20px;
-    }
-
-    .feature-name {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0 0 10px 0;
-      color: $text-black;
-    }
-
-    .feature-desc {
-      font-size: 16px;
-      color: $text-gray;
-      line-height: 1.7;
-      margin: 0;
-    }
-  }
-}
-
-// ===================================
-// WHY THEY PREFER SECTION
-// ===================================
-.prefer-section {
-  padding: 80px 0;
-  background: $bg-white;
-
-  .prefer-header {
+  .banner-stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
-    margin-bottom: 60px;
+    border-right: 1px solid rgba(255, 255, 255, 0.2);
+
+    &:last-child {
+      border-right: none;
+    }
+
+    .stat-big {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85);
+    }
+  }
+}
+
+// ==========================================
+// 4. "EVERYTHING YOU NEED" FEATURE SECTION
+// ==========================================
+.features-section {
+  padding: 96px 0;
+  background-color: $pure-white;
+
+  .features-header {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto 64px auto;
 
     .section-tag {
-      font-size: 11px;
-      font-weight: 800;
-      color: $teal;
-      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 700;
+      color: $brand-primary;
       letter-spacing: 1.5px;
+      text-transform: uppercase;
       display: block;
       margin-bottom: 16px;
     }
 
-    .prefer-title {
-      font-size: 38px;
-      font-weight: 700;
+    .section-title {
+      font-size: 36px;
+      font-weight: 800;
+      color: $text-color;
       letter-spacing: -1px;
-      margin: 0;
-      color: $text-black;
-    }
-  }
-
-  // Two cards side by side
-  .prefer-cards-row {
-    display: grid;
-    grid-template-columns: 5fr 7fr;
-    gap: 24px;
-    margin-bottom: 24px;
-  }
-
-  .prefer-card {
-    background: $bg-light;
-    border-radius: 24px;
-    padding: 48px;
-    border: 1px solid var(--black-alpha-02);
-    transition: transform 0.3s ease;
-
-    &:hover {
-      transform: translateY(-4px);
-    }
-  }
-
-  .stat-card {
-    .stat-value {
-      font-size: 72px;
-      font-weight: 700;
-      color: $teal;
-      letter-spacing: -3px;
-      line-height: 1;
-      margin-bottom: 20px;
+      margin: 0 0 16px 0;
     }
 
-    .stat-label {
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 1.3;
-      margin: 0 0 12px 0;
-      color: $text-black;
-    }
-
-    .stat-desc {
-      font-size: 14px;
-      color: $text-gray;
+    .section-desc {
+      font-size: 16px;
+      color: $text-secondary;
       line-height: 1.6;
       margin: 0;
     }
   }
 
-  .transfer-card {
-    .transfer-title {
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1.3;
-      margin: 0 0 12px 0;
-      color: $text-black;
-    }
-
-    .transfer-desc {
-      font-size: 14px;
-      color: $text-gray;
-      line-height: 1.6;
-      margin: 0 0 32px 0;
-    }
-
-    .transfer-icons-row {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-
-      .t-icon-box {
-        width: 48px;
-        height: 48px;
-        background: var(--card-background);
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        &.active {
-          background: $teal;
-        }
-      }
-
-      .t-arrow {
-        color: var(--slate-300);
-        font-size: 20px;
-      }
-    }
-  }
-
-  // Wide card
-  .wide-card-row {
-    margin-top: 0;
-  }
-
-  .wide-card {
-    background: $bg-light;
-    border-radius: 24px;
-    padding: 48px;
-    display: grid;
-    grid-template-columns: 1fr 1.2fr;
-    gap: 40px;
-    align-items: center;
-    border: 1px solid var(--black-alpha-02);
-    transition: transform 0.3s ease;
-
-    &:hover {
-      transform: translateY(-4px);
-    }
-
-    .wide-title {
-      font-size: 22px;
-      font-weight: 700;
-      margin: 0 0 12px 0;
-      color: $text-black;
-    }
-
-    .wide-desc {
-      font-size: 14px;
-      color: $text-gray;
-      line-height: 1.6;
-      margin: 0;
-    }
-
-    .graph-card {
-      background: var(--card-background);
-      border-radius: 16px;
-      padding: 28px;
-
-      .graph-header {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 8px;
-
-        .graph-label {
-          font-size: 12px;
-          color: $text-gray;
-          font-weight: 500;
-        }
-
-        .graph-period {
-          font-size: 12px;
-          color: $text-gray;
-          font-weight: 500;
-        }
-      }
-
-      .graph-amount {
-        font-size: 28px;
-        font-weight: 700;
-        color: $text-dark;
-        letter-spacing: -1px;
-        margin-bottom: 4px;
-      }
-
-      .graph-change {
-        font-size: 12px;
-        color: $teal;
-        font-weight: 600;
-        margin-bottom: 16px;
-      }
-
-      .graph-visual {
-        margin-top: 8px;
-      }
-    }
-  }
-}
-
-// ===================================
-// DARK STEP SECTION
-// ===================================
-.dark-step-section {
-  background: $dark-bg;
-  color: var(--pure-white);
-  padding: 100px 0;
-
-  .step-tag {
-    font-size: 10px;
-    font-weight: 800;
-    color: color-mix(in srgb, var(--brand-secondary), transparent 20%);
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    display: block;
-    margin-bottom: 20px;
-  }
-
-  .step-heading {
-    font-size: 42px;
-    font-weight: 600;
-    line-height: 1.3;
-    margin: 0 0 60px 0;
-    max-width: 650px;
-    letter-spacing: -1px;
-  }
-
-  .steps-row {
+  .features-grid-3x2 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 24px;
   }
 
-  .step-card-item {
-    background: var(--white-alpha-03);
-    border-radius: 20px;
-    padding: 40px 32px;
-    border: 1px solid var(--white-alpha-06);
-    transition: all 0.3s ease;
-
-    &:hover {
-      background: var(--white-alpha-06);
-      transform: translateY(-4px);
-    }
-
-    .step-num {
-      font-size: 56px;
-      font-weight: 800;
-      line-height: 1;
-      margin-bottom: 28px;
-      background: linear-gradient(135deg, var(--white-alpha-45) 0%, var(--white-alpha-06) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .step-name {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--pure-white);
-      margin: 0 0 14px 0;
-    }
-
-    .step-desc {
-      font-size: 13px;
-      color: var(--text-on-dark-faint);
-      line-height: 1.7;
-      margin: 0;
-    }
-  }
-}
-
-// ===================================
-// INNOVATIVE COMPANIES SECTION
-// ===================================
-.innovative-section {
-  padding: 100px 0;
-
-  .section-tag {
-    font-size: 11px;
-    font-weight: 800;
-    color: $teal;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    display: block;
-    margin-bottom: 20px;
-
-    &.center {
-      text-align: center;
-    }
-  }
-
-  .innovative-title {
-    font-size: 40px;
-    font-weight: 700;
-    text-align: center;
-    margin: 0 0 16px 0;
-    letter-spacing: -1px;
-    color: $text-black;
-  }
-
-  .innovative-intro {
-    font-size: 15px;
-    color: $text-gray;
-    text-align: center;
-    max-width: 520px;
-    margin: 0 auto 60px;
-    line-height: 1.6;
-  }
-
-  .stats-row {
-    display: flex;
-    justify-content: center;
-    gap: 80px;
-  }
-
-  .stat-block {
-    text-align: center;
-
-    .stat-big {
-      font-size: 56px;
-      font-weight: 700;
-      color: $text-dark;
-      letter-spacing: -2px;
-      margin-bottom: 4px;
-    }
-
-    .stat-sub {
-      font-size: 14px;
-      font-weight: 500;
-      color: $text-gray;
-    }
-  }
-}
-
-// ===================================
-// PRICING SECTION (2 cards side-by-side)
-// ===================================
-.pricing-section {
-  padding: 80px 0;
-
-  .pricing-tag {
-    font-size: 11px;
-    font-weight: 800;
-    color: $text-gray;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    display: block;
-    margin-bottom: 32px;
-    opacity: 0.8;
-  }
-
-  .pricing-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-  }
-
-  .pricing-card {
-    background: $bg-card;
-    border-radius: 24px;
+  .feature-card {
+    background-color: $pure-white;
+    border: 1px solid $card-border;
+    border-radius: 16px;
     padding: 32px;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04);
+      border-color: $brand-primary-light;
+    }
+
+    .icon-wrapper {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background-color: $brand-primary-light;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+
+      svg {
+        transition: transform 0.3s ease;
+      }
+    }
+
+    &:hover .icon-wrapper svg {
+      transform: scale(1.1);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: $text-color;
+      margin: 0 0 12px 0;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: $text-secondary;
+      line-height: 1.6;
+      margin: 0;
+    }
+  }
+}
+
+// ==========================================
+// 5. TESTIMONIAL & BOTTOM CTA SPLIT SECTION
+// ==========================================
+.split-cta-testimonial-section {
+  padding: 0 0 96px;
+  background-color: $pure-white;
+
+  .split-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 32px;
+  }
+
+  .split-card {
+    border-radius: 20px;
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
     justify-content: space-between;
-    height: 200px;
-    cursor: pointer;
-    border: 1px solid var(--black-alpha-01);
-    transition: all 0.3s ease;
+    height: 100%;
+    min-height: 320px;
+  }
+
+  // Left card: Testimonial
+  .testimonial-card {
+    background-color: $brand-primary;
+    color: $pure-white;
     position: relative;
     overflow: hidden;
 
-    &:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 16px 40px var(--black-alpha-08);
+    .quote-mark {
+      font-family: Georgia, serif;
+      font-size: 120px;
+      line-height: 1;
+      position: absolute;
+      top: -20px;
+      left: 24px;
+      opacity: 0.15;
+      pointer-events: none;
     }
 
-    .plan-name {
-      font-size: 28px;
-      font-weight: 600;
-      margin: 0;
-      color: $navy;
-      letter-spacing: -0.5px;
-    }
-
-    .plan-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .plan-price {
-      font-size: 18px;
-      font-weight: 600;
-      color: $navy;
-    }
-
-    .plan-arrow {
+    .testimonial-text {
       font-size: 20px;
-      color: $navy;
+      font-weight: 600;
+      line-height: 1.5;
+      margin: 0 0 40px 0;
+      position: relative;
+      z-index: 2;
     }
 
-    // Premium card styling
-    &.premium {
-      background: $premium-teal;
-      color: var(--pure-white);
-
-      // Decorative shape 1
-      &::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: var(--white-alpha-08);
-        clip-path: polygon(0 0, 48% 0, 18% 100%, 0 100%);
-        pointer-events: none;
-      }
-
-      // Decorative shape 2
-      &::after {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: var(--white-alpha-12);
-        clip-path: polygon(62% 0, 78% 0, 63% 35%, 63% 65%, 85% 100%, 65% 100%, 48% 65%, 48% 35%);
-        pointer-events: none;
-      }
-
-      .plan-name,
-      .plan-price,
-      .plan-arrow {
-        color: var(--pure-white);
-        position: relative;
-        z-index: 2;
-      }
-    }
-  }
-}
-
-// ===================================
-// CTA BANNER SECTION
-// ===================================
-.cta-section {
-  padding: 0 0 100px;
-
-  .cta-banner {
-    background: $navy;
-    border-radius: 28px;
-    padding: 72px;
-    color: var(--pure-white);
-
-    .cta-title {
-      font-size: 42px;
-      font-weight: 700;
-      margin: 0 0 20px 0;
-      line-height: 1.2;
-      letter-spacing: -1px;
-    }
-
-    .cta-desc {
-      font-size: 16px;
-      color: var(--white-alpha-65);
-      margin: 0 0 36px 0;
-      max-width: 560px;
-      line-height: 1.6;
-    }
-
-    .cta-buttons {
+    .testimonial-author {
       display: flex;
-      gap: 14px;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      z-index: 2;
+    }
 
-      .btn-cta-primary {
-        background: $teal;
-        color: var(--pure-white);
-        border: none;
-        padding: 14px 32px;
-        border-radius: 10px;
+    .author-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: $brand-secondary;
+      color: $text-color;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .author-info {
+      display: flex;
+      flex-direction: column;
+
+      .author-name {
+        font-size: 15px;
         font-weight: 700;
-        font-size: 14px;
+      }
+
+      .author-details {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.75);
+      }
+    }
+  }
+
+  // Right card: CTA Card
+  .cta-box-card {
+    background-color: $pure-white;
+    border: 1px solid $card-border;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.03);
+
+    .cta-box-title {
+      font-size: 32px;
+      font-weight: 800;
+      color: $text-color;
+      letter-spacing: -0.5px;
+      margin: 0 0 16px 0;
+    }
+
+    .cta-box-desc {
+      font-size: 15px;
+      color: $text-secondary;
+      line-height: 1.6;
+      margin: 0 0 36px 0;
+    }
+
+    .cta-box-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+
+      .btn-cta-box {
+        background-color: $brand-primary;
+        color: $pure-white;
+        border: none;
+        padding: 14px 28px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         cursor: pointer;
-        transition: background 0.2s;
+        transition: background-color 0.2s ease, transform 0.1s ease;
+
+        .arrow {
+          transition: transform 0.2s ease;
+        }
 
         &:hover {
-          background: var(--brand-secondary-dark);
+          background-color: $brand-primary-dark;
+          .arrow {
+            transform: translateX(3px);
+          }
+        }
+
+        &:active {
+          transform: scale(0.98);
         }
       }
 
-      .btn-cta-secondary {
-        background: transparent;
-        color: var(--pure-white);
-        border: 1px solid var(--white-alpha-30);
-        padding: 14px 32px;
-        border-radius: 10px;
-        font-weight: 700;
+      .lnk-cta-box-sales {
         font-size: 14px;
+        font-weight: 600;
+        color: $text-secondary;
         cursor: pointer;
-        transition: all 0.2s;
+        text-decoration: none;
+        transition: color 0.2s ease;
+        margin-left: 28px; // align visually slightly shifted
 
         &:hover {
-          border-color: var(--white-alpha-60);
-          background: var(--white-alpha-03);
+          color: $brand-primary;
         }
       }
     }
   }
 }
 
-// ===================================
-// FOOTER
-// ===================================
+// ==========================================
+// 6. FOOTER
+// ==========================================
 .lp-footer {
-  padding: 72px 0 36px;
-  border-top: 1px solid $bg-card;
+  background-color: $pure-white;
+  border-top: 1px solid $card-border;
+  padding: 80px 0 40px 0;
 
   .footer-grid {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 40px;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 48px;
     margin-bottom: 60px;
   }
 
-  .footer-logo {
+  .footer-brand {
     display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 20px;
-    font-weight: 800;
-    color: $text-black;
-    margin-bottom: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: $brand-primary-dark;
+      margin-bottom: 16px;
+    }
+
+    .brand-subtext {
+      font-size: 13px;
+      color: $text-muted;
+      line-height: 1.5;
+      max-width: 240px;
+      margin: 0;
+    }
   }
 
   .footer-col {
+    display: flex;
+    flex-direction: column;
+
     h5 {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
-      margin: 0 0 20px 0;
+      color: $text-color;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      color: $text-black;
+      margin: 0 0 20px 0;
     }
 
     ul {
       list-style: none;
       padding: 0;
       margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    li {
-      margin-bottom: 12px;
+    li a {
+      font-size: 13px;
+      color: $text-secondary;
+      text-decoration: none;
+      transition: color 0.2s ease;
 
-      a {
-        color: $text-gray;
-        text-decoration: none;
-        font-size: 14px;
-        transition: color 0.2s;
-
-        &:hover {
-          color: $teal;
-        }
+      &:hover {
+        color: $brand-primary;
       }
     }
   }
 
   .footer-bottom {
-    border-top: 1px solid $bg-card;
-    padding-top: 32px;
-    color: var(--slate-400);
-    font-size: 13px;
+    border-top: 1px solid $card-border;
+    padding-top: 24px;
+    font-size: 12px;
+    color: $text-muted;
     text-align: center;
   }
 }
 
-// ===================================
-// HAMBURGER MENU & MOBILE NAV
-// ===================================
+// ==========================================
+// 7. RESPONSIVE DESIGN (MOBILE & TABLET)
+// ==========================================
 .hamburger-btn {
-  display: none; // Hidden on desktop
+  display: none;
   background: none;
   border: none;
   cursor: pointer;
   padding: 8px;
   flex-direction: column;
   gap: 5px;
-  z-index: 110;
+  z-index: 1001;
 
   span {
     display: block;
-    width: 24px;
-    height: 2.5px;
-    background: $text-black;
+    width: 22px;
+    height: 2px;
+    background-color: $text-color;
     border-radius: 2px;
     transition: all 0.3s ease;
   }
@@ -1063,11 +937,9 @@ $border-input: var(--card-border);
     span:nth-child(1) {
       transform: rotate(45deg) translate(5px, 5px);
     }
-
     span:nth-child(2) {
       opacity: 0;
     }
-
     span:nth-child(3) {
       transform: rotate(-45deg) translate(5px, -5px);
     }
@@ -1075,110 +947,121 @@ $border-input: var(--card-border);
 }
 
 .mobile-nav {
-  display: none; // Hidden by default
+  display: none;
+  position: absolute;
+  top: 72px;
+  left: 0;
+  width: 100%;
+  background-color: $pure-white;
+  border-bottom: 1px solid $card-border;
+  padding: 0 24px;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
   flex-direction: column;
-  gap: 0;
   max-height: 0;
   overflow: hidden;
-  transition: max-height 0.4s ease, padding 0.3s ease;
-  padding: 0;
+  transition: max-height 0.3s ease, padding 0.3s ease;
 
   &.open {
-    max-height: 400px;
-    padding: 16px 0 8px;
+    max-height: 360px;
+    padding: 20px 24px 30px;
   }
 
   .mobile-nav-link {
-    display: block;
-    padding: 14px 0;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 500;
-    color: $text-gray;
+    color: $text-secondary;
     text-decoration: none;
-    border-bottom: 1px solid $bg-card;
-    transition: color 0.2s;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--black-alpha-05);
 
-    &:hover {
-      color: $teal;
+    &:last-of-type {
+      border-bottom: none;
     }
   }
 
   .mobile-nav-actions {
     display: flex;
+    flex-direction: column;
     gap: 12px;
-    padding-top: 16px;
+    margin-top: 20px;
 
-    .btn-login,
-    .btn-signup {
-      flex: 1;
+    .btn-signin {
       text-align: center;
-      padding: 12px 16px;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 600;
-      border-radius: 8px;
+      color: $text-secondary;
+      padding: 10px 0;
+      text-decoration: none;
+    }
+
+    .btn-signup {
+      background: $brand-primary;
+      color: $pure-white;
       border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
       cursor: pointer;
     }
-
-    .btn-login {
-      background: $bg-card;
-      color: $text-black;
-    }
-
-    .btn-signup {
-      background: $teal;
-      color: var(--pure-white);
-    }
   }
 }
 
-// ===================================
-// RESPONSIVE — LARGE DESKTOP (>1440px)
-// ===================================
-@media (min-width: 1600px) {
-  .lp-container {
-    max-width: 1540px;
-  }
-
-  .hero-section .hero-title {
-    font-size: 72px;
-  }
-
-  .experience-section .exp-title {
-    font-size: 48px;
-  }
-
-  .prefer-section .stat-card .stat-value {
-    font-size: 80px;
-  }
-
-  .dark-step-section .step-heading {
-    font-size: 48px;
-  }
-
-  .innovative-section .innovative-title {
-    font-size: 46px;
-  }
-}
-
-// ===================================
-// RESPONSIVE — TABLET LANDSCAPE (≤1024px)
-// ===================================
 @media (max-width: 1024px) {
-  .lp-container {
-    padding: 0 24px;
+  .hero-section {
+    padding: 60px 0;
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 56px;
+      text-align: center;
+    }
+    .hero-left {
+      align-items: center;
+    }
+    .hero-title {
+      font-size: 40px;
+    }
+    .hero-actions-row {
+      justify-content: center;
+    }
+    .hero-features-list {
+      justify-content: center;
+    }
   }
 
-  // Header – hide desktop nav, show hamburger
+  .stats-banner-section {
+    .stats-banner-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px 0;
+    }
+    .banner-stat-item {
+      border-right: none;
+      &:nth-child(odd) {
+        border-right: 1px solid rgba(255, 255, 255, 0.2);
+      }
+    }
+  }
+
+  .features-section {
+    .features-grid-3x2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .split-cta-testimonial-section {
+    .split-grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+  }
+}
+
+@media (max-width: 768px) {
   .lp-header {
-    .header-nav {
+    .header-nav, .header-actions {
       display: none;
     }
-
-    .header-actions {
-      display: none;
-    }
-
     .hamburger-btn {
       display: flex;
     }
@@ -1188,628 +1071,60 @@ $border-input: var(--card-border);
     display: flex;
   }
 
-  // Hero
   .hero-section {
-    padding: 40px 0 60px;
-
-    .hero-grid {
-      grid-template-columns: 1fr;
-      gap: 40px;
-    }
-
+    padding: 48px 0;
     .hero-title {
-      font-size: 48px;
-    }
-
-    .hero-desc {
-      max-width: 100%;
-    }
-
-    .hero-email-box {
-      max-width: 100%;
-    }
-
-    .hero-right {
-      justify-content: center;
-    }
-
-    .hero-dashboard-card {
-      width: 100%;
-      max-width: 420px;
-    }
-  }
-
-  // Experience
-  .experience-section {
-    padding: 60px 0;
-
-    .exp-header {
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    .exp-title {
-      font-size: 36px;
-    }
-
-    .features-row {
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-    }
-  }
-
-  // Prefer
-  .prefer-section {
-    padding: 60px 0;
-
-    .prefer-title {
-      font-size: 32px;
-    }
-
-    .prefer-cards-row {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .wide-card {
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-    }
-  }
-
-  // Dark steps
-  .dark-step-section {
-    padding: 80px 0;
-
-    .step-heading {
-      font-size: 34px;
-      max-width: 100%;
-    }
-
-    .steps-row {
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-
-    .step-card-item {
-      padding: 32px 24px;
-    }
-  }
-
-  // Statistics
-  .innovative-section {
-    padding: 80px 0;
-
-    .innovative-title {
       font-size: 34px;
     }
-
-    .stats-row {
-      gap: 48px;
-    }
-
-    .stat-block .stat-big {
-      font-size: 48px;
-    }
-  }
-
-  // Pricing
-  .pricing-section .pricing-row {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  // CTA
-  .cta-section .cta-banner {
-    padding: 56px 40px;
-
-    .cta-title {
-      font-size: 34px;
-    }
-  }
-
-  // Footer
-  .lp-footer .footer-grid {
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-    gap: 24px;
-  }
-}
-
-// ===================================
-// RESPONSIVE — TABLET PORTRAIT (≤768px)
-// ===================================
-@media (max-width: 768px) {
-  .lp-container {
-    padding: 0 20px;
-  }
-
-  // Hero
-  .hero-section {
-    padding: 32px 0 50px;
-
-    .hero-title {
-      font-size: 40px;
-      letter-spacing: -1.5px;
-    }
-
-    .hero-desc {
-      font-size: 15px;
-    }
-
-    .hero-email-box {
-      flex-direction: column;
-
-      .btn-hero-cta {
-        justify-content: center;
-        width: 100%;
+    .browser-mockup {
+      .payment-card {
+        left: -16px;
       }
-    }
-
-    .brand-logos {
-      gap: 20px;
-
-      .brand-name {
-        font-size: 15px;
-      }
-    }
-
-    .hero-dashboard-card {
-      max-width: 360px;
-      padding: 24px;
-    }
-  }
-
-  // Experience
-  .experience-section {
-    padding: 50px 0;
-
-    .exp-title {
-      font-size: 30px;
-    }
-
-    .exp-desc {
-      font-size: 14px;
-    }
-
-    .features-row {
-      grid-template-columns: 1fr;
-      gap: 28px;
-      padding-top: 28px;
-    }
-
-    .feature-name {
-      font-size: 16px;
-    }
-  }
-
-  // Prefer
-  .prefer-section {
-    padding: 50px 0;
-
-    .prefer-header {
-      margin-bottom: 40px;
-    }
-
-    .prefer-title {
-      font-size: 28px;
-    }
-
-    .prefer-cards-row {
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    .prefer-card {
-      padding: 36px 28px;
-    }
-
-    .stat-card .stat-value {
-      font-size: 56px;
-    }
-
-    .wide-card {
-      grid-template-columns: 1fr;
-      padding: 36px 28px;
-      gap: 28px;
-    }
-  }
-
-  // Dark steps
-  .dark-step-section {
-    padding: 60px 0;
-
-    .step-heading {
-      font-size: 28px;
-      margin-bottom: 40px;
-    }
-
-    .steps-row {
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    .step-card-item {
-      padding: 28px 24px;
-
-      .step-num {
-        font-size: 44px;
-        margin-bottom: 20px;
+      .notification-card {
+        right: -16px;
       }
     }
   }
 
-  // Stats
-  .innovative-section {
-    padding: 60px 0;
-
-    .innovative-title {
-      font-size: 28px;
-    }
-
-    .innovative-intro {
-      font-size: 14px;
-      margin-bottom: 40px;
-    }
-
-    .stats-row {
-      flex-direction: row;
+  .stats-banner-section {
+    padding: 36px 0;
+    .stats-banner-grid {
+      grid-template-columns: 1fr;
       gap: 24px;
     }
-
-    .stat-block .stat-big {
-      font-size: 40px;
-    }
-
-    .stat-block .stat-sub {
-      font-size: 12px;
+    .banner-stat-item {
+      border-right: none !important;
     }
   }
 
-  // Pricing
-  .pricing-section {
-    padding: 60px 0;
-
-    .pricing-row {
+  .features-section {
+    padding: 64px 0;
+    .features-header {
+      margin-bottom: 40px;
+      .section-title {
+        font-size: 28px;
+      }
+    }
+    .features-grid-3x2 {
       grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    .pricing-card {
-      height: 180px;
-      padding: 28px;
     }
   }
 
-  // CTA
-  .cta-section .cta-banner {
-    padding: 40px 28px;
-    border-radius: 20px;
-
-    .cta-title {
-      font-size: 28px;
+  .split-cta-testimonial-section {
+    padding-bottom: 64px;
+    .split-card {
+      padding: 32px;
     }
-
-    .cta-desc {
-      font-size: 14px;
-    }
-
-    .cta-buttons {
-      flex-direction: column;
-
-      .btn-cta-primary,
-      .btn-cta-secondary {
-        width: 100%;
-        text-align: center;
-      }
-    }
-  }
-
-  // Footer
-  .lp-footer {
-    padding: 48px 0 28px;
-
-    .footer-grid {
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
-    }
-
-    .footer-brand {
-      grid-column: 1 / -1;
-    }
-
-    .footer-bottom {
-      margin-top: 40px;
-      padding-top: 24px;
-    }
-  }
-}
-
-// ===================================
-// RESPONSIVE — MOBILE (≤480px)
-// ===================================
-@media (max-width: 480px) {
-  .lp-container {
-    padding: 0 16px;
-  }
-
-  .lp-header {
-    padding: 14px 0;
-  }
-
-  // Hero
-  .hero-section {
-    padding: 24px 0 40px;
-
-    .hero-title {
-      font-size: 32px;
-      letter-spacing: -1px;
-
-      br {
-        display: none; // Let text wrap naturally on small screens
-      }
-    }
-
-    .hero-desc {
-      font-size: 14px;
-      margin-bottom: 28px;
-    }
-
-    .hero-email-box {
-      margin-bottom: 32px;
-
-      input {
-        padding: 12px 14px;
-        font-size: 13px;
-      }
-
-      .btn-hero-cta {
-        padding: 12px 20px;
-        font-size: 13px;
-      }
-    }
-
-    .brand-logos {
-      gap: 16px;
-      flex-wrap: wrap;
-
-      .brand-name {
-        font-size: 14px;
-      }
-    }
-
-    .hero-dashboard-card {
-      max-width: 100%;
-      padding: 20px;
-
-      .balance-amount {
-        font-size: 26px;
-      }
-
-      .dashboard-notif {
-        padding: 12px;
-      }
-    }
-  }
-
-  // Section divider
-  .section-divider {
-    margin: 0;
-  }
-
-  // Experience
-  .experience-section {
-    padding: 40px 0;
-
-    .section-tag {
-      font-size: 10px;
-    }
-
-    .exp-title {
+    .cta-box-card .cta-box-title {
       font-size: 26px;
     }
-
-    .features-row {
-      gap: 24px;
-      padding-top: 24px;
-    }
-
-    .feature-item .feature-desc {
-      font-size: 13px;
-    }
   }
 
-  // Prefer
-  .prefer-section {
-    padding: 40px 0;
-
-    .prefer-header {
-      margin-bottom: 32px;
-    }
-
-    .prefer-title {
-      font-size: 24px;
-    }
-
-    .prefer-card {
-      padding: 28px 20px;
-    }
-
-    .stat-card {
-      .stat-value {
-        font-size: 48px;
-        margin-bottom: 16px;
-      }
-
-      .stat-label {
-        font-size: 17px;
-      }
-    }
-
-    .transfer-card {
-      .transfer-title {
-        font-size: 18px;
-      }
-    }
-
-    .wide-card {
-      padding: 28px 20px;
-
-      .wide-title {
-        font-size: 18px;
-      }
-
-      .graph-card {
-        padding: 20px;
-
-        .graph-amount {
-          font-size: 24px;
-        }
-      }
-    }
-  }
-
-  // Dark steps
-  .dark-step-section {
-    padding: 48px 0;
-
-    .step-tag {
-      font-size: 9px;
-    }
-
-    .step-heading {
-      font-size: 24px;
-      margin-bottom: 32px;
-
-      br {
-        display: none;
-      }
-    }
-
-    .step-card-item {
-      padding: 24px 20px;
-
-      .step-num {
-        font-size: 36px;
-        margin-bottom: 16px;
-      }
-
-      .step-name {
-        font-size: 15px;
-      }
-
-      .step-desc {
-        font-size: 12px;
-      }
-    }
-  }
-
-  // Stats
-  .innovative-section {
-    padding: 48px 0;
-
-    .innovative-title {
-      font-size: 24px;
-
-      br {
-        display: none;
-      }
-    }
-
-    .innovative-intro {
-      font-size: 13px;
-      margin-bottom: 32px;
-    }
-
-    .stats-row {
-      flex-direction: column;
-      gap: 28px;
-      align-items: center;
-    }
-
-    .stat-block .stat-big {
-      font-size: 44px;
-    }
-  }
-
-  // Pricing
-  .pricing-section {
-    padding: 48px 0;
-
-    .pricing-tag {
-      font-size: 10px;
-      margin-bottom: 24px;
-    }
-
-    .pricing-card {
-      height: 160px;
-      padding: 24px;
-      border-radius: 20px;
-
-      .plan-name {
-        font-size: 24px;
-      }
-
-      .plan-price {
-        font-size: 16px;
-      }
-    }
-  }
-
-  // CTA
-  .cta-section {
-    padding: 0 0 60px;
-
-    .cta-banner {
-      padding: 32px 20px;
-      border-radius: 16px;
-
-      .cta-title {
-        font-size: 24px;
-
-        br {
-          display: none;
-        }
-      }
-
-      .cta-desc {
-        font-size: 13px;
-        margin-bottom: 28px;
-      }
-
-      .cta-buttons {
-
-        .btn-cta-primary,
-        .btn-cta-secondary {
-          padding: 12px 24px;
-          font-size: 13px;
-        }
-      }
-    }
-  }
-
-  // Footer
   .lp-footer {
-    padding: 40px 0 24px;
-
+    padding: 48px 0 32px 0;
     .footer-grid {
       grid-template-columns: 1fr;
-      gap: 24px;
-    }
-
-    .footer-brand {
-      grid-column: auto;
-    }
-
-    .footer-col h5 {
-      margin-bottom: 12px;
-    }
-
-    .footer-col li {
-      margin-bottom: 8px;
-    }
-
-    .footer-bottom {
-      margin-top: 32px;
-      padding-top: 20px;
-      font-size: 12px;
+      gap: 32px;
     }
   }
 }

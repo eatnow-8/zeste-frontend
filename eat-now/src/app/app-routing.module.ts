@@ -7,7 +7,7 @@ import { ProductConfigComponent } from './features/config/product-config/product
 import { PaymentConfigComponent } from './features/config/payment-config/payment-config.component';
 
 const routes: Routes = [
-  { path: '', loadChildren: () => import('./auth/auth.module').then(m => m.AuthModule), data: { breadcrumb: false } },
+  { path: '', pathMatch: 'full', loadChildren: () => import('./auth/auth.module').then(m => m.AuthModule), data: { breadcrumb: false } },
   {
     path: 'shared',
     loadChildren: () => import('./shared/shared.module').then(m => m.SharedModule),

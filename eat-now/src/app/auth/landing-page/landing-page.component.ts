@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-landing-page',
@@ -8,4 +9,10 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 })
 export class LandingPageComponent {
   mobileMenuOpen = false;
+
+  constructor(private router: Router) {}
+
+  navigateToLogin(): void {
+    this.router.navigate(['/auth/login']);
+  }
 }

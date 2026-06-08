@@ -4,22 +4,25 @@
     <div class="lp-container">
       <div class="header-inner">
         <div class="logo-area">
-          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <svg class="logo-icon" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="28" height="28" rx="6" fill="var(--brand-primary)" />
-            <path d="M8 14L12 18L20 10" stroke="white" stroke-width="2.5" stroke-linecap="round"
-              stroke-linejoin="round" />
+            <path d="M14 6L7 12V21H12V16H16V21H21V12L14 6Z" fill="white" />
+            <rect x="11" y="11" width="6" height="3" rx="0.5" fill="var(--brand-primary)" />
           </svg>
           <span class="logo-text">oneHostel</span>
         </div>
         <nav class="header-nav">
-          <a href="#features" class="nav-item">Features</a>
-          <a href="#why-zeste" class="nav-item">Why oneHostel</a>
+          <a href="#product" class="nav-item">Product</a>
           <a href="#pricing" class="nav-item">Pricing</a>
-          <a href="#contact" class="nav-item">Contact</a>
+          <a href="#for-owners" class="nav-item">For owners</a>
+          <a href="#customers" class="nav-item">Customers</a>
+          <a href="#help" class="nav-item">Help</a>
         </nav>
         <div class="header-actions">
-          <button class="btn-login" [routerLink]="['/auth/login']">Login</button>
-          <button class="btn-signup" [routerLink]="['/auth/login']">Sign Up</button>
+          <a class="btn-signin" (click)="navigateToLogin()">Sign in</a>
+          <button type="button" class="btn-signup" (click)="navigateToLogin()">
+            Start free trial <span class="arrow">→</span>
+          </button>
         </div>
         <!-- Mobile hamburger -->
         <button class="hamburger-btn" (click)="mobileMenuOpen = !mobileMenuOpen" [class.active]="mobileMenuOpen">
@@ -28,13 +31,14 @@
       </div>
       <!-- Mobile nav overlay -->
       <div class="mobile-nav" [class.open]="mobileMenuOpen">
-        <a href="#features" class="mobile-nav-link" (click)="mobileMenuOpen = false">Features</a>
-        <a href="#why-zeste" class="mobile-nav-link" (click)="mobileMenuOpen = false">Why oneHostel</a>
+        <a href="#product" class="mobile-nav-link" (click)="mobileMenuOpen = false">Product</a>
         <a href="#pricing" class="mobile-nav-link" (click)="mobileMenuOpen = false">Pricing</a>
-        <a href="#contact" class="mobile-nav-link" (click)="mobileMenuOpen = false">Contact</a>
+        <a href="#for-owners" class="mobile-nav-link" (click)="mobileMenuOpen = false">For owners</a>
+        <a href="#customers" class="mobile-nav-link" (click)="mobileMenuOpen = false">Customers</a>
+        <a href="#help" class="mobile-nav-link" (click)="mobileMenuOpen = false">Help</a>
         <div class="mobile-nav-actions">
-          <button class="btn-login" [routerLink]="['/auth/login']">Login</button>
-          <button class="btn-signup" [routerLink]="['/auth/login']">Sign Up</button>
+          <a class="btn-signin" (click)="navigateToLogin(); mobileMenuOpen = false">Sign in</a>
+          <button type="button" class="btn-signup" (click)="navigateToLogin(); mobileMenuOpen = false">Start free trial</button>
         </div>
       </div>
     </div>
@@ -45,208 +49,130 @@
     <section class="hero-section">
       <div class="lp-container">
         <div class="hero-grid">
+          <!-- HERO LEFT -->
           <div class="hero-left">
-            <h1 class="hero-title">Manage hostels<br>effortlessly, grow<br>your business.</h1>
-            <p class="hero-desc">The all-in-one hostel management platform — tenant onboarding, rent collection,
-              inventory tracking, and operations management in a single powerful dashboard.</p>
+            <div class="trust-badge">
+              <span class="badge-dot"></span>
+              Trusted by 430+ hostels across India
+            </div>
+            <h1 class="hero-title">
+              Run your hostel like<br>a <span class="highlight">five–star hotel<span class="underline"></span></span>.
+            </h1>
+            <p class="hero-desc">
+              One platform for rent, mess, complaints, inventory & staff. Built for student PGs and working-professional hostels in India.
+            </p>
 
-            <div class="hero-email-box">
-              <input type="email" placeholder="Your business email" />
-              <button class="btn-hero-cta">
-                Get Started
-                <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                  <path d="M4.16666 10H15.8333M15.8333 10L10 4.16666M15.8333 10L10 15.8333" stroke="white"
-                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
+            <div class="hero-actions-row">
+              <button class="btn-hero-primary" (click)="navigateToLogin()">
+                Start 14-day free trial <span class="arrow">→</span>
+              </button>
+              <button class="btn-hero-secondary">
+                <span class="play-btn-circle">
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3.5 2.5V7.5L7.5 5L3.5 2.5Z" fill="var(--brand-primary)" />
+                  </svg>
+                </span>
+                Watch demo (2 min)
               </button>
             </div>
 
-            <div class="brand-logos">
-              <span class="brand-name">Hostels</span>
-              <span class="brand-name">PG Homes</span>
-              <span class="brand-name">Co-living</span>
+            <div class="hero-features-list">
+              <div class="feature-tick">
+                <span class="tick-icon">✓</span>
+                No credit card
+              </div>
+              <div class="feature-tick">
+                <span class="tick-icon">✓</span>
+                Migrate from spreadsheets in 1 day
+              </div>
+              <div class="feature-tick">
+                <span class="tick-icon">✓</span>
+                All languages support
+              </div>
             </div>
           </div>
 
+          <!-- HERO RIGHT (Browser Mockup + Overlays) -->
           <div class="hero-right">
-            <div class="hero-dashboard-card">
-              <!-- Top floating notification -->
-              <div class="dashboard-notif">
-                <div class="notif-icon">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <circle cx="8" cy="8" r="7" stroke="var(--brand-secondary)" stroke-width="1.5" />
-                    <path d="M5 8L7 10L11 6" stroke="var(--brand-secondary)" stroke-width="1.5" stroke-linecap="round"
-                      stroke-linejoin="round" />
-                  </svg>
-                </div>
-                <div class="notif-text">
-                  <span class="notif-title">Room 204</span>
-                  <span class="notif-sub">Rent payment received</span>
-                </div>
-                <div class="notif-badges">
-                  <span class="badge-dot green"></span>
-                  <span class="badge-dot"></span>
+            <div class="browser-mockup">
+              <!-- Window control header -->
+              <div class="browser-header">
+                <div class="control-dots">
+                  <span class="dot red"></span>
+                  <span class="dot yellow"></span>
+                  <span class="dot green"></span>
                 </div>
               </div>
-
-              <!-- Balance area -->
-              <div class="dashboard-balance">
-                <div class="balance-label">
-                  <span class="bal-title">Monthly Revenue</span>
-                  <span class="bal-badge">+18%</span>
+              
+              <!-- Content -->
+              <div class="browser-content">
+                <div class="metric-top-row">
+                  <div class="metric-info">
+                    <span class="metric-label">Rent collected · Apr</span>
+                    <span class="metric-value">₹4,82,500</span>
+                  </div>
+                  <div class="metric-badge">
+                    <span class="dot"></span>
+                    +18% MoM
+                  </div>
                 </div>
-                <div class="balance-amount">₹12,45,600</div>
-                <div class="visa-card-mini">
-                  <div class="visa-chip"></div>
-                  <span class="visa-text">96% Occupied</span>
-                </div>
-              </div>
 
-              <!-- Bottom icons -->
-              <div class="dashboard-actions">
-                <div class="action-dot"></div>
-                <div class="action-dot"></div>
-                <div class="action-dot"></div>
-              </div>
-              <button class="dashboard-pay-btn">Collect Rent</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- DIVIDER LINE -->
-    <div class="section-divider">
-      <div class="lp-container">
-        <hr class="divider-line" />
-      </div>
-    </div>
-
-    <!-- EXPERIENCE / FEATURES SECTION -->
-    <section id="features" class="experience-section">
-      <div class="lp-container">
-        <div class="exp-header">
-          <div class="exp-left">
-            <span class="section-tag">ALL-IN-ONE PLATFORM</span>
-            <h2 class="exp-title">Everything you need<br>to run your hostel.</h2>
-          </div>
-          <div class="exp-right">
-            <p class="exp-desc">From tenant onboarding to inventory management and rent collection — oneHostel brings all
-              your hostel operations into one intelligent dashboard.</p>
-          </div>
-        </div>
-
-        <div class="features-row">
-          <div class="feature-item">
-            <div class="feature-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path d="M16 21V5C16 3.89543 15.1046 3 14 3H10C8.89543 3 8 3.89543 8 5V21" stroke="var(--brand-primary)"
-                  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M4 21V10C4 8.89543 4.89543 8 6 8H8" stroke="var(--brand-primary)" stroke-width="1.5" stroke-linecap="round"
-                  stroke-linejoin="round" />
-                <path d="M20 21V10C20 8.89543 19.1046 8 18 8H16" stroke="var(--brand-primary)" stroke-width="1.5"
-                  stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M2 21H22" stroke="var(--brand-primary)" stroke-width="1.5" stroke-linecap="round" />
-              </svg>
-            </div>
-            <h3 class="feature-name">Tenant management</h3>
-            <p class="feature-desc">Digital onboarding, KYC document collection, room allocation, and complete resident
-              lifecycle management from check-in to check-out.</p>
-          </div>
-          <div class="feature-item">
-            <div class="feature-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <rect x="2" y="5" width="20" height="14" rx="2" stroke="var(--brand-primary)" stroke-width="1.5" />
-                <path d="M2 10H22" stroke="var(--brand-primary)" stroke-width="1.5" />
-                <path d="M6 15H10" stroke="var(--brand-primary)" stroke-width="1.5" stroke-linecap="round" />
-              </svg>
-            </div>
-            <h3 class="feature-name">Rent & payments</h3>
-            <p class="feature-desc">Automated rent collection with reminders, expense tracking, subscription billing,
-              and complete financial reporting — all in real-time.</p>
-          </div>
-          <div class="feature-item">
-            <div class="feature-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path d="M20 12V22H4V12" stroke="var(--brand-primary)" stroke-width="1.5" stroke-linecap="round"
-                  stroke-linejoin="round" />
-                <path d="M22 7H2V12H22V7Z" stroke="var(--brand-primary)" stroke-width="1.5" stroke-linecap="round"
-                  stroke-linejoin="round" />
-                <path d="M12 22V7" stroke="var(--brand-primary)" stroke-width="1.5" stroke-linecap="round" />
-              </svg>
-            </div>
-            <h3 class="feature-name">Inventory tracking</h3>
-            <p class="feature-desc">Track every asset from furniture to daily consumables. Purchase orders, supplier
-              management, stock movements, and automated low-stock alerts.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- WHY THEY PREFER SECTION -->
-    <section id="why-zeste" class="prefer-section">
-      <div class="lp-container">
-        <div class="prefer-header">
-          <span class="section-tag">WHY oneHostel</span>
-          <h2 class="prefer-title">Why hostels prefer oneHostel</h2>
-        </div>
-
-        <div class="prefer-cards-row">
-          <div class="prefer-card stat-card">
-            <div class="stat-value">500+</div>
-            <h3 class="stat-label">Hostels already running on oneHostel</h3>
-            <p class="stat-desc">Join the growing network of PG and hostel operators who trust oneHostel for their daily
-              operations across India.</p>
-          </div>
-          <div class="prefer-card transfer-card">
-            <h3 class="transfer-title">Instant occupancy insights & real-time dashboards</h3>
-            <p class="transfer-desc">Track room availability, booking status, payment analytics, and revenue trends
-              across all your branches from one screen.</p>
-            <div class="transfer-icons-row">
-              <div class="t-icon-box active">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                  <path d="M10 2L2 6V14L10 18L18 14V6L10 2Z" fill="white" />
-                </svg>
-              </div>
-              <div class="t-arrow">→</div>
-              <div class="t-icon-box">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                  <circle cx="10" cy="10" r="8" stroke="var(--brand-primary)" stroke-width="1.5" />
-                  <path d="M7 10H13M10 7V13" stroke="var(--brand-primary)" stroke-width="1.5" stroke-linecap="round" />
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Wide card row -->
-        <div class="wide-card-row">
-          <div class="wide-card">
-            <div class="wide-text-side">
-              <h3 class="wide-title">Zero inventory guesswork</h3>
-              <p class="wide-desc">Automatically track consumable usage, furniture condition, and stock levels. Get
-                smart alerts before supplies run out — no more manual spreadsheet tracking.</p>
-            </div>
-            <div class="wide-graph-side">
-              <div class="graph-card">
-                <div class="graph-header">
-                  <span class="graph-label">Occupancy</span>
-                  <span class="graph-period">January ▼</span>
-                </div>
-                <div class="graph-amount">96.4%</div>
-                <div class="graph-change">↑ 12% vs last quarter</div>
-                <div class="graph-visual">
-                  <svg width="100%" height="80" viewBox="0 0 400 80" preserveAspectRatio="none">
+                <!-- Custom inline SVG Chart -->
+                <div class="chart-container">
+                  <svg class="trend-chart" viewBox="0 0 320 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
                     <defs>
-                      <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="var(--brand-secondary)" stop-opacity="0.3" />
-                        <stop offset="100%" stop-color="var(--brand-secondary)" stop-opacity="0.02" />
+                      <linearGradient id="chart-grad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="var(--oh-success)" stop-opacity="0.15" />
+                        <stop offset="100%" stop-color="var(--oh-success)" stop-opacity="0.0" />
                       </linearGradient>
                     </defs>
-                    <path d="M0,70 Q50,65 80,55 T160,40 T240,30 T320,15 T400,5 L400,80 L0,80 Z"
-                      fill="url(#chartGrad)" />
-                    <path d="M0,70 Q50,65 80,55 T160,40 T240,30 T320,15 T400,5" fill="none" stroke="var(--brand-secondary)"
-                      stroke-width="2.5" />
+                    <path d="M 0 95 C 40 90, 60 75, 80 80 C 100 85, 120 70, 140 65 C 160 60, 180 50, 200 55 C 220 60, 240 40, 260 42 C 280 44, 300 25, 320 20 L 320 120 L 0 120 Z" fill="url(#chart-grad)" />
+                    <path d="M 0 95 C 40 90, 60 75, 80 80 C 100 85, 120 70, 140 65 C 160 60, 180 50, 200 55 C 220 60, 240 40, 260 42 C 280 44, 300 25, 320 20" stroke="var(--oh-success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+
+                <!-- Bottom 3-column stats -->
+                <div class="metrics-grid">
+                  <div class="grid-card">
+                    <span class="card-label">Occupancy</span>
+                    <span class="card-value brand-color">94%</span>
+                  </div>
+                  <div class="grid-card">
+                    <span class="card-label">On-time</span>
+                    <span class="card-value success-color">97%</span>
+                  </div>
+                  <div class="grid-card">
+                    <span class="card-label">Complaints</span>
+                    <span class="card-value warning-color">3 open</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Top-right Overlay Notification Card -->
+              <div class="overlay-card notification-card">
+                <div class="notif-icon-circle">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 1.5C5.24 1.5 3 3.74 3 6.5V10.5L1.5 12V13H14.5V12L13 10.5V6.5C13 3.74 10.76 1.5 8 1.5Z" fill="var(--oh-warning)" />
+                    <path d="M8 16C9.1 16 10 15.1 10 14H6C6 15.1 6.9 16 8 16Z" fill="var(--oh-warning)" />
+                  </svg>
+                </div>
+                <div class="notif-content">
+                  <div class="notif-title">Mess menu published</div>
+                  <div class="notif-desc">Paneer butter masala - Wed dinner</div>
+                </div>
+              </div>
+
+              <!-- Bottom-left Overlay Payment Card -->
+              <div class="overlay-card payment-card">
+                <div class="avatar-circle">SK</div>
+                <div class="payment-info">
+                  <div class="payment-title">Surya Kumar · 204</div>
+                  <div class="payment-desc">Rent ₹12,500 paid</div>
+                </div>
+                <div class="verified-badge">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="9" cy="9" r="8" fill="var(--oh-success-100)" />
+                    <path d="M6 9L8 11L12 7" stroke="var(--oh-success)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </div>
               </div>
@@ -256,91 +182,162 @@
       </div>
     </section>
 
-    <!-- DARK STEP SECTION -->
-    <section class="dark-step-section">
+    <!-- GREEN STATISTICS BANNER -->
+    <section class="stats-banner-section">
       <div class="lp-container">
-        <span class="step-tag">HOW IT WORKS</span>
-        <h2 class="step-heading">Get your hostel running on<br>oneHostel in three simple steps.</h2>
-        <div class="steps-row">
-          <div class="step-card-item">
-            <div class="step-num">1</div>
-            <h3 class="step-name">Onboard your hostel</h3>
-            <p class="step-desc">Register your property in minutes — add owner details, hostel info, rooms, beds and
-              upload documents. Our guided wizard makes it effortless.</p>
+        <div class="stats-banner-grid">
+          <div class="banner-stat-item">
+            <span class="stat-big">12,400+</span>
+            <span class="stat-label">beds managed</span>
           </div>
-          <div class="step-card-item">
-            <div class="step-num">2</div>
-            <h3 class="step-name">Add tenants & staff</h3>
-            <p class="step-desc">Onboard residents with digital KYC, assign rooms, set rent schedules. Add your staff
-              with role-based access to manage day-to-day operations.</p>
+          <div class="banner-stat-item">
+            <span class="stat-big">₹8.2 Cr</span>
+            <span class="stat-label">rent collected / mo</span>
           </div>
-          <div class="step-card-item">
-            <div class="step-num">3</div>
-            <h3 class="step-name">Automate & scale</h3>
-            <p class="step-desc">Let oneHostel handle rent reminders, maintenance tracking, inventory alerts, and financial
-              reports while you focus on growing your portfolio.</p>
+          <div class="banner-stat-item">
+            <span class="stat-big">97.4%</span>
+            <span class="stat-label">on-time payment rate</span>
+          </div>
+          <div class="banner-stat-item">
+            <span class="stat-big">430+</span>
+            <span class="stat-label">hostels onboarded</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- STATS SECTION -->
-    <section class="innovative-section">
+    <!-- FEATURES LIST SECTION -->
+    <section id="product" class="features-section">
       <div class="lp-container">
-        <span class="section-tag center">TRUSTED BY OPERATORS</span>
-        <h2 class="innovative-title">We've helped hostel<br>businesses scale faster</h2>
-        <p class="innovative-intro">Hundreds of PG homes and hostels across all sizes have streamlined their operations
-          and grown revenue with oneHostel.</p>
-        <div class="stats-row">
-          <div class="stat-block">
-            <div class="stat-big">92%</div>
-            <div class="stat-sub">Rent collected on time</div>
+        <div class="features-header">
+          <span class="section-tag">EVERYTHING YOU NEED</span>
+          <h2 class="section-title">One login. Every workflow.</h2>
+          <p class="section-desc">
+            Stop stitching together WhatsApp, Excel, and Tally. OneHostel covers the entire hostel operating loop.
+          </p>
+        </div>
+
+        <div class="features-grid-3x2">
+          <!-- CARD 1 -->
+          <div class="feature-card">
+            <div class="icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15.8333 4.16666H4.16666C3.24583 4.16666 2.5 4.91249 2.5 5.83333V14.1667C2.5 15.0875 3.24583 15.8333 4.16666 15.8333H15.8333C16.7542 15.8333 17.5 15.0875 17.5 14.1667V5.83333C17.5 4.91249 16.7542 4.16666 15.8333 4.16666ZM15.8333 14.1667H4.16666V5.83333H15.8333V14.1667Z" fill="var(--brand-primary)" />
+                <path d="M5.83334 7.5H14.1667V9.16667H5.83334V7.5Z" fill="var(--brand-primary)" />
+                <path d="M5.83334 10.8333H10.8333V12.5H5.83334V10.8333Z" fill="var(--brand-primary)" />
+              </svg>
+            </div>
+            <h3 class="card-title">Multi-hostel management</h3>
+            <p class="card-desc">
+              Run 1 or 50 properties from one console. Per-outlet roles, menus, and payments.
+            </p>
           </div>
-          <div class="stat-block">
-            <div class="stat-big">50K+</div>
-            <div class="stat-sub">Tenants managed</div>
+
+          <!-- CARD 2 -->
+          <div class="feature-card">
+            <div class="icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16.6667 3.33334H3.33333C2.41 3.33334 1.66667 4.07667 1.66667 5V15C1.66667 15.9233 2.41 16.6667 3.33333 16.6667H16.6667C17.59 16.6667 18.3333 15.9233 18.3333 15V5C18.3333 4.07667 17.59 3.33334 16.6667 3.33334ZM16.6667 15H3.33333V8.33334H16.6667V15ZM16.6667 5.83334H3.33333V5H16.6667V5.83334Z" fill="var(--brand-primary)" />
+              </svg>
+            </div>
+            <h3 class="card-title">Rent collection on autopilot</h3>
+            <p class="card-desc">
+              UPI, cards, NEFT — auto-reconciled. Monthly ledger generated for every tenant.
+            </p>
           </div>
-          <div class="stat-block">
-            <div class="stat-big">3x</div>
-            <div class="stat-sub">Faster onboarding</div>
+
+          <!-- CARD 3 -->
+          <div class="feature-card">
+            <div class="icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="12" r="10" stroke="var(--brand-primary)" stroke-width="2" />
+                <circle cx="12" cy="12" r="5" fill="var(--brand-primary)" opacity="0.3" />
+                <circle cx="12" cy="12" r="3" fill="var(--brand-primary)" />
+              </svg>
+            </div>
+            <h3 class="card-title">Mess & menu planner</h3>
+            <p class="card-desc">
+              Veg / non-veg / egg cycles, attendance, and waste tracking. Tenants RSVP from the app.
+            </p>
+          </div>
+
+          <!-- CARD 4 -->
+          <div class="feature-card">
+            <div class="icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 1.66666L2.5 5.83333L10 10L17.5 5.83333L10 1.66666Z" stroke="var(--brand-primary)" stroke-width="1.6" stroke-linejoin="round" />
+                <path d="M2.5 10L10 14.1667L17.5 10" stroke="var(--brand-primary)" stroke-width="1.6" stroke-linejoin="round" />
+                <path d="M2.5 14.1667L10 18.3333L17.5 14.1667" stroke="var(--brand-primary)" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3 class="card-title">Inventory & purchase orders</h3>
+            <p class="card-desc">
+              Stock thresholds, supplier catalog, PO lifecycle — never run out of dal again.
+            </p>
+          </div>
+
+          <!-- CARD 5 -->
+          <div class="feature-card">
+            <div class="icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16.6667 10.8333C17.5834 10.8333 18.3334 10.0833 18.3334 9.16666C18.3334 8.24999 17.5834 7.49999 16.6667 7.49999C15.75 7.49999 15 8.24999 15 9.16666C15 10.0833 15.75 10.8333 16.6667 10.8333Z" fill="var(--brand-primary)" />
+                <path d="M11.6667 15L12.5 18.3333H8.33334L9.16667 15H11.6667Z" fill="var(--brand-primary)" />
+                <path d="M13.3334 9.16667C13.3334 6.30834 11.4584 3.90834 8.75003 3.325V1.66667H6.25003V3.325C3.5417 3.90834 1.6667 6.30834 1.6667 9.16667V14.1667H13.3334V9.16667ZM3.33337 12.5V9.16667C3.33337 7.325 4.82503 5.83334 6.6667 5.83334C8.50837 5.83334 10 7.325 10 9.16667V12.5H3.33337Z" fill="var(--brand-primary)" />
+              </svg>
+            </div>
+            <h3 class="card-title">Announcements & complaints</h3>
+            <p class="card-desc">
+              Push to a floor, a hostel, or all. SLA-tracked complaint resolution with photo proof.
+            </p>
+          </div>
+
+          <!-- CARD 6 -->
+          <div class="feature-card">
+            <div class="icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 2.5L3.33333 5.5V10C3.33333 14.125 6.18333 17.95 10 18.9167C13.8167 17.95 16.6667 14.125 16.6667 10V5.5L10 2.5ZM10 10.75H15C14.5417 13.8167 12.55 16.4833 10 17.2917V10.75H5V6.625L10 4.375V10.75Z" fill="var(--brand-primary)" />
+              </svg>
+            </div>
+            <h3 class="card-title">UAM & granular permissions</h3>
+            <p class="card-desc">
+              Owner, manager, warden, accountant, cook — every action gated by role.
+            </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- PRICING / SUBSCRIPTION SECTION -->
-    <section id="pricing" class="pricing-section">
+    <!-- TESTIMONIAL & BOTTOM CTA SPLIT SECTION -->
+    <section class="split-cta-testimonial-section">
       <div class="lp-container">
-        <span class="pricing-tag">CHOOSE YOUR PLAN:</span>
-        <div class="pricing-row">
-          <div class="pricing-card">
-            <h4 class="plan-name">Starter</h4>
-            <div class="plan-footer">
-              <span class="plan-price">₹999/month</span>
-              <span class="plan-arrow">↗</span>
+        <div class="split-grid">
+          <!-- LEFT CARD: Testimonial -->
+          <div class="split-card testimonial-card">
+            <div class="quote-mark">“</div>
+            <blockquote class="testimonial-text">
+              We replaced four spreadsheets, two WhatsApp groups, and a register full of pen-marks. Rent collection went from a 3-day job to 20 minutes.
+            </blockquote>
+            <div class="testimonial-author">
+              <div class="author-avatar">VR</div>
+              <div class="author-info">
+                <div class="author-name">Venkateswararao</div>
+                <div class="author-details">Owner · Kanakavalli Hostels (4 properties, Hyderabad)</div>
+              </div>
             </div>
           </div>
-          <div class="pricing-card premium">
-            <h4 class="plan-name">Enterprise</h4>
-            <div class="plan-footer">
-              <span class="plan-price">₹2,999/month</span>
-              <span class="plan-arrow">↗</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- CTA BANNER SECTION -->
-    <section id="contact" class="cta-section">
-      <div class="lp-container">
-        <div class="cta-banner">
-          <h2 class="cta-title">Ready to modernize your<br>hostel management?</h2>
-          <p class="cta-desc">Join 500+ hostel operators using oneHostel to automate rent collection, manage tenants, track
-            inventory, and grow their business — all from one platform.</p>
-          <div class="cta-buttons">
-            <button class="btn-cta-primary" [routerLink]="['/auth/login']">Start Free Trial</button>
-            <button class="btn-cta-secondary">Schedule a Demo</button>
+          <!-- RIGHT CARD: CTA -->
+          <div class="split-card cta-box-card">
+            <h3 class="cta-box-title">Ready to ditch the register?</h3>
+            <p class="cta-box-desc">
+              Migrate your existing tenant list, rent schedule, and staff in under a day. White-glove onboarding included.
+            </p>
+            <div class="cta-box-actions">
+              <button class="btn-cta-box" (click)="navigateToLogin()">
+                Start free trial <span class="arrow">→</span>
+              </button>
+              <a class="lnk-cta-box-sales">Talk to sales</a>
+            </div>
           </div>
         </div>
       </div>
@@ -353,38 +350,37 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <div class="footer-logo">
-            <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+            <svg class="logo-icon" width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect width="28" height="28" rx="6" fill="var(--brand-primary)" />
-              <path d="M8 14L12 18L20 10" stroke="white" stroke-width="2.5" stroke-linecap="round"
-                stroke-linejoin="round" />
+              <path d="M14 6L7 12V21H12V16H16V21H21V12L14 6Z" fill="white" />
+              <rect x="11" y="11" width="6" height="3" rx="0.5" fill="var(--brand-primary)" />
             </svg>
             <span>oneHostel</span>
           </div>
+          <p class="brand-subtext">The operating system for student PGs and co-living hostels in India.</p>
         </div>
         <div class="footer-col">
-          <h5>Platform</h5>
+          <h5>Product</h5>
           <ul>
-            <li><a href="#">Tenant Management</a></li>
-            <li><a href="#">Rent & Payments</a></li>
-            <li><a href="#">Inventory</a></li>
-            <li><a href="#">Maintenance</a></li>
+            <li><a href="#product">Features</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#customers">Customers</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h5>Company</h5>
           <ul>
             <li><a href="#">About Us</a></li>
+            <li><a href="#">Contact Support</a></li>
             <li><a href="#">Careers</a></li>
-            <li><a href="#">Contact</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h5>Resources</h5>
           <ul>
-            <li><a href="#">Blog</a></li>
             <li><a href="#">Help Center</a></li>
-            <li><a href="#">API Docs</a></li>
             <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
           </ul>
         </div>
       </div>
