@@ -35,16 +35,16 @@
           <label class="field-label required">Vendor Name</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-icon matPrefix>store</mat-icon>
-            <input matInput [(ngModel)]="vendor.name" name="name" #name="ngModel" required minlength="3"
+            <input matInput [(ngModel)]="vendor.vendorName" name="vendorName" #vendorName="ngModel" required minlength="3"
               maxlength="100" [pattern]="validationPatterns.NAME.BUSINESS_NAME"
               placeholder="e.g. Reliance Fresh, Big Basket" />
-            <mat-error *ngIf="name.errors?.['required']">
+            <mat-error *ngIf="vendorName.errors?.['required']">
               {{ errorMessages.REQUIRED.NAME }}
             </mat-error>
-            <mat-error *ngIf="name.errors?.['minlength']">
+            <mat-error *ngIf="vendorName.errors?.['minlength']">
               {{ errorMessages.LENGTH.MIN_NAME }}
             </mat-error>
-            <mat-error *ngIf="name.errors?.['pattern']">
+            <mat-error *ngIf="vendorName.errors?.['pattern']">
               Invalid business name format
             </mat-error>
           </mat-form-field>
@@ -52,16 +52,19 @@
 
         <!-- Contact Person -->
         <div class="col-12 col-md-6">
-          <label class="field-label">Contact Person</label>
+          <label class="field-label required">Contact Person</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-icon matPrefix>person</mat-icon>
-            <input matInput [(ngModel)]="vendor.contactPerson" name="contactPerson" #contactPerson="ngModel"
-              minlength="3" maxlength="50" [pattern]="validationPatterns.NAME.FULL_NAME"
+            <input matInput [(ngModel)]="vendor.contactName" name="contactName" #contactName="ngModel"
+              required minlength="3" maxlength="50" [pattern]="validationPatterns.NAME.FULL_NAME"
               placeholder="e.g. Mr. Rajesh" />
-            <mat-error *ngIf="contactPerson.errors?.['minlength']">
+            <mat-error *ngIf="contactName.errors?.['required']">
+              Contact person is required
+            </mat-error>
+            <mat-error *ngIf="contactName.errors?.['minlength']">
               {{ errorMessages.LENGTH.MIN_NAME }}
             </mat-error>
-            <mat-error *ngIf="contactPerson.errors?.['pattern']">
+            <mat-error *ngIf="contactName.errors?.['pattern']">
               Only letters and spaces allowed
             </mat-error>
           </mat-form-field>
@@ -85,11 +88,14 @@
 
         <!-- Email -->
         <div class="col-12 col-md-6">
-          <label class="field-label">Email</label>
+          <label class="field-label required">Email</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-icon matPrefix>email</mat-icon>
             <input matInput type="email" [(ngModel)]="vendor.email" name="email" #email="ngModel"
-              [pattern]="validationPatterns.EMAIL.STANDARD" placeholder="vendor@example.com" />
+              required [pattern]="validationPatterns.EMAIL.STANDARD" placeholder="vendor@example.com" />
+            <mat-error *ngIf="email.errors?.['required']">
+              Email is required
+            </mat-error>
             <mat-error *ngIf="email.errors?.['pattern']">
               {{ errorMessages.FORMAT.EMAIL }}
             </mat-error>
@@ -110,12 +116,75 @@
 
         <!-- Address -->
         <div class="col-12">
-          <label class="field-label">Address</label>
+          <label class="field-label required">Address</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-icon matPrefix>location_on</mat-icon>
-            <textarea matInput rows="3" [(ngModel)]="vendor.address" name="address" maxlength="200"
-              placeholder="Full shop address..."></textarea>
+            <textarea matInput rows="3" [(ngModel)]="vendor.address" name="address" #address="ngModel"
+              required maxlength="200" placeholder="Full shop address..."></textarea>
+            <mat-error *ngIf="address.errors?.['required']">
+              Address is required
+            </mat-error>
           </mat-form-field>
+        </div>
+
+        <!-- Inventory Mappings Section -->
+        <div class="col-12 mt-5">
+          <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
+            <div class="d-flex align-items-center gap-2">
+              <div class="mapping-icon-shell">
+                <i class="bi bi-diagram-3 f-18"></i>
+              </div>
+              <div>
+                <p class="f-16-m mb-0 text-dark">Inventory Mappings</p>
+                <small class="text-muted f-12-r">Item and warehouse assignments</small>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline-primary btn-sm btn-add-mapping" (click)="addMapping()">
+              <i class="bi bi-plus-lg"></i> Add Mapping
+            </button>
+          </div>
+
+          <!-- Mappings Row Container -->
+          <div *ngIf="vendor.mappings && vendor.mappings.length > 0; else noMappings" class="mappings-container">
+            <div *ngFor="let mapping of vendor.mappings; let idx = index" class="row g-3 align-items-center mb-2 mapping-item-row">
+              <!-- Available Item Select -->
+              <div class="col-12 col-md-5">
+                <label class="field-label required">Available Item</label>
+                <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                  <mat-select [(ngModel)]="mapping.itemId" name="itemId_{{idx}}" required placeholder="Select Item">
+                    <mat-option *ngFor="let item of items" [value]="item.id">
+                      {{ item.label }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <!-- Dispatch Warehouse Select -->
+              <div class="col-12 col-md-6">
+                <label class="field-label required">Dispatch Warehouse</label>
+                <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                  <mat-select [(ngModel)]="mapping.warehouseId" name="warehouseId_{{idx}}" required placeholder="Select Warehouse">
+                    <mat-option *ngFor="let w of warehouses" [value]="w.id">
+                      {{ w.label }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <!-- Remove Button -->
+              <div class="col-12 col-md-1 d-flex align-items-center justify-content-center pt-3">
+                <button type="button" class="action-icon-btn delete-btn" (click)="removeMapping(idx)" title="Remove mapping">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #noMappings>
+            <div class="text-center py-3 border rounded border-dashed text-muted f-14-r">
+              No inventory mappings added yet. Click "Add Mapping" to assign items and warehouses to this vendor.
+            </div>
+          </ng-template>
         </div>
 
         <!-- Active -->
@@ -128,18 +197,18 @@
     </form>
 
     <!-- Preview -->
-    <div class="preview-card mt-5" *ngIf="vendor.name">
+    <div class="preview-card mt-5" *ngIf="vendor.vendorName">
       <div class="card-header">
         <i class="bi bi-building"></i>
         Vendor Preview
       </div>
       <div class="card-body">
         <div class="info-row">
-          <strong>{{ vendor.name }}</strong>
+          <strong>{{ vendor.vendorName }}</strong>
         </div>
-        <div class="info-row" *ngIf="vendor.contactPerson">
+        <div class="info-row" *ngIf="vendor.contactName">
           <i class="bi bi-person"></i>
-          {{ vendor.contactPerson }}
+          {{ vendor.contactName }}
         </div>
         <div class="info-row" *ngIf="vendor.phone">
           <i class="bi bi-telephone"></i>

@@ -247,4 +247,14 @@ export enum APIPath {
     INV_VENDOR_INQUIRY = "/api/v1/inv/vendor/inquiry",
     INV_VENDOR_SEARCH = "/api/v1/inv/vendor/search",
     INV_VENDOR_DELETE = "/api/v1/inv/vendor/delete",
+
+    // VENDOR MAPPING
+    INV_VENDOR_MAPPING_SEARCH = "/api/v1/inv/vendor-mapping/search",
+
+    // VENDOR DASHBOARD
+    VENDOR_DASHBOARD_SUMMARY = "/api/v1/inv/vendor-dashboard/summary",
+    VENDOR_DASHBOARD_RECENT_ORDERS = "/api/v1/inv/vendor-dashboard/recent-orders",
+    VENDOR_DASHBOARD_STATUS_BREAKDOWN = "/api/v1/inv/vendor-dashboard/status-breakdown",
+    VENDOR_DASHBOARD_PARTIAL_ORDERS = "/api/v1/inv/vendor-dashboard/partial-orders",
+    VENDOR_DASHBOARD_ITEM_MAPPINGS = "/api/v1/inv/vendor-dashboard/item-mappings",
 }

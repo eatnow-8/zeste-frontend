@@ -16,6 +16,9 @@ import { InventoryOutOfStockComponent } from './inventory-out-of-stock/inventory
 import { InventoryPartialOrdersComponent } from './inventory-partial-orders/inventory-partial-orders.component';
 import { InventoryLeftoverOrdersComponent } from './inventory-leftover-orders/inventory-leftover-orders.component';
 import { InventoryVendorMappingComponent } from './inventory-vendor-mapping/inventory-vendor-mapping.component';
+import { VendorDashboardComponent } from './vendor-dashboard/vendor-dashboard.component';
+import { VendorOrdersComponent } from './vendor-orders/vendor-orders.component';
+import { VendorPartialOrdersComponent } from './vendor-partial-orders/vendor-partial-orders.component';
 
 const routes: Routes = [
     { path: 'dashboard', component: InventoryDashboardComponent, data: { breadcrumb: 'Inventory Dashboard' } },
@@ -33,6 +36,9 @@ const routes: Routes = [
     { path: 'vendor-mapping', component: InventoryVendorMappingComponent, data: { breadcrumb: 'Vendor Mapping' } },
     { path: 'reports', component: InventoryReportsComponent, data: { breadcrumb: 'Reports' } },
     { path: 'settings', component: InventorySettingsComponent, data: { breadcrumb: 'Settings' } },
+    { path: 'vendor-dashboard', component: VendorDashboardComponent, data: { breadcrumb: 'Vendor Dashboard' } },
+    { path: 'vendor-orders', component: VendorOrdersComponent, data: { breadcrumb: 'My Orders' } },
+    { path: 'vendor-partial-orders', component: VendorPartialOrdersComponent, data: { breadcrumb: 'Partial Orders' } },
     { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
 ];
 

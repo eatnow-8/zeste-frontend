@@ -23,6 +23,13 @@ export interface OutOfStockAlert {
   alertCreatedAt?: string;
   updatedAt?: string;
   tenantId?: string;
+  // runtime expand state
+  _checked?: boolean;
+  _vendorOptions?: { id: string; name: string }[];
+  _selectedVendorId?: string;
+  _orderQty?: number;
+  _isLoadingVendors?: boolean;
+  _isCreatingPO?: boolean;
 }
 
 export type OOSStatusFilter = 'All' | 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
@@ -37,7 +44,6 @@ export class InventoryOutOfStockComponent implements OnInit {
   public selectedStatusFilter: OOSStatusFilter = 'All';
   public searchText = '';
   public isLoading = false;
-  public isUpdating: string | null = null;
 
   public pageSizeOptions: number[] = [5, 10, 25];
   public pageSize = 10;
@@ -45,15 +51,14 @@ export class InventoryOutOfStockComponent implements OnInit {
   public totalCount = 0;
 
   public alerts: OutOfStockAlert[] = [];
-  public displayedColumns: string[] = ['itemName', 'warehouseName', 'currentQty', 'minCapacity', 'consumedAfterAlert', 'status', 'updatedAt', 'actions'];
-
-  readonly statusOptions = ['OPEN', 'IN_PROGRESS', 'RESOLVED'];
+  public displayedColumns: string[] = ['select', 'itemName', 'warehouseName', 'currentQty', 'minCapacity', 'status', 'remarks', 'updatedAt'];
+  public detailColumns: string[] = ['expandedDetail'];
 
   constructor(
     private dialog: MatDialog,
     private inventoryService: InventoryManagementService,
     private apiService: ApiService,
-    private cdr: ChangeDetectorRef,
+    public cdr: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService
   ) {}
 
@@ -89,7 +94,16 @@ export class InventoryOutOfStockComponent implements OnInit {
     obs.subscribe({
       next: (res: any) => {
         if (res?.success) {
-          this.alerts = res.responseObject || [];
+          const records: OutOfStockAlert[] = res.responseObject || [];
+          this.alerts = records.map(a => ({
+            ...a,
+            _checked: false,
+            _vendorOptions: [],
+            _selectedVendorId: '',
+            _orderQty: Math.max(1, (a.minCapacity || 0) - (a.currentQty || 0)),
+            _isLoadingVendors: false,
+            _isCreatingPO: false
+          }));
           this.totalCount = res.totalCount ?? this.alerts.length;
         }
         this.isLoading = false;
@@ -99,7 +113,94 @@ export class InventoryOutOfStockComponent implements OnInit {
     });
   }
 
+  onRowCheckChange(alert: OutOfStockAlert, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    alert._checked = checked;
+
+    if (checked && (!alert._vendorOptions || alert._vendorOptions.length === 0)) {
+      this.loadVendorOptions(alert);
+    } else {
+      this.cdr.markForCheck();
+    }
+  }
+
+  loadVendorOptions(alert: OutOfStockAlert): void {
+    alert._isLoadingVendors = true;
+    this.cdr.markForCheck();
+
+    const criteria = [
+      { field: 'itemId', operator: 'EQUALS', value: alert.itemId },
+      { field: 'warehouseId', operator: 'EQUALS', value: alert.warehouseId }
+    ];
+
+    this.inventoryService.searchVendorMappings(criteria, 0, 50).subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          const mappings: any[] = res.responseObject || res.data || [];
+          alert._vendorOptions = mappings.map(m => ({
+            id: m.vendorId || m.vendor?.id || m.id,
+            name: m.vendorName || m.vendor?.vendorName || m.name || '-'
+          })).filter(v => v.id);
+          if (alert._vendorOptions.length > 0 && !alert._selectedVendorId) {
+            alert._selectedVendorId = alert._vendorOptions[0].id;
+          }
+        }
+        alert._isLoadingVendors = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        alert._isLoadingVendors = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  getDeficit(alert: OutOfStockAlert): number {
+    return Math.max(0, (alert.minCapacity || 0) - (alert.currentQty || 0));
+  }
+
+  onCreatePO(alert: OutOfStockAlert): void {
+    if (!alert._selectedVendorId) {
+      this.apiService.openSnackBar('Please select a vendor', 'WARN');
+      return;
+    }
+    const qty = alert._orderQty || 1;
+    if (qty <= 0) {
+      this.apiService.openSnackBar('Order quantity must be greater than 0', 'WARN');
+      return;
+    }
+
+    alert._isCreatingPO = true;
+    this.cdr.markForCheck();
+
+    const items = [{
+      itemId: alert.itemId,
+      warehouseId: alert.warehouseId,
+      vendorId: alert._selectedVendorId,
+      orderedQty: qty
+    }];
+
+    this.inventoryService.createPurchaseOrder(items).subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          this.apiService.openSnackBar(res.message || 'Purchase order created successfully.', 'SUCCESS');
+          alert._checked = false;
+          alert._isCreatingPO = false;
+          this.cdr.markForCheck();
+        } else {
+          alert._isCreatingPO = false;
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {
+        alert._isCreatingPO = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   onSearchChange(text: string): void { this.searchText = text; this.currentPage = 0; this.loadAlerts(); }
+
   onFilter(): void {
     const data: SearchFilterDialogData = {
       title: 'Filter Alerts',
@@ -129,6 +230,7 @@ export class InventoryOutOfStockComponent implements OnInit {
       this.loadAlerts();
     });
   }
+
   onReset(): void { this.selectedStatusFilter = 'All'; this.searchText = ''; this.pageSize = 10; this.currentPage = 0; this.loadAlerts(); }
   onPageSizeChange(size: number): void { this.pageSize = +size; this.currentPage = 0; this.loadAlerts(); }
   goToPage(page: number): void { const z = page - 1; if (z < 0 || z >= this.totalPages) return; this.currentPage = z; this.loadAlerts(); }
@@ -141,20 +243,5 @@ export class InventoryOutOfStockComponent implements OnInit {
     if (status === 'IN_PROGRESS') return 'status-occupied';
     if (status === 'RESOLVED') return 'status-available';
     return 'status-occupied';
-  }
-
-  onUpdateStatus(alert: OutOfStockAlert, newStatus: string): void {
-    this.isUpdating = alert.id;
-    this.inventoryService.updateOutOfStock({ id: alert.id, status: newStatus, currentQty: alert.currentQty }).subscribe({
-      next: (res: any) => {
-        if (res?.success) {
-          this.apiService.openSnackBar(res.message || 'Alert updated.', 'SUCCESS');
-          this.loadAlerts();
-        }
-        this.isUpdating = null;
-        this.cdr.markForCheck();
-      },
-      error: () => { this.isUpdating = null; this.cdr.markForCheck(); }
-    });
   }
 }

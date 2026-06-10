@@ -19,7 +19,7 @@
 
     <div class="menu-container">
       <!-- Dashboard (Standalone) -->
-      <div class="menu-item dashboard-item" [class.active]="selectedMenu === 'dashboard'"
+      <div *ngIf="!hasRole('VENDOR')" class="menu-item dashboard-item" [class.active]="selectedMenu === 'dashboard'"
         (click)="navigateTo('/core/dashboard')" role="button" tabindex="0"
         (keydown.enter)="navigateTo('/core/dashboard')">
         <i class="bi bi-columns-gap"></i>

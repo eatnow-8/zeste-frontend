@@ -34,8 +34,8 @@
         "MAINTENANCE_REQUESTS": "Complaints List",
         "CATEGORIES": "Categories",
         "EXPENSES": "Expenses",
-        "MENU": "Menu",
-        "MENU_LIST": "Menu",
+        "MENU": "Menu Items",
+        "MENU_LIST": "Menu Schedule",
         "MENU_CONFIG": "Menu Config",
         "INVENTORY": "Inventory",
         "UNITS": "Units",
@@ -73,7 +73,10 @@
         "TEMPLATES": "Templates",
         "BRANCHES": "Branches",
         "SETTINGS": "Settings",
-        "HOSTEL_DETAILS": "Hostel Details"
+        "HOSTEL_DETAILS": "Hostel Details",
+        "VENDOR_DASHBOARD": "Dashboard",
+        "VENDOR_MY_ORDERS": "My Orders",
+        "VENDOR_PARTIAL_ORDERS": "Partial Orders"
     },
     "PRODUCT_CONFIG": {
         "TITLE": "Product",

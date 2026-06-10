@@ -122,6 +122,14 @@ export class SidenavComponent implements OnInit, OnDestroy {
       ]
     },
     {
+      title: 'VENDOR',
+      items: [
+        { title: 'NAV.VENDOR_DASHBOARD', route: '/core/inventory/vendor-dashboard', icon: 'grid', roles: ['VENDOR'] },
+        { title: 'NAV.VENDOR_MY_ORDERS', route: '/core/inventory/vendor-orders', icon: 'cart-check', roles: ['VENDOR'] },
+        { title: 'NAV.VENDOR_PARTIAL_ORDERS', route: '/core/inventory/vendor-partial-orders', icon: 'file-earmark-diff', roles: ['VENDOR'] }
+      ]
+    },
+    {
       title: 'CONFIGURATION',
       items: [
         { title: 'NAV.HOSTEL_DETAILS', route: '/core/hostel-details', icon: 'building-gear', roles: ['SUPER_ADMIN'] },

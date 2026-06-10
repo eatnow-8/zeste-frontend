@@ -208,4 +208,30 @@ export class InventoryManagementService {
   deleteVendor(id: string): Observable<any> {
     return this.apiService.doPost(APIPath.INV_VENDOR_DELETE, { requestObject: { id } });
   }
+
+  // ─── VENDOR MAPPING ──────────────────────────────────────────
+  searchVendorMappings(criteriaList: any[], page = 0, size = 50): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_VENDOR_MAPPING_SEARCH, { page, size, criteriaList });
+  }
+
+  // ─── VENDOR DASHBOARD ────────────────────────────────────────
+  getVendorDashboardSummary(vendorId: string): Observable<any> {
+    return this.apiService.doPost(APIPath.VENDOR_DASHBOARD_SUMMARY, { requestObject: { vendorId } });
+  }
+
+  getVendorRecentOrders(vendorId: string): Observable<any> {
+    return this.apiService.doPost(APIPath.VENDOR_DASHBOARD_RECENT_ORDERS, { requestObject: { vendorId } });
+  }
+
+  getVendorStatusBreakdown(vendorId: string): Observable<any> {
+    return this.apiService.doPost(APIPath.VENDOR_DASHBOARD_STATUS_BREAKDOWN, { requestObject: { vendorId } });
+  }
+
+  getVendorDashboardPartialOrders(vendorId: string): Observable<any> {
+    return this.apiService.doPost(APIPath.VENDOR_DASHBOARD_PARTIAL_ORDERS, { requestObject: { vendorId } });
+  }
+
+  getVendorItemMappings(vendorId: string): Observable<any> {
+    return this.apiService.doPost(APIPath.VENDOR_DASHBOARD_ITEM_MAPPINGS, { requestObject: { vendorId } });
+  }
 }

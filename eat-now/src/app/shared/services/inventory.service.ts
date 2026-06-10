@@ -63,14 +63,17 @@ export interface Movement {
 
 export interface Vendor {
   id: string;
-  name: string;
+  name?: string;
+  vendorName?: string;
   gst: string;
-  contactPerson: string;
+  contactPerson?: string;
+  contactName?: string;
   phone: string;
   email: string;
   address: string;
   isActive: boolean;
   createdAt: Date;
+  mappings?: { itemId: string; warehouseId: string }[];
 }
 
 export interface PurchaseOrderItem {

@@ -252,11 +252,12 @@ export class MenuListComponent implements OnInit {
 
   async loadInitialData() {
     this.isLoading = true;
+    this.cdr.markForCheck();
     try {
       // 1. Load Menu Items
       const itemsRes: any = await firstValueFrom(this.menuItemService.listMenuItem(0, 1000));
-      if (itemsRes.success) {
-        const records = itemsRes.data.records || [];
+      if (itemsRes?.success) {
+        const records = itemsRes.data?.records || [];
         this.allMenuItems = records.map((rec: any) => ({
           id: rec.id,
           itemName: rec.itemNameEn,
@@ -268,20 +269,34 @@ export class MenuListComponent implements OnInit {
           originalImageUrl: rec.imageUrl,
           imageUrl: rec.imageUrl
         }));
-        // Load actual image data for each item
         this.downloadImagesForItems(this.allMenuItems);
       }
 
-      // 2. Load Published Menus
-      this.loadPublishedMenus();
+      // 2. Load Meal Types
+      if (this.availableMealTypesData.length === 0) {
+        const mealRes: any = await firstValueFrom(this.mealTypeService.listMealType(0, 100));
+        if (mealRes?.success) {
+          this.availableMealTypesData = mealRes.data?.records || [];
+        }
+      }
+
+      // 3. Load Published Menus
+      const menuRes: any = await firstValueFrom(this.hostelMenuService.listMenu(0, 100));
+      if (menuRes?.success) {
+        this.publishedMenus = menuRes.data?.records || [];
+        this.autoNavigateToNearestMenuWeek();
+      }
+
+      this.refreshMenusForSelectedDate();
+      this.refreshMenusForSelectedDay();
+      this.applyFilters();
 
     } catch (error) {
       console.error('Error loading initial data:', error);
       this.apiService.openSnackBar('Failed to load menu configuration', 'ERROR');
     } finally {
       this.isLoading = false;
-      this.applyFilters();
-      this.cdr.markForCheck();
+      this.cdr.detectChanges();
     }
   }
 
@@ -305,22 +320,17 @@ export class MenuListComponent implements OnInit {
 
   loadPublishedMenus() {
     this.hostelMenuService.listMenu(0, 100).subscribe({
-      next: async (res) => {
-        if (res.success) {
-          this.publishedMenus = res.data.records || [];
-
-          // Ensure meal types are loaded to show names in right panel
-          if (this.availableMealTypesData.length === 0) {
-            const mRes = await firstValueFrom(this.mealTypeService.listMealType(0, 100));
-            if (mRes.success) {
-              this.availableMealTypesData = mRes.data.records || [];
-            }
-          }
-
+      next: (res: any) => {
+        if (res?.success) {
+          this.publishedMenus = res.data?.records || [];
           this.refreshMenusForSelectedDate();
           this.refreshMenusForSelectedDay();
         }
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => {
+        this.apiService.openSnackBar(err.error?.message || 'Failed to load published menus', 'ERROR');
+        this.cdr.detectChanges();
       }
     });
   }
@@ -878,6 +888,37 @@ export class MenuListComponent implements OnInit {
     newDate.setDate(newDate.getDate() + (offset * 7));
     this.initWeek(newDate);
     this.cdr.markForCheck();
+  }
+
+  private autoNavigateToNearestMenuWeek(): void {
+    if (!this.publishedMenus || this.publishedMenus.length === 0) return;
+
+    const hasDataThisWeek = this.publishedMenus.some(menu => {
+      if (menu.active === false) return false;
+      if (menu.menuType === 'WEEKLY') return true;
+      if (menu.menuType === 'DATE' && menu.menuDate) {
+        const d = new Date(menu.menuDate);
+        return d >= this.weekStart && d <= this.weekEnd;
+      }
+      return false;
+    });
+
+    if (hasDataThisWeek) return;
+
+    const today = new Date();
+    const dateMenus = this.publishedMenus
+      .filter((m: any) => m.menuType === 'DATE' && m.menuDate && m.active !== false)
+      .map((m: any) => ({ menu: m, date: new Date(m.menuDate) }));
+
+    if (dateMenus.length === 0) return;
+
+    const nearest = dateMenus.reduce((prev: any, curr: any) => {
+      const prevDiff = Math.abs(prev.date.getTime() - today.getTime());
+      const currDiff = Math.abs(curr.date.getTime() - today.getTime());
+      return currDiff < prevDiff ? curr : prev;
+    });
+
+    this.initWeek(nearest.date);
   }
 
   selectThisWeek(): void {

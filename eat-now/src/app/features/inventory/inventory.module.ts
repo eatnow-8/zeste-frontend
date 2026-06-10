@@ -42,6 +42,9 @@ import { InventoryOutOfStockComponent } from './inventory-out-of-stock/inventory
 import { InventoryPartialOrdersComponent } from './inventory-partial-orders/inventory-partial-orders.component';
 import { InventoryLeftoverOrdersComponent } from './inventory-leftover-orders/inventory-leftover-orders.component';
 import { InventoryVendorMappingComponent } from './inventory-vendor-mapping/inventory-vendor-mapping.component';
+import { VendorDashboardComponent } from './vendor-dashboard/vendor-dashboard.component';
+import { VendorOrdersComponent } from './vendor-orders/vendor-orders.component';
+import { VendorPartialOrdersComponent } from './vendor-partial-orders/vendor-partial-orders.component';
 
 @NgModule({
     declarations: [
@@ -67,7 +70,10 @@ import { InventoryVendorMappingComponent } from './inventory-vendor-mapping/inve
         InventoryOutOfStockComponent,
         InventoryPartialOrdersComponent,
         InventoryLeftoverOrdersComponent,
-        InventoryVendorMappingComponent
+        InventoryVendorMappingComponent,
+        VendorDashboardComponent,
+        VendorOrdersComponent,
+        VendorPartialOrdersComponent
     ],
     imports: [
         CommonModule,

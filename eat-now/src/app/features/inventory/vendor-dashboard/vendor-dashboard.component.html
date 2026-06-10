@@ -1,0 +1,240 @@
+<div class="page-container">
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-speedometer2"></i>
+      </div>
+      <div class="heading-content">
+        <h1 class="heading-title">Vendor Dashboard</h1>
+        <p class="heading-subtitle">Overview of your orders, deliveries, and item assignments.</p>
+      </div>
+      <div class="heading-actions">
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="loadDashboard()">
+          <i class="bi bi-arrow-repeat"></i>
+          <span class="btn-text f-14-m">Refresh</span>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="mt-3 text-muted f-14-r">Loading dashboard...</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+
+    <!-- Summary Cards -->
+    <div class="vendor-stats-grid mb-4">
+      <div class="vendor-stat-card">
+        <div class="vendor-stat-top">
+          <span class="vendor-stat-label">Total Orders</span>
+          <span class="vendor-stat-icon icon-blue"><i class="bi bi-cart-check"></i></span>
+        </div>
+        <span class="vendor-stat-value">{{ summary?.totalOrders ?? 0 }}</span>
+      </div>
+
+      <div class="vendor-stat-card">
+        <div class="vendor-stat-top">
+          <span class="vendor-stat-label">Pending Orders</span>
+          <span class="vendor-stat-icon icon-orange"><i class="bi bi-hourglass-split"></i></span>
+        </div>
+        <span class="vendor-stat-value">{{ summary?.pendingOrders ?? 0 }}</span>
+      </div>
+
+      <div class="vendor-stat-card">
+        <div class="vendor-stat-top">
+          <span class="vendor-stat-label">Completed Orders</span>
+          <span class="vendor-stat-icon icon-teal"><i class="bi bi-check-circle"></i></span>
+        </div>
+        <span class="vendor-stat-value">{{ summary?.completedOrders ?? summary?.deliveredOrders ?? 0 }}</span>
+      </div>
+
+      <div class="vendor-stat-card">
+        <div class="vendor-stat-top">
+          <span class="vendor-stat-label">Items Mapped</span>
+          <span class="vendor-stat-icon icon-purple"><i class="bi bi-diagram-3"></i></span>
+        </div>
+        <span class="vendor-stat-value">{{ summary?.totalItemsMapped ?? itemMappings.length }}</span>
+      </div>
+    </div>
+
+    <!-- Two-column section: Recent Orders + Status Breakdown -->
+    <div class="vendor-main-grid mb-4">
+
+      <!-- Recent Orders -->
+      <section class="case-card vendor-section">
+        <div class="vendor-section-header">
+          <div class="d-flex align-items-center gap-2">
+            <div class="section-icon-shell">
+              <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+              <p class="f-16-m mb-0">Recent Orders</p>
+              <small class="text-muted f-12-r">Latest purchase order activity</small>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="recentOrders.length === 0" class="empty-state">
+          <i class="bi bi-cart-x empty-icon"></i>
+          <p class="f-14-r text-muted">No recent orders found.</p>
+        </div>
+        <div *ngIf="recentOrders.length > 0" class="table-container mat-elevation-z0">
+          <table mat-table [dataSource]="recentOrders" class="mat-mdc-table w-100">
+            <ng-container matColumnDef="poNumber">
+              <th mat-header-cell *matHeaderCellDef>PO No</th>
+              <td mat-cell *matCellDef="let o" class="f-14-m">{{ o.poNumber || o.id || '-' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let o">
+                <span class="status-pill" [ngClass]="getStatusClass(o.status)">
+                  <span class="status-dot"></span>
+                  <span class="status-text">{{ o.status || '-' }}</span>
+                </span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="items">
+              <th mat-header-cell *matHeaderCellDef>Items</th>
+              <td mat-cell *matCellDef="let o" class="f-14-r">{{ o.items?.length ?? o.itemCount ?? '-' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="createdAt">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let o" class="f-14-r">{{ o.createdAt | date: 'dd MMM yy' }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="['poNumber','status','items','createdAt']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['poNumber','status','items','createdAt'];" class="table-row-hover"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell text-center py-4" colspan="4">No recent orders.</td>
+            </tr>
+          </table>
+        </div>
+      </section>
+
+      <!-- Status Breakdown -->
+      <section class="case-card vendor-section">
+        <div class="vendor-section-header">
+          <div class="d-flex align-items-center gap-2">
+            <div class="section-icon-shell">
+              <i class="bi bi-bar-chart-line"></i>
+            </div>
+            <div>
+              <p class="f-16-m mb-0">Order Status Breakdown</p>
+              <small class="text-muted f-12-r">Count by order status</small>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="statusBreakdown.length === 0" class="empty-state">
+          <i class="bi bi-bar-chart empty-icon"></i>
+          <p class="f-14-r text-muted">No status data available.</p>
+        </div>
+        <div *ngIf="statusBreakdown.length > 0" class="status-breakdown-list">
+          <div *ngFor="let item of statusBreakdown; trackBy: trackByIdx" class="status-breakdown-row">
+            <div class="d-flex align-items-center gap-2">
+              <span class="status-pill" [ngClass]="getStatusClass(item.status)">
+                <span class="status-dot"></span>
+                <span class="status-text">{{ item.status || '-' }}</span>
+              </span>
+            </div>
+            <span class="status-count f-16-m">{{ item.count ?? 0 }}</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Partial Orders -->
+    <section class="case-card mb-4">
+      <div class="vendor-section-header">
+        <div class="d-flex align-items-center gap-2">
+          <div class="section-icon-shell">
+            <i class="bi bi-file-earmark-diff"></i>
+          </div>
+          <div>
+            <p class="f-16-m mb-0">Partial Orders</p>
+            <small class="text-muted f-12-r">Orders fulfilled partially</small>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="partialOrders.length === 0" class="empty-state">
+        <i class="bi bi-file-earmark-x empty-icon"></i>
+        <p class="f-14-r text-muted">No partial orders found.</p>
+      </div>
+      <div *ngIf="partialOrders.length > 0" class="table-container mat-elevation-z0">
+        <table mat-table [dataSource]="partialOrders" class="mat-mdc-table w-100">
+          <ng-container matColumnDef="purchaseOrderId">
+            <th mat-header-cell *matHeaderCellDef>PO Reference</th>
+            <td mat-cell *matCellDef="let o" class="f-14-r">{{ o.purchaseOrderId || o.poNumber || '-' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="itemName">
+            <th mat-header-cell *matHeaderCellDef>Item</th>
+            <td mat-cell *matCellDef="let o" class="f-14-m">{{ o.itemName || '-' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="orderedQty">
+            <th mat-header-cell *matHeaderCellDef>Ordered</th>
+            <td mat-cell *matCellDef="let o" class="f-14-r">{{ o.orderedQty ?? '-' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="receivedQty">
+            <th mat-header-cell *matHeaderCellDef>Received</th>
+            <td mat-cell *matCellDef="let o" class="f-14-m fw-bold text-success">{{ o.receivedQty ?? '-' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let o">
+              <span class="status-pill" [ngClass]="getStatusClass(o.status)">
+                <span class="status-dot"></span>
+                <span class="status-text">{{ o.status || '-' }}</span>
+              </span>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="['purchaseOrderId','itemName','orderedQty','receivedQty','status']"></tr>
+          <tr mat-row *matRowDef="let row; columns: ['purchaseOrderId','itemName','orderedQty','receivedQty','status'];" class="table-row-hover"></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell text-center py-4" colspan="5">No partial orders.</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- Item Mappings -->
+    <section class="case-card">
+      <div class="vendor-section-header">
+        <div class="d-flex align-items-center gap-2">
+          <div class="section-icon-shell">
+            <i class="bi bi-diagram-3"></i>
+          </div>
+          <div>
+            <p class="f-16-m mb-0">Item Mappings</p>
+            <small class="text-muted f-12-r">Items and warehouses assigned to you</small>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="itemMappings.length === 0" class="empty-state">
+        <i class="bi bi-boxes empty-icon"></i>
+        <p class="f-14-r text-muted">No item mappings configured.</p>
+      </div>
+      <div *ngIf="itemMappings.length > 0" class="table-container mat-elevation-z0">
+        <table mat-table [dataSource]="itemMappings" class="mat-mdc-table w-100">
+          <ng-container matColumnDef="itemName">
+            <th mat-header-cell *matHeaderCellDef>Item Name</th>
+            <td mat-cell *matCellDef="let m" class="f-14-m">{{ m.itemName || '-' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="itemTypeName">
+            <th mat-header-cell *matHeaderCellDef>Item Type</th>
+            <td mat-cell *matCellDef="let m" class="f-14-r">{{ m.itemTypeName || '-' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="warehouseName">
+            <th mat-header-cell *matHeaderCellDef>Warehouse</th>
+            <td mat-cell *matCellDef="let m" class="f-14-r">{{ m.warehouseName || '-' }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="['itemName','itemTypeName','warehouseName']"></tr>
+          <tr mat-row *matRowDef="let row; columns: ['itemName','itemTypeName','warehouseName'];" class="table-row-hover"></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell text-center py-4" colspan="3">No item mappings found.</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+
+  </ng-container>
+</div>

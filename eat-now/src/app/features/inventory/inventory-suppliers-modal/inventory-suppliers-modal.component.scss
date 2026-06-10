@@ -3,7 +3,7 @@
 */
 
 .modal-slide-in {
-  width: 800px;
+  width: 1300px;
   max-width: 100%;
   background: var(--card-background);
   border-left: 1px solid var(--card-border);
@@ -134,3 +134,52 @@ mat-label.required::after {
     background-color: var(--input-background) !important;
   }
 }
+
+/* Inventory Mappings styles */
+.mappings-container {
+  background: var(--bg-page);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 8px;
+}
+
+.mapping-item-row {
+  border-bottom: 1px dashed var(--card-border);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+}
+
+.mapping-icon-shell {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--heading-icon-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  i {
+    color: var(--heading-icon-color);
+  }
+}
+
+.mapping-item-row .action-icon-btn.delete-btn {
+  border-radius: 50% !important;
+  width: 36px;
+  height: 36px;
+  background: #fef2f2 !important;
+}
+
+.btn-add-mapping.btn-outline-primary {
+  height: 36px !important;
+  font-size: 13px !important;
+  padding: 0 12px !important;
+  border-radius: var(--oh-radius-lg) !important;
+}

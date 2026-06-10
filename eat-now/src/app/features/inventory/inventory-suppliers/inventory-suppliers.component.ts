@@ -14,13 +14,16 @@ export type VendorFilter = 'All' | 'Active' | 'Inactive';
 
 export interface Vendor {
   id: string;
-  name: string;
+  vendorName?: string;
+  name?: string;
+  contactName?: string;
   contactPerson?: string;
   phone: string;
   email?: string;
   gst?: string;
   address?: string;
   isActive: boolean;
+  mappings?: { itemId: string; warehouseId: string }[];
 }
 
 @Component({
@@ -48,9 +51,10 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
   public displayedColumns: string[] = ['name', 'contactPerson', 'phone', 'email', 'status', 'actions'];
 
   public tableColumns: TableColumn[] = [
-    { key: 'name', header: 'Vendor Name', type: 'text', truncate: true, cssClass: 'f-14-m' },
-    { key: 'contactPerson', header: 'Contact Person', type: 'text', truncate: true, cssClass: 'f-14-r',
-      valueGetter: (row) => row.contactPerson || '-' },
+    { key: 'vendorName', header: 'Vendor Name', type: 'text', truncate: true, cssClass: 'f-14-m',
+      valueGetter: (row) => row.vendorName || row.name || '-' },
+    { key: 'contactName', header: 'Contact Person', type: 'text', truncate: true, cssClass: 'f-14-r',
+      valueGetter: (row) => row.contactName || row.contactPerson || '-' },
     { key: 'phone', header: 'Phone', type: 'text', cssClass: 'f-14-r' },
     { key: 'email', header: 'Email', type: 'text', truncate: true, cssClass: 'f-14-r',
       valueGetter: (row) => row.email || '-' },
@@ -121,7 +125,7 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
 
     const obs = this.searchText.trim()
       ? this.inventoryService.searchVendors(
-          [{ field: 'name', operator: 'LIKE', value: this.searchText.trim() }],
+          [{ field: 'vendorName', operator: 'LIKE', value: this.searchText.trim() }],
           this.currentPage - 1, this.pageSize
         )
       : this.inventoryService.getAllVendors(this.currentPage - 1, this.pageSize);
@@ -223,7 +227,7 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
   /* ------------------- Modal handling ------------------- */
   onAddNewVendor(): void {
     const isMobile = window.innerWidth < 768;
-    const width = isMobile ? '100vw' : '600px';
+    const width = isMobile ? '100vw' : '32vw';
 
     const dialogRef = this.dialog.open(InventorySuppliersModalComponent, {
       width,
@@ -252,7 +256,7 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
 
   onEditVendor(vendor: Vendor): void {
     const isMobile = window.innerWidth < 768;
-    const width = isMobile ? '100vw' : '600px';
+    const width = isMobile ? '100vw' : '32vw';
 
     const dialogRef = this.dialog.open(InventorySuppliersModalComponent, {
       width,
@@ -279,7 +283,7 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
   }
 
   onDeleteVendor(vendor: Vendor): void {
-    this.confirmService.confirmDelete(vendor.name).subscribe(confirmed => {
+    this.confirmService.confirmDelete(vendor.vendorName || vendor.name || '').subscribe(confirmed => {
       if (confirmed) {
         this.isLoading = true;
         this.cdr.markForCheck();

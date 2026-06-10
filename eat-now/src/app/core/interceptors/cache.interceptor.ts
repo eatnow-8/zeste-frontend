@@ -21,9 +21,8 @@ export class CacheInterceptor implements HttpInterceptor {
   private readonly CACHE_DURATION = 300000; // 5 minutes in ms
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    // Only cache GET requests or specific POST paging requests
-    const isCacheable = req.method === 'GET' || 
-                       (req.method === 'POST' && (req.url.includes('/list') || req.url.includes('/search')));
+    // Only cache GET requests; POST list/search must always hit the network for fresh data
+    const isCacheable = req.method === 'GET';
 
     if (!isCacheable) {
       // Invalidate cache on mutations to the same resource path

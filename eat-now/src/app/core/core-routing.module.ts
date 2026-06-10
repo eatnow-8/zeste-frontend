@@ -36,7 +36,7 @@ const routes: Routes = [
     path: 'inventory',
     loadChildren: () => import('../features/inventory/inventory.module').then(m => m.InventoryModule),
     canActivate: [roleGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'INVENTORY_MANAGER', 'CEO'], breadcrumb: 'Inventory' }
+    data: { roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'INVENTORY_MANAGER', 'CEO', 'VENDOR'], breadcrumb: 'Inventory' }
   },
   {
     path: 'tenant',
