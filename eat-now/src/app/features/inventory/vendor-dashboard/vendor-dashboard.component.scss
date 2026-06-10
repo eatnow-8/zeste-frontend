@@ -1,114 +1,547 @@
-.vendor-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+@import '../../../../styles-variables.scss';
 
-  @media (max-width: 992px) { grid-template-columns: repeat(2, 1fr); }
-  @media (max-width: 576px) { grid-template-columns: 1fr; }
-}
-
-.vendor-stat-card {
-  background: var(--card-background);
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  padding: 20px;
+// ── Container ────────────────────────────────────────────────────
+.vd-container {
+  padding: 24px;
+  background: var(--bg-page);
+  min-height: calc(100vh - 64px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 24px;
+  overflow-x: hidden;
+
+  @include mobile {
+    padding: 12px 12px 80px;
+    gap: 12px;
+  }
 }
 
-.vendor-stat-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+// ── Grids ────────────────────────────────────────────────────────
+.vd-top-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.2fr;
+  gap: 24px;
+
+  @media (max-width: 1400px) {
+    grid-template-columns: 1fr 1fr;
+    .overview-card { grid-column: span 2; }
+  }
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    .overview-card { grid-column: span 1; }
+  }
 }
 
-.vendor-stat-label {
-  font-size: 13px;
-  color: var(--text-secondary);
-  font-weight: 500;
+.vd-middle-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+
+  @media (max-width: 1400px) {
+    grid-template-columns: 1fr 1fr;
+    .project-stats-card { grid-column: span 2; }
+  }
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    .project-stats-card { grid-column: span 1; }
+  }
 }
 
-.vendor-stat-value {
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.vendor-stat-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-
-  &.icon-blue   { background: rgba(59,130,246,0.12); color: #3b82f6; i { color: inherit; } }
-  &.icon-orange { background: rgba(249,115,22,0.12); color: #f97316; i { color: inherit; } }
-  &.icon-teal   { background: var(--heading-icon-bg); color: var(--heading-icon-color); i { color: inherit; } }
-  &.icon-purple { background: rgba(139,92,246,0.12); color: #8b5cf6; i { color: inherit; } }
-}
-
-.vendor-main-grid {
+.vd-bottom-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 24px;
 
-  @media (max-width: 768px) { grid-template-columns: 1fr; }
+  @media (max-width: 1200px) { grid-template-columns: 1fr; }
+  @media (max-width: 768px)  { gap: 12px; }
 }
 
-.vendor-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
+// ── Welcome Card ─────────────────────────────────────────────────
+.welcome-card {
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm) !important;
+  border: 1px solid var(--card-border) !important;
+  background: var(--card-background) !important;
 
-.vendor-section-header {
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--card-border);
-}
+  mat-card-content {
+    padding: 24px 32px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
 
-.section-icon-shell {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: var(--heading-icon-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  i { color: var(--heading-icon-color); font-size: 16px; }
-}
-
-.status-breakdown-list {
-  padding: 8px 0;
-}
-
-.status-breakdown-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 20px;
-  border-bottom: 1px dashed var(--card-border);
-
-  &:last-child { border-bottom: none; }
-}
-
-.status-count {
-  color: var(--text-primary);
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 20px;
-  gap: 8px;
-
-  .empty-icon {
-    font-size: 40px;
-    color: var(--text-secondary);
-    opacity: 0.4;
+    @include mobile { padding: 14px 16px !important; gap: 10px; }
   }
+
+  .welcome-text-side {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: 65%;
+    min-width: 0;
+
+    @include mobile { max-width: 100%; }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-color);
+      margin-bottom: 8px;
+
+      @include mobile { font-size: 16px; margin-bottom: 4px; line-height: 1.3; }
+    }
+
+    .welcome-date-time {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+
+      .date-separator { margin: 0 2px; opacity: 0.5; }
+
+      @include mobile { font-size: 11px; gap: 4px; margin-bottom: 10px; }
+    }
+
+    p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+
+      @include mobile { display: none; }
+    }
+
+    .btn-latest {
+      background: var(--card-background);
+      border: 1px solid var(--card-border);
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-color);
+      width: fit-content;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      @include mobile { padding: 7px 14px; font-size: 12px; }
+
+      &:hover { background: var(--bg-page); border-color: var(--brand-primary); }
+    }
+  }
+
+  .welcome-illustration {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .illustration-img {
+      max-width: 200px;
+      height: auto;
+      object-fit: contain;
+
+      @include mobile { max-width: 90px; }
+    }
+
+    @media (max-width: 400px) { display: none; }
+  }
+}
+
+// ── Chart Cards ──────────────────────────────────────────────────
+.chart-card {
+  border-radius: 8px !important;
+  box-shadow: var(--shadow-sm) !important;
+  border: 1px solid var(--card-border) !important;
+  background: var(--card-background) !important;
+  display: flex;
+  flex-direction: column;
+
+  mat-card-header {
+    padding: 16px 20px 0 !important;
+    display: block !important;
+
+    &.header-with-action {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      padding: 18px 20px 8px !important;
+      gap: 12px;
+
+      .header-text {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+
+        h3 {
+          margin-bottom: 0 !important;
+          font-size: 18px;
+          font-weight: 700;
+          color: var(--text-color);
+        }
+      }
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .card-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-color);
+      margin-top: 4px;
+      margin-bottom: 0;
+    }
+  }
+
+  mat-card-content { padding: 8px 20px 16px !important; }
+}
+
+.card-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 4px;
+}
+
+// ── Sparkline ────────────────────────────────────────────────────
+.sparkline-container {
+  height: 80px;
+  width: 100%;
+}
+
+// ── Doughnut ─────────────────────────────────────────────────────
+.overview-card {
+  .donut-layout {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .donut-chart-wrapper {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    flex-shrink: 0;
+
+    @include mobile { width: 120px; height: 120px; }
+
+    .donut-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      width: 100%;
+      pointer-events: none;
+
+      .center-label {
+        font-size: 10px;
+        color: var(--text-muted);
+        display: block;
+        line-height: 1;
+        margin-bottom: 4px;
+      }
+
+      .center-value {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text-color);
+
+        @include mobile { font-size: 16px; }
+      }
+    }
+  }
+
+  .donut-legend {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-left: 10px;
+
+    @include mobile { padding-left: 0; gap: 8px; }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        flex-shrink: 0;
+      }
+
+      .label {
+        color: var(--text-secondary);
+        flex: 1;
+        font-weight: 500;
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .value {
+        font-weight: 600;
+        color: var(--text-color);
+        font-size: 13px;
+      }
+    }
+  }
+}
+
+.donut-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 120px;
+  color: var(--text-secondary);
+  opacity: 0.4;
+  font-size: 28px;
+}
+
+// ── KPI Status Section ────────────────────────────────────────────
+.status-section {
+  border-radius: 8px !important;
+  box-shadow: var(--shadow-sm) !important;
+  border: 1px solid var(--card-border) !important;
+  background: var(--card-background) !important;
+  display: flex;
+  flex-direction: column;
+
+  mat-card-header {
+    padding: 20px 20px 0 !important;
+    display: block !important;
+
+    h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-color);
+      margin-bottom: 20px;
+      text-align: left;
+    }
+  }
+
+  mat-card-content { padding: 0 20px 20px !important; }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .status-box {
+    border-radius: 8px !important;
+    border: 1px solid var(--card-border) !important;
+    box-shadow: none !important;
+    background-color: var(--card-bg) !important;
+    transition: all 0.2s ease;
+
+    mat-card-content {
+      padding: 24px 16px !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+      background: transparent !important;
+    }
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md) !important;
+    }
+
+    .status-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+      margin-bottom: 4px;
+    }
+
+    .status-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      .status-title {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-muted);
+        opacity: 0.9;
+      }
+
+      .status-value {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-color);
+      }
+    }
+  }
+}
+
+// ── Products / Transactions Cards ─────────────────────────────────
+.products-card,
+.transactions-card {
+  border-radius: 8px !important;
+  box-shadow: var(--shadow-sm) !important;
+  border: 1px solid var(--card-border) !important;
+  background: var(--card-background) !important;
+  overflow: hidden;
+
+  mat-card-header {
+    padding: 20px 20px 0 !important;
+    display: block !important;
+
+    h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-color);
+      margin-bottom: 20px;
+      text-align: left;
+    }
+  }
+
+  mat-card-content { padding: 0 20px 20px !important; }
+}
+
+// ── Bar Chart Container ───────────────────────────────────────────
+.bar-chart-container {
+  flex: 1;
+  min-height: 250px;
+  width: 100%;
+
+  @include mobile { min-height: 160px; }
+}
+
+// ── Table ─────────────────────────────────────────────────────────
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar { height: 4px; }
+  &::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+}
+
+.products-table {
+  width: 100%;
+  min-width: 400px;
+  border-collapse: collapse;
+
+  th {
+    text-align: left;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--card-border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 14px 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--bg-page);
+    white-space: nowrap;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  .tx-name   { font-weight: 600; color: var(--text-color) !important; }
+  .tx-amount { font-weight: 700; color: var(--status-success-color); }
+
+  .status-badge {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-block;
+
+    &.active {
+      background: var(--status-success-bg);
+      color: var(--status-success-color);
+      border: 1px solid var(--status-success-color);
+    }
+
+    &.pending {
+      background: var(--status-info-bg);
+      color: var(--brand-primary);
+      border: 1px solid var(--brand-primary);
+    }
+
+    &.blocked {
+      background: var(--status-error-bg);
+      color: var(--status-error-color);
+      border: 1px solid var(--status-error-color);
+    }
+  }
+}
+
+// ── Mobile Overrides ─────────────────────────────────────────────
+@include mobile {
+  .chart-card,
+  .status-section,
+  .products-card,
+  .transactions-card {
+    border-radius: 12px !important;
+
+    mat-card-header {
+      padding: 14px 16px 0 !important;
+
+      h3      { font-size: 14px !important; font-weight: 700 !important; margin-bottom: 10px !important; }
+      .card-title  { font-size: 11px !important; }
+      .card-value  { font-size: 20px !important; }
+    }
+
+    mat-card-content { padding: 8px 16px 16px !important; }
+  }
+
+  .sparkline-container { height: 60px !important; }
+
+  .status-grid { gap: 8px !important; }
+  .status-box mat-card-content { padding: 12px 8px !important; }
+  .status-icon { width: 38px !important; height: 38px !important; font-size: 15px !important; }
+  .status-info {
+    .status-title { font-size: 10px !important; }
+    .status-value { font-size: 13px !important; }
+  }
+
+  .products-table {
+    th { font-size: 11px !important; padding: 8px 6px !important; }
+    td { font-size: 11px !important; padding: 10px 6px !important; }
+  }
+
+  .overview-card .donut-layout {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .welcome-card .welcome-illustration .illustration-img { max-width: 75px !important; }
 }
