@@ -15,6 +15,8 @@ interface MovementItem { itemId: string; warehouseId: string; quantity: number; 
 export class InventoryMovementsModalComponent implements OnInit {
   isSaving = false;
   isLoadingDropdowns = false;
+  isLoadingDetail = false;
+  movementDetail: any = null;
 
   items: DropdownOption[] = [];
   warehouses: DropdownOption[] = [];
@@ -38,6 +40,11 @@ export class InventoryMovementsModalComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    if (this.data?.viewMode) {
+      this.loadDetail(this.data.movement?.id);
+      return;
+    }
+
     this.isLoadingDropdowns = true;
     let loaded = 0;
     const checkDone = () => { if (++loaded === 2) { this.isLoadingDropdowns = false; this.cdr.markForCheck(); } };
@@ -56,6 +63,20 @@ export class InventoryMovementsModalComponent implements OnInit {
         checkDone();
       },
       error: () => checkDone()
+    });
+  }
+
+  private loadDetail(id: string): void {
+    if (!id) return;
+    this.isLoadingDetail = true;
+    this.cdr.markForCheck();
+    this.inventoryService.inquiryStockMovement(id).subscribe({
+      next: (res: any) => {
+        if (res?.success) this.movementDetail = res.responseObject;
+        this.isLoadingDetail = false;
+        this.cdr.markForCheck();
+      },
+      error: () => { this.isLoadingDetail = false; this.cdr.markForCheck(); }
     });
   }
 

@@ -194,6 +194,7 @@ export enum APIPath {
     INV_PURCHASE_ORDER_SEARCH = "/api/v1/inv/purchase-order/search",
     INV_PURCHASE_ORDER_REQUEST_PARTIAL = "/api/v1/inv/purchase-order/request-partial-fulfillment",
     INV_PURCHASE_ORDER_APPROVE_FULFILLMENT = "/api/v1/inv/purchase-order/approve-fulfillment-request",
+    INV_PURCHASE_ORDER_VENDOR_UPDATE = "/api/v1/inv/purchase-order/vendor-update",
 
     // INVENTORY MANAGEMENT - ITEM TYPE
     INV_ITEM_TYPE_CREATE = "/api/v1/inv/item-type/create",

@@ -30,6 +30,7 @@ export interface OutOfStockAlert {
   _orderQty?: number;
   _isLoadingVendors?: boolean;
   _isCreatingPO?: boolean;
+  _poCreated?: boolean;
 }
 
 export type OOSStatusFilter = 'All' | 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
@@ -95,15 +96,24 @@ export class InventoryOutOfStockComponent implements OnInit {
       next: (res: any) => {
         if (res?.success) {
           const records: OutOfStockAlert[] = res.responseObject || [];
-          this.alerts = records.map(a => ({
-            ...a,
-            _checked: false,
-            _vendorOptions: [],
-            _selectedVendorId: '',
-            _orderQty: Math.max(1, (a.minCapacity || 0) - (a.currentQty || 0)),
-            _isLoadingVendors: false,
-            _isCreatingPO: false
-          }));
+          const poCreatedIds = this.getPoCreatedIds();
+          // Remove IDs from storage that are no longer in the list (resolved/removed alerts)
+          const currentIds = new Set(records.map(r => r.id));
+          this.prunePoCreatedIds(poCreatedIds, currentIds);
+
+          this.alerts = records.map(a => {
+            const poCreated = poCreatedIds.has(a.id);
+            return {
+              ...a,
+              _checked: poCreated,
+              _poCreated: poCreated,
+              _vendorOptions: [],
+              _selectedVendorId: '',
+              _orderQty: Math.max(1, (a.minCapacity || 0) - (a.currentQty || 0)),
+              _isLoadingVendors: false,
+              _isCreatingPO: false
+            };
+          });
           this.totalCount = res.totalCount ?? this.alerts.length;
         }
         this.isLoading = false;
@@ -111,6 +121,28 @@ export class InventoryOutOfStockComponent implements OnInit {
       },
       error: () => { this.isLoading = false; this.cdr.markForCheck(); }
     });
+  }
+
+  private getPoCreatedIds(): Set<string> {
+    try {
+      const raw = localStorage.getItem('oos_po_created_ids');
+      return new Set<string>(raw ? JSON.parse(raw) : []);
+    } catch { return new Set<string>(); }
+  }
+
+  private savePoCreatedId(id: string): void {
+    try {
+      const ids = this.getPoCreatedIds();
+      ids.add(id);
+      localStorage.setItem('oos_po_created_ids', JSON.stringify([...ids]));
+    } catch {}
+  }
+
+  private prunePoCreatedIds(stored: Set<string>, current: Set<string>): void {
+    try {
+      const pruned = [...stored].filter(id => current.has(id));
+      localStorage.setItem('oos_po_created_ids', JSON.stringify(pruned));
+    } catch {}
   }
 
   onRowCheckChange(alert: OutOfStockAlert, event: Event): void {
@@ -141,9 +173,7 @@ export class InventoryOutOfStockComponent implements OnInit {
             id: m.vendorId || m.vendor?.id || m.id,
             name: m.vendorName || m.vendor?.vendorName || m.name || '-'
           })).filter(v => v.id);
-          if (alert._vendorOptions.length > 0 && !alert._selectedVendorId) {
-            alert._selectedVendorId = alert._vendorOptions[0].id;
-          }
+          // no auto-selection — user must explicitly choose a vendor
         }
         alert._isLoadingVendors = false;
         this.cdr.markForCheck();
@@ -177,14 +207,16 @@ export class InventoryOutOfStockComponent implements OnInit {
       itemId: alert.itemId,
       warehouseId: alert.warehouseId,
       vendorId: alert._selectedVendorId,
-      orderedQty: qty
+      ordQty: qty
     }];
 
     this.inventoryService.createPurchaseOrder(items).subscribe({
       next: (res: any) => {
         if (res?.success) {
           this.apiService.openSnackBar(res.message || 'Purchase order created successfully.', 'SUCCESS');
-          alert._checked = false;
+          this.savePoCreatedId(alert.id);
+          alert._poCreated = true;
+          alert._checked = true;
           alert._isCreatingPO = false;
           this.cdr.markForCheck();
         } else {

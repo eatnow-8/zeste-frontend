@@ -178,4 +178,16 @@ export class InventoryStocksComponent implements OnInit {
       if (saved) { this.loadStocks(); }
     });
   }
+
+  onView(stock: InventoryStock): void {
+    this.dialog.open(InventoryStocksModalComponent, {
+      width: window.innerWidth < 768 ? '100vw' : '520px',
+      maxWidth: '100vw', height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container',
+      hasBackdrop: true, backdropClass: 'cdk-overlay-dark-backdrop',
+      disableClose: false, autoFocus: false,
+      data: { stock: { ...stock }, viewMode: true }
+    });
+  }
 }

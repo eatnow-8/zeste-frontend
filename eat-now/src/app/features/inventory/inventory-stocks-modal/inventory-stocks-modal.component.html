@@ -1,27 +1,103 @@
 <div class="modal-slide-in">
   <div class="modal-header d-flex align-items-center justify-content-between">
     <div>
-      <p class="f-18-m mb-0">{{ isEditMode ? 'Update Stock' : 'Add Stock' }}</p>
-      <small class="text-muted">Manage stock quantities for an item at a warehouse.</small>
+      <p class="f-18-m mb-0">{{ data?.viewMode ? 'Stock Details' : (isEditMode ? 'Update Stock' : 'Add Stock') }}</p>
+      <small class="text-muted">{{ data?.viewMode ? 'Stock level record details.' : 'Manage stock quantities for an item at a warehouse.' }}</small>
     </div>
     <button type="button" (click)="onCancel()" class="dialog-close-btn">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
 
-  <div class="modal-body">
+  <!-- ── View Mode ─────────────────────────────────────── -->
+  <div class="modal-body" *ngIf="data?.viewMode">
+
+    <div *ngIf="isLoadingDetail" class="text-center py-4">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2 f-14-r text-muted">Loading details...</span>
+    </div>
+
+    <div *ngIf="!isLoadingDetail && stockDetail" class="view-detail-grid">
+
+      <!-- Item -->
+      <div class="view-field">
+        <span class="view-label">Item</span>
+        <span class="view-value f-16-m fw-bold">{{ stockDetail.itemName || '-' }}</span>
+        <span class="view-value text-muted f-12-r">{{ stockDetail.itemTypeName || '' }}</span>
+      </div>
+
+      <!-- Warehouse -->
+      <div class="view-field">
+        <span class="view-label">Warehouse</span>
+        <span class="view-value">{{ stockDetail.warehouseName || '-' }}</span>
+      </div>
+
+      <!-- Available Qty -->
+      <div class="view-field">
+        <span class="view-label">Available Qty</span>
+        <span class="view-value f-16-m fw-bold"
+          [style.color]="stockDetail.availableQty === 0 ? 'var(--danger-color)' : stockDetail.availableQty <= stockDetail.minCapacity ? 'var(--warning-color)' : 'var(--status-success-color)'">
+          {{ stockDetail.availableQty }}
+        </span>
+      </div>
+
+      <!-- Reserved Qty -->
+      <div class="view-field">
+        <span class="view-label">Reserved Qty</span>
+        <span class="view-value">{{ stockDetail.reservedQty }}</span>
+      </div>
+
+      <!-- Damaged Qty -->
+      <div class="view-field">
+        <span class="view-label">Damaged Qty</span>
+        <span class="view-value">{{ stockDetail.damagedQty }}</span>
+      </div>
+
+      <!-- RTO Qty -->
+      <div class="view-field">
+        <span class="view-label">RTO Qty</span>
+        <span class="view-value">{{ stockDetail.rtoQty }}</span>
+      </div>
+
+      <!-- Min Capacity -->
+      <div class="view-field">
+        <span class="view-label">Min Capacity</span>
+        <span class="view-value">{{ stockDetail.minCapacity }}</span>
+      </div>
+
+      <!-- Max Capacity -->
+      <div class="view-field">
+        <span class="view-label">Max Capacity</span>
+        <span class="view-value">{{ stockDetail.maxCapacity }}</span>
+      </div>
+
+      <!-- Updated At -->
+      <div class="view-field view-field-full" *ngIf="stockDetail.updatedAt">
+        <span class="view-label">Last Updated</span>
+        <span class="view-value">{{ stockDetail.updatedAt | date: 'dd MMM yyyy, h:mm a' }}</span>
+      </div>
+
+    </div>
+
+    <div *ngIf="!isLoadingDetail && !stockDetail" class="text-center py-4 text-muted f-14-r">
+      Could not load stock details.
+    </div>
+  </div>
+
+  <!-- ── Create / Edit Mode ────────────────────────────── -->
+  <div class="modal-body" *ngIf="!data?.viewMode">
     <div *ngIf="isLoadingDropdowns" class="text-center py-3">
       <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
       <span class="ms-2 f-14-r">Loading options...</span>
     </div>
 
     <div *ngIf="!isLoadingDropdowns">
-      <!-- Item & Warehouse (only in create mode) -->
-      <div *ngIf="!isEditMode" class="row g-3 mb-3">
+      <!-- Item & Warehouse -->
+      <div class="row g-3 mb-3">
         <div class="col-md-6">
           <label class="field-label required">Item</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <mat-select [(ngModel)]="form.itemId" name="itemId" placeholder="Select item">
+            <mat-select [(ngModel)]="form.itemId" name="itemId" placeholder="Select item" [disabled]="isEditMode">
               <mat-option *ngFor="let item of items" [value]="item.id">{{ item.label }}</mat-option>
             </mat-select>
           </mat-form-field>
@@ -29,7 +105,7 @@
         <div class="col-md-6">
           <label class="field-label required">Warehouse</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <mat-select [(ngModel)]="form.warehouseId" name="warehouseId" placeholder="Select warehouse">
+            <mat-select [(ngModel)]="form.warehouseId" name="warehouseId" placeholder="Select warehouse" [disabled]="isEditMode">
               <mat-option *ngFor="let w of warehouses" [value]="w.id">{{ w.label }}</mat-option>
             </mat-select>
           </mat-form-field>
@@ -41,25 +117,25 @@
         <div class="col-md-6">
           <label class="field-label">Available Qty</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <input matInput type="number" [(ngModel)]="form.availableQty" name="availableQty" min="0" />
+            <input matInput type="number" [(ngModel)]="form.availableQty" name="availableQty" min="0" placeholder="e.g. 100" />
           </mat-form-field>
         </div>
         <div class="col-md-6">
           <label class="field-label">Reserved Qty</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <input matInput type="number" [(ngModel)]="form.reservedQty" name="reservedQty" min="0" />
+            <input matInput type="number" [(ngModel)]="form.reservedQty" name="reservedQty" min="0" placeholder="e.g. 0" />
           </mat-form-field>
         </div>
         <div class="col-md-6">
           <label class="field-label">Damaged Qty</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <input matInput type="number" [(ngModel)]="form.damagedQty" name="damagedQty" min="0" />
+            <input matInput type="number" [(ngModel)]="form.damagedQty" name="damagedQty" min="0" placeholder="e.g. 0" />
           </mat-form-field>
         </div>
         <div class="col-md-6">
           <label class="field-label">RTO Qty</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <input matInput type="number" [(ngModel)]="form.rtoQty" name="rtoQty" min="0" />
+            <input matInput type="number" [(ngModel)]="form.rtoQty" name="rtoQty" min="0" placeholder="e.g. 0" />
           </mat-form-field>
         </div>
       </div>
@@ -69,13 +145,13 @@
         <div class="col-md-6">
           <label class="field-label">Min Capacity</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <input matInput type="number" [(ngModel)]="form.minCapacity" name="minCapacity" min="0" />
+            <input matInput type="number" [(ngModel)]="form.minCapacity" name="minCapacity" min="0" placeholder="e.g. 10" />
           </mat-form-field>
         </div>
         <div class="col-md-6">
           <label class="field-label">Max Capacity</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <input matInput type="number" [(ngModel)]="form.maxCapacity" name="maxCapacity" min="0" />
+            <input matInput type="number" [(ngModel)]="form.maxCapacity" name="maxCapacity" min="0" placeholder="e.g. 500" />
           </mat-form-field>
         </div>
       </div>
@@ -84,9 +160,9 @@
 
   <div class="modal-footer d-flex justify-content-end gap-3">
     <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
-      <i class="bi bi-x-lg"></i> Cancel
+      <i class="bi bi-x-lg"></i> {{ data?.viewMode ? 'Close' : 'Cancel' }}
     </button>
-    <button type="button" class="btn-save"
+    <button *ngIf="!data?.viewMode" type="button" class="btn-save"
       (click)="onSave()" [disabled]="isSaving">
       <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
       <i *ngIf="!isSaving" class="bi bi-check2"></i>

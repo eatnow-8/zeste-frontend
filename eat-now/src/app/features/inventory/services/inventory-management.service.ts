@@ -160,6 +160,10 @@ export class InventoryManagementService {
     return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_REQUEST_PARTIAL, { requestObject: data });
   }
 
+  vendorUpdateOrder(id: string, status: string, remarks: string): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_VENDOR_UPDATE, { requestObject: { id, status, remarks } });
+  }
+
   approveFulfillmentRequest(id: string): Observable<any> {
     return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_APPROVE_FULFILLMENT, { requestObject: { id } });
   }

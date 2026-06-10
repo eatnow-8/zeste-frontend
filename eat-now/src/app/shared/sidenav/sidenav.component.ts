@@ -122,11 +122,24 @@ export class SidenavComponent implements OnInit, OnDestroy {
       ]
     },
     {
-      title: 'VENDOR',
+      title: 'OVERVIEW',
       items: [
-        { title: 'NAV.VENDOR_DASHBOARD', route: '/core/inventory/vendor-dashboard', icon: 'grid', roles: ['VENDOR'] },
-        { title: 'NAV.VENDOR_MY_ORDERS', route: '/core/inventory/vendor-orders', icon: 'cart-check', roles: ['VENDOR'] },
-        { title: 'NAV.VENDOR_PARTIAL_ORDERS', route: '/core/inventory/vendor-partial-orders', icon: 'file-earmark-diff', roles: ['VENDOR'] }
+        { title: 'NAV.VENDOR_DASHBOARD', route: '/core/inventory/vendor-dashboard', icon: 'grid', roles: ['VENDOR'] }
+      ]
+    },
+    {
+      title: 'VENDOR PORTAL',
+      items: [
+        {
+          title: 'Orders',
+          route: '',
+          icon: 'cart-check',
+          roles: ['VENDOR'],
+          children: [
+            { title: 'NAV.VENDOR_MY_ORDERS', route: '/core/inventory/vendor-orders', icon: 'cart-check' },
+            { title: 'NAV.VENDOR_PARTIAL_ORDERS', route: '/core/inventory/vendor-partial-orders', icon: 'file-earmark-diff' }
+          ]
+        }
       ]
     },
     {

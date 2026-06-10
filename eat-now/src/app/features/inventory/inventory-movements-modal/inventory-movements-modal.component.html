@@ -1,15 +1,92 @@
 <div class="modal-slide-in">
   <div class="modal-header d-flex align-items-center justify-content-between">
     <div>
-      <p class="f-18-m mb-0">Move Stock</p>
-      <small class="text-muted">Record a stock IN or OUT movement for one or more items.</small>
+      <p class="f-18-m mb-0">{{ data?.viewMode ? 'Movement Details' : 'Move Stock' }}</p>
+      <small class="text-muted">{{ data?.viewMode ? 'Stock movement record details.' : 'Record a stock IN or OUT movement for one or more items.' }}</small>
     </div>
     <button type="button" (click)="onCancel()" class="dialog-close-btn">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
 
-  <div class="modal-body">
+  <!-- ── View Mode ─────────────────────────────────────── -->
+  <div class="modal-body" *ngIf="data?.viewMode">
+
+    <!-- Loading -->
+    <div *ngIf="isLoadingDetail" class="text-center py-4">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2 f-14-r text-muted">Loading details...</span>
+    </div>
+
+    <div *ngIf="!isLoadingDetail && movementDetail" class="view-detail-grid">
+
+      <!-- Type -->
+      <div class="view-field">
+        <span class="view-label">Type</span>
+        <span class="status-pill mt-1"
+          [class.status-available]="movementDetail.type === 'IN'"
+          [class.status-terminated]="movementDetail.type === 'OUT'">
+          <span class="status-dot"></span>{{ movementDetail.type }}
+        </span>
+      </div>
+
+      <!-- Reference -->
+      <div class="view-field">
+        <span class="view-label">Reference ID</span>
+        <span class="view-value">{{ movementDetail.referenceId || '-' }}</span>
+      </div>
+
+      <!-- Item -->
+      <div class="view-field">
+        <span class="view-label">Item</span>
+        <span class="view-value">
+          {{ movementDetail.itemName || '-' }}
+          <span *ngIf="movementDetail.itemTypeName" class="text-muted ms-1">({{ movementDetail.itemTypeName }})</span>
+        </span>
+      </div>
+
+      <!-- Date -->
+      <div class="view-field">
+        <span class="view-label">Date</span>
+        <span class="view-value">{{ movementDetail.createdAt | date: 'dd MMM yyyy, h:mm a' }}</span>
+      </div>
+
+      <!-- Warehouse -->
+      <div class="view-field">
+        <span class="view-label">Warehouse</span>
+        <span class="view-value">{{ movementDetail.warehouseName || '-' }}</span>
+      </div>
+
+      <!-- Quantity -->
+      <div class="view-field">
+        <span class="view-label">Quantity</span>
+        <span class="view-value f-16-m fw-bold">{{ movementDetail.quantity }}</span>
+      </div>
+
+      <!-- Selected Batches -->
+      <div class="view-field view-field-full" *ngIf="movementDetail.selectedBatchIds?.length">
+        <span class="view-label">Batch References</span>
+        <div class="view-batch-tags mt-1">
+          <span *ngFor="let b of movementDetail.selectedBatchIds" class="batch-tag">{{ b }}</span>
+        </div>
+      </div>
+
+      <!-- Remarks -->
+      <div class="view-field view-field-full" *ngIf="movementDetail.remarks">
+        <span class="view-label">Remarks</span>
+        <span class="view-value">{{ movementDetail.remarks }}</span>
+      </div>
+
+    </div>
+
+    <!-- Error / no data fallback -->
+    <div *ngIf="!isLoadingDetail && !movementDetail" class="text-center py-4 text-muted f-14-r">
+      Could not load movement details.
+    </div>
+  </div>
+
+  <!-- ── Create Mode ───────────────────────────────────── -->
+  <div class="modal-body" *ngIf="!data?.viewMode">
     <div *ngIf="isLoadingDropdowns" class="text-center py-3">
       <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
       <span class="ms-2 f-14-r">Loading options...</span>
@@ -95,9 +172,9 @@
 
   <div class="modal-footer d-flex justify-content-end gap-3">
     <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
-      <i class="bi bi-x-lg"></i> Cancel
+      <i class="bi bi-x-lg"></i> {{ data?.viewMode ? 'Close' : 'Cancel' }}
     </button>
-    <button type="button" class="btn-save"
+    <button *ngIf="!data?.viewMode" type="button" class="btn-save"
       (click)="onSave()" [disabled]="isSaving || movementItems.length === 0">
       <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
       <i *ngIf="!isSaving" class="bi bi-arrow-left-right"></i>

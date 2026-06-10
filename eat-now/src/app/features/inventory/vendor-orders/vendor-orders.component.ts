@@ -2,7 +2,10 @@ import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { InventoryManagementService } from '../services/inventory-management.service';
+import { ApiService } from '../../../common-library/services/api.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+
+type DialogType = 'accept' | 'reject' | 'partial' | 'shipped' | null;
 
 @Component({
   selector: 'app-vendor-orders',
@@ -21,20 +24,28 @@ export class VendorOrdersComponent implements OnInit {
   totalCount = 0;
 
   orders: any[] = [];
-  displayedColumns = ['poNumber', 'warehouseName', 'items', 'status', 'createdAt'];
+  displayedColumns = ['poNumber', 'deliverTo', 'items', 'totalQty', 'status', 'receivedOn', 'actions'];
+
+  // Dialog state
+  activeDialog: DialogType = null;
+  selectedOrder: any = null;
+  dialogRemarks = '';
+  isSubmitting = false;
 
   private searchSubject = new Subject<string>();
 
-  readonly statusOptions = [
-    { value: 'CREATED', label: 'Created' },
+  readonly statusTabs = [
+    { value: 'All', label: 'All Orders' },
+    { value: 'PENDING', label: 'Pending' },
+    { value: 'APPROVED', label: 'Approved' },
     { value: 'SHIPPED', label: 'Shipped' },
-    { value: 'RECEIVED', label: 'Received' },
-    { value: 'PARTIALLY_ACCEPTED', label: 'Partially Accepted' },
-    { value: 'CANCELLED', label: 'Cancelled' }
+    { value: 'REJECTED', label: 'Rejected' },
+    { value: 'RECEIVED', label: 'Received' }
   ];
 
   constructor(
     private inventoryService: InventoryManagementService,
+    private apiService: ApiService,
     private breadcrumbService: BreadcrumbService,
     private cdr: ChangeDetectorRef
   ) {}
@@ -53,11 +64,19 @@ export class VendorOrdersComponent implements OnInit {
     this.loadOrders();
   }
 
+  get pendingCount(): number {
+    return this.orders.filter(o => this.isPending(o)).length;
+  }
+
   get showingFrom(): number { return this.totalCount === 0 ? 0 : this.currentPage * this.pageSize + 1; }
   get showingTo(): number { return Math.min((this.currentPage + 1) * this.pageSize, this.totalCount); }
   get totalPages(): number { return Math.max(1, Math.ceil(this.totalCount / this.pageSize)); }
   get pageNumbers(): number[] { return Array.from({ length: this.totalPages }, (_, i) => i + 1); }
   get currentPageDisplay(): number { return this.currentPage + 1; }
+
+  getTotalQty(order: any): number {
+    return (order.items || []).reduce((sum: number, i: any) => sum + (i.orderedQty || 0), 0);
+  }
 
   loadOrders(): void {
     this.isLoading = true;
@@ -88,22 +107,70 @@ export class VendorOrdersComponent implements OnInit {
     });
   }
 
+  isPending(order: any): boolean {
+    const s = (order.status || '').toUpperCase();
+    return s === 'PENDING' || s === 'CREATED';
+  }
+
+  isApproved(order: any): boolean {
+    return (order.status || '').toUpperCase() === 'APPROVED';
+  }
+
+  openDialog(order: any, type: DialogType): void {
+    this.selectedOrder = order;
+    this.activeDialog = type;
+    this.dialogRemarks = '';
+    this.isSubmitting = false;
+    this.cdr.markForCheck();
+  }
+
+  closeDialog(): void {
+    this.activeDialog = null;
+    this.selectedOrder = null;
+    this.dialogRemarks = '';
+    this.isSubmitting = false;
+    this.cdr.markForCheck();
+  }
+
+  confirmAction(): void {
+    if (!this.selectedOrder || !this.activeDialog) return;
+
+    const statusMap: Record<string, string> = {
+      accept: 'APPROVED',
+      reject: 'REJECTED',
+      partial: 'PARTIALLY_ACCEPTED',
+      shipped: 'SHIPPED'
+    };
+
+    const status = statusMap[this.activeDialog];
+    if (!status) return;
+
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
+    this.inventoryService.vendorUpdateOrder(this.selectedOrder.id, status, this.dialogRemarks).subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          this.apiService.openSnackBar(res.message || 'Order updated successfully.', 'SUCCESS');
+          this.closeDialog();
+          this.loadOrders();
+        } else {
+          this.isSubmitting = false;
+          this.apiService.openSnackBar(res?.message || 'Failed to update order.', 'ERROR');
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.apiService.openSnackBar('Failed to update order. Please try again.', 'ERROR');
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   onSearchChange(text: string): void { this.searchSubject.next(text); }
-
-  onStatusChange(value: string): void {
-    this.selectedStatusFilter = value;
-    this.currentPage = 0;
-    this.loadOrders();
-  }
-
-  onReset(): void {
-    this.selectedStatusFilter = 'All';
-    this.searchText = '';
-    this.currentPage = 0;
-    this.pageSize = 10;
-    this.loadOrders();
-  }
-
+  onTabChange(tab: string): void { this.selectedStatusFilter = tab; this.currentPage = 0; this.loadOrders(); }
+  onReset(): void { this.selectedStatusFilter = 'All'; this.searchText = ''; this.currentPage = 0; this.pageSize = 10; this.loadOrders(); }
   onPageSizeChange(size: number): void { this.pageSize = +size; this.currentPage = 0; this.loadOrders(); }
   goToPage(page: number): void { const z = page - 1; if (z < 0 || z >= this.totalPages) return; this.currentPage = z; this.loadOrders(); }
   prevPage(): void { if (this.currentPage > 0) { this.currentPage--; this.loadOrders(); } }
@@ -112,12 +179,77 @@ export class VendorOrdersComponent implements OnInit {
 
   getStatusClass(status: string): string {
     switch ((status || '').toUpperCase()) {
-      case 'CREATED': return 'status-occupied';
-      case 'SHIPPED': return 'status-available';
-      case 'RECEIVED': return 'status-available';
+      case 'PENDING':            return 'status-occupied';
+      case 'CREATED':            return 'status-occupied';
+      case 'APPROVED':           return 'status-available';
+      case 'SHIPPED':            return 'status-available';
+      case 'RECEIVED':           return 'status-available';
       case 'PARTIALLY_ACCEPTED': return 'status-pending';
-      case 'CANCELLED': return 'status-maintenance';
-      default: return 'status-occupied';
+      case 'REJECTED':           return 'status-maintenance';
+      case 'CANCELLED':          return 'status-maintenance';
+      default:                   return 'status-occupied';
     }
+  }
+
+  getDialogTitle(): string {
+    const map: Record<string, string> = {
+      accept: 'Accept Order', reject: 'Reject Order',
+      partial: 'Partial Fulfillment', shipped: 'Mark as Shipped'
+    };
+    return this.activeDialog ? (map[this.activeDialog] ?? '') : '';
+  }
+
+  getDialogMessage(): string {
+    if (!this.selectedOrder) return '';
+    const po = this.selectedOrder.poNumber || this.selectedOrder.id;
+    const map: Record<string, string> = {
+      accept:  `You are about to accept Purchase Order ${po}. This confirms you will fulfill this order and notify the inventory team.`,
+      reject:  `You are about to reject Purchase Order ${po}. This will cancel the order and notify the inventory team.`,
+      partial: `You are about to mark Purchase Order ${po} as partially fulfilled. Please specify what was delivered.`,
+      shipped: `You are about to mark Purchase Order ${po} as Shipped. Please confirm all items have been dispatched.`
+    };
+    return this.activeDialog ? (map[this.activeDialog] ?? '') : '';
+  }
+
+  getDialogIcon(): string {
+    const map: Record<string, string> = {
+      accept: 'check-circle-fill', reject: 'x-circle-fill',
+      partial: 'file-earmark-diff', shipped: 'truck'
+    };
+    return this.activeDialog ? (map[this.activeDialog] ?? 'info-circle') : 'info-circle';
+  }
+
+  getDialogIconClass(): string {
+    const map: Record<string, string> = {
+      accept: 'dialog-icon-accept', reject: 'dialog-icon-reject',
+      partial: 'dialog-icon-partial', shipped: 'dialog-icon-shipped'
+    };
+    return this.activeDialog ? (map[this.activeDialog] ?? '') : '';
+  }
+
+  getDialogConfirmLabel(): string {
+    const map: Record<string, string> = {
+      accept: 'Accept Order', reject: 'Reject Order',
+      partial: 'Confirm Partial', shipped: 'Mark as Shipped'
+    };
+    return this.activeDialog ? (map[this.activeDialog] ?? 'Confirm') : 'Confirm';
+  }
+
+  getDialogBtnClass(): string {
+    const map: Record<string, string> = {
+      accept: 'btn-success', reject: 'btn-danger',
+      partial: 'btn-warning', shipped: 'btn-primary'
+    };
+    return this.activeDialog ? (map[this.activeDialog] ?? 'btn-primary') : 'btn-primary';
+  }
+
+  getRemarksPlaceholder(): string {
+    const map: Record<string, string> = {
+      accept:  'Any commitment notes or expected delivery date...',
+      reject:  'Reason for rejection...',
+      partial: 'Describe what was partially fulfilled...',
+      shipped: 'Tracking number, courier details or shipping notes...'
+    };
+    return this.activeDialog ? (map[this.activeDialog] ?? 'Add remarks...') : 'Add remarks...';
   }
 }

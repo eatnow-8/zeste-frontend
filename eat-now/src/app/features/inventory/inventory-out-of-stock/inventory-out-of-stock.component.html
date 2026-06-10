@@ -58,6 +58,7 @@
             <td mat-cell *matCellDef="let a" class="oos-cb-cell">
               <input type="checkbox" class="oos-checkbox"
                 [checked]="a._checked"
+                [disabled]="a._poCreated"
                 (change)="onRowCheckChange(a, $event)">
             </td>
           </ng-container>
@@ -119,7 +120,18 @@
           <ng-container matColumnDef="expandedDetail">
             <td mat-cell *matCellDef="let a" [attr.colspan]="displayedColumns.length" class="oos-detail-cell">
               <div class="oos-expand-panel" [class.oos-expand-open]="a._checked">
-                <div class="oos-expand-inner">
+
+                <!-- PO Created locked state -->
+                <div *ngIf="a._poCreated" class="oos-expand-inner oos-po-created-inner">
+                  <i class="bi bi-check-circle-fill" style="color:var(--status-success-color);font-size:22px;flex-shrink:0"></i>
+                  <div class="ms-2">
+                    <div class="f-14-m fw-bold" style="color:var(--status-success-color)">Purchase Order Created</div>
+                    <div class="f-12-r text-muted">A PO has already been raised for this item. No further action needed.</div>
+                  </div>
+                </div>
+
+                <!-- Editable form (only when PO not yet created) -->
+                <div *ngIf="!a._poCreated" class="oos-expand-inner">
 
                   <!-- Vendor select -->
                   <div class="oos-expand-field">
@@ -132,12 +144,14 @@
                         <div class="spinner-border spinner-border-sm" role="status"></div>
                         Loading vendors...
                       </div>
-                      <select *ngIf="!a._isLoadingVendors" class="oos-native-select"
-                        [ngModel]="a._selectedVendorId"
-                        (ngModelChange)="a._selectedVendorId = $event; cdr.markForCheck()">
-                        <option value="" disabled>Select</option>
-                        <option *ngFor="let v of a._vendorOptions" [value]="v.id">{{ v.name }}</option>
-                      </select>
+                      <mat-form-field *ngIf="!a._isLoadingVendors && a._vendorOptions?.length"
+                        appearance="outline" subscriptSizing="dynamic" class="oos-mat-select">
+                        <mat-select placeholder="Select"
+                          [ngModel]="a._selectedVendorId"
+                          (ngModelChange)="a._selectedVendorId = $event; cdr.markForCheck()">
+                          <mat-option *ngFor="let v of a._vendorOptions" [value]="v.id">{{ v.name }}</mat-option>
+                        </mat-select>
+                      </mat-form-field>
                       <div *ngIf="!a._isLoadingVendors && a._vendorOptions?.length === 0"
                         class="f-12-r text-muted" style="padding: 6px 0;">
                         No vendors mapped for this item
@@ -219,6 +233,7 @@
         <div class="mobile-card-header d-flex justify-content-between align-items-center">
           <div class="d-flex align-items-center gap-2">
             <input type="checkbox" class="oos-checkbox" [checked]="a._checked"
+              [disabled]="a._poCreated"
               (change)="onRowCheckChange(a, $event)">
             <div class="f-16-m fw-bold">{{ a.itemName || '-' }}</div>
           </div>
@@ -238,40 +253,54 @@
         </div>
         <!-- Mobile expand panel -->
         <div *ngIf="a._checked" class="mobile-expand-panel">
-          <div *ngIf="a._isLoadingVendors" class="text-center py-2 text-muted f-13-r">
-            <div class="spinner-border spinner-border-sm" role="status"></div> Loading vendors...
-          </div>
-          <ng-container *ngIf="!a._isLoadingVendors">
-            <div class="mb-2">
-              <label class="field-label f-13-r">Map Vendor</label>
-              <select class="oos-native-select w-100"
-                [ngModel]="a._selectedVendorId"
-                (ngModelChange)="a._selectedVendorId = $event; cdr.markForCheck()">
-                <option value="" disabled>Select vendor</option>
-                <option *ngFor="let v of a._vendorOptions" [value]="v.id">{{ v.name }}</option>
-              </select>
+
+          <!-- PO Created locked state -->
+          <div *ngIf="a._poCreated" class="d-flex align-items-center gap-2 py-1">
+            <i class="bi bi-check-circle-fill" style="color:var(--status-success-color);font-size:20px;flex-shrink:0"></i>
+            <div>
+              <div class="f-14-m fw-bold" style="color:var(--status-success-color)">Purchase Order Created</div>
+              <div class="f-12-r text-muted">A PO has already been raised for this item.</div>
             </div>
-            <div class="mb-3 d-flex align-items-center gap-2">
-              <div class="flex-grow-1">
-                <label class="field-label f-13-r">Order Quantity</label>
-                <input type="number" class="oos-qty-input w-100" min="1"
-                  [ngModel]="a._orderQty"
-                  (ngModelChange)="a._orderQty = $event < 1 ? 1 : $event; cdr.markForCheck()">
+          </div>
+
+          <!-- Editable form -->
+          <ng-container *ngIf="!a._poCreated">
+            <div *ngIf="a._isLoadingVendors" class="text-center py-2 text-muted f-13-r">
+              <div class="spinner-border spinner-border-sm" role="status"></div> Loading vendors...
+            </div>
+            <ng-container *ngIf="!a._isLoadingVendors">
+              <div class="mb-2">
+                <label class="field-label f-13-r">Map Vendor</label>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+                  <mat-select placeholder="Select"
+                    [ngModel]="a._selectedVendorId"
+                    (ngModelChange)="a._selectedVendorId = $event; cdr.markForCheck()">
+                    <mat-option *ngFor="let v of a._vendorOptions" [value]="v.id">{{ v.name }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
               </div>
-              <div class="text-center">
-                <label class="field-label f-13-r">Deficit</label>
-                <div class="f-16-m fw-bold" [style.color]="getDeficit(a) > 0 ? 'var(--danger-color)' : 'var(--text-secondary)'">
-                  {{ getDeficit(a) }}
+              <div class="mb-3 d-flex align-items-center gap-2">
+                <div class="flex-grow-1">
+                  <label class="field-label f-13-r">Order Quantity</label>
+                  <input type="number" class="oos-qty-input w-100" min="1"
+                    [ngModel]="a._orderQty"
+                    (ngModelChange)="a._orderQty = $event < 1 ? 1 : $event; cdr.markForCheck()">
+                </div>
+                <div class="text-center">
+                  <label class="field-label f-13-r">Deficit</label>
+                  <div class="f-16-m fw-bold" [style.color]="getDeficit(a) > 0 ? 'var(--danger-color)' : 'var(--text-secondary)'">
+                    {{ getDeficit(a) }}
+                  </div>
                 </div>
               </div>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-2"
-              [disabled]="a._isCreatingPO || !a._selectedVendorId"
-              (click)="onCreatePO(a)">
-              <span *ngIf="a._isCreatingPO" class="spinner-border spinner-border-sm"></span>
-              <i *ngIf="!a._isCreatingPO" class="bi bi-cart-plus"></i>
-              {{ a._isCreatingPO ? 'Creating...' : 'Create PO' }}
-            </button>
+              <button type="button" class="btn btn-primary btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-2"
+                [disabled]="a._isCreatingPO || !a._selectedVendorId"
+                (click)="onCreatePO(a)">
+                <span *ngIf="a._isCreatingPO" class="spinner-border spinner-border-sm"></span>
+                <i *ngIf="!a._isCreatingPO" class="bi bi-cart-plus"></i>
+                {{ a._isCreatingPO ? 'Creating...' : 'Create PO' }}
+              </button>
+            </ng-container>
           </ng-container>
         </div>
       </div>

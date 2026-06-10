@@ -5,38 +5,37 @@
         <i class="bi bi-cart-check"></i>
       </div>
       <div class="heading-content">
-        <h1 class="heading-title">My Orders</h1>
-        <p class="heading-subtitle">View all purchase orders assigned to you.</p>
+        <h1 class="heading-title">Vendor Portal</h1>
+        <p class="heading-subtitle">Review and respond to incoming purchase orders</p>
       </div>
     </mat-card-content>
   </mat-card>
 
+  <!-- Attention banner -->
+  <div class="attention-banner" *ngIf="pendingCount > 0">
+    <i class="bi bi-bell-fill me-2"></i>
+    {{ pendingCount }} order{{ pendingCount !== 1 ? 's' : '' }} need your attention
+  </div>
+
   <section class="case-card">
-    <div class="page-header d-flex align-items-center flex-wrap gap-3">
-      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
-        <!-- Search -->
-        <div class="search-input-wrapper flex-grow-1">
-          <i class="bi bi-search search-icon text-muted"></i>
-          <input type="text" class="custom-search-input f-14-r" placeholder="Search by PO number..."
-            [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
-          <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearchChange('')">
-            <i class="bi bi-x-circle-fill"></i>
-          </button>
-        </div>
-
-        <!-- Status filter -->
-        <div class="d-inline-flex align-items-center gap-2">
-          <span class="f-12-r text-muted">Status:</span>
-          <select class="rows-per-page" [ngModel]="selectedStatusFilter" (ngModelChange)="onStatusChange($event)">
-            <option value="All">All</option>
-            <option *ngFor="let s of statusOptions" [value]="s.value">{{ s.label }}</option>
-          </select>
-        </div>
-
-        <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button"
-          class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
-          <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-14-m">Reset</span>
+    <!-- Status tabs -->
+    <div class="status-tabs-row">
+      <div class="status-tabs">
+        <button *ngFor="let tab of statusTabs" type="button"
+          class="status-tab-btn"
+          [class.active]="selectedStatusFilter === tab.value"
+          (click)="onTabChange(tab.value)">
+          {{ tab.label }}
+          <span *ngIf="tab.value === 'All' && totalCount > 0" class="tab-count">{{ totalCount }}</span>
+        </button>
+      </div>
+      <!-- Search -->
+      <div class="search-input-wrapper">
+        <i class="bi bi-search search-icon text-muted"></i>
+        <input type="text" class="custom-search-input f-14-r" placeholder="Search by PO number or vendor..."
+          [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
+        <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearchChange('')">
+          <i class="bi bi-x-circle-fill"></i>
         </button>
       </div>
     </div>
@@ -54,18 +53,23 @@
         <table mat-table [dataSource]="orders" class="mat-mdc-table" role="table" aria-label="My Orders">
 
           <ng-container matColumnDef="poNumber">
-            <th mat-header-cell *matHeaderCellDef>PO No</th>
-            <td mat-cell *matCellDef="let o" class="f-14-m">{{ o.poNumber || o.id }}</td>
+            <th mat-header-cell *matHeaderCellDef>Order ID</th>
+            <td mat-cell *matCellDef="let o" class="f-14-m text-bold">{{ o.poNumber || o.id }}</td>
           </ng-container>
 
-          <ng-container matColumnDef="warehouseName">
-            <th mat-header-cell *matHeaderCellDef>Warehouse</th>
+          <ng-container matColumnDef="deliverTo">
+            <th mat-header-cell *matHeaderCellDef>Deliver To</th>
             <td mat-cell *matCellDef="let o" class="f-14-r">{{ o.warehouseName || '-' }}</td>
           </ng-container>
 
           <ng-container matColumnDef="items">
             <th mat-header-cell *matHeaderCellDef>Items</th>
             <td mat-cell *matCellDef="let o" class="f-14-r">{{ o.items?.length || 0 }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="totalQty">
+            <th mat-header-cell *matHeaderCellDef>Total Qty</th>
+            <td mat-cell *matCellDef="let o" class="f-14-r">{{ getTotalQty(o) }}</td>
           </ng-container>
 
           <ng-container matColumnDef="status">
@@ -78,16 +82,44 @@
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="createdAt">
-            <th mat-header-cell *matHeaderCellDef>Created</th>
-            <td mat-cell *matCellDef="let o" class="f-14-r">{{ o.createdAt | date: 'dd MMM yy' }}</td>
+          <ng-container matColumnDef="receivedOn">
+            <th mat-header-cell *matHeaderCellDef>Received On</th>
+            <td mat-cell *matCellDef="let o" class="f-14-r">{{ (o.createdAt || o.orderDate) | date: 'dd MMM yyyy' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let o">
+              <div class="action-cell d-flex align-items-center gap-2">
+                <!-- View -->
+                <button type="button" class="btn-icon-action" title="View">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <!-- Pending actions -->
+                <ng-container *ngIf="isPending(o)">
+                  <button type="button" class="btn-action btn-action-accept" (click)="openDialog(o, 'accept')">
+                    <i class="bi bi-check-circle me-1"></i>Accept
+                  </button>
+                  <button type="button" class="btn-action btn-action-reject" (click)="openDialog(o, 'reject')">
+                    <i class="bi bi-x-circle me-1"></i>Reject
+                  </button>
+                  <button type="button" class="btn-action btn-action-partial" (click)="openDialog(o, 'partial')">
+                    <i class="bi bi-file-earmark-diff me-1"></i>Partial
+                  </button>
+                </ng-container>
+                <!-- Approved → Mark Shipped -->
+                <button *ngIf="isApproved(o)" type="button" class="btn-action btn-action-shipped" (click)="openDialog(o, 'shipped')">
+                  <i class="bi bi-truck me-1"></i>Mark Shipped
+                </button>
+              </div>
+            </td>
           </ng-container>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
           <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
 
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell text-center py-5" colspan="5">
+            <td class="mat-cell text-center py-5" colspan="7">
               <div class="no-records-container">
                 <div class="no-records-icon-shell">
                   <i class="bi bi-cart-check"></i>
@@ -113,17 +145,38 @@
         </div>
         <div class="mobile-card-body">
           <p class="f-14-r info-row" *ngIf="o.warehouseName">
-            <span class="info-label"><strong>Warehouse:</strong></span>
+            <span class="info-label"><strong>Deliver To:</strong></span>
             <span class="info-value">{{ o.warehouseName }}</span>
           </p>
           <p class="f-14-r info-row">
             <span class="info-label"><strong>Items:</strong></span>
             <span class="info-value">{{ o.items?.length || 0 }}</span>
           </p>
-          <p class="f-14-r info-row" *ngIf="o.createdAt">
-            <span class="info-label"><strong>Date:</strong></span>
-            <span class="info-value">{{ o.createdAt | date: 'dd MMM yy' }}</span>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Total Qty:</strong></span>
+            <span class="info-value">{{ getTotalQty(o) }}</span>
           </p>
+          <p class="f-14-r info-row" *ngIf="o.createdAt || o.orderDate">
+            <span class="info-label"><strong>Received On:</strong></span>
+            <span class="info-value">{{ (o.createdAt || o.orderDate) | date: 'dd MMM yyyy' }}</span>
+          </p>
+        </div>
+        <div class="mobile-card-actions d-flex gap-2 flex-wrap mt-2 pt-2" style="border-top: 1px dashed var(--card-border);"
+          *ngIf="isPending(o) || isApproved(o)">
+          <ng-container *ngIf="isPending(o)">
+            <button type="button" class="btn-action btn-action-accept" (click)="openDialog(o, 'accept')">
+              <i class="bi bi-check-circle me-1"></i>Accept
+            </button>
+            <button type="button" class="btn-action btn-action-reject" (click)="openDialog(o, 'reject')">
+              <i class="bi bi-x-circle me-1"></i>Reject
+            </button>
+            <button type="button" class="btn-action btn-action-partial" (click)="openDialog(o, 'partial')">
+              <i class="bi bi-file-earmark-diff me-1"></i>Partial
+            </button>
+          </ng-container>
+          <button *ngIf="isApproved(o)" type="button" class="btn-action btn-action-shipped" (click)="openDialog(o, 'shipped')">
+            <i class="bi bi-truck me-1"></i>Mark Shipped
+          </button>
         </div>
       </div>
       <div *ngIf="orders.length === 0 && !isLoading" class="text-center py-4 text-muted f-14-r">
@@ -163,4 +216,39 @@
       </nav>
     </div>
   </section>
+</div>
+
+<!-- ─── Action Dialog ─────────────────────────────────────────── -->
+<div class="vo-dialog-overlay" *ngIf="activeDialog" (click)="closeDialog()">
+  <div class="vo-dialog-card" (click)="$event.stopPropagation()">
+    <div class="vo-dialog-header">
+      <div class="vo-dialog-icon" [ngClass]="getDialogIconClass()">
+        <i class="bi" [ngClass]="'bi-' + getDialogIcon()"></i>
+      </div>
+      <div class="vo-dialog-header-text">
+        <h4 class="vo-dialog-title">{{ getDialogTitle() }}</h4>
+        <p class="vo-dialog-po">Purchase Order: <strong>{{ selectedOrder?.poNumber || selectedOrder?.id }}</strong></p>
+      </div>
+    </div>
+
+    <div class="vo-dialog-body">
+      <p class="vo-dialog-message">{{ getDialogMessage() }}</p>
+      <div class="vo-remarks-wrap">
+        <label class="vo-remarks-label">Remarks</label>
+        <textarea class="vo-remarks-textarea" rows="3" [(ngModel)]="dialogRemarks"
+          [placeholder]="getRemarksPlaceholder()"></textarea>
+      </div>
+    </div>
+
+    <div class="vo-dialog-footer">
+      <button type="button" class="btn btn-outline-secondary vo-btn-cancel"
+        (click)="closeDialog()" [disabled]="isSubmitting">Cancel</button>
+      <button type="button" class="btn vo-btn-confirm" [ngClass]="getDialogBtnClass()"
+        (click)="confirmAction()" [disabled]="isSubmitting">
+        <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+        <i *ngIf="!isSubmitting" class="bi me-1" [ngClass]="'bi-' + getDialogIcon()"></i>
+        {{ getDialogConfirmLabel() }}
+      </button>
+    </div>
+  </div>
 </div>

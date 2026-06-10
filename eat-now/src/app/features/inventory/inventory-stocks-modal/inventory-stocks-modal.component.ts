@@ -16,48 +16,78 @@ export class InventoryStocksModalComponent implements OnInit {
   isEditMode: boolean;
   isSaving = false;
   isLoadingDropdowns = false;
+  isLoadingDetail = false;
+  stockDetail: any = null;
 
   items: DropdownOption[] = [];
   warehouses: DropdownOption[] = [];
 
-  form = {
+  form: {
+    itemId: string;
+    warehouseId: string;
+    availableQty: number | null;
+    reservedQty: number | null;
+    damagedQty: number | null;
+    rtoQty: number | null;
+    minCapacity: number | null;
+    maxCapacity: number | null;
+  } = {
     itemId: '',
     warehouseId: '',
-    availableQty: 0,
-    reservedQty: 0,
-    damagedQty: 0,
-    rtoQty: 0,
-    minCapacity: 0,
-    maxCapacity: 0
+    availableQty: null,
+    reservedQty: null,
+    damagedQty: null,
+    rtoQty: null,
+    minCapacity: null,
+    maxCapacity: null
   };
 
   constructor(
     public dialogRef: MatDialogRef<InventoryStocksModalComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { stock: InventoryStock | null },
+    @Inject(MAT_DIALOG_DATA) public data: { stock: InventoryStock | null; viewMode?: boolean },
     private inventoryService: InventoryManagementService,
     private apiService: ApiService,
     private cdr: ChangeDetectorRef
   ) {
     this.isEditMode = !!data?.stock?.id;
-    if (data?.stock) {
-      const s = data.stock;
-      this.form = {
-        itemId: s.itemId,
-        warehouseId: s.warehouseId,
-        availableQty: s.availableQty,
-        reservedQty: s.reservedQty,
-        damagedQty: s.damagedQty,
-        rtoQty: s.rtoQty,
-        minCapacity: s.minCapacity,
-        maxCapacity: s.maxCapacity
-      };
-    }
   }
 
   ngOnInit(): void {
+    // View mode: fetch inquiry and show read-only detail
+    if (this.data?.viewMode) {
+      this.loadDetail(this.data.stock?.id ?? '');
+      return;
+    }
+
+    // Edit + Create mode: load dropdowns; also call inquiry for edit to get fresh data
     this.isLoadingDropdowns = true;
+    const totalLoads = this.isEditMode ? 3 : 2;
     let loaded = 0;
-    const checkDone = () => { if (++loaded === 2) { this.isLoadingDropdowns = false; this.cdr.markForCheck(); } };
+    const checkDone = () => {
+      if (++loaded === totalLoads) { this.isLoadingDropdowns = false; this.cdr.markForCheck(); }
+    };
+
+    if (this.isEditMode && this.data.stock?.id) {
+      this.inventoryService.inquiryStock(this.data.stock.id).subscribe({
+        next: (res: any) => {
+          const s = res?.responseObject?.stock;
+          if (s) {
+            this.form = {
+              itemId: s.itemId,
+              warehouseId: s.warehouseId,
+              availableQty: s.availableQty,
+              reservedQty: s.reservedQty,
+              damagedQty: s.damagedQty,
+              rtoQty: s.rtoQty,
+              minCapacity: s.minCapacity,
+              maxCapacity: s.maxCapacity
+            };
+          }
+          checkDone();
+        },
+        error: () => checkDone()
+      });
+    }
 
     this.inventoryService.getAllItems(0, 100).subscribe({
       next: (res: any) => {
@@ -80,6 +110,19 @@ export class InventoryStocksModalComponent implements OnInit {
     });
   }
 
+  private loadDetail(id: string): void {
+    this.isLoadingDetail = true;
+    this.cdr.markForCheck();
+    this.inventoryService.inquiryStock(id).subscribe({
+      next: (res: any) => {
+        this.stockDetail = res?.responseObject?.stock || null;
+        this.isLoadingDetail = false;
+        this.cdr.markForCheck();
+      },
+      error: () => { this.isLoadingDetail = false; this.cdr.markForCheck(); }
+    });
+  }
+
   onCancel(): void { this.dialogRef.close(false); }
 
   onSave(): void {
@@ -89,7 +132,15 @@ export class InventoryStocksModalComponent implements OnInit {
     }
     this.isSaving = true;
 
-    const payload: any = { ...this.form };
+    const payload: any = {
+      ...this.form,
+      availableQty: this.form.availableQty ?? 0,
+      reservedQty: this.form.reservedQty ?? 0,
+      damagedQty: this.form.damagedQty ?? 0,
+      rtoQty: this.form.rtoQty ?? 0,
+      minCapacity: this.form.minCapacity ?? 0,
+      maxCapacity: this.form.maxCapacity ?? 0
+    };
     if (this.isEditMode && this.data.stock?.id) {
       payload.id = this.data.stock.id;
       delete payload.itemId;

@@ -1,1 +1,268 @@
-// Vendor orders screen uses shared page-container styles
+/* ─── Attention Banner ──────────────────────────────────────── */
+.attention-banner {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #92400e;
+  display: flex;
+  align-items: center;
+}
+
+/* ─── Status Tabs ───────────────────────────────────────────── */
+.status-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 4px;
+}
+
+.status-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.status-tab-btn {
+  padding: 6px 14px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+
+  &:hover { background: var(--bg-page, #f1f5f9); }
+
+  &.active {
+    background: var(--brand-primary, #0f766e);
+    color: #fff;
+  }
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 4px;
+  background: var(--card-border, #e2e8f0);
+  color: var(--text-secondary);
+}
+
+.status-tab-btn.active .tab-count {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+/* ─── Action Buttons ────────────────────────────────────────── */
+.action-cell {
+  flex-wrap: nowrap;
+}
+
+.btn-icon-action {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover { background: var(--bg-page); }
+}
+
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+
+  &:hover { opacity: 0.85; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.btn-action-accept {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #15803d;
+}
+
+.btn-action-reject {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #dc2626;
+}
+
+.btn-action-partial {
+  background: var(--card-background, #fff);
+  border-color: var(--card-border);
+  color: var(--text-primary);
+}
+
+.btn-action-shipped {
+  background: var(--card-background, #fff);
+  border-color: var(--card-border);
+  color: var(--text-primary);
+}
+
+/* ─── Dialog Overlay ────────────────────────────────────────── */
+.vo-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.vo-dialog-card {
+  background: var(--card-background, #fff);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 500px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+/* ─── Dialog Header ─────────────────────────────────────────── */
+.vo-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 24px 24px 16px;
+}
+
+.vo-dialog-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.dialog-icon-accept  { background: #dcfce7; color: #16a34a; }
+.dialog-icon-reject  { background: #fee2e2; color: #dc2626; }
+.dialog-icon-partial { background: #fef9c3; color: #ca8a04; }
+.dialog-icon-shipped { background: #dbeafe; color: #2563eb; }
+
+.vo-dialog-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.vo-dialog-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 2px;
+}
+
+.vo-dialog-po {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ─── Dialog Body ───────────────────────────────────────────── */
+.vo-dialog-body {
+  padding: 0 24px 20px;
+}
+
+.vo-dialog-message {
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.vo-remarks-wrap {
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vo-remarks-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 8px 12px 0;
+}
+
+.vo-remarks-textarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 6px 12px 10px;
+  font-size: 13px;
+  color: var(--text-primary);
+  background: transparent;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+/* ─── Dialog Footer ─────────────────────────────────────────── */
+.vo-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--card-border);
+}
+
+.vo-btn-cancel { min-width: 90px; }
+
+.vo-btn-confirm {
+  min-width: 130px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* ─── Mobile cards ──────────────────────────────────────────── */
+.mobile-card {
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.mobile-card-body {
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px dashed var(--card-border);
+}

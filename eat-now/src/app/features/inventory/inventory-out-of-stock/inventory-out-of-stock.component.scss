@@ -34,7 +34,7 @@
   opacity: 0;
 
   &.oos-expand-open {
-    max-height: 120px;
+    max-height: 160px;
     opacity: 1;
   }
 }
@@ -77,27 +77,26 @@
   align-self: center;
 }
 
+/* ─── PO Created locked state ───────────────────────────────── */
+.oos-po-created-inner {
+  background: var(--status-success-bg, #f0fdf4);
+  border-top-color: var(--status-success-color, #16a34a);
+}
+
+.oos-checkbox:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 /* ─── Vendor select ─────────────────────────────────────────── */
 .oos-vendor-select-wrap {
   min-width: 200px;
 }
 
-.oos-native-select {
-  appearance: auto;
-  border: 1px solid var(--card-border);
-  border-radius: 6px;
-  padding: 6px 10px;
-  font-size: 13px;
-  background: var(--card-background);
-  color: var(--text-primary);
-  outline: none;
-  min-width: 180px;
-  cursor: pointer;
+.oos-mat-select {
+  min-width: 200px;
 
-  &:focus {
-    border-color: var(--brand-primary, #0f766e);
-    box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15);
-  }
+  .mat-mdc-form-field-infix { padding-top: 8px !important; padding-bottom: 8px !important; }
 }
 
 /* ─── Qty input ─────────────────────────────────────────────── */

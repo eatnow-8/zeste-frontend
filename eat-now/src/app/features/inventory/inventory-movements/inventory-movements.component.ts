@@ -132,8 +132,20 @@ export class InventoryMovementsComponent implements OnInit {
 
   getTypeClass(type: string): string {
     if (type === 'IN') return 'status-available';
-    if (type === 'OUT') return 'status-maintenance';
+    if (type === 'OUT') return 'status-terminated';
     return 'status-occupied';
+  }
+
+  onViewMovement(movement: StockMovement): void {
+    this.dialog.open(InventoryMovementsModalComponent, {
+      width: window.innerWidth < 768 ? '100vw' : '520px',
+      maxWidth: '100vw', height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container',
+      hasBackdrop: true, backdropClass: 'cdk-overlay-dark-backdrop',
+      disableClose: false, autoFocus: false,
+      data: { viewMode: true, movement }
+    });
   }
 
   onAddMovement(): void {
