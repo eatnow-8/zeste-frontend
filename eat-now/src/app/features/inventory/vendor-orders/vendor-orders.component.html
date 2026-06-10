@@ -18,6 +18,27 @@
   </div>
 
   <section class="case-card">
+    <!-- Search header -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
+        <div class="search-input-wrapper flex-grow-1">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" placeholder="Search by PO number..."
+            [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
+          <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearchChange('')">
+            <i class="bi bi-x-circle-fill"></i>
+          </button>
+        </div>
+        <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button"
+          class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-14-m">Reset all filters</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="toolbar-divider d-none d-md-block"></div>
+
     <!-- Status tabs -->
     <div class="status-tabs-row">
       <div class="status-tabs">
@@ -27,15 +48,6 @@
           (click)="onTabChange(tab.value)">
           {{ tab.label }}
           <span *ngIf="tab.value === 'All' && totalCount > 0" class="tab-count">{{ totalCount }}</span>
-        </button>
-      </div>
-      <!-- Search -->
-      <div class="search-input-wrapper">
-        <i class="bi bi-search search-icon text-muted"></i>
-        <input type="text" class="custom-search-input f-14-r" placeholder="Search by PO number or vendor..."
-          [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
-        <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearchChange('')">
-          <i class="bi bi-x-circle-fill"></i>
         </button>
       </div>
     </div>
