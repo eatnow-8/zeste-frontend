@@ -1,20 +1,32 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, ViewChild, ElementRef, HostListener, OnInit, OnDestroy } from '@angular/core';
+import {
+  ChangeDetectionStrategy, ChangeDetectorRef, Component,
+  Inject, ViewChild, ElementRef, HostListener, OnInit, OnDestroy
+} from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { ApiService } from '../../../common-library/services/api.service';
+import { FinancialTransactionService } from '../../../shared/services/financial-transaction.service';
+import {
+  FinancialTransaction,
+  TransactionCategory,
+  PaymentMethodType,
+  PartyType
+} from '../financial-transaction.model';
 
-interface Expense {
+interface ExpenseForm {
   title: string;
-  category: string;
+  category: TransactionCategory | '';
   amount: number;
   date: Date | null;
-  paymentMethod: string;
-  vendor: string;
+  paymentMethod: PaymentMethodType | '';
+  partyType: PartyType | '';
+  partyName: string;
+  referenceNumber: string;
+  description: string;
+  notes: string;
   receiptFile?: File;
   receiptFileName?: string;
   receiptUrl?: string;
-  description: string;
-  notes?: string;
 }
 
 @Component({
@@ -26,50 +38,119 @@ interface Expense {
 export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
-  categories = ['Utilities', 'Rent', 'Supplies', 'Travel', 'Meals', 'Equipment', 'Marketing', 'Insurance', 'Taxes', 'Other'];
-  paymentMethods = ['Bank Transfer', 'Cash', 'Credit Card', 'Debit Card', 'UPI', 'Cheque'];
+  isEditMode = false;
+  isSaving = false;
 
-  expense: Expense = {
+  categories: TransactionCategory[] = [
+    'INVENTORY_PURCHASE',
+    'SALARY_PAYMENT',
+    'UTILITY_BILL',
+    'MAINTENANCE',
+    'SUPPLIES',
+    'TRANSPORT',
+    'MARKETING',
+    'INSURANCE',
+    'TAXES',
+    'OTHER_EXPENSE',
+  ];
+
+  categoryLabels: Record<string, string> = {
+    INVENTORY_PURCHASE: 'Inventory Purchase',
+    SALARY_PAYMENT: 'Salary Payment',
+    UTILITY_BILL: 'Utility Bill',
+    MAINTENANCE: 'Maintenance',
+    SUPPLIES: 'Supplies',
+    TRANSPORT: 'Transport',
+    MARKETING: 'Marketing',
+    INSURANCE: 'Insurance',
+    TAXES: 'Taxes',
+    OTHER_EXPENSE: 'Other Expense',
+  };
+
+  paymentMethods: PaymentMethodType[] = [
+    'CASH', 'BANK_TRANSFER', 'CHEQUE', 'UPI', 'CREDIT_CARD', 'DEBIT_CARD', 'ONLINE'
+  ];
+
+  paymentMethodLabels: Record<string, string> = {
+    CASH: 'Cash',
+    BANK_TRANSFER: 'Bank Transfer',
+    CHEQUE: 'Cheque',
+    UPI: 'UPI',
+    CREDIT_CARD: 'Credit Card',
+    DEBIT_CARD: 'Debit Card',
+    ONLINE: 'Online',
+  };
+
+  partyTypes: PartyType[] = ['VENDOR', 'STAFF', 'OTHER'];
+  partyTypeLabels: Record<string, string> = {
+    VENDOR: 'Vendor',
+    STAFF: 'Staff',
+    TENANT: 'Tenant',
+    OTHER: 'Other',
+  };
+
+  expense: ExpenseForm = {
     title: '',
     category: '',
     amount: 0,
     date: new Date(),
     paymentMethod: '',
-    vendor: '',
+    partyType: '',
+    partyName: '',
+    referenceNumber: '',
     description: '',
-    notes: ''
+    notes: '',
   };
+
+  private existingId?: string;
 
   imagePreviewUrl: SafeUrl | null = null;
   isImage = false;
   attachmentName = '';
   attachmentSize: number = 0;
+  capturedImageUrl: string | null = null;
 
-  isMobileOrTablet: boolean = false;
+  isMobileOrTablet = false;
   private readonly TABLET_BREAKPOINT = 1024;
 
-  showCameraPreview: boolean = false;
+  showCameraPreview = false;
   videoStream: MediaStream | null = null;
-  capturedImageUrl: string | null = null;
 
   constructor(
     public dialogRef: MatDialogRef<ExpensesManagementModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     private sanitizer: DomSanitizer,
     private apiService: ApiService,
+    private financialTxService: FinancialTransactionService,
     private cdr: ChangeDetectorRef
   ) {
-    if (data?.expense) {
-      this.expense = { ...data.expense };
-      if (typeof this.expense.date === 'string') {
-        this.expense.date = new Date(this.expense.date);
-      }
-      if (data.expense.receiptUrl) {
-        this.imagePreviewUrl = this.sanitizer.bypassSecurityTrustUrl(data.expense.receiptUrl);
+    const existing: FinancialTransaction | null = data?.expense ?? null;
+    if (existing) {
+      this.isEditMode = true;
+      this.existingId = existing.id;
+      this.expense = {
+        title: existing.title ?? '',
+        category: existing.category ?? '',
+        amount: existing.amount ?? 0,
+        date: existing.date ? new Date(existing.date) : new Date(),
+        paymentMethod: existing.paymentMethod ?? '',
+        partyType: existing.partyType ?? '',
+        partyName: existing.partyName ?? '',
+        referenceNumber: existing.referenceNumber ?? '',
+        description: existing.description ?? '',
+        notes: existing.notes ?? '',
+        receiptUrl: existing.attachmentUrl,
+        receiptFileName: existing.attachmentName,
+      };
+      if (existing.attachmentUrl) {
+        this.imagePreviewUrl = this.sanitizer.bypassSecurityTrustUrl(existing.attachmentUrl);
         this.isImage = true;
-        this.attachmentName = data.expense.receiptFileName || 'receipt';
+        this.attachmentName = existing.attachmentName ?? 'receipt';
       }
     }
+
+    if (data?.categoryLabels) this.categoryLabels = { ...this.categoryLabels, ...data.categoryLabels };
+    if (data?.paymentMethodLabels) this.paymentMethodLabels = { ...this.paymentMethodLabels, ...data.paymentMethodLabels };
   }
 
   ngOnInit(): void {
@@ -96,14 +177,12 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
         this.apiService.openSnackBar('File size must be under 10MB', 'WARN');
         return;
       }
-
       this.expense.receiptFile = file;
       this.expense.receiptFileName = file.name;
       this.attachmentName = file.name;
       this.attachmentSize = file.size;
       this.isImage = file.type.startsWith('image/');
       this.capturedImageUrl = null;
-
       this.updatePreview(file);
     }
     event.target.value = '';
@@ -135,7 +214,6 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
     this.attachmentSize = 0;
     this.capturedImageUrl = null;
     this.stopCamera();
-
     if (this.fileInput) {
       this.fileInput.nativeElement.value = '';
     }
@@ -145,7 +223,7 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
     if (this.capturedImageUrl && this.isImage) {
       const a = document.createElement('a');
       a.href = this.capturedImageUrl;
-      a.download = this.attachmentName || `receipt_${Date.now()}.jpg`;
+      a.download = this.attachmentName || 'receipt.jpg';
       a.click();
     } else if (this.expense.receiptFile) {
       const url = window.URL.createObjectURL(this.expense.receiptFile);
@@ -181,7 +259,6 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
       this.videoStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
       });
-
       setTimeout(() => {
         const video = document.getElementById('cameraPreview') as HTMLVideoElement;
         if (video && this.videoStream) {
@@ -189,8 +266,7 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
           video.play();
         }
       }, 100);
-    } catch (error) {
-      console.error('Camera access denied:', error);
+    } catch {
       this.apiService.openSnackBar('Unable to access camera. Please check permissions.', 'ERROR');
       this.showCameraPreview = false;
       this.cdr.markForCheck();
@@ -200,21 +276,17 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
   captureImage(): void {
     const video = document.getElementById('cameraPreview') as HTMLVideoElement;
     if (!video || video.videoWidth === 0) return;
-
     const canvas = document.createElement('canvas');
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     const context = canvas.getContext('2d');
     if (!context) return;
-
     context.drawImage(video, 0, 0, canvas.width, canvas.height);
-
     canvas.toBlob((blob) => {
       if (!blob) return;
-      const fileName = `receipt_capture_${Date.now()}.jpg`;
+      const fileName = `receipt_capture.jpg`;
       const file = new File([blob], fileName, { type: 'image/jpeg' });
       const imageUrl = canvas.toDataURL('image/jpeg', 0.9);
-
       this.expense.receiptFile = file;
       this.expense.receiptFileName = fileName;
       this.attachmentName = fileName;
@@ -222,7 +294,6 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
       this.isImage = true;
       this.capturedImageUrl = imageUrl;
       this.imagePreviewUrl = this.sanitizer.bypassSecurityTrustUrl(imageUrl);
-
       this.stopCamera();
       this.cdr.markForCheck();
     }, 'image/jpeg', 0.9);
@@ -268,11 +339,81 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
 
   onCancel(): void {
     this.stopCamera();
-    this.dialogRef.close();
+    this.dialogRef.close(null);
   }
 
   onSave(): void {
+    if (!this.expense.title?.trim()) {
+      this.apiService.openSnackBar('Title is required.', 'WARN');
+      return;
+    }
+    if (!this.expense.category) {
+      this.apiService.openSnackBar('Category is required.', 'WARN');
+      return;
+    }
+    if (!this.expense.amount || this.expense.amount <= 0) {
+      this.apiService.openSnackBar('Amount must be greater than zero.', 'WARN');
+      return;
+    }
+    if (!this.expense.paymentMethod) {
+      this.apiService.openSnackBar('Payment method is required.', 'WARN');
+      return;
+    }
+
+    this.isSaving = true;
+    this.cdr.markForCheck();
     this.stopCamera();
-    this.dialogRef.close({ ...this.expense });
+
+    const payload: Partial<FinancialTransaction> = {
+      transactionType: 'EXPENSE',
+      title: this.expense.title.trim(),
+      category: this.expense.category as TransactionCategory,
+      amount: this.expense.amount,
+      date: this.expense.date ? this.expense.date.toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+      paymentMethod: this.expense.paymentMethod as PaymentMethodType,
+      partyType: this.expense.partyType ? (this.expense.partyType as PartyType) : undefined,
+      partyName: this.expense.partyName?.trim() || undefined,
+      referenceNumber: this.expense.referenceNumber?.trim() || undefined,
+      description: this.expense.description?.trim() || undefined,
+      notes: this.expense.notes?.trim() || undefined,
+    };
+
+    if (this.isEditMode && this.existingId) {
+      this.financialTxService.update({ ...payload, id: this.existingId }).subscribe({
+        next: (res) => {
+          this.isSaving = false;
+          if (res?.success) {
+            this.apiService.openSnackBar('Expense updated successfully.', 'SUCCESS');
+            this.dialogRef.close(res.data);
+          } else {
+            this.apiService.openSnackBar(res?.message ?? 'Failed to update expense.', 'ERROR');
+            this.cdr.markForCheck();
+          }
+        },
+        error: () => {
+          this.isSaving = false;
+          this.apiService.openSnackBar('Failed to update expense.', 'ERROR');
+          this.cdr.markForCheck();
+        }
+      });
+    } else {
+      this.financialTxService.create(payload).subscribe({
+        next: (res) => {
+          this.isSaving = false;
+          if (res?.success) {
+            this.apiService.openSnackBar('Expense added successfully.', 'SUCCESS');
+            this.dialogRef.close(res.data);
+          } else {
+            this.apiService.openSnackBar(res?.message ?? 'Failed to add expense.', 'ERROR');
+            this.cdr.markForCheck();
+          }
+        },
+        error: () => {
+          this.isSaving = false;
+          this.apiService.openSnackBar('Failed to add expense.', 'ERROR');
+          this.cdr.markForCheck();
+        }
+      });
+    }
   }
 }

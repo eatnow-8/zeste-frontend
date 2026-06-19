@@ -258,4 +258,15 @@ export enum APIPath {
     VENDOR_DASHBOARD_STATUS_BREAKDOWN = "/api/v1/inv/vendor-dashboard/status-breakdown",
     VENDOR_DASHBOARD_PARTIAL_ORDERS = "/api/v1/inv/vendor-dashboard/partial-orders",
     VENDOR_DASHBOARD_ITEM_MAPPINGS = "/api/v1/inv/vendor-dashboard/item-mappings",
+
+    // FINANCIAL TRANSACTIONS
+    FINANCIAL_TX_CREATE = "/zestecore/financial-transactions/create",
+    FINANCIAL_TX_UPDATE = "/zestecore/financial-transactions/update",
+    FINANCIAL_TX_DELETE = "/zestecore/financial-transactions/delete",
+    FINANCIAL_TX_GET_ALL = "/zestecore/financial-transactions/all",
+    FINANCIAL_TX_SEARCH = "/zestecore/financial-transactions/search",
+    FINANCIAL_TX_INQUIRY = "/zestecore/financial-transactions/inquiry",
+    FINANCIAL_TX_DASHBOARD = "/zestecore/financial-transactions/dashboard",
+    FINANCIAL_TX_MONTHLY_SUMMARY = "/zestecore/financial-transactions/monthly-summary",
+    FINANCIAL_TX_CATEGORY_SUMMARY = "/zestecore/financial-transactions/category-summary",
 }

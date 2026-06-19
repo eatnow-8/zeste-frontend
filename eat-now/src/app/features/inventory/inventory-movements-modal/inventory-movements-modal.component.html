@@ -51,10 +51,16 @@
         <span class="view-value">{{ movementDetail.createdAt | date: 'dd MMM yyyy, h:mm a' }}</span>
       </div>
 
-      <!-- Warehouse -->
+      <!-- Warehouse / From Warehouse -->
       <div class="view-field">
-        <span class="view-label">Warehouse</span>
+        <span class="view-label">{{ movementDetail.type === 'TRANSFER' ? 'From Warehouse' : 'Warehouse' }}</span>
         <span class="view-value">{{ movementDetail.warehouseName || '-' }}</span>
+      </div>
+
+      <!-- To Warehouse -->
+      <div class="view-field" *ngIf="movementDetail.type === 'TRANSFER'">
+        <span class="view-label">To Warehouse</span>
+        <span class="view-value">{{ movementDetail.toWarehouseName || '-' }}</span>
       </div>
 
       <!-- Quantity -->
@@ -64,10 +70,11 @@
       </div>
 
       <!-- Selected Batches -->
-      <div class="view-field view-field-full" *ngIf="movementDetail.selectedBatchIds?.length">
+      <div class="view-field view-field-full" *ngIf="movementDetail.selectedBatchIds?.length || movementDetail.selectedBatches?.length">
         <span class="view-label">Batch References</span>
         <div class="view-batch-tags mt-1">
           <span *ngFor="let b of movementDetail.selectedBatchIds" class="batch-tag">{{ b }}</span>
+          <span *ngFor="let b of movementDetail.selectedBatches" class="batch-tag">{{ b.batchId }} ({{ b.quantity }} units)</span>
         </div>
       </div>
 
@@ -93,18 +100,26 @@
     </div>
 
     <div *ngIf="!isLoadingDropdowns">
-      <!-- Movement type & remarks -->
+      <!-- Movement type, Reference ID & remarks -->
       <div class="row g-3 mb-4">
-        <div class="col-md-6">
+        <div class="col-md-4">
           <label class="field-label required">Movement Type</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-select [(ngModel)]="form.type" name="type">
               <mat-option value="IN">IN — Receiving stock</mat-option>
               <mat-option value="OUT">OUT — Dispatching stock</mat-option>
+              <mat-option value="TRANSFER">TRANSFER — Transferring stock</mat-option>
             </mat-select>
           </mat-form-field>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-4">
+          <label class="field-label">Reference ID</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput [(ngModel)]="form.referenceId" name="referenceId"
+              placeholder="e.g. REF12345" maxlength="100" />
+          </mat-form-field>
+        </div>
+        <div class="col-md-4">
           <label class="field-label">Remarks</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <input matInput [(ngModel)]="form.remarks" name="remarks"
@@ -113,59 +128,81 @@
         </div>
       </div>
 
-      <!-- Add item row -->
-      <div class="form-section-title f-14-m mb-2">Add Items</div>
-      <div class="row g-2 align-items-end mb-3">
-        <div class="col-md-5">
-          <label class="field-label">Item</label>
+      <div class="row g-3 align-items-end mb-4">
+        <!-- Item Selector -->
+        <div [class]="form.type === 'TRANSFER' ? 'col-md-3' : 'col-md-4'">
+          <label class="field-label required">Item</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-select [(ngModel)]="form.selectedItemId" name="selectedItemId" placeholder="Select item">
               <mat-option *ngFor="let item of items" [value]="item.id">{{ item.label }}</mat-option>
             </mat-select>
           </mat-form-field>
         </div>
-        <div class="col-md-4">
-          <label class="field-label">Warehouse</label>
+
+        <!-- Warehouse Selector -->
+        <div [class]="form.type === 'TRANSFER' ? 'col-md-3' : 'col-md-4'">
+          <label class="field-label required">{{ form.type === 'TRANSFER' ? 'From Warehouse' : 'Warehouse' }}</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-select [(ngModel)]="form.selectedWarehouseId" name="selectedWarehouseId" placeholder="Select warehouse">
               <mat-option *ngFor="let w of warehouses" [value]="w.id">{{ w.label }}</mat-option>
             </mat-select>
           </mat-form-field>
         </div>
-        <div class="col-md-2">
-          <label class="field-label">Qty</label>
+
+        <!-- To Warehouse Selector (Only for TRANSFER) -->
+        <div *ngIf="form.type === 'TRANSFER'" class="col-md-3">
+          <label class="field-label required">To Warehouse</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <input matInput type="number" [(ngModel)]="form.selectedQty" name="qty" min="1" />
+            <mat-select [(ngModel)]="form.selectedToWarehouseId" name="selectedToWarehouseId" placeholder="Select warehouse">
+              <mat-option *ngFor="let w of warehouses" [value]="w.id">{{ w.label }}</mat-option>
+            </mat-select>
           </mat-form-field>
         </div>
-        <div class="col-md-1 d-flex align-items-center pb-1">
-          <button type="button" class="btn btn-primary btn-sm"
-            [disabled]="!form.selectedItemId || !form.selectedWarehouseId || form.selectedQty <= 0"
-            (click)="addItem()">
-            <i class="bi bi-plus-lg"></i>
-          </button>
+
+        <!-- Quantity Input -->
+        <div [class]="form.type === 'TRANSFER' ? 'col-md-3' : 'col-md-4'">
+          <label class="field-label required">Qty</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput type="number" [(ngModel)]="form.selectedQty" name="qty" min="1" [disabled]="tempBatches.length > 0" />
+          </mat-form-field>
         </div>
       </div>
 
-      <!-- Items list -->
-      <div *ngIf="movementItems.length > 0" class="movement-items-list mb-3">
-        <div *ngFor="let mi of movementItems; let i = index"
-          class="movement-item-row d-flex justify-content-between align-items-center">
-          <div class="f-14-r">
-            <strong>{{ getItemLabel(mi.itemId) }}</strong>
-            <span class="text-muted ms-2">&#64; {{ getWarehouseLabel(mi.warehouseId) }}</span>
+      <!-- Batch Entry Section (Optional) -->
+      <div *ngIf="form.selectedItemId && form.selectedWarehouseId" class="batch-entry-container p-3 mb-3 border rounded bg-light">
+        <div class="f-13-m mb-2 text-dark"><i class="bi bi-tag-fill me-1"></i> Add Batches (Optional)</div>
+        <div class="row g-2 align-items-end">
+          <div class="col-md-7">
+            <label class="field-label">Batch ID</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <input matInput [(ngModel)]="tempBatchId" name="tempBatchId" placeholder="e.g. JUN_09_2026_D99C5C" />
+            </mat-form-field>
           </div>
-          <div class="d-flex align-items-center gap-3">
-            <span class="f-14-m fw-bold">{{ mi.quantity }} units</span>
-            <button type="button" class="icon-btn" (click)="removeItem(i)">
-              <i class="bi bi-trash text-danger"></i>
+          <div class="col-md-4">
+            <label class="field-label">Batch Qty</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <input matInput type="number" [(ngModel)]="tempBatchQty" name="tempBatchQty" min="1" placeholder="Qty" />
+            </mat-form-field>
+          </div>
+          <div class="col-md-1 d-flex align-items-center pb-1">
+            <button type="button" class="btn btn-outline-primary btn-sm w-100"
+              [disabled]="!tempBatchId.trim() || !tempBatchQty || tempBatchQty <= 0"
+              (click)="addTempBatch()">
+              <i class="bi bi-plus-lg"></i>
             </button>
           </div>
         </div>
-      </div>
 
-      <div *ngIf="movementItems.length === 0" class="text-muted f-13-r mb-3">
-        No items added yet. Use the fields above to add items.
+        <!-- Temp Batches List -->
+        <div *ngIf="tempBatches.length > 0" class="temp-batches-list mt-3">
+          <span class="text-muted f-12-r d-block mb-1">Batches to be added:</span>
+          <div class="d-flex flex-wrap gap-2">
+            <span *ngFor="let tb of tempBatches; let bIdx = index" class="badge bg-secondary d-inline-flex align-items-center gap-2 py-2 px-3">
+              {{ tb.batchId }}: {{ tb.quantity }} units
+              <i class="bi bi-x-circle text-white cursor-pointer" style="cursor: pointer;" (click)="removeTempBatch(bIdx)"></i>
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -175,7 +212,7 @@
       <i class="bi bi-x-lg"></i> {{ data?.viewMode ? 'Close' : 'Cancel' }}
     </button>
     <button *ngIf="!data?.viewMode" type="button" class="btn-save"
-      (click)="onSave()" [disabled]="isSaving || movementItems.length === 0">
+      (click)="onSave()" [disabled]="isSaving || !form.selectedItemId || !form.selectedWarehouseId || (form.type === 'TRANSFER' && !form.selectedToWarehouseId) || form.selectedQty <= 0">
       <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
       <i *ngIf="!isSaving" class="bi bi-arrow-left-right"></i>
       {{ isSaving ? 'Processing...' : 'Move Stock' }}

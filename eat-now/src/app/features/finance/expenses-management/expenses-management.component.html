@@ -26,57 +26,68 @@
 
         <div class="search-input-wrapper flex-grow-1">
           <i class="bi bi-search search-icon text-muted"></i>
-          <input type="text" class="custom-search-input f-14-r" placeholder="Search expenses by title, category or vendor..."
+          <input type="text" class="custom-search-input f-14-r"
+            placeholder="Search expenses by title, category or vendor..."
             [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)" (keyup.enter)="onSearch()">
           <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
             <i class="bi bi-x-circle-fill"></i>
           </button>
         </div>
 
-        <button *ngIf="hasActiveFilters || searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <!-- Category Filter Dropdown -->
+        <select class="form-select form-select-sm filter-select"
+          [ngModel]="selectedCategoryFilter"
+          (ngModelChange)="onCategoryFilterChange($event)">
+          <option value="All">All Categories</option>
+          <option *ngFor="let cat of categories" [value]="cat">{{ getCategoryLabel(cat) }}</option>
+        </select>
+
+        <button *ngIf="hasActiveFilters || searchText" type="button"
+          class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
-          <span class="btn-text f-14-m">Reset all filters</span>
+          <span class="btn-text f-14-m">Reset</span>
         </button>
 
-        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn" (click)="onSearch()">
+        <button *ngIf="searchText" type="button"
+          class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn"
+          (click)="onSearch()">
           <i class="bi bi-search text-white"></i>
           <span class="f-14-m text-white">Search</span>
         </button>
 
-        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
-          [class.active]="hasActiveFilters"
-          (click)="onFilter()">
-          <i class="bi bi-funnel"></i>
-          <span class="btn-text f-14-m">Filter {{ selectedCategoryFilter !== 'All' ? '(' + selectedCategoryFilter + ')' : '' }}</span>
-        </button>
       </div>
     </div>
 
     <!-- Divider Line -->
     <div class="toolbar-divider d-none d-md-block"></div>
 
+    <!-- Loading Spinner -->
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
     <!-- Desktop/Tablet: Table View -->
-    <div class="desktop-view">
+    <div class="desktop-view" *ngIf="!loading">
       <div class="table-container mat-elevation-z0">
-        <table mat-table [dataSource]="pagedExpenses" class="mat-mdc-table" role="table" aria-label="Expenses">
-
-
+        <table mat-table [dataSource]="expenses" class="mat-mdc-table" role="table" aria-label="Expenses">
 
           <!-- Title Column -->
           <ng-container matColumnDef="title">
             <th mat-header-cell *matHeaderCellDef>Title</th>
             <td mat-cell *matCellDef="let expense" class="f-14-m">
-              <span class="text-truncate-cell" [title]="expense.title">
-                {{ expense.title }}
-              </span>
+              <span class="text-truncate-cell" [title]="expense.title">{{ expense.title }}</span>
             </td>
           </ng-container>
 
           <!-- Category Column -->
           <ng-container matColumnDef="category">
             <th mat-header-cell *matHeaderCellDef>Category</th>
-            <td mat-cell *matCellDef="let expense" class="f-14-r">{{ expense.category }}</td>
+            <td mat-cell *matCellDef="let expense" class="f-14-r">
+              {{ getCategoryLabel(expense.category) }}
+            </td>
           </ng-container>
 
           <!-- Amount Column -->
@@ -90,19 +101,25 @@
           <!-- Date Column -->
           <ng-container matColumnDef="date">
             <th mat-header-cell *matHeaderCellDef>Date</th>
-            <td mat-cell *matCellDef="let expense" class="f-14-r">{{ expense.date | date: 'MMM d, y' }}</td>
+            <td mat-cell *matCellDef="let expense" class="f-14-r">
+              {{ expense.date | date: 'MMM d, y' }}
+            </td>
           </ng-container>
 
-          <!-- Method Column -->
+          <!-- Payment Method Column -->
           <ng-container matColumnDef="paymentMethod">
             <th mat-header-cell *matHeaderCellDef>Payment Method</th>
-            <td mat-cell *matCellDef="let expense" class="f-14-r">{{ expense.paymentMethod }}</td>
+            <td mat-cell *matCellDef="let expense" class="f-14-r">
+              {{ getPaymentMethodLabel(expense.paymentMethod) }}
+            </td>
           </ng-container>
 
-          <!-- Vendor Column -->
-          <ng-container matColumnDef="vendor">
-            <th mat-header-cell *matHeaderCellDef>Vendor</th>
-            <td mat-cell *matCellDef="let expense" class="f-14-r text-capitalize">{{ expense.vendor }}</td>
+          <!-- Vendor / Party Column -->
+          <ng-container matColumnDef="partyName">
+            <th mat-header-cell *matHeaderCellDef>Vendor / Party</th>
+            <td mat-cell *matCellDef="let expense" class="f-14-r text-capitalize">
+              {{ expense.partyName || '-' }}
+            </td>
           </ng-container>
 
           <!-- Actions Column -->
@@ -110,7 +127,8 @@
             <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
             <td mat-cell *matCellDef="let expense" class="text-center">
               <div class="table-action-icons">
-                <button class="table-action-btn edit-btn" (click)="onEditExpense(expense); $event.stopPropagation()">
+                <button class="table-action-btn edit-btn"
+                  (click)="onEditExpense(expense); $event.stopPropagation()">
                   <i class="bi bi-pencil-square"></i>
                 </button>
                 <button class="table-action-btn delete-btn"
@@ -122,24 +140,27 @@
           </ng-container>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover">
-          </tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
 
           <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
             <td class="mat-cell text-center py-5" colspan="7">
-              <div *ngIf="!loading" class="no-records-container">
+              <div class="no-records-container">
                 <div class="no-records-icon-shell">
-                  <i class="bi" [class.bi-search]="selectedCategoryFilter !== 'All' || searchText" 
-                     [class.bi-arrow-counterclockwise]="selectedCategoryFilter === 'All' && !searchText"></i>
+                  <i class="bi"
+                    [class.bi-search]="selectedCategoryFilter !== 'All' || searchText"
+                    [class.bi-cash-coin]="selectedCategoryFilter === 'All' && !searchText"></i>
                 </div>
                 <p class="no-records-title">
                   {{ (selectedCategoryFilter !== 'All' || searchText) ? 'No results found.' : 'No expense records found.' }}
                 </p>
                 <p class="no-records-subtitle">
-                  {{ (selectedCategoryFilter !== 'All' || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Log your first expense to begin tracking your spending.' }}
+                  {{ (selectedCategoryFilter !== 'All' || searchText)
+                    ? 'Try adjusting your filters or search text.'
+                    : 'Log your first expense to begin tracking your spending.' }}
                 </p>
-                <button *ngIf="selectedCategoryFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                <button *ngIf="selectedCategoryFilter !== 'All' || searchText"
+                  type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
                   Clear Search & Filters
                 </button>
               </div>
@@ -150,47 +171,32 @@
     </div>
 
     <!-- Mobile: Card View -->
-    <div class="mobile-cards">
-      <div *ngFor="let expense of pagedExpenses" class="mobile-card">
-        <!-- Header: title + amount -->
+    <div class="mobile-cards" *ngIf="!loading">
+      <div *ngFor="let expense of expenses" class="mobile-card">
         <div class="mobile-card-header d-flex justify-content-between align-items-start">
-          <div class="expense-title f-16-m fw-semibold">
-            {{ expense.title }}
-          </div>
-          <div class="expense-amount f-14-m fw-semibold">
-            {{ expense.amount | inr }}
-          </div>
+          <div class="expense-title f-16-m fw-semibold">{{ expense.title }}</div>
+          <div class="expense-amount f-14-m fw-semibold">{{ expense.amount | inr }}</div>
         </div>
 
-        <!-- Body: Category + Date + Payment Method + Vendor -->
         <div class="mobile-card-body">
           <p class="f-14-r info-row">
             <span class="info-label"><strong>Category:</strong></span>
-            <span class="info-value">
-              {{ expense.category || '-' }}
-            </span>
+            <span class="info-value">{{ getCategoryLabel(expense.category) }}</span>
           </p>
           <p class="f-14-r info-row">
             <span class="info-label"><strong>Date:</strong></span>
-            <span class="info-value">
-              {{ expense.date | date: 'MMM d, y' }}
-            </span>
+            <span class="info-value">{{ expense.date | date: 'MMM d, y' }}</span>
           </p>
           <p class="f-14-r info-row">
             <span class="info-label"><strong>Payment Method:</strong></span>
-            <span class="info-value">
-              {{ expense.paymentMethod || '-' }}
-            </span>
+            <span class="info-value">{{ getPaymentMethodLabel(expense.paymentMethod) }}</span>
           </p>
           <p class="f-14-r info-row">
-            <span class="info-label"><strong>Vendor:</strong></span>
-            <span class="info-value">
-              {{ expense.vendor || '-' }}
-            </span>
+            <span class="info-label"><strong>Vendor / Party:</strong></span>
+            <span class="info-value">{{ expense.partyName || '-' }}</span>
           </p>
         </div>
 
-        <!-- Footer: actions -->
         <div class="mobile-card-footer d-flex justify-content-end gap-3">
           <button type="button" class="icon-btn" (click)="onEditExpense(expense)">
             <i class="bi bi-pencil-square"></i>
@@ -201,57 +207,53 @@
         </div>
       </div>
 
-      <div *ngIf="pagedExpenses.length === 0 && !loading" class="no-records-container text-center">
+      <div *ngIf="expenses.length === 0 && !loading" class="no-records-container text-center">
         <div class="no-records-icon-shell">
-          <i class="bi" [class.bi-search]="selectedCategoryFilter !== 'All' || searchText" 
-             [class.bi-arrow-counterclockwise]="selectedCategoryFilter === 'All' && !searchText"></i>
+          <i class="bi"
+            [class.bi-search]="selectedCategoryFilter !== 'All' || searchText"
+            [class.bi-cash-coin]="selectedCategoryFilter === 'All' && !searchText"></i>
         </div>
         <p class="no-records-title">
           {{ (selectedCategoryFilter !== 'All' || searchText) ? 'No results found.' : 'No expenses found.' }}
         </p>
-        <p class="no-records-subtitle">Try adjusting your filters or search text to find what you are looking for.</p>
-        <button *ngIf="selectedCategoryFilter !== 'All' || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
-           Clear Search & Filters
+        <p class="no-records-subtitle">Try adjusting your filters or search text.</p>
+        <button *ngIf="selectedCategoryFilter !== 'All' || searchText"
+          type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+          Clear Search & Filters
         </button>
       </div>
     </div>
 
-    <!-- Footer -->
-    <div class="table-footer">
+    <!-- Footer Pagination -->
+    <div class="table-footer" *ngIf="!loading && totalItems > 0">
       <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
         <div class="f-12-r text-muted text-high-contrast">
           Showing {{ showingFrom }} to {{ showingTo }} of {{ totalItems }} entries
         </div>
 
         <div class="d-inline-flex align-items-center gap-2">
-          <span class="f-12-r text-muted text-high-contrast">
-            Rows per page:
-          </span>
+          <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
           <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
-            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">
-              {{ size }}
-            </option>
+            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
           </select>
         </div>
       </div>
 
       <nav aria-label="Table pagination">
         <ul class="pagination pagination-sm mb-0">
-          <li class="page-item" [class.disabled]="currentPage === 1">
-            <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 1">
+          <li class="page-item" [class.disabled]="currentPage === 0">
+            <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 0">
               <i class="bi bi-chevron-left"></i>
               <span class="prev-next-text">Previous</span>
             </button>
           </li>
 
-          <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPage">
-            <button type="button" class="page-link" (click)="goToPage(page)">
-              {{ page }}
-            </button>
+          <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPageDisplay">
+            <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
           </li>
 
-          <li class="page-item" [class.disabled]="currentPage === totalPages">
-            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages">
+          <li class="page-item" [class.disabled]="currentPage >= totalPages - 1">
+            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">
               <span class="prev-next-text">Next</span>
               <i class="bi bi-chevron-right"></i>
             </button>

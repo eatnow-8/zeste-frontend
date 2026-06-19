@@ -72,7 +72,10 @@
 
           <ng-container matColumnDef="warehouseName">
             <th mat-header-cell *matHeaderCellDef>Warehouse</th>
-            <td mat-cell *matCellDef="let m" class="f-14-r">{{ m.warehouseName || '-' }}</td>
+            <td mat-cell *matCellDef="let m" class="f-14-r">
+              <span *ngIf="m.type !== 'TRANSFER'">{{ m.warehouseName || '-' }}</span>
+              <span *ngIf="m.type === 'TRANSFER'">{{ m.warehouseName || '-' }} &rarr; {{ m.toWarehouseName || '-' }}</span>
+            </td>
           </ng-container>
 
           <ng-container matColumnDef="type">
@@ -142,7 +145,10 @@
         <div class="mobile-card-body">
           <p class="f-14-r info-row">
             <span class="info-label"><strong>Warehouse:</strong></span>
-            <span class="info-value">{{ m.warehouseName || '-' }}</span>
+            <span class="info-value">
+              <span *ngIf="m.type !== 'TRANSFER'">{{ m.warehouseName || '-' }}</span>
+              <span *ngIf="m.type === 'TRANSFER'">{{ m.warehouseName || '-' }} &rarr; {{ m.toWarehouseName || '-' }}</span>
+            </span>
           </p>
           <p class="f-14-r info-row">
             <span class="info-label"><strong>Quantity:</strong></span>

@@ -15,6 +15,8 @@ export interface StockMovement {
   itemTypeName?: string;
   warehouseId: string;
   warehouseName?: string;
+  toWarehouseId?: string;
+  toWarehouseName?: string;
   type: string;
   quantity: number;
   referenceId?: string;
@@ -24,7 +26,7 @@ export interface StockMovement {
   status?: string;
 }
 
-export type MovementTypeFilter = 'All' | 'IN' | 'OUT';
+export type MovementTypeFilter = 'All' | 'IN' | 'OUT' | 'TRANSFER';
 
 @Component({
   selector: 'app-inventory-movements',
@@ -105,7 +107,8 @@ export class InventoryMovementsComponent implements OnInit {
           key: 'type', label: 'Movement Type', type: 'select', icon: 'bi-arrow-left-right',
           options: [
             { value: 'IN', label: 'IN — Receiving stock' },
-            { value: 'OUT', label: 'OUT — Dispatching stock' }
+            { value: 'OUT', label: 'OUT — Dispatching stock' },
+            { value: 'TRANSFER', label: 'TRANSFER — Transferring stock' }
           ]
         }
       ],
@@ -133,6 +136,7 @@ export class InventoryMovementsComponent implements OnInit {
   getTypeClass(type: string): string {
     if (type === 'IN') return 'status-available';
     if (type === 'OUT') return 'status-terminated';
+    if (type === 'TRANSFER') return 'status-occupied';
     return 'status-occupied';
   }
 

@@ -3,8 +3,13 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { InventoryManagementService } from '../services/inventory-management.service';
 import { ApiService } from '../../../common-library/services/api.service';
 
-interface DropdownOption { id: string; label: string; }
-interface MovementItem { itemId: string; warehouseId: string; quantity: number; }
+interface DropdownOption {
+  id: string;
+  label: string;
+  itemTypeId?: string;
+  itemTypeName?: string;
+  tenantId?: string;
+}
 
 @Component({
   selector: 'app-inventory-movements-modal',
@@ -22,14 +27,44 @@ export class InventoryMovementsModalComponent implements OnInit {
   warehouses: DropdownOption[] = [];
 
   form = {
-    type: 'OUT' as 'IN' | 'OUT',
+    type: 'OUT' as 'IN' | 'OUT' | 'TRANSFER',
+    referenceId: '',
     remarks: '',
     selectedItemId: '',
     selectedWarehouseId: '',
+    selectedToWarehouseId: '',
     selectedQty: 1
   };
 
-  movementItems: MovementItem[] = [];
+  tempBatches: { batchId: string; quantity: number }[] = [];
+  tempBatchId = '';
+  tempBatchQty: number | null = null;
+
+  addTempBatch(): void {
+    if (!this.tempBatchId.trim() || !this.tempBatchQty || this.tempBatchQty <= 0) return;
+    const qty = Number(this.tempBatchQty);
+    const existingIndex = this.tempBatches.findIndex(b => b.batchId.trim() === this.tempBatchId.trim());
+    if (existingIndex >= 0) {
+      this.tempBatches[existingIndex].quantity += qty;
+    } else {
+      this.tempBatches.push({
+        batchId: this.tempBatchId.trim(),
+        quantity: qty
+      });
+    }
+    this.tempBatchId = '';
+    this.tempBatchQty = null;
+
+    // Automatically update selectedQty to the sum of tempBatches
+    this.form.selectedQty = this.tempBatches.reduce((sum, b) => sum + b.quantity, 0);
+    this.cdr.markForCheck();
+  }
+
+  removeTempBatch(index: number): void {
+    this.tempBatches.splice(index, 1);
+    this.form.selectedQty = this.tempBatches.length > 0 ? this.tempBatches.reduce((sum, b) => sum + b.quantity, 0) : 1;
+    this.cdr.markForCheck();
+  }
 
   constructor(
     public dialogRef: MatDialogRef<InventoryMovementsModalComponent>,
@@ -51,7 +86,15 @@ export class InventoryMovementsModalComponent implements OnInit {
 
     this.inventoryService.getAllItems(0, 100).subscribe({
       next: (res: any) => {
-        if (res?.success) this.items = (res.responseObject || []).map((i: any) => ({ id: i.id, label: i.itemName }));
+        if (res?.success) {
+          this.items = (res.responseObject || []).map((i: any) => ({
+            id: i.id,
+            label: i.itemName,
+            itemTypeId: i.itemTypeId,
+            itemTypeName: i.itemTypeName,
+            tenantId: i.tenantId
+          }));
+        }
         checkDone();
       },
       error: () => checkDone()
@@ -59,7 +102,12 @@ export class InventoryMovementsModalComponent implements OnInit {
 
     this.inventoryService.getAllWarehouses(0, 100).subscribe({
       next: (res: any) => {
-        if (res?.success) this.warehouses = (res.responseObject || []).map((w: any) => ({ id: w.id, label: w.warehouseName }));
+        if (res?.success) {
+          this.warehouses = (res.responseObject || []).map((w: any) => ({
+            id: w.id,
+            label: w.warehouseName
+          }));
+        }
         checkDone();
       },
       error: () => checkDone()
@@ -83,42 +131,49 @@ export class InventoryMovementsModalComponent implements OnInit {
   getItemLabel(id: string): string { return this.items.find(i => i.id === id)?.label || id; }
   getWarehouseLabel(id: string): string { return this.warehouses.find(w => w.id === id)?.label || id; }
 
-  addItem(): void {
-    if (!this.form.selectedItemId || !this.form.selectedWarehouseId || this.form.selectedQty <= 0) return;
-    const existing = this.movementItems.findIndex(
-      m => m.itemId === this.form.selectedItemId && m.warehouseId === this.form.selectedWarehouseId
-    );
-    if (existing >= 0) {
-      this.movementItems[existing].quantity += this.form.selectedQty;
-    } else {
-      this.movementItems.push({
-        itemId: this.form.selectedItemId,
-        warehouseId: this.form.selectedWarehouseId,
-        quantity: this.form.selectedQty
-      });
-    }
-    this.form.selectedItemId = '';
-    this.form.selectedWarehouseId = '';
-    this.form.selectedQty = 1;
-    this.cdr.markForCheck();
-  }
-
-  removeItem(index: number): void { this.movementItems.splice(index, 1); this.cdr.markForCheck(); }
-
   onCancel(): void { this.dialogRef.close(false); }
 
   onSave(): void {
-    if (this.movementItems.length === 0) {
-      this.apiService.openSnackBar('Add at least one item to move.', 'WARN');
+    if (!this.form.selectedItemId || !this.form.selectedWarehouseId || this.form.selectedQty <= 0) {
+      this.apiService.openSnackBar('Please select item, warehouse, and quantity.', 'WARN');
       return;
     }
+    if (this.form.type === 'TRANSFER') {
+      if (!this.form.selectedToWarehouseId) {
+        this.apiService.openSnackBar('Please select To Warehouse for Transfer.', 'WARN');
+        return;
+      }
+      if (this.form.selectedWarehouseId === this.form.selectedToWarehouseId) {
+        this.apiService.openSnackBar('From and To Warehouse cannot be the same.', 'WARN');
+        return;
+      }
+    }
+
     this.isSaving = true;
 
-    const payload = {
+    const selectedItem = this.items.find(i => i.id === this.form.selectedItemId);
+    const fromWarehouse = this.warehouses.find(w => w.id === this.form.selectedWarehouseId);
+    const toWarehouse = this.warehouses.find(w => w.id === this.form.selectedToWarehouseId);
+
+    const payload: any = {
+      tenantId: selectedItem?.tenantId || '',
       type: this.form.type,
-      remarks: this.form.remarks.trim(),
-      items: this.movementItems
+      itemId: this.form.selectedItemId,
+      itemName: selectedItem?.label || '',
+      itemTypeId: selectedItem?.itemTypeId || '',
+      itemTypeName: selectedItem?.itemTypeName || '',
+      warehouseId: this.form.selectedWarehouseId,
+      warehouseName: fromWarehouse?.label || '',
+      quantity: Number(this.form.selectedQty),
+      selectedBatchIds: this.tempBatches.map(b => b.batchId),
+      referenceId: this.form.referenceId.trim(),
+      remarks: this.form.remarks.trim()
     };
+
+    if (this.form.type === 'TRANSFER') {
+      payload.toWarehouseId = this.form.selectedToWarehouseId;
+      payload.toWarehouseName = toWarehouse?.label || '';
+    }
 
     this.inventoryService.moveStock(payload).subscribe({
       next: (res: any) => {

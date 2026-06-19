@@ -1,24 +1,13 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-import { Subject } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { ExpensesManagementModalComponent } from '../expenses-management-modal/expenses-management-modal.component';
-import { SelectionModel } from '@angular/cdk/collections';
 import { ConfirmService } from '../../../shared/services/confirm.service';
-
-export interface ExpenseItem {
-  id: string;
-  title: string;
-  category: string;
-  amount: number;
-  date: Date;
-  paymentMethod: string;
-  vendor: string;
-  description?: string;
-  notes?: string;
-  attachment?: string; // URL or base64
-}
+import { FinancialTransactionService } from '../../../shared/services/financial-transaction.service';
+import { FinancialTransaction, TransactionCategory, TransactionPreference } from '../financial-transaction.model';
+import { ApiService } from '../../../common-library/services/api.service';
 
 @Component({
   selector: 'app-expenses-management',
@@ -27,37 +16,68 @@ export interface ExpenseItem {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ExpensesManagementComponent implements OnInit, OnDestroy {
-  // Toolbar filters
-  public selectedCategoryFilter: string = 'All';
+  public selectedCategoryFilter: TransactionCategory | 'All' = 'All';
   public searchText: string = '';
 
   private searchSubject = new Subject<string>();
+  private subscriptions = new Subscription();
 
-  // Pagination
   public pageSizeOptions: number[] = [5, 10, 25];
-  public pageSize = 5;
-  public currentPage = 1;
+  public pageSize = 10;
+  public currentPage = 0;
+  public totalItems = 0;
   public loading = false;
   public hasActiveFilters = false;
 
-  // Data
-  private allExpenses: ExpenseItem[] = [];
-  public filteredExpenses: ExpenseItem[] = [];
-  public pagedExpenses: ExpenseItem[] = [];
+  public expenses: FinancialTransaction[] = [];
 
-  // Table Columns
-  public displayedColumns: string[] = ['title', 'category', 'amount', 'date', 'paymentMethod', 'vendor', 'actions'];
-  public selection = new SelectionModel<ExpenseItem>(true, []);
+  public displayedColumns: string[] = ['title', 'category', 'amount', 'date', 'paymentMethod', 'partyName', 'actions'];
 
-  // Categories & Payment Methods (for filtering & modal)
-  public categories: string[] = ['Utilities', 'Maintenance', 'Supplies', 'Rent', 'Salaries', 'Others'];
-  public paymentMethods: string[] = ['Cash', 'Bank Transfer', 'Credit Card', 'UPI', 'Cheque'];
+  public categories: TransactionCategory[] = [
+    'INVENTORY_PURCHASE',
+    'SALARY_PAYMENT',
+    'UTILITY_BILL',
+    'MAINTENANCE',
+    'SUPPLIES',
+    'TRANSPORT',
+    'MARKETING',
+    'INSURANCE',
+    'TAXES',
+    'OTHER_EXPENSE',
+  ];
+
+  public categoryLabels: Record<string, string> = {
+    INVENTORY_PURCHASE: 'Inventory Purchase',
+    SALARY_PAYMENT: 'Salary Payment',
+    RENT_COLLECTION: 'Rent Collection',
+    UTILITY_BILL: 'Utility Bill',
+    MAINTENANCE: 'Maintenance',
+    SUPPLIES: 'Supplies',
+    TRANSPORT: 'Transport',
+    MARKETING: 'Marketing',
+    INSURANCE: 'Insurance',
+    TAXES: 'Taxes',
+    OTHER_EXPENSE: 'Other Expense',
+    OTHER_INCOME: 'Other Income',
+  };
+
+  public paymentMethodLabels: Record<string, string> = {
+    CASH: 'Cash',
+    BANK_TRANSFER: 'Bank Transfer',
+    CHEQUE: 'Cheque',
+    UPI: 'UPI',
+    CREDIT_CARD: 'Credit Card',
+    DEBIT_CARD: 'Debit Card',
+    ONLINE: 'Online',
+  };
 
   constructor(
     private dialog: MatDialog,
     private confirmService: ConfirmService,
     private cdr: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService
+    private breadcrumbService: BreadcrumbService,
+    private financialTxService: FinancialTransactionService,
+    private apiService: ApiService
   ) { }
 
   ngOnInit(): void {
@@ -66,113 +86,105 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
       { label: 'Finance', url: '/core/finance' },
       { label: 'Expenses', url: '/core/finance/expenses' }
     ]);
-    this.searchSubject.pipe(
-      debounceTime(300),
-      distinctUntilChanged()
-    ).subscribe(text => {
-      this.searchText = text;
-      this.currentPage = 1;
-      this.applyAllFilters();
-      this.cdr.markForCheck();
-    });
 
-    this.allExpenses = [
-      {
-        id: 'EXP001',
-        title: 'Electricity Bill',
-        category: 'Utilities',
-        amount: 1250.00,
-        date: new Date(2025, 9, 15),
-        paymentMethod: 'Bank Transfer',
-        vendor: 'State Electricity Board',
-        description: 'Monthly electricity bill for October',
-        notes: 'Paid on time'
-      },
-      {
-        id: 'EXP002',
-        title: 'Office Rent',
-        category: 'Rent',
-        amount: 15000.00,
-        date: new Date(2025, 9, 1),
-        paymentMethod: 'Cheque',
-        vendor: 'ABC Realty',
-        description: 'Monthly office rent'
-      },
-      {
-        id: 'EXP003',
-        title: 'Printer Paper & Ink',
-        category: 'Supplies',
-        amount: 850.50,
-        date: new Date(2025, 9, 20),
-        paymentMethod: 'Credit Card',
-        vendor: 'Office Depot',
-        notes: 'Bulk purchase'
-      },
-      {
-        id: 'EXP004',
-        title: 'Building Maintenance',
-        category: 'Maintenance',
-        amount: 3200.00,
-        date: new Date(2025, 9, 18),
-        paymentMethod: 'Cash',
-        vendor: 'Local Contractor'
-      },
-      {
-        id: 'EXP005',
-        title: 'Internet Bill',
-        category: 'Utilities',
-        amount: 999.00,
-        date: new Date(2025, 9, 10),
-        paymentMethod: 'UPI',
-        vendor: 'Jio Fiber'
-      },
-      {
-        id: 'EXP006',
-        title: 'Staff Salaries',
-        category: 'Salaries',
-        amount: 45000.00,
-        date: new Date(2025, 9, 30),
-        paymentMethod: 'Bank Transfer',
-        vendor: 'HR Department'
-      }
-    ];
+    this.subscriptions.add(
+      this.searchSubject.pipe(
+        debounceTime(300),
+        distinctUntilChanged()
+      ).subscribe(text => {
+        this.searchText = text;
+        this.currentPage = 0;
+        this.loadExpenses();
+      })
+    );
 
-    this.applyAllFilters();
+    this.loadExpenses();
   }
 
   ngOnDestroy(): void {
     this.searchSubject.complete();
+    this.subscriptions.unsubscribe();
   }
 
   // --- Pagination Getters ---
-  get totalItems(): number {
-    return this.filteredExpenses.length;
-  }
-
   get totalPages(): number {
     return Math.max(1, Math.ceil(this.totalItems / this.pageSize));
   }
 
   get showingFrom(): number {
-    return this.totalItems === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
+    return this.totalItems === 0 ? 0 : this.currentPage * this.pageSize + 1;
   }
 
   get showingTo(): number {
-    return Math.min(this.currentPage * this.pageSize, this.totalItems);
+    return Math.min((this.currentPage + 1) * this.pageSize, this.totalItems);
   }
 
   get pageNumbers(): number[] {
     return Array.from({ length: this.totalPages }, (_, i) => i + 1);
   }
 
+  get currentPageDisplay(): number {
+    return this.currentPage + 1;
+  }
+
+  // --- Data Loading ---
+  private loadExpenses(): void {
+    this.loading = true;
+    this.cdr.markForCheck();
+
+    if (this.selectedCategoryFilter !== 'All' || this.searchText.trim()) {
+      const request: any = {
+        transactionType: 'EXPENSE',
+        page: this.currentPage,
+        size: this.pageSize
+      };
+
+      if (this.selectedCategoryFilter !== 'All') {
+        request.category = this.selectedCategoryFilter;
+      }
+
+      if (this.searchText.trim()) {
+        request.searchText = this.searchText.trim();
+      }
+
+      this.subscriptions.add(
+        this.financialTxService.search(request).subscribe({
+          next: (res) => {
+            this.expenses = res?.data?.records ?? [];
+            this.totalItems = res?.data?.totalCount ?? 0;
+            this.loading = false;
+            this.cdr.markForCheck();
+          },
+          error: () => {
+            this.loading = false;
+            this.cdr.markForCheck();
+          }
+        })
+      );
+    } else {
+      this.subscriptions.add(
+        this.financialTxService.searchExpenses(this.currentPage, this.pageSize).subscribe({
+          next: (res) => {
+            this.expenses = res?.data?.records ?? [];
+            this.totalItems = res?.data?.totalCount ?? 0;
+            this.loading = false;
+            this.cdr.markForCheck();
+          },
+          error: () => {
+            this.loading = false;
+            this.cdr.markForCheck();
+          }
+        })
+      );
+    }
+  }
+
   // --- UI Actions ---
-  onFilter(): void {
-    const order = ['All', ...this.categories];
-    const idx = order.indexOf(this.selectedCategoryFilter);
-    this.selectedCategoryFilter = order[(idx + 1) % order.length];
-    this.hasActiveFilters = this.selectedCategoryFilter !== 'All';
-    this.currentPage = 1;
-    this.applyAllFilters();
+  onCategoryFilterChange(category: TransactionCategory | 'All'): void {
+    this.selectedCategoryFilter = category;
+    this.hasActiveFilters = category !== 'All';
+    this.currentPage = 0;
+    this.loadExpenses();
   }
 
   onSearchChange(text: string): void {
@@ -180,97 +192,56 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
   }
 
   onSearch(): void {
-    this.currentPage = 1;
-    this.applyAllFilters();
-    this.cdr.markForCheck();
+    this.currentPage = 0;
+    this.loadExpenses();
   }
 
   onReset(): void {
     this.selectedCategoryFilter = 'All';
     this.hasActiveFilters = false;
     this.searchText = '';
-    this.pageSize = this.pageSizeOptions[0];
-    this.currentPage = 1;
-    this.applyAllFilters();
+    this.pageSize = this.pageSizeOptions[1];
+    this.currentPage = 0;
+    this.loadExpenses();
   }
 
   onPageSizeChange(size: number): void {
     this.pageSize = +size;
-    this.currentPage = 1;
-    this.updatePagedExpenses();
+    this.currentPage = 0;
+    this.loadExpenses();
   }
 
   goToPage(page: number): void {
-    if (page < 1 || page > this.totalPages) return;
-    this.currentPage = page;
-    this.updatePagedExpenses();
+    const zeroPage = page - 1;
+    if (zeroPage < 0 || zeroPage >= this.totalPages) return;
+    this.currentPage = zeroPage;
+    this.loadExpenses();
   }
 
   prevPage(): void {
-    if (this.currentPage > 1) {
+    if (this.currentPage > 0) {
       this.currentPage--;
-      this.updatePagedExpenses();
+      this.loadExpenses();
     }
   }
 
   nextPage(): void {
-    if (this.currentPage < this.totalPages) {
+    if (this.currentPage < this.totalPages - 1) {
       this.currentPage++;
-      this.updatePagedExpenses();
+      this.loadExpenses();
     }
   }
 
-  trackById(_: number, item: ExpenseItem): string {
+  trackById(_: number, item: FinancialTransaction): string {
     return item.id;
   }
 
-  /** Whether the number of selected elements matches the total number of rows. */
-  isAllSelected() {
-    const numSelected = this.selection.selected.length;
-    const numRows = this.pagedExpenses.length;
-    return numSelected === numRows;
+  getCategoryLabel(category: string): string {
+    return this.categoryLabels[category] ?? category;
   }
 
-  /** Selects all rows if they are not all selected; otherwise clear selection. */
-  masterToggle() {
-    this.isAllSelected() ?
-      this.selection.clear() :
-      this.pagedExpenses.forEach(row => this.selection.select(row));
-  }
-
-  /** The label for the checkbox on the passed row */
-  checkboxLabel(row?: ExpenseItem): string {
-    if (!row) {
-      return `${this.isAllSelected() ? 'select' : 'deselect'} all`;
-    }
-    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.title}`;
-  }
-
-  // --- Core Logic ---
-  private applyAllFilters(): void {
-    let list = this.applyCategoryFilter(this.allExpenses, this.selectedCategoryFilter);
-    if (this.searchText.trim()) {
-      const q = this.searchText.trim().toLowerCase();
-      list = list.filter(e =>
-        (e.title || '').toLowerCase().includes(q) ||
-        (e.category || '').toLowerCase().includes(q) ||
-        (e.vendor || '').toLowerCase().includes(q)
-      );
-    }
-    this.filteredExpenses = list;
-    this.updatePagedExpenses();
-    this.cdr.markForCheck();
-  }
-
-  private applyCategoryFilter(list: ExpenseItem[], filter: string): ExpenseItem[] {
-    if (filter === 'All') return [...list];
-    return list.filter(e => e.category === filter);
-  }
-
-  private updatePagedExpenses(): void {
-    const start = (this.currentPage - 1) * this.pageSize;
-    const end = start + this.pageSize;
-    this.pagedExpenses = this.filteredExpenses.slice(start, end);
+  getPaymentMethodLabel(method: string): string {
+    return this.paymentMethodLabels[method] ?? method;
   }
 
   // --- CRUD Actions ---
@@ -281,41 +252,46 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
       height: '100vh',
       position: { right: '0', top: '0' },
       panelClass: 'custom-dialog-container',
-      data: { expense: null, categories: this.categories, paymentMethods: this.paymentMethods },
+      data: {
+        expense: null,
+        categories: this.categories,
+        categoryLabels: this.categoryLabels,
+        paymentMethodLabels: this.paymentMethodLabels,
+      },
       hasBackdrop: true,
       backdropClass: 'cdk-overlay-dark-backdrop',
       disableClose: false,
       autoFocus: false,
     });
 
-    dialogRef.afterClosed().subscribe((result: ExpenseItem) => {
+    dialogRef.afterClosed().subscribe((result: FinancialTransaction | null) => {
       if (result) {
-        result.id = 'EXP' + String(this.allExpenses.length + 1).padStart(3, '0');
-        this.allExpenses.push(result);
-        this.applyAllFilters();
+        this.currentPage = 0;
+        this.loadExpenses();
       }
     });
   }
 
-  onEditExpense(expense: ExpenseItem): void {
+  onEditExpense(expense: FinancialTransaction): void {
     const dialogRef = this.dialog.open(ExpensesManagementModalComponent, {
-      width: '560px',
-      maxWidth: '90vw',
+      width: '720px',
+      maxWidth: '100vw',
       height: '100vh',
       position: { right: '0', top: '0' },
       panelClass: 'custom-dialog-container',
-      data: { expense: { ...expense }, categories: this.categories, paymentMethods: this.paymentMethods },
+      data: {
+        expense: { ...expense },
+        categories: this.categories,
+        categoryLabels: this.categoryLabels,
+        paymentMethodLabels: this.paymentMethodLabels,
+      },
       hasBackdrop: true,
       backdropClass: 'cdk-overlay-dark-backdrop',
     });
 
-    dialogRef.afterClosed().subscribe((result: ExpenseItem) => {
+    dialogRef.afterClosed().subscribe((result: FinancialTransaction | null) => {
       if (result) {
-        const index = this.allExpenses.findIndex(e => e.id === expense.id);
-        if (index !== -1) {
-          this.allExpenses[index] = result;
-          this.applyAllFilters();
-        }
+        this.loadExpenses();
       }
     });
   }
@@ -323,8 +299,24 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
   onDeleteExpense(id: string): void {
     this.confirmService.confirmDelete('this expense').subscribe(confirmed => {
       if (confirmed) {
-        this.allExpenses = this.allExpenses.filter(e => e.id !== id);
-        this.applyAllFilters();
+        this.subscriptions.add(
+          this.financialTxService.delete(id).subscribe({
+            next: (res) => {
+              if (res?.success) {
+                this.apiService.openSnackBar('Expense deleted successfully.', 'SUCCESS');
+                if (this.expenses.length === 1 && this.currentPage > 0) {
+                  this.currentPage--;
+                }
+                this.loadExpenses();
+              } else {
+                this.apiService.openSnackBar(res?.message ?? 'Failed to delete expense.', 'ERROR');
+              }
+            },
+            error: () => {
+              this.apiService.openSnackBar('Failed to delete expense.', 'ERROR');
+            }
+          })
+        );
       }
     });
   }
