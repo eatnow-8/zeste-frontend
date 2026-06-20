@@ -25,7 +25,9 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
     selectedItemId: '',
     selectedWarehouseId: '',
     selectedVendorId: '',
-    ordQty: 1
+    ordQty: 1,
+    amount: null as number | null,
+    narration: ''
   };
   createItems: { warehouseId: string; vendorId: string; itemId: string; ordQty: number }[] = [];
 
@@ -132,7 +134,12 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
         this.isSaving = false;
         return;
       }
-      this.inventoryService.createPurchaseOrder(this.createItems).subscribe({
+      const payload = {
+        amount: Number(this.createForm.amount || 0),
+        narration: this.createForm.narration.trim(),
+        items: this.createItems
+      };
+      this.inventoryService.createPurchaseOrder(payload).subscribe({
         next: (res: any) => {
           if (res?.success) {
             this.apiService.openSnackBar(res.message || 'Purchase order created.', 'SUCCESS');

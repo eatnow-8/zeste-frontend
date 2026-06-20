@@ -76,6 +76,22 @@
         <div *ngIf="createItems.length === 0" class="text-muted f-13-r mb-3">
           No items added yet.
         </div>
+
+        <!-- Amount & Narration for Create PO -->
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label class="field-label required">Total Amount</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <input matInput type="number" [(ngModel)]="createForm.amount" name="amount" placeholder="e.g. 25000" min="0" required />
+            </mat-form-field>
+          </div>
+          <div class="col-md-6">
+            <label class="field-label required">Narration</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <input matInput [(ngModel)]="createForm.narration" name="narration" placeholder="e.g. Monthly grocery purchase" required />
+            </mat-form-field>
+          </div>
+        </div>
       </div>
     </div>
 

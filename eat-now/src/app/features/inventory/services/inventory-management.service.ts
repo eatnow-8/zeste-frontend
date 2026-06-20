@@ -136,8 +136,8 @@ export class InventoryManagementService {
   }
 
   // ─── PURCHASE ORDERS ──────────────────────────────────────────
-  createPurchaseOrder(items: any[]): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_CREATE, { requestObject: { items } });
+  createPurchaseOrder(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_CREATE, { requestObject: data });
   }
 
   updatePurchaseOrder(data: any): Observable<any> {
@@ -160,8 +160,8 @@ export class InventoryManagementService {
     return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_REQUEST_PARTIAL, { requestObject: data });
   }
 
-  vendorUpdateOrder(id: string, status: string, remarks: string): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_VENDOR_UPDATE, { requestObject: { id, status, remarks } });
+  vendorUpdateOrder(data: any): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_VENDOR_UPDATE, { requestObject: data });
   }
 
   approveFulfillmentRequest(id: string): Observable<any> {

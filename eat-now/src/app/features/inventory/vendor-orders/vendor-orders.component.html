@@ -245,6 +245,23 @@
 
     <div class="vo-dialog-body">
       <p class="vo-dialog-message">{{ getDialogMessage() }}</p>
+
+      <!-- Amount and Narration Fields -->
+      <div class="row g-2 mb-3">
+        <div class="col-md-6">
+          <div class="vo-field-wrap">
+            <label class="vo-field-label">Amount</label>
+            <input type="number" class="vo-field-input" [(ngModel)]="dialogAmount" placeholder="e.g. 24500" />
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="vo-field-wrap">
+            <label class="vo-field-label">Narration</label>
+            <input type="text" class="vo-field-input" [(ngModel)]="dialogNarration" placeholder="e.g. Rice, Dal supply for June" />
+          </div>
+        </div>
+      </div>
+
       <div class="vo-remarks-wrap">
         <label class="vo-remarks-label">Remarks</label>
         <textarea class="vo-remarks-textarea" rows="3" [(ngModel)]="dialogRemarks"

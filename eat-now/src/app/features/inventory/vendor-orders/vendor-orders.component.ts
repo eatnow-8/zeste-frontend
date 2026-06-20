@@ -30,6 +30,8 @@ export class VendorOrdersComponent implements OnInit {
   activeDialog: DialogType = null;
   selectedOrder: any = null;
   dialogRemarks = '';
+  dialogAmount: number | null = null;
+  dialogNarration = '';
   isSubmitting = false;
 
   private searchSubject = new Subject<string>();
@@ -120,6 +122,8 @@ export class VendorOrdersComponent implements OnInit {
     this.selectedOrder = order;
     this.activeDialog = type;
     this.dialogRemarks = '';
+    this.dialogAmount = order.amount || null;
+    this.dialogNarration = order.narration || '';
     this.isSubmitting = false;
     this.cdr.markForCheck();
   }
@@ -128,6 +132,8 @@ export class VendorOrdersComponent implements OnInit {
     this.activeDialog = null;
     this.selectedOrder = null;
     this.dialogRemarks = '';
+    this.dialogAmount = null;
+    this.dialogNarration = '';
     this.isSubmitting = false;
     this.cdr.markForCheck();
   }
@@ -148,7 +154,16 @@ export class VendorOrdersComponent implements OnInit {
     this.isSubmitting = true;
     this.cdr.markForCheck();
 
-    this.inventoryService.vendorUpdateOrder(this.selectedOrder.id, status, this.dialogRemarks).subscribe({
+    const payload: any = {
+      id: this.selectedOrder.id,
+      amount: Number(this.dialogAmount || 0),
+      narration: this.dialogNarration.trim() || this.dialogRemarks.trim()
+    };
+    if (status) {
+      payload.status = status;
+    }
+
+    this.inventoryService.vendorUpdateOrder(payload).subscribe({
       next: (res: any) => {
         if (res?.success) {
           this.apiService.openSnackBar(res.message || 'Order updated successfully.', 'SUCCESS');

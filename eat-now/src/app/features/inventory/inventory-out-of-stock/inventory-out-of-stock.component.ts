@@ -203,14 +203,18 @@ export class InventoryOutOfStockComponent implements OnInit {
     alert._isCreatingPO = true;
     this.cdr.markForCheck();
 
-    const items = [{
-      itemId: alert.itemId,
-      warehouseId: alert.warehouseId,
-      vendorId: alert._selectedVendorId,
-      ordQty: qty
-    }];
+    const payload = {
+      amount: 0,
+      narration: `Auto-generated PO from Out of Stock Alert for ${alert.itemName || alert.itemId}`,
+      items: [{
+        itemId: alert.itemId,
+        warehouseId: alert.warehouseId,
+        vendorId: alert._selectedVendorId,
+        ordQty: qty
+      }]
+    };
 
-    this.inventoryService.createPurchaseOrder(items).subscribe({
+    this.inventoryService.createPurchaseOrder(payload).subscribe({
       next: (res: any) => {
         if (res?.success) {
           this.apiService.openSnackBar(res.message || 'Purchase order created successfully.', 'SUCCESS');
