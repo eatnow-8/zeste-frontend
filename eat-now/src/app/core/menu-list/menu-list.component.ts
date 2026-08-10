@@ -307,19 +307,67 @@ export class MenuListComponent implements OnInit {
     }
   }
 
-  private updateMealsList(): void {
-    if (this.availableMealTypesData && this.availableMealTypesData.length > 0) {
-      const typeNames = this.availableMealTypesData.map(t => t.name).filter(Boolean);
-      const defaultMeals = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
-      const combined = [...defaultMeals];
-      for (const name of typeNames) {
-        if (!combined.some(m => m.toLowerCase().trim() === name.toLowerCase().trim() ||
-                                m.toLowerCase().trim().replace(/s$/, '') === name.toLowerCase().trim().replace(/s$/, ''))) {
-          combined.push(name);
-        }
+  /** Canonical meal slots, in the order they should appear on the planner. */
+  private readonly canonicalMealOrder = ['breakfast', 'lunch', 'snacks', 'dinner'];
+
+  /** Case/whitespace/plural-insensitive key used to tell two meal names apart. */
+  private normalizeMealName(name: string): string {
+    return name.trim().toLowerCase().replace(/\s+/g, ' ').replace(/s$/, '');
+  }
+
+  /** Standard Levenshtein edit distance between two strings. */
+  private editDistance(a: string, b: string): number {
+    const dp: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+    for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        dp[i][j] = a[i - 1] === b[j - 1]
+          ? dp[i - 1][j - 1]
+          : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
       }
-      this.meals = combined;
     }
+    return dp[a.length][b.length];
+  }
+
+  /**
+   * Sort priority for a meal name: 0-3 for Breakfast/Lunch/Snacks/Dinner (or a close
+   * misspelling of one — e.g. "Brekfast" is 1 edit away from "Breakfast"), 999 for
+   * anything else (appended after Dinner, alphabetically).
+   */
+  private mealPriority(name: string): number {
+    const normalized = this.normalizeMealName(name);
+    const index = this.canonicalMealOrder.findIndex(canonical =>
+      normalized === canonical || this.editDistance(normalized, canonical) <= 2
+    );
+    return index === -1 ? 999 : index;
+  }
+
+  /**
+   * Builds the planner's row list from the hostel's actual meal types, one row each,
+   * ordered Breakfast/Lunch/Snacks/Dinner-first (typo-tolerant) then any custom meal
+   * types alphabetically. Falls back to the 4 canonical names only while meal types
+   * haven't loaded yet, so the grid isn't blank on first render.
+   */
+  private updateMealsList(): void {
+    if (!this.availableMealTypesData?.length) {
+      this.meals = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
+      return;
+    }
+
+    const seen = new Map<string, string>();
+    for (const type of this.availableMealTypesData) {
+      const name = type.name?.trim();
+      if (!name) continue;
+      const key = this.normalizeMealName(name);
+      if (!seen.has(key)) {
+        seen.set(key, name);
+      }
+    }
+
+    this.meals = Array.from(seen.values()).sort((a, b) => {
+      const priorityDiff = this.mealPriority(a) - this.mealPriority(b);
+      return priorityDiff !== 0 ? priorityDiff : a.localeCompare(b);
+    });
   }
 
   async downloadImagesForItems(items: MenuItem[]) {
@@ -839,15 +887,8 @@ export class MenuListComponent implements OnInit {
 
 
   private mealOrder(mealTypeId: string): number {
-    const meal = this.availableMealTypesData.find(t => t.id === mealTypeId)?.name || '';
-    const order: Record<string, number> = {
-      Breakfast: 1,
-      Lunch: 2,
-      Snacks: 3,
-      Dinner: 4,
-      Beverages: 5
-    };
-    return order[meal] ?? 999;
+    const meal = this.availableMealTypesData.find(t => t.id === mealTypeId)?.name;
+    return meal ? this.mealPriority(meal) : 999;
   }
 
   trackById(_: number, item: MenuItem): string {

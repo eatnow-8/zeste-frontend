@@ -1405,32 +1405,4 @@
     }
   }
 }
-
-/* Footer Stats */
-.planner-footer-stats {
-  padding: 16px 24px;
-  background-color: var(--pure-white);
-  border-radius: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-  
-  .stat-item {
-    font-size: 14px;
-    color: #475569;
-    
-    .stat-label {
-      font-weight: 500;
-      color: #64748b;
-      margin-right: 6px;
-    }
-
-    .stat-value {
-      font-weight: 600;
-      color: #1e293b;
-    }
-
-    .text-teal {
-      color: #0f766e !important;
-    }
-  }
-}
+
