@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormArray, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import {
   Announcement,
   AnnouncementAudienceType,
   AnnouncementChannel,
   AnnouncementPriority,
   Floor,
-  Room
+  Room,
+  ScheduledSend
 } from '../../../common-library/model';
 import { AnnouncementsService, UpdateAnnouncementRequest } from '../../../shared/services/announcements.service';
 import { RoomService } from '../../../shared/services/room.service';
@@ -28,13 +30,28 @@ export class AnnouncementsModalComponent implements OnInit {
   announcement!: Announcement;
   isLoading: boolean = false;
 
-  /** Audience/channels/push/scheduling can only change while the announcement is still SCHEDULED. */
+  /**
+   * Audience/channels/push/scheduled date & time can only change while the announcement is
+   * still SCHEDULED and none of its scheduled sends have fired yet.
+   */
   get canEditDispatchSettings(): boolean {
-    return this.announcement.status === 'SCHEDULED';
+    if (this.announcement.status !== 'SCHEDULED') return false;
+    return !(this.announcement.scheduledSends || []).some(s => s.status && s.status !== 'PENDING');
+  }
+
+  get hasScheduledSends(): boolean {
+    return !!this.announcement.scheduledSends?.length;
+  }
+
+  get scheduledSendsArray(): FormArray {
+    return this.announcementForm.get('scheduledSends') as FormArray;
   }
 
   rooms: Room[] = [];
   floors: Floor[] = [];
+
+  scheduleHours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+  scheduleMinutes = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
 
   priorities = [
     { value: 'NORMAL' as AnnouncementPriority, label: 'Normal' },
@@ -55,7 +72,8 @@ export class AnnouncementsModalComponent implements OnInit {
     private announcementService: AnnouncementsService,
     private roomService: RoomService,
     private floorService: FloorService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private snackBar: MatSnackBar
   ) {
     this.announcement = data.announcement;
   }
@@ -77,7 +95,8 @@ export class AnnouncementsModalComponent implements OnInit {
       channelEmail: [false],
       channelSms: [false],
       channelWhatsapp: [false],
-      pushEnabled: [true]
+      pushEnabled: [true],
+      scheduledSends: this.fb.array([])
     });
 
     this.announcementForm.get('audienceType')?.valueChanges.subscribe(value => {
@@ -118,10 +137,41 @@ export class AnnouncementsModalComponent implements OnInit {
       pushEnabled: announcement.pushEnabled
     });
 
+    const sendsArray = this.fb.array((announcement.scheduledSends || []).map(s => this.createScheduleGroup(s)));
+    this.announcementForm.setControl('scheduledSends', sendsArray);
+
     if (!this.canEditDispatchSettings) {
       ['audienceType', 'audienceRoomIds', 'audienceFloorIds', 'channelEmail', 'channelSms', 'channelWhatsapp', 'pushEnabled']
         .forEach(key => this.announcementForm.get(key)?.disable());
+      this.scheduledSendsArray.disable();
     }
+  }
+
+  private createScheduleGroup(send: ScheduledSend): FormGroup {
+    const { date, hour, minute } = this.parseIsoLocal(send.scheduledAt);
+    return this.fb.group({
+      scheduleId: [send.scheduleId || null],
+      status: [send.status || 'PENDING'],
+      date: [date, Validators.required],
+      hour: [hour, Validators.required],
+      minute: [minute, Validators.required]
+    });
+  }
+
+  private parseIsoLocal(value: string): { date: Date; hour: string; minute: string } {
+    const d = new Date(value);
+    return {
+      date: d,
+      hour: String(d.getHours()).padStart(2, '0'),
+      minute: String(d.getMinutes()).padStart(2, '0')
+    };
+  }
+
+  private toIsoLocal(date: Date, hour: string, minute: string): string {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}T${hour}:${minute}:00`;
   }
 
   onAudienceTypeChange(value: AnnouncementAudienceType): void {
@@ -135,7 +185,14 @@ export class AnnouncementsModalComponent implements OnInit {
 
   onSubmit(): void {
     if (this.announcementForm.invalid) {
-      this.markFormGroupTouched();
+      this.announcementForm.markAllAsTouched();
+      this.snackBar.open('Please fix the highlighted fields before updating.', 'Close', {
+        duration: 3000,
+        horizontalPosition: 'end',
+        verticalPosition: 'top',
+        panelClass: 'snackbar-error'
+      });
+      this.cdr.markForCheck();
       return;
     }
 
@@ -162,6 +219,13 @@ export class AnnouncementsModalComponent implements OnInit {
       if (formValue.channelWhatsapp) channels.push('WHATSAPP');
       payload.channels = channels;
       payload.pushEnabled = formValue.pushEnabled;
+
+      if (formValue.scheduledSends?.length) {
+        payload.scheduledSends = formValue.scheduledSends.map((s: any) => ({
+          scheduleId: s.scheduleId || undefined,
+          scheduledAt: this.toIsoLocal(s.date, s.hour, s.minute)
+        }));
+      }
     }
 
     this.announcementService.updateAnnouncement(payload).subscribe({
@@ -178,12 +242,6 @@ export class AnnouncementsModalComponent implements OnInit {
         this.isLoading = false;
         this.cdr.markForCheck();
       }
-    });
-  }
-
-  markFormGroupTouched(): void {
-    Object.keys(this.announcementForm.controls).forEach(key => {
-      this.announcementForm.get(key)?.markAsTouched();
     });
   }
 

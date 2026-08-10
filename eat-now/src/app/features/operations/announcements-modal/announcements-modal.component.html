@@ -119,7 +119,7 @@
           </div>
 
           <!-- Channels -->
-          <div class="col-12">
+          <div class="col-12" [class.mb-3]="hasScheduledSends">
             <label class="form-label">Channels</label>
             <div class="d-flex flex-wrap gap-3">
               <mat-checkbox formControlName="pushEnabled">Push</mat-checkbox>
@@ -128,15 +128,37 @@
               <mat-checkbox formControlName="channelWhatsapp">WhatsApp</mat-checkbox>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Scheduled sends (read-only) -->
-      <div class="scheduled-sends-block" *ngIf="announcement.scheduledSends?.length">
-        <label class="form-label">Scheduled Sends</label>
-        <div class="scheduled-send-row" *ngFor="let s of announcement.scheduledSends">
-          <span>{{ s.scheduledAt | date:'d MMM y · HH:mm' }}</span>
-          <span class="scheduled-send-status">{{ s.status }}</span>
+          <!-- Scheduled date & time -->
+          <div class="col-12" *ngIf="hasScheduledSends" formArrayName="scheduledSends">
+            <label class="form-label">Scheduled Date &amp; Time</label>
+
+            <div class="schedule-entry" *ngFor="let group of scheduledSendsArray.controls; let i = index" [formGroupName]="i">
+              <div class="schedule-entry-row">
+                <mat-form-field appearance="outline" class="schedule-date-field" subscriptSizing="dynamic">
+                  <input matInput [matDatepicker]="picker" formControlName="date" placeholder="Select date" readonly>
+                  <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                  <mat-datepicker #picker></mat-datepicker>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="schedule-time-field" subscriptSizing="dynamic">
+                  <mat-select formControlName="hour" placeholder="HH">
+                    <mat-option *ngFor="let h of scheduleHours" [value]="h">{{ h }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+                <span class="time-colon">:</span>
+                <mat-form-field appearance="outline" class="schedule-time-field" subscriptSizing="dynamic">
+                  <mat-select formControlName="minute" placeholder="MM">
+                    <mat-option *ngFor="let m of scheduleMinutes" [value]="m">{{ m }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+
+                <span class="schedule-entry-status" [ngClass]="'status-' + (group.get('status')?.value | lowercase)">
+                  {{ group.get('status')?.value }}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </form>
@@ -150,7 +172,7 @@
     </button>
 
     <button type="button" class="btn-save" (click)="onSubmit()"
-      [disabled]="isLoading || announcementForm.invalid">
+      [disabled]="isLoading">
       <ng-container *ngIf="!isLoading">
         <i class="bi bi-check-lg"></i>
         Update

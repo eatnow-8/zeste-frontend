@@ -24,7 +24,7 @@ export interface CreateAnnouncementRequest {
   pushEnabled: boolean;
   startDate?: string;
   endDate?: string;
-  scheduledSends?: { scheduledAt: string }[];
+  scheduledSends?: { scheduleId?: string; scheduledAt: string }[];
 }
 
 export type UpdateAnnouncementRequest = Partial<CreateAnnouncementRequest> & { id: string };

@@ -164,35 +164,55 @@
   line-height: 1.4;
 }
 
-.scheduled-sends-block {
-  margin-bottom: 12px;
+/* Editable scheduled date & time rows */
+.schedule-entry {
+  padding: 10px 0;
+  border-top: 1px solid var(--card-border);
 
-  .form-label {
-    margin-bottom: 6px;
-  }
+  &:first-of-type { border-top: none; padding-top: 0; }
 }
 
-.scheduled-send-row {
+.schedule-entry-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 6px 0;
-  font-size: 0.8125rem;
-  color: var(--text-secondary);
-  border-bottom: 1px solid var(--card-border);
+  gap: 8px;
+  flex-wrap: wrap;
 
-  &:last-child { border-bottom: none; }
+  .schedule-date-field {
+    flex: 1 1 160px;
+    min-width: 140px;
+  }
 
-  .scheduled-send-status {
-    font-weight: 500;
-    color: var(--text-color);
+  .schedule-time-field {
+    width: 72px;
+  }
+
+  .time-colon {
+    color: var(--text-muted);
+    font-weight: 600;
   }
 }
 
-/* Disabled mat-select inside a locked section should still read clearly */
+.schedule-entry-status {
+  margin-left: auto;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  background: var(--input-background);
+  color: var(--text-secondary);
+
+  &.status-sent { background: var(--status-success-bg); color: var(--status-success-color); }
+  &.status-failed { background: #FEE2E2; color: #DC2626; }
+  &.status-processing { background: rgba(2, 132, 199, 0.12); color: #0284C7; }
+}
+
+/* Disabled controls inside a locked section should still read clearly */
 .dispatch-section.locked {
   ::ng-deep .mat-mdc-select-disabled .mat-mdc-select-value-text,
-  ::ng-deep .mat-mdc-select-disabled .mat-mdc-select-placeholder {
+  ::ng-deep .mat-mdc-select-disabled .mat-mdc-select-placeholder,
+  ::ng-deep .mat-mdc-form-field-disabled .mat-mdc-input-element {
     color: var(--text-color);
     opacity: 0.85;
   }
@@ -200,5 +220,9 @@
   ::ng-deep .mdc-checkbox--disabled + label,
   ::ng-deep .mat-mdc-checkbox-disabled label {
     color: var(--text-secondary);
+  }
+
+  .schedule-entry-status {
+    opacity: 0.85;
   }
 }
