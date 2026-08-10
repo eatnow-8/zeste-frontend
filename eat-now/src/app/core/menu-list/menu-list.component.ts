@@ -1196,6 +1196,19 @@ export class MenuListComponent implements OnInit {
   }
 
   /**
+   * Handler for the top "Create menu" button specifically. Always starts a clean,
+   * blank create form — clearAll() resets editingMenuId (and the rest of the form
+   * state) first, so a previous Edit Menu click doesn't leave this button reopening
+   * with that old menu's data still loaded, which looked like "Create" was silently
+   * behaving like an inquiry/edit on the last-edited item. Editing stays exclusively
+   * on the planner cell's own Edit Menu pencil (editCellMenu), never on this button.
+   */
+  openCreateMenu(): void {
+    this.clearAll(true);
+    this.enterCreateMenuView();
+  }
+
+  /**
    * Switches into the Create/Edit menu view and makes sure item images are actually
    * on screen when it opens. The initial page-load image fetch is fire-and-forget, so
    * clicking into this view (via the top "Create menu" button, a planner cell's edit
