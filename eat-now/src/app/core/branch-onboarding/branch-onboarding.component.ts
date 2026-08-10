@@ -6,6 +6,7 @@ import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angula
 import { Subject, forkJoin, of } from 'rxjs';
 import { takeUntil, take, map, catchError } from 'rxjs/operators';
 import { HostelService } from '../../shared/services/hostel.service';
+import { FileService } from '../../shared/services/file.service';
 import { ClientOnboardingService } from '../outlet-onboarding/services/client-onboarding.service';
 import { ClientOnboardingRequest } from '../outlet-onboarding/models/onboarding.models';
 import { ValidationPatternsService } from '../../common-library/services/validation-patterns.service';
@@ -97,6 +98,7 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
     public router: Router,
     private route: ActivatedRoute,
     private hostelService: HostelService,
+    private fileService: FileService,
     private clientOnboardingService: ClientOnboardingService,
     private preferenceService: PreferenceService,
     public validationPatterns: ValidationPatternsService,
@@ -446,15 +448,15 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
 
     const photoFiles = this.hostelPhotos.map(p => p.file);
     const photoUpload$ = photoFiles.length > 0
-      ? this.clientOnboardingService.uploadHostelPhotos(photoFiles).pipe(
-          map(res => res.map(r => r.data?.fileName).filter(n => !!n) as string[]),
+      ? this.fileService.uploadFiles(photoFiles).pipe(
+          map((res: any) => (res?.success && res.data?.length > 0 ? res.data as string[] : [])),
           catchError(() => of([]))
         )
       : of([]);
 
     const fssaiUpload$ = (this.fssaiDocument && this.licenseForm.get('hasFoodLicense')?.value)
-      ? this.clientOnboardingService.uploadFssaiDocument(this.fssaiDocument).pipe(
-          map(res => res.data?.fileName || ''),
+      ? this.fileService.uploadFiles([this.fssaiDocument]).pipe(
+          map((res: any) => (res?.success && res.data?.length > 0 ? res.data[0] as string : '')),
           catchError(() => of(''))
         )
       : of('');

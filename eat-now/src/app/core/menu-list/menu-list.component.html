@@ -24,7 +24,7 @@
           <button mat-flat-button class="btn-publish-tenants" (click)="publishToTenants()">
             <i class="bi bi-volume-up me-2"></i> Publish to tenants
           </button>
-          <button mat-flat-button class="btn-create-menu" (click)="currentView = 'create-menu'">
+          <button mat-flat-button class="btn-create-menu" (click)="enterCreateMenuView()">
             <i class="bi bi-plus-lg me-2"></i> Create menu
           </button>
         </div>
@@ -283,8 +283,8 @@
                         (change)="toggleSelection(item, $event)"></mat-checkbox>
 
                     <div class="image-wrapper">
-                        <img [src]="item.imageUrl || defaultImage" [alt]="item.itemName" />
-                        <span class="item-type-badge" [ngClass]="item.itemType.toLowerCase()">
+                        <img [src]="item.imageUrl || defaultImage" [alt]="item.itemName" (error)="onImageError($event)" />
+                        <span class="item-type-badge" [ngClass]="typeClass(item.itemType)">
                             {{ item.itemType }}
                         </span>
                     </div>
@@ -349,7 +349,7 @@
                         <div class="item-row" [class.item-completed]="it.status === 'COMPLETED'"
                             *ngFor="let it of getMenuItems(m.id)">
                             <div class="item-name">
-                                <span class="item-type-dot" [ngClass]="it.menuItem.itemType.toLowerCase()"></span>
+                                <span class="item-type-dot" [ngClass]="typeClass(it.menuItem.itemType)"></span>
                                 {{ it.menuItem.itemName }}
                             </div>
 
@@ -411,7 +411,7 @@
                         <div class="item-row" [class.item-completed]="it.status === 'COMPLETED'"
                             *ngFor="let it of getMenuItems(m.id)">
                             <div class="item-name">
-                                <span class="item-type-dot" [ngClass]="it.menuItem.itemType.toLowerCase()"></span>
+                                <span class="item-type-dot" [ngClass]="typeClass(it.menuItem.itemType)"></span>
                                 {{ it.menuItem.itemName }}
                             </div>
 

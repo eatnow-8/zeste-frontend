@@ -8,13 +8,16 @@
                 <!-- User Info Card -->
                 <div class="user-info-card mat-mdc-card">
                     <div class="avatar-section">
-                        <div class="avatar-circle">
-                            {{user.name.charAt(0).toUpperCase()}}
+                        <div class="avatar-circle" [class.has-image]="user.avatar">
+                            <img *ngIf="user.avatar" [src]="user.avatar" alt="Profile photo" class="avatar-img" />
+                            <ng-container *ngIf="!user.avatar">{{user.name.charAt(0).toUpperCase()}}</ng-container>
                         </div>
+                        <input type="file" #avatarInput hidden accept="image/*" (change)="onAvatarSelected($event)" />
                         <!-- Brand color for upload button as requested -->
-                        <div class="edit-avatar-btn">
-                            <i class="bi bi-camera"></i>
-                        </div>
+                        <button type="button" class="edit-avatar-btn" [disabled]="isUploadingAvatar"
+                            (click)="avatarInput.click()" title="Change photo">
+                            <i class="bi" [ngClass]="isUploadingAvatar ? 'bi-arrow-repeat spin' : 'bi-camera'"></i>
+                        </button>
                     </div>
                     <h1 class="user-name f-20-b">{{user.name}}</h1>
                     <p class="user-role f-14-m">{{user.role}}</p>

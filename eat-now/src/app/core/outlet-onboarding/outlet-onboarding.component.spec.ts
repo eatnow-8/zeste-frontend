@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OutletOnboardingComponent } from './outlet-onboarding.component';
 import { ClientOnboardingService } from './services/client-onboarding.service';
 import { HostelService } from '../../shared/services/hostel.service';
+import { FileService } from '../../shared/services/file.service';
 import { ValidationPatternsService } from '../../common-library/services/validation-patterns.service';
 import { ErrorMessagesService } from '../../common-library/services/error-messages.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -24,8 +25,10 @@ describe('OutletOnboardingComponent (create mode)', () => {
   beforeEach(async () => {
     clientOnboardingServiceSpy = jasmine.createSpyObj('ClientOnboardingService', [
       'sendOtp', 'submitOnboarding', 'updateOnboarding', 'inquiryOnboarding',
-      'uploadHostelPhotos', 'uploadFssaiDocument', 'buildOnboardingRequest', 'getAllOnboardings'
+      'buildOnboardingRequest', 'getAllOnboardings'
     ]);
+    const fileServiceSpy = jasmine.createSpyObj('FileService', ['uploadFiles', 'downloadFile']);
+    fileServiceSpy.uploadFiles.and.returnValue(of({ success: true, data: [] }));
     hostelServiceSpy = jasmine.createSpyObj('HostelService', ['saveDraft', 'getDraft']);
     hostelServiceSpy.getDraft.and.returnValue(of(null));
     hostelServiceSpy.saveDraft.and.returnValue(of({ success: true }));
@@ -35,6 +38,7 @@ describe('OutletOnboardingComponent (create mode)', () => {
       providers: [
         { provide: ClientOnboardingService, useValue: clientOnboardingServiceSpy },
         { provide: HostelService, useValue: hostelServiceSpy },
+        { provide: FileService, useValue: fileServiceSpy },
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: MatSnackBar, useValue: jasmine.createSpyObj('MatSnackBar', ['open']) },
@@ -229,8 +233,10 @@ describe('OutletOnboardingComponent (edit mode)', () => {
   beforeEach(async () => {
     clientOnboardingServiceSpy = jasmine.createSpyObj('ClientOnboardingService', [
       'sendOtp', 'submitOnboarding', 'updateOnboarding', 'inquiryOnboarding',
-      'uploadHostelPhotos', 'uploadFssaiDocument', 'buildOnboardingRequest', 'getAllOnboardings'
+      'buildOnboardingRequest', 'getAllOnboardings'
     ]);
+    const fileServiceSpy = jasmine.createSpyObj('FileService', ['uploadFiles', 'downloadFile']);
+    fileServiceSpy.uploadFiles.and.returnValue(of({ success: true, data: [] }));
     clientOnboardingServiceSpy.inquiryOnboarding.and.returnValue(of({
       success: true,
       data: {
@@ -256,6 +262,7 @@ describe('OutletOnboardingComponent (edit mode)', () => {
       providers: [
         { provide: ClientOnboardingService, useValue: clientOnboardingServiceSpy },
         { provide: HostelService, useValue: hostelServiceSpy },
+        { provide: FileService, useValue: fileServiceSpy },
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: MatSnackBar, useValue: jasmine.createSpyObj('MatSnackBar', ['open']) },

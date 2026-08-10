@@ -8,11 +8,13 @@
       </div>
       <div class="inv-title-block">
         <h1 class="inv-title">Inventory dashboard</h1>
-        <p class="inv-subtitle">Across {{totalHostels}} hostels &middot; Last sync {{lastSyncText}}</p>
+        <p class="inv-subtitle">
+          {{ lastUpdated ? ('Last updated ' + (lastUpdated | date:'d MMM, h:mm a')) : 'Loading live inventory data…' }}
+        </p>
       </div>
     </div>
-    <button class="inv-sync-btn" type="button" (click)="syncNow()">
-      <i class="bi bi-arrow-repeat"></i> Sync now
+    <button class="inv-sync-btn" type="button" (click)="refresh()" [disabled]="isLoading">
+      <i class="bi bi-arrow-repeat" [class.spin]="isLoading"></i> Refresh
     </button>
   </div>
 
@@ -20,7 +22,23 @@
   <div class="inv-stats">
     <div class="inv-stat-card">
       <div class="inv-stat-top">
-        <span class="inv-stat-label">Total stock value</span>
+        <span class="inv-stat-label">Total items</span>
+        <span class="inv-stat-icon inv-icon-teal"><i class="bi bi-box-seam"></i></span>
+      </div>
+      <span class="inv-stat-value">{{ totalItems }}</span>
+    </div>
+
+    <div class="inv-stat-card">
+      <div class="inv-stat-top">
+        <span class="inv-stat-label">Categories</span>
+        <span class="inv-stat-icon inv-icon-blue"><i class="bi bi-tags"></i></span>
+      </div>
+      <span class="inv-stat-value">{{ totalCategories }}</span>
+    </div>
+
+    <div class="inv-stat-card">
+      <div class="inv-stat-top">
+        <span class="inv-stat-label">Total stock units</span>
         <span class="inv-stat-icon inv-icon-teal"><i class="bi bi-archive"></i></span>
       </div>
       <span class="inv-stat-value">{{ stockValueFormatted }}</span>
@@ -47,34 +65,126 @@
         <span class="inv-stat-label">Suppliers active</span>
         <span class="inv-stat-icon inv-icon-yellow"><i class="bi bi-people"></i></span>
       </div>
-      <span class="inv-stat-value">{{ totalSuppliers }}</span>
+      <span class="inv-stat-value">{{ activeSupplierCount }}</span>
     </div>
   </div>
 
-  <!-- ── Main grid ── -->
-  <div class="inv-main">
+  <!-- ── Row: Category pie + PO status bar ── -->
+  <div class="inv-row-2col">
 
-    <!-- Left: Consumption trend chart -->
-    <div class="inv-card inv-chart-card">
+    <div class="inv-card inv-pie-card">
       <div class="inv-card-header">
-        <span class="inv-card-title">Consumption trend (last 6 weeks)</span>
-        <div class="inv-seg-ctrl">
-          <button type="button" [class.active]="chartToggle === 'items'"
-            (click)="setChartToggle('items')">Items</button>
-          <button type="button" [class.active]="chartToggle === 'value'"
-            (click)="setChartToggle('value')">Value</button>
-        </div>
+        <span class="inv-card-title">Items by category</span>
+        <p class="inv-card-subtitle">{{ totalItems }} items across {{ totalCategories }} categories</p>
       </div>
-      <div class="inv-chart-body">
-        <canvas baseChart
-          [data]="consumptionTrendData"
-          [options]="consumptionTrendOptions"
-          [type]="'line'">
-        </canvas>
+      <div class="inv-pie-body">
+        <div class="inv-pie-chart-wrap">
+          <canvas baseChart [data]="categoryPieData" [options]="categoryPieOptions" [type]="'doughnut'"></canvas>
+          <div class="inv-pie-center">
+            <span class="inv-pie-center-value">{{ totalItems }}</span>
+            <span class="inv-pie-center-label">items</span>
+          </div>
+        </div>
+        <div class="inv-pie-legend">
+          <div class="inv-legend-item" *ngFor="let c of categoryLegend">
+            <span class="inv-legend-dot" [style.background-color]="c.color"></span>
+            <span class="inv-legend-label">{{ c.label }}</span>
+            <span class="inv-legend-value">{{ c.value }}</span>
+            <span class="inv-legend-percent">{{ c.percent }}%</span>
+          </div>
+          <div class="inv-empty" *ngIf="!categoryLegend.length">
+            <i class="bi bi-inboxes"></i>
+            <p>No items yet</p>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Right: Low-stock alerts -->
+    <div class="inv-card inv-bar-card">
+      <div class="inv-card-header">
+        <span class="inv-card-title">Purchase orders by status</span>
+        <p class="inv-card-subtitle">{{ totalPurchaseOrders }} total orders</p>
+      </div>
+      <div class="inv-chart-body">
+        <canvas baseChart [data]="poStatusChartData" [options]="poStatusChartOptions" [type]="'bar'"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Row: Stock movement trend (calendar-filterable) ── -->
+  <div class="inv-card inv-trend-card">
+    <div class="inv-card-header inv-trend-header">
+      <div>
+        <span class="inv-card-title">Stock movement trend</span>
+        <p class="inv-card-subtitle">{{ selectedPeriodLabel }} &middot; {{ movementInTotal }} in / {{ movementOutTotal }} out</p>
+      </div>
+
+      <div class="inv-trend-controls">
+        <div class="inv-seg-ctrl">
+          <button type="button" [class.active]="granularity === 'DATE'" (click)="setGranularity('DATE')">Date</button>
+          <button type="button" [class.active]="granularity === 'MONTH'" (click)="setGranularity('MONTH')">Month</button>
+          <button type="button" [class.active]="granularity === 'YEAR'" (click)="setGranularity('YEAR')">Year</button>
+        </div>
+
+        <mat-form-field appearance="outline" class="inv-date-field" subscriptSizing="dynamic">
+          <input matInput [matDatepicker]="picker" [(ngModel)]="selectedDate" (dateChange)="onDateChange($event.value)" readonly>
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker
+            [startView]="datepickerStartView"
+            (yearSelected)="onYearSelected($event, picker)"
+            (monthSelected)="onMonthSelected($event, picker)">
+          </mat-datepicker>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="inv-chart-body inv-trend-body">
+      <canvas baseChart [data]="movementTrendData" [options]="movementTrendOptions" [type]="'bar'"></canvas>
+    </div>
+  </div>
+
+  <!-- ── Row: Recent purchase orders + Low-stock alerts ── -->
+  <div class="inv-main">
+
+    <div class="inv-card inv-table-card">
+      <div class="inv-card-header">
+        <span class="inv-card-title">Recent purchase orders</span>
+      </div>
+      <div class="inv-table-responsive" *ngIf="recentPurchaseOrders.length">
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>PO Number</th>
+              <th>Vendor</th>
+              <th>Items</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let po of recentPurchaseOrders">
+              <td class="inv-td-strong">{{ po.poNumber }}</td>
+              <td>{{ po.vendorName }}</td>
+              <td>{{ getPoItemCount(po) }}</td>
+              <td>{{ formatAmount(po.amount) }}</td>
+              <td>
+                <span class="inv-status-pill" [style.background-color]="getStatusColor(po.status) + '1a'" [style.color]="getStatusColor(po.status)">
+                  {{ statusLabel(po.status) }}
+                </span>
+              </td>
+              <td>{{ po.createdAt ? (po.createdAt | date:'d MMM y') : '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="inv-empty" *ngIf="!recentPurchaseOrders.length">
+        <i class="bi bi-file-earmark-text"></i>
+        <p>No purchase orders yet</p>
+      </div>
+    </div>
+
+    <!-- Low-stock alerts -->
     <div class="inv-card inv-alerts-card">
       <div class="inv-card-header">
         <div>
@@ -84,13 +194,14 @@
       </div>
       <div class="inv-alert-list">
         <div class="inv-alert-row" *ngFor="let item of alertItems">
-          <div class="inv-alert-icon-wrap">
+          <div class="inv-alert-icon-wrap" [class.inv-alert-icon-out]="item.currentQty === 0">
             <i class="bi bi-exclamation-triangle-fill"></i>
           </div>
           <div class="inv-alert-info">
-            <span class="inv-alert-name">{{ item.name }}</span>
+            <span class="inv-alert-name">{{ item.itemName }}</span>
             <span class="inv-alert-meta">
-              {{ item.currentStock }} {{ item.unitName }} left &middot; reorder at {{ item.minStockLevel }}
+              {{ item.currentQty }} left &middot; reorder at {{ item.minCapacity }}
+              <ng-container *ngIf="item.warehouseName">&middot; {{ item.warehouseName }}</ng-container>
             </span>
           </div>
           <button class="inv-po-btn" type="button" (click)="onCreatePO()">PO</button>

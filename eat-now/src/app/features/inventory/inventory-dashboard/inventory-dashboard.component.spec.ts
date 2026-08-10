@@ -1,27 +1,76 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { InventoryDashboardComponent } from './inventory-dashboard.component';
-import { Router } from '@angular/router';
+import { InventoryManagementService } from '../services/inventory-management.service';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { BaseChartDirective } from 'ng2-charts';
 import { MaterialModule } from '../../../material/material.module';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { FormsModule } from '@angular/forms';
+
+const mockSummary = {
+  availableStock: 15420,
+  totalIn: 320,
+  totalOut: 210,
+  lowStockCount: 4,
+  totalItems: 128,
+  totalCategories: 9,
+  totalStockUnits: 15420,
+  itemsBelowReorder: 4,
+  pendingPurchaseOrders: 6,
+  activeSuppliers: 22,
+  itemsByCategory: [
+    { category: 'Food & Groceries', itemCount: 42, percentage: 32.81 },
+    { category: 'Cleaning Supplies', itemCount: 18, percentage: 14.06 }
+  ],
+  purchaseOrdersByStatus: [
+    { status: 'CREATED', count: 4 },
+    { status: 'RECEIVED', count: 15 }
+  ],
+  stockMovementTrend: {
+    period: 'MONTH',
+    labels: ['01', '02', '03', '04'],
+    inValues: [40, 55, 30, 62],
+    outValues: [20, 18, 25, 30]
+  },
+  lowStockAlerts: {
+    count: 1,
+    items: [
+      { itemId: 'i1', itemName: 'Rice 25kg', itemTypeName: 'Food & Groceries', warehouseName: 'Main Store', currentQty: 5, minCapacity: 10, status: 'ALERT' }
+    ]
+  }
+};
+
+const mockRecentOrders = [
+  { id: 'po1', poNumber: 'PO-8F2A1C4D', vendorName: 'Fresh Farms Supplies', items: [{ itemId: 'i1', orderedQty: 50 }], status: 'CREATED', amount: 12500, createdAt: '2026-08-09T10:15:22' }
+];
 
 describe('InventoryDashboardComponent', () => {
   let component: InventoryDashboardComponent;
   let fixture: ComponentFixture<InventoryDashboardComponent>;
-  let routerSpy: jasmine.SpyObj<Router>;
+  let inventoryServiceSpy: jasmine.SpyObj<InventoryManagementService>;
+  let breadcrumbServiceSpy: jasmine.SpyObj<BreadcrumbService>;
 
   beforeEach(async () => {
-    routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+    inventoryServiceSpy = jasmine.createSpyObj('InventoryManagementService', [
+      'getDashboardSummary', 'getRecentPurchaseOrdersForDashboard'
+    ]);
+    breadcrumbServiceSpy = jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']);
+
+    inventoryServiceSpy.getDashboardSummary.and.returnValue(of({ success: true, responseObject: mockSummary, totalCount: 1 }));
+    inventoryServiceSpy.getRecentPurchaseOrdersForDashboard.and.returnValue(of({ success: true, responseObject: mockRecentOrders, totalCount: mockRecentOrders.length }));
 
     await TestBed.configureTestingModule({
       imports: [
         MaterialModule,
         NoopAnimationsModule,
+        FormsModule,
         BaseChartDirective
       ],
       declarations: [InventoryDashboardComponent],
       providers: [
-        { provide: Router, useValue: routerSpy }
+        { provide: InventoryManagementService, useValue: inventoryServiceSpy },
+        { provide: BreadcrumbService, useValue: breadcrumbServiceSpy }
       ]
     }).compileComponents();
 
@@ -34,57 +83,53 @@ describe('InventoryDashboardComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should calculate initial statistics correctly', () => {
-    expect(component.totalItems).toBe(component.items.length);
-    expect(component.totalCategories).toBe(component.categories.length);
-    expect(component.totalSuppliers).toBe(component.suppliers.length);
-    
-    // Basmati Rice (80 * 80) + Toor Dal (30 * 110) + Cooking Oil (10 * 140) + Floor Cleaner (0 * 90) + Bedsheets (40 * 450)
-    // 6400 + 3300 + 1400 + 0 + 18000 = 29100
-    expect(component.totalStockValue).toBe(29100);
+  it('should map KPI counts straight from the dashboard summary response', () => {
+    expect(component.totalItems).toBe(128);
+    expect(component.totalCategories).toBe(9);
+    expect(component.totalStockUnits).toBe(15420);
+    expect(component.lowStockCount).toBe(4);
+    expect(component.pendingOrderCount).toBe(6);
+    expect(component.activeSupplierCount).toBe(22);
   });
 
-  it('should identify low stock and out of stock items correctly', () => {
-    // Items with currentStock <= minStockLevel (and > 0)
-    // Toor Dal (30 <= 60), Cooking Oil (10 <= 20)
-    expect(component.lowStockCount).toBe(2);
-    expect(component.lowStockItems.some(i => i.name === 'Toor Dal')).toBeTrue();
-    expect(component.lowStockItems.some(i => i.name === 'Cooking Oil')).toBeTrue();
-
-    // Items with currentStock === 0
-    // Floor Cleaner (0)
-    expect(component.outOfStockCount).toBe(1);
-    expect(component.outOfStockItems[0].name).toBe('Floor Cleaner');
+  it('should map low-stock alerts from lowStockAlerts.items', () => {
+    expect(component.alertItems.length).toBe(1);
+    expect(component.alertItems[0].itemName).toBe('Rice 25kg');
   });
 
-  it('should build chart data on init', () => {
-    expect(component.stockByCategoryData).toBeDefined();
-    expect(component.stockStatusData).toBeDefined();
-    
-    // Status data: [In Stock, Low Stock, Out of Stock]
-    // In Stock: Basmati Rice (80 > 50), Bedsheets (40 > 30) = 2
-    // Low Stock: 2
-    // Out of Stock: 1
-    expect(component.stockStatusData!.datasets[0].data).toEqual([2, 2, 1]);
+  it('should build the category pie legend from itemsByCategory', () => {
+    expect(component.categoryLegend.length).toBe(2);
+    expect(component.categoryLegend[0].label).toBe('Food & Groceries');
+    expect(component.categoryLegend[0].value).toBe(42);
   });
 
-  it('should return correct stock status helper values', () => {
-    const itemOk = component.items[0]; // Basmati Rice
-    const itemLow = component.items[1]; // Toor Dal
-    const itemOut = component.items[3]; // Floor Cleaner
-    
-    expect(component.getStockStatus(itemOk)).toBe('ok');
-    expect(component.getStockStatus(itemLow)).toBe('low');
-    expect(component.getStockStatus(itemOut)).toBe('out');
-    
-    expect(component.getStockStatusText(itemOut)).toBe('Out of Stock');
+  it('should build the PO status chart from purchaseOrdersByStatus', () => {
+    expect(component.totalPurchaseOrders).toBe(19); // 4 + 15
+    expect(component.poStatusChartData.labels).toEqual(['Created', 'Received']);
   });
 
-  it('should return sorted recent purchase orders', () => {
-    const recent = component.recentPurchaseOrders;
-    expect(recent.length).toBeLessThanOrEqual(5);
-    // 1001: 19 Dec, 1002: 18 Dec, 1003: 17 Dec
-    expect(recent[0].id).toBe(1001);
-    expect(recent[2].id).toBe(1003);
+  it('should build the movement trend directly from stockMovementTrend', () => {
+    expect(component.movementTrendData.labels).toEqual(['01', '02', '03', '04']);
+    expect(component.movementInTotal).toBe(320);
+    expect(component.movementOutTotal).toBe(210);
+  });
+
+  it('should map recent purchase orders including amount', () => {
+    expect(component.recentPurchaseOrders.length).toBe(1);
+    expect(component.recentPurchaseOrders[0].poNumber).toBe('PO-8F2A1C4D');
+    expect(component.getPoItemCount(component.recentPurchaseOrders[0])).toBe(50);
+    expect(component.formatAmount(component.recentPurchaseOrders[0].amount)).toBe('₹12,500');
+  });
+
+  it('should re-fetch the summary with the new period when granularity changes', () => {
+    inventoryServiceSpy.getDashboardSummary.calls.reset();
+    component.setGranularity('YEAR');
+    expect(inventoryServiceSpy.getDashboardSummary).toHaveBeenCalledWith('YEAR', jasmine.any(String));
+  });
+
+  it('should re-fetch all dashboard data on refresh()', () => {
+    inventoryServiceSpy.getDashboardSummary.calls.reset();
+    component.refresh();
+    expect(inventoryServiceSpy.getDashboardSummary).toHaveBeenCalledTimes(1);
   });
 });

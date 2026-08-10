@@ -7,6 +7,8 @@ import { MenuModalComponent } from '../menu-modal/menu-modal.component';
 import { EncryptionService } from '../../shared/services/encryption.service';
 import { ApiService } from '../../common-library/services/api.service';
 import { APIPath } from '../../common-library/api-enum';
+import { FileService } from '../../shared/services/file.service';
+import { firstValueFrom } from 'rxjs';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -46,7 +48,8 @@ export class CategoryModalComponent {
     private dialogRef: MatDialogRef<CategoryModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { type: string; category?: Categories },
     public encryptservice: EncryptionService,
-    public postService: ApiService
+    public postService: ApiService,
+    private fileService: FileService
   ) {}
 
   ngOnInit() {}
@@ -60,11 +63,14 @@ export class CategoryModalComponent {
   }
 
   uploadedImage: string | ArrayBuffer | null = null;
+  private selectedImageFile: File | null = null;
+  isSaving = false;
 
   uploadFile(event: Event) {
     const target = event.target as HTMLInputElement;
     const file = target?.files?.[0];
     if (file) {
+      this.selectedImageFile = file;
       const reader = new FileReader();
       reader.onload = (e) => {
         this.uploadedImage = e.target?.result || null;
@@ -73,18 +79,34 @@ export class CategoryModalComponent {
     }
   }
 
-  createCategory(): void {
-    const payload = {
-      requestObject: {
-        ...this.dataObj,
-        image: (this.uploadedImage as string) || '',
-      }
-    };
+  async createCategory(): Promise<void> {
+    if (this.isSaving) return;
+    this.isSaving = true;
 
-    this.postService.doPost<{ success: boolean; message: string }>(APIPath.CREATE_CATEGORY, payload).subscribe((response) => {
+    try {
+      let imagePath = '';
+      if (this.selectedImageFile) {
+        const uploadRes: any = await firstValueFrom(this.fileService.uploadFiles([this.selectedImageFile]));
+        if (uploadRes?.success && uploadRes.data?.length > 0) {
+          imagePath = uploadRes.data[0];
+        }
+      }
+
+      const payload = {
+        requestObject: {
+          ...this.dataObj,
+          image: imagePath
+        }
+      };
+
+      const response = await firstValueFrom(
+        this.postService.doPost<{ success: boolean; message: string }>(APIPath.CREATE_CATEGORY, payload)
+      );
       if (response?.success) {
         this.dialogRef.close(payload.requestObject);
       }
-    });
+    } finally {
+      this.isSaving = false;
+    }
   }
 }

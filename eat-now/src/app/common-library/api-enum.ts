@@ -23,8 +23,6 @@ export enum APIPath {
     CLIENT_ONBOARDING_CREATE = "/zestecore/onboarding/create",
     CLIENT_ONBOARDING_UPDATE = "/zestecore/onboarding/update",
     CLIENT_ONBOARDING_INQUIRY = "/zestecore/onboarding/get",
-    CLIENT_ONBOARDING_UPLOAD_PHOTOS = "/zestecore/onboarding/upload-photos",
-    CLIENT_ONBOARDING_UPLOAD_DOCUMENT = "/zestecore/onboarding/upload-document",
     CLIENT_ONBOARDING_GET_ALL = "/zestecore/onboarding/all",
     CLIENT_ONBOARDING_SEARCH = "/zestecore/onboarding/search",
 
@@ -251,6 +249,10 @@ export enum APIPath {
 
     // VENDOR MAPPING
     INV_VENDOR_MAPPING_SEARCH = "/api/v1/inv/vendor-mapping/search",
+
+    // INVENTORY DASHBOARD
+    INV_DASHBOARD_SUMMARY = "/api/v1/inv/dashboard/summary",
+    INV_DASHBOARD_RECENT_PURCHASE_ORDERS = "/api/v1/inv/dashboard/recent-purchase-orders",
 
     // VENDOR DASHBOARD
     VENDOR_DASHBOARD_SUMMARY = "/api/v1/inv/vendor-dashboard/summary",

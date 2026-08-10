@@ -4,8 +4,10 @@ import {
 } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../../common-library/services/api.service';
 import { FinancialTransactionService } from '../../../shared/services/financial-transaction.service';
+import { FileService } from '../../../shared/services/file.service';
 import {
   FinancialTransaction,
   TransactionCategory,
@@ -122,6 +124,7 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
     private sanitizer: DomSanitizer,
     private apiService: ApiService,
     private financialTxService: FinancialTransactionService,
+    private fileService: FileService,
     private cdr: ChangeDetectorRef
   ) {
     const existing: FinancialTransaction | null = data?.expense ?? null;
@@ -342,7 +345,7 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
     this.dialogRef.close(null);
   }
 
-  onSave(): void {
+  async onSave(): Promise<void> {
     if (!this.expense.title?.trim()) {
       this.apiService.openSnackBar('Title is required.', 'WARN');
       return;
@@ -364,6 +367,27 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
     this.stopCamera();
 
+    let attachmentUrl = this.expense.receiptUrl;
+    let attachmentName = this.expense.receiptFileName;
+
+    if (this.expense.receiptFile) {
+      try {
+        const uploadRes: any = await firstValueFrom(this.fileService.uploadFiles([this.expense.receiptFile]));
+        if (uploadRes?.success && uploadRes.data?.length > 0) {
+          attachmentUrl = uploadRes.data[0];
+          attachmentName = this.expense.receiptFileName;
+        } else {
+          this.apiService.openSnackBar('Failed to upload receipt. Saving expense without it.', 'WARN');
+          attachmentUrl = undefined;
+          attachmentName = undefined;
+        }
+      } catch {
+        this.apiService.openSnackBar('Failed to upload receipt. Saving expense without it.', 'WARN');
+        attachmentUrl = undefined;
+        attachmentName = undefined;
+      }
+    }
+
     const payload: Partial<FinancialTransaction> = {
       transactionType: 'EXPENSE',
       title: this.expense.title.trim(),
@@ -376,6 +400,8 @@ export class ExpensesManagementModalComponent implements OnInit, OnDestroy {
       referenceNumber: this.expense.referenceNumber?.trim() || undefined,
       description: this.expense.description?.trim() || undefined,
       notes: this.expense.notes?.trim() || undefined,
+      attachmentUrl,
+      attachmentName,
     };
 
     if (this.isEditMode && this.existingId) {

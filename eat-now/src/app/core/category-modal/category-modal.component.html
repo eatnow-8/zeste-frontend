@@ -48,8 +48,8 @@
     <mat-divider></mat-divider>
     <div class=" d-flex align-items-center px-4 py-3">
         <div class="ms-auto ">
-            <button type="button" class="btn-cancel" (click)="dialogClose()">Cancel</button>
-            <button type="button" class="btn-save" (click)="createCategory()">Save</button>
+            <button type="button" class="btn-cancel" (click)="dialogClose()" [disabled]="isSaving">Cancel</button>
+            <button type="button" class="btn-save" (click)="createCategory()" [disabled]="isSaving">{{ isSaving ? 'Saving…' : 'Save' }}</button>
         </div>
 
     </div>

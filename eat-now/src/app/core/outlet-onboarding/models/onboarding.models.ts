@@ -125,16 +125,6 @@ export interface ApiBaseResponse<T> {
     success: boolean;
 }
 
-export interface FileUploadResponse {
-    data: {
-        fileUrl: string;
-        fileName: string;
-    } | null;
-    message: string;
-    status: number;
-    success: boolean;
-}
-
 /**
  * Client Onboarding Update Request
  */

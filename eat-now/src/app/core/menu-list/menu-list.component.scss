@@ -438,20 +438,21 @@
       font-weight: 700;
       background: var(--card-background);
       box-shadow: var(--shadow-sm);
+      border: 1.5px solid transparent;
 
       &.veg {
         color: var(--status-success-color);
-        border-left: 3px solid var(--status-success-color);
+        border-color: var(--status-success-color);
       }
 
       &.nonveg {
         color: var(--status-error-color);
-        border-left: 3px solid var(--status-error-color);
+        border-color: var(--status-error-color);
       }
 
       &.egg {
         color: var(--status-warning-color);
-        border-left: 3px solid var(--status-warning-color);
+        border-color: var(--status-warning-color);
       }
     }
   }

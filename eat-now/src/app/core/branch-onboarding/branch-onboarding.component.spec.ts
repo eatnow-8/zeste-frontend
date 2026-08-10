@@ -8,6 +8,7 @@ import { ClientOnboardingService } from '../outlet-onboarding/services/client-on
 import { ValidationPatternsService } from '../../common-library/services/validation-patterns.service';
 import { ErrorMessagesService } from '../../common-library/services/error-messages.service';
 import { HostelService } from '../../shared/services/hostel.service';
+import { FileService } from '../../shared/services/file.service';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 
@@ -42,17 +43,16 @@ describe('BranchOnboardingComponent', () => {
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
     preferenceServiceSpy = jasmine.createSpyObj('PreferenceService', ['getClientId']);
     clientOnboardingServiceSpy = jasmine.createSpyObj('ClientOnboardingService', [
-      'sendOtp', 'uploadHostelPhotos', 'uploadFssaiDocument',
-      'buildOnboardingRequest', 'submitOnboarding'
+      'sendOtp', 'buildOnboardingRequest', 'submitOnboarding'
     ]);
+    const fileServiceSpy = jasmine.createSpyObj('FileService', ['uploadFiles', 'downloadFile']);
     snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
     dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
     hostelServiceSpy = jasmine.createSpyObj('HostelService', ['getHostelTypes']);
 
     preferenceServiceSpy.getClientId.and.returnValue('client-001');
     clientOnboardingServiceSpy.sendOtp.and.returnValue(of({ success: true, message: 'OTP sent' }));
-    clientOnboardingServiceSpy.uploadHostelPhotos.and.returnValue(of([]));
-    clientOnboardingServiceSpy.uploadFssaiDocument.and.returnValue(of({ success: true, data: { fileName: 'doc.pdf' } }));
+    fileServiceSpy.uploadFiles.and.returnValue(of({ success: true, data: ['doc.pdf'] }));
     clientOnboardingServiceSpy.buildOnboardingRequest.and.returnValue({} as any);
     clientOnboardingServiceSpy.submitOnboarding.and.returnValue(of({ success: true, message: 'Branch added successfully!' }));
     dialogSpy.open.and.returnValue(mockDialogRef as any);
@@ -65,6 +65,7 @@ describe('BranchOnboardingComponent', () => {
         { provide: PreferenceService, useValue: preferenceServiceSpy },
         { provide: ClientOnboardingService, useValue: clientOnboardingServiceSpy },
         { provide: HostelService, useValue: hostelServiceSpy },
+        { provide: FileService, useValue: fileServiceSpy },
         { provide: MatDialog, useValue: dialogSpy },
         { provide: MatSnackBar, useValue: snackBarSpy },
         { provide: ValidationPatternsService, useValue: validationPatternsMock },

@@ -9,7 +9,6 @@ import { APIPath } from '../../../common-library/api-enum';
 import {
     ClientOnboardingRequest,
     ClientOnboardingResponse,
-    FileUploadResponse,
     GetAllOnboardingRequest,
     GetAllOnboardingResponse,
     ClientOnboardingUpdateRequest,
@@ -68,26 +67,6 @@ export class ClientOnboardingService {
         }
 
         // Add Client ID if available
-        const clientId = this.tokenService.getClientId();
-        if (clientId) {
-            headers = headers.set('X-CLIENT-ID', clientId);
-        }
-
-        return headers;
-    }
-
-    /**
-     * Create HTTP headers for file upload
-     * Note: Don't set Content-Type for FormData, let browser set it with boundary
-     */
-    private createFileUploadHeaders(): HttpHeaders {
-        let headers = new HttpHeaders();
-
-        const token = this.tokenService.getAccessToken();
-        if (token) {
-            headers = headers.set('Authorization', `Bearer ${token}`);
-        }
-
         const clientId = this.tokenService.getClientId();
         if (clientId) {
             headers = headers.set('X-CLIENT-ID', clientId);
@@ -258,53 +237,6 @@ export class ClientOnboardingService {
 
         return this.http.post<GetAllOnboardingResponse>(apiUrl, requestBody, {
             headers: this.createHttpHeaders()
-        }).pipe(
-            catchError(error => this.handleError(error)),
-            finalize(() => this.loadingSubject.next(false))
-        );
-    }
-
-    /**
-     * Upload hostel photos
-     * 
-     * @param files - Array of files to upload
-     * @returns Observable with file upload response
-     */
-    uploadHostelPhotos(files: File[]): Observable<FileUploadResponse[]> {
-        const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_UPLOAD_PHOTOS}`;
-
-        const formData = new FormData();
-        files.forEach((file, index) => {
-            formData.append(`photos`, file, file.name);
-        });
-
-        this.loadingSubject.next(true);
-
-        return this.http.post<FileUploadResponse[]>(apiUrl, formData, {
-            headers: this.createFileUploadHeaders()
-        }).pipe(
-            catchError(error => this.handleError(error)),
-            finalize(() => this.loadingSubject.next(false))
-        );
-    }
-
-    /**
-     * Upload FSSAI document
-     * 
-     * @param file - FSSAI document file
-     * @returns Observable with file upload response
-     */
-    uploadFssaiDocument(file: File): Observable<FileUploadResponse> {
-        const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_UPLOAD_DOCUMENT}`;
-
-        const formData = new FormData();
-        formData.append('document', file, file.name);
-        formData.append('documentType', 'FSSAI');
-
-        this.loadingSubject.next(true);
-
-        return this.http.post<FileUploadResponse>(apiUrl, formData, {
-            headers: this.createFileUploadHeaders()
         }).pipe(
             catchError(error => this.handleError(error)),
             finalize(() => this.loadingSubject.next(false))

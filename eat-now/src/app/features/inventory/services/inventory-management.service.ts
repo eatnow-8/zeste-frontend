@@ -218,6 +218,18 @@ export class InventoryManagementService {
     return this.apiService.doPost(APIPath.INV_VENDOR_MAPPING_SEARCH, { page, size, criteriaList });
   }
 
+  // ─── INVENTORY DASHBOARD ──────────────────────────────────────
+  getDashboardSummary(period?: string, date?: string): Observable<any> {
+    const requestObject: any = {};
+    if (period) requestObject.period = period;
+    if (date) requestObject.date = date;
+    return this.apiService.doPost(APIPath.INV_DASHBOARD_SUMMARY, { requestObject });
+  }
+
+  getRecentPurchaseOrdersForDashboard(limit = 5): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_DASHBOARD_RECENT_PURCHASE_ORDERS, { requestObject: { limit } });
+  }
+
   // ─── VENDOR DASHBOARD ────────────────────────────────────────
   getVendorDashboardSummary(vendorId: string): Observable<any> {
     return this.apiService.doPost(APIPath.VENDOR_DASHBOARD_SUMMARY, { requestObject: { vendorId } });

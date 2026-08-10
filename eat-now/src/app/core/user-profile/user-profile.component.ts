@@ -1,8 +1,10 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 import { UamService } from '../../uam/services/uam.service';
 import { LoginService } from '../../auth/login.service';
 import { ApiService } from '../../common-library/services/api.service';
+import { FileService } from '../../shared/services/file.service';
 
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -50,11 +52,16 @@ export class UserProfileComponent implements OnInit {
     hideNew = true;
     hideConfirm = true;
 
+    isUploadingAvatar = false;
+    /** Server-side file path returned by the upload API; not yet persisted to the user record (no update-profile API wired). */
+    avatarFileName = '';
+
     constructor(
         private fb: FormBuilder,
         private uamService: UamService,
         private loginService: LoginService,
         private apiService: ApiService,
+        private fileService: FileService,
         private cdr: ChangeDetectorRef
     ) {
         this.profileForm = this.fb.group({
@@ -132,6 +139,47 @@ export class UserProfileComponent implements OnInit {
 
     setActiveTab(tab: 'general' | 'security' | 'notifications'): void {
         this.activeTab = tab;
+    }
+
+    async onAvatarSelected(event: Event): Promise<void> {
+        const input = event.target as HTMLInputElement;
+        const file = input.files?.[0];
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+            this.apiService.openSnackBar('Please select an image file.', 'WARN');
+            input.value = '';
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            this.apiService.openSnackBar('Image must be under 5MB.', 'WARN');
+            input.value = '';
+            return;
+        }
+
+        this.isUploadingAvatar = true;
+        this.cdr.markForCheck();
+
+        try {
+            const uploadRes: any = await firstValueFrom(this.fileService.uploadFiles([file]));
+            if (uploadRes?.success && uploadRes.data?.length > 0) {
+                this.avatarFileName = uploadRes.data[0];
+
+                const downloadRes: any = await firstValueFrom(this.fileService.downloadFile(this.avatarFileName));
+                if (downloadRes?.success && downloadRes.data?.content) {
+                    this.user = { ...this.user, avatar: `data:image/png;base64,${downloadRes.data.content}` };
+                }
+                this.apiService.openSnackBar('Profile photo updated.', 'SUCCESS');
+            } else {
+                this.apiService.openSnackBar('Failed to upload photo.', 'ERROR');
+            }
+        } catch {
+            this.apiService.openSnackBar('Failed to upload photo.', 'ERROR');
+        } finally {
+            this.isUploadingAvatar = false;
+            input.value = '';
+            this.cdr.markForCheck();
+        }
     }
 
     passwordMatchValidator(g: FormGroup) {

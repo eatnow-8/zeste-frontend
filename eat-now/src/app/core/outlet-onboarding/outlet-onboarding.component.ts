@@ -6,6 +6,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Subject, forkJoin, of } from 'rxjs';
 import { takeUntil, take, map, catchError } from 'rxjs/operators';
 import { HostelService } from '../../shared/services/hostel.service';
+import { FileService } from '../../shared/services/file.service';
 import { ClientOnboardingService } from './services/client-onboarding.service';
 import { ClientOnboardingRequest, ClientOnboardingResponse } from './models/onboarding.models';
 import { ValidationPatternsService } from '../../common-library/services/validation-patterns.service';
@@ -124,6 +125,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     public router: Router,
     private route: ActivatedRoute,
     private hostelService: HostelService,
+    private fileService: FileService,
     private clientOnboardingService: ClientOnboardingService,
     public validationPatterns: ValidationPatternsService,
     public errorMessages: ErrorMessagesService,
@@ -772,8 +774,8 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     const existingPhotoUrls = this.hostelPhotos.filter(p => !p.file).map(p => p.preview);
 
     const photoUpload$ = photoFiles.length > 0
-      ? this.clientOnboardingService.uploadHostelPhotos(photoFiles).pipe(
-          map(res => res.map(r => r.data?.fileName).filter(n => !!n) as string[]),
+      ? this.fileService.uploadFiles(photoFiles).pipe(
+          map((res: any) => (res?.success && res.data?.length > 0 ? res.data as string[] : [])),
           catchError(() => {
             console.warn('Photo upload failed, continuing with original names');
             return of(photoFiles.map(f => f.name));
@@ -782,8 +784,8 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       : of([]);
 
     const fssaiUpload$ = (this.fssaiDocument && this.licenseForm.get('hasFoodLicense')?.value)
-      ? this.clientOnboardingService.uploadFssaiDocument(this.fssaiDocument).pipe(
-          map(res => res.data?.fileName || ''),
+      ? this.fileService.uploadFiles([this.fssaiDocument]).pipe(
+          map((res: any) => (res?.success && res.data?.length > 0 ? res.data[0] as string : '')),
           catchError(() => {
             console.warn('FSSAI document upload failed');
             return of('');

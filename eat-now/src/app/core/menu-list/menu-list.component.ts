@@ -129,7 +129,23 @@ export class MenuListComponent implements OnInit {
     { value: 'MONTHLY', label: 'Repeat monthly' }
   ];
 
-  defaultImage = 'assets/images/menu/placeholder-food.jpg';
+  /**
+   * Inline SVG placeholder — the previous fallback pointed at
+   * 'assets/images/menu/placeholder-food.jpg', a file that was never actually part of
+   * the assets folder (also wrong-cased vs the real "Images" dir), so it 404'd. Any
+   * item with no photo, or whose photo failed to download, silently showed a broken
+   * image icon instead of a placeholder. This is self-contained, so it can never 404.
+   */
+  defaultImage = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+    '<rect width="100" height="100" fill="#f1f5f9"/>' +
+    '<path d="M20 68 L38 48 L52 60 L68 40 L82 58 L82 74 L20 74 Z" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<circle cx="34" cy="34" r="7" fill="#cbd5e1"/>' +
+    '</svg>'
+  );
+
+  /** Resolved data-URL per raw server image path, so re-visiting Create/Edit doesn't re-fetch every time. */
+  private imageCache = new Map<string, string>();
 
   // Right panel data
   publishedMenus: any[] = [];
@@ -370,21 +386,55 @@ export class MenuListComponent implements OnInit {
     });
   }
 
-  async downloadImagesForItems(items: MenuItem[]) {
-    for (const item of items) {
-      if (!item.imageUrl || item.imageUrl.startsWith('data:') || item.imageUrl.startsWith('blob:') || item.imageUrl.startsWith('http')) {
-        continue;
-      }
+  /**
+   * Resolves every item's raw server-side image path into a displayable data URL.
+   * Runs in parallel (not one-at-a-time) so a single slow/failed file doesn't delay
+   * the rest, retries once on failure, uses a component-level cache so switching
+   * between Create/Edit doesn't re-download images already fetched, and always
+   * leaves `imageUrl` pointing at something renderable (falls back to defaultImage
+   * rather than a raw path the <img> tag can't load).
+   */
+  async downloadImagesForItems(items: MenuItem[]): Promise<void> {
+    const pending = items.filter(item =>
+      item.imageUrl && !item.imageUrl.startsWith('data:') && !item.imageUrl.startsWith('blob:') && !item.imageUrl.startsWith('http')
+    );
 
-      try {
-        const res: any = await firstValueFrom(this.fileService.downloadFile(item.imageUrl));
-        if (res && res.success && res.data && res.data.content) {
-          item.imageUrl = `data:image/png;base64,${res.data.content}`;
-          this.cdr.markForCheck();
-        }
-      } catch (error) {
-        console.error(`Failed to download image for ${item.itemName}:`, error);
+    await Promise.allSettled(pending.map(item => this.resolveItemImage(item)));
+    this.cdr.markForCheck();
+  }
+
+  private async resolveItemImage(item: MenuItem, attempt = 0): Promise<void> {
+    const path = item.imageUrl!;
+    const cached = this.imageCache.get(path);
+    if (cached) {
+      item.imageUrl = cached;
+      return;
+    }
+
+    try {
+      const res: any = await firstValueFrom(this.fileService.downloadFile(path));
+      if (res?.success && res.data?.content) {
+        const dataUrl = `data:image/png;base64,${res.data.content}`;
+        this.imageCache.set(path, dataUrl);
+        item.imageUrl = dataUrl;
+        return;
       }
+      throw new Error(res?.message || 'Empty image response');
+    } catch (error) {
+      if (attempt < 1) {
+        await this.resolveItemImage(item, attempt + 1);
+        return;
+      }
+      console.warn(`Failed to load image for "${item.itemName}", using placeholder.`, error);
+      item.imageUrl = this.defaultImage;
+    }
+  }
+
+  /** Last-resort fallback if a resolved image URL still fails to render (e.g. a corrupted cache entry). */
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img && !img.src.endsWith(this.defaultImage)) {
+      img.src = this.defaultImage;
     }
   }
 
@@ -1142,8 +1192,25 @@ export class MenuListComponent implements OnInit {
   editCellMenu(menu: any): void {
     if (!menu) return;
     this.onEditPublished(menu);
+    this.enterCreateMenuView();
+  }
+
+  /**
+   * Switches into the Create/Edit menu view and makes sure item images are actually
+   * on screen when it opens. The initial page-load image fetch is fire-and-forget, so
+   * clicking into this view (via the top "Create menu" button, a planner cell's edit
+   * pencil, or createCellMenu) could land before that fetch resolves — images would
+   * only show up later, after a change-detection pass an unrelated action happened to
+   * trigger, which is why a manual page refresh "fixed" it but in-app navigation
+   * didn't. Re-running the (cached, so cheap for anything already resolved) resolver
+   * here and forcing detectChanges guarantees the pictures are visible on entry.
+   */
+  enterCreateMenuView(): void {
     this.currentView = 'create-menu';
     this.cdr.markForCheck();
+    this.downloadImagesForItems(this.allMenuItems).then(() => {
+      this.cdr.detectChanges();
+    });
   }
 
   createCellMenu(dayName: string, mealLabel: string): void {
@@ -1172,9 +1239,8 @@ export class MenuListComponent implements OnInit {
       });
     }
 
-    this.currentView = 'create-menu';
     this.applyFilters();
-    this.cdr.markForCheck();
+    this.enterCreateMenuView();
   }
 
   getCellCardClass(itemType: 'VEG' | 'NON_VEG' | 'EGG'): string {
@@ -1192,6 +1258,16 @@ export class MenuListComponent implements OnInit {
       case 'NON_VEG': return 'dot-nonveg';
       case 'EGG': return 'dot-egg';
       default: return 'dot-veg';
+    }
+  }
+
+  /** Maps an item type to its CSS modifier class. "NON_VEG".toLowerCase() would yield "non_veg", which never matched the ".nonveg" rule below — this normalizes it. */
+  typeClass(itemType: string): string {
+    switch ((itemType || '').toUpperCase()) {
+      case 'VEG': return 'veg';
+      case 'NON_VEG': return 'nonveg';
+      case 'EGG': return 'egg';
+      default: return 'veg';
     }
   }
 
