@@ -13,16 +13,19 @@ import {
   MatPaginatorIntl,
   PageEvent
 } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import {
   Announcement,
+  AnnouncementAudienceType,
+  AnnouncementChannel,
   AnnouncementFilter,
-  AnnouncementType,
-  Priority
+  AnnouncementPriority,
+  Floor,
+  Room
 } from '../../../common-library/model';
-import { AnnouncementsService } from '../../../shared/services/announcements.service';
+import { AnnouncementsService, CreateAnnouncementRequest } from '../../../shared/services/announcements.service';
+import { RoomService } from '../../../shared/services/room.service';
+import { FloorService } from '../../../shared/services/floor.service';
 import { AnnouncementsModalComponent } from '../announcements-modal/announcements-modal.component';
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { Subject } from 'rxjs';
@@ -62,6 +65,13 @@ interface ScheduleEntry {
   minute: string;
 }
 
+interface QuickChannels {
+  push: boolean;
+  email: boolean;
+  sms: boolean;
+  whatsapp: boolean;
+}
+
 @Component({
   selector: 'app-announcements',
   templateUrl: './announcements.component.html',
@@ -71,44 +81,39 @@ interface ScheduleEntry {
 })
 export class AnnouncementsComponent implements OnInit, AfterViewInit {
   announcements: Announcement[] = [];
-  dataSource!: MatTableDataSource<Announcement>;
-  displayedColumns: string[] = [
-    'type',
-    'title',
-    'priority',
-    'targetAudience',
-    'createdAt',
-    'status',
-    'actions'
-  ];
 
   isLoading: boolean = false;
-  viewMode: 'cards' | 'table' = 'cards';
 
   // Quick announcement form
-  quickTitle   = '';
+  quickTitle = '';
   quickMessage = '';
-  quickAudience = 'all';
-  quickChannels = { push: true, email: false, sms: false, whatsapp: false };
+  quickPriority: AnnouncementPriority = 'NORMAL';
+  quickAudience: AnnouncementAudienceType = 'ALL_TENANTS';
+  quickChannels: QuickChannels = { push: true, email: false, sms: false, whatsapp: false };
   quickSelectedRooms: string[] = [];
   quickSelectedFloors: string[] = [];
   showScheduleFields = false;
   schedules: ScheduleEntry[] = [];
+  isQuickSubmitting = false;
 
   scheduleHours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
   scheduleMinutes = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
 
-  availableRooms = ['101', '102', '103', '104', '201', '202', '203', '204', '301', '302', '303'];
-  availableFloors = ['Ground Floor', 'Floor 1', 'Floor 2', 'Floor 3'];
+  availableRooms: Room[] = [];
+  availableFloors: Floor[] = [];
 
-  // Filter options
-  selectedType: AnnouncementType | '' = '';
-  selectedPriority: Priority | '' = '';
-  selectedStatus: boolean | '' = '';
+  // Filters
   searchTerm: string = '';
   private searchSubject = new Subject<string>();
+  public activeFilters: Record<string, any> = {};
 
-  // Stats
+  // Server-side pagination
+  pageIndex = 0;
+  pageSize = 5;
+  pageSizeOptions: number[] = [5, 10, 25, 50];
+  totalItems = 0;
+
+  // Stats (from dashboard endpoint)
   stats = {
     total: 0,
     active: 0,
@@ -116,102 +121,49 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
     expiringSoon: 0
   };
 
-  pageSize = 5;
-  pageSizeOptions: number[] = [5, 10, 25, 50];
-
-  announcementTypes = [
-    {
-      value: AnnouncementType.GENERAL,
-      label: 'General',
-      icon: 'bi-info-circle',
-      theme: 'info'
-    },
-    {
-      value: AnnouncementType.MAINTENANCE,
-      label: 'Maintenance',
-      icon: 'bi-tools',
-      theme: 'warning'
-    },
-    {
-      value: AnnouncementType.EMERGENCY,
-      label: 'Emergency',
-      icon: 'bi-exclamation-triangle',
-      theme: 'error'
-    },
-    {
-      value: AnnouncementType.EVENT,
-      label: 'Event',
-      icon: 'bi-calendar-event',
-      theme: 'secondary'
-    },
-    {
-      value: AnnouncementType.PAYMENT,
-      label: 'Payment',
-      icon: 'bi-credit-card',
-      theme: 'success'
-    },
-    {
-      value: AnnouncementType.RULES,
-      label: 'Rules',
-      icon: 'bi-journal-text',
-      theme: 'primary'
-    }
+  priorities = [
+    { value: 'NORMAL' as AnnouncementPriority, label: 'Normal', color: 'info' },
+    { value: 'URGENT' as AnnouncementPriority, label: 'Urgent', color: 'danger' }
   ];
 
-  priorities = [
-    { value: Priority.LOW, label: 'Low', color: 'success' },
-    { value: Priority.MEDIUM, label: 'Medium', color: 'info' },
-    { value: Priority.HIGH, label: 'High', color: 'warning' },
-    { value: Priority.URGENT, label: 'Urgent', color: 'danger' }
+  audiences = [
+    { value: 'ALL_TENANTS' as AnnouncementAudienceType, label: 'All tenants', icon: 'bi-people' },
+    { value: 'SPECIFIC_ROOMS' as AnnouncementAudienceType, label: 'Specific rooms', icon: 'bi-door-open' },
+    { value: 'SPECIFIC_FLOORS' as AnnouncementAudienceType, label: 'Specific floors', icon: 'bi-building' },
+    { value: 'NEW_TENANTS_ONLY' as AnnouncementAudienceType, label: 'New tenants only', icon: 'bi-person-plus' }
   ];
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
-  @ViewChild(MatSort) sort!: MatSort;
 
   private readonly filterFields: FilterField[] = [
-    { key: 'searchTerm', label: 'Title / Message', type: 'text', placeholder: 'e.g. outage', icon: 'bi-search' },
+    { key: 'title', label: 'Title', type: 'text', placeholder: 'e.g. outage', icon: 'bi-search' },
     {
-      key: 'type',
-      label: 'Type',
+      key: 'status',
+      label: 'Status',
       type: 'select',
       options: [
-        { value: AnnouncementType.GENERAL, label: 'General' },
-        { value: AnnouncementType.MAINTENANCE, label: 'Maintenance' },
-        { value: AnnouncementType.EMERGENCY, label: 'Emergency' },
-        { value: AnnouncementType.EVENT, label: 'Event' },
-        { value: AnnouncementType.PAYMENT, label: 'Payment' },
-        { value: AnnouncementType.RULES, label: 'Rules' }
+        { value: 'SENT', label: 'Sent' },
+        { value: 'SCHEDULED', label: 'Scheduled' },
+        { value: 'CANCELLED', label: 'Cancelled' }
       ],
-      icon: 'bi-grid'
+      icon: 'bi-check-circle'
     },
     {
       key: 'priority',
       label: 'Priority',
       type: 'select',
       options: [
-        { value: Priority.LOW, label: 'Low' },
-        { value: Priority.MEDIUM, label: 'Medium' },
-        { value: Priority.HIGH, label: 'High' },
-        { value: Priority.URGENT, label: 'Urgent' }
+        { value: 'NORMAL', label: 'Normal' },
+        { value: 'URGENT', label: 'Urgent' }
       ],
       icon: 'bi-flag'
-    },
-    {
-      key: 'isActive',
-      label: 'Status',
-      type: 'select',
-      options: [
-        { value: 'true', label: 'Active' },
-        { value: 'false', label: 'Inactive' }
-      ],
-      icon: 'bi-check-circle'
     }
   ];
 
-  public activeFilters: Record<string, any> = {};
-
   constructor(
     private announcementService: AnnouncementsService,
+    private roomService: RoomService,
+    private floorService: FloorService,
     private dialog: MatDialog,
     private snackBar: MatSnackBar,
     private confirmService: ConfirmService,
@@ -230,80 +182,140 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
       distinctUntilChanged()
     ).subscribe(text => {
       this.searchTerm = text;
+      this.pageIndex = 0;
       this.loadAnnouncements();
     });
     this.loadAnnouncements();
+    this.loadDashboard();
+    this.loadRoomsAndFloors();
   }
 
   ngAfterViewInit(): void {
-    if (this.dataSource) {
-      this.dataSource.paginator = this.paginator;
-      this.dataSource.sort = this.sort;
-    }
+    this.syncPaginatorLength();
   }
 
   onSearchChange(text: string): void {
     this.searchSubject.next(text);
   }
 
-  loadAnnouncements(): void {
-    this.isLoading = true;
-    const filter: AnnouncementFilter = {};
-
-    if (this.selectedType) filter.type = this.selectedType;
-    if (this.selectedPriority) filter.priority = this.selectedPriority;
-    if (this.selectedStatus !== '')
-      filter.isActive = this.selectedStatus as boolean;
-    if (this.searchTerm) filter.searchTerm = this.searchTerm;
-
-    this.announcementService.getAnnouncements(filter).subscribe({
-      next: (data) => {
-        this.announcements = data;
-        this.dataSource = new MatTableDataSource(data);
-
-        if (this.paginator) {
-          this.dataSource.paginator = this.paginator;
+  loadRoomsAndFloors(): void {
+    this.roomService.getRooms(0, 500).subscribe({
+      next: (res: any) => {
+        if (res.success && res.data?.records) {
+          this.availableRooms = res.data.records;
+          this.cdr.markForCheck();
         }
-        if (this.sort) {
-          this.dataSource.sort = this.sort;
+      }
+    });
+    this.floorService.getAllFloorsForDropdown().subscribe({
+      next: (res: any) => {
+        if (res.success && res.data?.records) {
+          this.availableFloors = res.data.records;
+          this.cdr.markForCheck();
         }
-
-        this.calculateStats();
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-      error: (error) => {
-        console.error('Error loading announcements:', error);
-        this.showSnackBar('Error loading announcements', 'error');
-        this.isLoading = false;
       }
     });
   }
 
-  onMatPageChange(event: PageEvent): void {
-    this.pageSize = event.pageSize;
+  loadDashboard(): void {
+    this.announcementService.getDashboard().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.stats = {
+            total: response.data.total || 0,
+            active: response.data.active || 0,
+            urgent: response.data.urgent || 0,
+            expiringSoon: response.data.expiring || 0
+          };
+          this.cdr.markForCheck();
+        }
+      }
+    });
+  }
+
+  loadAnnouncements(): void {
+    this.isLoading = true;
     this.cdr.markForCheck();
+
+    const hasFilters = Object.keys(this.activeFilters).length > 0;
+    const hasSearch = !!this.searchTerm.trim();
+
+    const request$ = (hasFilters || hasSearch)
+      ? this.announcementService.searchAnnouncements({
+          ...this.activeFilters,
+          ...(hasSearch ? { title: this.searchTerm.trim() } : {}),
+          page: this.pageIndex,
+          size: this.pageSize
+        } as AnnouncementFilter & { page: number, size: number })
+      : this.announcementService.getAllAnnouncements(this.pageIndex, this.pageSize);
+
+    request$.subscribe({
+      next: (response) => {
+        this.isLoading = false;
+        if (response.success && response.data) {
+          this.announcements = response.data.records || [];
+          this.totalItems = response.data.totalCount || 0;
+        } else {
+          this.announcements = [];
+          this.totalItems = 0;
+
+          const isNoData = response.message?.toLowerCase().includes('no data') ||
+            response.message?.toLowerCase().includes('not found') ||
+            !response.message;
+
+          if (!isNoData) {
+            this.showSnackBar(response.message || 'Failed to load announcements', 'error');
+          }
+        }
+        this.syncPaginatorLength();
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.announcements = [];
+        this.totalItems = 0;
+        this.showSnackBar('Error loading announcements. Please try again.', 'error');
+        this.syncPaginatorLength();
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private syncPaginatorLength(): void {
+    if (this.paginator) {
+      this.paginator.length = this.totalItems;
+    }
+  }
+
+  onMatPageChange(event: PageEvent): void {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+    this.loadAnnouncements();
   }
 
   get paginatedAnnouncements(): Announcement[] {
-    if (!this.paginator || !this.announcements.length) return this.announcements;
-    const start = this.paginator.pageIndex * this.paginator.pageSize;
-    return this.announcements.slice(start, start + this.paginator.pageSize);
+    return this.announcements;
   }
+
+  /* -------------------  Quick create form  ------------------- */
 
   get allChannelsSelected(): boolean {
     return this.quickChannels.push && this.quickChannels.email &&
-           this.quickChannels.sms && this.quickChannels.whatsapp;
+      this.quickChannels.sms && this.quickChannels.whatsapp;
   }
 
   get someChannelsSelected(): boolean {
     const count = [this.quickChannels.push, this.quickChannels.email,
-                   this.quickChannels.sms, this.quickChannels.whatsapp].filter(Boolean).length;
+    this.quickChannels.sms, this.quickChannels.whatsapp].filter(Boolean).length;
     return count > 0 && count < 4;
   }
 
   get isQuickFormValid(): boolean {
-    return this.quickTitle.trim().length > 0 && this.quickMessage.trim().length > 0;
+    if (!this.quickTitle.trim() || !this.quickMessage.trim()) return false;
+    if (this.quickAudience === 'SPECIFIC_ROOMS' && this.quickSelectedRooms.length === 0) return false;
+    if (this.quickAudience === 'SPECIFIC_FLOORS' && this.quickSelectedFloors.length === 0) return false;
+    if (!this.quickChannels.push && !this.quickChannels.email && !this.quickChannels.sms && !this.quickChannels.whatsapp) return false;
+    return true;
   }
 
   toggleAllChannels(): void {
@@ -312,13 +324,11 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
   }
 
   onSendNow(): void {
-    if (!this.quickTitle.trim() || !this.quickMessage.trim()) {
-      this.showSnackBar('Please fill in title and message.', 'error');
+    if (!this.isQuickFormValid) {
+      this.showSnackBar('Please fill in the required fields.', 'error');
       return;
     }
-    this.openCreateDialog();
-    this.quickTitle = '';
-    this.quickMessage = '';
+    this.submitQuickAnnouncement();
   }
 
   onToggleSchedule(): void {
@@ -342,80 +352,111 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
   }
 
   onConfirmSchedule(): void {
-    if (!this.quickTitle.trim() || !this.quickMessage.trim()) {
-      this.showSnackBar('Please fill in title and message.', 'error');
+    if (!this.isQuickFormValid) {
+      this.showSnackBar('Please fill in the required fields.', 'error');
       return;
     }
-    if (this.schedules.some(s => !s.date)) {
-      this.showSnackBar('Please select a date for all schedules.', 'error');
+    if (this.schedules.some(s => !s.date || !s.hour || !s.minute)) {
+      this.showSnackBar('Please select a date and time for all schedules.', 'error');
       return;
     }
-    const count = this.schedules.length;
-    this.showSnackBar(`${count} schedule${count > 1 ? 's' : ''} confirmed successfully.`, 'success');
+    const scheduledSends = this.schedules.map(s => ({ scheduledAt: this.toIsoLocal(s.date!, s.hour, s.minute) }));
+    this.submitQuickAnnouncement(scheduledSends);
+  }
+
+  private toIsoLocal(date: Date, hour: string, minute: string): string {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}T${hour}:${minute}:00`;
+  }
+
+  private buildAudiencePayload(): Pick<CreateAnnouncementRequest, 'audienceType' | 'audienceRoomIds' | 'audienceFloorIds'> {
+    switch (this.quickAudience) {
+      case 'SPECIFIC_ROOMS':
+        return { audienceType: 'SPECIFIC_ROOMS', audienceRoomIds: this.quickSelectedRooms };
+      case 'SPECIFIC_FLOORS':
+        return { audienceType: 'SPECIFIC_FLOORS', audienceFloorIds: this.quickSelectedFloors };
+      case 'NEW_TENANTS_ONLY':
+        return { audienceType: 'NEW_TENANTS_ONLY' };
+      default:
+        return { audienceType: 'ALL_TENANTS' };
+    }
+  }
+
+  private buildChannelsPayload(): { channels: AnnouncementChannel[]; pushEnabled: boolean } {
+    const channels: AnnouncementChannel[] = [];
+    if (this.quickChannels.email) channels.push('EMAIL');
+    if (this.quickChannels.sms) channels.push('SMS');
+    if (this.quickChannels.whatsapp) channels.push('WHATSAPP');
+    return { channels, pushEnabled: this.quickChannels.push };
+  }
+
+  private submitQuickAnnouncement(scheduledSends?: { scheduledAt: string }[]): void {
+    this.isQuickSubmitting = true;
+    this.cdr.markForCheck();
+
+    const payload: CreateAnnouncementRequest = {
+      title: this.quickTitle.trim(),
+      message: this.quickMessage.trim(),
+      priority: this.quickPriority,
+      ...this.buildAudiencePayload(),
+      ...this.buildChannelsPayload()
+    };
+    if (scheduledSends?.length) {
+      payload.scheduledSends = scheduledSends;
+    }
+
+    this.announcementService.createAnnouncement(payload).subscribe({
+      next: (response) => {
+        this.isQuickSubmitting = false;
+        if (response.success) {
+          this.showSnackBar(scheduledSends?.length ? 'Announcement scheduled successfully!' : 'Announcement sent successfully!', 'success');
+          this.resetQuickForm();
+          this.pageIndex = 0;
+          this.loadAnnouncements();
+          this.loadDashboard();
+        } else {
+          this.showSnackBar(response.message || 'Failed to create announcement.', 'error');
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isQuickSubmitting = false;
+        this.showSnackBar('Error creating announcement. Please try again.', 'error');
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private resetQuickForm(): void {
     this.quickTitle = '';
     this.quickMessage = '';
+    this.quickPriority = 'NORMAL';
+    this.quickAudience = 'ALL_TENANTS';
+    this.quickChannels = { push: true, email: false, sms: false, whatsapp: false };
+    this.quickSelectedRooms = [];
+    this.quickSelectedFloors = [];
     this.schedules = [];
     this.showScheduleFields = false;
   }
 
-  getSenderInitials(name: string): string {
+  getSenderInitials(name: string | undefined): string {
     if (!name) return '?';
     const parts = name.trim().split(/\s+/);
     return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.substring(0, 2).toUpperCase();
   }
 
-  getSenderAvatarClass(name: string): string {
+  getSenderAvatarClass(name: string | undefined): string {
     const palette = ['av-purple', 'av-green', 'av-blue', 'av-teal', 'av-pink', 'av-indigo', 'av-orange', 'av-amber'];
     return palette[name ? name.charCodeAt(0) % palette.length : 0];
   }
 
   getAnnouncementChannels(ann: Announcement): string[] {
-    const channels: string[] = ['push'];
-    if ([AnnouncementType.EMERGENCY, AnnouncementType.PAYMENT].includes(ann.type)) channels.push('sms');
-    if ([AnnouncementType.GENERAL, AnnouncementType.EVENT].includes(ann.type)) channels.push('email');
-    return channels;
-  }
-
-  calculateStats(): void {
-    const now = new Date();
-    const threeDaysFromNow = new Date(
-      now.getTime() + 3 * 24 * 60 * 60 * 1000
-    );
-
-    this.stats = {
-      total: this.announcements.length,
-      active: this.announcements.filter((a) => a.isActive).length,
-      urgent: this.announcements.filter(
-        (a) => a.priority === Priority.URGENT && a.isActive
-      ).length,
-      expiringSoon: this.announcements.filter(
-        (a) =>
-          a.expiryDate &&
-          new Date(a.expiryDate) <= threeDaysFromNow &&
-          a.isActive
-      ).length
-    };
-  }
-
-  openCreateDialog(): void {
-    const dialogRef = this.dialog.open(AnnouncementsModalComponent, {
-      width: '520px',
-      maxWidth: '100vw',
-      height: '100vh',
-      position: { right: '0', top: '0' },
-      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
-      hasBackdrop: true,
-      backdropClass: 'cdk-overlay-dark-backdrop',
-      disableClose: false,
-      data: { isEdit: false }
-    });
-
-    dialogRef.afterClosed().subscribe((result) => {
-      if (result?.success) {
-        this.showSnackBar('Announcement created successfully!', 'success');
-        this.loadAnnouncements();
-      }
-    });
+    const tags: string[] = [];
+    if (ann.pushEnabled) tags.push('push');
+    (ann.channels || []).forEach(c => tags.push(c.toLowerCase()));
+    return tags;
   }
 
   openEditDialog(announcement: Announcement): void {
@@ -428,93 +469,75 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
       hasBackdrop: true,
       backdropClass: 'cdk-overlay-dark-backdrop',
       disableClose: false,
-      data: { isEdit: true, announcement }
+      data: { announcement }
     });
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result?.success) {
         this.showSnackBar('Announcement updated successfully!', 'success');
         this.loadAnnouncements();
+        this.loadDashboard();
       }
     });
   }
 
-  deleteAnnouncement(announcement: Announcement): void {
-    this.confirmService.confirmDelete(announcement.title).subscribe(confirmed => {
+  cancelAnnouncement(announcement: Announcement): void {
+    if (announcement.status === 'SENT') {
+      this.showSnackBar('Sent announcements cannot be cancelled.', 'error');
+      return;
+    }
+    this.confirmService.confirm(
+      'Cancel Announcement',
+      `Are you sure you want to cancel "${announcement.title}"? This action cannot be undone.`,
+      { confirmText: 'Cancel Announcement', type: 'danger' }
+    ).subscribe(confirmed => {
       if (confirmed) {
-        this.announcementService.deleteAnnouncement(announcement.id).subscribe({
-          next: () => {
-            this.showSnackBar('Announcement deleted successfully!', 'success');
-            this.loadAnnouncements();
+        this.announcementService.cancelAnnouncement(announcement.id).subscribe({
+          next: (response) => {
+            if (response.success) {
+              this.showSnackBar('Announcement cancelled.', 'success');
+              this.loadAnnouncements();
+              this.loadDashboard();
+            } else {
+              this.showSnackBar(response.message || 'Failed to cancel announcement.', 'error');
+            }
           },
-          error: (error) => {
-            console.error('Error deleting announcement:', error);
-            this.showSnackBar('Error deleting announcement', 'error');
-          }
+          error: () => this.showSnackBar('Error cancelling announcement.', 'error')
         });
       }
     });
   }
 
-  toggleStatus(announcement: Announcement): void {
-    this.announcementService.toggleAnnouncementStatus(
-      announcement.id
-    ).subscribe({
-      next: (updated) => {
-        const status = updated.isActive ? 'activated' : 'deactivated';
-        this.showSnackBar(`Announcement ${status} successfully!`, 'success');
-        this.loadAnnouncements();
-      },
-      error: (error) => {
-        console.error('Error toggling status:', error);
-        this.showSnackBar('Error updating status', 'error');
-      }
-    });
-  }
-
-  applyFilter(): void {
-    this.loadAnnouncements();
-  }
-
-  clearFilters(): void {
-    this.selectedType = '';
-    this.selectedPriority = '';
-    this.selectedStatus = '';
-    this.searchTerm = '';
-    this.loadAnnouncements();
-  }
-
-  getTypeInfo(type: AnnouncementType) {
-    return this.announcementTypes.find((t) => t.value === type);
-  }
-
-  getPriorityInfo(priority: Priority) {
+  getPriorityInfo(priority: AnnouncementPriority) {
     return this.priorities.find((p) => p.value === priority);
   }
 
-  getTargetAudienceLabel(audience: string): string {
-    const labels: { [key: string]: string } = {
-      all: 'All Tenants',
-      specific_rooms: 'Specific Rooms',
-      specific_floors: 'Specific Floors',
-      new_tenants: 'New Tenants'
-    };
-    return labels[audience] || audience;
+  getTargetAudienceLabel(ann: Announcement): string {
+    switch (ann.audienceType) {
+      case 'ALL_TENANTS':
+        return 'All Tenants';
+      case 'SPECIFIC_ROOMS':
+        return `${ann.audienceRoomNumbers?.length || ann.audienceRoomIds?.length || 0} Room(s)`;
+      case 'SPECIFIC_FLOORS':
+        return `${ann.audienceFloorNames?.length || ann.audienceFloorIds?.length || 0} Floor(s)`;
+      case 'NEW_TENANTS_ONLY':
+        return 'New Tenants Only';
+      default:
+        return ann.audienceType;
+    }
   }
 
-  isExpiringSoon(date: Date | undefined): boolean {
-    if (!date) return false;
+  isExpiringSoon(dateStr: string | null | undefined): boolean {
+    if (!dateStr) return false;
     const now = new Date();
-    const expiry = new Date(date);
-    const diffDays = Math.ceil(
-      (expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
-    );
-    return diffDays <= 3 && diffDays >= 0;
+    const threeDaysFromNow = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+    const expiry = new Date(dateStr);
+    return expiry <= threeDaysFromNow && expiry >= now;
   }
 
-  isExpired(date: Date | undefined): boolean {
-    if (!date) return false;
-    return new Date(date) < new Date();
+  isExpired(dateStr: string | null | undefined): boolean {
+    if (!dateStr) return false;
+    return new Date(dateStr) < new Date();
   }
 
   showSnackBar(message: string, type: 'success' | 'error'): void {
@@ -526,7 +549,7 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  trackByFn(index: number, item: Announcement): number {
+  trackByFn(_: number, item: Announcement): string {
     return item.id;
   }
 
@@ -615,12 +638,7 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
     dialogRef.afterClosed().subscribe((result: Record<string, any> | null) => {
       if (result === null) return; // cancelled
       this.activeFilters = result;
-      
-      this.selectedType = result['type'] || '';
-      this.selectedPriority = result['priority'] || '';
-      this.selectedStatus = result['isActive'] !== undefined ? (result['isActive'] === 'true') : '';
-      this.searchTerm = result['searchTerm'] || '';
-
+      this.pageIndex = 0;
       this.loadAnnouncements();
       this.cdr.markForCheck();
     });
@@ -631,6 +649,9 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
   }
 
   onReset(): void {
-    this.clearFilters();
+    this.activeFilters = {};
+    this.searchTerm = '';
+    this.pageIndex = 0;
+    this.loadAnnouncements();
   }
 }

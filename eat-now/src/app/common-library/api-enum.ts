@@ -259,6 +259,15 @@ export enum APIPath {
     VENDOR_DASHBOARD_PARTIAL_ORDERS = "/api/v1/inv/vendor-dashboard/partial-orders",
     VENDOR_DASHBOARD_ITEM_MAPPINGS = "/api/v1/inv/vendor-dashboard/item-mappings",
 
+    // ANNOUNCEMENTS
+    ANNOUNCEMENT_CREATE = "/zestecore/announcements/create",
+    ANNOUNCEMENT_UPDATE = "/zestecore/announcements/update",
+    ANNOUNCEMENT_GET_ALL = "/zestecore/announcements/all",
+    ANNOUNCEMENT_SEARCH = "/zestecore/announcements/search",
+    ANNOUNCEMENT_INQUIRY = "/zestecore/announcements/inquiry",
+    ANNOUNCEMENT_CANCEL = "/zestecore/announcements/cancel",
+    ANNOUNCEMENT_DASHBOARD = "/zestecore/announcements/dashboard",
+
     // FINANCIAL TRANSACTIONS
     FINANCIAL_TX_CREATE = "/zestecore/financial-transactions/create",
     FINANCIAL_TX_UPDATE = "/zestecore/financial-transactions/update",

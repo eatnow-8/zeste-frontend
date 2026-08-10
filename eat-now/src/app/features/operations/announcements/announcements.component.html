@@ -128,14 +128,26 @@
         <div class="ann-card-header">
           <div class="d-flex align-items-center gap-2 flex-wrap">
             <span class="f-15-m fw-semibold text-high-contrast">{{ ann.title }}</span>
-            <span class="status-pill" [class.status-active]="ann.isActive" [class.status-inactive]="!ann.isActive">
+            <span class="status-pill"
+              [class.status-active]="ann.status === 'SENT'"
+              [class.status-scheduled]="ann.status === 'SCHEDULED'"
+              [class.status-inactive]="ann.status === 'CANCELLED'">
               <span class="status-dot"></span>
-              {{ ann.isActive ? 'Success' : 'Pending' }}
+              {{ ann.status | titlecase }}
             </span>
+            <span class="channel-tag ch-urgent" *ngIf="ann.priority === 'URGENT'">Urgent</span>
           </div>
-          <button class="ann-more-btn" title="More options">
+          <button class="ann-more-btn" title="More options" [matMenuTriggerFor]="annMenu">
             <i class="bi bi-three-dots"></i>
           </button>
+          <mat-menu #annMenu="matMenu">
+            <button mat-menu-item (click)="openEditDialog(ann)">
+              <i class="bi bi-eye me-2"></i> View / Edit
+            </button>
+            <button mat-menu-item (click)="cancelAnnouncement(ann)" [disabled]="ann.status !== 'SCHEDULED'">
+              <i class="bi bi-x-circle me-2"></i> Cancel
+            </button>
+          </mat-menu>
         </div>
 
         <!-- Message -->
@@ -144,14 +156,14 @@
         <!-- Footer: sender info + view details -->
         <div class="ann-card-footer">
           <div class="ann-sender-row">
-            <span class="sender-avatar" [ngClass]="getSenderAvatarClass(ann.createdBy)">
-              {{ getSenderInitials(ann.createdBy) }}
+            <span class="sender-avatar" [ngClass]="getSenderAvatarClass(ann.createdByUsername)">
+              {{ getSenderInitials(ann.createdByUsername) }}
             </span>
-            <span class="f-12-m sender-name">{{ ann.createdBy }}</span>
+            <span class="f-12-m sender-name">{{ ann.createdByUsername }}</span>
             <span class="f-12-r text-muted">·</span>
             <span class="f-12-r text-muted">{{ ann.createdAt | date:'d MMM · HH:mm' }}</span>
             <span class="f-12-r text-muted">·</span>
-            <span class="f-12-r text-muted">{{ getTargetAudienceLabel(ann.targetAudience) }}</span>
+            <span class="f-12-r text-muted">{{ getTargetAudienceLabel(ann) }}</span>
             <span class="f-12-r text-muted">·</span>
             <ng-container *ngFor="let ch of getAnnouncementChannels(ann)">
               <span class="channel-tag" [ngClass]="'ch-' + ch">{{ ch | titlecase }}</span>
@@ -229,33 +241,39 @@
         </div>
 
         <div class="quick-form-group">
+          <mat-label class="quick-label">Priority</mat-label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select [(ngModel)]="quickPriority" name="quickPriority" placeholder="Select priority">
+              <mat-option *ngFor="let p of priorities" [value]="p.value">{{ p.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="quick-form-group">
           <mat-label class="quick-label">Audience</mat-label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-select [(ngModel)]="quickAudience" name="quickAudience" placeholder="Select audience">
-              <mat-option value="all">All tenants ({{ stats.total }})</mat-option>
-              <mat-option value="specific_rooms">Specific rooms</mat-option>
-              <mat-option value="specific_floors">Specific floors</mat-option>
-              <mat-option value="new_tenants">New tenants only</mat-option>
+              <mat-option *ngFor="let a of audiences" [value]="a.value">{{ a.label }}</mat-option>
             </mat-select>
           </mat-form-field>
         </div>
 
         <!-- Conditional: Specific Rooms -->
-        <div class="quick-form-group" *ngIf="quickAudience === 'specific_rooms'">
-          <mat-label class="quick-label">Select Rooms</mat-label>
+        <div class="quick-form-group" *ngIf="quickAudience === 'SPECIFIC_ROOMS'">
+          <mat-label class="quick-label">Select Rooms <span class="required-mark">*</span></mat-label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-select [(ngModel)]="quickSelectedRooms" name="quickSelectedRooms" multiple placeholder="Select rooms">
-              <mat-option *ngFor="let room of availableRooms" [value]="room">Room {{ room }}</mat-option>
+              <mat-option *ngFor="let room of availableRooms" [value]="room.id">Room {{ room.roomNumber }} · {{ room.floorName }}</mat-option>
             </mat-select>
           </mat-form-field>
         </div>
 
         <!-- Conditional: Specific Floors -->
-        <div class="quick-form-group" *ngIf="quickAudience === 'specific_floors'">
-          <mat-label class="quick-label">Select Floors</mat-label>
+        <div class="quick-form-group" *ngIf="quickAudience === 'SPECIFIC_FLOORS'">
+          <mat-label class="quick-label">Select Floors <span class="required-mark">*</span></mat-label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-select [(ngModel)]="quickSelectedFloors" name="quickSelectedFloors" multiple placeholder="Select floors">
-              <mat-option *ngFor="let floor of availableFloors" [value]="floor">{{ floor }}</mat-option>
+              <mat-option *ngFor="let floor of availableFloors" [value]="floor.id">{{ floor.floorName }}</mat-option>
             </mat-select>
           </mat-form-field>
         </div>
@@ -341,17 +359,23 @@
         <!-- Primary action button -->
         <button *ngIf="!showScheduleFields" type="button"
           class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 mb-2"
-          [disabled]="!isQuickFormValid"
+          [disabled]="!isQuickFormValid || isQuickSubmitting"
           (click)="onSendNow()">
-          <i class="bi bi-send text-white"></i>
-          <span class="f-14-m text-white">Send now</span>
+          <mat-spinner *ngIf="isQuickSubmitting" diameter="16"></mat-spinner>
+          <ng-container *ngIf="!isQuickSubmitting">
+            <i class="bi bi-send text-white"></i>
+            <span class="f-14-m text-white">Send now</span>
+          </ng-container>
         </button>
         <button *ngIf="showScheduleFields" type="button"
           class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 mb-2"
-          [disabled]="!isQuickFormValid"
+          [disabled]="!isQuickFormValid || isQuickSubmitting"
           (click)="onConfirmSchedule()">
-          <i class="bi bi-calendar-check text-white"></i>
-          <span class="f-14-m text-white">Confirm schedule</span>
+          <mat-spinner *ngIf="isQuickSubmitting" diameter="16"></mat-spinner>
+          <ng-container *ngIf="!isQuickSubmitting">
+            <i class="bi bi-calendar-check text-white"></i>
+            <span class="f-14-m text-white">Confirm schedule</span>
+          </ng-container>
         </button>
 
         <button type="button" class="btn-schedule-later w-100"

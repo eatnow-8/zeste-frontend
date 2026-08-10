@@ -1,12 +1,20 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { AnnouncementType, Priority, TargetAudience, Announcement } from '../../../common-library/model';
-import { AnnouncementsService } from '../../../shared/services/announcements.service';
+import {
+  Announcement,
+  AnnouncementAudienceType,
+  AnnouncementChannel,
+  AnnouncementPriority,
+  Floor,
+  Room
+} from '../../../common-library/model';
+import { AnnouncementsService, UpdateAnnouncementRequest } from '../../../shared/services/announcements.service';
+import { RoomService } from '../../../shared/services/room.service';
+import { FloorService } from '../../../shared/services/floor.service';
 
 export interface DialogData {
-  announcement?: Announcement;
-  isEdit: boolean;
+  announcement: Announcement;
 }
 
 @Component({
@@ -17,33 +25,27 @@ export interface DialogData {
 })
 export class AnnouncementsModalComponent implements OnInit {
   announcementForm!: FormGroup;
-  isEdit: boolean = false;
+  announcement!: Announcement;
   isLoading: boolean = false;
 
-  rooms: string[] = [];
-  floors: string[] = [];
+  /** Audience/channels/push/scheduling can only change while the announcement is still SCHEDULED. */
+  get canEditDispatchSettings(): boolean {
+    return this.announcement.status === 'SCHEDULED';
+  }
 
-  announcementTypes = [
-    { value: AnnouncementType.GENERAL, label: 'General', icon: 'bi-info-circle' },
-    { value: AnnouncementType.MAINTENANCE, label: 'Maintenance', icon: 'bi-tools' },
-    { value: AnnouncementType.EMERGENCY, label: 'Emergency', icon: 'bi-exclamation-triangle' },
-    { value: AnnouncementType.EVENT, label: 'Event', icon: 'bi-calendar-event' },
-    { value: AnnouncementType.PAYMENT, label: 'Payment', icon: 'bi-credit-card' },
-    { value: AnnouncementType.RULES, label: 'Rules & Regulations', icon: 'bi-journal-text' }
-  ];
+  rooms: Room[] = [];
+  floors: Floor[] = [];
 
   priorities = [
-    { value: Priority.LOW, label: 'Low', color: 'success' },
-    { value: Priority.MEDIUM, label: 'Medium', color: 'info' },
-    { value: Priority.HIGH, label: 'High', color: 'warning' },
-    { value: Priority.URGENT, label: 'Urgent', color: 'danger' }
+    { value: 'NORMAL' as AnnouncementPriority, label: 'Normal' },
+    { value: 'URGENT' as AnnouncementPriority, label: 'Urgent' }
   ];
 
-  targetAudiences = [
-    { value: TargetAudience.ALL, label: 'All Tenants', icon: 'bi-people' },
-    { value: TargetAudience.SPECIFIC_ROOMS, label: 'Specific Rooms', icon: 'bi-door-open' },
-    { value: TargetAudience.SPECIFIC_FLOORS, label: 'Specific Floors', icon: 'bi-building' },
-    { value: TargetAudience.NEW_TENANTS, label: 'New Tenants Only', icon: 'bi-person-plus' }
+  audiences = [
+    { value: 'ALL_TENANTS' as AnnouncementAudienceType, label: 'All Tenants', icon: 'bi-people' },
+    { value: 'SPECIFIC_ROOMS' as AnnouncementAudienceType, label: 'Specific Rooms', icon: 'bi-door-open' },
+    { value: 'SPECIFIC_FLOORS' as AnnouncementAudienceType, label: 'Specific Floors', icon: 'bi-building' },
+    { value: 'NEW_TENANTS_ONLY' as AnnouncementAudienceType, label: 'New Tenants Only', icon: 'bi-person-plus' }
   ];
 
   constructor(
@@ -51,46 +53,54 @@ export class AnnouncementsModalComponent implements OnInit {
     private dialogRef: MatDialogRef<AnnouncementsModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: DialogData,
     private announcementService: AnnouncementsService,
+    private roomService: RoomService,
+    private floorService: FloorService,
     private cdr: ChangeDetectorRef
   ) {
-    this.isEdit = data.isEdit;
+    this.announcement = data.announcement;
   }
 
   ngOnInit(): void {
     this.initForm();
     this.loadRoomsAndFloors();
-
-    if (this.isEdit && this.data.announcement) {
-      this.populateForm(this.data.announcement);
-    }
+    this.populateForm(this.announcement);
   }
 
   initForm(): void {
     this.announcementForm = this.fb.group({
       title: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(100)]],
       message: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(1000)]],
-      type: [AnnouncementType.GENERAL, Validators.required],
-      priority: [Priority.MEDIUM, Validators.required],
-      targetAudience: [TargetAudience.ALL, Validators.required],
-      targetRooms: [[]],
-      targetFloors: [[]],
-      expiryDate: [null],
-      isActive: [true]
+      priority: ['NORMAL', Validators.required],
+      audienceType: ['ALL_TENANTS', Validators.required],
+      audienceRoomIds: [[]],
+      audienceFloorIds: [[]],
+      channelEmail: [false],
+      channelSms: [false],
+      channelWhatsapp: [false],
+      pushEnabled: [true]
     });
 
-    this.announcementForm.get('targetAudience')?.valueChanges.subscribe(value => {
-      this.onTargetAudienceChange(value);
+    this.announcementForm.get('audienceType')?.valueChanges.subscribe(value => {
+      this.onAudienceTypeChange(value);
     });
   }
 
   loadRoomsAndFloors(): void {
-    this.announcementService.getRooms().subscribe(rooms => {
-      this.rooms = rooms;
-      this.cdr.markForCheck();
+    this.roomService.getRooms(0, 500).subscribe({
+      next: (res: any) => {
+        if (res.success && res.data?.records) {
+          this.rooms = res.data.records;
+          this.cdr.markForCheck();
+        }
+      }
     });
-    this.announcementService.getFloors().subscribe(floors => {
-      this.floors = floors;
-      this.cdr.markForCheck();
+    this.floorService.getAllFloorsForDropdown().subscribe({
+      next: (res: any) => {
+        if (res.success && res.data?.records) {
+          this.floors = res.data.records;
+          this.cdr.markForCheck();
+        }
+      }
     });
   }
 
@@ -98,60 +108,77 @@ export class AnnouncementsModalComponent implements OnInit {
     this.announcementForm.patchValue({
       title: announcement.title,
       message: announcement.message,
-      type: announcement.type,
       priority: announcement.priority,
-      targetAudience: announcement.targetAudience,
-      targetRooms: announcement.targetRooms || [],
-      targetFloors: announcement.targetFloors || [],
-      expiryDate: announcement.expiryDate,
-      isActive: announcement.isActive
+      audienceType: announcement.audienceType,
+      audienceRoomIds: announcement.audienceRoomIds || [],
+      audienceFloorIds: announcement.audienceFloorIds || [],
+      channelEmail: (announcement.channels || []).includes('EMAIL'),
+      channelSms: (announcement.channels || []).includes('SMS'),
+      channelWhatsapp: (announcement.channels || []).includes('WHATSAPP'),
+      pushEnabled: announcement.pushEnabled
     });
+
+    if (!this.canEditDispatchSettings) {
+      ['audienceType', 'audienceRoomIds', 'audienceFloorIds', 'channelEmail', 'channelSms', 'channelWhatsapp', 'pushEnabled']
+        .forEach(key => this.announcementForm.get(key)?.disable());
+    }
   }
 
-  onTargetAudienceChange(value: TargetAudience): void {
-    if (value !== TargetAudience.SPECIFIC_ROOMS) {
-      this.announcementForm.get('targetRooms')?.setValue([]);
+  onAudienceTypeChange(value: AnnouncementAudienceType): void {
+    if (value !== 'SPECIFIC_ROOMS') {
+      this.announcementForm.get('audienceRoomIds')?.setValue([]);
     }
-    if (value !== TargetAudience.SPECIFIC_FLOORS) {
-      this.announcementForm.get('targetFloors')?.setValue([]);
+    if (value !== 'SPECIFIC_FLOORS') {
+      this.announcementForm.get('audienceFloorIds')?.setValue([]);
     }
   }
 
   onSubmit(): void {
-    if (this.announcementForm.valid) {
-      this.isLoading = true;
-      const formData = this.announcementForm.value;
-
-      if (this.isEdit && this.data.announcement) {
-        this.announcementService.updateAnnouncement(this.data.announcement.id, formData)
-          .subscribe({
-            next: (result) => {
-              this.isLoading = false;
-              this.dialogRef.close({ success: true, data: result });
-            },
-            error: (error) => {
-              this.isLoading = false;
-              console.error('Error updating announcement:', error);
-              this.cdr.markForCheck();
-            }
-          });
-      } else {
-        this.announcementService.createAnnouncement(formData)
-          .subscribe({
-            next: (result) => {
-              this.isLoading = false;
-              this.dialogRef.close({ success: true, data: result });
-            },
-            error: (error) => {
-              this.isLoading = false;
-              console.error('Error creating announcement:', error);
-              this.cdr.markForCheck();
-            }
-          });
-      }
-    } else {
+    if (this.announcementForm.invalid) {
       this.markFormGroupTouched();
+      return;
     }
+
+    this.isLoading = true;
+    const formValue = this.announcementForm.getRawValue();
+
+    const payload: UpdateAnnouncementRequest = {
+      id: this.announcement.id,
+      title: formValue.title,
+      message: formValue.message,
+      priority: formValue.priority
+    };
+
+    if (this.canEditDispatchSettings) {
+      payload.audienceType = formValue.audienceType;
+      if (formValue.audienceType === 'SPECIFIC_ROOMS') {
+        payload.audienceRoomIds = formValue.audienceRoomIds;
+      } else if (formValue.audienceType === 'SPECIFIC_FLOORS') {
+        payload.audienceFloorIds = formValue.audienceFloorIds;
+      }
+      const channels: AnnouncementChannel[] = [];
+      if (formValue.channelEmail) channels.push('EMAIL');
+      if (formValue.channelSms) channels.push('SMS');
+      if (formValue.channelWhatsapp) channels.push('WHATSAPP');
+      payload.channels = channels;
+      payload.pushEnabled = formValue.pushEnabled;
+    }
+
+    this.announcementService.updateAnnouncement(payload).subscribe({
+      next: (response) => {
+        this.isLoading = false;
+        if (response.success) {
+          this.dialogRef.close({ success: true, data: response.data });
+        } else {
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   markFormGroupTouched(): void {

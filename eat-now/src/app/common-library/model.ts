@@ -627,52 +627,72 @@ export interface HostelOnboardingData {
 
 
 // models/announcement.model.ts
+export type AnnouncementPriority = 'NORMAL' | 'URGENT';
+
+export type AnnouncementAudienceType =
+  | 'ALL_TENANTS'
+  | 'SPECIFIC_ROOMS'
+  | 'SPECIFIC_FLOORS'
+  | 'NEW_TENANTS_ONLY';
+
+export type AnnouncementChannel = 'EMAIL' | 'SMS' | 'WHATSAPP';
+
+export type AnnouncementDispatchMode = 'SEND_NOW' | 'SCHEDULED';
+
+export type AnnouncementStatus = 'SENT' | 'SCHEDULED' | 'CANCELLED';
+
+export type ScheduledSendStatus = 'PENDING' | 'PROCESSING' | 'SENT' | 'FAILED' | 'CANCELLED';
+
+export interface ScheduledSend {
+  scheduleId?: string;
+  scheduledAt: string;
+  status?: ScheduledSendStatus;
+  processing?: boolean;
+  processingStartedAt?: string | null;
+  dispatchedAt?: string | null;
+  recipientCount?: number | null;
+  failureReason?: string | null;
+}
+
 export interface Announcement {
-  id: number;
+  id: string;
+  clientId?: string;
+  childClientId?: string | null;
   title: string;
   message: string;
-  type: AnnouncementType;
-  priority: Priority;
-  targetAudience: TargetAudience;
-  targetRooms?: string[];
-  targetFloors?: string[];
-  createdAt: Date;
-  updatedAt?: Date;
-  expiryDate?: Date;
-  isActive: boolean;
-  createdBy: string;
-  attachments?: string[];
-  readBy?: number[];
+  priority: AnnouncementPriority;
+  audienceType: AnnouncementAudienceType;
+  audienceRoomIds?: string[] | null;
+  audienceRoomNumbers?: string[] | null;
+  audienceFloorIds?: string[] | null;
+  audienceFloorNames?: string[] | null;
+  audiencePreference?: string;
+  channels: AnnouncementChannel[];
+  pushEnabled: boolean;
+  dispatchMode: AnnouncementDispatchMode;
+  status: AnnouncementStatus;
+  scheduledSends: ScheduledSend[];
+  lastRecipientCount?: number | null;
+  lastDispatchedAt?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  createdByUsername?: string;
+  createdAt: string;
+  updatedAt?: string | null;
 }
 
-export enum AnnouncementType {
-  GENERAL = 'general',
-  MAINTENANCE = 'maintenance',
-  EMERGENCY = 'emergency',
-  EVENT = 'event',
-  PAYMENT = 'payment',
-  RULES = 'rules'
+export interface AnnouncementDashboard {
+  total: number;
+  active: number;
+  urgent: number;
+  expiring: number;
 }
 
-export enum Priority {
-  LOW = 'low',
-  MEDIUM = 'medium',
-  HIGH = 'high',
-  URGENT = 'urgent'
-}
-
-export enum TargetAudience {
-  ALL = 'all',
-  SPECIFIC_ROOMS = 'specific_rooms',
-  SPECIFIC_FLOORS = 'specific_floors',
-  NEW_TENANTS = 'new_tenants'
-}
-
+/** Filter payload for POST /zestecore/announcements/search — any Announcement field may be used as a key. */
 export interface AnnouncementFilter {
-  type?: AnnouncementType;
-  priority?: Priority;
-  isActive?: boolean;
-  dateFrom?: Date;
-  dateTo?: Date;
-  searchTerm?: string;
+  title?: string;
+  status?: AnnouncementStatus;
+  priority?: AnnouncementPriority;
+  audienceType?: AnnouncementAudienceType;
+  [key: string]: unknown;
 }

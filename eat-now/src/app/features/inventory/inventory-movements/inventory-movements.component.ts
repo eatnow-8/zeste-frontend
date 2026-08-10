@@ -142,7 +142,7 @@ export class InventoryMovementsComponent implements OnInit {
 
   onViewMovement(movement: StockMovement): void {
     this.dialog.open(InventoryMovementsModalComponent, {
-      width: window.innerWidth < 768 ? '100vw' : '520px',
+      width: window.innerWidth < 768 ? '100vw' : '900px',
       maxWidth: '100vw', height: '100vh',
       position: { right: '0', top: '0' },
       panelClass: 'custom-dialog-container',
@@ -155,7 +155,7 @@ export class InventoryMovementsComponent implements OnInit {
   onAddMovement(): void {
     const isMobile = window.innerWidth < 768;
     const dialogRef = this.dialog.open(InventoryMovementsModalComponent, {
-      width: isMobile ? '100vw' : '700px',
+      width: isMobile ? '100vw' : '900px',
       maxWidth: '100vw', height: '100vh',
       position: { right: '0', top: '0' },
       panelClass: 'custom-dialog-container',

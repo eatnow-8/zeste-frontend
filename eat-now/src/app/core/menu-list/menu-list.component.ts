@@ -257,15 +257,17 @@ export class MenuListComponent implements OnInit {
       // 1. Load Menu Items
       const itemsRes: any = await firstValueFrom(this.menuItemService.listMenuItem(0, 1000));
       if (itemsRes?.success) {
-        const records = itemsRes.data?.records || [];
+        const records = Array.isArray(itemsRes.data)
+          ? itemsRes.data
+          : (itemsRes.data?.records || itemsRes.data?.content || itemsRes.records || []);
         this.allMenuItems = records.map((rec: any) => ({
           id: rec.id,
-          itemName: rec.itemNameEn,
-          description: rec.descriptionEn,
+          itemName: rec.itemNameEn || rec.itemName || rec.name || 'Unnamed Item',
+          description: rec.descriptionEn || rec.description,
           mealTypeId: rec.mealTypeId,
           mealType: rec.mealTypeName || 'Not Assigned',
-          itemType: rec.itemType,
-          isAvailable: rec.active,
+          itemType: rec.itemType || 'VEG',
+          isAvailable: rec.active !== undefined ? rec.active : (rec.available !== undefined ? rec.available : true),
           originalImageUrl: rec.imageUrl,
           imageUrl: rec.imageUrl
         }));
@@ -276,14 +278,19 @@ export class MenuListComponent implements OnInit {
       if (this.availableMealTypesData.length === 0) {
         const mealRes: any = await firstValueFrom(this.mealTypeService.listMealType(0, 100));
         if (mealRes?.success) {
-          this.availableMealTypesData = mealRes.data?.records || [];
+          this.availableMealTypesData = Array.isArray(mealRes.data)
+            ? mealRes.data
+            : (mealRes.data?.records || mealRes.data?.content || mealRes.records || []);
+          this.updateMealsList();
         }
       }
 
       // 3. Load Published Menus
       const menuRes: any = await firstValueFrom(this.hostelMenuService.listMenu(0, 100));
       if (menuRes?.success) {
-        this.publishedMenus = menuRes.data?.records || [];
+        this.publishedMenus = Array.isArray(menuRes.data)
+          ? menuRes.data
+          : (menuRes.data?.records || menuRes.data?.content || menuRes.records || []);
         this.autoNavigateToNearestMenuWeek();
       }
 
@@ -297,6 +304,21 @@ export class MenuListComponent implements OnInit {
     } finally {
       this.isLoading = false;
       this.cdr.detectChanges();
+    }
+  }
+
+  private updateMealsList(): void {
+    if (this.availableMealTypesData && this.availableMealTypesData.length > 0) {
+      const typeNames = this.availableMealTypesData.map(t => t.name).filter(Boolean);
+      const defaultMeals = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
+      const combined = [...defaultMeals];
+      for (const name of typeNames) {
+        if (!combined.some(m => m.toLowerCase().trim() === name.toLowerCase().trim() ||
+                                m.toLowerCase().trim().replace(/s$/, '') === name.toLowerCase().trim().replace(/s$/, ''))) {
+          combined.push(name);
+        }
+      }
+      this.meals = combined;
     }
   }
 
@@ -322,9 +344,12 @@ export class MenuListComponent implements OnInit {
     this.hostelMenuService.listMenu(0, 100).subscribe({
       next: (res: any) => {
         if (res?.success) {
-          this.publishedMenus = res.data?.records || [];
+          this.publishedMenus = Array.isArray(res.data)
+            ? res.data
+            : (res.data?.records || res.data?.content || res.records || []);
           this.refreshMenusForSelectedDate();
           this.refreshMenusForSelectedDay();
+          this.autoNavigateToNearestMenuWeek();
         }
         this.cdr.detectChanges();
       },
@@ -893,32 +918,30 @@ export class MenuListComponent implements OnInit {
   private autoNavigateToNearestMenuWeek(): void {
     if (!this.publishedMenus || this.publishedMenus.length === 0) return;
 
-    const hasDataThisWeek = this.publishedMenus.some(menu => {
-      if (menu.active === false) return false;
-      if (menu.menuType === 'WEEKLY') return true;
-      if (menu.menuType === 'DATE' && menu.menuDate) {
-        const d = new Date(menu.menuDate);
-        return d >= this.weekStart && d <= this.weekEnd;
-      }
-      return false;
-    });
+    const activeMenus = this.publishedMenus.filter(m => m.active !== false && m.active !== 'false');
+    if (activeMenus.length === 0) return;
 
-    if (hasDataThisWeek) return;
+    const hasDataCurrentWeek = this.weekDays.some(day => 
+      this.meals.some(meal => !!this.getPlannerCellMenu(day.name, meal))
+    );
+
+    if (hasDataCurrentWeek) return;
 
     const today = new Date();
-    const dateMenus = this.publishedMenus
-      .filter((m: any) => m.menuType === 'DATE' && m.menuDate && m.active !== false)
-      .map((m: any) => ({ menu: m, date: new Date(m.menuDate) }));
+    const dateMenus = activeMenus
+      .filter((m: any) => m.menuDate)
+      .map((m: any) => ({ menu: m, date: new Date(m.menuDate) }))
+      .filter(item => !isNaN(item.date.getTime()));
 
-    if (dateMenus.length === 0) return;
+    if (dateMenus.length > 0) {
+      const nearest = dateMenus.reduce((prev: any, curr: any) => {
+        const prevDiff = Math.abs(prev.date.getTime() - today.getTime());
+        const currDiff = Math.abs(curr.date.getTime() - today.getTime());
+        return currDiff < prevDiff ? curr : prev;
+      });
 
-    const nearest = dateMenus.reduce((prev: any, curr: any) => {
-      const prevDiff = Math.abs(prev.date.getTime() - today.getTime());
-      const currDiff = Math.abs(curr.date.getTime() - today.getTime());
-      return currDiff < prevDiff ? curr : prev;
-    });
-
-    this.initWeek(nearest.date);
+      this.initWeek(nearest.date);
+    }
   }
 
   selectThisWeek(): void {
@@ -940,60 +963,81 @@ export class MenuListComponent implements OnInit {
     }
   }
 
-  getPlannerCellItem(dayName: string, mealLabel: string): { itemName: string; itemType: 'VEG' | 'NON_VEG' | 'EGG' } | null {
-    if (!this.publishedMenus || this.publishedMenus.length === 0) {
-      return null;
-    }
+  private isMealTypeMatching(menu: any, mealLabel: string): boolean {
+    if (!mealLabel || !menu) return false;
+    const labelLower = mealLabel.toLowerCase().trim();
+    const labelNormalized = labelLower.replace(/s$/, '');
 
-    const targetDay = this.weekDays.find(d => d.name === dayName);
-    if (!targetDay) return null;
-
-    const targetDbDay = this.dayNameToDbDay[dayName];
-    
-    const targetMealType = this.availableMealTypesData.find(
-      t => t.name.toLowerCase() === mealLabel.toLowerCase()
-    );
-    if (!targetMealType) return null;
-
-    const matchedMenu = this.publishedMenus.find(menu => {
-      if (menu.active === false) return false;
-      
-      const isSameMeal = menu.mealTypeId === targetMealType.id;
-      if (!isSameMeal) return false;
-
-      if (menu.menuType === 'DATE') {
-        if (!menu.menuDate) return false;
-        const targetDateStr = this.datePipe.transform(targetDay.date, 'yyyy-MM-dd');
-        return menu.menuDate.startsWith(targetDateStr!);
-      } else if (menu.menuType === 'WEEKLY') {
-        return menu.dayOfWeek === targetDbDay;
-      }
-
-      return false;
-    });
-
-    if (matchedMenu) {
-      const resolvedItems = (matchedMenu.itemIds || [])
-        .map((id: string) => this.allMenuItems.find(item => item.id === id))
-        .filter((item: any): item is MenuItem => !!item);
-
-      if (resolvedItems.length > 0) {
-        const itemName = resolvedItems.map((it: MenuItem) => it.itemName).join(' + ');
-        let itemType: 'VEG' | 'NON_VEG' | 'EGG' = 'VEG';
-        if (resolvedItems.some((i: MenuItem) => i.itemType === 'NON_VEG')) {
-          itemType = 'NON_VEG';
-        } else if (resolvedItems.some((i: MenuItem) => i.itemType === 'EGG')) {
-          itemType = 'EGG';
+    if (this.availableMealTypesData && this.availableMealTypesData.length > 0) {
+      const typeObj = this.availableMealTypesData.find(t => t.id === menu.mealTypeId);
+      if (typeObj) {
+        const typeNameLower = typeObj.name.toLowerCase().trim();
+        const typeNameNormalized = typeNameLower.replace(/s$/, '');
+        if (
+          typeNameLower === labelLower ||
+          typeNameNormalized === labelNormalized ||
+          typeNameLower.includes(labelLower) ||
+          labelLower.includes(typeNameLower)
+        ) {
+          return true;
         }
-        return { itemName, itemType };
       }
-
-      // Menu exists but items not yet loaded — still mark the cell as configured
-      const itemCount = matchedMenu.itemIds?.length ?? 0;
-      return { itemName: itemCount > 0 ? `${itemCount} item(s)` : 'Menu set', itemType: 'VEG' };
     }
 
-    return null;
+    if (menu.mealTypeId) {
+      const idLower = String(menu.mealTypeId).toLowerCase().trim();
+      const idNormalized = idLower.replace(/s$/, '');
+      if (idLower === labelLower || idNormalized === labelNormalized || idLower.includes(labelLower)) {
+        return true;
+      }
+    }
+
+    const menuMealName = typeof menu.mealType === 'string' ? menu.mealType : (menu.mealTypeName || menu.mealType?.name || '');
+    if (menuMealName) {
+      const nameLower = String(menuMealName).toLowerCase().trim();
+      const nameNormalized = nameLower.replace(/s$/, '');
+      if (nameLower === labelLower || nameNormalized === labelNormalized || nameLower.includes(labelLower)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  private isDayAndDateMatching(menu: any, dayName: string, targetDayDate: Date): boolean {
+    if (!menu) return false;
+
+    if (menu.active === false || menu.active === 'false' || menu.active === 0) {
+      return false;
+    }
+
+    const type = (menu.menuType || menu.recurrence || '').toUpperCase();
+
+    if (type === 'DATE' || type === 'ONE_TIME' || (menu.menuDate && type !== 'WEEKLY' && type !== 'DAY_OF_WEEK')) {
+      if (!menu.menuDate) return false;
+      const targetDateStr = this.datePipe.transform(targetDayDate, 'yyyy-MM-dd');
+      const menuDateStr = this.datePipe.transform(menu.menuDate, 'yyyy-MM-dd');
+      return menuDateStr === targetDateStr;
+    }
+
+    if (type === 'WEEKLY' || type === 'DAY_OF_WEEK' || menu.dayOfWeek) {
+      const targetDbDay = (this.dayNameToDbDay[dayName] || '').toUpperCase();
+      const menuDayStr = String(menu.dayOfWeek || '').toUpperCase();
+
+      if (menuDayStr === targetDbDay) return true;
+      if (targetDbDay && menuDayStr.substring(0, 3) === targetDbDay.substring(0, 3)) return true;
+
+      const dayIndexMap: Record<string, number> = { 'Mon': 1, 'Tue': 2, 'Wed': 3, 'Thu': 4, 'Fri': 5, 'Sat': 6, 'Sun': 0 };
+      if (typeof menu.dayOfWeek === 'number' && menu.dayOfWeek === dayIndexMap[dayName]) {
+        return true;
+      }
+    }
+
+    if (type === 'DAILY') {
+      return true;
+    }
+
+    return false;
   }
 
   getPlannerCellMenu(dayName: string, mealLabel: string): any {
@@ -1004,28 +1048,54 @@ export class MenuListComponent implements OnInit {
     const targetDay = this.weekDays.find(d => d.name === dayName);
     if (!targetDay) return null;
 
-    const targetDbDay = this.dayNameToDbDay[dayName];
-    const targetMealType = this.availableMealTypesData.find(
-      t => t.name.toLowerCase() === mealLabel.toLowerCase()
-    );
-    if (!targetMealType) return null;
+    return this.publishedMenus.find(menu =>
+      this.isMealTypeMatching(menu, mealLabel) &&
+      this.isDayAndDateMatching(menu, dayName, targetDay.date)
+    ) || null;
+  }
 
-    return this.publishedMenus.find(menu => {
-      if (menu.active === false) return false;
-      
-      const isSameMeal = menu.mealTypeId === targetMealType.id;
-      if (!isSameMeal) return false;
+  getPlannerCellItem(dayName: string, mealLabel: string): { itemName: string; itemType: 'VEG' | 'NON_VEG' | 'EGG' } | null {
+    const matchedMenu = this.getPlannerCellMenu(dayName, mealLabel);
+    if (!matchedMenu) return null;
 
-      if (menu.menuType === 'DATE') {
-        if (!menu.menuDate) return false;
-        const targetDateStr = this.datePipe.transform(targetDay.date, 'yyyy-MM-dd');
-        return menu.menuDate.startsWith(targetDateStr!);
-      } else if (menu.menuType === 'WEEKLY') {
-        return menu.dayOfWeek === targetDbDay;
+    const rawItems = matchedMenu.itemIds || matchedMenu.items || matchedMenu.menuItems || [];
+    const resolvedItems: MenuItem[] = [];
+
+    for (const rawItem of rawItems) {
+      if (typeof rawItem === 'string') {
+        const found = this.allMenuItems.find(i => i.id === rawItem);
+        if (found) resolvedItems.push(found);
+      } else if (rawItem && typeof rawItem === 'object') {
+        const id = rawItem.id || rawItem.itemId;
+        const found = id ? this.allMenuItems.find(i => i.id === id) : null;
+        if (found) {
+          resolvedItems.push(found);
+        } else {
+          resolvedItems.push({
+            id: id || '',
+            itemName: rawItem.itemNameEn || rawItem.itemName || rawItem.name || 'Menu Item',
+            mealTypeId: rawItem.mealTypeId || '',
+            mealType: rawItem.mealTypeName || 'Assigned',
+            itemType: rawItem.itemType || 'VEG',
+            isAvailable: true
+          });
+        }
       }
+    }
 
-      return false;
-    }) || null;
+    if (resolvedItems.length > 0) {
+      const itemName = resolvedItems.map(it => it.itemName || (it as any).itemNameEn || (it as any).name).join(' + ');
+      let itemType: 'VEG' | 'NON_VEG' | 'EGG' = 'VEG';
+      if (resolvedItems.some(i => i.itemType === 'NON_VEG')) {
+        itemType = 'NON_VEG';
+      } else if (resolvedItems.some(i => i.itemType === 'EGG')) {
+        itemType = 'EGG';
+      }
+      return { itemName, itemType };
+    }
+
+    const itemCount = rawItems.length;
+    return { itemName: itemCount > 0 ? `${itemCount} item(s)` : 'Menu set', itemType: 'VEG' };
   }
 
   editCellMenu(menu: any): void {
@@ -1037,11 +1107,15 @@ export class MenuListComponent implements OnInit {
 
   createCellMenu(dayName: string, mealLabel: string): void {
     const targetDay = this.weekDays.find(d => d.name === dayName);
-    const targetMealType = this.availableMealTypesData.find(
-      t => t.name.toLowerCase() === mealLabel.toLowerCase()
+    let targetMealType = this.availableMealTypesData.find(
+      t => t.name.toLowerCase().trim() === mealLabel.toLowerCase().trim() ||
+           t.name.toLowerCase().trim().replace(/s$/, '') === mealLabel.toLowerCase().trim().replace(/s$/, '')
     );
+    if (!targetMealType && this.availableMealTypesData.length > 0) {
+      targetMealType = this.availableMealTypesData[0];
+    }
     
-    this.clearAll(true); // reset form but preserve mode
+    this.clearAll(true);
     
     if (targetDay) {
       this.menuForm.patchValue({

@@ -132,16 +132,13 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.cdr.markForCheck();
 
-    if (this.selectedCategoryFilter !== 'All' || this.searchText.trim()) {
+    if (this.selectedCategoryFilter !== 'All') {
       const request: any = {
         transactionType: 'EXPENSE',
         page: this.currentPage,
         size: this.pageSize
       };
-
-      if (this.selectedCategoryFilter !== 'All') {
-        request.category = this.selectedCategoryFilter;
-      }
+      request.category = this.selectedCategoryFilter;
 
       if (this.searchText.trim()) {
         request.searchText = this.searchText.trim();
@@ -163,7 +160,7 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
       );
     } else {
       this.subscriptions.add(
-        this.financialTxService.searchExpenses(this.currentPage, this.pageSize).subscribe({
+        this.financialTxService.getAll(this.currentPage, this.pageSize, 'ALL', this.searchText).subscribe({
           next: (res) => {
             this.expenses = res?.data?.records ?? [];
             this.totalItems = res?.data?.totalCount ?? 0;

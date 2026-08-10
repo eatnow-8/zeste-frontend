@@ -241,6 +241,15 @@
         background: var(--text-muted);
       }
     }
+
+    &.status-scheduled {
+      background: rgba(2, 132, 199, 0.12);
+      color: #0284C7;
+
+      .status-dot {
+        background: #0284C7;
+      }
+    }
   }
 
   .priority-pill {
@@ -647,6 +656,7 @@
   &.ch-email    { background: #F1F5F9; color: #475569; }
   &.ch-sms      { background: #D1FAE5; color: #059669; }
   &.ch-whatsapp { background: #DCFCE7; color: #16A34A; }
+  &.ch-urgent   { background: #FEE2E2; color: #DC2626; }
 }
 
 /* View Details Link */

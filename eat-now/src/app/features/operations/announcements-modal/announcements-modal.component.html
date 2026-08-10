@@ -3,7 +3,7 @@
   <!-- HEADER -->
   <div class="modal-header d-flex align-items-center justify-content-between">
     <p class="f-18-m mb-0">
-      {{ isEdit ? 'Edit Announcement' : 'Create New Announcement' }}
+      Edit Announcement
     </p>
 
     <button type="button" class="dialog-close-btn" (click)="onCancel()">
@@ -17,9 +17,7 @@
       <div class="row">
         <!-- Title -->
         <div class="col-12 mb-3">
-          <label class="form-label">
-            <i class="bi bi-type-h1"></i> Title
-          </label>
+          <label class="form-label">Title</label>
           <mat-form-field appearance="outline" class="w-100">
             <input matInput formControlName="title" placeholder="Enter announcement title" />
             <mat-hint>
@@ -37,30 +35,12 @@
           </mat-form-field>
         </div>
 
-        <!-- Type -->
-        <div class="col-md-6 mb-3">
-          <label class="form-label">
-            <i class="bi bi-tag"></i> Type
-          </label>
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-select formControlName="type" placeholder="Select Type">
-              <mat-option *ngFor="let type of announcementTypes" [value]="type.value">
-                <i class="bi {{ type.icon }} me-2"></i>
-                {{ type.label }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-
         <!-- Priority -->
-        <div class="col-md-6 mb-3">
-          <label class="form-label">
-            <i class="bi bi-flag"></i> Priority
-          </label>
+        <div class="col-12 mb-3">
+          <label class="form-label">Priority</label>
           <mat-form-field appearance="outline" class="w-100">
             <mat-select formControlName="priority" placeholder="Select Priority">
               <mat-option *ngFor="let priority of priorities" [value]="priority.value">
-                <span class="badge me-2">●</span>
                 {{ priority.label }}
               </mat-option>
             </mat-select>
@@ -69,9 +49,7 @@
 
         <!-- Message -->
         <div class="col-12 mb-3">
-          <label class="form-label">
-            <i class="bi bi-chat-text"></i> Message
-          </label>
+          <label class="form-label">Message</label>
           <mat-form-field appearance="outline" class="w-100">
             <textarea matInput formControlName="message" placeholder="Enter announcement message" rows="5"></textarea>
             <mat-hint>
@@ -86,70 +64,79 @@
           </mat-form-field>
         </div>
 
-        <!-- Target Audience -->
-        <div class="col-md-6 mb-3">
-          <label class="form-label">
-            <i class="bi bi-people"></i> Target Audience
-          </label>
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-select formControlName="targetAudience" placeholder="Select Audience">
-              <mat-option *ngFor="let audience of targetAudiences" [value]="audience.value">
-                <i class="bi {{ audience.icon }} me-2"></i>
-                {{ audience.label }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
+        <!-- Effective window -->
+      </div>
 
-        <!-- Expiry Date -->
-        <div class="col-md-6 mb-3">
-          <label class="form-label">
-            <i class="bi bi-calendar-x"></i> Expiry Date (Optional)
-          </label>
-          <mat-form-field appearance="outline" class="w-100">
-            <input matInput [matDatepicker]="picker" formControlName="expiryDate" placeholder="Select Date" />
-            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-            <mat-datepicker #picker></mat-datepicker>
-            <mat-hint>Leave empty for no expiry</mat-hint>
-          </mat-form-field>
+      <!-- Delivery settings group -->
+      <div class="dispatch-section" [class.locked]="!canEditDispatchSettings">
+        <div class="dispatch-section-header">
+          <i class="bi bi-broadcast"></i>
+          <span>Delivery Settings</span>
+          <span class="lock-badge" *ngIf="!canEditDispatchSettings">
+            <i class="bi bi-lock-fill"></i> Locked
+          </span>
         </div>
+        <p class="dispatch-locked-note" *ngIf="!canEditDispatchSettings">
+          Audience, channels and push settings can only be changed while this announcement is still scheduled.
+        </p>
 
-        <!-- Specific Rooms -->
-        <div class="col-md-6 mb-3" *ngIf="f['targetAudience'].value === 'specific_rooms'">
-          <label class="form-label">
-            <i class="bi bi-door-open"></i> Select Rooms
-          </label>
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-select formControlName="targetRooms" multiple placeholder="Select Rooms">
-              <mat-option *ngFor="let room of rooms" [value]="room">
-                Room {{ room }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
+        <div class="row">
+          <!-- Target Audience -->
+          <div class="col-12 mb-3">
+            <label class="form-label">Target Audience</label>
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-select formControlName="audienceType" placeholder="Select Audience">
+                <mat-option *ngFor="let audience of audiences" [value]="audience.value">
+                  <i class="bi {{ audience.icon }} me-2"></i>
+                  {{ audience.label }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <!-- Specific Rooms -->
+          <div class="col-12 mb-3" *ngIf="f['audienceType'].value === 'SPECIFIC_ROOMS'">
+            <label class="form-label">Select Rooms</label>
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-select formControlName="audienceRoomIds" multiple placeholder="Select Rooms">
+                <mat-option *ngFor="let room of rooms" [value]="room.id">
+                  Room {{ room.roomNumber }} · {{ room.floorName }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <!-- Specific Floors -->
+          <div class="col-12 mb-3" *ngIf="f['audienceType'].value === 'SPECIFIC_FLOORS'">
+            <label class="form-label">Select Floors</label>
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-select formControlName="audienceFloorIds" multiple placeholder="Select Floors">
+                <mat-option *ngFor="let floor of floors" [value]="floor.id">
+                  {{ floor.floorName }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <!-- Channels -->
+          <div class="col-12">
+            <label class="form-label">Channels</label>
+            <div class="d-flex flex-wrap gap-3">
+              <mat-checkbox formControlName="pushEnabled">Push</mat-checkbox>
+              <mat-checkbox formControlName="channelEmail">Email</mat-checkbox>
+              <mat-checkbox formControlName="channelSms">SMS</mat-checkbox>
+              <mat-checkbox formControlName="channelWhatsapp">WhatsApp</mat-checkbox>
+            </div>
+          </div>
         </div>
+      </div>
 
-        <!-- Specific Floors -->
-        <div class="col-md-6 mb-3" *ngIf="f['targetAudience'].value === 'specific_floors'">
-          <label class="form-label">
-            <i class="bi bi-building"></i> Select Floors
-          </label>
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-select formControlName="targetFloors" multiple placeholder="Select Floors">
-              <mat-option *ngFor="let floor of floors" [value]="floor">
-                {{ floor }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-
-        <!-- Active Status -->
-        <div class="col-12 mb-3 mt-2">
-          <mat-slide-toggle formControlName="isActive" color="primary">
-            <span class="ms-2">
-              <i class="bi bi-broadcast me-1"></i>
-              Publish immediately
-            </span>
-          </mat-slide-toggle>
+      <!-- Scheduled sends (read-only) -->
+      <div class="scheduled-sends-block" *ngIf="announcement.scheduledSends?.length">
+        <label class="form-label">Scheduled Sends</label>
+        <div class="scheduled-send-row" *ngFor="let s of announcement.scheduledSends">
+          <span>{{ s.scheduledAt | date:'d MMM y · HH:mm' }}</span>
+          <span class="scheduled-send-status">{{ s.status }}</span>
         </div>
       </div>
     </form>
@@ -165,8 +152,8 @@
     <button type="button" class="btn-save" (click)="onSubmit()"
       [disabled]="isLoading || announcementForm.invalid">
       <ng-container *ngIf="!isLoading">
-        <i class="bi" [ngClass]="isEdit ? 'bi-check-lg' : 'bi-send'"></i>
-        {{ isEdit ? 'Update' : 'Publish' }}
+        <i class="bi bi-check-lg"></i>
+        Update
       </ng-container>
       <ng-container *ngIf="isLoading">
         <mat-spinner diameter="18"></mat-spinner>
