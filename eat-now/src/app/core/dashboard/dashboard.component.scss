@@ -710,6 +710,13 @@
   }
 }
 
+.empty-state-text {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
 .products-table {
   width: 100%;
   min-width: 500px;

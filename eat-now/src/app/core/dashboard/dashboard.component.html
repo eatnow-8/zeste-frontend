@@ -42,13 +42,13 @@
     <mat-card class="chart-card issued-cards-card">
       <mat-card-header>
         <span class="card-title">{{ isCeoRole ? 'Total Revenue (MTD)' : ('DASHBOARD.RESIDENT_POPULATION' | translate) }}</span>
-        <h2 class="card-value">{{ isCeoRole ? '₹40 Lakhs' : '3,652' }}</h2>
+        <h2 class="card-value">{{ isCeoRole ? '₹40 Lakhs' : residentPopulationTotal }}</h2>
       </mat-card-header>
-      <mat-card-content>
+      <mat-card-content *ngIf="isCeoRole">
         <div class="sparkline-container">
           <canvas baseChart
             [type]="issuedCardsChartType"
-            [data]="isCeoRole ? ceoRevenueSparklineData : issuedCardsChartData"
+            [data]="ceoRevenueSparklineData"
             [options]="issuedCardsChartOptions"></canvas>
         </div>
       </mat-card-content>
@@ -68,18 +68,18 @@
               [data]="isCeoRole ? ceoOverviewChartData : overviewChartData"
               [options]="overviewChartOptions"></canvas>
             <div class="donut-center">
-              <span class="center-label">{{ isCeoRole ? 'total ₹ lakhs' : 'of 198 beds' }}</span>
-              <span class="center-value">{{ isCeoRole ? '157' : '186' }}</span>
+              <span class="center-label">{{ isCeoRole ? 'total ₹ lakhs' : 'of ' + bedOccupancyTotalBeds + ' beds' }}</span>
+              <span class="center-value">{{ isCeoRole ? '157' : bedOccupancyOccupiedBeds }}</span>
             </div>
           </div>
 
           <!-- Admin Legend -->
           <div class="donut-legend" *ngIf="!isCeoRole">
-            <div class="legend-item" *ngFor="let item of ['Occupied', 'Reserved', 'Vacant']; let i = index">
-              <span class="dot" [ngClass]="['occupied', 'reserved', 'vacant'][i]"></span>
-              <span class="label">{{ item }}</span>
-              <span class="value">{{ [186, 6, 6][i] }} beds</span>
-              <span class="percent">{{ [94, 3, 3][i] }}%</span>
+            <div class="legend-item" *ngFor="let item of bedOccupancyLegend; trackBy: trackByIndex">
+              <span class="dot" [ngClass]="item.dotClass"></span>
+              <span class="label">{{ item.label }}</span>
+              <span class="value">{{ item.value }} beds</span>
+              <span class="percent">{{ item.percent | number:'1.0-1' }}%</span>
             </div>
           </div>
 
@@ -133,7 +133,7 @@
 
         <!-- Admin: Service Requests Table -->
         <div class="table-responsive" *ngIf="!isCeoRole">
-          <table class="products-table">
+          <table class="products-table" *ngIf="serviceRequests.length">
             <thead>
               <tr>
                 <th>{{ 'DASHBOARD.TASK_NAME' | translate }}</th>
@@ -143,20 +143,19 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let product of onDemandProducts; trackBy: trackByIndex">
-                <td>{{ product.name }}</td>
-                <td>{{ product.type }}</td>
-                <td>{{ product.scheme }}</td>
+              <tr *ngFor="let request of serviceRequests; trackBy: trackByIndex">
+                <td>{{ request.taskName }}</td>
+                <td>{{ request.category || '-' }}</td>
+                <td>{{ request.frequency || '-' }}</td>
                 <td>
-                  <span class="status-badge"
-                    [class.active]="product.status === 'Active'"
-                    [class.blocked]="product.status === 'Blocked'">
-                    {{ product.status }}
+                  <span class="status-badge" [ngClass]="serviceRequestBadgeClass(request.status)">
+                    {{ serviceRequestStatusLabel(request.status) }}
                   </span>
                 </td>
               </tr>
             </tbody>
           </table>
+          <p class="empty-state-text" *ngIf="!serviceRequests.length">No open service requests right now.</p>
         </div>
 
         <!-- CEO: Top Hostels Table -->
@@ -203,9 +202,13 @@
       <mat-card-header class="header-with-action">
         <div class="header-text">
           <h3>{{ isCeoRole ? 'Revenue vs Target' : 'Revenue collected' }}</h3>
-          <span class="card-subtitle">{{ isCeoRole ? 'Last 6 months · in ₹ thousands' : 'Last 6 months · in ₹ thousands' }}</span>
+          <span class="card-subtitle" *ngIf="isCeoRole">Last 6 months · in ₹ thousands</span>
         </div>
-        <div class="time-filter">
+        <div class="time-filter" *ngIf="!isCeoRole">
+          <span class="filter-item" *ngFor="let opt of periodOptions" [class.active]="selectedPeriod === opt.value"
+            (click)="selectPeriod(opt.value)">{{ opt.label }}</span>
+        </div>
+        <div class="time-filter" *ngIf="isCeoRole">
           <span class="filter-item">Week</span>
           <span class="filter-item">Month</span>
           <span class="filter-item active">6M</span>
@@ -222,15 +225,15 @@
         <div class="chart-footer-stats" *ngIf="!isCeoRole">
           <div class="footer-stat">
             <span class="stat-label">Avg / month</span>
-            <span class="stat-value">₹4,30,333</span>
+            <span class="stat-value">{{ revenueAvgPerMonthLabel }}</span>
           </div>
           <div class="footer-stat">
             <span class="stat-label">Best month</span>
-            <span class="stat-value">Apr - ₹4,82,500</span>
+            <span class="stat-value">{{ revenueBestMonthLabel }}</span>
           </div>
           <div class="footer-stat highlight-red">
             <span class="stat-label">Pending</span>
-            <span class="stat-value">₹38,000 (4 tenants)</span>
+            <span class="stat-value">{{ revenuePendingLabel }}</span>
           </div>
         </div>
         <div class="chart-footer-stats" *ngIf="isCeoRole">
@@ -276,7 +279,7 @@
       </mat-card-header>
       <mat-card-content>
         <div class="table-responsive">
-          <table class="products-table">
+          <table class="products-table" *ngIf="(isCeoRole ? ceoTransactions : recentTransactions).length">
             <thead>
               <tr>
                 <th>{{ isCeoRole ? 'Branch' : ('DASHBOARD.RESIDENT' | translate) }}</th>
@@ -294,7 +297,7 @@
                 <td>
                   <span class="status-badge"
                     [class.active]="tx.status === 'Success'"
-                    [class.pending]="tx.status === 'Pending'">
+                    [class.pending]="tx.status !== 'Success'">
                     {{ tx.status }}
                   </span>
                 </td>
@@ -302,6 +305,7 @@
               </tr>
             </tbody>
           </table>
+          <p class="empty-state-text" *ngIf="!isCeoRole && !recentTransactions.length">No payments recorded yet.</p>
         </div>
       </mat-card-content>
     </mat-card>

@@ -1,10 +1,35 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { DashboardComponent } from './dashboard.component';
+import { DashboardService } from './dashboard.service';
+import { DashboardSummary, RecentPayment } from './dashboard.model';
 import { LoginService } from '../../auth/login.service';
 import { ThemeService } from '../../shared/services/theme.service';
 import { Router } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
+
+const mockSummary: DashboardSummary = {
+  residentPopulation: { total: 186 },
+  bedOccupancy: {
+    totalBeds: 198, occupiedBeds: 186, reservedBeds: 6, vacantBeds: 6,
+    occupiedPercentage: 93.94, reservedPercentage: 3.03, vacantPercentage: 3.03
+  },
+  bookingStatus: { activeResidents: 186, pendingCheckIn: 6, overdueRentInvoices: 12, totalCapacity: 198 },
+  serviceRequests: [
+    { taskName: 'Laundry Request', category: null, frequency: null, status: 'OPEN' }
+  ],
+  revenue: {
+    period: '6M', totalCollected: 458200, averagePerMonth: 76366.67,
+    bestMonth: { month: 'Jun 2026', amount: 92000 }, pendingAmount: 34500,
+    chart: [{ label: 'Aug 2026', amount: 67000 }]
+  },
+  monthlyRevenue: [{ label: 'Aug 2026', amount: 67000 }]
+};
+
+const mockRecentPayments: RecentPayment[] = [
+  { resident: 'Ananya Rao', description: 'Rent for Aug 2026', paymentMethod: 'UPI', status: 'SUCCESS', amount: 8500, paymentDate: '2026-08-09T14:22:10' }
+];
 
 describe('DashboardComponent', () => {
   let component: DashboardComponent;
@@ -12,22 +37,28 @@ describe('DashboardComponent', () => {
   let loginServiceSpy: jasmine.SpyObj<LoginService>;
   let themeServiceSpy: jasmine.SpyObj<ThemeService>;
   let routerSpy: jasmine.SpyObj<Router>;
+  let dashboardServiceSpy: jasmine.SpyObj<DashboardService>;
 
   beforeEach(async () => {
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getUserSession', 'getUserRoles']);
+    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getUserSession', 'getUserRoles', 'hasAnyRole']);
     themeServiceSpy = jasmine.createSpyObj('ThemeService', ['getState']);
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+    dashboardServiceSpy = jasmine.createSpyObj('DashboardService', ['getSummary', 'getRecentPayments']);
 
     loginServiceSpy.getUserSession.and.returnValue({ username: 'lokesh@zeste.com' } as any);
     loginServiceSpy.getUserRoles.and.returnValue(['ROLE_ADMIN']);
+    loginServiceSpy.hasAnyRole.and.returnValue(false);
     themeServiceSpy.getState.and.returnValue({ color: '#002D5C', mode: 'light', fontFamily: 'Inter' });
+    dashboardServiceSpy.getSummary.and.returnValue(of({ success: true, message: null, data: mockSummary, status: 200 }));
+    dashboardServiceSpy.getRecentPayments.and.returnValue(of({ success: true, message: null, data: mockRecentPayments, status: 200 }));
 
     await TestBed.configureTestingModule({
       imports: [DashboardComponent, TranslateModule.forRoot()],
       providers: [
         { provide: LoginService, useValue: loginServiceSpy },
         { provide: ThemeService, useValue: themeServiceSpy },
-        { provide: Router, useValue: routerSpy }
+        { provide: Router, useValue: routerSpy },
+        { provide: DashboardService, useValue: dashboardServiceSpy }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -59,8 +90,9 @@ describe('DashboardComponent', () => {
     expect(component.recentTransactions.length).toBeGreaterThan(0);
   });
 
-  it('should have onDemandProducts defined', () => {
-    expect(component.onDemandProducts.length).toBeGreaterThan(0);
+  it('should have serviceRequests loaded from the dashboard summary', () => {
+    expect(component.serviceRequests.length).toBeGreaterThan(0);
+    expect(dashboardServiceSpy.getSummary).toHaveBeenCalledWith('6M');
   });
 
   it('should filter quickActions by ADMIN role', () => {

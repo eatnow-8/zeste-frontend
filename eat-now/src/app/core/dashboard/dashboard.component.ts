@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 import { LoginService } from '../../auth/login.service';
 import { ChartConfiguration, ChartData } from 'chart.js';
@@ -12,6 +12,8 @@ import { BaseChartDirective } from 'ng2-charts';
 import { ThemeService } from '../../shared/services/theme.service';
 import { Subscription } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
+import { DashboardService } from './dashboard.service';
+import { DashboardPeriod, DashboardSummary, RecentPayment } from './dashboard.model';
 
 @Component({
   selector: 'app-dashboard',
@@ -38,10 +40,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private readonly DEFAULT_USER = 'Guest';
 
   // ── Admin Status Cards ──────────────────────────────────────────
-  applicationStatus = [
+  // Metadata only (icon/colors) — .value is filled in from the real dashboard
+  // summary once it loads, via the `applicationStatus` getter below.
+  private applicationStatusMeta = [
     {
       title: 'Active Residents',
-      value: '3,240 Persons',
       icon: 'bi-people-fill',
       color: 'var(--pure-white)',
       iconBg: 'var(--oh-accent)',
@@ -49,7 +52,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     },
     {
       title: 'Pending Check-In',
-      value: '124 Persons',
       icon: 'bi-box-arrow-in-right',
       color: 'var(--pure-white)',
       iconBg: 'var(--oh-primary-400)',
@@ -57,7 +59,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     },
     {
       title: 'Overdue Rent',
-      value: '12 Invoices',
       icon: 'bi-exclamation-triangle-fill',
       color: 'var(--pure-white)',
       iconBg: 'var(--status-error-color)',
@@ -65,7 +66,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     },
     {
       title: 'Total Capacity',
-      value: '3,652 Beds',
       icon: 'bi-door-closed-fill',
       color: 'var(--pure-white)',
       iconBg: 'var(--oh-primary-600)',
@@ -74,22 +74,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   ];
 
-  // ── Service Requests Table ──────────────────────────────────────
-  onDemandProducts = [
-    { name: 'Laundry Request', type: 'Service',    scheme: 'Express', status: 'Active'  },
-    { name: 'Room Repair',     type: 'Maintenance', scheme: 'Urgent',  status: 'Active'  },
-    { name: 'Meal Plan Setup', type: 'Dining',      scheme: 'Monthly', status: 'Blocked' },
-    { name: 'Wi-Fi Upgrade',   type: 'Add-on',      scheme: 'Premium', status: 'Active'  },
-    { name: 'Gym Entry',       type: 'Access',      scheme: 'Daily',   status: 'Active'  }
-  ];
+  get applicationStatus() {
+    const b = this.summary?.bookingStatus;
+    const values = [
+      b ? `${b.activeResidents.toLocaleString()} Persons` : '—',
+      b ? `${b.pendingCheckIn.toLocaleString()} Persons` : '—',
+      b ? `${b.overdueRentInvoices.toLocaleString()} Invoices` : '—',
+      b ? `${b.totalCapacity.toLocaleString()} Beds` : '—'
+    ];
+    return this.applicationStatusMeta.map((meta, i) => ({ ...meta, value: values[i] }));
+  }
 
-  // ── Recent Transactions Table ───────────────────────────────────
-  recentTransactions = [
-    { name: 'Siddharth Jain', type: 'January Rent',     scheme: 'UPI',      status: 'Success', amount: '₹15,000' },
-    { name: 'Priya Verma',    type: 'Meal Subscription', scheme: 'Card',     status: 'Success', amount: '₹3,500'  },
-    { name: 'Rahul Sharma',   type: 'Security Refund',   scheme: 'Transfer', status: 'Pending', amount: '₹5,000'  },
-    { name: 'Neha Gupta',     type: 'Maintenance Fee',   scheme: 'Cash',     status: 'Success', amount: '₹500'    }
-  ];
+  // ── Service Requests Table (from dashboard summary) ─────────────
+  serviceRequests: DashboardSummary['serviceRequests'] = [];
+
+  // ── Recent Payments Table ────────────────────────────────────────
+  recentTransactions: { name: string; type: string; scheme: string; status: string; amount: string }[] = [];
 
   // ────────────────────────────────────────────────────────────────
   // ADMIN CHARTS
@@ -97,19 +97,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // CSS variables in ngOnInit() before the first chart render.
   // ────────────────────────────────────────────────────────────────
 
+  // Admin's resident-population card has no real trend endpoint to back a
+  // sparkline, so it shows the live total only (see template). CEO's revenue
+  // sparkline still uses these shared type/options with its own mock data.
   issuedCardsChartType = 'line' as const;
-  issuedCardsChartData: ChartData<'line'> = {
-    labels: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-    datasets: [{
-      data: [20, 45, 30, 60, 40, 70, 45, 80, 50, 90, 65, 85],
-      borderColor: '',
-      backgroundColor: '',
-      fill: true,
-      tension: 0.4,
-      pointRadius: 0,
-      borderWidth: 2
-    }]
-  };
 
   issuedCardsChartOptions: ChartConfiguration<'line'>['options'] = {
     responsive: true,
@@ -135,6 +126,40 @@ export class DashboardComponent implements OnInit, OnDestroy {
     cutout: '75%',
     plugins: { legend: { display: false } }
   };
+
+  get bedOccupancyLegend() {
+    const o = this.summary?.bedOccupancy;
+    return [
+      { label: 'Occupied', dotClass: 'occupied', value: o?.occupiedBeds ?? 0, percent: o?.occupiedPercentage ?? 0 },
+      { label: 'Reserved', dotClass: 'reserved', value: o?.reservedBeds ?? 0, percent: o?.reservedPercentage ?? 0 },
+      { label: 'Vacant', dotClass: 'vacant', value: o?.vacantBeds ?? 0, percent: o?.vacantPercentage ?? 0 }
+    ];
+  }
+
+  get bedOccupancyTotalBeds(): number {
+    return this.summary?.bedOccupancy.totalBeds ?? 0;
+  }
+
+  get bedOccupancyOccupiedBeds(): number {
+    return this.summary?.bedOccupancy.occupiedBeds ?? 0;
+  }
+
+  get residentPopulationTotal(): string {
+    return this.summary ? this.summary.residentPopulation.total.toLocaleString() : '—';
+  }
+
+  get revenueAvgPerMonthLabel(): string {
+    return this.summary ? this.formatCurrency(this.summary.revenue.averagePerMonth) : '—';
+  }
+
+  get revenueBestMonthLabel(): string {
+    const best = this.summary?.revenue.bestMonth;
+    return best ? `${best.month} - ${this.formatCurrency(best.amount)}` : '—';
+  }
+
+  get revenuePendingLabel(): string {
+    return this.summary ? this.formatCurrency(this.summary.revenue.pendingAmount) : '—';
+  }
 
   projectStatsChartType = 'bar' as const;
   projectStatsChartData: ChartData<'bar'> = {
@@ -197,6 +222,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
   };
 
   isMobileView = window.innerWidth < 768;
+
+  // ── Dashboard summary / recent payments (real API data) ─────────
+  summary: DashboardSummary | null = null;
+  isSummaryLoading = false;
+  selectedPeriod: DashboardPeriod = '6M';
+  periodOptions: { value: DashboardPeriod; label: string }[] = [
+    { value: 'WEEK', label: 'Week' },
+    { value: 'MONTH', label: 'Month' },
+    { value: '6M', label: '6M' },
+    { value: 'YEAR', label: 'Year' }
+  ];
 
   // ── CEO Role Check ──────────────────────────────────────────────
   get isCeoRole(): boolean {
@@ -418,7 +454,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   constructor(
     private loginService: LoginService,
     private themeService: ThemeService,
-    private router: Router
+    private router: Router,
+    private dashboardService: DashboardService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -426,11 +464,122 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.setGreeting();
     this.syncChartColors();
 
+    if (!this.isCeoRole) {
+      this.loadSummary(this.selectedPeriod);
+      this.loadRecentPayments();
+    }
+
     this.intervalId = setInterval(() => {
       this.currentDate = new Date();
       this.initializeUser();
       this.setGreeting();
     }, 60000);
+  }
+
+  // ── Dashboard summary / recent payments ─────────────────────────
+
+  selectPeriod(period: DashboardPeriod): void {
+    if (period === this.selectedPeriod) return;
+    this.selectedPeriod = period;
+    this.loadSummary(period);
+  }
+
+  private loadSummary(period: DashboardPeriod): void {
+    this.isSummaryLoading = true;
+    this.dashboardService.getSummary(period).subscribe({
+      next: (res) => {
+        this.isSummaryLoading = false;
+        if (res.success && res.data) {
+          this.summary = res.data;
+          this.serviceRequests = res.data.serviceRequests || [];
+          this.applyBedOccupancyChart(res.data);
+          this.applyRevenueCharts(res.data);
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isSummaryLoading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private loadRecentPayments(): void {
+    this.dashboardService.getRecentPayments(10).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.recentTransactions = res.data.map((p: RecentPayment) => ({
+            name: p.resident,
+            type: p.description,
+            scheme: p.paymentMethod,
+            status: this.titleCaseStatus(p.status),
+            amount: this.formatCurrency(p.amount)
+          }));
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => this.cdr.markForCheck()
+    });
+  }
+
+  // Chart data objects are reassigned (not mutated in place) so BaseChartDirective's
+  // ngOnChanges sees a new reference and actually re-renders after the async load.
+  private applyBedOccupancyChart(data: DashboardSummary): void {
+    const o = data.bedOccupancy;
+    this.overviewChartData = {
+      labels: this.overviewChartData.labels,
+      datasets: [{
+        ...this.overviewChartData.datasets[0],
+        data: [o.occupiedBeds, o.reservedBeds, o.vacantBeds]
+      }]
+    };
+  }
+
+  private applyRevenueCharts(data: DashboardSummary): void {
+    const chart = data.revenue.chart || [];
+    this.projectStatsChartData = {
+      labels: chart.map(c => c.label),
+      datasets: [{
+        ...this.projectStatsChartData.datasets[0],
+        data: chart.map(c => c.amount),
+        backgroundColor: this.buildRevenueBarColors(chart.length)
+      }]
+    };
+
+    const monthly = data.monthlyRevenue || [];
+    this.reportsChartData = {
+      labels: monthly.map(m => m.label),
+      datasets: [{
+        ...this.reportsChartData.datasets[0],
+        data: monthly.map(m => m.amount)
+      }]
+    };
+  }
+
+  private buildRevenueBarColors(length: number): string[] {
+    const brand = this.getCssVar('--brand-primary') || this.themeService.getState().color;
+    const accent = this.getCssVar('--oh-accent');
+    if (length === 0) return [];
+    return Array.from({ length }, (_, i) => (i === length - 1 ? accent : brand));
+  }
+
+  titleCaseStatus(status: string): string {
+    if (!status) return status;
+    return status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+  }
+
+  formatCurrency(amount: number | null | undefined): string {
+    if (amount == null) return '₹0';
+    return '₹' + Math.round(amount).toLocaleString('en-IN');
+  }
+
+  /** OPEN complaints need attention (red); IN_PROGRESS are already being worked (blue). */
+  serviceRequestBadgeClass(status: string): string {
+    return status === 'IN_PROGRESS' ? 'badge-good' : 'pending';
+  }
+
+  serviceRequestStatusLabel(status: string): string {
+    return status === 'IN_PROGRESS' ? 'In Progress' : this.titleCaseStatus(status);
   }
 
   get visibleQuickActions() {
@@ -489,8 +638,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const gridColor = this.hexToRgba(gray200, 0.5);
 
     // Admin: line charts
-    this.issuedCardsChartData.datasets[0].borderColor       = brand;
-    this.issuedCardsChartData.datasets[0].backgroundColor   = `rgba(${brandRgb}, 0.1)`;
     this.reportsChartData.datasets[0].borderColor           = brand;
     this.reportsChartData.datasets[0].backgroundColor       = `rgba(${brandRgb}, 0.1)`;
     this.reportsChartData.datasets[0].pointBackgroundColor  = brand;

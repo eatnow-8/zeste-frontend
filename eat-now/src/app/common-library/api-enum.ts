@@ -268,6 +268,10 @@ export enum APIPath {
     ANNOUNCEMENT_CANCEL = "/zestecore/announcements/cancel",
     ANNOUNCEMENT_DASHBOARD = "/zestecore/announcements/dashboard",
 
+    // DASHBOARD
+    DASHBOARD_SUMMARY = "/zestecore/dashboard/summary",
+    DASHBOARD_RECENT_PAYMENTS = "/zestecore/dashboard/recent-payments",
+
     // FINANCIAL TRANSACTIONS
     FINANCIAL_TX_CREATE = "/zestecore/financial-transactions/create",
     FINANCIAL_TX_UPDATE = "/zestecore/financial-transactions/update",
