@@ -12,6 +12,11 @@
                 </div>
             </div>
             <div class="heading-actions d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 subscription-info-btn"
+                    (click)="openInfoDialog()">
+                    <i class="bi bi-info-circle"></i>
+                    <span class="f-14-m">Subscription Info</span>
+                </button>
                 <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 add-package-btn"
                     (click)="openCreateModal()">
                     <i class="bi bi-plus-lg text-white"></i>
@@ -305,3 +310,158 @@
         </div>
     </section>
 </div>
+
+<!-- Subscription Info Popup: Per-Bed Pricing Model (read-only reference) -->
+<ng-template #infoDialogTemplate>
+    <div class="modal-slide-in subscription-info-dialog">
+        <div class="modal-header">
+            <h2 class="f-16-b mb-0">Per-Bed Subscription Pricing Model</h2>
+            <button type="button" class="dialog-close-btn" (click)="closeInfoDialog()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <p class="f-13-r text-secondary mb-4">
+                OneHostel charges customers based on total bed capacity. This model is simple, scalable, and matches
+                hostel business growth — includes <strong>{{ whatsappMessagesPerBed }} WhatsApp messages per bed per month</strong>.
+            </p>
+
+            <!-- Payment Terms -->
+            <h3 class="info-section-title">Payment Terms (Monthly / 6 Months / 1 Year)</h3>
+            <div class="table-responsive mb-2">
+                <table class="table table-bordered align-middle mb-0 info-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Plan Term</th>
+                            <th>Price per Bed</th>
+                            <th>Billing Amount</th>
+                            <th>Discount Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let rate of perBedRates">
+                            <td class="font-weight-bold">{{ rate.label }}</td>
+                            <td>₹{{ rate.pricePerBedMonthly }} / bed / month</td>
+                            <td>₹{{ rate.pricePerBedMonthly * rate.months }} / bed for {{ rate.months }} {{ rate.months === 1 ? 'month' : 'months' }}</td>
+                            <td>{{ rate.discountText }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="f-12-r text-secondary mb-4">
+                <i class="bi bi-info-circle me-1"></i>
+                <strong>Minimum Billing Rule:</strong> Minimum subscription amount should be ₹{{ minimumBillingMonthly }}/month (even if bed count is low).
+            </p>
+
+            <!-- Example Pricing by Bed Capacity -->
+            <h3 class="info-section-title">Example Pricing by Bed Capacity</h3>
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered align-middle mb-0 info-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Beds</th>
+                            <th>Monthly Plan (₹{{ perBedRates[0].pricePerBedMonthly }}/bed)</th>
+                            <th>6 Months Plan (₹{{ perBedRates[1].pricePerBedMonthly }}/bed)</th>
+                            <th>1 Year Plan (₹{{ perBedRates[2].pricePerBedMonthly }}/bed)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let beds of exampleBedCapacities">
+                            <td class="font-weight-bold">{{ beds }} Beds</td>
+                            <td>₹{{ priceForBeds(beds, 'monthly') | number }}/month</td>
+                            <td>₹{{ priceForBeds(beds, 'six_months') | number }}/month</td>
+                            <td>₹{{ priceForBeds(beds, 'annual') | number }}/month</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- WhatsApp Allocation -->
+            <h3 class="info-section-title">WhatsApp Message Allocation (Included per Bed)</h3>
+            <p class="f-13-r text-secondary mb-2">
+                Each subscription includes <strong>{{ whatsappMessagesPerBed }} WhatsApp messages per bed per month</strong>.
+                This ensures automated rent reminders and communication without unexpected costs for hostel owners.
+            </p>
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered align-middle mb-0 info-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>WhatsApp Usage Type</th>
+                            <th class="text-center">Messages per Tenant (Monthly)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of whatsappBreakdown">
+                            <td>{{ item.type }}</td>
+                            <td class="text-center">{{ item.count }} {{ item.count === 1 ? 'message' : 'messages' }}</td>
+                        </tr>
+                    </tbody>
+                    <tfoot class="table-group-divider fw-bold">
+                        <tr>
+                            <td>TOTAL</td>
+                            <td class="text-center">{{ whatsappMessagesPerBed }} messages per tenant</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Extra WhatsApp Packs -->
+            <h3 class="info-section-title">Extra WhatsApp Message Packs</h3>
+            <p class="f-13-r text-secondary mb-2">
+                If a hostel owner needs additional WhatsApp messages beyond the included quota, extra packs can be
+                purchased anytime.
+            </p>
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered align-middle mb-0 info-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Pack Name</th>
+                            <th>Messages</th>
+                            <th>Price (INR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let pack of extraWhatsappPacks">
+                            <td class="font-weight-bold">{{ pack.name }}</td>
+                            <td>{{ pack.messages | number }} messages</td>
+                            <td>₹{{ pack.price | number }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Fair Usage Policy -->
+            <div class="alert alert-info d-flex align-items-start gap-2 mb-4 f-13-r">
+                <i class="bi bi-shield-exclamation text-info f-18-b"></i>
+                <div>
+                    <strong>Fair Usage Policy:</strong> Bulk promotional marketing messages are not included under
+                    standard subscription usage. If customers exceed their quota, WhatsApp messaging will pause until
+                    they purchase an add-on pack.
+                </div>
+            </div>
+
+            <!-- Features Included -->
+            <h3 class="info-section-title">Features Included (All Plans)</h3>
+            <ul class="info-features-list mb-4">
+                <li *ngFor="let feat of includedFeatures">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>{{ feat }}
+                </li>
+            </ul>
+
+            <!-- Final Recommendation -->
+            <div class="info-recommendation-box">
+                <h3 class="info-section-title">Final Recommendation</h3>
+                <p class="f-13-r mb-0">
+                    The per-bed pricing model (₹{{ perBedRates[0].pricePerBedMonthly }} per bed monthly / ₹{{ perBedRates[1].pricePerBedMonthly }} per bed for 6 months / ₹{{ perBedRates[2].pricePerBedMonthly }} per bed yearly)
+                    with {{ whatsappMessagesPerBed }} WhatsApp messages per bed provides a competitive advantage against competitors charging ₹30 per bed.
+                    This pricing approach ensures OneHostel remains profitable while offering strong value to hostel owners.
+                </p>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" (click)="closeInfoDialog()">Close</button>
+        </div>
+    </div>
+</ng-template>

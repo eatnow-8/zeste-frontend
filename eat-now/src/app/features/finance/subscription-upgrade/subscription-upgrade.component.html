@@ -1,144 +1,453 @@
-<div class="upgrade-page">
+<div class="per-bed-upgrade-page">
 
-  <!-- Back Button — left-aligned, outside the centred header -->
-  <button type="button" class="back-btn" (click)="goBack()">
-    <i class="bi bi-arrow-left"></i>
-    Back to Dashboard
-  </button>
+  <!-- Top Bar: Back Button + Subscription Info -->
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+    <button type="button" class="back-btn" (click)="goBack()">
+      <i class="bi bi-arrow-left"></i>
+      Back to Dashboard
+    </button>
+    <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 subscription-info-btn"
+      (click)="openInfoDialog()">
+      <i class="bi bi-info-circle"></i>
+      <span class="f-14-m">Subscription Info</span>
+    </button>
+  </div>
 
   <!-- Page Header -->
   <div class="upgrade-header">
     <div class="header-content">
       <div class="header-badge">
-        <i class="bi bi-lightning-charge-fill"></i>
-        Subscription Plans
+        <i class="bi bi-calculator-fill"></i>
+        Per-Bed Subscription Model
       </div>
-      <h1 class="header-title">Choose the plan that's right for you</h1>
-      <p class="header-subtitle">Scale your hostel operations with the features you need. Upgrade or downgrade anytime.</p>
+      <h1 class="header-title">Per-Bed Pricing for OneHostel</h1>
+      <p class="header-subtitle">Simple, scalable pricing based on total bed capacity. Includes <strong>20 WhatsApp messages</strong> per bed every month.</p>
     </div>
 
-    <!-- Current plan indicator -->
+    <!-- Active Subscription Banner -->
     <div class="current-plan-banner" *ngIf="activeSubscription">
-      <i class="bi bi-check-circle-fill me-2"></i>
-      You are currently on the <strong>{{ activeSubscription.packageName }}</strong> plan
-      <span *ngIf="activeSubscription.billingCycle !== 'free'">
-        &nbsp;({{ activeSubscription.billingCycle }})
-      </span>
+      <div class="banner-icon">
+        <i class="bi bi-shield-check"></i>
+      </div>
+      <div class="banner-text">
+        <strong>Active Subscription:</strong> {{ activeSubscription.packageName }}
+        <span *ngIf="activeSubscription.bedCapacity"> — {{ activeSubscription.bedCapacity }} Beds</span>
+        <span *ngIf="activeSubscription.totalWhatsappQuota"> | {{ activeSubscription.totalWhatsappQuota | number }} WhatsApp Messages/mo</span>
+      </div>
     </div>
 
-    <!-- Success Banner -->
+    <!-- Success Notification -->
     <div class="success-banner" *ngIf="upgradeSuccess">
       <i class="bi bi-check-circle-fill me-2"></i>
-      Plan upgraded successfully! Your new plan is now active.
+      Subscription plan updated successfully! Your per-bed quota and features are now active.
     </div>
+  </div>
 
-    <!-- Billing Toggle -->
-    <div class="billing-toggle-wrapper">
-      <div class="billing-toggle">
-        <button type="button" class="toggle-btn" [class.active]="billingCycle === 'monthly'"
-          (click)="setBillingCycle('monthly')">Monthly</button>
-        <button type="button" class="toggle-btn" [class.active]="billingCycle === 'annual'"
-          (click)="setBillingCycle('annual')">
-          Annual
-          <span class="save-badge">Save up to 17%</span>
+  <!-- SECTION 1: BED CAPACITY CALCULATOR -->
+  <mat-card class="case-card mb-4 bed-calculator-card">
+    <mat-card-content class="p-4">
+      <div class="section-title-wrap">
+        <span class="step-number">1</span>
+        <div>
+          <h2 class="f-18-b mb-1">Select Total Bed Capacity</h2>
+          <p class="f-13-r text-secondary">Enter or select the total number of beds across all your hostels/PGs.</p>
+        </div>
+      </div>
+
+      <div class="bed-input-row mt-3">
+        <div class="bed-input-wrapper">
+          <label class="f-12-b text-secondary uppercase mb-1 d-block">Bed Count</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-door-open"></i></span>
+            <input type="number" min="1" max="10000" [value]="bedCapacity" (input)="onBedInput($event)" class="form-control form-control-lg bed-input" placeholder="e.g. 100">
+            <span class="input-group-text font-weight-bold">Beds</span>
+          </div>
+        </div>
+
+        <div class="preset-pills-wrapper">
+          <label class="f-12-b text-secondary uppercase mb-1 d-block">Quick Presets</label>
+          <div class="preset-buttons">
+            <button type="button" *ngFor="let opt of presetBedOptions" class="preset-btn" [class.active]="bedCapacity === opt" (click)="setPresetBeds(opt)">
+              {{ opt }} Beds
+            </button>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- SECTION 2: PAYMENT TERMS & TERRIER RATES -->
+  <mat-card class="case-card mb-4 payment-terms-card">
+    <mat-card-content class="p-4">
+      <div class="section-title-wrap mb-4">
+        <span class="step-number">2</span>
+        <div>
+          <h2 class="f-18-b mb-1">Choose Payment Term</h2>
+          <p class="f-13-r text-secondary">Select your billing duration to unlock discounted per-bed rates.</p>
+        </div>
+      </div>
+
+      <div class="terms-grid">
+        <div *ngFor="let rate of perBedRates" class="term-card" [class.selected]="selectedTerm === rate.term" [class.best-offer]="rate.term === 'annual'" (click)="setTerm(rate.term)">
+          <div class="badge-best-offer" *ngIf="rate.term === 'annual'">
+            <i class="bi bi-star-fill me-1"></i> Best Value
+          </div>
+          <div class="badge-discount" *ngIf="rate.term === 'six_months'">
+            Save ~12%
+          </div>
+
+          <div class="term-header">
+            <h3 class="term-name">{{ rate.label }}</h3>
+            <div class="term-price">
+              <span class="currency">₹</span>
+              <span class="amount">{{ rate.pricePerBedMonthly }}</span>
+              <span class="unit">/ bed / month</span>
+            </div>
+          </div>
+
+          <div class="term-body">
+            <div class="billing-calc-note">
+              <i class="bi bi-check2-circle me-1"></i>
+              Billed ₹{{ rate.pricePerBedMonthly * rate.months }} / bed for {{ rate.months }} {{ rate.months === 1 ? 'month' : 'months' }}
+            </div>
+            <div class="term-discount-text">
+              {{ rate.discountText }}
+            </div>
+          </div>
+
+          <button type="button" class="term-select-btn" [class.active]="selectedTerm === rate.term">
+            <i class="bi" [class.bi-check-circle-fill]="selectedTerm === rate.term" [class.bi-circle]="selectedTerm !== rate.term"></i>
+            {{ selectedTerm === rate.term ? 'Selected Term' : 'Select Term' }}
+          </button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- SUMMARY & ORDER REVIEW BOX -->
+  <mat-card class="case-card mb-4 order-summary-card">
+    <mat-card-content class="p-4">
+      <div class="row align-items-center">
+        <div class="col-lg-7">
+          <div class="summary-details">
+            <div class="summary-badge">
+              <i class="bi bi-receipt-cutoff me-1"></i> Price Summary
+            </div>
+            <h3 class="f-20-b mt-2 mb-2">
+              {{ currentCalc.bedCount }} Beds &nbsp;·&nbsp; {{ currentCalc.rule.label }}
+            </h3>
+            <div class="summary-meta text-secondary f-14-r">
+              <span>Per-Bed Rate: <strong>₹{{ currentCalc.pricePerBedMonthly }}/bed/mo</strong></span>
+              <span class="dot-separator">•</span>
+              <span>Included WhatsApp Messages: <strong class="text-success"><i class="bi bi-whatsapp me-1"></i>{{ currentCalc.whatsappQuota | number }} Msgs/mo</strong></span>
+            </div>
+
+            <!-- Minimum billing rule notification -->
+            <div class="min-billing-alert mt-2" *ngIf="currentCalc.isMinRuleApplied">
+              <i class="bi bi-info-circle-fill me-1"></i>
+              Minimum billing rule applied: ₹999/month minimum subscription rule for low bed counts.
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5 text-lg-end mt-3 mt-lg-0">
+          <div class="summary-price-box">
+            <div class="effective-monthly font-weight-bold f-28-b text-primary">
+              ₹{{ currentCalc.effectiveMonthly | number }}<span class="f-14-r text-secondary"> / month</span>
+            </div>
+            <div class="total-billed-text f-13-r text-secondary mb-3">
+              Total Billed: <strong>₹{{ currentCalc.totalBilled | number }}</strong> for {{ currentCalc.months }} {{ currentCalc.months === 1 ? 'month' : 'months' }}
+            </div>
+            <button type="button" class="btn btn-primary btn-lg btn-subscribe-now px-4" [disabled]="isProcessing" (click)="onUpgradePerBed()">
+              <span *ngIf="isProcessing" class="spinner-border spinner-border-sm me-2"></span>
+              <i *ngIf="!isProcessing" class="bi bi-lightning-charge-fill me-2"></i>
+              Confirm & Subscribe
+            </button>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- SECTION 3: WHATSAPP MESSAGE ALLOCATION BREAKDOWN -->
+  <mat-card class="case-card mb-4 whatsapp-allocation-card">
+    <mat-card-content class="p-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-3">
+          <div class="whatsapp-icon-bg">
+            <i class="bi bi-whatsapp"></i>
+          </div>
+          <div>
+            <h2 class="f-16-b mb-1">WhatsApp Message Allocation (Included per Bed)</h2>
+            <p class="f-13-r text-secondary mb-0">Each subscription includes <strong>20 WhatsApp messages per bed per month</strong> for automated tenant communications.</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="toggleWhatsappDetails()">
+          <i class="bi" [class.bi-chevron-up]="showWhatsappDetails" [class.bi-chevron-down]="!showWhatsappDetails"></i>
+          {{ showWhatsappDetails ? 'Hide Allocation Details' : 'View Message Breakdown' }}
         </button>
       </div>
-    </div>
-  </div>
 
-  <!-- Empty state -->
-  <div class="empty-state" *ngIf="packages.length === 0">
-    <i class="bi bi-box-seam"></i>
-    <p>No subscription plans available at the moment.</p>
-  </div>
-
-  <!-- Plans Grid -->
-  <div class="plans-grid" *ngIf="packages.length > 0">
-    <div *ngFor="let pkg of packages" class="plan-card"
-      [class.recommended]="pkg.recommended && (selectedPlanId === null || selectedPlanId === pkg.id)"
-      [class.current]="isCurrentPlan(pkg)"
-      [class.selected]="selectedPlanId === pkg.id && !isCurrentPlan(pkg)"
-      (click)="selectPlan(pkg)">
-
-      <!-- Card Badge -->
-      <div class="plan-badge" *ngIf="pkg.recommended && !isCurrentPlan(pkg) && (selectedPlanId === null || selectedPlanId === pkg.id)">
-        <i class="bi bi-star-fill me-1"></i>Most Popular
-      </div>
-      <div class="plan-badge current-badge" *ngIf="isCurrentPlan(pkg)">
-        <i class="bi bi-check-circle-fill me-1"></i>Current Plan
-      </div>
-
-      <!-- Plan Header -->
-      <div class="plan-header">
-        <div class="plan-icon-wrap" [ngClass]="getPlanIconClass(pkg)">
-          <i class="bi" [ngClass]="getPlanIcon(pkg)"></i>
+      <!-- Included Quota Calculation Display -->
+      <div class="whatsapp-quota-bar mt-3 p-3 bg-light rounded-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <span class="text-secondary f-13-r">Your Included Quota ({{ currentCalc.bedCount }} Beds x 20 msgs):</span>
+          <span class="f-18-b text-success ms-2">{{ currentCalc.whatsappQuota | number }} WhatsApp Messages / Month</span>
         </div>
-        <h2 class="plan-name">{{ pkg.name }}</h2>
-        <p class="plan-tagline">{{ pkg.description }}</p>
+        <span class="badge bg-success-light text-success px-3 py-2 rounded-pill f-12-b">
+          Included at ₹0 extra cost
+        </span>
       </div>
 
-      <!-- Pricing -->
-      <div class="plan-pricing">
-        <ng-container *ngIf="pkg.planType === 'free'">
-          <div class="price-amount free-price">Free</div>
-          <div class="price-period">Always free</div>
-        </ng-container>
-        <ng-container *ngIf="pkg.planType === 'paid'">
-          <div class="price-amount">
-            <span class="currency">₹</span>{{ getPrice(pkg) | number }}
-          </div>
-          <div class="price-period">per {{ billingCycle === 'annual' ? 'year' : 'month' }}</div>
-          <div class="annual-savings" *ngIf="billingCycle === 'annual' && getAnnualSavings(pkg) > 0">
-            <i class="bi bi-tag-fill me-1"></i>
-            Save ₹{{ getAnnualSavings(pkg) | number }} vs monthly
-          </div>
-          <div class="trial-note" *ngIf="billingCycle === 'monthly' && pkg.trialDays">
-            <i class="bi bi-clock me-1"></i>
-            {{ pkg.trialDays }}-day free trial
-          </div>
-        </ng-container>
+      <!-- Collapsible Breakdown Table -->
+      <div class="whatsapp-breakdown-table mt-3" *ngIf="showWhatsappDetails">
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>WhatsApp Usage Type</th>
+                <th class="text-center">Messages per Tenant (Monthly)</th>
+                <th>Description / Benefit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of whatsappBreakdown">
+                <td class="font-weight-bold">{{ item.type }}</td>
+                <td class="text-center"><span class="badge bg-primary-light text-primary px-2.5 py-1">{{ item.count }} msgs</span></td>
+                <td class="text-secondary f-13-r">{{ item.note }}</td>
+              </tr>
+            </tbody>
+            <tfoot class="table-group-divider fw-bold">
+              <tr>
+                <td>TOTAL INCLUDED ALLOCATION</td>
+                <td class="text-center text-success f-14-b">20 messages per bed</td>
+                <td class="text-success f-13-r">Automated rent reminders, receipts & alerts</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- SECTION 4: EXTRA WHATSAPP MESSAGE PACKS -->
+  <mat-card class="case-card mb-4 extra-packs-card">
+    <mat-card-content class="p-4">
+      <div class="mb-3">
+        <h2 class="f-18-b mb-1">Extra WhatsApp Message Add-on Packs</h2>
+        <p class="f-13-r text-secondary">Need additional WhatsApp messages beyond your included monthly quota? Purchase extra message packs anytime.</p>
       </div>
 
-      <!-- Feature List -->
-      <ul class="feature-list">
-        <li *ngFor="let mod of pkg.modules" class="feature-item"
-          [class.included]="mod.included" [class.excluded]="!mod.included">
-          <i class="bi" [class.bi-check-circle-fill]="mod.included"
-            [class.bi-x-circle]="!mod.included"></i>
-          <span>{{ mod.label }}</span>
-        </li>
-      </ul>
+      <div class="row g-3">
+        <div *ngFor="let pack of extraWhatsappPacks" class="col-md-4">
+          <div class="pack-card p-3 border rounded-3 text-center">
+            <div class="pack-name font-weight-bold f-16-b text-primary mb-1">{{ pack.name }}</div>
+            <div class="pack-messages f-24-b text-dark mb-1">{{ pack.messages | number }}</div>
+            <div class="text-secondary f-12-r mb-3">WhatsApp Messages</div>
 
-      <!-- CTA Button -->
-      <button type="button" class="plan-cta"
-        [class.cta-current]="isCurrentPlan(pkg)"
-        [class.cta-recommended]="!isCurrentPlan(pkg) && (selectedPlanId === pkg.id || (pkg.recommended && selectedPlanId === null))"
-        [class.cta-default]="!isCurrentPlan(pkg) && selectedPlanId !== pkg.id && !(pkg.recommended && selectedPlanId === null)"
-        [disabled]="isCurrentPlan(pkg) || isProcessing"
-        (click)="$event.stopPropagation(); onUpgrade(pkg)">
-        <span *ngIf="isProcessing && selectedPlanId === pkg.id"
-          class="spinner-border spinner-border-sm me-2" role="status"></span>
-        <i *ngIf="!isProcessing || selectedPlanId !== pkg.id" class="bi me-2"
-          [class.bi-check2]="isCurrentPlan(pkg)"
-          [class.bi-lightning-charge-fill]="!isCurrentPlan(pkg)"></i>
-        {{ isProcessing && selectedPlanId === pkg.id ? 'Processing...' : getCtaLabel(pkg) }}
-      </button>
-    </div>
-  </div>
+            <div class="pack-price f-18-b text-success mb-3">
+              ₹{{ pack.price | number }}
+            </div>
+
+            <button type="button" class="btn btn-outline-primary w-100 btn-buy-pack" [disabled]="purchasingPackId === pack.id" (click)="onBuyAddonPack(pack)">
+              <span *ngIf="purchasingPackId === pack.id" class="spinner-border spinner-border-sm me-1"></span>
+              <i *ngIf="purchasingPackId !== pack.id" class="bi bi-cart-plus me-1"></i>
+              Buy Add-on Pack
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fair Usage Policy Alert Banner -->
+      <div class="alert alert-info d-flex align-items-start gap-2 mt-4 mb-0 f-13-r">
+        <i class="bi bi-shield-exclamation text-info f-18-b"></i>
+        <div>
+          <strong>Fair Usage Policy:</strong> Standard subscription quota includes automated operational messages (rent reminders, invoices, alerts). Bulk promotional marketing messages are not included. If messaging limits are exceeded, WhatsApp notifications pause until an add-on pack is purchased.
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- SECTION 5: FEATURES INCLUDED IN ALL PLANS -->
+  <mat-card class="case-card mb-4 features-included-card">
+    <mat-card-content class="p-4">
+      <h2 class="f-18-b mb-1">Features Included (All Plans)</h2>
+      <p class="f-13-r text-secondary mb-3">Every per-bed subscription plan gives you full access to OneHostel core features.</p>
+
+      <div class="row g-2">
+        <div *ngFor="let feat of includedFeatures" class="col-md-6">
+          <div class="feature-checklist-item d-flex align-items-center gap-2 p-2 rounded">
+            <i class="bi bi-check-circle-fill text-success f-16-b"></i>
+            <span class="f-14-m text-dark">{{ feat }}</span>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
 
   <!-- Footer Note -->
-  <div class="upgrade-footer">
-    <div class="footer-note">
-      <i class="bi bi-shield-check me-2"></i>
-      Secure payment &nbsp;·&nbsp;
-      <i class="bi bi-arrow-repeat me-1"></i>
-      Cancel anytime &nbsp;·&nbsp;
-      <i class="bi bi-headset me-1"></i>
-      24/7 support
+  <div class="upgrade-footer text-center mt-4 mb-5 text-secondary f-13-r">
+    <div class="footer-note mb-1">
+      <i class="bi bi-shield-check me-1"></i> Secure Payment &nbsp;·&nbsp;
+      <i class="bi bi-arrow-repeat me-1"></i> Scalable Per-Bed Billing &nbsp;·&nbsp;
+      <i class="bi bi-headset me-1"></i> 24/7 Priority Support
     </div>
-    <p class="footer-sub">All prices are in INR and include GST. Need a custom plan?
-      <a href="mailto:support@onehostel.com">Contact us</a>
-    </p>
+    <p>All prices are in INR. Have questions about custom PG enterprise plans? <a href="mailto:support@onehostel.com" class="text-primary font-weight-bold">Contact Support</a></p>
   </div>
 
 </div>
+
+<!-- Subscription Info Popup: Per-Bed Pricing Model (read-only reference) -->
+<ng-template #infoDialogTemplate>
+    <div class="modal-slide-in subscription-info-dialog">
+        <div class="modal-header">
+            <h2 class="f-16-b mb-0">Per-Bed Subscription Pricing Model</h2>
+            <button type="button" class="dialog-close-btn" (click)="closeInfoDialog()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <p class="f-13-r text-secondary mb-4">
+                OneHostel charges customers based on total bed capacity. This model is simple, scalable, and matches
+                hostel business growth — includes <strong>{{ whatsappMessagesPerBed }} WhatsApp messages per bed per month</strong>.
+            </p>
+
+            <!-- Payment Terms -->
+            <h3 class="info-section-title">Payment Terms (Monthly / 6 Months / 1 Year)</h3>
+            <div class="table-responsive mb-2">
+                <table class="table table-bordered align-middle mb-0 info-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Plan Term</th>
+                            <th>Price per Bed</th>
+                            <th>Billing Amount</th>
+                            <th>Discount Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let rate of perBedRates">
+                            <td class="font-weight-bold">{{ rate.label }}</td>
+                            <td>₹{{ rate.pricePerBedMonthly }} / bed / month</td>
+                            <td>₹{{ rate.pricePerBedMonthly * rate.months }} / bed for {{ rate.months }} {{ rate.months === 1 ? 'month' : 'months' }}</td>
+                            <td>{{ rate.discountText }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="f-12-r text-secondary mb-4">
+                <i class="bi bi-info-circle me-1"></i>
+                <strong>Minimum Billing Rule:</strong> Minimum subscription amount should be ₹{{ minimumBillingMonthly }}/month (even if bed count is low).
+            </p>
+
+            <!-- Example Pricing by Bed Capacity -->
+            <h3 class="info-section-title">Example Pricing by Bed Capacity</h3>
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered align-middle mb-0 info-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Beds</th>
+                            <th>Monthly Plan (₹{{ perBedRates[0].pricePerBedMonthly }}/bed)</th>
+                            <th>6 Months Plan (₹{{ perBedRates[1].pricePerBedMonthly }}/bed)</th>
+                            <th>1 Year Plan (₹{{ perBedRates[2].pricePerBedMonthly }}/bed)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let beds of exampleBedCapacities">
+                            <td class="font-weight-bold">{{ beds }} Beds</td>
+                            <td>₹{{ priceForBeds(beds, 'monthly') | number }}/month</td>
+                            <td>₹{{ priceForBeds(beds, 'six_months') | number }}/month</td>
+                            <td>₹{{ priceForBeds(beds, 'annual') | number }}/month</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- WhatsApp Allocation -->
+            <h3 class="info-section-title">WhatsApp Message Allocation (Included per Bed)</h3>
+            <p class="f-13-r text-secondary mb-2">
+                Each subscription includes <strong>{{ whatsappMessagesPerBed }} WhatsApp messages per bed per month</strong>.
+                This ensures automated rent reminders and communication without unexpected costs for hostel owners.
+            </p>
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered align-middle mb-0 info-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>WhatsApp Usage Type</th>
+                            <th class="text-center">Messages per Tenant (Monthly)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of whatsappBreakdown">
+                            <td>{{ item.type }}</td>
+                            <td class="text-center">{{ item.count }} {{ item.count === 1 ? 'message' : 'messages' }}</td>
+                        </tr>
+                    </tbody>
+                    <tfoot class="table-group-divider fw-bold">
+                        <tr>
+                            <td>TOTAL</td>
+                            <td class="text-center">{{ whatsappMessagesPerBed }} messages per tenant</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Extra WhatsApp Packs -->
+            <h3 class="info-section-title">Extra WhatsApp Message Packs</h3>
+            <p class="f-13-r text-secondary mb-2">
+                If a hostel owner needs additional WhatsApp messages beyond the included quota, extra packs can be
+                purchased anytime.
+            </p>
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered align-middle mb-0 info-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Pack Name</th>
+                            <th>Messages</th>
+                            <th>Price (INR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let pack of extraWhatsappPacks">
+                            <td class="font-weight-bold">{{ pack.name }}</td>
+                            <td>{{ pack.messages | number }} messages</td>
+                            <td>₹{{ pack.price | number }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Fair Usage Policy -->
+            <div class="alert alert-info d-flex align-items-start gap-2 mb-4 f-13-r">
+                <i class="bi bi-shield-exclamation text-info f-18-b"></i>
+                <div>
+                    <strong>Fair Usage Policy:</strong> Bulk promotional marketing messages are not included under
+                    standard subscription usage. If customers exceed their quota, WhatsApp messaging will pause until
+                    they purchase an add-on pack.
+                </div>
+            </div>
+
+            <!-- Features Included -->
+            <h3 class="info-section-title">Features Included (All Plans)</h3>
+            <ul class="info-features-list mb-4">
+                <li *ngFor="let feat of includedFeatures">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>{{ feat }}
+                </li>
+            </ul>
+
+            <!-- Final Recommendation -->
+            <div class="info-recommendation-box">
+                <h3 class="info-section-title">Final Recommendation</h3>
+                <p class="f-13-r mb-0">
+                    The per-bed pricing model (₹{{ perBedRates[0].pricePerBedMonthly }} per bed monthly / ₹{{ perBedRates[1].pricePerBedMonthly }} per bed for 6 months / ₹{{ perBedRates[2].pricePerBedMonthly }} per bed yearly)
+                    with {{ whatsappMessagesPerBed }} WhatsApp messages per bed provides a competitive advantage against competitors charging ₹30 per bed.
+                    This pricing approach ensures OneHostel remains profitable while offering strong value to hostel owners.
+                </p>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" (click)="closeInfoDialog()">Close</button>
+        </div>
+    </div>
+</ng-template>

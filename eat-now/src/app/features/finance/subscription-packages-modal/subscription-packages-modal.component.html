@@ -111,11 +111,85 @@
                     </mat-card-content>
                 </mat-card>
 
-                <!-- PRICING -->
+                <!-- BED CAPACITY & PER-BED PRICING -->
+                <mat-card class="case-card mb-4 bed-pricing-card">
+                    <div class="tenant-card-header p-3 border-bottom">
+                        <h2 class="tenant-card-title f-16-b">
+                            <i class="bi bi-door-open me-2"></i> Bed Capacity & Per-Bed Model
+                        </h2>
+                    </div>
+                    <mat-card-content class="p-4">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group mb-4">
+                                    <label class="field-label-outside">Max Bed Capacity Limit</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <input matInput type="number" min="1" formControlName="maxBeds" placeholder="100" />
+                                        <span matSuffix class="me-2 text-muted">Beds</span>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-4">
+                                    <label class="field-label-outside">WhatsApp Msgs Per Bed</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <input matInput type="number" min="0" formControlName="whatsappQuotaPerBed" placeholder="20" />
+                                        <span matSuffix class="me-2 text-muted">msgs/mo</span>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-4">
+                                    <label class="field-label-outside">Min Monthly Billing Rule</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <span matPrefix class="ms-2 me-1">₹</span>
+                                        <input matInput type="number" min="0" formControlName="minMonthlyBilling" placeholder="999" />
+                                        <span matSuffix class="me-2 text-muted">/mo</span>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" *ngIf="form.get('planType')?.value === 'paid'">
+                            <div class="col-md-4">
+                                <div class="form-group mb-0">
+                                    <label class="field-label-outside">Per-Bed Price (Monthly)</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <span matPrefix class="ms-2 me-1">₹</span>
+                                        <input matInput type="number" min="0" formControlName="perBedPriceMonthly" placeholder="25" />
+                                        <span matSuffix class="me-2 text-muted">/bed/mo</span>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-0">
+                                    <label class="field-label-outside">Per-Bed Price (6 Months)</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <span matPrefix class="ms-2 me-1">₹</span>
+                                        <input matInput type="number" min="0" formControlName="perBedPriceSixMonths" placeholder="22" />
+                                        <span matSuffix class="me-2 text-muted">/bed/mo</span>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-0">
+                                    <label class="field-label-outside">Per-Bed Price (1 Year)</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <span matPrefix class="ms-2 me-1">₹</span>
+                                        <input matInput type="number" min="0" formControlName="perBedPriceAnnual" placeholder="20" />
+                                        <span matSuffix class="me-2 text-muted">/bed/mo</span>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+
+                <!-- FIXED PRICING CONFIGURATION -->
                 <mat-card class="case-card mb-4 pricing-card" *ngIf="form.get('planType')?.value === 'paid'">
                     <div class="tenant-card-header p-3 border-bottom">
                         <h2 class="tenant-card-title f-16-b">
-                            <i class="bi bi-currency-rupee me-2"></i> Pricing Configuration
+                            <i class="bi bi-currency-rupee me-2"></i> Fixed Package Pricing (Optional)
                         </h2>
                     </div>
                     <mat-card-content class="p-4">

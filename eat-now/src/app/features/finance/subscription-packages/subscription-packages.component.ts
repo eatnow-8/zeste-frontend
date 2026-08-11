@@ -1,10 +1,20 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ApiService } from '../../../common-library/services/api.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
-import { SubscriptionService } from '../services/subscription.service';
+import {
+  SubscriptionService,
+  PER_BED_RATES,
+  MINIMUM_BILLING_MONTHLY,
+  WHATSAPP_MESSAGES_PER_BED,
+  EXTRA_WHATSAPP_PACKS,
+  WHATSAPP_USAGE_BREAKDOWN,
+  ALL_INCLUDED_FEATURES,
+  BillingTerm
+} from '../services/subscription.service';
 
 export type PlanType = 'paid' | 'free';
 
@@ -24,6 +34,12 @@ export interface SubscriptionPackage {
   monthlyPrice?: number | null;
   annualPrice?: number | null;
   lifetimePrice?: number | null;
+  perBedPriceMonthly?: number | null;
+  perBedPriceSixMonths?: number | null;
+  perBedPriceAnnual?: number | null;
+  minMonthlyBilling?: number | null;
+  maxBeds?: number | null;
+  whatsappQuotaPerBed?: number | null;
   trialDays?: number | null;
   recommended: boolean;
   isPrivate: boolean;
@@ -46,6 +62,18 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
   stats = { total: 0, active: 0, premium: 0, free: 0 };
   packages: SubscriptionPackage[] = [];
 
+  // Per-Bed Subscription Info (matches the official pricing model document)
+  perBedRates = PER_BED_RATES;
+  minimumBillingMonthly = MINIMUM_BILLING_MONTHLY;
+  whatsappMessagesPerBed = WHATSAPP_MESSAGES_PER_BED;
+  extraWhatsappPacks = EXTRA_WHATSAPP_PACKS;
+  whatsappBreakdown = WHATSAPP_USAGE_BREAKDOWN;
+  includedFeatures = ALL_INCLUDED_FEATURES;
+  exampleBedCapacities = [50, 100, 150, 300, 500];
+
+  @ViewChild('infoDialogTemplate') infoDialogTemplate!: any;
+  private infoDialogRef: any = null;
+
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -53,7 +81,8 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
     private api: ApiService,
     private cdr: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService,
-    private subscriptionService: SubscriptionService
+    private subscriptionService: SubscriptionService,
+    private dialog: MatDialog
   ) {}
 
   ngOnInit(): void {
@@ -132,6 +161,33 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
 
   get endIndex(): number {
     return Math.min((this.pageIndex + 1) * this.pageSize, this.totalRecords);
+  }
+
+  openInfoDialog(): void {
+    if (this.infoDialogRef) return;
+    this.infoDialogRef = this.dialog.open(this.infoDialogTemplate, {
+      width: '760px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      hasBackdrop: true,
+      autoFocus: false
+    });
+    this.infoDialogRef.afterClosed().subscribe(() => {
+      this.infoDialogRef = null;
+      this.cdr.markForCheck();
+    });
+  }
+
+  closeInfoDialog(): void {
+    this.infoDialogRef?.close();
+  }
+
+  /** Monthly price for a given bed count under a given billing term — same formula behind the pricing table. */
+  priceForBeds(beds: number, term: BillingTerm): number {
+    return this.subscriptionService.calculatePerBedPrice(beds, term).effectiveMonthly;
   }
 
   openCreateModal(): void {
