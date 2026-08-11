@@ -15,6 +15,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Subject } from 'rxjs';
 import { takeUntil, finalize, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { BranchService } from '../../common-library/services/branch.service';
+import { ClientOnboardingService } from '../outlet-onboarding/services/client-onboarding.service';
+import { ClientOnboardingResponseData } from '../outlet-onboarding/models/onboarding.models';
 import { PreferenceService } from '../../common-library/services/preference.service';
 import { BranchData } from '../../common-library/models/branch.models';
 import { ConfirmService } from '../../shared/services/confirm.service';
@@ -87,6 +89,7 @@ export class BranchGetAllComponent implements OnInit, OnDestroy {
         public router: Router,
         private dialog: MatDialog,
         private branchService: BranchService,
+        private onboardingService: ClientOnboardingService,
         private preferenceService: PreferenceService,
         private confirmService: ConfirmService,
         private snackBar: MatSnackBar,
@@ -96,19 +99,14 @@ export class BranchGetAllComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         this.parentClientId = this.preferenceService.getClientId();
 
-        if (!this.parentClientId) {
-            this.snackBar.open('Client ID not found. Please login again.', 'Close', { duration: 3000 });
-            this.router.navigate(['/auth/login']);
-            return;
-        }
-
         this.searchSubject.pipe(
             debounceTime(300),
             distinctUntilChanged(),
             takeUntil(this.destroy$)
         ).subscribe(text => {
             this.searchText = text;
-            this.cdr.markForCheck();
+            this.currentPage = 1;
+            this.loadBranches();
         });
 
         this.loadBranches();
@@ -121,10 +119,69 @@ export class BranchGetAllComponent implements OnInit, OnDestroy {
 
     /* ─── Data Loading ─── */
     loadBranches(): void {
-        if (!this.parentClientId) return;
-
         this.loading = true;
         this.cdr.markForCheck();
+
+        const page = this.currentPage - 1;
+        const hasFilters = Object.keys(this.activeFilters).length > 0;
+        const hasSearch = !!this.searchText.trim();
+
+        const queryFilters = { ...this.activeFilters };
+        if (hasSearch) {
+            queryFilters['search'] = this.searchText.trim();
+        }
+
+        const request$ = (hasFilters || hasSearch)
+            ? this.onboardingService.searchOnboardings(queryFilters, page, this.pageSize)
+            : this.onboardingService.getAllOnboardings({ page, size: this.pageSize });
+
+        request$.pipe(
+            takeUntil(this.destroy$),
+            finalize(() => {
+                this.loading = false;
+                this.cdr.markForCheck();
+            })
+        ).subscribe({
+            next: (response) => {
+                if (response.success && response.data && response.data.records && response.data.records.length > 0) {
+                    this.branches = response.data.records.map((item: ClientOnboardingResponseData) => ({
+                        childId: item.id || item.clientId || item.childClientId || '',
+                        hostelName: item.hostelName || '',
+                        hostelType: item.hostelType || 'BOYS',
+                        city: item.city || '',
+                        state: item.state || '',
+                        managerName: item.ownerFullName || '—',
+                        managerPhone: item.ownerPhone || '—',
+                        status: item.active !== false ? (typeof item.status === 'string' ? item.status : 'Active') : 'Inactive',
+                        createdAt: item.createdAt ? new Date(item.createdAt) : new Date()
+                    }));
+                    this.totalItems = response.data.totalCount || this.branches.length;
+                    this.totalPages = response.data.totalPages || Math.ceil(this.totalItems / this.pageSize) || 1;
+                } else if (this.parentClientId) {
+                    this.fetchFromBranchService();
+                } else {
+                    this.branches = [];
+                    this.totalItems = 0;
+                    this.totalPages = 1;
+                }
+                this.cdr.markForCheck();
+            },
+            error: () => {
+                if (this.parentClientId) {
+                    this.fetchFromBranchService();
+                } else {
+                    this.branches = [];
+                    this.totalItems = 0;
+                    this.totalPages = 1;
+                    this.snackBar.open('Error loading branches. Please try again.', 'Close', { duration: 3000 });
+                    this.cdr.markForCheck();
+                }
+            }
+        });
+    }
+
+    private fetchFromBranchService(): void {
+        if (!this.parentClientId) return;
 
         this.branchService.getAllBranches(this.parentClientId, this.currentPage - 1, this.pageSize)
             .pipe(
@@ -282,8 +339,22 @@ export class BranchGetAllComponent implements OnInit, OnDestroy {
         this.router.navigate(['/core/branch-onboarding']);
     }
 
+    onViewBranch(item: BranchData): void {
+        const id = item.childId;
+        if (id) {
+            this.router.navigate(['/core/outlet-onboarding'], { queryParams: { id, mode: 'view', from: 'branches' } });
+        } else {
+            this.snackBar.open('Branch ID not found.', 'Close', { duration: 3000 });
+        }
+    }
+
     onEditBranch(item: BranchData): void {
-        this.router.navigate(['/core/branch-onboarding'], { queryParams: { id: item.childId } });
+        const id = item.childId;
+        if (id) {
+            this.router.navigate(['/core/outlet-onboarding'], { queryParams: { id, from: 'branches' } });
+        } else {
+            this.router.navigate(['/core/branch-onboarding']);
+        }
     }
 
     onDeleteBranch(item: BranchData): void {

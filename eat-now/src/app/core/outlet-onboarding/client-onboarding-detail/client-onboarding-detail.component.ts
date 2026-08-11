@@ -71,7 +71,12 @@ export class ClientOnboardingDetailComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/core/outlet-getAll']);
+    const fromParam = this.route.snapshot.queryParamMap.get('from');
+    if (fromParam === 'branches' || fromParam === 'branches-management') {
+      this.router.navigate(['/core/branches-management']);
+    } else {
+      this.router.navigate(['/core/outlet-getAll']);
+    }
   }
 
   onEdit(): void {

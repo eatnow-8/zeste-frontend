@@ -328,9 +328,18 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       ? 'Hostel Details'
       : (this.isViewOnly ? 'View Onboarding' : (this.isEditMode ? 'Update Onboarding' : 'Outlet Onboarding'));
 
+    const fromParam = this.route.snapshot.queryParams['from'];
+    const parentLabel = (fromParam === 'branches' || fromParam === 'branches-management')
+      ? 'Branches Management'
+      : (this.isHostelDetailsMode ? 'Hostel Details' : 'Outlets');
+
+    const parentUrl = (fromParam === 'branches' || fromParam === 'branches-management')
+      ? '/core/branches-management'
+      : (this.isHostelDetailsMode ? '/core/hostel-details' : '/core/outlet-getAll');
+
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
-      { label: 'Hostel Details', url: '/core/hostel-details' },
+      { label: parentLabel, url: parentUrl },
       { label: moduleTitle, url: this.router.url },
       { label: currentStepTitle, url: this.router.url }
     ]);
@@ -427,8 +436,15 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   }
 
   get backRoute(): string {
-    if (this.route.snapshot.queryParams['from'] === 'list') {
+    const fromParam = this.route.snapshot.queryParams['from'];
+    if (fromParam === 'branches' || fromParam === 'branches-management') {
+      return '/core/branches-management';
+    }
+    if (fromParam === 'list' || fromParam === 'outlets') {
       return '/core/outlet-getAll';
+    }
+    if (fromParam === 'hostel-details') {
+      return '/core/hostel-details';
     }
     return this.isHostelDetailsMode ? '/core/hostel-details' : '/core/outlet-getAll';
   }
@@ -474,15 +490,36 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       next: (res) => {
         if (res.success && res.data) {
           this.patchOnboardingData(res.data);
-          this.isEmailVerified = true; // Email assumed verified during edit
+          this.isEmailVerified = true;
           this.applyRestrictions();
+          this.isLoadingData = false;
+          this.cdr.markForCheck();
+        } else {
+          this.fetchByClientIdFallback(id);
+        }
+      },
+      error: () => {
+        this.fetchByClientIdFallback(id);
+      }
+    });
+  }
+
+  private fetchByClientIdFallback(id: string): void {
+    this.clientOnboardingService.inquiryOnboarding({ clientId: id }).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.patchOnboardingData(res.data);
+          this.isEmailVerified = true;
+          this.applyRestrictions();
+        } else {
+          this.snackBar.open(res.message || 'Error loading onboarding details.', 'Close', { duration: 3000 });
         }
         this.isLoadingData = false;
         this.cdr.markForCheck();
       },
       error: (err) => {
         this.isLoadingData = false;
-        this.snackBar.open('Error loading onboarding details.', 'Close', { duration: 3000 });
+        this.snackBar.open(err.message || 'Error loading onboarding details.', 'Close', { duration: 3000 });
         this.cdr.markForCheck();
       }
     });
