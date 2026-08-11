@@ -348,95 +348,6 @@
 
 
 
-    // Quick Add Card
-    .quick-add-card {
-        position: sticky;
-        top: 24px;
-        border-radius: var(--oh-radius-lg) !important;
-        border-color: var(--card-border) !important;
-        background: var(--card-background) !important;
-
-        mat-card-content {
-            padding: 2.25rem !important;
-        }
-
-        .icon-circle {
-            width: 42px;
-            height: 42px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-            box-shadow: var(--shadow-sm);
-            animation: bounce-in 0.5s ease;
-        }
-
-        .form-wrapper {
-            .mat-form-field {
-                margin-bottom: 1.25rem !important;
-            }
-
-            p.f-14-m {
-                margin-bottom: 0.5rem !important;
-                color: var(--text-color) !important;
-                font-weight: 600;
-            }
-
-            .text-dark {
-                color: var(--text-color) !important;
-            }
-        }
-
-        .info-box {
-            border-radius: 12px;
-            background-color: var(--heading-icon-bg) !important;
-            color: var(--heading-icon-color) !important;
-            border: 1px solid transparent;
-            transition: all 0.3s ease;
-            margin-top: 1.5rem;
-
-            mat-icon {
-                color: var(--heading-icon-color) !important;
-                font-size: 22px !important;
-                width: 22px !important;
-                height: 22px !important;
-                margin-top: 1px;
-            }
-
-            &:hover {
-                border-color: var(--heading-icon-color);
-                background-color: var(--heading-icon-bg) !important;
-            }
-
-            .info-box-title {
-                margin: 0 !important;
-                font-weight: 700;
-                color: var(--heading-icon-color) !important;
-            }
-
-            .info-box-subtitle {
-                margin: 0 !important;
-                opacity: 0.8;
-                font-size: 0.8rem;
-                color: var(--heading-icon-color) !important;
-            }
-        }
-
-    // btn-flat-button
-    .btn-flat-button {
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-
-            &:not(:disabled):hover {
-                transform: translateY(-2px);
-                box-shadow: var(--shadow-md);
-            }
-        }
-
-        .add-zone-btn {
-            border-radius: 4px !important;
-        }
-    }
 
     // Animations
     @keyframes pulse-soft {
@@ -754,14 +665,6 @@
             display: block;
         }
 
-        /* Quick add card: full width below table, not sticky */
-        .quick-add-card {
-            position: static;
-
-            mat-card-content {
-                padding: 1.25rem !important;
-            }
-        }
     }
 
     /* Item icon in mobile cards */
@@ -1853,5 +1756,141 @@
     .hs-field-row {
         flex-direction: column;
         gap: 16px;
+    }
+}
+
+// ─── Quick Add popup shell ──────────────────────────────────────────────────
+// Matches the .modal-slide-in/.modal-header/.modal-body/.modal-footer shell used
+// by the tenant onboarding popup and the other config popups. Deliberately kept
+// at the top level (not nested under .product-config-container): MatDialog portals
+// this <ng-template>'s content to a .cdk-overlay-container appended to <body>, so a
+// descendant selector requiring a .product-config-container ancestor would never
+// match it in the real DOM even though the template is declared inside this
+// component. Angular's view-encapsulation attribute still scopes it correctly
+// without needing that ancestor.
+.modal-slide-in {
+    width: 600px;
+    max-width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    background: var(--card-background);
+    border-left: 1px solid var(--card-border);
+    border-radius: 8px 0 0 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+    .modal-slide-in {
+        width: 100vw;
+        border-left: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+}
+
+.modal-slide-in .modal-header {
+    flex-shrink: 0;
+}
+
+.modal-slide-in .modal-body {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+}
+
+.modal-slide-in .modal-footer {
+    flex-shrink: 0;
+}
+
+// Inner content of the Quick Add popup (form field spacing, info box) — also kept
+// at the top level for the same portaling reason as .modal-slide-in above.
+.quick-add-card {
+    .icon-circle {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        box-shadow: var(--shadow-sm);
+        animation: bounce-in 0.5s ease;
+    }
+
+    .form-wrapper {
+        .mat-form-field {
+            margin-bottom: 1.25rem !important;
+        }
+
+        p.f-14-m {
+            margin-bottom: 0.5rem !important;
+            color: var(--text-color) !important;
+            font-weight: 600;
+        }
+
+        .text-dark {
+            color: var(--text-color) !important;
+        }
+    }
+
+    .info-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        background-color: var(--heading-icon-bg);
+        border: 1px solid transparent;
+        transition: border-color 0.2s ease;
+
+        &:hover {
+            border-color: var(--heading-icon-color);
+        }
+
+        .info-box-icon {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--card-background);
+
+            mat-icon {
+                color: var(--heading-icon-color) !important;
+                font-size: 18px !important;
+                width: 18px !important;
+                height: 18px !important;
+            }
+        }
+
+        .info-box-title {
+            margin: 0 !important;
+            font-weight: 700;
+            color: var(--heading-icon-color) !important;
+        }
+
+        .info-box-subtitle {
+            margin: 2px 0 0 !important;
+            opacity: 0.85;
+            font-size: 0.8rem;
+            color: var(--heading-icon-color) !important;
+        }
+    }
+
+    .btn-flat-button {
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+        &:not(:disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+    }
+
+    .add-zone-btn {
+        border-radius: 4px !important;
     }
 }

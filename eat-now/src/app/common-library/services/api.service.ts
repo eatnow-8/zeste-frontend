@@ -99,8 +99,12 @@ export class ApiService {
     return this.http.post(apiURL, filePath, httpOptions) as Observable<Blob>;
   }
 
-  /** Performs an authenticated POST request; shows an offline warning if no network is available. */
-  public doPost<T = unknown>(endPath: APIPath, obj: unknown): Observable<T> {
+  /**
+   * Performs an authenticated POST request; shows an offline warning if no network is available.
+   * Pass `silent: true` for non-critical, background requests (e.g. optional filter lookups)
+   * where a failure shouldn't interrupt the user with an error toast.
+   */
+  public doPost<T = unknown>(endPath: APIPath, obj: unknown, silent = false): Observable<T> {
     if (!this.isOnline()) {
       this.openSnackBar('You are offline. Please check your internet connection.', 'WARN', 3000);
       return of({ error: 'You are offline. Please check your internet connection.' } as T);
@@ -109,7 +113,7 @@ export class ApiService {
     const apiURL = this.getBaseURL() + endPath;
     return this.http
       .post<T>(apiURL, JSON.stringify(obj), { headers: this.createHttpOptions(true) })
-      .pipe(catchError(err => this.handleError<T>(err, endPath, obj)));
+      .pipe(catchError(err => this.handleError<T>(err, endPath, obj, silent)));
   }
 
   /** Performs an authenticated multipart POST request using FormData. */
@@ -127,13 +131,14 @@ export class ApiService {
     httpErrorResponse: HttpErrorResponse,
     endPath: APIPath,
     obj: unknown,
+    silent = false,
   ): Observable<T> {
     if (httpErrorResponse.status === 401) {
       return this.refreshToken<RefreshTokenResponse>(APIPath.AUTH_REFRESH_TOKEN).pipe(
         switchMap(response => {
           if (response.success) {
             sessionStorage.setItem(StorageKeys.ACCESS_TOKEN, response.token);
-            return this.doPost<T>(endPath, obj);
+            return this.doPost<T>(endPath, obj, silent);
           } else {
             return throwError(() => new Error('refresh token generation failed.'));
           }
@@ -143,7 +148,7 @@ export class ApiService {
           return throwError(() => new Error('refresh token generation failed.'));
         }),
       );
-    } else {
+    } else if (!silent) {
       let errorMessage = 'An unexpected error occurred';
       if (httpErrorResponse.error && httpErrorResponse.error.message) {
         errorMessage = httpErrorResponse.error.message;

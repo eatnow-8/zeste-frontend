@@ -5,6 +5,8 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { StockReport, MovementReport, PurchaseOrderReport, CategoryWiseReport, SupplierReport, ConsumptionReport } from '../../../common-library/model';
+import { ReportService } from '../../../shared/services/report.service';
+import { InventoryManagementService } from '../services/inventory-management.service';
 
 
 @Component({
@@ -17,14 +19,14 @@ export class InventoryReportsComponent implements OnInit {
 
   // Report Types
   reportTypes = [
-    { value: 'stock', label: 'Stock Report', icon: 'bi-box-seam' },
-    { value: 'movement', label: 'Movement Report', icon: 'bi-arrow-left-right' },
-    { value: 'purchase', label: 'Purchase Order Report', icon: 'bi-cart3' },
-    { value: 'category', label: 'Category Wise Report', icon: 'bi-tags' },
-    { value: 'supplier', label: 'Supplier Report', icon: 'bi-truck' },
-    { value: 'consumption', label: 'Consumption Report', icon: 'bi-graph-down-arrow' },
-    { value: 'lowstock', label: 'Low Stock Alert', icon: 'bi-exclamation-triangle' },
-    { value: 'expiry', label: 'Expiry Report', icon: 'bi-calendar-x' }
+    { value: 'stock', label: 'Stock Report', icon: 'bi-box-seam', description: 'Stock levels, valuation and item status' },
+    { value: 'movement', label: 'Movement Report', icon: 'bi-arrow-left-right', description: 'Detailed log of stock movements' },
+    { value: 'purchase', label: 'Purchase Order Report', icon: 'bi-cart3', description: 'Purchase orders and delivery status' },
+    { value: 'category', label: 'Category Wise Report', icon: 'bi-tags', description: 'Stock distribution by item category' },
+    { value: 'supplier', label: 'Supplier Report', icon: 'bi-truck', description: 'Vendor history and order summary' },
+    { value: 'consumption', label: 'Consumption Report', icon: 'bi-graph-down-arrow', description: 'Item consumption and usage rates' },
+    { value: 'lowstock', label: 'Low Stock Alert', icon: 'bi-exclamation-triangle', description: 'Items at or below reorder level' },
+    { value: 'expiry', label: 'Expiry Report', icon: 'bi-calendar-x', description: 'Items approaching expiration date' }
   ];
 
   selectedReportType = 'stock';
@@ -56,36 +58,22 @@ export class InventoryReportsComponent implements OnInit {
 
   @ViewChild(MatSort) sort!: MatSort;
 
-  // Filter Options
-  categories = [
-    { id: 1, name: 'Food & Groceries' },
-    { id: 2, name: 'Cleaning Supplies' },
-    { id: 3, name: 'Furniture' },
-    { id: 4, name: 'Electronics' },
-    { id: 5, name: 'Stationery' },
-    { id: 6, name: 'Bedding & Linens' }
-  ];
-
-  suppliers = [
-    { id: 1, name: 'ABC Suppliers' },
-    { id: 2, name: 'XYZ Trading' },
-    { id: 3, name: 'Metro Wholesale' },
-    { id: 4, name: 'City Distributors' }
-  ];
-
-  items = [
-    { id: 1, name: 'Rice' },
-    { id: 2, name: 'Cooking Oil' },
-    { id: 3, name: 'Detergent' },
-    { id: 4, name: 'Bed Sheets' }
-  ];
-
   statusOptions = [
     { value: '', label: 'All Status' },
     { value: 'In Stock', label: 'In Stock' },
     { value: 'Low Stock', label: 'Low Stock' },
     { value: 'Out of Stock', label: 'Out of Stock' },
     { value: 'Overstocked', label: 'Overstocked' }
+  ];
+
+  /** Real backend lookups for the report-generation filters (id/name only). */
+  reportWarehouses: { id: string; name: string }[] = [];
+  reportItemTypes: { id: string; name: string }[] = [];
+  reportVendors: { id: string; name: string }[] = [];
+
+  poStatusOptions = [
+    'CREATED', 'APPROVED', 'SHIPPED', 'RECEIVED', 'PARTIALLY_ACCEPTED',
+    'PARTIAL_ACCEPTANCE_REQUESTED', 'REJECTED', 'CANCELLED'
   ];
 
   // Summary Cards Data
@@ -98,15 +86,21 @@ export class InventoryReportsComponent implements OnInit {
     pendingOrders: 0
   };
 
+  /** Only these two tabs have a real backend report behind them; the rest stay preview-only mock data. */
+  isDownloadingReport = false;
+
   constructor(
     private fb: FormBuilder,
     private snackBar: MatSnackBar,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private reportService: ReportService,
+    private inventoryService: InventoryManagementService
   ) { }
 
   ngOnInit(): void {
     this.initFilterForm();
     this.loadReportData();
+    this.loadReportFilterLookups();
   }
 
   initFilterForm(): void {
@@ -118,8 +112,46 @@ export class InventoryReportsComponent implements OnInit {
       dateTo: [today],
       categoryId: [null],
       supplierId: [null],
-      itemId: [null],
-      status: ['']
+      status: [''],
+      warehouseId: [null],
+      poStatus: [null]
+    });
+  }
+
+  /**
+   * Real warehouse/item-type/vendor lookups used only as optional filters on the real
+   * report export. These are non-critical — if any fails, the dropdown just stays empty
+   * ("All ...") rather than surfacing a raw HTTP error toast to the user.
+   */
+  private loadReportFilterLookups(): void {
+    this.inventoryService.getAllWarehouses(0, 100, 'createdAt', 'DESC', true).subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          this.reportWarehouses = (res.responseObject || []).map((w: any) => ({ id: w.id, name: w.warehouseName }));
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => { /* optional filter — leave dropdown empty */ }
+    });
+
+    this.inventoryService.getAllItemTypes(0, 100, 'DESC', true).subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          this.reportItemTypes = (res.responseObject || []).map((t: any) => ({ id: t.id, name: t.itemTypeName }));
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => { /* optional filter — leave dropdown empty */ }
+    });
+
+    this.inventoryService.getAllVendors(0, 100, 'createdAt', 'DESC', true).subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          this.reportVendors = (res.responseObject || []).map((v: any) => ({ id: v.id, name: v.vendorName || v.name }));
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => { /* optional filter — leave dropdown empty */ }
     });
   }
 
@@ -650,14 +682,73 @@ export class InventoryReportsComponent implements OnInit {
     dataSource.filter = filterValue.trim().toLowerCase();
   }
 
+  selectedFormat: 'XLSX' | 'PDF' = 'XLSX';
+
+  exportReport(): void {
+    this.downloadRealReport(this.selectedFormat);
+  }
+
   exportToExcel(): void {
-    this.showNotification('Exporting to Excel...');
-    // Implement actual Excel export logic
+    this.downloadRealReport('XLSX');
   }
 
   exportToPDF(): void {
-    this.showNotification('Exporting to PDF...');
-    // Implement actual PDF export logic
+    this.downloadRealReport('PDF');
+  }
+
+  /**
+   * Only 'stock' (→ INVENTORY snapshot) and 'purchase' (→ PURCHASE_ORDER) have a real
+   * backend report. The other tabs' data is still mock/local, so there's nothing
+   * genuine to export for them yet — say so rather than faking an "Exporting..." toast.
+   */
+  private downloadRealReport(format: 'XLSX' | 'PDF'): void {
+    if (this.isDownloadingReport) return;
+
+    let requestObject: Record<string, any>;
+    if (this.selectedReportType === 'stock') {
+      const { warehouseId, categoryId } = this.filterForm.value;
+      requestObject = { reportType: 'INVENTORY', format };
+      if (warehouseId) requestObject['warehouseId'] = warehouseId;
+      if (categoryId) requestObject['itemTypeId'] = categoryId;
+    } else if (this.selectedReportType === 'purchase') {
+      const { dateFrom, dateTo, supplierId, poStatus } = this.filterForm.value;
+      requestObject = {
+        reportType: 'PURCHASE_ORDER',
+        format,
+        fromDate: this.toIsoDate(dateFrom),
+        toDate: this.toIsoDate(dateTo)
+      };
+      if (supplierId) requestObject['vendorId'] = supplierId;
+      if (poStatus) requestObject['status'] = poStatus;
+    } else {
+      this.showNotification('Export isn\'t available for this report type yet.');
+      return;
+    }
+
+    this.isDownloadingReport = true;
+    this.cdr.markForCheck();
+    this.reportService.generateInventoryReport(requestObject).subscribe({
+      next: ({ blob, filename }) => {
+        this.reportService.triggerDownload(blob, filename);
+        this.isDownloadingReport = false;
+        this.showNotification('Report downloaded.');
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.isDownloadingReport = false;
+        this.showNotification(err?.message || 'Failed to generate report.');
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private toIsoDate(date: Date | string | null): string {
+    if (!date) return '';
+    const d = new Date(date);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
   }
 
   printReport(): void {

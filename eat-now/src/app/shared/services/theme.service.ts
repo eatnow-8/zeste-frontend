@@ -111,7 +111,7 @@ export class ThemeService {
     root.style.setProperty('--brand-primary', color);
     root.style.setProperty('--brand-primary-700', this.shade(color, -12));
     root.style.setProperty('--brand-primary-200', this.shade(color, 28));
-    root.style.setProperty('--brand-primary-light', this.shade(color, 42));
+    root.style.setProperty('--brand-primary-light', mode === 'dark' ? 'rgba(45, 212, 191, 0.1)' : this.shade(color, 92));
     root.style.setProperty('--brand-primary-dark', this.shade(color, -24));
 
     // Dynamic font

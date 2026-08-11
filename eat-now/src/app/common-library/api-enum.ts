@@ -274,6 +274,10 @@ export enum APIPath {
     DASHBOARD_SUMMARY = "/zestecore/dashboard/summary",
     DASHBOARD_RECENT_PAYMENTS = "/zestecore/dashboard/recent-payments",
 
+    // REPORTS
+    ZESTE_REPORTS_GENERATE = "/zestecore/reports/generate",
+    INV_REPORTS_GENERATE = "/api/v1/inv/reports/generate",
+
     // FINANCIAL TRANSACTIONS
     FINANCIAL_TX_CREATE = "/zestecore/financial-transactions/create",
     FINANCIAL_TX_UPDATE = "/zestecore/financial-transactions/update",

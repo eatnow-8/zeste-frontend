@@ -1,0 +1,115 @@
+<div class="page-container">
+
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-file-earmark-bar-graph"></i>
+      </div>
+      <div class="heading-content">
+        <h1 class="heading-title">Reports</h1>
+        <p class="heading-subtitle">Generate and download reports for finance, residents, occupancy and service requests.</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <section class="case-card">
+    <div class="report-type-grid">
+      <button type="button" class="report-type-card" *ngFor="let type of reportTypes"
+        [class.selected]="selectedType.value === type.value" [class.locked]="isLocked(type)"
+        [matTooltip]="isLocked(type) ? 'Only Admins can generate financial reports' : ''"
+        (click)="selectType(type)">
+        <span class="report-type-icon">
+          <i class="bi" [ngClass]="type.icon"></i>
+        </span>
+        <span class="report-type-label f-14-m">{{ type.label }}</span>
+        <span class="report-type-desc f-12-r">{{ type.description }}</span>
+        <span class="report-type-lock" *ngIf="isLocked(type)">
+          <i class="bi bi-lock-fill"></i>
+        </span>
+      </button>
+    </div>
+
+    <div class="report-filters">
+      <ng-container [ngSwitch]="selectedType.dateMode">
+
+        <ng-container *ngSwitchCase="'range-required'">
+          <div class="report-filter-group">
+            <label class="report-field-label">From date</label>
+            <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+              <input matInput [matDatepicker]="fromPicker" [(ngModel)]="fromDate" [max]="toDate || undefined" placeholder="Select date">
+              <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
+              <mat-datepicker #fromPicker></mat-datepicker>
+            </mat-form-field>
+          </div>
+
+          <div class="report-filter-group">
+            <label class="report-field-label">To date</label>
+            <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+              <input matInput [matDatepicker]="toPicker" [(ngModel)]="toDate" [min]="fromDate || undefined" placeholder="Select date">
+              <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>
+              <mat-datepicker #toPicker></mat-datepicker>
+            </mat-form-field>
+          </div>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'range-optional'">
+          <div class="report-filter-group">
+            <label class="report-field-label">From date (optional)</label>
+            <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+              <input matInput [matDatepicker]="fromOptPicker" [(ngModel)]="fromDate" [max]="toDate || undefined" placeholder="Select date">
+              <mat-datepicker-toggle matIconSuffix [for]="fromOptPicker"></mat-datepicker-toggle>
+              <mat-datepicker #fromOptPicker></mat-datepicker>
+            </mat-form-field>
+          </div>
+
+          <div class="report-filter-group">
+            <label class="report-field-label">To date (optional)</label>
+            <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+              <input matInput [matDatepicker]="toOptPicker" [(ngModel)]="toDate" [min]="fromDate || undefined" placeholder="Select date">
+              <mat-datepicker-toggle matIconSuffix [for]="toOptPicker"></mat-datepicker-toggle>
+              <mat-datepicker #toOptPicker></mat-datepicker>
+            </mat-form-field>
+          </div>
+          <p class="report-hint f-12-r">Leave both empty to include all currently active residents.</p>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'as-of-optional'">
+          <div class="report-filter-group">
+            <label class="report-field-label">As of date (optional)</label>
+            <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+              <input matInput [matDatepicker]="asOfPicker" [(ngModel)]="asOfDate" placeholder="Select date">
+              <mat-datepicker-toggle matIconSuffix [for]="asOfPicker"></mat-datepicker-toggle>
+              <mat-datepicker #asOfPicker></mat-datepicker>
+            </mat-form-field>
+          </div>
+          <p class="report-hint f-12-r">Defaults to today if left empty.</p>
+        </ng-container>
+
+      </ng-container>
+
+      <div class="report-filter-group">
+        <label class="report-field-label">Format</label>
+        <mat-button-toggle-group class="report-format-toggle" [(ngModel)]="format" aria-label="File format">
+          <mat-button-toggle value="XLSX" class="format-toggle-excel">
+            <i class="bi bi-file-earmark-excel"></i>
+            Excel
+          </mat-button-toggle>
+          <mat-button-toggle value="PDF" class="format-toggle-pdf">
+            <i class="bi bi-file-earmark-pdf"></i>
+            PDF
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
+      <div class="report-filter-group report-action-group">
+        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 report-generate-btn"
+          [disabled]="!canGenerate" (click)="generateReport()">
+          <span class="spinner-border spinner-border-sm" *ngIf="isGenerating"></span>
+          <i class="bi bi-download" *ngIf="!isGenerating"></i>
+          <span class="f-14-m">{{ isGenerating ? 'Generating...' : 'Generate & Download' }}</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+</div>

@@ -65,7 +65,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'person-vcard', roles: ['ADMIN', 'SUPER_ADMIN'] },
         { title: 'NAV.ANNOUNCEMENTS', route: '/core/operations/announcements', icon: 'megaphone-fill', iconFlipX: true, roles: ['ADMIN', 'SUPER_ADMIN'] },
         { title: 'NAV.COMPLAINTS', route: '/core/operations/complaints', icon: 'chat-left', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'egg', roles: ['ADMIN', 'SUPER_ADMIN'] }
+        { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'egg', roles: ['ADMIN', 'SUPER_ADMIN'] },
+        { title: 'NAV.REPORTS', route: '/core/reports', icon: 'file-earmark-bar-graph', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] }
       ]
     },
     {
@@ -99,7 +100,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
             { title: 'NAV.LEFTOVER_ORDERS', route: '/core/inventory/leftover-orders', icon: 'archive' }
           ]
         },
-        { title: 'NAV.STOCK_MOVEMENT', route: '/core/inventory/movements', icon: 'arrow-left-right', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] }
+        { title: 'NAV.STOCK_MOVEMENT', route: '/core/inventory/movements', icon: 'arrow-left-right', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] },
+        { title: 'NAV.REPORTS', route: '/core/inventory/reports', icon: 'bar-chart-line', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] }
       ]
     },
     {

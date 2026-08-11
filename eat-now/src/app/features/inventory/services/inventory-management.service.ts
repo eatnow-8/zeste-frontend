@@ -16,8 +16,8 @@ export class InventoryManagementService {
     return this.apiService.doPost(APIPath.INV_WAREHOUSE_UPDATE, { requestObject: data });
   }
 
-  getAllWarehouses(pageNo = 0, pageSize = 10, sortField = 'createdAt', sortOrder = 'DESC'): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_WAREHOUSE_GET_ALL, { pageNo, pageSize, sortField, sortOrder });
+  getAllWarehouses(pageNo = 0, pageSize = 10, sortField = 'createdAt', sortOrder = 'DESC', silent = false): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_WAREHOUSE_GET_ALL, { pageNo, pageSize, sortField, sortOrder }, silent);
   }
 
   searchWarehouses(criteriaList: any[], page = 0, size = 10): Observable<any> {
@@ -39,8 +39,8 @@ export class InventoryManagementService {
     return this.apiService.doPost(APIPath.INV_ITEM_TYPE_UPDATE, { requestObject: data });
   }
 
-  getAllItemTypes(page = 0, size = 10, sortOrder = 'DESC'): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_ITEM_TYPE_GET_ALL, { page, size, sortOrder });
+  getAllItemTypes(page = 0, size = 10, sortOrder = 'DESC', silent = false): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_ITEM_TYPE_GET_ALL, { page, size, sortOrder }, silent);
   }
 
   searchItemTypes(criteriaList: any[], page = 0, size = 10): Observable<any> {
@@ -195,8 +195,8 @@ export class InventoryManagementService {
     return this.apiService.doPost(APIPath.INV_VENDOR_UPDATE, { requestObject: data });
   }
 
-  getAllVendors(page = 0, size = 10, sortField = 'createdAt', sortOrder = 'DESC'): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_VENDOR_GET_ALL, { page, size, sortField, sortOrder });
+  getAllVendors(page = 0, size = 10, sortField = 'createdAt', sortOrder = 'DESC', silent = false): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_VENDOR_GET_ALL, { page, size, sortField, sortOrder }, silent);
   }
 
   searchVendors(criteriaList: any[], page = 0, size = 10): Observable<any> {

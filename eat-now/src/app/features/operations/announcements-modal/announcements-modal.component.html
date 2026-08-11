@@ -124,8 +124,7 @@
             <div class="d-flex flex-wrap gap-3">
               <mat-checkbox formControlName="pushEnabled">Push</mat-checkbox>
               <mat-checkbox formControlName="channelEmail">Email</mat-checkbox>
-              <mat-checkbox formControlName="channelSms">SMS</mat-checkbox>
-              <mat-checkbox formControlName="channelWhatsapp">WhatsApp</mat-checkbox>
+              <!-- SMS and WhatsApp are hidden until those channels are supported; their form controls are left untouched so an announcement that already had them enabled elsewhere isn't silently changed. -->
             </div>
           </div>
 

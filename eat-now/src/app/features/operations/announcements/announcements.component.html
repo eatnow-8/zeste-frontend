@@ -296,14 +296,7 @@
               <input type="checkbox" [(ngModel)]="quickChannels.email">
               <span>Email</span>
             </label>
-            <label class="channel-check-label">
-              <input type="checkbox" [(ngModel)]="quickChannels.sms">
-              <span>SMS</span>
-            </label>
-            <label class="channel-check-label">
-              <input type="checkbox" [(ngModel)]="quickChannels.whatsapp">
-              <span>WhatsApp</span>
-            </label>
+            <!-- SMS and WhatsApp are hidden until those channels are supported; quickChannels.sms/whatsapp stay false. -->
           </div>
         </div>
 

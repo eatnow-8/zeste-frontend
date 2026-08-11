@@ -8,70 +8,114 @@
   padding-bottom: 24px;
 }
 
-/* ================================
-   PAGE HEADER
-   ================================ */
+.header-export-btn {
+  height: 44px !important;
+  padding: 0 20px !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  transition: all 0.2s ease !important;
 
-.inventory-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
+  &.btn-primary {
+    background: var(--brand-primary) !important;
+    color: #ffffff !important;
+    border: none !important;
 
-  .page-header-title {
-    h1 {
-      display: flex;
-      align-items: center;
-      margin: 0;
-      color: var(--text-color);
-
-      i {
-        color: var(--brand-primary);
-        font-size: 1.5rem;
-      }
-    }
-
-    .subtitle {
-      margin: 4px 0 0 0;
-      color: var(--text-muted);
+    &:hover:not(:disabled) {
+      background: var(--brand-primary-dark) !important;
     }
   }
 
-  .page-header-actions {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
+  &.btn-secondary {
+    background: var(--card-background) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--card-border) !important;
+
+    &:hover:not(:disabled) {
+      background: var(--surface-hover) !important;
+      border-color: var(--brand-primary) !important;
+      color: var(--brand-primary) !important;
+    }
+  }
+}
+
+.header-format-toggle {
+  width: 180px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--card-border, #e2e8f0);
+  background: var(--card-background, #ffffff);
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+
+  --mat-minimal-pseudo-checkbox-selected-checkmark-color: #ffffff;
+  --mat-full-pseudo-checkbox-selected-icon-color: #ffffff;
+
+  ::ng-deep .mat-button-toggle {
+    flex: 1;
+    height: 100%;
+    border: none !important;
 
     button {
-      height: 42px;
-      padding: 0 16px;
-      font-weight: 500;
-      border-radius: 8px !important;
-      font-size: 0.875rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
+      height: 100% !important;
+      width: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+  }
 
-      &.btn-secondary {
-        border-color: var(--card-border);
-        color: var(--text-color);
-        background: var(--card-background);
+  ::ng-deep .mat-button-toggle-label-content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 100%;
+    line-height: 1;
+    padding: 0 10px;
+    font-size: 13px;
+    font-weight: 500;
+  }
 
-        &:hover {
-          background: var(--surface-hover);
-          border-color: var(--brand-primary);
-        }
+  .bi-file-earmark-excel,
+  .bi-file-earmark-pdf {
+    color: var(--brand-primary);
+  }
+
+  ::ng-deep .format-toggle-excel.mat-button-toggle-checked,
+  ::ng-deep .format-toggle-pdf.mat-button-toggle-checked,
+  ::ng-deep .mat-button-toggle-checked {
+    background: var(--brand-primary) !important;
+
+    .mat-button-toggle-label-content,
+    .bi-file-earmark-excel,
+    .bi-file-earmark-pdf,
+    .bi,
+    i {
+      color: #ffffff !important;
+    }
+
+    .mat-pseudo-checkbox,
+    .mat-pseudo-checkbox-minimal,
+    .mat-pseudo-checkbox-checked,
+    .mat-pseudo-checkbox-full {
+      color: #ffffff !important;
+
+      &::after {
+        border-color: #ffffff !important;
       }
 
-      &.btn-create {
-        background: var(--brand-primary);
-        color: #fff;
-
-        &:hover {
-          background: var(--brand-primary-dark);
-        }
+      svg,
+      svg path,
+      path {
+        fill: #ffffff !important;
+        stroke: #ffffff !important;
+        color: #ffffff !important;
       }
     }
   }
@@ -163,108 +207,243 @@
 }
 
 /* ================================
-   REPORT TYPE SELECTION
+   REPORT TYPE SELECTION & FILTERS
    ================================ */
 
-.report-type-selection-wrapper {
-  padding-bottom: 0;
+.report-type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
-.report-type-buttons {
+.report-type-card {
+  position: relative;
   display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  /* Allow buttons to move to next row */
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px;
+  text-align: left;
+  border: 1.5px solid var(--card-border, #e2e8f0);
+  border-radius: 12px;
+  background: var(--card-background, #ffffff);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
-  .report-nav-btn {
-    height: 44px;
-    /* Slightly taller for better readability */
-    padding: 0 20px;
-    /* Increased padding to prevent horizontal text cramping */
-    border-radius: 10px !important;
-    font-size: 0.9375rem;
-    /* Slightly larger font */
-    font-weight: 500;
-    color: var(--text-color);
-    border: 1px solid var(--card-border);
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    background: var(--card-background);
+  &:hover:not(.locked) {
+    border-color: var(--brand-primary);
+    box-shadow: 0 4px 14px rgba(15, 118, 110, 0.08);
+    transform: translateY(-2px);
 
-    &:hover:not(.active) {
-      background: var(--brand-primary-light);
-      color: var(--brand-primary);
-      border-color: var(--brand-primary);
-    }
-
-    &.active {
+    .report-type-icon {
       background: var(--brand-primary);
-      color: #fff !important;
+      color: #ffffff;
       border-color: var(--brand-primary);
-      box-shadow: 0 4px 12px rgba(var(--brand-primary-rgb), 0.25);
+    }
+  }
 
-      i {
-        color: #fff;
-      }
+  &.selected {
+    border: 2px solid var(--brand-primary);
+    background: var(--brand-primary-light, #f0fdfa);
+    box-shadow: 0 4px 16px rgba(15, 118, 110, 0.12);
+
+    .report-type-icon {
+      background: var(--brand-primary);
+      color: #ffffff;
+      border-color: var(--brand-primary);
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
     }
 
-    i {
-      font-size: 1.25rem;
-      width: 20px;
-      height: 20px;
+    .report-type-label {
+      color: var(--brand-primary);
+      font-weight: 600;
+    }
+
+    .report-type-desc {
+      color: var(--text-secondary, #475569);
     }
   }
 }
 
-/* ================================
-   FILTER CARD
-   ================================ */
+.report-type-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--oh-gray-100, #f1f5f9);
+  color: var(--brand-primary, #0f766e);
+  border: 1px solid var(--oh-gray-200, #e2e8f0);
+  font-size: 18px;
+  transition: all 0.2s ease;
+}
 
-.filter-card {
-  .mat-mdc-card-content {
-    padding: 20px !important;
+.report-type-label {
+  color: var(--text-color, #1e293b);
+  transition: color 0.15s ease;
+}
+
+.report-type-desc {
+  color: var(--text-secondary, #64748b);
+  line-height: 1.45;
+}
+
+mat-card.case-card {
+  ::ng-deep .mat-mdc-card-content {
+    padding: 0 !important;
+  }
+}
+
+.report-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 24px -24px -24px -24px !important;
+  padding: 20px 24px 24px 24px !important;
+  border-top: 1px solid var(--card-border, #e2e8f0);
+
+  @media (max-width: 768px) {
+    margin: 16px -12px -12px -12px !important;
+    padding: 16px 12px 12px 12px !important;
+  }
+}
+
+.report-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &.report-action-group {
+    margin-left: auto;
+  }
+}
+
+.report-field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-color, #1e293b);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.report-date-field {
+  width: 200px;
+  margin-bottom: 0;
+
+  ::ng-deep .mat-mdc-text-field-wrapper {
+    height: 44px !important;
+    background: var(--input-bg, #ffffff) !important;
+    align-items: center !important;
+    border-radius: 8px !important;
   }
 
-  mat-form-field {
-    .mat-mdc-form-field-wrapper {
-      padding-bottom: 0;
+  ::ng-deep .mat-mdc-form-field-flex {
+    height: 44px !important;
+    align-items: center !important;
+  }
+
+  ::ng-deep .mat-mdc-form-field-infix {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    min-height: 44px !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    display: none !important;
+  }
+}
+
+.report-format-toggle {
+  width: 200px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--card-border, #e2e8f0);
+  background: var(--card-background, #ffffff);
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+
+  --mat-minimal-pseudo-checkbox-selected-checkmark-color: #ffffff;
+  --mat-full-pseudo-checkbox-selected-icon-color: #ffffff;
+
+  ::ng-deep .mat-button-toggle {
+    flex: 1;
+    height: 100%;
+    border: none !important;
+
+    button {
+      height: 100% !important;
+      width: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
     }
   }
 
-  .filter-btn {
-    height: 42px;
-    /* Standard Material outline height is approx 56px, 52px aligns better with the input flex */
-    border-radius: 8px !important;
-    font-weight: 600;
-    // padding: 0 22px;
-    display: flex;
+  ::ng-deep .mat-button-toggle-label-content {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.9rem;
-    margin-bottom: 23px;
-    /* Fine-tune vertical alignment with inputs */
+    gap: 6px;
+    height: 100%;
+    line-height: 1;
+    padding: 0 12px;
+  }
 
-    &.apply-btn {
-      background: var(--brand-primary);
-      color: #fff;
+  .bi-file-earmark-excel,
+  .bi-file-earmark-pdf {
+    color: var(--brand-primary);
+  }
 
-      &:hover {
-        background: var(--brand-primary-dark);
-      }
+  ::ng-deep .format-toggle-excel.mat-button-toggle-checked,
+  ::ng-deep .format-toggle-pdf.mat-button-toggle-checked,
+  ::ng-deep .mat-button-toggle-checked {
+    background: var(--brand-primary) !important;
+
+    .mat-button-toggle-label-content,
+    .bi-file-earmark-excel,
+    .bi-file-earmark-pdf,
+    .bi,
+    i {
+      color: #ffffff !important;
     }
 
-    &.reset-btn {
-      border-color: var(--card-border);
-      color: var(--text-color);
+    .mat-pseudo-checkbox,
+    .mat-pseudo-checkbox-minimal,
+    .mat-pseudo-checkbox-checked,
+    .mat-pseudo-checkbox-full {
+      color: #ffffff !important;
 
-      &:hover {
-        background: var(--surface-hover);
-        border-color: var(--text-muted);
+      &::after {
+        border-color: #ffffff !important;
+      }
+
+      svg,
+      svg path,
+      path {
+        fill: #ffffff !important;
+        stroke: #ffffff !important;
+        color: #ffffff !important;
       }
     }
   }
 }
+
+.report-generate-btn {
+  height: 44px;
+  border-radius: 8px;
+  padding: 0 20px;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 
 /* ================================
    LOADING OVERLAY

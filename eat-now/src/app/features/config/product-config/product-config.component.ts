@@ -29,6 +29,8 @@ export class ProductConfigComponent implements OnInit {
     @ViewChild('menuItemImageInput') menuItemImageInput!: ElementRef<HTMLInputElement>;
     @ViewChild('mealConfigTemplate') mealConfigTemplate!: any;
     mealConfigDialogRef: any = null;
+    @ViewChild('quickAddTemplate') quickAddTemplate!: any;
+    quickAddDialogRef: any = null;
 
     // ─── UI state ─────────────────────────────────────────────────────────────
     activeSection = 'rooms';
@@ -255,11 +257,50 @@ export class ProductConfigComponent implements OnInit {
         this.menuImageFile = undefined;
         if (this.menuItemImageInput) this.menuItemImageInput.nativeElement.value = '';
         this.showForm = false;
+        this.closeQuickAddDialog();
+        // resetForm() is called directly from the Cancel/close buttons inside the
+        // popup (a portaled <ng-template>, not this component's own top-level view),
+        // so with OnPush change detection the "Add" button's *ngIf="!showForm" can
+        // silently miss the update unless we force a check here.
+        this.cdr.markForCheck();
+    }
+
+    // ─── Quick Add popup (matches the tenant-onboarding style slide-in dialog) ──
+
+    private openQuickAddDialog(): void {
+        if (this.quickAddDialogRef || this.selectedSubItem === 'beds-management') return;
+        this.quickAddDialogRef = this.dialog.open(this.quickAddTemplate, {
+            width: '480px',
+            maxWidth: '100vw',
+            height: '100vh',
+            position: { right: '0', top: '0' },
+            panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+            backdropClass: 'cdk-overlay-dark-backdrop',
+            hasBackdrop: true,
+            disableClose: false,
+            autoFocus: false
+        });
+        this.quickAddDialogRef.afterClosed().subscribe(() => {
+            this.quickAddDialogRef = null;
+            if (this.showForm) {
+                this.resetForm();
+            }
+        });
+    }
+
+    private closeQuickAddDialog(): void {
+        if (this.quickAddDialogRef) {
+            const ref = this.quickAddDialogRef;
+            this.quickAddDialogRef = null;
+            ref.close();
+        }
     }
 
     toggleForm(show: boolean): void {
         this.showForm = show;
-        if (!show) {
+        if (show) {
+            this.openQuickAddDialog();
+        } else {
             this.resetForm();
         }
         this.cdr.markForCheck();
@@ -599,6 +640,7 @@ export class ProductConfigComponent implements OnInit {
         this.isEditMode = true;
         this.editingId = item.id;
         this.showForm = true;
+        this.openQuickAddDialog();
         if (this.selectedSubItem === 'room-management') {
             this.quickAddForm.patchValue({ roomNumber: item.roomNumber, floor: item.floorId, type: item.roomTypeId, beds: item.beds, monthlyRent: item.monthlyRent, securityDeposit: item.securityDeposit, status: item.status, amenities: item.amenityIds || [], description: item.description, wifiSSID: item.wifiSSID || '', wifiPassword: item.wifiPassword || '', wifiZoneId: item.wifiZoneId || '' });
         } else if (this.selectedSubItem === 'meal-type-management') {

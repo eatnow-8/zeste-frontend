@@ -299,15 +299,15 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
 
   /* -------------------  Quick create form  ------------------- */
 
+  // SMS and WhatsApp checkboxes are hidden until those channels are supported,
+  // so "All" only spans the channels actually shown: Push and Email.
   get allChannelsSelected(): boolean {
-    return this.quickChannels.push && this.quickChannels.email &&
-      this.quickChannels.sms && this.quickChannels.whatsapp;
+    return this.quickChannels.push && this.quickChannels.email;
   }
 
   get someChannelsSelected(): boolean {
-    const count = [this.quickChannels.push, this.quickChannels.email,
-    this.quickChannels.sms, this.quickChannels.whatsapp].filter(Boolean).length;
-    return count > 0 && count < 4;
+    const count = [this.quickChannels.push, this.quickChannels.email].filter(Boolean).length;
+    return count > 0 && count < 2;
   }
 
   get isQuickFormValid(): boolean {
@@ -320,7 +320,7 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
 
   toggleAllChannels(): void {
     const val = !this.allChannelsSelected;
-    this.quickChannels = { push: val, email: val, sms: val, whatsapp: val };
+    this.quickChannels = { ...this.quickChannels, push: val, email: val };
   }
 
   onSendNow(): void {

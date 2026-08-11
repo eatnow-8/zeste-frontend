@@ -183,8 +183,7 @@
     <div class="management-view" *ngIf="selectedSubItem">
         <div class="row g-4">
             <!-- Left Side: Table & Summary -->
-            <div [class.col-lg-8]="showForm && selectedSubItem !== 'beds-management'"
-                [class.col-lg-12]="!showForm || selectedSubItem === 'beds-management'">
+            <div class="col-lg-12">
                 <!-- Summary Cards -->
                 <div class="row g-4 mb-4">
                     <div class="col-md-6 col-lg-3">
@@ -680,20 +679,23 @@
                 </div>
             </ng-template>
 
-            <!-- Right Side: Quick Add Form -->
-            <div class="col-lg-4" *ngIf="showForm && selectedSubItem !== 'beds-management'">
-                <mat-card class="quick-add-card" appearance="outlined">
-                    <mat-card-content class="p-4">
-                        <div class="d-flex align-items-center gap-3 mb-1">
-                            <h2 class="f-20-b mb-0">{{ isEditMode ? 'Edit ' : 'Quick Add ' }}{{currentSubItemLabel}}
-                            </h2>
+            <!-- Quick Add Form: rendered as a slide-in popup dialog, same as the tenant onboarding popup -->
+            <ng-template #quickAddTemplate>
+                <div class="modal-slide-in quick-add-card">
+                    <div class="modal-header d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="f-18-m mb-0">{{ isEditMode ? 'Edit ' : 'Add ' }}{{currentSubItemLabel}}</p>
+                            <small class="text-muted">
+                                {{ isEditMode ? 'Modify' : 'Add a new record to' }} {{currentSubItemLabel}} master instantly.
+                            </small>
                         </div>
+                        <button type="button" (click)="resetForm()" class="dialog-close-btn">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
 
-                        <form [formGroup]="quickAddForm" (ngSubmit)="onSave()" class="form-wrapper">
-                            <p class="f-12-r text-muted mb-4">
-                                {{ isEditMode ? 'Modify' : 'Add a new record to' }}
-                                <strong>{{currentSubItemLabel}}</strong> master instantly.
-                            </p>
+                    <div class="modal-body">
+                        <form [formGroup]="quickAddForm" class="form-wrapper">
 
                             <!-- Generic Fields -->
                             <div *ngIf="selectedSubItem !== 'room-management' && selectedSubItem !== 'beds-management'">
@@ -1022,29 +1024,30 @@
                                 </div> -->
                             </div>
 
-                            <div class="d-flex gap-2">
-                                <button mat-flat-button color="primary" type="submit"
-                                    [disabled]="selectedSubItem === 'meal-type-management' ? !isMenuItemFormValid : quickAddForm.invalid"
-                                    class="flex-grow-1 py-2 f-14-m" style="height: 48px; border-radius: 4px;">
-                                    <mat-icon class="me-1">{{ isEditMode ? 'check' : 'add' }}</mat-icon>
-                                    {{ isEditMode ? 'Update ' + currentSubItemLabel : 'Save ' + currentSubItemLabel }}
-                                </button>
-                                <button mat-stroked-button color="warn" type="button"
-                                    (click)="resetForm()" class="py-2 f-14-m" style="height: 48px; border-radius: 4px;">
-                                    Cancel
-                                </button>
-                            </div>
                         </form>
 
-                        <div class="mt-4 p-3 info-box d-flex align-items-start">
-                            <mat-icon class="me-2">info</mat-icon>
+                        <div class="mt-4 info-box">
+                            <div class="info-box-icon">
+                                <mat-icon>info</mat-icon>
+                            </div>
                             <div>
-                                <p class="f-12-b mb-1 info-box-title">{{currentSubItemLabel}} Info</p>
-                                <p class="f-12-r mb-0 info-box-subtitle">Ensure data is accurate for billing and reporting.</p>
+                                <p class="info-box-title">{{currentSubItemLabel}} Info</p>
+                                <p class="info-box-subtitle">Ensure data is accurate for billing and reporting.</p>
                             </div>
                         </div>
-                    </mat-card-content>
-                </mat-card>
-            </div>
+                    </div>
+
+                    <div class="modal-footer d-flex justify-content-end gap-2">
+                        <button type="button" class="btn-cancel" (click)="resetForm()">
+                            Cancel
+                        </button>
+                        <button type="button" class="btn-save" (click)="onSave()"
+                            [disabled]="selectedSubItem === 'meal-type-management' ? !isMenuItemFormValid : quickAddForm.invalid">
+                            <i class="bi" [ngClass]="isEditMode ? 'bi-check2' : 'bi-plus-lg'"></i>
+                            {{ isEditMode ? 'Update ' + currentSubItemLabel : 'Save ' + currentSubItemLabel }}
+                        </button>
+                    </div>
+                </div>
+            </ng-template>
         </div>
     </div>

@@ -55,6 +55,8 @@ const routes: Routes = [
     data: { breadcrumb: 'Finance' }
   },
 
+  { path: 'reports', loadComponent: () => import('./reports/reports.component').then(m => m.ReportsComponent), data: { breadcrumb: 'Reports' } },
+
   { path: 'branch-onboarding', loadComponent: () => import('./branch-onboarding/branch-onboarding.component').then(m => m.BranchOnboardingComponent), data: { breadcrumb: 'Branch Onboarding' } },
   { path: 'branches-management', loadComponent: () => import('./branches-management/branches-management.component').then(m => m.BranchesManagementComponent), data: { breadcrumb: 'Branches Management' } },
   { path: 'user-profile', component: UserProfileComponent, data: { breadcrumb: 'User Profile' } },
