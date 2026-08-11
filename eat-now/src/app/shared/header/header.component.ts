@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, EMPTY } from 'rxjs';
-import { takeUntil, switchMap, map } from 'rxjs/operators';
+import { takeUntil, switchMap, map, filter } from 'rxjs/operators';
 import { ThemeService } from '../services/theme.service';
 import { LayoutService } from '../services/layout.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -21,7 +21,9 @@ import { NotificationService } from '../services/notification.service';
 import { Notification as AppNotification } from '../models/notification.model';
 import { PreferenceService, PreferenceType, PreferenceConfig } from '../../common-library/services/preference.service';
 import { BranchService } from '../../common-library/services/branch.service';
+import { FileService } from '../services/file.service';
 import { ConfirmService } from '../services/confirm.service';
+import { NavigationEnd } from '@angular/router';
 
 
 @Component({
@@ -67,6 +69,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     private notificationService: NotificationService,
     private preferenceService: PreferenceService,
     private branchService: BranchService,
+    private fileService: FileService,
     private confirmService: ConfirmService,
     private readonly cdr: ChangeDetectorRef
   ) {
@@ -90,53 +93,29 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToLayoutChanges();
     this.initializePreference();
     this.loadBranchDetails();
+
+    this.router.events
+      .pipe(
+        filter(e => e instanceof NavigationEnd),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeUser();
+        this.cdr.markForCheck();
+      });
+  }
+
+  @HostListener('window:profileUpdated')
+  @HostListener('window:storage')
+  onProfileUpdated(): void {
+    this.initializeUser();
+    this.cdr.markForCheck();
   }
 
   /**
    * Fetch full user details from the UAM inquiry API
    */
   private fetchUserDetails(): void {
-    // API changed to require ID for inquiry, but we only have username here.
-    // Disabling comprehensive user details fetch for now.
-    /*
-    const username = this.loginService.getUsername();
-    if (username) {
-      this.uamService.inquiryUser(username).subscribe({
-        next: (res) => {
-          if (res.success && res.data && res.data.content && res.data.content.length > 0) {
-            // Robustly find the user that matches the current username
-            const matchingUser = res.data.content.find(u =>
-              u.username.toLowerCase() === username.toLowerCase() ||
-              u.email?.toLowerCase() === username.toLowerCase()
-            );
-
-            if (matchingUser) {
-              const rawData = matchingUser as any;
-              // Prioritize Full Name or First + Last Name if they exist in the response
-              if (rawData.fullName) {
-                this.userName = rawData.fullName;
-              } else if (rawData.firstName || rawData.lastName) {
-                this.userName = `${rawData.firstName || ''} ${rawData.lastName || ''}`.trim();
-              } else {
-                // Fallback to formatted username
-                this.userName = this.formatUserName(matchingUser.username);
-              }
-
-              this.userEmail = matchingUser.email;
-              this.userRole = matchingUser.roleNames && matchingUser.roleNames.length > 0
-                ? matchingUser.roleNames[0]
-                : this.userRole;
-            } else {
-              console.warn(`User ${username} not found in inquiry results. Falling back to session data.`);
-            }
-          }
-        },
-        error: (err) => {
-          console.error('Error fetching user details in header:', err);
-        }
-      });
-    }
-    */
   }
 
   ngAfterViewInit(): void {
@@ -167,12 +146,38 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     if (session) {
       this.userName = this.formatUserName(session.username);
       this.userRole = session.roles.length > 0 ? session.roles[0] : 'User';
-      this.userEmail = session.username; // Assuming username is email or similar
+      this.userEmail = session.username;
     } else {
-      // Fallback or secondary check
       this.loggedInUser = sessionStorage.getItem('loggedInUser') || '';
       if (this.loggedInUser) {
         this.userName = this.formatUserName(this.loggedInUser);
+      }
+    }
+
+    const savedProfile = localStorage.getItem('zeste_user_profile');
+    if (savedProfile) {
+      try {
+        const parsed = JSON.parse(savedProfile);
+        if (parsed.name) this.userName = parsed.name;
+        if (parsed.email) this.userEmail = parsed.email;
+      } catch (e) {}
+    }
+
+    const storedAvatar = localStorage.getItem('zeste_user_profile_avatar');
+    if (storedAvatar) {
+      this.userAvatar = storedAvatar;
+    } else {
+      const savedFileName = localStorage.getItem('zeste_avatar_file_name');
+      if (savedFileName) {
+        this.fileService.downloadFile(savedFileName).subscribe({
+          next: (downloadRes: any) => {
+            if (downloadRes?.success && downloadRes.data?.content) {
+              this.userAvatar = `data:image/png;base64,${downloadRes.data.content}`;
+              localStorage.setItem('zeste_user_profile_avatar', this.userAvatar);
+              this.cdr.markForCheck();
+            }
+          }
+        });
       }
     }
   }

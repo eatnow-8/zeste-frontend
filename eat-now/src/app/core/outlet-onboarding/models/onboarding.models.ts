@@ -76,6 +76,7 @@ export interface ClientOnboardingResponseData {
     termsAndConditionsAccepted?: boolean;
     parentClientId?: string | null;
     childClientId?: string | null;
+    doYouHaveBranch?: boolean;
     active?: boolean;
     createdAt?: string;
     createdBy?: string;

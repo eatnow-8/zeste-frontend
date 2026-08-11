@@ -56,10 +56,11 @@ export class PreferenceService {
         const hasClientId = !!clientId;
         const hasChildId = !!childId;
 
-        // Implementation of requested logic:
+        const storedDoYouHaveBranch = sessionStorage.getItem('zeste_do_you_have_branch');
+        const doYouHaveBranch = storedDoYouHaveBranch !== null ? storedDoYouHaveBranch === 'true' : true;
 
-        // 1. SUPER_ADMIN + clientId + NO childId → Show dropdown (ALL/YOURS)
-        if (isSuperAdmin && hasClientId && !hasChildId) {
+        // 1. SUPER_ADMIN + clientId + NO childId + doYouHaveBranch === true → Show dropdown (ALL/YOURS)
+        if (isSuperAdmin && hasClientId && !hasChildId && doYouHaveBranch) {
             const savedPreference = this.getSavedPreference(true, true, false);
             return {
                 preferenceValue: savedPreference,
@@ -69,27 +70,7 @@ export class PreferenceService {
             };
         }
 
-        // 2. SUPER_ADMIN + clientId + HAS childId → Send YOURS (no dropdown)
-        if (isSuperAdmin && hasClientId && hasChildId) {
-            return {
-                preferenceValue: PreferenceType.YOURS,
-                showDropdown: false,
-                hasBranches: false,
-                isParent: false
-            };
-        }
-
-        // 3. Any other role + clientId + NO childId → Send YOURS
-        if (!isSuperAdmin && hasClientId && !hasChildId) {
-            return {
-                preferenceValue: PreferenceType.YOURS,
-                showDropdown: false,
-                hasBranches: false,
-                isParent: false
-            };
-        }
-
-        // Default fallback: YOURS with no dropdown
+        // 2. Otherwise (including when doYouHaveBranch is false) → Send YOURS (no dropdown, no branches)
         return {
             preferenceValue: PreferenceType.YOURS,
             showDropdown: false,
@@ -147,12 +128,17 @@ export class PreferenceService {
      */
     clearPreference(): void {
         sessionStorage.removeItem(this.PREFERENCE_KEY);
+        sessionStorage.removeItem('zeste_do_you_have_branch');
     }
 
     /**
      * Check if user is a parent account (has branches)
      */
     isParentAccount(): boolean {
+        const stored = sessionStorage.getItem('zeste_do_you_have_branch');
+        if (stored !== null) {
+            return stored === 'true';
+        }
         const config = this.getPreferenceConfig();
         return config.isParent;
     }
@@ -161,6 +147,10 @@ export class PreferenceService {
      * Check if user has branches/child hostels
      */
     hasBranches(): boolean {
+        const stored = sessionStorage.getItem('zeste_do_you_have_branch');
+        if (stored !== null) {
+            return stored === 'true';
+        }
         const config = this.getPreferenceConfig();
         return config.hasBranches;
     }

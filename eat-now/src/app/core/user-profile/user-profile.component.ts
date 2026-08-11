@@ -53,7 +53,9 @@ export class UserProfileComponent implements OnInit {
     hideConfirm = true;
 
     isUploadingAvatar = false;
-    /** Server-side file path returned by the upload API; not yet persisted to the user record (no update-profile API wired). */
+    isSavingProfile = false;
+    selectedAvatarFile: File | null = null;
+    /** Server-side file path returned by the upload API */
     avatarFileName = '';
 
     constructor(
@@ -66,7 +68,7 @@ export class UserProfileComponent implements OnInit {
     ) {
         this.profileForm = this.fb.group({
             name: [this.user.name, Validators.required],
-            email: [this.user.email, [Validators.required, Validators.email]],
+            email: [this.user.email, [Validators.required]],
             mobile: [this.user.mobile, Validators.required],
             role: [{ value: this.user.role, disabled: true }, Validators.required]
         });
@@ -90,58 +92,76 @@ export class UserProfileComponent implements OnInit {
     }
 
     /**
-     * Fetch user details from UAM Inquiry API
+     * Fetch user details and restore saved profile photo via download API / localStorage
      */
     loadUserDetails(): void {
-        /*
-        const username = this.loginService.getUsername();
-        if (username) {
-            this.isLoading = true;
-            this.uamService.inquiryUser(username).subscribe({
-                next: (res) => {
-                    this.isLoading = false;
-                    if (res.success && res.data && res.data.content && res.data.content.length > 0) {
-                        // Find the exact user in the response
-                        const matchingUser = res.data.content.find(u =>
-                            u.username.toLowerCase() === username.toLowerCase() ||
-                            u.email?.toLowerCase() === username.toLowerCase()
-                        );
+        const session = this.loginService.getUserSession();
+        if (session) {
+            this.user.name = this.formatUserName(session.username);
+            this.user.email = session.username;
+            this.user.role = session.roles && session.roles.length > 0 ? session.roles[0] : 'User';
+        }
 
-                        if (matchingUser) {
-                            const rawData = matchingUser as any;
-                            this.user = {
-                                name: rawData.fullName || (rawData.firstName ? `${rawData.firstName} ${rawData.lastName || ''}`.trim() : matchingUser.username),
-                                email: matchingUser.email,
-                                mobile: rawData.mobile || this.user.mobile,
-                                role: matchingUser.roleNames && matchingUser.roleNames.length > 0 ? matchingUser.roleNames[0] : 'User',
-                                status: matchingUser.active ? 'Active' : 'Inactive',
-                                avatar: ''
-                            };
+        const savedProfile = localStorage.getItem('zeste_user_profile');
+        if (savedProfile) {
+            try {
+                const parsed = JSON.parse(savedProfile);
+                this.user = { ...this.user, ...parsed };
+            } catch (e) {
+                console.error('Error parsing saved profile', e);
+            }
+        }
 
-                            this.profileForm.patchValue({
-                                name: this.user.name,
-                                email: this.user.email,
-                                role: this.user.role
-                            });
-                        }
+        this.profileForm.patchValue({
+            name: this.user.name,
+            email: this.user.email,
+            mobile: this.user.mobile,
+            role: this.user.role
+        });
+
+        const savedFileName = localStorage.getItem('zeste_avatar_file_name');
+        if (savedFileName) {
+            this.avatarFileName = savedFileName;
+            this.fileService.downloadFile(savedFileName).subscribe({
+                next: (downloadRes: any) => {
+                    if (downloadRes?.success && downloadRes.data?.content) {
+                        const base64 = `data:image/png;base64,${downloadRes.data.content}`;
+                        this.user = { ...this.user, avatar: base64 };
+                        localStorage.setItem('zeste_user_profile_avatar', base64);
+                        this.cdr.markForCheck();
                     }
                 },
-                error: (err) => {
-                    this.isLoading = false;
-                    console.error('Error loading profile:', err);
-                    this.apiService.openSnackBar('Failed to load user details', 'ERROR');
+                error: () => {
+                    const storedAvatar = localStorage.getItem('zeste_user_profile_avatar');
+                    if (storedAvatar) {
+                        this.user = { ...this.user, avatar: storedAvatar };
+                        this.cdr.markForCheck();
+                    }
                 }
             });
+        } else {
+            const storedAvatar = localStorage.getItem('zeste_user_profile_avatar');
+            if (storedAvatar) {
+                this.user = { ...this.user, avatar: storedAvatar };
+            }
         }
-        */
-        console.warn('User profile loading disabled pending API update to use ID instead of username');
+    }
+
+    private formatUserName(email: string): string {
+        if (!email) return '';
+        const namePart = email.split('@')[0];
+        return namePart
+            .replace(/[._]/g, ' ')
+            .split(' ')
+            .map((w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+            .join(' ');
     }
 
     setActiveTab(tab: 'general' | 'security' | 'notifications'): void {
         this.activeTab = tab;
     }
 
-    async onAvatarSelected(event: Event): Promise<void> {
+    onAvatarSelected(event: Event): void {
         const input = event.target as HTMLInputElement;
         const file = input.files?.[0];
         if (!file) return;
@@ -157,29 +177,19 @@ export class UserProfileComponent implements OnInit {
             return;
         }
 
-        this.isUploadingAvatar = true;
-        this.cdr.markForCheck();
+        this.selectedAvatarFile = file;
 
-        try {
-            const uploadRes: any = await firstValueFrom(this.fileService.uploadFiles([file]));
-            if (uploadRes?.success && uploadRes.data?.length > 0) {
-                this.avatarFileName = uploadRes.data[0];
-
-                const downloadRes: any = await firstValueFrom(this.fileService.downloadFile(this.avatarFileName));
-                if (downloadRes?.success && downloadRes.data?.content) {
-                    this.user = { ...this.user, avatar: `data:image/png;base64,${downloadRes.data.content}` };
-                }
-                this.apiService.openSnackBar('Profile photo updated.', 'SUCCESS');
-            } else {
-                this.apiService.openSnackBar('Failed to upload photo.', 'ERROR');
+        // Preview selected image locally without calling upload API
+        const reader = new FileReader();
+        reader.onload = (e: ProgressEvent<FileReader>) => {
+            if (e.target?.result) {
+                this.user = { ...this.user, avatar: e.target.result as string };
+                this.profileForm.markAsDirty();
+                this.cdr.markForCheck();
             }
-        } catch {
-            this.apiService.openSnackBar('Failed to upload photo.', 'ERROR');
-        } finally {
-            this.isUploadingAvatar = false;
-            input.value = '';
-            this.cdr.markForCheck();
-        }
+        };
+        reader.readAsDataURL(file);
+        input.value = '';
     }
 
     passwordMatchValidator(g: FormGroup) {
@@ -187,10 +197,59 @@ export class UserProfileComponent implements OnInit {
             ? null : { 'mismatch': true };
     }
 
-    onSaveProfile(): void {
-        if (this.profileForm.valid) {
-            console.log('Profile saved:', this.profileForm.value);
-            this.apiService.openSnackBar('Profile details saved locally', 'SUCCESS');
+    async onSaveProfile(): Promise<void> {
+        if (this.profileForm.invalid) return;
+
+        this.isSavingProfile = true;
+        this.cdr.markForCheck();
+
+        try {
+            // Upload photo API only when Save Changes is clicked
+            if (this.selectedAvatarFile) {
+                const uploadRes: any = await firstValueFrom(this.fileService.uploadFiles([this.selectedAvatarFile]));
+                if (uploadRes?.success && uploadRes.data?.length > 0) {
+                    this.avatarFileName = uploadRes.data[0];
+                    localStorage.setItem('zeste_avatar_file_name', this.avatarFileName);
+
+                    const downloadRes: any = await firstValueFrom(this.fileService.downloadFile(this.avatarFileName));
+                    if (downloadRes?.success && downloadRes.data?.content) {
+                        const base64 = `data:image/png;base64,${downloadRes.data.content}`;
+                        this.user = { ...this.user, avatar: base64 };
+                        localStorage.setItem('zeste_user_profile_avatar', base64);
+                    }
+                }
+                this.selectedAvatarFile = null;
+            }
+
+            const formVal = this.profileForm.getRawValue();
+            this.user.name = formVal.name;
+            this.user.email = formVal.email;
+            this.user.mobile = formVal.mobile;
+
+            localStorage.setItem('zeste_user_profile', JSON.stringify({
+                name: this.user.name,
+                email: this.user.email,
+                mobile: this.user.mobile,
+                role: this.user.role,
+                status: this.user.status
+            }));
+
+            if (this.user.avatar) {
+                localStorage.setItem('zeste_user_profile_avatar', this.user.avatar);
+            }
+            if (this.avatarFileName) {
+                localStorage.setItem('zeste_avatar_file_name', this.avatarFileName);
+            }
+
+            this.profileForm.markAsPristine();
+            this.apiService.openSnackBar('Profile details and photo saved successfully', 'SUCCESS');
+            window.dispatchEvent(new Event('profileUpdated'));
+        } catch (err: any) {
+            console.error('Error saving profile:', err);
+            this.apiService.openSnackBar('Failed to save profile changes.', 'ERROR');
+        } finally {
+            this.isSavingProfile = false;
+            this.cdr.markForCheck();
         }
     }
 

@@ -14,6 +14,7 @@ import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { LoginService } from '../../auth/login.service';
 import { PreferenceService } from '../../common-library/services/preference.service';
+import { ClientOnboardingService } from '../../core/outlet-onboarding/services/client-onboarding.service';
 
 interface MenuChildItem {
   title: string;
@@ -168,26 +169,51 @@ export class SidenavComponent implements OnInit, OnDestroy {
     private router: Router,
     private loginService: LoginService,
     private preferenceService: PreferenceService,
+    private onboardingService: ClientOnboardingService,
     private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
     this.checkScreenSize();
-    this.calculateVisibleMenu();
+    this.fetchBranchPermissionAndCalculateMenu();
     this.updateActiveMenu(this.router.url);
     this.subscribeToRouterEvents();
 
     this.loginService.authState$
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
-        this.calculateVisibleMenu();
+        this.fetchBranchPermissionAndCalculateMenu();
         this.cdr.markForCheck();
       });
   }
 
-  private calculateVisibleMenu(): void {
+  private fetchBranchPermissionAndCalculateMenu(): void {
+    this.calculateVisibleMenu();
+
+    this.onboardingService.getMyOnboarding()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res) => {
+          if (res.success && res.data && res.data.records && res.data.records.length > 0) {
+            const myOnboarding = res.data.records[0];
+            const hasBranch = !!myOnboarding.doYouHaveBranch;
+            sessionStorage.setItem('zeste_do_you_have_branch', hasBranch ? 'true' : 'false');
+            this.calculateVisibleMenu(hasBranch);
+            this.cdr.markForCheck();
+          }
+        },
+        error: (err) => {
+          console.warn('Error fetching onboarding status for sidenav:', err);
+        }
+      });
+  }
+
+  private calculateVisibleMenu(hasBranchesOverride?: boolean): void {
     const userRoles = this.loginService.getUserRoles().map(r => r.replace('ROLE_', '').toUpperCase());
-    const hasBranches = this.preferenceService.isParentAccount();
+    const storedVal = sessionStorage.getItem('zeste_do_you_have_branch');
+    const hasBranches = hasBranchesOverride !== undefined 
+      ? hasBranchesOverride 
+      : (storedVal !== null ? storedVal === 'true' : this.preferenceService.isParentAccount());
 
     this.visibleSections = this.menuSections.map(section => {
       const filteredItems = section.items.map(item => ({ ...item })).filter(item => {

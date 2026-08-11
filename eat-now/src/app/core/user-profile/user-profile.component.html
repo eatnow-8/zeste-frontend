@@ -91,7 +91,8 @@
                             <!-- Use common button classes from styles.scss -->
                             <button class="btn btn-cancel" type="button">Cancel</button>
                             <button class="btn btn-primary px-4" (click)="onSaveProfile()"
-                                [disabled]="profileForm.invalid">
+                                [disabled]="profileForm.invalid || isSavingProfile">
+                                <i class="bi bi-arrow-repeat spin me-1" *ngIf="isSavingProfile"></i>
                                 Save Changes
                             </button>
                         </div>

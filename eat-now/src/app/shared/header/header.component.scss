@@ -423,6 +423,14 @@ $border-color: var(--card-border);
   font-weight: 600 !important;
   font-size: 15px !important;
   border: none !important;
+  overflow: hidden !important;
+
+  .avatar-img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 50% !important;
+  }
 
   span {
     line-height: 1 !important;
