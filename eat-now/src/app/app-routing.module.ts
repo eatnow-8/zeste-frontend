@@ -23,7 +23,7 @@ const routes: Routes = [
     component: HomeComponent,
     canActivate: [authGuard],
     title: 'Home',
-    data: { breadcrumb: 'Home' }
+    data: { breadcrumb: 'Dashboard' }
   },
   {
     path: 'core',
@@ -38,6 +38,7 @@ const routes: Routes = [
       { path: 'system-config', component: SystemConfigComponent, data: { breadcrumb: 'System' } },
       { path: 'product-config', component: ProductConfigComponent, data: { breadcrumb: 'Product' } },
       { path: 'payment-config', component: PaymentConfigComponent, data: { breadcrumb: 'Payments' } },
+      { path: '', redirectTo: 'product-config', pathMatch: 'full' }
     ]
   },
   {

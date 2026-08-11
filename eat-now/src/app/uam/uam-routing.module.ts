@@ -10,7 +10,8 @@ const routes: Routes = [
   { path: 'roles', component: RolesComponent, data: { breadcrumb: 'Roles' } },
   { path: 'users', component: UsersComponent, data: { breadcrumb: 'Users' } },
   { path: 'role-details', component: RoleDetailsComponent, data: { breadcrumb: 'Role Details' } },
-    { path: 'user-details', component: UserDetailsComponent, data: { breadcrumb: 'User Details' } },
+  { path: 'user-details', component: UserDetailsComponent, data: { breadcrumb: 'User Details' } },
+  { path: '', redirectTo: 'roles', pathMatch: 'full' }
 ];
 
 @NgModule({

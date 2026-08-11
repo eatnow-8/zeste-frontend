@@ -1,30 +1,8 @@
 // ===== Variables =====
 $header-height: 64px;
 $header-height-mobile: 56px;
-$breadcrumb-height: 56px; // Increased height for better proportions
-$breadcrumb-height-mobile: 48px;
-
-$text-primary: var(--text-color);
-$text-secondary: var(--text-secondary);
-$text-muted: var(--text-muted);
-$primary-color: var(--brand-primary);
-$border-color: var(--header-border);
-
-// ===== Breakpoints =====
-$mobile-breakpoint: 768px;
-$tablet-breakpoint: 1024px;
-
-@mixin mobile {
-  @media (max-width: #{$mobile-breakpoint - 1px}) {
-    @content;
-  }
-}
-
-@mixin tablet {
-  @media (min-width: $mobile-breakpoint) and (max-width: #{$tablet-breakpoint - 1px}) {
-    @content;
-  }
-}
+$breadcrumb-height: 52px;
+$breadcrumb-height-mobile: 44px;
 
 // ===== Breadcrumb Bar =====
 .breadcrumb-bar {
@@ -33,9 +11,9 @@ $tablet-breakpoint: 1024px;
   left: 260px; // Default sidenav width
   right: 0;
   height: $breadcrumb-height;
-  background: var(--card-background); // Force white background for premium look
-  border-bottom: 1px solid var(--card-border);
-  box-shadow: var(--shadow-sm); // Very subtle shadow
+  background: var(--card-background, #ffffff);
+  border-bottom: 1px solid var(--card-border, #e2e8f0);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   z-index: 998;
   display: flex;
   align-items: center;
@@ -43,24 +21,22 @@ $tablet-breakpoint: 1024px;
   transition: all 0.3s ease;
   margin: 0;
 
-  @include tablet {
+  @media (max-width: 1023px) {
     left: 240px;
     padding: 0 16px;
   }
 
-  @include mobile {
+  @media (max-width: 767px) {
     top: $header-height-mobile;
     left: 0;
     padding: 0 12px;
     height: $breadcrumb-height-mobile;
-    border-top: none;
-    box-shadow: none;
   }
 
   &.collapsed {
     left: 72px;
 
-    @include mobile {
+    @media (max-width: 767px) {
       left: 0;
     }
   }
@@ -71,6 +47,7 @@ $tablet-breakpoint: 1024px;
   align-items: center;
   justify-content: space-between;
   width: 100%;
+  height: 100%;
   gap: 16px;
 }
 
@@ -79,33 +56,7 @@ $tablet-breakpoint: 1024px;
   align-items: center;
   min-width: 0;
   flex: 1;
-}
-
-.breadcrumb-title {
-  font-size: 16px; // More balanced size
-  font-weight: 600; // Reduced from 700 to 600
-  color: var(--text-color); // Slate 800 (Softer than Deep Navy)
-  margin: 0;
-  padding-right: 16px;
-  white-space: nowrap;
-  letter-spacing: -0.015em;
-
-  @include mobile {
-    font-size: 16px;
-    padding-right: 12px;
-  }
-}
-
-.breadcrumb-separator-line {
-  width: 1px;
-  height: 24px;
-  background-color: var(--card-border); // Slate 200 (More visible separator)
-  margin-right: 16px;
-  flex-shrink: 0;
-
-  @include mobile {
-    display: none;
-  }
+  height: 100%;
 }
 
 .breadcrumb-list {
@@ -115,10 +66,10 @@ $tablet-breakpoint: 1024px;
   padding: 0;
   margin: 0;
   min-width: 0;
-  overflow: hidden;
+  height: 100%;
 
-  @include mobile {
-    display: none;
+  @media (max-width: 767px) {
+    font-size: 12px;
   }
 }
 
@@ -126,8 +77,9 @@ $tablet-breakpoint: 1024px;
   display: flex;
   align-items: center;
   white-space: nowrap;
+  height: 100%;
+  position: relative;
 
-  // Explicitly remove any injected content just in case
   &::before {
     display: none !important;
     content: none !important;
@@ -136,48 +88,73 @@ $tablet-breakpoint: 1024px;
 
 .breadcrumb-link {
   text-decoration: none;
-  color: var(--text-secondary); // Slate 600 (Darker Slate for better visibility)
-  font-size: 14.5px;
-  font-weight: 500; // Medium
-  transition: all 0.2s ease;
-  line-height: normal;
+  color: var(--text-secondary, #64748b);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
 
-  span {
-    &:hover {
-      color: var(--brand-primary);
-    }
+  span:hover {
+    color: var(--brand-primary, #0f766e);
   }
 }
 
 .breadcrumb-non-clickable {
-  color: var(--text-secondary);
-  font-size: 14.5px;
-  font-weight: 500;
-  line-height: normal;
+  color: var(--text-secondary, #64748b);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
   cursor: default;
   user-select: none;
 }
 
 .breadcrumb-current-item {
-  color: var(--text-color); // Slate 800 (Balanced with title)
-  font-size: 14.5px;
-  font-weight: 600; // Reduced from 700 to 600
-  line-height: normal;
+  position: relative;
+  color: var(--brand-primary, #0f766e);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 2px;
+
+  // Solid upward triangle arrow matching user's design image
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 7px solid var(--brand-primary, #0f766e);
+  }
 }
 
 .breadcrumb-chevron {
-  font-size: 15px; // Significant increase for "height"
-  font-weight: 200; // Light and elegant
-  color: var(--text-muted); // Slate 500 (More visible chevron)
-  margin: 0 10px; // Reduced spacing
+  font-size: 11px;
+  color: var(--text-muted, #94a3b8);
+  margin: 0 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   user-select: none;
-  line-height: normal;
-  transform: scaleY(1.4); // Specific vertical stretch as requested
-  position: relative;
 
+  i {
+    font-size: 11px;
+  }
 }
 
 .breadcrumb-actions {
@@ -186,7 +163,7 @@ $tablet-breakpoint: 1024px;
   gap: 12px;
   flex-shrink: 0;
 
-  @include mobile {
+  @media (max-width: 767px) {
     gap: 8px;
   }
 }

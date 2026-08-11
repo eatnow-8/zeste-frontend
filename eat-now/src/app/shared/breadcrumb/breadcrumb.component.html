@@ -1,12 +1,6 @@
 <nav class="breadcrumb-bar" aria-label="Breadcrumb" [class.collapsed]="sidebarCollapsed">
   <div class="breadcrumb-content">
     <div class="breadcrumb-left-side">
-      <!-- Current Page Title -->
-      <h2 class="breadcrumb-title">{{ currentPageTitle | cleanBreadcrumb }}</h2>
-
-      <!-- Vertical Separator line -->
-      <div class="breadcrumb-separator-line"></div>
-
       <!-- Breadcrumb List -->
       <ol class="breadcrumb-list" role="list">
         <li class="zeste-breadcrumb-item"
@@ -18,18 +12,20 @@
             <span>{{ bc.label | cleanBreadcrumb }}</span>
           </a>
 
-          <!-- Non-clickable (intermediate wrapper with no component) -->
+          <!-- Non-clickable intermediate -->
           <span *ngIf="!last && bc.clickable === false" class="breadcrumb-non-clickable">
             <span>{{ bc.label | cleanBreadcrumb }}</span>
           </span>
 
-          <!-- Current (last item) -->
+          <!-- Current Active Screen (last item) -->
           <span *ngIf="last" class="breadcrumb-current-item" aria-current="page">
             <span>{{ bc.label | cleanBreadcrumb }}</span>
           </span>
 
-          <!-- Separator (text based to avoid icon issues) -->
-          <span *ngIf="!last" class="breadcrumb-chevron">></span>
+          <!-- Separator Chevron -->
+          <span *ngIf="!last" class="breadcrumb-chevron">
+            <i class="bi bi-chevron-right"></i>
+          </span>
         </li>
       </ol>
     </div>

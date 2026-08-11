@@ -64,10 +64,10 @@ export class BreadcrumbService {
       }
     }
 
-    // Always prepend a Home link if not already starting with Home (Dashboard)
-    if (uniqueBreadcrumbs.length > 0 && uniqueBreadcrumbs[0].label !== 'Home') {
+    // Always prepend a Dashboard link if not already starting with Dashboard
+    if (uniqueBreadcrumbs.length > 0 && uniqueBreadcrumbs[0].label !== 'Dashboard') {
       uniqueBreadcrumbs.unshift({
-        label: 'Home',
+        label: 'Dashboard',
         url: '/core/dashboard',
         icon: 'dashboard',
         clickable: true
@@ -130,11 +130,6 @@ export class BreadcrumbService {
         }
 
         if (label) {
-          // Home mapping
-          if (typeof label === 'string' && label.toLowerCase() === 'dashboard' && breadcrumbs.length === 0) {
-            label = 'Home';
-          }
-
           breadcrumbs.push({
             label: this.cleanLabel(label),
             url: nextUrl || '/',
