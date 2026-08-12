@@ -49,7 +49,7 @@ export interface ActiveSubscription {
   whatsappQuota?: WhatsappQuotaInfo;
   startDate: string;
   nextBillingDate?: string;
-  status: 'active' | 'trial' | 'expired' | 'cancelled' | string;
+  status: 'active' | 'trial' | 'expired' | 'cancelled' | 'pending' | string;
 }
 
 // ── Backend API Payload / Response Interfaces ─────────────────────────
@@ -108,7 +108,7 @@ export interface AssignSubscriptionRequestObject {
   clientId: string;
   childClientId?: string | null;
   packageId: string;
-  billingCycle: 'MONTHLY' | '6MONTHS' | 'YEARLY';
+  billingCycle: 'MONTHLY' | '6MONTHS' | 'YEARLY' | 'SIX_MONTHS';
   billingStartDate: string;
 }
 
@@ -142,6 +142,75 @@ export interface CurrentSubscriptionResponseData {
   };
   packageName: string;
   whatsappQuota: WhatsappQuotaInfo;
+}
+
+// ── 1. List Available Plans API Interface ─────────────────────────────
+export interface ApiAvailablePlan {
+  packageId: string;
+  packageName: string;
+  billingCycle: 'MONTHLY' | 'SIX_MONTHS' | 'YEARLY' | string;
+  termMonths: number;
+  pricePerBedPerMonth: number;
+  pricePerBedForTerm: number;
+  discountPercentage: number;
+  whatsappMessagesPerBed: number;
+}
+
+// ── 2. Price Quote Preview API Interface ──────────────────────────────
+export interface ApiSubscriptionQuoteRequest {
+  packageId: string;
+  billingCycle: 'MONTHLY' | 'SIX_MONTHS' | 'YEARLY' | string;
+  bedCount?: number;
+}
+
+export interface ApiSubscriptionQuoteResponseData {
+  bedCount: number;
+  packageId: string;
+  packageName: string;
+  billingCycle: string;
+  pricePerBed: number;
+  termMonths: number;
+  monthlyAmount: number;
+  totalAmount: number;
+  includedMessagesPerBed: number;
+  includedMessagesPerMonth: number;
+  billingStartDate: string;
+  billingEndDate: string;
+}
+
+// ── 3. Create Subscription Self-Service API Interface ──────────────────
+export interface ApiCreateSubscriptionRequest {
+  packageId: string;
+  billingCycle: 'MONTHLY' | 'SIX_MONTHS' | 'YEARLY' | string;
+}
+
+export interface ApiCreateSubscriptionResponseData {
+  subscription: {
+    id: string;
+    clientId: string;
+    childClientId?: string | null;
+    packageId: string;
+    billingCycle: string;
+    billingStartDate: string;
+    billingEndDate: string;
+    status: 'PENDING' | 'ACTIVE' | string;
+    billableBedCount: number;
+    cycleAmount: number;
+    whatsappMonthlyQuota: number;
+  };
+  payment: {
+    orderId: string;
+    razorpayKey: string;
+    amount: number;
+    currency: string;
+  };
+}
+
+// ── 4. Verify Payment API Interface ───────────────────────────────────
+export interface ApiVerifyPaymentRequest {
+  orderId: string;
+  paymentId: string;
+  signature: string;
 }
 
 export const PER_BED_RATES: PerBedPricingRule[] = [
@@ -273,7 +342,100 @@ export class SubscriptionService {
     return headers;
   }
 
-  // ── API 1: List Packages (POST /subscriptioncore/packages/all) ─────────
+  // ── 1. List Available Plans (POST /subscriptioncore/plans/available) ──────
+  fetchAvailablePlansFromApi(): Observable<ApiResponse<ApiAvailablePlan[]>> {
+    const url = `${environment.apiBaseUrl}/subscriptioncore/plans/available`;
+    return this.http.post<ApiResponse<ApiAvailablePlan[]>>(url, { requestObject: {} }, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.warn('API /subscriptioncore/plans/available error:', err);
+        return of({
+          success: false,
+          message: 'Failed to fetch plans',
+          data: [],
+          status: 500
+        });
+      })
+    );
+  }
+
+  // ── 2. Price Quote Preview (POST /subscriptioncore/subscriptions/quote) ────
+  getSubscriptionQuoteFromApi(packageId: string, billingCycle: string, bedCount?: number): Observable<ApiResponse<ApiSubscriptionQuoteResponseData>> {
+    const url = `${environment.apiBaseUrl}/subscriptioncore/subscriptions/quote`;
+    const reqObj: ApiSubscriptionQuoteRequest = {
+      packageId,
+      billingCycle: billingCycle.toUpperCase()
+    };
+    if (bedCount && bedCount > 0) {
+      reqObj.bedCount = bedCount;
+    }
+
+    return this.http.post<ApiResponse<ApiSubscriptionQuoteResponseData>>(url, { requestObject: reqObj }, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.warn('API /subscriptioncore/subscriptions/quote error:', err);
+        return of({
+          success: false,
+          message: 'Failed to generate quote',
+          data: null as any,
+          status: 500
+        });
+      })
+    );
+  }
+
+  // ── 3. Create Subscription (POST /subscriptioncore/subscriptions/create) ──
+  createSubscriptionSelfServiceApi(packageId: string, billingCycle: string): Observable<ApiResponse<ApiCreateSubscriptionResponseData>> {
+    const url = `${environment.apiBaseUrl}/subscriptioncore/subscriptions/create`;
+    const payload = {
+      requestObject: {
+        packageId,
+        billingCycle: billingCycle.toUpperCase()
+      }
+    };
+
+    return this.http.post<ApiResponse<ApiCreateSubscriptionResponseData>>(url, payload, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.warn('API /subscriptioncore/subscriptions/create error:', err);
+        const errorMsg = err?.error?.message || 'Failed to create subscription';
+        return of({
+          success: false,
+          message: errorMsg,
+          data: null as any,
+          status: err?.status || 500
+        });
+      })
+    );
+  }
+
+  // ── 4. Verify Payment Callback (POST /subscriptioncore/subscriptions/payments/verify) ──
+  verifySubscriptionPaymentApi(orderId: string, paymentId: string, signature: string): Observable<ApiResponse<null>> {
+    const url = `${environment.apiBaseUrl}/subscriptioncore/subscriptions/payments/verify`;
+    const payload = {
+      requestObject: {
+        orderId,
+        paymentId,
+        signature
+      }
+    };
+
+    return this.http.post<ApiResponse<null>>(url, payload, { headers: this.getHeaders() }).pipe(
+      tap(res => {
+        if (res && res.success) {
+          this.fetchCurrentSubscriptionFromApi().subscribe();
+        }
+      }),
+      catchError(err => {
+        console.warn('API /subscriptioncore/subscriptions/payments/verify error:', err);
+        return of({
+          success: false,
+          message: err?.error?.message || 'Payment verification failed',
+          data: null,
+          status: err?.status || 500
+        });
+      })
+    );
+  }
+
+  // ── API: List Packages (POST /subscriptioncore/packages/all) ─────────
   fetchPackagesFromApi(): Observable<SubscriptionPackage[]> {
     const url = `${environment.apiBaseUrl}/subscriptioncore/packages/all`;
     return this.http.post<ApiResponse<ApiPackageResponseData[]>>(url, { requestObject: {} }, { headers: this.getHeaders() }).pipe(
@@ -292,7 +454,7 @@ export class SubscriptionService {
     );
   }
 
-  // ── API 2: Save Package (POST /subscriptioncore/packages/save) ──────────
+  // ── API: Save Package (POST /subscriptioncore/packages/save) ──────────
   savePackageToApi(pkg: SubscriptionPackage): Observable<ApiResponse<ApiPackageResponseData>> {
     const url = `${environment.apiBaseUrl}/subscriptioncore/packages/save`;
     const payload = {
@@ -318,10 +480,10 @@ export class SubscriptionService {
     );
   }
 
-  // ── API 3: Assign / Renew Subscription (POST /subscriptioncore/subscriptions/assign) ──
+  // ── API: Assign / Renew Subscription (POST /subscriptioncore/subscriptions/assign) ──
   assignSubscriptionToApi(
     packageId: string,
-    billingCycle: 'MONTHLY' | '6MONTHS' | 'YEARLY',
+    billingCycle: 'MONTHLY' | '6MONTHS' | 'YEARLY' | 'SIX_MONTHS',
     billingStartDate?: string,
     targetClientId?: string
   ): Observable<ApiResponse<AssignSubscriptionResponseData>> {
@@ -366,7 +528,7 @@ export class SubscriptionService {
     );
   }
 
-  // ── API 4: Get Current Subscription + Quota (POST /subscriptioncore/subscriptions/current) ──
+  // ── API: Get Current Subscription + Quota (POST /subscriptioncore/subscriptions/current) ──
   fetchCurrentSubscriptionFromApi(targetClientId?: string, targetChildClientId?: string): Observable<ApiResponse<CurrentSubscriptionResponseData>> {
     const url = `${environment.apiBaseUrl}/subscriptioncore/subscriptions/current`;
     const reqBody = targetClientId
@@ -381,7 +543,7 @@ export class SubscriptionService {
 
           let term: BillingTerm = 'monthly';
           if (subData?.billingCycle === 'YEARLY' || subData?.billingCycle === 'annual') term = 'annual';
-          else if (subData?.billingCycle === '6MONTHS' || subData?.billingCycle === 'six_months') term = 'six_months';
+          else if (subData?.billingCycle === '6MONTHS' || subData?.billingCycle === 'SIX_MONTHS' || subData?.billingCycle === 'six_months') term = 'six_months';
 
           const activeSub: ActiveSubscription = {
             apiSubscriptionId: subData?.id,
@@ -554,7 +716,7 @@ export class SubscriptionService {
   }
 
   upgradePerBedSubscription(bedCapacity: number, term: BillingTerm, selectedPackageId?: string): Observable<{ success: boolean }> {
-    const cycle = term === 'annual' ? 'YEARLY' : term === 'six_months' ? '6MONTHS' : 'MONTHLY';
+    const cycle = term === 'annual' ? 'YEARLY' : term === 'six_months' ? 'SIX_MONTHS' : 'MONTHLY';
     const pkgId = selectedPackageId || (this.packagesSubject.value[0]?.apiId || '66f1default');
 
     return this.assignSubscriptionToApi(pkgId, cycle).pipe(

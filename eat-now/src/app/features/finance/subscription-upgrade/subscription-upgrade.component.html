@@ -172,21 +172,26 @@
         <div class="col-lg-7">
           <div class="summary-details">
             <div class="summary-badge">
-              <i class="bi bi-receipt-cutoff me-1"></i> Price Summary
+              <i class="bi bi-receipt-cutoff me-1"></i> Server Price Quote Preview
             </div>
             <h3 class="f-20-b mt-2 mb-2">
-              {{ currentCalc.bedCount }} Beds &nbsp;·&nbsp; {{ currentCalc.rule.label }}
+              {{ liveQuoteData ? liveQuoteData.bedCount : currentCalc.bedCount }} Beds &nbsp;·&nbsp; {{ currentCalc.rule.label }}
             </h3>
             <div class="summary-meta text-secondary f-14-r">
-              <span>Per-Bed Rate: <strong>₹{{ currentCalc.pricePerBedMonthly }}/bed/mo</strong></span>
+              <span>Per-Bed Rate: <strong>₹{{ liveQuoteData ? liveQuoteData.pricePerBed : currentCalc.pricePerBedMonthly }}/bed/mo</strong></span>
               <span class="dot-separator">•</span>
-              <span>Included WhatsApp Messages: <strong class="text-success"><i class="bi bi-whatsapp me-1"></i>{{ currentCalc.whatsappQuota | number }} Msgs/mo</strong></span>
+              <span>Included WhatsApp Messages: <strong class="text-success"><i class="bi bi-whatsapp me-1"></i>{{ (liveQuoteData ? liveQuoteData.includedMessagesPerMonth : currentCalc.whatsappQuota) | number }} Msgs/mo</strong></span>
+            </div>
+
+            <div class="summary-meta text-secondary f-12-r mt-2" *ngIf="liveQuoteData?.billingStartDate">
+              <i class="bi bi-calendar-check me-1 text-primary"></i>
+              Billing Cycle: <strong>{{ liveQuoteData?.billingStartDate }}</strong> to <strong>{{ liveQuoteData?.billingEndDate }}</strong>
             </div>
 
             <!-- Minimum billing rule notification -->
-            <div class="min-billing-alert mt-2" *ngIf="currentCalc.isMinRuleApplied">
+            <div class="min-billing-alert mt-2" *ngIf="currentCalc.isMinRuleApplied && !liveQuoteData">
               <i class="bi bi-info-circle-fill me-1"></i>
-              Minimum billing rule applied: ₹999/month minimum subscription rule for low bed counts.
+              Minimum billing rule applied: ₹500/month minimum subscription rule for low bed counts.
             </div>
           </div>
         </div>
@@ -194,15 +199,15 @@
         <div class="col-lg-5 text-lg-end mt-3 mt-lg-0">
           <div class="summary-price-box">
             <div class="effective-monthly font-weight-bold f-28-b text-primary">
-              ₹{{ currentCalc.effectiveMonthly | number }}<span class="f-14-r text-secondary"> / month</span>
+              ₹{{ (liveQuoteData ? liveQuoteData.monthlyAmount : currentCalc.effectiveMonthly) | number }}<span class="f-14-r text-secondary"> / month</span>
             </div>
             <div class="total-billed-text f-13-r text-secondary mb-3">
-              Total Billed: <strong>₹{{ currentCalc.totalBilled | number }}</strong> for {{ currentCalc.months }} {{ currentCalc.months === 1 ? 'month' : 'months' }}
+              Total Billed: <strong>₹{{ (liveQuoteData ? liveQuoteData.totalAmount : currentCalc.totalBilled) | number }}</strong> for {{ liveQuoteData ? liveQuoteData.termMonths : currentCalc.months }} {{ (liveQuoteData ? liveQuoteData.termMonths : currentCalc.months) === 1 ? 'month' : 'months' }}
             </div>
             <button type="button" class="btn btn-primary btn-lg btn-subscribe-now px-4" [disabled]="isProcessing" (click)="onUpgradePerBed()">
               <span *ngIf="isProcessing" class="spinner-border spinner-border-sm me-2"></span>
               <i *ngIf="!isProcessing" class="bi bi-lightning-charge-fill me-2"></i>
-              Confirm & Subscribe
+              {{ isProcessing ? 'Processing Payment...' : 'Upgrade & Pay Now' }}
             </button>
           </div>
         </div>
