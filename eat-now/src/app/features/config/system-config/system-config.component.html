@@ -90,8 +90,122 @@
           </div>
         </div>
 
-        <!-- Step 2: Distribution -->
+        <!-- Step 2: Business Profile -->
         <div class="step-view" *ngIf="activeStep === 2">
+          <h2 class="ob-form-title">Business Profile</h2>
+          <div class="form-grid">
+            <div class="form-row">
+              <div class="form-item flex-2">
+                <label class="field-label">Legal Business Name <span class="required">*</span></label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <input matInput [(ngModel)]="businessProfile.legalBusinessName" placeholder="e.g. oneHostel Ventures Pvt Ltd">
+                </mat-form-field>
+              </div>
+              <div class="form-item flex-1">
+                <label class="field-label">Business Type</label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-select [(ngModel)]="businessProfile.businessType">
+                    <mat-option *ngFor="let t of businessTypeOptions" [value]="t.value">{{ t.label }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-item flex-1">
+                <label class="field-label">GSTIN</label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <input matInput [(ngModel)]="businessProfile.gstin" placeholder="22AAAAA0000A1Z5" maxlength="15">
+                </mat-form-field>
+              </div>
+              <div class="form-item flex-1">
+                <label class="field-label">PAN</label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <input matInput [(ngModel)]="businessProfile.pan" placeholder="ABCDE1234F" maxlength="10">
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="form-item">
+              <label class="field-label">Registered Address</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <textarea matInput rows="3" [(ngModel)]="businessProfile.registeredAddress" placeholder="Building, street, city, state, PIN"></textarea>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Regional & Language -->
+        <div class="step-view" *ngIf="activeStep === 3">
+          <h2 class="ob-form-title">Regional &amp; Language</h2>
+          <div class="form-grid">
+            <div class="form-row">
+              <div class="form-item flex-1">
+                <label class="field-label">Timezone</label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-select [(ngModel)]="regionalSettings.timezone">
+                    <mat-option *ngFor="let tz of timezoneOptions" [value]="tz">{{ tz }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+              <div class="form-item flex-1">
+                <label class="field-label">Date Format</label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-select [(ngModel)]="regionalSettings.dateFormat">
+                    <mat-option *ngFor="let f of dateFormatOptions" [value]="f">{{ f }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+              <div class="form-item flex-1">
+                <label class="field-label">Financial Year Starts</label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-select [(ngModel)]="regionalSettings.financialYearStartMonth">
+                    <mat-option *ngFor="let m of monthOptions" [value]="m.value">{{ m.label }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="config-box">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                  <h3 class="f-15-m mb-1">Supported Languages</h3>
+                  <p class="text-muted small mb-0">Languages tenants and staff can switch the app into.</p>
+                </div>
+                <button mat-stroked-button color="primary" type="button" (click)="toggleAddLangForm()">
+                  <mat-icon>{{ showAddLangForm ? 'close' : 'add' }}</mat-icon>
+                  {{ showAddLangForm ? 'Cancel' : 'Add Language' }}
+                </button>
+              </div>
+
+              <div *ngIf="showAddLangForm" class="add-lang-row mb-3">
+                <mat-form-field appearance="outline" class="full-width">
+                  <input matInput [(ngModel)]="newLangCode" placeholder="Language code, e.g. ta" maxlength="5">
+                </mat-form-field>
+                <button mat-flat-button color="primary" type="button" (click)="addLanguage()">Add</button>
+              </div>
+
+              <div class="lang-chip-list">
+                <span *ngFor="let lang of languageSettings.supportedLanguages" class="lang-chip">
+                  {{ lang.name }} <small>({{ lang.code }})</small>
+                  <button type="button" class="lang-chip-remove" (click)="removeLanguage(lang.code)">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </span>
+              </div>
+
+              <div class="form-item mt-3">
+                <label class="field-label">Default Language</label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-select [(ngModel)]="languageSettings.defaultLanguage" (selectionChange)="onLanguageChange()">
+                    <mat-option *ngFor="let lang of languageSettings.supportedLanguages" [value]="lang.code">{{ lang.name }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Distribution -->
+        <div class="step-view" *ngIf="activeStep === 4">
           <h2 class="ob-form-title">Application Distribution</h2>
           <div class="form-grid">
             <div class="config-box">
@@ -104,8 +218,10 @@
               </div>
               <div *ngIf="distSettings.pwaEnabled">
                 <p class="text-muted small mb-3">PWA allows users to install the app directly from their browser on any device — no app store required.</p>
-                <button mat-stroked-button color="primary" class="full-width">
-                  <mat-icon>download</mat-icon> Generate PWA Asset Manifest
+                <button mat-stroked-button color="primary" class="full-width" (click)="generatePwaManifest()" [disabled]="isGeneratingManifest">
+                  <span class="spinner-border spinner-border-sm me-2" *ngIf="isGeneratingManifest"></span>
+                  <mat-icon *ngIf="!isGeneratingManifest">download</mat-icon>
+                  <span>{{ isGeneratingManifest ? 'Generating Manifest...' : 'Generate PWA Asset Manifest' }}</span>
                 </button>
               </div>
             </div>

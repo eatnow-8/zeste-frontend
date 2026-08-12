@@ -276,6 +276,13 @@ export enum APIPath {
     EXECUTIVE_DASHBOARD_SUMMARY = "/zestecore/dashboard/executive/summary",
     EXECUTIVE_DASHBOARD_TRANSACTIONS = "/zestecore/dashboard/executive/transactions",
 
+    // SYSTEM CONFIG
+    SYSTEM_CONFIG_GET = "/zestecore/system-config/get",
+    SYSTEM_CONFIG_SAVE = "/zestecore/system-config/save",
+    SYSTEM_CONFIG_INQUIRY = "/zestecore/system-config/inquiry",
+    SYSTEM_CONFIG_UPDATE = "/zestecore/system-config/update",
+    SYSTEM_CONFIG_PWA_MANIFEST = "/zestecore/system-config/pwa/manifest",
+
     // REPORTS
     ZESTE_REPORTS_GENERATE = "/zestecore/reports/generate",
     INV_REPORTS_GENERATE = "/api/v1/inv/reports/generate",
