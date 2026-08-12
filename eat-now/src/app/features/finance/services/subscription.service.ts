@@ -5,6 +5,7 @@ import { catchError, delay, map, tap } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import { TokenService } from '../../../common-library/services/token.service';
 import { PackageModule, SubscriptionPackage } from '../subscription-packages/subscription-packages.component';
+import { APIPath } from '../../../common-library/api-enum';
 
 export type BillingTerm = 'monthly' | 'six_months' | 'annual';
 
@@ -57,43 +58,49 @@ export interface ActiveSubscription {
 export interface ApiPackageRequestObject {
   id?: string | null;
   packageName: string;
-  packageType: string;
-  currency: string;
-  description: string;
-  planType: string;
-  active: boolean;
-  recommended: boolean;
-  privateAccess: boolean;
-  maxBedCapacityLimit: number;
-  whatsappEnabled: boolean;
-  whatsappMessagesPerBed: number;
-  minimumMonthlyBillingAmount: number;
-  perBedPriceMonthly: number;
-  perBedPrice6Months: number;
-  perBedPrice1Year: number;
-  fixedPackagePricing: number | null;
-  modulesIncluded: string[];
+  packageCategory?: 'SUBSCRIPTION_PLAN' | 'WHATSAPP_ADDON' | string;
+  addOnMessageCount?: number;
+  addOnPrice?: number;
+  packageType?: string;
+  currency?: string;
+  description?: string;
+  planType?: string;
+  active?: boolean;
+  recommended?: boolean;
+  privateAccess?: boolean;
+  maxBedCapacityLimit?: number;
+  whatsappEnabled?: boolean;
+  whatsappMessagesPerBed?: number;
+  minimumMonthlyBillingAmount?: number;
+  perBedPriceMonthly?: number;
+  perBedPrice6Months?: number;
+  perBedPrice1Year?: number;
+  fixedPackagePricing?: number | null;
+  modulesIncluded?: string[];
 }
 
 export interface ApiPackageResponseData {
   id: string;
   packageName: string;
-  packageType: string;
-  currency: string;
+  packageCategory?: string;
+  currency?: string;
+  addOnMessageCount?: number;
+  addOnPrice?: number;
+  packageType?: string;
   description?: string;
-  planType: string;
-  active: boolean;
-  recommended: boolean;
-  privateAccess: boolean;
-  maxBedCapacityLimit: number;
-  whatsappEnabled: boolean;
-  whatsappMessagesPerBed: number;
-  minimumMonthlyBillingAmount: number;
-  perBedPriceMonthly: number;
-  perBedPrice6Months: number;
-  perBedPrice1Year: number;
+  planType?: string;
+  active?: boolean;
+  recommended?: boolean;
+  privateAccess?: boolean;
+  maxBedCapacityLimit?: number;
+  whatsappEnabled?: boolean;
+  whatsappMessagesPerBed?: number;
+  minimumMonthlyBillingAmount?: number;
+  perBedPriceMonthly?: number;
+  perBedPrice6Months?: number;
+  perBedPrice1Year?: number;
   fixedPackagePricing?: number | null;
-  modulesIncluded: string[];
+  modulesIncluded?: string[];
   createdAt?: string;
 }
 
@@ -213,6 +220,42 @@ export interface ApiVerifyPaymentRequest {
   signature: string;
 }
 
+// ── 5. List All Subscriptions (Platform Admin) Interface ─────────────
+export interface ApiAllSubscriptionItem {
+  id: string;
+  clientId: string;
+  childClientId?: string | null;
+  packageId: string;
+  billingCycle?: string | null;
+  billingStartDate?: string;
+  billingEndDate?: string | null;
+  status: string;
+  billableBedCount: number;
+  cycleAmount: number;
+  whatsappMonthlyQuota: number;
+  expiredAt?: string | null;
+  lastReminderSentAt?: string | null;
+  previousPackageId?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// ── 6. WhatsApp Add-On Interfaces ─────────────────────────────────────
+export interface ApiWhatsappAddonPack {
+  packageId: string;
+  packageName: string;
+  messageCount: number;
+  price: number;
+  currency: string;
+}
+
+export interface ApiAddonPurchaseResponseData {
+  orderId: string;
+  razorpayKey: string;
+  amount: number;
+  currency: string;
+}
+
 export const PER_BED_RATES: PerBedPricingRule[] = [
   { term: 'monthly', label: 'Monthly Plan', pricePerBedMonthly: 25, months: 1, discountText: 'Standard pricing' },
   { term: 'six_months', label: '6 Months Plan', pricePerBedMonthly: 22, months: 6, discountText: 'Save ~12%' },
@@ -251,50 +294,11 @@ export const ALL_INCLUDED_FEATURES = [
   'Multi-Branch Support (As per customer plan)'
 ];
 
-const INITIAL_PACKAGES: SubscriptionPackage[] = [
-  {
-    id: 'pkg-1',
-    apiId: 'pkg-1',
-    name: 'Standard WhatsApp Plan',
-    description: 'Per-bed WhatsApp notification plan with full hostel management.',
-    planType: 'paid',
-    packageType: 'standard',
-    currency: 'INR',
-    monthlyPrice: 1250,
-    annualPrice: 12000,
-    perBedPriceMonthly: 25,
-    perBedPriceSixMonths: 22,
-    perBedPriceAnnual: 20,
-    minMonthlyBilling: 500,
-    maxBeds: 500,
-    whatsappQuotaPerBed: 20,
-    trialDays: 14,
-    recommended: true,
-    isPrivate: false,
-    isActive: true,
-    isDefault: true,
-    modules: [
-      { key: 'hostel', label: 'Hostel Management', included: true },
-      { key: 'branches', label: 'Branches Management', included: true },
-      { key: 'rooms', label: 'Room & Bed Allocation', included: true },
-      { key: 'staff', label: 'Staff Management', included: true },
-      { key: 'tenants', label: 'Tenant Management', included: true },
-      { key: 'fees', label: 'Fees & Invoicing', included: true },
-      { key: 'expenses', label: 'Expenses Management', included: true },
-      { key: 'online-pay', label: 'Online Payments', included: true },
-      { key: 'announcements', label: 'Notice & Announcements', included: true },
-      { key: 'complaints', label: 'Complaints & Support', included: true },
-      { key: 'tenant-mobile-app', label: 'Tenant Mobile App Access', included: true },
-      { key: 'whatsapp-notifications', label: 'WhatsApp Notifications', included: true },
-      { key: 'reports', label: 'Reports & Analytics', included: true },
-      { key: 'payment-integrations', label: 'Payment Integrations', included: true }
-    ],
-  }
-];
+const INITIAL_PACKAGES: SubscriptionPackage[] = [];
 
 @Injectable({ providedIn: 'root' })
 export class SubscriptionService {
-  private packagesSubject = new BehaviorSubject<SubscriptionPackage[]>([...INITIAL_PACKAGES]);
+  private packagesSubject = new BehaviorSubject<SubscriptionPackage[]>([]);
   packages$ = this.packagesSubject.asObservable();
 
   private activeSubscriptionSubject = new BehaviorSubject<ActiveSubscription>({
@@ -435,21 +439,39 @@ export class SubscriptionService {
     );
   }
 
+  // ── 5. List All Subscriptions (Platform Admin) (POST /subscriptioncore/subscriptions/all) ──
+  fetchAllSubscriptionsFromApi(): Observable<ApiResponse<ApiAllSubscriptionItem[]>> {
+    const url = `${environment.apiBaseUrl}/subscriptioncore/subscriptions/all`;
+    return this.http.post<ApiResponse<ApiAllSubscriptionItem[]>>(url, { requestObject: {} }, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.warn('API /subscriptioncore/subscriptions/all error:', err);
+        return of({
+          success: false,
+          message: err?.error?.message || 'No subscriptions found',
+          data: null as any,
+          status: err?.status || 200
+        });
+      })
+    );
+  }
+
   // ── API: List Packages (POST /subscriptioncore/packages/all) ─────────
   fetchPackagesFromApi(): Observable<SubscriptionPackage[]> {
     const url = `${environment.apiBaseUrl}/subscriptioncore/packages/all`;
     return this.http.post<ApiResponse<ApiPackageResponseData[]>>(url, { requestObject: {} }, { headers: this.getHeaders() }).pipe(
       map(res => {
-        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        if (res && res.success && Array.isArray(res.data)) {
           const mapped = res.data.map(p => this.mapApiPackageToUi(p));
           this.packagesSubject.next(mapped);
           return mapped;
         }
-        return this.packagesSubject.value;
+        this.packagesSubject.next([]);
+        return [];
       }),
       catchError(err => {
-        console.warn('API /subscriptioncore/packages/all error, using local packages:', err);
-        return of(this.packagesSubject.value);
+        console.warn('API /subscriptioncore/packages/all error:', err);
+        this.packagesSubject.next([]);
+        return of([]);
       })
     );
   }
@@ -575,6 +597,71 @@ export class SubscriptionService {
           message: 'Failed to fetch active subscription',
           data: null as any,
           status: 500
+        });
+      })
+    );
+  }
+
+  // ── 6. List Available WhatsApp Add-On Packs (POST /subscriptioncore/packages/addons/available) ──
+  fetchAvailableAddonPacksFromApi(): Observable<ApiResponse<ApiWhatsappAddonPack[]>> {
+    const url = `${environment.apiBaseUrl}${APIPath.WHATSAPP_ADDONS_AVAILABLE}`;
+    return this.http.post<ApiResponse<ApiWhatsappAddonPack[]>>(url, { requestObject: {} }, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.warn('API /subscriptioncore/packages/addons/available error:', err);
+        return of({
+          success: false,
+          message: err?.error?.message || 'No WhatsApp add-on packs are currently available',
+          data: null as any,
+          status: err?.status || 200
+        });
+      })
+    );
+  }
+
+  // ── 7. Purchase WhatsApp Add-On Pack (POST /subscriptioncore/packages/addons/purchase) ──
+  purchaseAddonPackApi(packageId: string): Observable<ApiResponse<ApiAddonPurchaseResponseData>> {
+    const url = `${environment.apiBaseUrl}${APIPath.WHATSAPP_ADDONS_PURCHASE}`;
+    const payload = {
+      requestObject: {
+        packageId
+      }
+    };
+
+    return this.http.post<ApiResponse<ApiAddonPurchaseResponseData>>(url, payload, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.warn('API /subscriptioncore/packages/addons/purchase error:', err);
+        return of({
+          success: false,
+          message: err?.error?.message || 'Failed to purchase WhatsApp add-on pack',
+          data: null as any,
+          status: err?.status || 500
+        });
+      })
+    );
+  }
+
+  // ── 8. Create / Save WhatsApp Add-On Pack (POST /subscriptioncore/packages/save - WHATSAPP_ADDON) ──
+  saveAddonPackageApi(packageName: string, messageCount: number, price: number, active: boolean = true): Observable<ApiResponse<ApiPackageResponseData>> {
+    const url = `${environment.apiBaseUrl}/subscriptioncore/packages/save`;
+    const payload = {
+      requestObject: {
+        packageName,
+        packageCategory: 'WHATSAPP_ADDON',
+        currency: 'INR',
+        addOnMessageCount: messageCount,
+        addOnPrice: price,
+        active
+      }
+    };
+
+    return this.http.post<ApiResponse<ApiPackageResponseData>>(url, payload, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.warn('API /subscriptioncore/packages/save (WHATSAPP_ADDON) error:', err);
+        return of({
+          success: false,
+          message: err?.error?.message || 'Failed to save WhatsApp add-on pack',
+          data: null as any,
+          status: err?.status || 500
         });
       })
     );

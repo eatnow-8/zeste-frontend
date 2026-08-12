@@ -283,6 +283,13 @@ export enum APIPath {
     SYSTEM_CONFIG_UPDATE = "/zestecore/system-config/update",
     SYSTEM_CONFIG_PWA_MANIFEST = "/zestecore/system-config/pwa/manifest",
 
+    // SUBSCRIPTIONS (Platform Admin)
+    SUBSCRIPTION_ALL = "/subscriptioncore/subscriptions/all",
+
+    // WHATSAPP ADDONS
+    WHATSAPP_ADDONS_AVAILABLE = "/subscriptioncore/packages/addons/available",
+    WHATSAPP_ADDONS_PURCHASE = "/subscriptioncore/packages/addons/purchase",
+
     // REPORTS
     ZESTE_REPORTS_GENERATE = "/zestecore/reports/generate",
     INV_REPORTS_GENERATE = "/api/v1/inv/reports/generate",

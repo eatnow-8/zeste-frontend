@@ -270,26 +270,64 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
 
   onBuyAddonPack(pack: ExtraWhatsappPack): void {
     if (this.purchasingPackId) return;
-    this.purchasingPackId = pack.id;
+    const targetPackId = pack.id;
+    this.purchasingPackId = targetPackId;
     this.cdr.markForCheck();
 
-    this.subscriptionService.purchaseExtraWhatsappPack(pack).subscribe({
-      next: (res) => {
-        this.purchasingPackId = null;
-        if (res.success) {
-          this.apiService.openSnackBar(
-            `Purchased ${pack.name} (+${pack.messages.toLocaleString()} WhatsApp Messages) successfully!`,
-            'SUCCESS',
-            4000
-          );
-        } else {
-          this.apiService.openSnackBar('Pack purchase failed. Please try again.', 'ERROR');
+    this.subscriptionService.purchaseAddonPackApi(targetPackId).subscribe({
+      next: async (res) => {
+        if (!res || !res.success || !res.data) {
+          this.purchasingPackId = null;
+          this.apiService.openSnackBar(res?.message || 'Only paid subscribers with active subscriptions can purchase WhatsApp add-on packs.', 'ERROR');
+          this.cdr.markForCheck();
+          return;
         }
-        this.cdr.markForCheck();
+
+        const paymentData = res.data;
+
+        try {
+          // Trigger Razorpay payment popup
+          const payResp = await this.paymentService.openRazorpayCheckout({
+            orderId: paymentData.orderId,
+            razorpayKey: paymentData.razorpayKey,
+            amount: paymentData.amount,
+            currency: paymentData.currency || 'INR',
+            description: `WhatsApp Add-on: ${pack.name} (+${pack.messages} Messages)`
+          });
+
+          if (payResp && payResp.status === 'SUCCESS') {
+            // Verify Payment (POST /subscriptioncore/subscriptions/payments/verify)
+            const verifyRes = await this.subscriptionService.verifySubscriptionPaymentApi(
+              payResp.razorpay_order_id,
+              payResp.razorpay_payment_id,
+              payResp.razorpay_signature
+            ).toPromise();
+
+            if (verifyRes && verifyRes.success) {
+              this.subscriptionService.fetchCurrentSubscriptionFromApi().subscribe();
+              this.apiService.openSnackBar(
+                `Purchased ${pack.name} (+${pack.messages.toLocaleString()} WhatsApp Messages) successfully!`,
+                'SUCCESS',
+                4000
+              );
+            } else {
+              this.apiService.openSnackBar(verifyRes?.message || 'Add-on payment verification failed.', 'ERROR');
+            }
+          }
+        } catch (payErr: any) {
+          if (payErr?.status === 'CANCELLED') {
+            this.apiService.openSnackBar('Add-on purchase cancelled.', 'WARN');
+          } else {
+            this.apiService.openSnackBar(payErr?.message || 'Add-on payment process failed.', 'ERROR');
+          }
+        } finally {
+          this.purchasingPackId = null;
+          this.cdr.markForCheck();
+        }
       },
-      error: () => {
+      error: (err) => {
         this.purchasingPackId = null;
-        this.apiService.openSnackBar('Pack purchase failed. Please try again.', 'ERROR');
+        this.apiService.openSnackBar(err?.error?.message || 'Pack purchase failed. Please try again.', 'ERROR');
         this.cdr.markForCheck();
       }
     });

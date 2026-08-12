@@ -44,7 +44,7 @@ export class SubscriptionPackagesModalComponent implements OnInit {
 
     this.form = this.fb.group({
       id: [pkg?.id ?? 0],
-      name: [pkg?.name ?? '', [Validators.required, Validators.minLength(3), Validators.maxLength(50), Validators.pattern('^[a-zA-Z0-9 ]*$')]],
+      name: [pkg?.name ?? '', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]],
       description: [pkg?.description ?? '', [Validators.maxLength(500)]],
       planType: [pkg?.planType ?? ('paid' as PlanType), Validators.required],
       packageType: [pkg?.packageType ?? 'standard', Validators.required],
@@ -160,7 +160,11 @@ export class SubscriptionPackagesModalComponent implements OnInit {
       return;
     }
 
-    const data = this.form.getRawValue() as SubscriptionPackage;
+    const rawData = this.form.getRawValue();
+    const data: SubscriptionPackage = {
+      ...rawData,
+      apiId: this.pkgToEdit?.apiId || (typeof rawData.id === 'string' ? rawData.id : undefined)
+    };
     this.subscriptionService.savePackage(data);
 
     const msg = this.mode === 'create'

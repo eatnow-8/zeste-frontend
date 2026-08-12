@@ -13,7 +13,8 @@ import {
   EXTRA_WHATSAPP_PACKS,
   WHATSAPP_USAGE_BREAKDOWN,
   ALL_INCLUDED_FEATURES,
-  BillingTerm
+  BillingTerm,
+  ApiAllSubscriptionItem
 } from '../services/subscription.service';
 
 export type PlanType = 'paid' | 'free';
@@ -56,12 +57,17 @@ export interface SubscriptionPackage {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
+  activeTab: 'packages' | 'all-subscriptions' = 'packages';
   searchTerm = '';
   pageIndex = 0;
   pageSize = 5;
   pageSizeOptions = [5, 10, 25, 50, 100];
   stats = { total: 0, active: 0, premium: 0, free: 0 };
   packages: SubscriptionPackage[] = [];
+
+  // All Subscriptions Across Tenants (Platform Admin API)
+  allSubscriptions: ApiAllSubscriptionItem[] = [];
+  isLoadingSubscriptions = false;
 
   // Per-Bed Subscription Info (matches the official pricing model document)
   perBedRates = PER_BED_RATES;
@@ -101,11 +107,28 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
         this.calculateStats();
         this.cdr.markForCheck();
       });
+
+    this.loadAllSubscriptions();
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  loadAllSubscriptions(): void {
+    this.isLoadingSubscriptions = true;
+    this.cdr.markForCheck();
+
+    this.subscriptionService.fetchAllSubscriptionsFromApi().subscribe(res => {
+      this.isLoadingSubscriptions = false;
+      if (res && res.success && Array.isArray(res.data)) {
+        this.allSubscriptions = res.data;
+      } else {
+        this.allSubscriptions = [];
+      }
+      this.cdr.markForCheck();
+    });
   }
 
   calculateStats(): void {
@@ -123,9 +146,24 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
     );
   }
 
+  get filteredSubscriptions(): ApiAllSubscriptionItem[] {
+    const term = this.searchTerm.trim().toLowerCase();
+    if (!term) return this.allSubscriptions;
+    return this.allSubscriptions.filter(
+      (s) => (s.clientId || '').toLowerCase().includes(term) ||
+             (s.packageId || '').toLowerCase().includes(term) ||
+             (s.status || '').toLowerCase().includes(term)
+    );
+  }
+
   get paginatedPackages(): SubscriptionPackage[] {
     const start = this.pageIndex * this.pageSize;
     return this.filteredPackages.slice(start, start + this.pageSize);
+  }
+
+  get paginatedSubscriptions(): ApiAllSubscriptionItem[] {
+    const start = this.pageIndex * this.pageSize;
+    return this.filteredSubscriptions.slice(start, start + this.pageSize);
   }
 
   onPageChange(index: number): void {
@@ -148,12 +186,13 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
   }
 
   getPageNumbers(): number[] {
-    const pages = Math.ceil(this.filteredPackages.length / this.pageSize);
+    const total = this.activeTab === 'packages' ? this.filteredPackages.length : this.filteredSubscriptions.length;
+    const pages = Math.ceil(total / this.pageSize);
     return Array.from({ length: pages }, (_, i) => i);
   }
 
   get totalRecords(): number {
-    return this.filteredPackages.length;
+    return this.activeTab === 'packages' ? this.filteredPackages.length : this.filteredSubscriptions.length;
   }
 
   get startIndex(): number {

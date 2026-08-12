@@ -92,12 +92,23 @@
 
     <!-- Combined Card: Search & Table Section -->
     <section class="case-card">
+        <!-- Tabs for Packages vs All Subscriptions (Platform Admin) -->
+        <div class="d-flex align-items-center gap-2 mb-3 border-bottom pb-2 px-3 pt-3">
+            <button type="button" class="btn btn-sm" [class.btn-primary]="activeTab === 'packages'" [class.btn-light]="activeTab !== 'packages'" (click)="activeTab = 'packages'">
+                <i class="bi bi-box-seam me-1"></i> Packages Catalog
+            </button>
+            <button type="button" class="btn btn-sm" [class.btn-primary]="activeTab === 'all-subscriptions'" [class.btn-light]="activeTab !== 'all-subscriptions'" (click)="activeTab = 'all-subscriptions'">
+                <i class="bi bi-card-checklist me-1"></i> All Client Subscriptions
+                <span class="badge bg-dark ms-1" *ngIf="allSubscriptions.length > 0">{{ allSubscriptions.length }}</span>
+            </button>
+        </div>
+
         <!-- ── UNIFIED RESPONSIVE HEADER ── -->
         <div class="page-header d-flex align-items-center flex-wrap gap-3 mb-3">
             <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
                 <div class="search-input-wrapper flex-grow-1">
                     <i class="bi bi-search search-icon text-muted"></i>
-                    <input type="text" class="custom-search-input f-14-r" placeholder="Search by name or plan type..."
+                    <input type="text" class="custom-search-input f-14-r" placeholder="Search by name, client ID or status..."
                         [(ngModel)]="searchTerm">
                     <button *ngIf="searchTerm" class="clear-btn text-muted" (click)="searchTerm=''">
                         <i class="bi bi-x-circle-fill"></i>
@@ -126,15 +137,10 @@
         <!-- Divider -->
         <div class="toolbar-divider"></div>
 
-        <div class="desktop-view">
+        <!-- ── TAB 1: PACKAGES CATALOG ── -->
+        <div *ngIf="activeTab === 'packages'" class="desktop-view">
             <div class="table-container mat-elevation-z0">
                 <table mat-table [dataSource]="paginatedPackages" class="mat-mdc-table">
-                    <!-- ID Column -->
-                    <ng-container matColumnDef="id">
-                        <th mat-header-cell *matHeaderCellDef> ID </th>
-                        <td mat-cell *matCellDef="let pkg" class="f-14-m color-muted"> #{{ pkg.id }} </td>
-                    </ng-container>
-
                     <!-- Name Column -->
                     <ng-container matColumnDef="name">
                         <th mat-header-cell *matHeaderCellDef> PACKAGE NAME </th>
@@ -215,16 +221,20 @@
                         </td>
                     </ng-container>
 
-                    <tr mat-header-row *matHeaderRowDef="['id', 'name', 'pricing', 'modules', 'status', 'actions']">
+                    <tr mat-header-row *matHeaderRowDef="['name', 'pricing', 'modules', 'status', 'actions']">
                     </tr>
-                    <tr mat-row *matRowDef="let row; columns: ['id', 'name', 'pricing', 'modules', 'status', 'actions']"
+                    <tr mat-row *matRowDef="let row; columns: ['name', 'pricing', 'modules', 'status', 'actions']"
                         class="tenant-data-row"></tr>
                 </table>
+                <div *ngIf="paginatedPackages.length === 0" class="text-center py-4 text-muted border-top">
+                    <i class="bi bi-box-seam fs-3 d-block mb-1"></i>
+                    No subscription packages found. Click <strong>Add Package</strong> to create one.
+                </div>
             </div>
         </div>
 
-        <!-- Mobile Cards View -->
-        <div class="mobile-cards px-3 py-2">
+        <!-- Mobile Cards View for Packages -->
+        <div *ngIf="activeTab === 'packages'" class="mobile-cards px-3 py-2">
             <div *ngFor="let pkg of filteredPackages" class="mobile-card mb-3">
                 <div class="mobile-card-header d-flex justify-content-between align-items-center">
                     <div class="f-16-b text-high-contrast">{{ pkg.name }}</div>
@@ -234,10 +244,6 @@
                     </span>
                 </div>
                 <div class="mobile-card-body">
-                    <div class="info-row f-14-r">
-                        <span class="info-label text-muted">ID:</span>
-                        <span class="info-value">#{{ pkg.id }}</span>
-                    </div>
                     <div class="info-row f-14-r">
                         <span class="info-label text-muted">Pricing:</span>
                         <span class="info-value color-primary fw-bold" *ngIf="pkg.planType === 'free'">Free</span>
@@ -265,6 +271,49 @@
                         <i class="bi bi-trash"></i>
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- ── TAB 2: ALL CLIENT SUBSCRIPTIONS ── -->
+        <div *ngIf="activeTab === 'all-subscriptions'" class="px-3 py-2">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 border">
+                    <thead class="table-light">
+                        <tr class="f-12-b text-muted text-uppercase">
+                            <th>CLIENT ID</th>
+                            <th>PACKAGE ID</th>
+                            <th>CYCLE</th>
+                            <th>TERM DATES</th>
+                            <th>STATUS</th>
+                            <th>BEDS</th>
+                            <th>CYCLE AMOUNT</th>
+                            <th>WHATSAPP QUOTA</th>
+                        </tr>
+                    </thead>
+                    <tbody class="f-13-r">
+                        <tr *ngFor="let sub of paginatedSubscriptions">
+                            <td><span class="badge bg-light text-dark border fw-bold px-2 py-1">{{ sub.clientId }}</span></td>
+                            <td class="fw-semibold text-primary">{{ sub.packageId }}</td>
+                            <td><span class="badge bg-info text-dark">{{ sub.billingCycle || 'DEFAULT' }}</span></td>
+                            <td class="f-12-r">
+                                <div><i class="bi bi-calendar3 me-1 text-muted"></i>{{ sub.billingStartDate || 'N/A' }}</div>
+                                <div class="text-muted small" *ngIf="sub.billingEndDate">to {{ sub.billingEndDate }}</div>
+                            </td>
+                            <td>
+                                <span class="badge" [ngClass]="sub.status === 'ACTIVE' ? 'bg-success' : 'bg-secondary'">{{ sub.status }}</span>
+                            </td>
+                            <td class="fw-bold">{{ sub.billableBedCount }} beds</td>
+                            <td class="fw-bold text-success">₹{{ sub.cycleAmount | number:'1.2-2' }}</td>
+                            <td><span class="badge bg-secondary">{{ sub.whatsappMonthlyQuota }} msgs</span></td>
+                        </tr>
+                        <tr *ngIf="paginatedSubscriptions.length === 0">
+                            <td colspan="8" class="text-center py-4 text-muted">
+                                <i class="bi bi-inbox fs-3 d-block mb-1"></i>
+                                No subscriptions found.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
 
