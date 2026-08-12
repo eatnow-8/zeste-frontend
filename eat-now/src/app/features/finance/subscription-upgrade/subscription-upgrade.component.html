@@ -25,14 +25,55 @@
     </div>
 
     <!-- Active Subscription Banner -->
-    <div class="current-plan-banner" *ngIf="activeSubscription">
+    <div class="current-plan-banner mb-3" *ngIf="activeSubscription">
       <div class="banner-icon">
         <i class="bi bi-shield-check"></i>
       </div>
       <div class="banner-text">
         <strong>Active Subscription:</strong> {{ activeSubscription.packageName }}
-        <span *ngIf="activeSubscription.bedCapacity"> — {{ activeSubscription.bedCapacity }} Beds</span>
-        <span *ngIf="activeSubscription.totalWhatsappQuota"> | {{ activeSubscription.totalWhatsappQuota | number }} WhatsApp Messages/mo</span>
+        <span *ngIf="activeSubscription.bedCapacity"> — {{ activeSubscription.bedCapacity }} Billable Beds</span>
+        <span *ngIf="activeSubscription.totalBilledAmount"> | ₹{{ activeSubscription.totalBilledAmount | number }} / cycle</span>
+      </div>
+    </div>
+
+    <!-- WhatsApp Quota Live Usage Card -->
+    <div class="whatsapp-quota-banner mb-3" *ngIf="activeSubscription?.whatsappQuota">
+      <div class="quota-card-inner">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+          <div class="d-flex align-items-center gap-2">
+            <div class="wa-icon-box">
+              <i class="bi bi-whatsapp"></i>
+            </div>
+            <div>
+              <h4 class="f-15-b mb-0 text-dark">WhatsApp Monthly Quota</h4>
+              <p class="f-12-r text-secondary mb-0" *ngIf="activeSubscription?.whatsappQuota?.periodStart">
+                Billing Cycle: {{ activeSubscription?.whatsappQuota?.periodStart }} to {{ activeSubscription?.whatsappQuota?.periodEnd }}
+              </p>
+            </div>
+          </div>
+          <span class="badge bg-success-subtle text-success px-3 py-2 fw-semibold">Active Quota</span>
+        </div>
+
+        <div class="row text-center mt-3 g-2">
+          <div class="col-4">
+            <div class="p-2 border rounded bg-white">
+              <span class="d-block f-11-b text-muted uppercase">Allocated</span>
+              <span class="f-16-b text-dark">{{ activeSubscription?.whatsappQuota?.allocated | number }}</span>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-2 border rounded bg-white">
+              <span class="d-block f-11-b text-muted uppercase">Used</span>
+              <span class="f-16-b text-warning">{{ activeSubscription?.whatsappQuota?.used | number }}</span>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-2 border rounded bg-white">
+              <span class="d-block f-11-b text-muted uppercase">Remaining</span>
+              <span class="f-16-b text-success">{{ activeSubscription?.whatsappQuota?.remaining | number }}</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 

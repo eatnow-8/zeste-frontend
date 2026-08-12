@@ -151,6 +151,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.HOSTEL_DETAILS', route: '/core/hostel-details', icon: 'building-gear', roles: ['SUPER_ADMIN'] },
         { title: 'NAV.PRODUCT_CONFIG', route: '/features/config/product-config', icon: 'gear', roles: ['SUPER_ADMIN'] },
         { title: 'NAV.PAYMENT_CONFIG', route: '/features/config/payment-config', icon: 'credit-card', roles: ['SUPER_ADMIN', 'CEO'] },
+        { title: 'NAV.WHATSAPP_CONFIG', route: '/features/config/whatsapp-config', icon: 'whatsapp', roles: ['SUPER_ADMIN', 'CEO'] },
         { title: 'NAV.SYSTEM_CONFIG', route: '/features/config/system-config', icon: 'sliders', roles: ['CEO'] }
       ]
     }

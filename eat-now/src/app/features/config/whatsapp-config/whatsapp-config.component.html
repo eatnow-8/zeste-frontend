@@ -1,0 +1,166 @@
+<div class="page-container whatsapp-config-page">
+
+  <!-- Heading Card -->
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-whatsapp"></i>
+      </div>
+      <div class="heading-content">
+        <h1 class="heading-title">WhatsApp Integration</h1>
+        <p class="heading-subtitle">Configure your API provider, automated notification rules and message templates.</p>
+      </div>
+      <div class="heading-actions">
+        <span class="status-pill" [class.status-active]="whatsappEnabled && isConnected" [class.status-inactive]="!(whatsappEnabled && isConnected)">
+          <span class="status-dot"></span>
+          {{ whatsappEnabled ? (isConnected ? 'Connected' : 'Enabled') : 'Disabled' }}
+        </span>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Global Toggle -->
+  <section class="case-card mb-4">
+    <div class="wa-toggle-row">
+      <div class="d-flex align-items-center gap-3">
+        <div class="wa-icon-chip">
+          <i class="bi bi-chat-dots"></i>
+        </div>
+        <div>
+          <h2 class="f-20-b mb-1">WhatsApp Messaging</h2>
+          <p class="f-14-r text-secondary mb-0">Enable or disable all automated WhatsApp notifications for this hostel.</p>
+        </div>
+      </div>
+      <mat-slide-toggle [(ngModel)]="whatsappEnabled" color="primary"></mat-slide-toggle>
+    </div>
+  </section>
+
+  <div *ngIf="whatsappEnabled" class="row g-4">
+
+    <!-- Left Column: Provider & Credentials -->
+    <div class="col-lg-5">
+      <section class="case-card mb-4">
+        <div class="tenant-card-header p-3 border-bottom">
+          <h2 class="tenant-card-title f-16-b">Gateway Provider</h2>
+          <p class="tenant-card-subtitle f-12-r-07">Choose the API provider for WhatsApp business messaging</p>
+        </div>
+        <div class="p-3">
+          <div class="provider-grid">
+            <div *ngFor="let p of providers" class="provider-item"
+              [class.selected]="selectedProvider === p.id"
+              (click)="selectedProvider = p.id">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <span class="provider-name">{{ p.name }}</span>
+                <span class="badge-sub">{{ p.badge }}</span>
+              </div>
+              <span class="provider-desc">{{ p.description }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="case-card mb-4">
+        <div class="tenant-card-header p-3 border-bottom">
+          <h2 class="tenant-card-title f-16-b">API Credentials &amp; Webhook</h2>
+          <p class="tenant-card-subtitle f-12-r-07">Enter your verified WhatsApp API credentials</p>
+        </div>
+        <div class="p-3">
+          <div class="form-group mb-3">
+            <label class="field-label">Phone Number ID <span class="required">*</span></label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput [(ngModel)]="config.phoneNumberId" placeholder="e.g. 109847291048291">
+            </mat-form-field>
+          </div>
+
+          <div class="form-group mb-3" *ngIf="selectedProvider === 'meta'">
+            <label class="field-label">WhatsApp Business Account ID</label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput [(ngModel)]="config.businessAccountId" placeholder="e.g. 298371049281049">
+            </mat-form-field>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="field-label">Permanent Access Token / API Key <span class="required">*</span></label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput [(ngModel)]="config.apiKey" [type]="showApiKey ? 'text' : 'password'" placeholder="Enter API token key">
+              <button mat-icon-button matSuffix type="button" (click)="toggleApiKeyVisibility()">
+                <i class="bi" [ngClass]="showApiKey ? 'bi-eye-fill' : 'bi-eye-slash-fill'"></i>
+              </button>
+            </mat-form-field>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="field-label">Sender Phone Number</label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput [(ngModel)]="config.senderPhoneNumber" placeholder="e.g. +91 98765 43210">
+            </mat-form-field>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="field-label">Webhook Verify Token</label>
+            <mat-form-field appearance="outline" class="w-100">
+              <input matInput [(ngModel)]="config.webhookVerifyToken" placeholder="Verify token string">
+            </mat-form-field>
+          </div>
+
+          <button type="button" class="btn btn-outline-primary btn-sm w-100"
+            (click)="testConnection()" [disabled]="isTestingConnection">
+            <span class="spinner-border spinner-border-sm" *ngIf="isTestingConnection"></span>
+            <i class="bi bi-shield-check" *ngIf="!isTestingConnection"></i>
+            <span class="f-14-m">{{ isTestingConnection ? 'Testing Connection...' : 'Test Connection' }}</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Notification Rules -->
+    <div class="col-lg-7">
+      <section class="case-card">
+        <div class="tenant-card-header d-flex align-items-center justify-content-between p-3 border-bottom">
+          <div>
+            <h2 class="tenant-card-title f-16-b">Automated Notification Rules</h2>
+            <p class="tenant-card-subtitle f-12-r-07">Configure when WhatsApp messages are sent to tenants</p>
+          </div>
+          <span class="rules-count-pill">{{ notificationRules.length }} Rules</span>
+        </div>
+
+        <div class="p-3 rules-list">
+          <div *ngFor="let rule of notificationRules" class="rule-card mb-3">
+            <div class="d-flex align-items-start justify-content-between gap-2">
+              <div class="d-flex align-items-start gap-3">
+                <span class="rule-icon-box" [class.enabled]="rule.enabled">
+                  <i class="bi bi-whatsapp"></i>
+                </span>
+                <div>
+                  <h4 class="rule-title mb-0">{{ rule.title }}</h4>
+                  <p class="rule-desc mb-0">{{ rule.description }}</p>
+                </div>
+              </div>
+              <mat-slide-toggle [(ngModel)]="rule.enabled" color="primary"></mat-slide-toggle>
+            </div>
+
+            <div *ngIf="rule.enabled" class="template-editor-box mt-3">
+              <label class="field-label small mb-1">Message Template</label>
+              <textarea class="form-control template-textarea" rows="2" [(ngModel)]="rule.template"></textarea>
+              <span class="placeholders-hint">Tokens: &#123;tenant_name&#125;, &#123;hostel_name&#125;, &#123;amount&#125;, &#123;due_date&#125;, &#123;receipt_no&#125;</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="wa-action-footer mt-4">
+    <span class="f-12-r text-secondary">
+      <i class="bi bi-info-circle me-1"></i> Changes take effect immediately for outgoing WhatsApp notifications.
+    </span>
+    <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" (click)="saveConfig()" [disabled]="isSaving">
+      <span class="spinner-border spinner-border-sm" *ngIf="isSaving"></span>
+      <i class="bi bi-check-circle" *ngIf="!isSaving"></i>
+      <span class="f-14-m">Save Configuration</span>
+    </button>
+  </div>
+
+</div>

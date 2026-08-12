@@ -56,7 +56,7 @@ export class SubscriptionPackagesModalComponent implements OnInit {
       perBedPriceMonthly: [pkg?.perBedPriceMonthly ?? 25, [Validators.min(0)]],
       perBedPriceSixMonths: [pkg?.perBedPriceSixMonths ?? 22, [Validators.min(0)]],
       perBedPriceAnnual: [pkg?.perBedPriceAnnual ?? 20, [Validators.min(0)]],
-      minMonthlyBilling: [pkg?.minMonthlyBilling ?? 999, [Validators.min(0)]],
+      minMonthlyBilling: [pkg?.minMonthlyBilling ?? 500, [Validators.min(0)]],
       whatsappQuotaPerBed: [pkg?.whatsappQuotaPerBed ?? 20, [Validators.min(0)]],
       trialDays: [pkg?.trialDays ?? null, [Validators.min(1)]],
       recommended: [pkg?.recommended ?? false],

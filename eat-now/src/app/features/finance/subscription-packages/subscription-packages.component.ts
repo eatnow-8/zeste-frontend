@@ -25,12 +25,13 @@ export interface PackageModule {
 }
 
 export interface SubscriptionPackage {
-  id: number;
+  id: number | string;
+  apiId?: string;
   name: string;
   description?: string;
   planType: PlanType;
-  packageType: 'standard' | 'trial' | 'custom';
-  currency: 'INR';
+  packageType: 'standard' | 'trial' | 'custom' | string;
+  currency: 'INR' | string;
   monthlyPrice?: number | null;
   annualPrice?: number | null;
   lifetimePrice?: number | null;

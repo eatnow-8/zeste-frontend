@@ -5,6 +5,7 @@ import { HomeComponent } from './home/home.component';
 import { SystemConfigComponent } from './features/config/system-config/system-config.component';
 import { ProductConfigComponent } from './features/config/product-config/product-config.component';
 import { PaymentConfigComponent } from './features/config/payment-config/payment-config.component';
+import { WhatsappConfigComponent } from './features/config/whatsapp-config/whatsapp-config.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', loadChildren: () => import('./auth/auth.module').then(m => m.AuthModule), data: { breadcrumb: false } },
@@ -38,6 +39,7 @@ const routes: Routes = [
       { path: 'system-config', component: SystemConfigComponent, data: { breadcrumb: 'System' } },
       { path: 'product-config', component: ProductConfigComponent, data: { breadcrumb: 'Product' } },
       { path: 'payment-config', component: PaymentConfigComponent, data: { breadcrumb: 'Payments' } },
+      { path: 'whatsapp-config', component: WhatsappConfigComponent, data: { breadcrumb: 'WhatsApp' } },
       { path: '', redirectTo: 'product-config', pathMatch: 'full' }
     ]
   },

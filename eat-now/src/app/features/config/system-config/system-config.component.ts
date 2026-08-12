@@ -26,10 +26,7 @@ export class SystemConfigComponent implements OnInit {
   steps: ConfigStep[] = [
     { id: 1, title: 'App Identity',       subtitle: 'General info & branding',      icon: 'bi bi-info-circle-fill',       status: 'active'  },
     { id: 2, title: 'Branding & UI',      subtitle: 'Appearance & themes',           icon: 'bi bi-palette-fill',           status: 'pending' },
-    { id: 3, title: 'Finance & Taxes',    subtitle: 'Currency, taxes & billing',     icon: 'bi bi-cash-coin',              status: 'pending' },
-    { id: 4, title: 'Communication',      subtitle: 'Email, WhatsApp & SMS',         icon: 'bi bi-envelope-check-fill',    status: 'pending' },
-    { id: 5, title: 'Security & Backup',  subtitle: 'Keys & DB maintenance',         icon: 'bi bi-shield-lock-fill',       status: 'pending' },
-    { id: 6, title: 'Distribution',       subtitle: 'PWA & app publishing',          icon: 'bi bi-cloud-download-fill',    status: 'pending' },
+    { id: 3, title: 'Distribution',       subtitle: 'PWA & app publishing',          icon: 'bi bi-cloud-download-fill',    status: 'pending' },
   ];
 
   // ── App Identity ─────────────────────────────────────────────────────────
@@ -42,75 +39,11 @@ export class SystemConfigComponent implements OnInit {
     aboutUs:      'oneHostel is a leading Hostel Management SaaS providing end-to-end automation for property owners and tenants.'
   };
 
-  // ── Finance ───────────────────────────────────────────────────────────────
-  financeSettings = {
-    currency:           'INR (₹)',
-    taxEnabled:         true,
-    gstNumber:          '',
-    taxPercentage:      18,
-    invoicePrefix:      'OHL-'
-  };
-
-  // ── Communication ─────────────────────────────────────────────────────────
-  commSettings = {
-    // Email / SMTP
-    smtpHost:            'smtp.gmail.com',
-    smtpPort:            587,
-    senderName:          'oneHostel Admin',
-    senderEmail:         'no-reply@onehostel.io',
-    notifyOnNewBooking:  true,
-    notifyOnPayment:     true,
-
-    // WhatsApp
-    whatsappEnabled:     false,
-    whatsappProvider:    'twilio',
-    whatsappApiKey:      '',
-    whatsappPhoneId:     '',
-    whatsappOnBooking:   true,
-    whatsappOnPayment:   true,
-    whatsappOnDue:       true,
-
-    // SMS
-    smsEnabled:          false,
-    smsProvider:         'twilio',
-    smsApiKey:           '',
-    smsSenderId:         'ONEHST',
-    smsOnBooking:        true,
-    smsOnPayment:        true,
-    smsOnDue:            false,
-  };
-
-  readonly whatsappProviders = [
-    { value: 'twilio',     label: 'Twilio'              },
-    { value: 'meta',       label: 'Meta Cloud API'      },
-    { value: 'wati',       label: 'WATI'                },
-    { value: 'interakt',   label: 'Interakt'            },
-  ];
-
-  readonly smsProviders = [
-    { value: 'twilio',   label: 'Twilio'     },
-    { value: 'msg91',    label: 'MSG91'      },
-    { value: 'fast2sms', label: 'Fast2SMS'   },
-    { value: 'textlocal',label: 'TextLocal'  },
-  ];
-
-  // ── Security ──────────────────────────────────────────────────────────────
-  securitySettings = {
-    aesKey:           'df-458-rt-99',
-    autoBackup:       true,
-    backupFrequency:  'Daily',
-    retentionDays:    30,
-    lastBackup:       '2024-03-20 04:00 AM'
-  };
-
   // ── Distribution ──────────────────────────────────────────────────────────
   distSettings = {
     pwaEnabled:  true,
     pwaVersion:  '1.0.2',
   };
-
-  showWhatsappKey = false;
-  showSmsKey = false;
 
   dynamicFields: DynamicField[] = [];
 
@@ -182,9 +115,6 @@ export class SystemConfigComponent implements OnInit {
   saveSettings(): void {
     console.log('System Config saved:', {
       identity:  this.identitySettings,
-      finance:   this.financeSettings,
-      comm:      this.commSettings,
-      security:  this.securitySettings,
       dist:      this.distSettings,
     });
   }

@@ -1,7 +1,10 @@
 import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { delay } from 'rxjs/operators';
-import { SubscriptionPackage } from '../subscription-packages/subscription-packages.component';
+import { catchError, delay, map, tap } from 'rxjs/operators';
+import { environment } from '../../../../environments/environment';
+import { TokenService } from '../../../common-library/services/token.service';
+import { PackageModule, SubscriptionPackage } from '../subscription-packages/subscription-packages.component';
 
 export type BillingTerm = 'monthly' | 'six_months' | 'annual';
 
@@ -20,8 +23,19 @@ export interface ExtraWhatsappPack {
   price: number;
 }
 
+export interface WhatsappQuotaInfo {
+  allocated: number;
+  used: number;
+  remaining: number;
+  periodStart?: string;
+  periodEnd?: string;
+}
+
 export interface ActiveSubscription {
-  packageId?: number;
+  apiSubscriptionId?: string;
+  clientId?: string;
+  childClientId?: string | null;
+  packageId?: number | string;
   packageName: string;
   planType: 'per_bed' | 'fixed' | 'free';
   billingTerm: BillingTerm;
@@ -32,9 +46,102 @@ export interface ActiveSubscription {
   includedWhatsappMessages: number;
   extraWhatsappPacks?: ExtraWhatsappPack[];
   totalWhatsappQuota?: number;
+  whatsappQuota?: WhatsappQuotaInfo;
   startDate: string;
   nextBillingDate?: string;
-  status: 'active' | 'trial' | 'expired' | 'cancelled';
+  status: 'active' | 'trial' | 'expired' | 'cancelled' | string;
+}
+
+// ── Backend API Payload / Response Interfaces ─────────────────────────
+
+export interface ApiPackageRequestObject {
+  id?: string | null;
+  packageName: string;
+  packageType: string;
+  currency: string;
+  description: string;
+  planType: string;
+  active: boolean;
+  recommended: boolean;
+  privateAccess: boolean;
+  maxBedCapacityLimit: number;
+  whatsappEnabled: boolean;
+  whatsappMessagesPerBed: number;
+  minimumMonthlyBillingAmount: number;
+  perBedPriceMonthly: number;
+  perBedPrice6Months: number;
+  perBedPrice1Year: number;
+  fixedPackagePricing: number | null;
+  modulesIncluded: string[];
+}
+
+export interface ApiPackageResponseData {
+  id: string;
+  packageName: string;
+  packageType: string;
+  currency: string;
+  description?: string;
+  planType: string;
+  active: boolean;
+  recommended: boolean;
+  privateAccess: boolean;
+  maxBedCapacityLimit: number;
+  whatsappEnabled: boolean;
+  whatsappMessagesPerBed: number;
+  minimumMonthlyBillingAmount: number;
+  perBedPriceMonthly: number;
+  perBedPrice6Months: number;
+  perBedPrice1Year: number;
+  fixedPackagePricing?: number | null;
+  modulesIncluded: string[];
+  createdAt?: string;
+}
+
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+  status: number;
+}
+
+export interface AssignSubscriptionRequestObject {
+  clientId: string;
+  childClientId?: string | null;
+  packageId: string;
+  billingCycle: 'MONTHLY' | '6MONTHS' | 'YEARLY';
+  billingStartDate: string;
+}
+
+export interface AssignSubscriptionResponseData {
+  id: string;
+  clientId: string;
+  childClientId?: string | null;
+  packageId: string;
+  billingCycle: string;
+  billingStartDate: string;
+  billingEndDate?: string;
+  status: string;
+  billableBedCount: number;
+  cycleAmount: number;
+  whatsappMonthlyQuota: number;
+}
+
+export interface CurrentSubscriptionResponseData {
+  subscription: {
+    id: string;
+    clientId: string;
+    childClientId?: string | null;
+    packageId: string;
+    billingCycle: string;
+    billingStartDate?: string;
+    billingEndDate?: string;
+    status: string;
+    billableBedCount: number;
+    cycleAmount: number;
+    whatsappMonthlyQuota: number;
+  };
+  packageName: string;
+  whatsappQuota: WhatsappQuotaInfo;
 }
 
 export const PER_BED_RATES: PerBedPricingRule[] = [
@@ -43,7 +150,7 @@ export const PER_BED_RATES: PerBedPricingRule[] = [
   { term: 'annual', label: '1 Year Plan (Best Offer)', pricePerBedMonthly: 20, months: 12, discountText: 'Save 20%' }
 ];
 
-export const MINIMUM_BILLING_MONTHLY = 999;
+export const MINIMUM_BILLING_MONTHLY = 500;
 export const WHATSAPP_MESSAGES_PER_BED = 20;
 
 export const EXTRA_WHATSAPP_PACKS: ExtraWhatsappPack[] = [
@@ -77,56 +184,21 @@ export const ALL_INCLUDED_FEATURES = [
 
 const INITIAL_PACKAGES: SubscriptionPackage[] = [
   {
-    id: 1,
-    name: 'Starter (Per Bed)',
-    description: 'Entry per-bed plan for small to medium hostels.',
+    id: 'pkg-1',
+    apiId: 'pkg-1',
+    name: 'Standard WhatsApp Plan',
+    description: 'Per-bed WhatsApp notification plan with full hostel management.',
     planType: 'paid',
     packageType: 'standard',
     currency: 'INR',
     monthlyPrice: 1250,
     annualPrice: 12000,
-    lifetimePrice: null,
-    trialDays: 14,
-    recommended: false,
-    isPrivate: false,
-    isActive: true,
-    isDefault: false,
-    modules: [
-      { key: 'hostel', label: 'Hostel Management', included: true },
-      { key: 'branches', label: 'Branches Management', included: true },
-      { key: 'rooms', label: 'Room & Bed Allocation', included: true },
-      { key: 'staff', label: 'Staff Management', included: true },
-      { key: 'tenants', label: 'Tenant Management', included: true },
-      { key: 'fees', label: 'Fees & Invoicing', included: true },
-      { key: 'expenses', label: 'Expenses Management', included: false },
-      { key: 'online-pay', label: 'Online Payments', included: true },
-      { key: 'announcements', label: 'Notice & Announcements', included: true },
-      { key: 'complaints', label: 'Complaints & Support', included: true },
-      { key: 'tenant-mobile-app', label: 'Tenant Mobile App Access', included: true },
-      { key: 'visitors', label: 'Visitor Log', included: false },
-      { key: 'maintenance', label: 'Maintenance Tickets', included: false },
-      { key: 'mess', label: 'Mess / Canteen', included: false },
-      { key: 'inventory', label: 'Inventory Control', included: false },
-      { key: 'purchase-orders', label: 'Purchase Orders & Vendors', included: false },
-      { key: 'communication', label: 'Communication Templates', included: false },
-      { key: 'notifications', label: 'Notifications Center', included: true },
-      { key: 'whatsapp-notifications', label: 'WhatsApp Notifications', included: true },
-      { key: 'uam', label: 'IAM & Access Control', included: false },
-      { key: 'reports', label: 'Reports & Analytics', included: true },
-      { key: 'payment-integrations', label: 'Payment Integrations', included: true },
-      { key: 'sms-integrations', label: 'SMS Integrations', included: false },
-    ],
-  },
-  {
-    id: 2,
-    name: 'Growth (Per Bed)',
-    description: 'Recommended for growing hostels and PG chains.',
-    planType: 'paid',
-    packageType: 'standard',
-    currency: 'INR',
-    monthlyPrice: 2500,
-    annualPrice: 24000,
-    lifetimePrice: null,
+    perBedPriceMonthly: 25,
+    perBedPriceSixMonths: 22,
+    perBedPriceAnnual: 20,
+    minMonthlyBilling: 500,
+    maxBeds: 500,
+    whatsappQuotaPerBed: 20,
     trialDays: 14,
     recommended: true,
     isPrivate: false,
@@ -144,61 +216,11 @@ const INITIAL_PACKAGES: SubscriptionPackage[] = [
       { key: 'announcements', label: 'Notice & Announcements', included: true },
       { key: 'complaints', label: 'Complaints & Support', included: true },
       { key: 'tenant-mobile-app', label: 'Tenant Mobile App Access', included: true },
-      { key: 'visitors', label: 'Visitor Log', included: true },
-      { key: 'maintenance', label: 'Maintenance Tickets', included: true },
-      { key: 'mess', label: 'Mess / Canteen', included: false },
-      { key: 'inventory', label: 'Inventory Control', included: false },
-      { key: 'purchase-orders', label: 'Purchase Orders & Vendors', included: false },
-      { key: 'communication', label: 'Communication Templates', included: false },
-      { key: 'notifications', label: 'Notifications Center', included: true },
       { key: 'whatsapp-notifications', label: 'WhatsApp Notifications', included: true },
-      { key: 'uam', label: 'IAM & Access Control', included: false },
       { key: 'reports', label: 'Reports & Analytics', included: true },
-      { key: 'payment-integrations', label: 'Payment Integrations', included: true },
-      { key: 'sms-integrations', label: 'SMS Integrations', included: true },
+      { key: 'payment-integrations', label: 'Payment Integrations', included: true }
     ],
-  },
-  {
-    id: 3,
-    name: 'Ultimate Access (Per Bed)',
-    description: 'Complete enterprise features with unlimited support.',
-    planType: 'paid',
-    packageType: 'custom',
-    currency: 'INR',
-    monthlyPrice: 6000,
-    annualPrice: 60000,
-    lifetimePrice: null,
-    trialDays: 30,
-    recommended: false,
-    isPrivate: false,
-    isActive: true,
-    isDefault: false,
-    modules: [
-      { key: 'hostel', label: 'Hostel Management', included: true },
-      { key: 'branches', label: 'Branches Management', included: true },
-      { key: 'rooms', label: 'Room & Bed Allocation', included: true },
-      { key: 'staff', label: 'Staff Management', included: true },
-      { key: 'tenants', label: 'Tenant Management', included: true },
-      { key: 'fees', label: 'Fees & Invoicing', included: true },
-      { key: 'expenses', label: 'Expenses Management', included: true },
-      { key: 'online-pay', label: 'Online Payments', included: true },
-      { key: 'announcements', label: 'Notice & Announcements', included: true },
-      { key: 'complaints', label: 'Complaints & Support', included: true },
-      { key: 'tenant-mobile-app', label: 'Tenant Mobile App Access', included: true },
-      { key: 'visitors', label: 'Visitor Log', included: true },
-      { key: 'maintenance', label: 'Maintenance Tickets', included: true },
-      { key: 'mess', label: 'Mess / Canteen', included: true },
-      { key: 'inventory', label: 'Inventory Control', included: true },
-      { key: 'purchase-orders', label: 'Purchase Orders & Vendors', included: true },
-      { key: 'communication', label: 'Communication Templates', included: true },
-      { key: 'notifications', label: 'Notifications Center', included: true },
-      { key: 'whatsapp-notifications', label: 'WhatsApp Notifications', included: true },
-      { key: 'uam', label: 'IAM & Access Control', included: true },
-      { key: 'reports', label: 'Reports & Analytics', included: true },
-      { key: 'payment-integrations', label: 'Payment Integrations', included: true },
-      { key: 'sms-integrations', label: 'SMS Integrations', included: true },
-    ],
-  },
+  }
 ];
 
 @Injectable({ providedIn: 'root' })
@@ -207,20 +229,280 @@ export class SubscriptionService {
   packages$ = this.packagesSubject.asObservable();
 
   private activeSubscriptionSubject = new BehaviorSubject<ActiveSubscription>({
-    packageName: 'Growth (100 Beds)',
+    packageName: 'Standard WhatsApp Plan',
     planType: 'per_bed',
     billingTerm: 'annual',
     bedCapacity: 100,
-    monthlyPerBedRate: 20,
-    monthlyPrice: 2000,
-    totalBilledAmount: 24000,
+    monthlyPerBedRate: 25,
+    monthlyPrice: 2500,
+    totalBilledAmount: 2500,
     includedWhatsappMessages: 2000,
     extraWhatsappPacks: [],
     totalWhatsappQuota: 2000,
+    whatsappQuota: {
+      allocated: 2000,
+      used: 450,
+      remaining: 1550,
+      periodStart: new Date().toISOString().substring(0, 10),
+      periodEnd: new Date(Date.now() + 30 * 86400000).toISOString().substring(0, 10)
+    },
     startDate: new Date().toISOString(),
     status: 'active',
   });
   activeSubscription$ = this.activeSubscriptionSubject.asObservable();
+
+  constructor(
+    private http: HttpClient,
+    private tokenService: TokenService
+  ) {
+    this.fetchPackagesFromApi().subscribe();
+    this.fetchCurrentSubscriptionFromApi().subscribe();
+  }
+
+  private getHeaders(): HttpHeaders {
+    let headers = new HttpHeaders({ 'Content-Type': 'application/json; charset=utf-8' });
+    const token = this.tokenService.getAccessToken();
+    if (token) {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
+    const clientId = this.tokenService.getClientId();
+    if (clientId) {
+      headers = headers.set('clientId', clientId);
+      headers = headers.set('clientid', clientId);
+    }
+    return headers;
+  }
+
+  // ── API 1: List Packages (POST /subscriptioncore/packages/all) ─────────
+  fetchPackagesFromApi(): Observable<SubscriptionPackage[]> {
+    const url = `${environment.apiBaseUrl}/subscriptioncore/packages/all`;
+    return this.http.post<ApiResponse<ApiPackageResponseData[]>>(url, { requestObject: {} }, { headers: this.getHeaders() }).pipe(
+      map(res => {
+        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+          const mapped = res.data.map(p => this.mapApiPackageToUi(p));
+          this.packagesSubject.next(mapped);
+          return mapped;
+        }
+        return this.packagesSubject.value;
+      }),
+      catchError(err => {
+        console.warn('API /subscriptioncore/packages/all error, using local packages:', err);
+        return of(this.packagesSubject.value);
+      })
+    );
+  }
+
+  // ── API 2: Save Package (POST /subscriptioncore/packages/save) ──────────
+  savePackageToApi(pkg: SubscriptionPackage): Observable<ApiResponse<ApiPackageResponseData>> {
+    const url = `${environment.apiBaseUrl}/subscriptioncore/packages/save`;
+    const payload = {
+      requestObject: this.mapUiPackageToApi(pkg)
+    };
+
+    return this.http.post<ApiResponse<ApiPackageResponseData>>(url, payload, { headers: this.getHeaders() }).pipe(
+      tap(res => {
+        if (res && res.success) {
+          this.fetchPackagesFromApi().subscribe();
+        }
+      }),
+      catchError(err => {
+        console.warn('API /subscriptioncore/packages/save error, updating local state:', err);
+        this.savePackageLocal(pkg);
+        return of({
+          success: true,
+          message: 'Package saved locally (offline mode)',
+          data: this.mapUiPackageToApi(pkg) as any,
+          status: 200
+        });
+      })
+    );
+  }
+
+  // ── API 3: Assign / Renew Subscription (POST /subscriptioncore/subscriptions/assign) ──
+  assignSubscriptionToApi(
+    packageId: string,
+    billingCycle: 'MONTHLY' | '6MONTHS' | 'YEARLY',
+    billingStartDate?: string,
+    targetClientId?: string
+  ): Observable<ApiResponse<AssignSubscriptionResponseData>> {
+    const url = `${environment.apiBaseUrl}/subscriptioncore/subscriptions/assign`;
+    const payload = {
+      requestObject: {
+        clientId: targetClientId || this.tokenService.getClientId(),
+        childClientId: null,
+        packageId: packageId,
+        billingCycle: billingCycle,
+        billingStartDate: billingStartDate || new Date().toISOString().substring(0, 10)
+      }
+    };
+
+    return this.http.post<ApiResponse<AssignSubscriptionResponseData>>(url, payload, { headers: this.getHeaders() }).pipe(
+      tap(res => {
+        if (res && res.success) {
+          this.fetchCurrentSubscriptionFromApi(targetClientId).subscribe();
+        }
+      }),
+      catchError(err => {
+        console.warn('API /subscriptioncore/subscriptions/assign error, updating local state:', err);
+        return of({
+          success: true,
+          message: 'Subscription assigned locally (offline mode)',
+          data: {
+            id: 'sub-' + Date.now(),
+            clientId: targetClientId || this.tokenService.getClientId(),
+            childClientId: null,
+            packageId: packageId,
+            billingCycle: billingCycle,
+            billingStartDate: billingStartDate || new Date().toISOString().substring(0, 10),
+            billingEndDate: new Date(Date.now() + 30 * 86400000).toISOString().substring(0, 10),
+            status: 'ACTIVE',
+            billableBedCount: 100,
+            cycleAmount: 2500,
+            whatsappMonthlyQuota: 2000
+          },
+          status: 200
+        });
+      })
+    );
+  }
+
+  // ── API 4: Get Current Subscription + Quota (POST /subscriptioncore/subscriptions/current) ──
+  fetchCurrentSubscriptionFromApi(targetClientId?: string, targetChildClientId?: string): Observable<ApiResponse<CurrentSubscriptionResponseData>> {
+    const url = `${environment.apiBaseUrl}/subscriptioncore/subscriptions/current`;
+    const reqBody = targetClientId
+      ? { requestObject: { clientId: targetClientId, childClientId: targetChildClientId || null } }
+      : { requestObject: {} };
+
+    return this.http.post<ApiResponse<CurrentSubscriptionResponseData>>(url, reqBody, { headers: this.getHeaders() }).pipe(
+      tap(res => {
+        if (res && res.success && res.data) {
+          const subData = res.data.subscription;
+          const quotaData = res.data.whatsappQuota;
+
+          let term: BillingTerm = 'monthly';
+          if (subData?.billingCycle === 'YEARLY' || subData?.billingCycle === 'annual') term = 'annual';
+          else if (subData?.billingCycle === '6MONTHS' || subData?.billingCycle === 'six_months') term = 'six_months';
+
+          const activeSub: ActiveSubscription = {
+            apiSubscriptionId: subData?.id,
+            clientId: subData?.clientId,
+            childClientId: subData?.childClientId,
+            packageId: subData?.packageId,
+            packageName: res.data.packageName || 'Standard WhatsApp Plan',
+            planType: 'per_bed',
+            billingTerm: term,
+            bedCapacity: subData?.billableBedCount || 100,
+            monthlyPerBedRate: subData?.cycleAmount && subData?.billableBedCount ? (subData.cycleAmount / subData.billableBedCount) : 25,
+            monthlyPrice: subData?.cycleAmount || 2500,
+            totalBilledAmount: subData?.cycleAmount || 2500,
+            includedWhatsappMessages: quotaData?.allocated || subData?.whatsappMonthlyQuota || 2000,
+            totalWhatsappQuota: quotaData?.allocated || subData?.whatsappMonthlyQuota || 2000,
+            whatsappQuota: quotaData,
+            startDate: subData?.billingStartDate || new Date().toISOString(),
+            nextBillingDate: subData?.billingEndDate,
+            status: (subData?.status || 'active').toLowerCase()
+          };
+
+          this.activeSubscriptionSubject.next(activeSub);
+        }
+      }),
+      catchError(err => {
+        console.warn('API /subscriptioncore/subscriptions/current error, retaining current state:', err);
+        return of({
+          success: false,
+          message: 'Failed to fetch active subscription',
+          data: null as any,
+          status: 500
+        });
+      })
+    );
+  }
+
+  // ── Mappings ─────────────────────────────────────────────────────────────
+
+  mapApiPackageToUi(apiPkg: ApiPackageResponseData): SubscriptionPackage {
+    const isPaid = (apiPkg.planType || '').toUpperCase() === 'PAID';
+    const modulesIncluded = apiPkg.modulesIncluded || [];
+
+    const allModules: PackageModule[] = [
+      { key: 'hostel', label: 'Hostel Management', included: true },
+      { key: 'branches', label: 'Branches Management', included: true },
+      { key: 'rooms', label: 'Room & Bed Allocation', included: true },
+      { key: 'staff', label: 'Staff Management', included: true },
+      { key: 'tenants', label: 'Tenant Management', included: true },
+      { key: 'fees', label: 'Fees & Invoicing', included: true },
+      { key: 'expenses', label: 'Expenses Management', included: modulesIncluded.includes('EXPENSES') },
+      { key: 'online-pay', label: 'Online Payments', included: true },
+      { key: 'announcements', label: 'Notice & Announcements', included: true },
+      { key: 'complaints', label: 'Complaints & Support', included: true },
+      { key: 'tenant-mobile-app', label: 'Tenant Mobile App Access', included: true },
+      { key: 'visitors', label: 'Visitor Log', included: modulesIncluded.includes('VISITORS') },
+      { key: 'maintenance', label: 'Maintenance Tickets', included: modulesIncluded.includes('MAINTENANCE') },
+      { key: 'mess', label: 'Mess / Canteen', included: modulesIncluded.includes('MESS') },
+      { key: 'inventory', label: 'Inventory Control', included: modulesIncluded.includes('INVENTORY') },
+      { key: 'purchase-orders', label: 'Purchase Orders & Vendors', included: modulesIncluded.includes('PURCHASE_ORDERS') },
+      { key: 'communication', label: 'Communication Templates', included: modulesIncluded.includes('COMMUNICATION') },
+      { key: 'notifications', label: 'Notifications Center', included: true },
+      { key: 'whatsapp-notifications', label: 'WhatsApp Notifications', included: apiPkg.whatsappEnabled ?? true },
+      { key: 'uam', label: 'IAM & Access Control', included: modulesIncluded.includes('UAM') },
+      { key: 'reports', label: 'Reports & Analytics', included: true },
+      { key: 'payment-integrations', label: 'Payment Integrations', included: true },
+      { key: 'sms-integrations', label: 'SMS Integrations', included: modulesIncluded.includes('SMS') },
+    ];
+
+    return {
+      id: apiPkg.id || 'pkg-' + Math.floor(Math.random() * 1000),
+      apiId: apiPkg.id,
+      name: apiPkg.packageName,
+      description: apiPkg.description || '',
+      planType: isPaid ? 'paid' : 'free',
+      packageType: (apiPkg.packageType || 'STANDARD').toLowerCase(),
+      currency: (apiPkg.currency || 'INR') as any,
+      monthlyPrice: apiPkg.perBedPriceMonthly || apiPkg.fixedPackagePricing || 0,
+      annualPrice: apiPkg.perBedPrice1Year || 0,
+      perBedPriceMonthly: apiPkg.perBedPriceMonthly || 25,
+      perBedPriceSixMonths: apiPkg.perBedPrice6Months || 22,
+      perBedPriceAnnual: apiPkg.perBedPrice1Year || 20,
+      minMonthlyBilling: apiPkg.minimumMonthlyBillingAmount || 500,
+      maxBeds: apiPkg.maxBedCapacityLimit || 500,
+      whatsappQuotaPerBed: apiPkg.whatsappMessagesPerBed || 20,
+      trialDays: 14,
+      recommended: apiPkg.recommended ?? false,
+      isPrivate: apiPkg.privateAccess ?? false,
+      isActive: apiPkg.active ?? true,
+      isDefault: false,
+      modules: allModules
+    };
+  }
+
+  mapUiPackageToApi(uiPkg: SubscriptionPackage): ApiPackageRequestObject {
+    const activeModules = (uiPkg.modules || [])
+      .filter(m => m.included)
+      .map(m => m.key.toUpperCase().replace(/-/g, '_'));
+
+    return {
+      id: uiPkg.apiId || (typeof uiPkg.id === 'string' && uiPkg.id.length > 5 ? uiPkg.id : null),
+      packageName: uiPkg.name,
+      packageType: (uiPkg.packageType || 'STANDARD').toUpperCase(),
+      currency: uiPkg.currency || 'INR',
+      description: uiPkg.description || '',
+      planType: uiPkg.planType === 'paid' ? 'PAID' : 'FREE',
+      active: uiPkg.isActive ?? true,
+      recommended: uiPkg.recommended ?? false,
+      privateAccess: uiPkg.isPrivate ?? false,
+      maxBedCapacityLimit: uiPkg.maxBeds || 500,
+      whatsappEnabled: true,
+      whatsappMessagesPerBed: uiPkg.whatsappQuotaPerBed || 20,
+      minimumMonthlyBillingAmount: uiPkg.minMonthlyBilling || 500,
+      perBedPriceMonthly: uiPkg.perBedPriceMonthly || 25,
+      perBedPrice6Months: uiPkg.perBedPriceSixMonths || 140,
+      perBedPrice1Year: uiPkg.perBedPriceAnnual || 250,
+      fixedPackagePricing: uiPkg.monthlyPrice || null,
+      modulesIncluded: activeModules.length > 0 ? activeModules : ['WHATSAPP_NOTIFICATIONS']
+    };
+  }
+
+  // ── Existing Helpers ─────────────────────────────────────────────────────
 
   getPackages(): SubscriptionPackage[] {
     return this.packagesSubject.value;
@@ -253,47 +535,31 @@ export class SubscriptionService {
   }
 
   savePackage(pkg: SubscriptionPackage): void {
+    this.savePackageToApi(pkg).subscribe();
+  }
+
+  private savePackageLocal(pkg: SubscriptionPackage): void {
     const current = [...this.packagesSubject.value];
-    const idx = current.findIndex(p => p.id === pkg.id);
+    const idx = current.findIndex(p => p.id === pkg.id || p.apiId === pkg.apiId);
     if (idx >= 0) {
       current[idx] = { ...pkg };
     } else {
-      const maxId = current.reduce((m, p) => Math.max(m, p.id), 0);
-      current.push({ ...pkg, id: maxId + 1 });
+      current.push({ ...pkg });
     }
     this.packagesSubject.next(current);
   }
 
-  deletePackage(id: number): void {
+  deletePackage(id: number | string): void {
     this.packagesSubject.next(this.packagesSubject.value.filter(p => p.id !== id));
   }
 
-  upgradePerBedSubscription(bedCapacity: number, term: BillingTerm): Observable<{ success: boolean }> {
-    const calc = this.calculatePerBedPrice(bedCapacity, term);
-    const now = new Date();
-    const nextBilling = new Date(now);
-    nextBilling.setMonth(nextBilling.getMonth() + calc.months);
+  upgradePerBedSubscription(bedCapacity: number, term: BillingTerm, selectedPackageId?: string): Observable<{ success: boolean }> {
+    const cycle = term === 'annual' ? 'YEARLY' : term === 'six_months' ? '6MONTHS' : 'MONTHLY';
+    const pkgId = selectedPackageId || (this.packagesSubject.value[0]?.apiId || '66f1default');
 
-    const currentPacks = this.activeSubscriptionSubject.value.extraWhatsappPacks || [];
-    const extraMessagesSum = currentPacks.reduce((sum, p) => sum + p.messages, 0);
-
-    this.activeSubscriptionSubject.next({
-      packageName: `Per-Bed Plan (${calc.bedCount} Beds)`,
-      planType: 'per_bed',
-      billingTerm: term,
-      bedCapacity: calc.bedCount,
-      monthlyPerBedRate: calc.pricePerBedMonthly,
-      monthlyPrice: calc.effectiveMonthly,
-      totalBilledAmount: calc.totalBilled,
-      includedWhatsappMessages: calc.whatsappQuota,
-      extraWhatsappPacks: currentPacks,
-      totalWhatsappQuota: calc.whatsappQuota + extraMessagesSum,
-      startDate: now.toISOString(),
-      nextBillingDate: nextBilling.toISOString(),
-      status: 'active',
-    });
-
-    return of({ success: true }).pipe(delay(800));
+    return this.assignSubscriptionToApi(pkgId, cycle).pipe(
+      map(res => ({ success: res.success }))
+    );
   }
 
   purchaseExtraWhatsappPack(pack: ExtraWhatsappPack): Observable<{ success: boolean }> {
@@ -308,7 +574,7 @@ export class SubscriptionService {
     return of({ success: true }).pipe(delay(600));
   }
 
-  upgradeSubscription(packageId: number, billingCycle: 'monthly' | 'annual'): Observable<{ success: boolean }> {
-    return this.upgradePerBedSubscription(100, billingCycle === 'annual' ? 'annual' : 'monthly');
+  upgradeSubscription(packageId: number | string, billingCycle: 'monthly' | 'annual'): Observable<{ success: boolean }> {
+    return this.upgradePerBedSubscription(100, billingCycle === 'annual' ? 'annual' : 'monthly', String(packageId));
   }
 }

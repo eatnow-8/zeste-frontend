@@ -66,6 +66,7 @@
         "PRODUCT_CONFIG": "Property Config",
         "SYSTEM_CONFIG": "System",
         "PAYMENT_CONFIG": "Payments",
+        "WHATSAPP_CONFIG": "WhatsApp Config",
         "AUDIT_LOGS": "Audit Logs",
         "ANNOUNCEMENTS": "Announcements",
         "COMPLAINTS": "Complaints",
