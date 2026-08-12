@@ -464,7 +464,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.setGreeting();
     this.syncChartColors();
 
-    if (!this.isCeoRole) {
+    if (this.isCeoRole) {
+      this.loadExecutiveDashboard();
+    } else {
       this.loadSummary(this.selectedPeriod);
       this.loadRecentPayments();
     }
@@ -481,7 +483,190 @@ export class DashboardComponent implements OnInit, OnDestroy {
   selectPeriod(period: DashboardPeriod): void {
     if (period === this.selectedPeriod) return;
     this.selectedPeriod = period;
-    this.loadSummary(period);
+    if (this.isCeoRole) {
+      this.loadExecutiveDashboard();
+    } else {
+      this.loadSummary(period);
+    }
+  }
+
+  /**
+   * CEO Dashboard Data Loader using single unified Executive Summary & Transactions APIs
+   * API 1: POST /zestecore/dashboard/executive/summary
+   * API 2: POST /zestecore/dashboard/executive/transactions
+   */
+  private loadExecutiveDashboard(): void {
+    this.isSummaryLoading = true;
+    const currentYear = new Date().getFullYear();
+    const periodParam = this.selectedPeriod === '6M' ? 'MONTH' : this.selectedPeriod;
+
+    // 1. Single unified Executive Summary call: POST /zestecore/dashboard/executive/summary
+    this.dashboardService.getExecutiveSummary(periodParam, null, 5, currentYear).subscribe({
+      next: (res) => {
+        this.isSummaryLoading = false;
+        if (res && res.success && res.data) {
+          const d = res.data;
+
+          // A. CEO Status Cards (KPIs)
+          this.ceoApplicationStatus = [
+            {
+              title: 'Revenue (YTD)',
+              value: d.revenueYtd ? `₹${(d.revenueYtd.amount / 100000).toFixed(1)}L` : (d.revenue ? `₹${(d.revenue.amount / 100000).toFixed(1)}L` : '₹0'),
+              icon: 'bi-currency-rupee',
+              color: 'var(--pure-white)',
+              iconBg: 'var(--oh-accent)',
+              bgColor: 'var(--status-success-bg)'
+            },
+            {
+              title: 'Occupancy Rate',
+              value: d.occupancyRate ? `${d.occupancyRate.percentage}%` : '0%',
+              icon: 'bi-bar-chart-fill',
+              color: 'var(--pure-white)',
+              iconBg: 'var(--oh-primary-400)',
+              bgColor: 'var(--status-info-bg)'
+            },
+            {
+              title: 'Active Branches',
+              value: d.activeBranches ? `${d.activeBranches.count} Hostels` : '0 Hostels',
+              icon: 'bi-buildings',
+              color: 'var(--pure-white)',
+              iconBg: 'var(--oh-primary-600)',
+              bgColor: 'var(--oh-primary-50)',
+              isHighlight: true
+            },
+            {
+              title: 'Net Profit Margin',
+              value: d.netProfitMargin ? `${d.netProfitMargin.percentage}%` : '0%',
+              icon: 'bi-graph-up-arrow',
+              color: 'var(--pure-white)',
+              iconBg: 'var(--badge-coed-color)',
+              bgColor: 'var(--oh-pastel-purple)'
+            }
+          ];
+
+          // B. Top Performing Hostels
+          if (d.topPerformingHostels && d.topPerformingHostels.length > 0) {
+            this.ceoTopHostels = d.topPerformingHostels.map(h => ({
+              name: `${h.hostelName}${h.location ? ' — ' + h.location : ''}`,
+              occupancy: `${h.occupancyRate}%`,
+              revenue: `₹${(h.revenue / 100000).toFixed(1)}L`,
+              growth: `${h.growthPercentage >= 0 ? '+' : ''}${h.growthPercentage}%`,
+              status: h.performanceStatus || (h.rank === 1 ? 'Top' : 'Good')
+            }));
+          }
+
+          // C. Revenue By Branch (Doughnut Chart & Legend)
+          if (d.revenueByBranch && d.revenueByBranch.length > 0) {
+            const legendColors = ['var(--brand-primary)', 'var(--oh-accent)', 'var(--badge-coed-color)', 'var(--oh-error)', 'var(--oh-gray-200)'];
+            this.ceoHostelData = d.revenueByBranch.map((b, idx) => ({
+              name: b.location || b.branchName,
+              revenue: Math.round(b.revenue / 100000),
+              color: legendColors[idx % legendColors.length],
+              percent: Math.round(b.percentageContribution || 0)
+            }));
+
+            const chartColors = [
+              this.getCssVar('--brand-primary') || '#0f766e',
+              this.getCssVar('--oh-accent') || '#f59e0b',
+              this.getCssVar('--badge-coed-color') || '#8b5cf6',
+              this.getCssVar('--oh-error') || '#ef4444',
+              this.getCssVar('--oh-gray-200') || '#e2e8f0'
+            ];
+
+            this.ceoOverviewChartData = {
+              labels: d.revenueByBranch.map(b => b.location || b.branchName),
+              datasets: [{
+                data: d.revenueByBranch.map(b => Math.round(b.revenue / 100000)),
+                backgroundColor: d.revenueByBranch.map((_, idx) => chartColors[idx % chartColors.length]),
+                borderWidth: 0,
+                hoverOffset: 4
+              }]
+            };
+          }
+
+          // D. Revenue Vs Target (Bar Chart)
+          if (d.revenueVsTarget && d.revenueVsTarget.length > 0) {
+            const brand = this.getCssVar('--brand-primary') || '#0f766e';
+            const accent = this.getCssVar('--oh-accent') || '#f59e0b';
+            this.ceoBarChartData = {
+              labels: d.revenueVsTarget.map(item => item.period),
+              datasets: [
+                {
+                  label: 'Revenue',
+                  data: d.revenueVsTarget.map(item => Math.round(item.revenue / 10000)),
+                  backgroundColor: brand,
+                  borderRadius: 4,
+                  barThickness: 20
+                },
+                {
+                  label: 'Target',
+                  data: d.revenueVsTarget.map(item => Math.round(item.target / 10000)),
+                  backgroundColor: this.hexToRgba(accent, 0.7),
+                  borderRadius: 4,
+                  barThickness: 20
+                }
+              ]
+            };
+          }
+
+          // E. YTD Revenue Vs Target (Area/Line Chart)
+          if (d.ytdRevenueVsTarget && d.ytdRevenueVsTarget.length > 0) {
+            const brand = this.getCssVar('--brand-primary') || '#0f766e';
+            const accent = this.getCssVar('--oh-accent') || '#f59e0b';
+            const brandRgb = this.hexToRgb(brand);
+
+            this.ceoReportsChartData = {
+              labels: d.ytdRevenueVsTarget.map(item => item.period),
+              datasets: [
+                {
+                  label: 'Revenue (₹L)',
+                  data: d.ytdRevenueVsTarget.map(item => Number((item.revenue / 100000).toFixed(1))),
+                  borderColor: brand,
+                  backgroundColor: `rgba(${brandRgb}, 0.1)`,
+                  fill: true,
+                  tension: 0.4,
+                  pointRadius: 3,
+                  pointBackgroundColor: brand
+                },
+                {
+                  label: 'Target (₹L)',
+                  data: d.ytdRevenueVsTarget.map(item => Number((item.target / 100000).toFixed(1))),
+                  borderColor: accent,
+                  backgroundColor: 'transparent',
+                  fill: false,
+                  tension: 0.4,
+                  pointRadius: 2,
+                  pointBackgroundColor: accent,
+                  borderDash: [5, 5]
+                }
+              ]
+            };
+          }
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isSummaryLoading = false;
+        this.cdr.markForCheck();
+      }
+    });
+
+    // 2. Executive Transactions API: POST /zestecore/dashboard/executive/transactions
+    this.dashboardService.getExecutiveTransactions(periodParam, null, 0, 10).subscribe({
+      next: (res) => {
+        if (res && res.success && res.data && Array.isArray(res.data.items)) {
+          this.ceoTransactions = res.data.items.map(t => ({
+            name: t.branchName || t.hostelName || t.name || 'Branch Consolidated',
+            type: t.type || 'Consolidated Revenue',
+            scheme: t.scheme || 'Bank Transfer',
+            status: this.titleCaseStatus(t.status || 'Success'),
+            amount: typeof t.amount === 'number' ? `₹${t.amount.toLocaleString('en-IN')}` : (t.amount || '₹0')
+          }));
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => this.cdr.markForCheck()
+    });
   }
 
   private loadSummary(period: DashboardPeriod): void {

@@ -1,7 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { DynamicFieldService, DynamicField } from '../../../shared/services/dynamic-field.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
-import { ThemeService } from '../../../shared/services/theme.service';
 import { Router } from '@angular/router';
 import { APP_VERSION } from '../../../common-library/constants/app-version';
 
@@ -21,12 +20,10 @@ interface ConfigStep {
 })
 export class SystemConfigComponent implements OnInit {
   activeStep = 1;
-  themeState: any;
 
   steps: ConfigStep[] = [
     { id: 1, title: 'App Identity',       subtitle: 'General info & branding',      icon: 'bi bi-info-circle-fill',       status: 'active'  },
-    { id: 2, title: 'Branding & UI',      subtitle: 'Appearance & themes',           icon: 'bi bi-palette-fill',           status: 'pending' },
-    { id: 3, title: 'Distribution',       subtitle: 'PWA & app publishing',          icon: 'bi bi-cloud-download-fill',    status: 'pending' },
+    { id: 2, title: 'Distribution',       subtitle: 'PWA & app publishing',          icon: 'bi bi-cloud-download-fill',    status: 'pending' },
   ];
 
   // ── App Identity ─────────────────────────────────────────────────────────
@@ -49,7 +46,6 @@ export class SystemConfigComponent implements OnInit {
 
   constructor(
     private fieldService: DynamicFieldService,
-    private theme: ThemeService,
     private router: Router,
     private cdr: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService
@@ -61,7 +57,6 @@ export class SystemConfigComponent implements OnInit {
       { label: 'Configuration', url: '/features/config' },
       { label: 'System', url: '/features/config/system-config' }
     ]);
-    this.themeState = this.theme.getState();
     this.fieldService.fields$.subscribe(fields => {
       this.dynamicFields = fields.filter(f => f.page === 'system');
       this.cdr.markForCheck();
@@ -96,16 +91,6 @@ export class SystemConfigComponent implements OnInit {
       else if (step.id === this.activeStep) step.status = 'active';
       else                                  step.status = 'pending';
     });
-  }
-
-  setMode(mode: 'light' | 'dark'): void {
-    this.theme.setMode(mode);
-    this.themeState.mode = mode;
-  }
-
-  setFontFamily(font: string): void {
-    this.theme.setFontFamily(font);
-    this.themeState.fontFamily = font;
   }
 
   navigateToDashboard(): void {

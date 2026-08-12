@@ -49,3 +49,71 @@ export interface RecentPayment {
   amount: number;
   paymentDate: string;
 }
+
+// ── CEO / Executive Dashboard API Interfaces ─────────────────────────
+
+export interface ExecutiveSummaryResponse {
+  period?: { type: string; startDate: string; endDate: string };
+  revenue?: { amount: number; currency: string };
+  revenueYtd?: { amount: number; currency: string };
+  occupancyRate?: { percentage: number };
+  activeBranches?: { count: number };
+  netProfitMargin?: { percentage: number };
+  saasSubscriptionRevenue?: { amount: number; currency: string; status: string };
+  revenueByBranch?: {
+    branchId?: string;
+    clientId?: string;
+    branchName: string;
+    location?: string;
+    revenue: number;
+    currency?: string;
+    percentageContribution?: number;
+    rank?: number;
+  }[];
+  topPerformingHostels?: {
+    hostelId?: string;
+    clientId?: string;
+    hostelName: string;
+    location?: string;
+    occupancyRate: number;
+    revenue: number;
+    currency?: string;
+    growthPercentage: number;
+    rank?: number;
+    performanceStatus?: string;
+  }[];
+  revenueVsTarget?: {
+    period: string;
+    startDate?: string;
+    endDate?: string;
+    revenue: number;
+    currency?: string;
+    target: number;
+    targetStatus?: string;
+    variance?: number;
+    variancePercentage?: number;
+  }[];
+  ytdRevenueVsTarget?: {
+    period: string;
+    revenue: number;
+    target: number;
+    currency?: string;
+  }[];
+}
+
+export interface ExecutiveTransactionsResponse {
+  items: {
+    id?: string;
+    branchName?: string;
+    hostelName?: string;
+    name?: string;
+    type?: string;
+    scheme?: string;
+    status?: string;
+    amount?: number | string;
+    transactionDate?: string;
+  }[];
+  totalCount: number;
+  page: number;
+  size: number;
+}

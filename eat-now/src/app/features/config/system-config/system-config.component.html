@@ -90,34 +90,8 @@
           </div>
         </div>
 
-        <!-- Step 2: Branding & UI -->
+        <!-- Step 2: Distribution -->
         <div class="step-view" *ngIf="activeStep === 2">
-          <h2 class="ob-form-title">Visual Branding</h2>
-          <div class="theme-section">
-            <h3 class="group-title">Theme Mode</h3>
-            <div class="theme-mode-toggle">
-              <div class="mode-item" [class.active]="themeState.mode === 'light'" (click)="setMode('light')" matRipple>
-                <mat-icon>light_mode</mat-icon><span>Light</span>
-              </div>
-              <div class="mode-item" [class.active]="themeState.mode === 'dark'" (click)="setMode('dark')" matRipple>
-                <mat-icon>dark_mode</mat-icon><span>Dark</span>
-              </div>
-            </div>
-          </div>
-          <div class="theme-section mt-5">
-            <h3 class="group-title">Typography</h3>
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-select [value]="themeState.fontFamily" (selectionChange)="setFontFamily($event.value)">
-                <mat-option value="Poppins">Poppins</mat-option>
-                <mat-option value="Outfit">Outfit</mat-option>
-                <mat-option value="Inter">Inter</mat-option>
-              </mat-select>
-            </mat-form-field>
-          </div>
-        </div>
-
-        <!-- Step 3: Distribution -->
-        <div class="step-view" *ngIf="activeStep === 3">
           <h2 class="ob-form-title">Application Distribution</h2>
           <div class="form-grid">
             <div class="config-box">
