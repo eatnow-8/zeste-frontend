@@ -156,9 +156,12 @@ export class PaymentService {
         }
 
         return new Promise((resolve, reject) => {
+            const numAmount = Number(orderData.amount) || 0;
+            const amountInPaise = numAmount > 100000 ? numAmount : numAmount * 100;
+
             const options = {
                 key: rzpKey,
-                amount: orderData.amount * 100, // Razorpay takes amount in paise.
+                amount: amountInPaise, // Razorpay takes amount in paise.
                 currency: orderData.currency || "INR",
                 name: "oneHostel",
                 description: orderData.description || "Hostel Fee Payment",

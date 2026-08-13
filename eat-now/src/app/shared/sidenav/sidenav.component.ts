@@ -121,6 +121,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
     {
       title: 'TENANT',
       items: [
+        { title: 'NAV.ANNOUNCEMENTS', route: '/core/tenant/announcements', icon: 'megaphone-fill', iconFlipX: true, roles: ['TENANT'] },
         { title: 'NAV.COMPLAINTS', route: '/core/tenant/complaints', icon: 'chat-left', roles: ['TENANT'] }
       ]
     },

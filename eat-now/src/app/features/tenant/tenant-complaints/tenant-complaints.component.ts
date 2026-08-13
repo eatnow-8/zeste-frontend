@@ -436,6 +436,9 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       'Cleaning': 'bi-stars',
       'Maintenance': 'bi-tools',
       'Security': 'bi-shield-check',
+      'Wi-Fi': 'bi-wifi',
+      'WiFi': 'bi-wifi',
+      'Mess': 'bi-egg-fried',
       'Others': 'bi-three-dots'
     };
     return icons[category] || 'bi-circle';

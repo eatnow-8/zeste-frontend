@@ -227,10 +227,12 @@ app-breadcrumb,
     backdrop-filter: blur(10px);
     background: var(--header-bg);
 
-    .page-title {
+    .page-title,
+    .app-title {
         font-size: 1.25rem;
         font-weight: 600;
         color: var(--text-color);
+        margin: 0;
     }
 
     .icon-btn {

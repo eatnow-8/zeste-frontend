@@ -242,6 +242,42 @@
         }
       }
 
+      .category-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+
+        .category-btn {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 6px;
+          padding: 14px 6px;
+          border-radius: 14px;
+          border: 2px solid var(--card-border);
+          background: var(--card-background);
+          color: var(--text-secondary);
+          cursor: pointer;
+          transition: all 0.15s;
+
+          i {
+            font-size: 1.125rem;
+          }
+
+          span {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-align: center;
+          }
+
+          &.selected {
+            border-color: var(--brand-primary);
+            background: var(--brand-primary-light);
+            color: var(--brand-primary);
+          }
+        }
+      }
+
       .priority-selector {
         display: flex;
         gap: 8px;

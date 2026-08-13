@@ -49,7 +49,7 @@ export class MealTypeService {
      * @param page Page number
      * @param size Page size
      */
-    listMealType(page: number, size: number): Observable<any> {
+    listMealType(page: number, size: number, silent = false): Observable<any> {
         const request = {
             preference: this.preferenceService.getPreferenceValue(),
             requestObject: {
@@ -57,7 +57,7 @@ export class MealTypeService {
                 size
             }
         };
-        return this.apiService.doPost(APIPath.MEAL_TYPE_LIST, request);
+        return this.apiService.doPost(APIPath.MEAL_TYPE_LIST, request, silent);
     }
 
     /**

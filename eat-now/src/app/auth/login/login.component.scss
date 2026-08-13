@@ -422,15 +422,6 @@
   }
 }
 
-/* ─── Register hint ─── */
-
-.register-row {
-  text-align: center;
-  font-size: 13px;
-  color: var(--text-muted);
-  margin-top: 26px;
-}
-
 /* ─── Back link ─── */
 
 .btn-back-link {
@@ -485,6 +476,7 @@
   }
 
   .form-panel {
+    flex: 1 1 100%;
     padding: 40px 32px;
   }
 }

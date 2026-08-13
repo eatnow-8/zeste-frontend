@@ -8,6 +8,8 @@ import { TenantRoutingModule } from './tenant-routing.module';
 // Components
 import { TenantManagementComponent } from './tenant-management/tenant-management.component';
 import { TenantManagementModalComponent } from './tenant-management-modal/tenant-management-modal.component';
+import { TenantHomeComponent } from './tenant-home/tenant-home.component';
+import { TenantProfileComponent } from './tenant-profile/tenant-profile.component';
 import { TenantAnnouncementsComponent } from './tenant-announcements/tenant-announcements.component';
 import { TenantComplaintsComponent } from './tenant-complaints/tenant-complaints.component';
 import { TenantMenuComponent } from './tenant-menu/tenant-menu.component';
@@ -30,6 +32,8 @@ import { MatNativeDateModule } from '@angular/material/core';
 
 @NgModule({
     declarations: [
+        TenantHomeComponent,
+        TenantProfileComponent,
         TenantAnnouncementsComponent,
         TenantComplaintsComponent,
         TenantMenuComponent,

@@ -410,9 +410,9 @@
                     <thead class="table-light">
                         <tr>
                             <th>Beds</th>
-                            <th>Monthly Plan (₹{{ perBedRates[0].pricePerBedMonthly }}/bed)</th>
-                            <th>6 Months Plan (₹{{ perBedRates[1].pricePerBedMonthly }}/bed)</th>
-                            <th>1 Year Plan (₹{{ perBedRates[2].pricePerBedMonthly }}/bed)</th>
+                            <th>Monthly Plan (₹{{ (perBedRates[0]?.pricePerBedMonthly || 25) }}/bed)</th>
+                            <th>6 Months Plan (₹{{ (perBedRates[1]?.pricePerBedMonthly || 22) }}/bed)</th>
+                            <th>1 Year Plan (₹{{ (perBedRates[2]?.pricePerBedMonthly || 20) }}/bed)</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -502,7 +502,7 @@
             <div class="info-recommendation-box">
                 <h3 class="info-section-title">Final Recommendation</h3>
                 <p class="f-13-r mb-0">
-                    The per-bed pricing model (₹{{ perBedRates[0].pricePerBedMonthly }} per bed monthly / ₹{{ perBedRates[1].pricePerBedMonthly }} per bed for 6 months / ₹{{ perBedRates[2].pricePerBedMonthly }} per bed yearly)
+                    The per-bed pricing model (₹{{ (perBedRates[0]?.pricePerBedMonthly || 25) }} per bed monthly / ₹{{ (perBedRates[1]?.pricePerBedMonthly || 22) }} per bed for 6 months / ₹{{ (perBedRates[2]?.pricePerBedMonthly || 20) }} per bed yearly)
                     with {{ whatsappMessagesPerBed }} WhatsApp messages per bed provides a competitive advantage against competitors charging ₹30 per bed.
                     This pricing approach ensures OneHostel remains profitable while offering strong value to hostel owners.
                 </p>

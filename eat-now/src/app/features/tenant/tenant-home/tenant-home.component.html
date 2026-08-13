@@ -1,0 +1,120 @@
+<div class="mobile-screen home-page">
+
+    <div class="home-header">
+        <div class="home-header-top">
+            <span class="hostel-label">
+                {{ hostelLabel }}<ng-container *ngIf="roomNumber"> · Room {{ roomNumber }}</ng-container>
+            </span>
+            <button class="bell-btn" (click)="navigateTo('/core/tenant/announcements')">
+                <i class="bi bi-bell"></i>
+            </button>
+        </div>
+        <h1 class="greeting">Hi {{ userName }} <span class="wave">👋</span></h1>
+
+        <div class="rent-due-card" *ngIf="ledger && ledger.dueAmount > 0">
+            <div class="rent-due-row">
+                <div class="rent-due-text">
+                    <span class="rent-due-label">
+                        {{ dueMonthLabel }} rent {{ ledger.status === 'OVERDUE' ? 'overdue by' : 'due in' }}
+                    </span>
+                    <span class="rent-due-value">
+                        {{ getDueDaysDisplay() }} {{ getDueDaysDisplay() === 1 ? 'day' : 'days' }}
+                    </span>
+                </div>
+                <div class="rent-due-amount">
+                    <span class="rent-due-amount-label">Amount</span>
+                    <span class="rent-due-amount-value">{{ ledger.dueAmount | inr }}</span>
+                </div>
+            </div>
+            <button class="pay-cta" (click)="navigateTo('/core/tenant/pay-rent')">
+                <i class="bi bi-qr-code-scan"></i> Pay with UPI
+            </button>
+        </div>
+
+        <div class="rent-due-card all-paid" *ngIf="!isLoadingLedger && (!ledger || ledger.dueAmount <= 0)">
+            <i class="bi bi-check-circle"></i>
+            <span>All rent paid. You're all set!</span>
+        </div>
+    </div>
+
+    <div class="screen-content">
+
+        <!-- Quick Actions -->
+        <div class="quick-actions-grid">
+            <button class="quick-action" (click)="navigateTo('/core/tenant/pay-rent')">
+                <span class="quick-action-icon"><i class="bi bi-credit-card"></i></span>
+                <span>Pay rent</span>
+            </button>
+            <button class="quick-action" (click)="navigateTo('/core/tenant/menu')">
+                <span class="quick-action-icon"><i class="bi bi-egg-fried"></i></span>
+                <span>Mess RSVP</span>
+            </button>
+            <button class="quick-action" (click)="navigateTo('/core/tenant/complaints')">
+                <span class="quick-action-icon"><i class="bi bi-chat-dots"></i></span>
+                <span>Complaint</span>
+            </button>
+            <button class="quick-action" (click)="navigateTo('/core/tenant/pay-rent')">
+                <span class="quick-action-icon"><i class="bi bi-receipt"></i></span>
+                <span>Receipts</span>
+            </button>
+        </div>
+
+        <!-- Today's Mess -->
+        <div class="section-header-row">
+            <h2 class="section-title">Today's mess</h2>
+            <a class="section-link" (click)="navigateTo('/core/tenant/menu')">Full menu <i class="bi bi-chevron-right"></i></a>
+        </div>
+
+        <div class="center-content" *ngIf="isLoadingMeals">
+            <div class="spinner"></div>
+        </div>
+
+        <div class="mess-timeline" *ngIf="!isLoadingMeals && todayMeals.length">
+            <div *ngFor="let meal of todayMeals" class="meal-row">
+                <div class="meal-status-dot" [class.serving]="meal.timingStatus === 'serving'" [class.completed]="meal.timingStatus === 'completed'">
+                    <i class="bi {{ getMealIcon(meal.mealType) }}"></i>
+                </div>
+                <div class="meal-info">
+                    <div class="meal-top">
+                        <span class="meal-name">{{ meal.mealType }}</span>
+                        <span class="meal-now-badge" *ngIf="meal.timingStatus === 'serving'">Now</span>
+                    </div>
+                    <span class="meal-time" *ngIf="meal.serveFrom && meal.serveTo">{{ meal.serveFrom }} - {{ meal.serveTo }}</span>
+                </div>
+                <i class="bi bi-check-circle meal-done-icon" *ngIf="meal.timingStatus === 'completed'"></i>
+                <button class="meal-rsvp-btn" *ngIf="meal.timingStatus !== 'completed'" (click)="onRsvp($event)">RSVP</button>
+            </div>
+        </div>
+
+        <div class="empty-inline" *ngIf="!isLoadingMeals && !todayMeals.length">
+            <i class="bi bi-egg-fried"></i>
+            <span>No menu published for today.</span>
+        </div>
+
+        <!-- Latest Updates -->
+        <div class="section-header-row">
+            <h2 class="section-title">Latest from your hostel</h2>
+            <a class="section-link" (click)="navigateTo('/core/tenant/announcements')">See all <i class="bi bi-chevron-right"></i></a>
+        </div>
+
+        <div class="center-content" *ngIf="isLoadingAnnouncements">
+            <div class="spinner"></div>
+        </div>
+
+        <div class="updates-list" *ngIf="!isLoadingAnnouncements && announcements.length">
+            <div *ngFor="let a of announcements" class="update-card" (click)="navigateTo('/core/tenant/announcements')">
+                <i class="bi {{ getAnnouncementIcon(a.priority) }} update-icon" [class.urgent]="a.priority === 'urgent'"></i>
+                <div class="update-text">
+                    <span class="update-title">{{ a.title }}</span>
+                    <span class="update-sub">{{ a.message }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="empty-inline" *ngIf="!isLoadingAnnouncements && !announcements.length">
+            <i class="bi bi-megaphone"></i>
+            <span>No updates yet.</span>
+        </div>
+
+    </div>
+</div>

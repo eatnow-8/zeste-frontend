@@ -58,12 +58,12 @@ export class AnnouncementsService {
     return this.apiService.doPost<ApiResponse<Announcement>>(APIPath.ANNOUNCEMENT_UPDATE, payload);
   }
 
-  getAllAnnouncements(page: number, size: number): Observable<ApiResponse<ApiPagingResponse<Announcement>>> {
+  getAllAnnouncements(page: number, size: number, silent = false): Observable<ApiResponse<ApiPagingResponse<Announcement>>> {
     const payload = {
       preference: this.preferenceService.getPreferenceValue(),
       requestObject: { page, size }
     };
-    return this.apiService.doPost<ApiResponse<ApiPagingResponse<Announcement>>>(APIPath.ANNOUNCEMENT_GET_ALL, payload);
+    return this.apiService.doPost<ApiResponse<ApiPagingResponse<Announcement>>>(APIPath.ANNOUNCEMENT_GET_ALL, payload, silent);
   }
 
   searchAnnouncements(filter: AnnouncementFilter & { page: number, size: number }): Observable<ApiResponse<ApiPagingResponse<Announcement>>> {

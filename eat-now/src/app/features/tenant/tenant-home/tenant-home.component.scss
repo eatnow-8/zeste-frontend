@@ -1,0 +1,389 @@
+.home-page {
+  .home-header {
+    background: linear-gradient(135deg, var(--brand-primary) 0%, #0a4d47 100%);
+    padding: 20px 20px 24px;
+    border-radius: 0 0 28px 28px;
+
+    .home-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+
+      .hostel-label {
+        font-size: 0.8125rem;
+        color: rgba(255, 255, 255, 0.75);
+        font-weight: 500;
+      }
+
+      .bell-btn {
+        background: rgba(255, 255, 255, 0.15);
+        border: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        cursor: pointer;
+        flex-shrink: 0;
+
+        i {
+          font-size: 1rem;
+        }
+      }
+    }
+
+    .greeting {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 18px;
+
+      .wave {
+        display: inline-block;
+      }
+    }
+
+    .rent-due-card {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 18px;
+      padding: 16px;
+
+      &.all-paid {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--status-success-color);
+        font-weight: 600;
+        font-size: 0.9375rem;
+
+        i {
+          font-size: 1.25rem;
+        }
+      }
+
+      .rent-due-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 14px;
+
+        .rent-due-text {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+
+          .rent-due-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+          }
+
+          .rent-due-value {
+            font-size: 1.375rem;
+            font-weight: 800;
+            color: var(--text-color);
+          }
+        }
+
+        .rent-due-amount {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 2px;
+
+          .rent-due-amount-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+          }
+
+          .rent-due-amount-value {
+            font-size: 1.375rem;
+            font-weight: 800;
+            color: var(--brand-primary);
+          }
+        }
+      }
+
+      .pay-cta {
+        width: 100%;
+        background: var(--brand-primary);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        padding: 13px;
+        font-size: 0.9375rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+
+        i {
+          font-size: 1.0625rem;
+        }
+      }
+    }
+  }
+
+  .quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 20px 0 24px;
+
+    .quick-action {
+      background: var(--card-background);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.15s;
+
+      &:active {
+        transform: scale(0.95);
+      }
+
+      .quick-action-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: var(--brand-primary-light);
+        color: var(--brand-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        i {
+          font-size: 1.125rem;
+        }
+      }
+
+      span:last-child {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-align: center;
+      }
+    }
+  }
+
+  .section-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-color);
+      margin: 0;
+    }
+
+    .section-link {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--brand-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+
+      i {
+        font-size: 0.75rem;
+      }
+    }
+  }
+
+  .mess-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+
+    .meal-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-background);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+
+      .meal-status-dot {
+        flex-shrink: 0;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--bg-page);
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        i {
+          font-size: 1rem;
+        }
+
+        &.serving {
+          background: var(--status-success-bg);
+          color: var(--status-success-color);
+        }
+
+        &.completed {
+          background: var(--bg-page);
+          color: var(--text-muted);
+          opacity: 0.6;
+        }
+      }
+
+      .meal-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        .meal-top {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+
+          .meal-name {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--text-color);
+          }
+
+          .meal-now-badge {
+            font-size: 0.625rem;
+            font-weight: 700;
+            color: var(--status-success-color);
+            background: var(--status-success-bg);
+            padding: 2px 8px;
+            border-radius: 10px;
+            text-transform: uppercase;
+          }
+        }
+
+        .meal-time {
+          font-size: 0.75rem;
+          color: var(--text-muted);
+        }
+      }
+
+      .meal-done-icon {
+        color: var(--status-success-color);
+        font-size: 1.25rem;
+        flex-shrink: 0;
+      }
+
+      .meal-rsvp-btn {
+        flex-shrink: 0;
+        background: var(--brand-primary);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 7px 14px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+    }
+  }
+
+  .updates-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+
+    .update-card {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--card-background);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+
+      .update-icon {
+        flex-shrink: 0;
+        margin-top: 2px;
+        font-size: 1rem;
+        color: var(--status-info-color);
+
+        &.urgent {
+          color: var(--status-error-color);
+        }
+      }
+
+      .update-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+
+        .update-title {
+          font-size: 0.875rem;
+          font-weight: 600;
+          color: var(--text-color);
+        }
+
+        .update-sub {
+          font-size: 0.8125rem;
+          color: var(--text-muted);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+    }
+  }
+
+  .empty-inline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 24px;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+
+    i {
+      font-size: 1.75rem;
+      opacity: 0.3;
+    }
+  }
+}
+
+.center-content {
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--card-border);
+  border-top-color: var(--brand-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

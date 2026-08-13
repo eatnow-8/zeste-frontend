@@ -1,0 +1,254 @@
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Router } from '@angular/router';
+import { Subject, takeUntil, firstValueFrom } from 'rxjs';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+import { LedgerService } from '../../../shared/services/ledger.service';
+import { TenantFeeLedger } from '../../../shared/models/ledger.model';
+import { AnnouncementsService } from '../../../shared/services/announcements.service';
+import { HostelMenuService } from '../../../core/menu/services/hostel-menu.service';
+import { MealTypeService } from '../../../core/menu/services/meal-type.service';
+import { LoginService } from '../../../auth/login.service';
+import { BranchService } from '../../../common-library/services/branch.service';
+
+interface TodayMeal {
+  mealType: string;
+  serveFrom?: string;
+  serveTo?: string;
+  timingStatus: 'upcoming' | 'serving' | 'completed';
+}
+
+interface HomeAnnouncement {
+  id: string;
+  title: string;
+  message: string;
+  priority: string;
+  createdAt: Date;
+}
+
+@Component({
+  selector: 'app-tenant-home',
+  templateUrl: './tenant-home.component.html',
+  styleUrls: ['./tenant-home.component.scss']
+})
+export class TenantHomeComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
+
+  userName = 'there';
+  hostelLabel = 'Sunrise Boys Hostel · Bengaluru';
+  roomNumber: string | null = null;
+
+  ledger: TenantFeeLedger | null = null;
+  daysUntilDue: number | null = null;
+  dueMonthLabel = '';
+  isLoadingLedger = false;
+
+  todayMeals: TodayMeal[] = [];
+  isLoadingMeals = false;
+
+  announcements: HomeAnnouncement[] = [];
+  isLoadingAnnouncements = false;
+
+  constructor(
+    private breadcrumbService: BreadcrumbService,
+    private ledgerService: LedgerService,
+    private announcementsService: AnnouncementsService,
+    private hostelMenuService: HostelMenuService,
+    private mealTypeService: MealTypeService,
+    private loginService: LoginService,
+    private branchService: BranchService,
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this.breadcrumbService.setBreadcrumbs([
+      { label: 'Home', url: '/core/tenant/home' }
+    ]);
+
+    this.initializeUser();
+    this.loadLedger();
+    this.loadTodayMeals();
+    this.loadAnnouncements();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private initializeUser(): void {
+    const session = this.loginService.getUserSession();
+    if (session?.username) {
+      const fullName = this.formatUserName(session.username);
+      this.userName = fullName.split(' ')[0] || fullName;
+    }
+
+    const cachedHostelName = sessionStorage.getItem('active_branch_name');
+    if (cachedHostelName) {
+      this.hostelLabel = cachedHostelName;
+    }
+
+    if (session?.clientId) {
+      this.branchService.getAllBranches(session.clientId, 0, 100)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (res: any) => {
+            if (res.success && res.data?.branches?.length > 0) {
+              const branches = res.data.branches;
+              const currentBranch = branches.find((b: any) => b.childId === session.childId) || branches[0];
+              if (currentBranch) {
+                this.hostelLabel = currentBranch.hostelName || currentBranch.branchName || this.hostelLabel;
+                sessionStorage.setItem('active_branch_name', this.hostelLabel);
+                this.cdr.markForCheck();
+              }
+            }
+          },
+          error: () => {}
+        });
+    }
+  }
+
+  private formatUserName(email: string): string {
+    if (!email) return '';
+    const namePart = email.split('@')[0];
+    return namePart
+      .replace(/[._]/g, ' ')
+      .split(' ')
+      .map((w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(' ');
+  }
+
+  loadLedger(): void {
+    this.isLoadingLedger = true;
+    this.ledgerService.getLedgerAll(0, 1, true).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res: any) => {
+        this.isLoadingLedger = false;
+        if (res.success && res.data?.records?.length > 0) {
+          this.ledger = res.data.records[0];
+          this.roomNumber = this.ledger?.roomNumber || null;
+          if (this.ledger) {
+            const due = new Date(this.ledger.dueDate);
+            this.daysUntilDue = Math.ceil((due.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+            this.dueMonthLabel = due.toLocaleString('en-US', { month: 'long' });
+          }
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoadingLedger = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  async loadTodayMeals(): Promise<void> {
+    this.isLoadingMeals = true;
+    try {
+      const [menuRes, mealTypeRes]: any = await Promise.all([
+        firstValueFrom(this.hostelMenuService.listMenu(0, 100, true)),
+        firstValueFrom(this.mealTypeService.listMealType(0, 100, true))
+      ]);
+
+      const records = menuRes?.data?.records || [];
+      const allMealTypes = mealTypeRes?.data?.records || [];
+      const today = new Date();
+      const todayStr = today.toDateString();
+      const currentDayOfWeek = today.getDay();
+      const dayMap: any = { SUNDAY: 0, MONDAY: 1, TUESDAY: 2, WEDNESDAY: 3, THURSDAY: 4, FRIDAY: 5, SATURDAY: 6 };
+
+      const todays = records.filter((rec: any) => {
+        if (!rec.active) return false;
+        if (rec.menuType === 'WEEKLY') {
+          return dayMap[rec.dayOfWeek?.toUpperCase()] === currentDayOfWeek;
+        }
+        return rec.menuDate && new Date(rec.menuDate).toDateString() === todayStr;
+      });
+
+      const nowMinutes = today.getHours() * 60 + today.getMinutes();
+      this.todayMeals = todays
+        .map((rec: any) => {
+          const serveFrom = rec.fromTime?.substring(0, 5);
+          const serveTo = rec.tillTime?.substring(0, 5);
+          let timingStatus: 'upcoming' | 'serving' | 'completed' = 'upcoming';
+          if (serveFrom && serveTo) {
+            const [fh, fm] = serveFrom.split(':').map(Number);
+            const [th, tm] = serveTo.split(':').map(Number);
+            const fromMinutes = fh * 60 + fm;
+            const toMinutes = th * 60 + tm;
+            if (nowMinutes < fromMinutes) timingStatus = 'upcoming';
+            else if (nowMinutes <= toMinutes) timingStatus = 'serving';
+            else timingStatus = 'completed';
+          }
+          return {
+            mealType: allMealTypes.find((t: any) => t.id === rec.mealTypeId)?.name || 'Meal',
+            serveFrom,
+            serveTo,
+            timingStatus
+          } as TodayMeal;
+        })
+        .sort((a: TodayMeal, b: TodayMeal) => (a.serveFrom || '').localeCompare(b.serveFrom || ''));
+    } catch (e) {
+      console.error('Failed to load today meals:', e);
+    } finally {
+      this.isLoadingMeals = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  loadAnnouncements(): void {
+    this.isLoadingAnnouncements = true;
+    this.announcementsService.getAllAnnouncements(0, 3, true).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res: any) => {
+        this.isLoadingAnnouncements = false;
+        if (res.success && res.data?.records) {
+          this.announcements = res.data.records.map((item: any) => ({
+            id: item.id,
+            title: item.title,
+            message: item.message,
+            priority: (item.priority || 'normal').toLowerCase(),
+            createdAt: item.createdAt ? new Date(item.createdAt) : new Date()
+          }));
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoadingAnnouncements = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  getDueDaysDisplay(): number {
+    if (!this.ledger || this.daysUntilDue === null) return 0;
+    return this.ledger.status === 'OVERDUE' ? Math.abs(this.daysUntilDue) : this.daysUntilDue;
+  }
+
+  getMealIcon(mealType: string): string {
+    const icons: any = {
+      Breakfast: 'bi-sunrise',
+      Lunch: 'bi-sun',
+      Dinner: 'bi-moon-stars',
+      Snacks: 'bi-cup-hot'
+    };
+    return icons[mealType] || 'bi-egg-fried';
+  }
+
+  getAnnouncementIcon(priority: string): string {
+    return priority === 'urgent' ? 'bi-exclamation-triangle' : 'bi-megaphone';
+  }
+
+  navigateTo(path: string): void {
+    this.router.navigate([path]);
+  }
+
+  onRsvp(event: Event): void {
+    event.stopPropagation();
+    this.router.navigate(['/core/tenant/menu']);
+  }
+
+  refresh(): void {
+    this.loadLedger();
+    this.loadTodayMeals();
+    this.loadAnnouncements();
+  }
+}

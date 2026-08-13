@@ -43,7 +43,7 @@ export class HostelMenuService {
      * @param page Page number
      * @param size Page size
      */
-    listMenu(page: number, size: number): Observable<any> {
+    listMenu(page: number, size: number, silent = false): Observable<any> {
         const request = {
             preference: this.preferenceService.getPreferenceValue(),
             requestObject: {
@@ -51,7 +51,7 @@ export class HostelMenuService {
                 size
             }
         };
-        return this.apiService.doPost(APIPath.HOSTEL_MENU_LIST, request);
+        return this.apiService.doPost(APIPath.HOSTEL_MENU_LIST, request, silent);
     }
 
     /**

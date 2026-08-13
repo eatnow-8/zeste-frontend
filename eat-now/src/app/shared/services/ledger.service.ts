@@ -11,7 +11,7 @@ export class LedgerService {
 
     constructor(private apiService: ApiService) { }
 
-    getLedgerAll(page: number = 0, size: number = 10): Observable<LedgerListResponse> {
+    getLedgerAll(page: number = 0, size: number = 10, silent = false): Observable<LedgerListResponse> {
         const payload = {
             requestObject: {
                 page: page,
@@ -19,7 +19,7 @@ export class LedgerService {
             },
             preference: 'YOURS'
         };
-        return this.apiService.doPost(APIPath.TENANT_FEE_LEDGER_GET_ALL, payload);
+        return this.apiService.doPost(APIPath.TENANT_FEE_LEDGER_GET_ALL, payload, silent);
     }
 
     getLedgerById(id: string): Observable<LedgerResponse> {

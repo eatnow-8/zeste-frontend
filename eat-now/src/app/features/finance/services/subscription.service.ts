@@ -256,20 +256,12 @@ export interface ApiAddonPurchaseResponseData {
   currency: string;
 }
 
-export const PER_BED_RATES: PerBedPricingRule[] = [
-  { term: 'monthly', label: 'Monthly Plan', pricePerBedMonthly: 25, months: 1, discountText: 'Standard pricing' },
-  { term: 'six_months', label: '6 Months Plan', pricePerBedMonthly: 22, months: 6, discountText: 'Save ~12%' },
-  { term: 'annual', label: '1 Year Plan (Best Offer)', pricePerBedMonthly: 20, months: 12, discountText: 'Save 20%' }
-];
+export const PER_BED_RATES: PerBedPricingRule[] = [];
 
 export const MINIMUM_BILLING_MONTHLY = 500;
 export const WHATSAPP_MESSAGES_PER_BED = 20;
 
-export const EXTRA_WHATSAPP_PACKS: ExtraWhatsappPack[] = [
-  { id: 'pack-a', name: 'Pack A', messages: 1000, price: 600 },
-  { id: 'pack-b', name: 'Pack B', messages: 5000, price: 2500 },
-  { id: 'pack-c', name: 'Pack C', messages: 10000, price: 4500 }
-];
+export const EXTRA_WHATSAPP_PACKS: ExtraWhatsappPack[] = [];
 
 export const WHATSAPP_USAGE_BREAKDOWN = [
   { type: 'Before Due Reminders', count: 3, note: '3 messages per tenant' },
@@ -502,6 +494,103 @@ export class SubscriptionService {
     );
   }
 
+  // ── API: Update Package (POST /subscriptioncore/packages/update) ────────
+  updatePackageToApi(pkg: SubscriptionPackage): Observable<ApiResponse<ApiPackageResponseData>> {
+    const url = `${environment.apiBaseUrl}${APIPath.PACKAGE_UPDATE}`;
+    const payload = {
+      requestObject: this.mapUiPackageToApi(pkg)
+    };
+
+    return this.http.post<ApiResponse<ApiPackageResponseData>>(url, payload, { headers: this.getHeaders() }).pipe(
+      tap(res => {
+        if (res && res.success) {
+          this.fetchPackagesFromApi().subscribe();
+        }
+      }),
+      catchError(err => {
+        console.warn('API /subscriptioncore/packages/update error:', err);
+        return of({
+          success: false,
+          message: err?.error?.message || 'Package not found — nothing to update',
+          data: null as any,
+          status: err?.status || 400
+        });
+      })
+    );
+  }
+
+  // ── API: Package Inquiry (POST /subscriptioncore/packages/inquiry) ──────
+  inquirePackageApi(id: string): Observable<ApiResponse<ApiPackageResponseData>> {
+    const url = `${environment.apiBaseUrl}${APIPath.PACKAGE_INQUIRY}`;
+    const payload = {
+      requestObject: { id }
+    };
+
+    return this.http.post<ApiResponse<ApiPackageResponseData>>(url, payload, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.warn('API /subscriptioncore/packages/inquiry error:', err);
+        return of({
+          success: false,
+          message: err?.error?.message || 'Package not found',
+          data: null as any,
+          status: err?.status || 404
+        });
+      })
+    );
+  }
+
+  // ── API: Delete Package (POST /subscriptioncore/packages/delete) ────────
+  deletePackageFromApi(id: string): Observable<ApiResponse<null>> {
+    const url = `${environment.apiBaseUrl}${APIPath.PACKAGE_DELETE}`;
+    const payload = {
+      requestObject: { id }
+    };
+
+    return this.http.post<ApiResponse<null>>(url, payload, { headers: this.getHeaders() }).pipe(
+      tap(res => {
+        if (res && res.success) {
+          this.fetchPackagesFromApi().subscribe();
+        }
+      }),
+      catchError(err => {
+        console.warn('API /subscriptioncore/packages/delete error:', err);
+        return of({
+          success: false,
+          message: err?.error?.message || 'Cannot delete — this package is in use.',
+          data: null,
+          status: err?.status || 400
+        });
+      })
+    );
+  }
+
+  // ── API: Search Packages (POST /subscriptioncore/packages/search) ───────
+  searchPackagesFromApi(searchParams: { name?: string; packageCategory?: string; planType?: string; active?: boolean }): Observable<ApiResponse<ApiPackageResponseData[]>> {
+    const url = `${environment.apiBaseUrl}${APIPath.PACKAGE_SEARCH}`;
+    const payload = {
+      requestObject: searchParams
+    };
+
+    return this.http.post<ApiResponse<ApiPackageResponseData[]>>(url, payload, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.warn('API /subscriptioncore/packages/search error:', err);
+        return of({
+          success: false,
+          message: err?.error?.message || 'Search failed',
+          data: [],
+          status: err?.status || 500
+        });
+      })
+    );
+  }
+
+  savePackage(pkg: SubscriptionPackage): Observable<ApiResponse<ApiPackageResponseData>> {
+    if (pkg.apiId || (pkg.id && typeof pkg.id === 'string' && pkg.id.length > 3)) {
+      return this.updatePackageToApi(pkg);
+    }
+    return this.savePackageToApi(pkg);
+  }
+
   // ── API: Assign / Renew Subscription (POST /subscriptioncore/subscriptions/assign) ──
   assignSubscriptionToApi(
     packageId: string,
@@ -561,7 +650,14 @@ export class SubscriptionService {
       tap(res => {
         if (res && res.success && res.data) {
           const subData = res.data.subscription;
-          const quotaData = res.data.whatsappQuota;
+          const defaultAllocated = subData?.whatsappMonthlyQuota || (subData?.billableBedCount ? subData.billableBedCount * 20 : 2000);
+          const quotaData = res.data.whatsappQuota || {
+            allocated: defaultAllocated,
+            used: 0,
+            remaining: defaultAllocated,
+            periodStart: subData?.billingStartDate,
+            periodEnd: subData?.billingEndDate
+          };
 
           let term: BillingTerm = 'monthly';
           if (subData?.billingCycle === 'YEARLY' || subData?.billingCycle === 'annual') term = 'annual';
@@ -730,8 +826,9 @@ export class SubscriptionService {
       .map(m => m.key.toUpperCase().replace(/-/g, '_'));
 
     return {
-      id: uiPkg.apiId || (typeof uiPkg.id === 'string' && uiPkg.id.length > 5 ? uiPkg.id : null),
+      id: uiPkg.apiId || (typeof uiPkg.id === 'string' && uiPkg.id.length > 3 ? uiPkg.id : null),
       packageName: uiPkg.name,
+      packageCategory: uiPkg.packageCategory || 'SUBSCRIPTION_PLAN',
       packageType: (uiPkg.packageType || 'STANDARD').toUpperCase(),
       currency: uiPkg.currency || 'INR',
       description: uiPkg.description || '',
@@ -744,9 +841,11 @@ export class SubscriptionService {
       whatsappMessagesPerBed: uiPkg.whatsappQuotaPerBed || 20,
       minimumMonthlyBillingAmount: uiPkg.minMonthlyBilling || 500,
       perBedPriceMonthly: uiPkg.perBedPriceMonthly || 25,
-      perBedPrice6Months: uiPkg.perBedPriceSixMonths || 140,
-      perBedPrice1Year: uiPkg.perBedPriceAnnual || 250,
+      perBedPrice6Months: uiPkg.perBedPriceSixMonths || 22,
+      perBedPrice1Year: uiPkg.perBedPriceAnnual || 20,
       fixedPackagePricing: uiPkg.monthlyPrice || null,
+      addOnMessageCount: uiPkg.addOnMessageCount ? Number(uiPkg.addOnMessageCount) : undefined,
+      addOnPrice: uiPkg.addOnPrice ? Number(uiPkg.addOnPrice) : undefined,
       modulesIncluded: activeModules.length > 0 ? activeModules : ['WHATSAPP_NOTIFICATIONS']
     };
   }
@@ -762,29 +861,34 @@ export class SubscriptionService {
   }
 
   calculatePerBedPrice(bedCount: number, term: BillingTerm) {
-    const beds = Math.max(1, bedCount || 1);
-    const rule = PER_BED_RATES.find(r => r.term === term) || PER_BED_RATES[0];
-    const rawMonthly = beds * rule.pricePerBedMonthly;
+    const beds = Math.max(25, bedCount || 25);
+    const defaultRule: PerBedPricingRule = {
+      term: term,
+      label: term === 'annual' ? '1 Year Plan (Best Offer)' : term === 'six_months' ? '6 Months Plan' : 'Monthly Plan',
+      pricePerBedMonthly: term === 'annual' ? 20 : term === 'six_months' ? 22 : 25,
+      months: term === 'annual' ? 12 : term === 'six_months' ? 6 : 1,
+      discountText: term === 'annual' ? 'Save 20%' : term === 'six_months' ? 'Save ~12%' : 'Standard pricing'
+    };
+    const rule = PER_BED_RATES.find(r => r.term === term) || PER_BED_RATES[0] || defaultRule;
+    const pricePerBedMonthly = rule.pricePerBedMonthly || 20;
+    const months = rule.months || 1;
+    const rawMonthly = beds * pricePerBedMonthly;
     const isMinRuleApplied = rawMonthly < MINIMUM_BILLING_MONTHLY;
     const effectiveMonthly = Math.max(MINIMUM_BILLING_MONTHLY, rawMonthly);
-    const totalBilled = effectiveMonthly * rule.months;
+    const totalBilled = effectiveMonthly * months;
     const whatsappQuota = beds * WHATSAPP_MESSAGES_PER_BED;
 
     return {
       rule,
       bedCount: beds,
-      pricePerBedMonthly: rule.pricePerBedMonthly,
+      pricePerBedMonthly,
       rawMonthly,
       isMinRuleApplied,
       effectiveMonthly,
       totalBilled,
-      months: rule.months,
+      months,
       whatsappQuota
     };
-  }
-
-  savePackage(pkg: SubscriptionPackage): void {
-    this.savePackageToApi(pkg).subscribe();
   }
 
   private savePackageLocal(pkg: SubscriptionPackage): void {

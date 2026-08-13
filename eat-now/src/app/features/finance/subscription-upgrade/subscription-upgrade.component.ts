@@ -33,7 +33,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
   // Per-Bed Calculator Inputs
   bedCapacity: number = 100;
   selectedTerm: BillingTerm = 'annual'; // Default 1 Year Plan (Best Offer)
-  presetBedOptions: number[] = [50, 100, 150, 300, 500];
+  presetBedOptions: number[] = [25, 50, 100, 150, 300, 500];
 
   // State
   isProcessing = false;
@@ -47,13 +47,13 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
   availablePlans: ApiAvailablePlan[] = [];
 
   // Data references from service
-  perBedRates: PerBedPricingRule[] = PER_BED_RATES;
-  extraWhatsappPacks: ExtraWhatsappPack[] = EXTRA_WHATSAPP_PACKS;
+  perBedRates: PerBedPricingRule[] = [];
+  extraWhatsappPacks: ExtraWhatsappPack[] = [];
   whatsappBreakdown = WHATSAPP_USAGE_BREAKDOWN;
   includedFeatures: string[] = ALL_INCLUDED_FEATURES;
   minimumBillingMonthly = MINIMUM_BILLING_MONTHLY;
   whatsappMessagesPerBed = WHATSAPP_MESSAGES_PER_BED;
-  exampleBedCapacities = [50, 100, 150, 300, 500];
+  exampleBedCapacities = [25, 50, 100, 150, 300, 500];
 
   @ViewChild('infoDialogTemplate') infoDialogTemplate!: any;
   private infoDialogRef: any = null;
@@ -81,6 +81,9 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
       { label: 'Per-Bed Plans', url: '/core/finance/subscription-upgrade' }
     ]);
 
+    // 0. Fetch current subscription and quota balance (POST /subscriptioncore/subscriptions/current)
+    this.subscriptionService.fetchCurrentSubscriptionFromApi().subscribe();
+
     this.subscriptionService.packages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(pkgs => {
@@ -102,10 +105,43 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
 
     // 1. Fetch available plans from API (POST /subscriptioncore/plans/available)
     this.subscriptionService.fetchAvailablePlansFromApi().subscribe(res => {
-      if (res && res.success && Array.isArray(res.data)) {
+      if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
         this.availablePlans = res.data;
-        this.cdr.markForCheck();
+        this.perBedRates = res.data.map(plan => {
+          const cycleUpper = (plan.billingCycle || '').toUpperCase();
+          let term: BillingTerm = 'monthly';
+          if (cycleUpper === 'YEARLY' || cycleUpper === 'ANNUAL') term = 'annual';
+          else if (cycleUpper === 'SIX_MONTHS' || cycleUpper === '6MONTHS') term = 'six_months';
+
+          return {
+            term: term,
+            label: plan.termMonths === 12 ? '1 Year Plan (Best Offer)' : plan.termMonths === 6 ? '6 Months Plan' : 'Monthly Plan',
+            pricePerBedMonthly: plan.pricePerBedPerMonth,
+            months: plan.termMonths,
+            discountText: plan.discountPercentage > 0 ? `Save ~${Math.round(plan.discountPercentage)}%` : 'Standard pricing'
+          };
+        });
+        this.fetchQuotePreview();
+      } else {
+        this.availablePlans = [];
+        this.perBedRates = [];
       }
+      this.cdr.markForCheck();
+    });
+
+    // 2. Fetch extra WhatsApp add-on packs (POST /subscriptioncore/packages/addons/available)
+    this.subscriptionService.fetchAvailableAddonPacksFromApi().subscribe(res => {
+      if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        this.extraWhatsappPacks = res.data.map(p => ({
+          id: p.packageId,
+          name: p.packageName,
+          messages: p.messageCount,
+          price: p.price
+        }));
+      } else {
+        this.extraWhatsappPacks = [];
+      }
+      this.cdr.markForCheck();
     });
   }
 
@@ -124,7 +160,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
    */
   fetchQuotePreview(): void {
     const cycle = this.selectedTerm === 'annual' ? 'YEARLY' : this.selectedTerm === 'six_months' ? 'SIX_MONTHS' : 'MONTHLY';
-    const pkgId = this.packages[0]?.apiId || (this.packages[0]?.id ? String(this.packages[0].id) : '66f1default');
+    const pkgId = this.availablePlans[0]?.packageId || this.packages[0]?.apiId || (this.packages[0]?.id ? String(this.packages[0].id) : '66f1default');
 
     this.isLoadingQuote = true;
     this.cdr.markForCheck();
@@ -174,7 +210,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
   onBedInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     let val = parseInt(input.value, 10);
-    if (isNaN(val) || val < 1) val = 1;
+    if (isNaN(val) || val < 25) val = 25;
     this.bedCapacity = val;
     this.fetchQuotePreview();
     this.cdr.markForCheck();
@@ -205,11 +241,11 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
 
     const cycle = this.selectedTerm === 'annual' ? 'YEARLY' : this.selectedTerm === 'six_months' ? 'SIX_MONTHS' : 'MONTHLY';
-    const pkgId = this.packages[0]?.apiId || (this.packages[0]?.id ? String(this.packages[0].id) : '66f1default');
+    const pkgId = this.availablePlans[0]?.packageId || this.liveQuoteData?.packageId || this.packages[0]?.apiId || (this.packages[0]?.id ? String(this.packages[0].id) : '66f1default');
 
     this.subscriptionService.createSubscriptionSelfServiceApi(pkgId, cycle).subscribe({
       next: async (res) => {
-        if (res.success && res.data?.payment) {
+        if (res && res.success && res.data?.payment) {
           const paymentData = res.data.payment;
           try {
             // Open Razorpay Checkout Modal
@@ -224,13 +260,14 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
             if (paymentResult && paymentResult.status === 'SUCCESS') {
               // Verify Payment Client-side Callback (POST /subscriptioncore/subscriptions/payments/verify)
               const verifyRes = await this.subscriptionService.verifySubscriptionPaymentApi(
-                paymentResult.razorpay_order_id,
+                paymentResult.razorpay_order_id || paymentData.orderId,
                 paymentResult.razorpay_payment_id,
                 paymentResult.razorpay_signature
               ).toPromise();
 
               if (verifyRes && verifyRes.success) {
                 this.upgradeSuccess = true;
+                this.subscriptionService.fetchCurrentSubscriptionFromApi().subscribe();
                 this.apiService.openSnackBar(
                   'Subscription upgraded and activated successfully!',
                   'SUCCESS',
@@ -256,7 +293,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
           }
         } else {
           this.isProcessing = false;
-          this.apiService.openSnackBar(res.message || 'Subscription creation failed.', 'ERROR');
+          this.apiService.openSnackBar(res?.message || 'Subscription creation failed.', 'ERROR');
           this.cdr.markForCheck();
         }
       },

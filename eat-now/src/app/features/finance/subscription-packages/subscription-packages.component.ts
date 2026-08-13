@@ -29,6 +29,9 @@ export interface SubscriptionPackage {
   id: number | string;
   apiId?: string;
   name: string;
+  packageCategory?: 'SUBSCRIPTION_PLAN' | 'WHATSAPP_ADDON' | string;
+  addOnMessageCount?: number | null;
+  addOnPrice?: number | null;
   description?: string;
   planType: PlanType;
   packageType: 'standard' | 'trial' | 'custom' | string;
@@ -244,8 +247,14 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
 
   deletePackage(pkg: SubscriptionPackage): void {
     if (pkg.isDefault) return;
-    this.subscriptionService.deletePackage(pkg.id);
-    this.api.openSnackBar(`Package "${pkg.name}" deleted.`, 'SUCCESS');
+    const targetId = pkg.apiId || String(pkg.id);
+    this.subscriptionService.deletePackageFromApi(targetId).subscribe(res => {
+      if (res && res.success) {
+        this.api.openSnackBar(res.message || `Package "${pkg.name}" deleted.`, 'SUCCESS');
+      } else {
+        this.api.openSnackBar(res?.message || 'Cannot delete package as it is currently in use.', 'ERROR');
+      }
+    });
   }
 
   countIncludedModules(pkg: SubscriptionPackage): number {

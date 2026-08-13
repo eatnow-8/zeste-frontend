@@ -28,10 +28,12 @@
         <!-- Stats Row -->
         <div class="stats-row">
             <div class="mini-stat unread">
+                <i class="bi bi-envelope stat-icon"></i>
                 <span class="count">{{ stats.unread }}</span>
                 <span class="label">Unread</span>
             </div>
             <div class="mini-stat important">
+                <i class="bi bi-exclamation-triangle stat-icon"></i>
                 <span class="count">{{ stats.important }}</span>
                 <span class="label">Urgent</span>
             </div>
@@ -43,7 +45,7 @@
         </div>
 
         <div class="empty-state py-5" *ngIf="!isLoading && filteredAnnouncements.length === 0">
-            <i class="bi mb-3 d-block text-muted" [class.bi-search]="searchTerm || selectedFilter !== 'all'" 
+            <i class="bi mb-3 d-block text-muted" [class.bi-search]="searchTerm || selectedFilter !== 'all'"
                [class.bi-megaphone]="!searchTerm && selectedFilter === 'all'" style="font-size: 3rem; opacity: 0.3;"></i>
             <p class="f-16-m mb-2">
                 {{ (searchTerm || selectedFilter !== 'all') ? 'No results found matching your criteria.' : 'No announcements found' }}
@@ -56,26 +58,28 @@
         <!-- List -->
         <div class="announcements-list-mobile" *ngIf="!isLoading && filteredAnnouncements.length > 0">
             <div *ngFor="let announcement of filteredAnnouncements" class="announcement-card-mobile"
-                [class.unread]="!announcement.isRead" [class.priority-urgent]="announcement.priority === 'urgent'"
+                [class.unread]="!announcement.isRead"
                 (click)="viewAnnouncement(announcement)">
 
-                <div class="card-left">
-                    <div class="icon-circle" [style.background]="getTypeColor(announcement.type)">
-                        <i class="bi {{ getTypeIcon(announcement.type) }}"></i>
-                    </div>
+                <div class="card-icon" [style.background]="getPriorityStyle(announcement.priority).bg"
+                    [style.color]="getPriorityStyle(announcement.priority).color">
+                    <i class="bi {{ getPriorityIcon(announcement.priority) }}"></i>
                 </div>
 
-                <div class="card-main">
-                    <div class="card-header-row">
-                        <span class="type-name">{{ announcement.type }}</span>
-                        <span class="date">{{ announcement.createdAt | date: 'MMM d' }}</span>
+                <div class="card-body">
+                    <div class="card-top-row">
+                        <span class="priority-pill" [style.background]="getPriorityStyle(announcement.priority).bg"
+                            [style.color]="getPriorityStyle(announcement.priority).color">
+                            {{ announcement.priority }}
+                        </span>
+                        <span class="card-time">{{ announcement.createdAt | date: 'MMM d' }}</span>
                     </div>
-                    <h3 class="title">{{ announcement.title }}</h3>
-                    <p class="summary">{{ announcement.message }}</p>
-                </div>
-
-                <div class="card-right">
-                    <div class="unread-indicator" *ngIf="!announcement.isRead"></div>
+                    <h3 class="card-title">{{ announcement.title }}</h3>
+                    <p class="card-summary">{{ announcement.message }}</p>
+                    <div class="card-bottom-row">
+                        <span class="audience-tag"><i class="bi bi-people"></i> {{ getAudienceLabel(announcement.targetAudience) }}</span>
+                        <span class="unread-dot" *ngIf="!announcement.isRead"></span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -86,8 +90,10 @@
         <div class="bottom-sheet" (click)="$event.stopPropagation()">
             <div class="sheet-handle"></div>
             <div class="sheet-header">
-                <div class="header-badge" [style.background]="getTypeColor(selectedAnnouncement.type)">
-                    {{ selectedAnnouncement.type }}
+                <div class="header-badge" [style.background]="getPriorityStyle(selectedAnnouncement.priority).bg"
+                    [style.color]="getPriorityStyle(selectedAnnouncement.priority).color">
+                    <i class="bi {{ getPriorityIcon(selectedAnnouncement.priority) }}"></i>
+                    {{ selectedAnnouncement.priority }}
                 </div>
                 <button class="close-btn" (click)="closeAnnouncementDetail()"><i class="bi bi-x-lg"></i></button>
             </div>
@@ -97,6 +103,7 @@
                     <span><i class="bi bi-person"></i> {{ selectedAnnouncement.author }}</span>
                     <span><i class="bi bi-calendar"></i> {{ selectedAnnouncement.createdAt | date: 'mediumDate'
                         }}</span>
+                    <span><i class="bi bi-people"></i> {{ getAudienceLabel(selectedAnnouncement.targetAudience) }}</span>
                 </div>
                 <div class="detail-content">
                     {{ selectedAnnouncement.message }}

@@ -44,8 +44,8 @@
 
   <!-- Mobile Bottom Nav (Show for all roles on mobile) -->
   <div class="mobile-bottom-nav" *ngIf="showMainLayout && isMobile" [class.nav-hidden]="isNavHidden">
-    <!-- Home / Dashboard -->
-    <a routerLink="/core/dashboard" routerLinkActive="active" class="nav-item">
+    <!-- Home -->
+    <a [routerLink]="isTenantView ? '/core/tenant/home' : '/core/dashboard'" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-item">
       <i class="bi bi-house-door"></i>
       <span>Home</span>
     </a>
@@ -63,20 +63,24 @@
     </ng-container>
 
     <ng-container *ngIf="isTenantView">
+      <a routerLink="/core/tenant/menu" routerLinkActive="active" class="nav-item">
+        <i class="bi bi-egg-fried"></i>
+        <span>Mess</span>
+      </a>
       <a routerLink="/core/tenant/pay-rent" routerLinkActive="active" class="nav-item">
         <i class="bi bi-wallet2"></i>
-        <span>Pay Rent</span>
+        <span>Pay</span>
       </a>
       <a routerLink="/core/tenant/complaints" routerLinkActive="active" class="nav-item">
         <i class="bi bi-chat-dots"></i>
-        <span>Support</span>
+        <span>Help</span>
       </a>
     </ng-container>
 
     <!-- User Profile -->
-    <a routerLink="/uam/user-profile/1" routerLinkActive="active" class="nav-item">
+    <a [routerLink]="isTenantView ? '/core/tenant/profile' : '/core/user-profile'" routerLinkActive="active" class="nav-item">
       <i class="bi bi-person-circle"></i>
-      <span>Profile</span>
+      <span>Me</span>
     </a>
   </div>
 </div>

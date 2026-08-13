@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { LedgerService } from '../../../shared/services/ledger.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { PaymentService } from '../../../shared/services/payment.service';
@@ -31,8 +32,13 @@ export class TenantPayRentComponent implements OnInit {
     private ledgerService: LedgerService,
     private paymentService: PaymentService,
     private snackBar: MatSnackBar,
-    private breadcrumbService: BreadcrumbService
+    private breadcrumbService: BreadcrumbService,
+    private router: Router
   ) { }
+
+  goBack(): void {
+    this.router.navigate(['/core/tenant/home']);
+  }
 
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([

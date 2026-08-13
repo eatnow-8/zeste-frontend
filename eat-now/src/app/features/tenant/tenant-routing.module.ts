@@ -2,6 +2,8 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { TenantManagementComponent } from './tenant-management/tenant-management.component';
+import { TenantHomeComponent } from './tenant-home/tenant-home.component';
+import { TenantProfileComponent } from './tenant-profile/tenant-profile.component';
 import { TenantAnnouncementsComponent } from './tenant-announcements/tenant-announcements.component';
 import { TenantComplaintsComponent } from './tenant-complaints/tenant-complaints.component';
 import { TenantMenuComponent } from './tenant-menu/tenant-menu.component';
@@ -9,6 +11,18 @@ import { TenantPayRentComponent } from './tenant-pay-rent/tenant-pay-rent.compon
 import { roleGuard } from '../../auth/role.guard';
 
 const routes: Routes = [
+    {
+        path: 'home',
+        component: TenantHomeComponent,
+        canActivate: [roleGuard],
+        data: { roles: ['TENANT', 'ADMIN', 'SUPER_ADMIN'], breadcrumb: 'Home' }
+    },
+    {
+        path: 'profile',
+        component: TenantProfileComponent,
+        canActivate: [roleGuard],
+        data: { roles: ['TENANT', 'ADMIN', 'SUPER_ADMIN'], breadcrumb: 'My Profile' }
+    },
     {
         path: 'management',
         component: TenantManagementComponent,

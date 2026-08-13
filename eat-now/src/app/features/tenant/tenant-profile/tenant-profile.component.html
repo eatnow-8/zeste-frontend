@@ -1,0 +1,84 @@
+<div class="mobile-screen profile-page">
+    <header class="app-bar">
+        <h1 class="app-title">My Profile</h1>
+    </header>
+
+    <div class="screen-content">
+
+        <!-- Identity Card -->
+        <div class="identity-card">
+            <div class="avatar-circle">{{ userInitials }}</div>
+            <h2 class="profile-name">{{ userName }}</h2>
+            <p class="profile-email">{{ userEmail }}</p>
+            <span class="role-badge">{{ primaryRole }}</span>
+        </div>
+
+        <!-- Center Loading -->
+        <div class="center-content" *ngIf="isLoading">
+            <div class="spinner"></div>
+        </div>
+
+        <!-- Stay Details -->
+        <div class="section-title">Stay Details</div>
+        <div class="info-card">
+            <div class="info-row" *ngIf="hostelLabel">
+                <i class="bi bi-building"></i>
+                <div class="info-text">
+                    <span class="info-label">Hostel</span>
+                    <span class="info-value">{{ hostelLabel }}</span>
+                </div>
+            </div>
+            <div class="info-row" *ngIf="roomNumber">
+                <i class="bi bi-door-open"></i>
+                <div class="info-text">
+                    <span class="info-label">Room Number</span>
+                    <span class="info-value">{{ roomNumber }}</span>
+                </div>
+            </div>
+            <div class="info-row" *ngIf="joinedAt">
+                <i class="bi bi-calendar-check"></i>
+                <div class="info-text">
+                    <span class="info-label">Joined On</span>
+                    <span class="info-value">{{ joinedAt | date: 'dd MMM, yyyy' }}</span>
+                </div>
+            </div>
+            <div class="info-row" *ngIf="securityDeposit">
+                <i class="bi bi-shield-check"></i>
+                <div class="info-text">
+                    <span class="info-label">Security Deposit</span>
+                    <span class="info-value">{{ securityDeposit | inr }}</span>
+                </div>
+            </div>
+            <div class="empty-inline" *ngIf="!isLoading && !hostelLabel && !roomNumber && !joinedAt && !securityDeposit">
+                <span>No stay details available yet.</span>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="section-title">Quick Links</div>
+        <div class="action-list">
+            <button class="action-row" (click)="navigateTo('/core/tenant/pay-rent')">
+                <i class="bi bi-wallet2"></i>
+                <span>Pay Rent</span>
+                <i class="bi bi-chevron-right chevron"></i>
+            </button>
+            <button class="action-row" (click)="navigateTo('/core/tenant/complaints')">
+                <i class="bi bi-chat-dots"></i>
+                <span>My Complaints</span>
+                <i class="bi bi-chevron-right chevron"></i>
+            </button>
+            <button class="action-row" (click)="navigateTo('/core/tenant/announcements')">
+                <i class="bi bi-megaphone"></i>
+                <span>Announcements</span>
+                <i class="bi bi-chevron-right chevron"></i>
+            </button>
+        </div>
+
+        <!-- Logout -->
+        <button class="logout-btn" (click)="logout()">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Log Out</span>
+        </button>
+
+    </div>
+</div>

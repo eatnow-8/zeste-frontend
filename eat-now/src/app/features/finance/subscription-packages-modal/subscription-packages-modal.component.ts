@@ -44,6 +44,9 @@ export class SubscriptionPackagesModalComponent implements OnInit {
 
     this.form = this.fb.group({
       id: [pkg?.id ?? 0],
+      packageCategory: [pkg?.packageCategory ?? 'SUBSCRIPTION_PLAN', Validators.required],
+      addOnMessageCount: [pkg?.addOnMessageCount ?? 1000, [Validators.min(1)]],
+      addOnPrice: [pkg?.addOnPrice ?? 199, [Validators.min(0)]],
       name: [pkg?.name ?? '', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]],
       description: [pkg?.description ?? '', [Validators.maxLength(500)]],
       planType: [pkg?.planType ?? ('paid' as PlanType), Validators.required],
@@ -161,17 +164,43 @@ export class SubscriptionPackagesModalComponent implements OnInit {
     }
 
     const rawData = this.form.getRawValue();
-    const data: SubscriptionPackage = {
-      ...rawData,
-      apiId: this.pkgToEdit?.apiId || (typeof rawData.id === 'string' ? rawData.id : undefined)
-    };
-    this.subscriptionService.savePackage(data);
+    const isAddon = rawData.packageCategory === 'WHATSAPP_ADDON';
 
-    const msg = this.mode === 'create'
-      ? `Package "${data.name}" created successfully.`
-      : `Package "${data.name}" updated successfully.`;
-    this.apiService.openSnackBar(msg, 'SUCCESS');
-
-    this.router.navigate(['/core/finance/subscription-packages']);
+    if (isAddon) {
+      this.subscriptionService.saveAddonPackageApi(
+        rawData.name,
+        Number(rawData.addOnMessageCount || 1000),
+        Number(rawData.addOnPrice || 0),
+        rawData.isActive ?? true
+      ).subscribe(res => {
+        if (res && res.success) {
+          this.apiService.openSnackBar(`WhatsApp Add-on Pack "${rawData.name}" saved successfully.`, 'SUCCESS');
+          this.router.navigate(['/core/finance/subscription-packages']);
+        } else {
+          this.apiService.openSnackBar(res?.message || 'Failed to save WhatsApp add-on pack.', 'ERROR');
+        }
+      });
+    } else {
+      const data: SubscriptionPackage = {
+        ...rawData,
+        apiId: this.pkgToEdit?.apiId || (typeof rawData.id === 'string' ? rawData.id : undefined)
+      };
+      this.subscriptionService.savePackage(data).subscribe({
+        next: (res) => {
+          if (res && res.success) {
+            const msg = this.mode === 'create'
+              ? `Package "${data.name}" created successfully.`
+              : `Package "${data.name}" updated successfully.`;
+            this.apiService.openSnackBar(msg, 'SUCCESS');
+            this.router.navigate(['/core/finance/subscription-packages']);
+          } else {
+            this.apiService.openSnackBar(res?.message || 'Failed to save package.', 'ERROR');
+          }
+        },
+        error: (err) => {
+          this.apiService.openSnackBar(err?.error?.message || 'Failed to save package.', 'ERROR');
+        }
+      });
+    }
   }
 }

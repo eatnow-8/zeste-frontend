@@ -36,47 +36,6 @@
       </div>
     </div>
 
-    <!-- WhatsApp Quota Live Usage Card -->
-    <div class="whatsapp-quota-banner mb-3" *ngIf="activeSubscription?.whatsappQuota">
-      <div class="quota-card-inner">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
-          <div class="d-flex align-items-center gap-2">
-            <div class="wa-icon-box">
-              <i class="bi bi-whatsapp"></i>
-            </div>
-            <div>
-              <h4 class="f-15-b mb-0 text-dark">WhatsApp Monthly Quota</h4>
-              <p class="f-12-r text-secondary mb-0" *ngIf="activeSubscription?.whatsappQuota?.periodStart">
-                Billing Cycle: {{ activeSubscription?.whatsappQuota?.periodStart }} to {{ activeSubscription?.whatsappQuota?.periodEnd }}
-              </p>
-            </div>
-          </div>
-          <span class="badge bg-success-subtle text-success px-3 py-2 fw-semibold">Active Quota</span>
-        </div>
-
-        <div class="row text-center mt-3 g-2">
-          <div class="col-4">
-            <div class="p-2 border rounded bg-white">
-              <span class="d-block f-11-b text-muted uppercase">Allocated</span>
-              <span class="f-16-b text-dark">{{ activeSubscription?.whatsappQuota?.allocated | number }}</span>
-            </div>
-          </div>
-          <div class="col-4">
-            <div class="p-2 border rounded bg-white">
-              <span class="d-block f-11-b text-muted uppercase">Used</span>
-              <span class="f-16-b text-warning">{{ activeSubscription?.whatsappQuota?.used | number }}</span>
-            </div>
-          </div>
-          <div class="col-4">
-            <div class="p-2 border rounded bg-white">
-              <span class="d-block f-11-b text-muted uppercase">Remaining</span>
-              <span class="f-16-b text-success">{{ activeSubscription?.whatsappQuota?.remaining | number }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Success Notification -->
     <div class="success-banner" *ngIf="upgradeSuccess">
       <i class="bi bi-check-circle-fill me-2"></i>
@@ -100,7 +59,7 @@
           <label class="f-12-b text-secondary uppercase mb-1 d-block">Bed Count</label>
           <div class="input-group">
             <span class="input-group-text"><i class="bi bi-door-open"></i></span>
-            <input type="number" min="1" max="10000" [value]="bedCapacity" (input)="onBedInput($event)" class="form-control form-control-lg bed-input" placeholder="e.g. 100">
+            <input type="number" min="25" max="10000" [value]="bedCapacity" (input)="onBedInput($event)" class="form-control form-control-lg bed-input" placeholder="e.g. 100">
             <span class="input-group-text font-weight-bold">Beds</span>
           </div>
         </div>
@@ -128,7 +87,7 @@
         </div>
       </div>
 
-      <div class="terms-grid">
+      <div class="terms-grid" *ngIf="perBedRates.length > 0">
         <div *ngFor="let rate of perBedRates" class="term-card" [class.selected]="selectedTerm === rate.term" [class.best-offer]="rate.term === 'annual'" (click)="setTerm(rate.term)">
           <div class="badge-best-offer" *ngIf="rate.term === 'annual'">
             <i class="bi bi-star-fill me-1"></i> Best Value
@@ -161,6 +120,11 @@
             {{ selectedTerm === rate.term ? 'Selected Term' : 'Select Term' }}
           </button>
         </div>
+      </div>
+
+      <div *ngIf="perBedRates.length === 0" class="text-center py-4 text-muted border rounded bg-light">
+        <i class="bi bi-box-seam fs-3 d-block mb-1"></i>
+        No subscription payment terms currently available.
       </div>
     </mat-card-content>
   </mat-card>
@@ -237,8 +201,8 @@
       <!-- Included Quota Calculation Display -->
       <div class="whatsapp-quota-bar mt-3 p-3 bg-light rounded-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
-          <span class="text-secondary f-13-r">Your Included Quota ({{ currentCalc.bedCount }} Beds x 20 msgs):</span>
-          <span class="f-18-b text-success ms-2">{{ currentCalc.whatsappQuota | number }} WhatsApp Messages / Month</span>
+          <span class="text-secondary f-13-r">Your Included Quota ({{ liveQuoteData ? liveQuoteData.bedCount : currentCalc.bedCount }} Beds x {{ liveQuoteData ? liveQuoteData.includedMessagesPerBed : 20 }} msgs):</span>
+          <span class="f-18-b text-success ms-2">{{ (liveQuoteData ? liveQuoteData.includedMessagesPerMonth : currentCalc.whatsappQuota) | number }} WhatsApp Messages / Month</span>
         </div>
         <span class="badge bg-success-light text-success px-3 py-2 rounded-pill f-12-b">
           Included at ₹0 extra cost
@@ -284,7 +248,7 @@
         <p class="f-13-r text-secondary">Need additional WhatsApp messages beyond your included monthly quota? Purchase extra message packs anytime.</p>
       </div>
 
-      <div class="row g-3">
+      <div class="row g-3" *ngIf="extraWhatsappPacks.length > 0">
         <div *ngFor="let pack of extraWhatsappPacks" class="col-md-4">
           <div class="pack-card p-3 border rounded-3 text-center">
             <div class="pack-name font-weight-bold f-16-b text-primary mb-1">{{ pack.name }}</div>
@@ -302,6 +266,11 @@
             </button>
           </div>
         </div>
+      </div>
+
+      <div *ngIf="extraWhatsappPacks.length === 0" class="text-center py-4 text-muted border rounded bg-light">
+        <i class="bi bi-inbox fs-3 d-block mb-1"></i>
+        No WhatsApp add-on packs currently available.
       </div>
 
       <!-- Fair Usage Policy Alert Banner -->
@@ -393,9 +362,9 @@
                     <thead class="table-light">
                         <tr>
                             <th>Beds</th>
-                            <th>Monthly Plan (₹{{ perBedRates[0].pricePerBedMonthly }}/bed)</th>
-                            <th>6 Months Plan (₹{{ perBedRates[1].pricePerBedMonthly }}/bed)</th>
-                            <th>1 Year Plan (₹{{ perBedRates[2].pricePerBedMonthly }}/bed)</th>
+                            <th>Monthly Plan (₹{{ (perBedRates[0]?.pricePerBedMonthly || 25) }}/bed)</th>
+                            <th>6 Months Plan (₹{{ (perBedRates[1]?.pricePerBedMonthly || 22) }}/bed)</th>
+                            <th>1 Year Plan (₹{{ (perBedRates[2]?.pricePerBedMonthly || 20) }}/bed)</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -485,7 +454,7 @@
             <div class="info-recommendation-box">
                 <h3 class="info-section-title">Final Recommendation</h3>
                 <p class="f-13-r mb-0">
-                    The per-bed pricing model (₹{{ perBedRates[0].pricePerBedMonthly }} per bed monthly / ₹{{ perBedRates[1].pricePerBedMonthly }} per bed for 6 months / ₹{{ perBedRates[2].pricePerBedMonthly }} per bed yearly)
+                    The per-bed pricing model (₹{{ (perBedRates[0]?.pricePerBedMonthly || 25) }} per bed monthly / ₹{{ (perBedRates[1]?.pricePerBedMonthly || 22) }} per bed for 6 months / ₹{{ (perBedRates[2]?.pricePerBedMonthly || 20) }} per bed yearly)
                     with {{ whatsappMessagesPerBed }} WhatsApp messages per bed provides a competitive advantage against competitors charging ₹30 per bed.
                     This pricing approach ensures OneHostel remains profitable while offering strong value to hostel owners.
                 </p>

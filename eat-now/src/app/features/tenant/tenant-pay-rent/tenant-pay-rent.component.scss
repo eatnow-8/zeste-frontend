@@ -83,6 +83,46 @@
         }
     }
 
+    // Bill Breakdown
+    .bill-breakdown {
+        background: var(--card-background);
+        border: 1px solid var(--card-border);
+        border-radius: 20px;
+        padding: 18px 20px;
+
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--card-border);
+
+            .credit {
+                color: var(--status-success-color);
+            }
+
+            &:last-of-type {
+                border-bottom: none;
+            }
+
+            &.bill-row-total {
+                padding-top: 14px;
+                margin-top: 4px;
+                border-top: 1px dashed var(--card-border);
+                border-bottom: none;
+                font-size: 1rem;
+                font-weight: 700;
+                color: var(--text-color);
+
+                span:last-child {
+                    color: var(--brand-primary);
+                }
+            }
+        }
+    }
+
     // Amount Input
     .amount-input-wrapper {
         background: var(--card-background);

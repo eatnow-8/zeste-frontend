@@ -152,7 +152,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     // Role-based redirection based on login response context
     if (this.loginService.hasRole('TENANT') || this.loginService.hasRole('ROLE_TENANT')) {
-      this.router.navigate(['/core/tenant/complaints']);
+      this.router.navigate(['/core/tenant/home']);
     } else {
       // Navigate to main application dashboard for admin/staff roles
       this.router.navigate(['/core/dashboard']);

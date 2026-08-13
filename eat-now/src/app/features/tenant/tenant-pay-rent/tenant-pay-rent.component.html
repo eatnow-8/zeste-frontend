@@ -1,9 +1,9 @@
 <div class="mobile-screen pay-rent-page">
     <!-- Header -->
     <header class="app-bar">
-        <button class="icon-btn"><i class="bi bi-chevron-left"></i></button>
+        <button class="icon-btn" (click)="goBack()"><i class="bi bi-chevron-left"></i></button>
         <h1 class="app-title">Pay Rent</h1>
-        <button class="icon-btn"><i class="bi bi-person-circle"></i></button>
+        <span class="icon-btn" aria-hidden="true"></span>
     </header>
 
     <div class="screen-content" *ngIf="currentLedger; else noLedger">
@@ -18,6 +18,29 @@
             <div class="due-date">
                 <i class="bi bi-calendar-event"></i>
                 Due by {{ currentLedger.dueDate | date:'dd MMM, yyyy' }}
+            </div>
+        </div>
+
+        <!-- Bill Breakdown -->
+        <div class="section">
+            <h2 class="section-title">Bill Breakdown</h2>
+            <div class="bill-breakdown">
+                <div class="bill-row">
+                    <span>Rent</span>
+                    <span>{{ currentLedger.totalAmount | inr }}</span>
+                </div>
+                <div class="bill-row" *ngIf="currentLedger.oldDueAmount">
+                    <span>Previous Due</span>
+                    <span>{{ currentLedger.oldDueAmount | inr }}</span>
+                </div>
+                <div class="bill-row" *ngIf="currentLedger.paidAmount">
+                    <span>Paid So Far</span>
+                    <span class="credit">-{{ currentLedger.paidAmount | inr }}</span>
+                </div>
+                <div class="bill-row bill-row-total">
+                    <span>Amount Due</span>
+                    <span>{{ currentLedger.dueAmount | inr }}</span>
+                </div>
             </div>
         </div>
 

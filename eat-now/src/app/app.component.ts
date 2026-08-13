@@ -165,7 +165,7 @@ export class AppComponent implements OnInit, OnDestroy {
       : window.location.pathname);
 
     this.isAuthPage = url.includes('/auth/');
-    this.isTenantView = url.includes('/core/tenant-') && !url.includes('/core/tenant-management');
+    this.isTenantView = url.includes('/core/tenant/') && !url.includes('/core/tenant/management');
 
     const isLandingPage = url === '/' || url === '/auth' || url === '' || url.includes('/landing-page');
 
@@ -311,7 +311,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   goToProfile(): void {
-    this.router.navigate(['/uam/user-profile/1']);
+    this.router.navigate([this.isTenantView ? '/core/tenant/profile' : '/core/user-profile']);
   }
 
   navigateTo(route: string): void {
