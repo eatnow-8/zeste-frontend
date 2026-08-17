@@ -44,16 +44,44 @@ export class AnnouncementsService {
   ) { }
 
   createAnnouncement(data: CreateAnnouncementRequest): Observable<ApiResponse<Announcement>> {
+    const channelsPayload: AnnouncementChannel[] = [...(data.channels || [])];
+    if (data.pushEnabled && !channelsPayload.includes('PUSH_NOTIFICATION')) {
+      channelsPayload.push('PUSH_NOTIFICATION');
+    }
+
+    const requestObj: any = {
+      title: data.title,
+      message: data.message,
+      priority: data.priority || 'URGENT',
+      audienceType: data.audienceType || 'ALL_TENANTS',
+      audienceRoomIds: data.audienceRoomIds || [],
+      audienceFloorIds: data.audienceFloorIds || [],
+      channels: channelsPayload,
+      scheduledSends: data.scheduledSends || []
+    };
+
+    if (data.startDate) requestObj.startDate = data.startDate;
+    if (data.endDate) requestObj.endDate = data.endDate;
+
     const payload = {
       preference: this.preferenceService.getPreferenceValue(),
-      requestObject: { ...data }
+      requestObject: requestObj
     };
     return this.apiService.doPost<ApiResponse<Announcement>>(APIPath.ANNOUNCEMENT_CREATE, payload);
   }
 
   updateAnnouncement(data: UpdateAnnouncementRequest): Observable<ApiResponse<Announcement>> {
+    const requestObj: any = { ...data };
+    if (data.channels || data.pushEnabled !== undefined) {
+      const channelsPayload: AnnouncementChannel[] = [...(data.channels || [])];
+      if (data.pushEnabled && !channelsPayload.includes('PUSH_NOTIFICATION')) {
+        channelsPayload.push('PUSH_NOTIFICATION');
+      }
+      requestObj.channels = channelsPayload;
+    }
     const payload = {
-      requestObject: { ...data }
+      preference: this.preferenceService.getPreferenceValue(),
+      requestObject: requestObj
     };
     return this.apiService.doPost<ApiResponse<Announcement>>(APIPath.ANNOUNCEMENT_UPDATE, payload);
   }

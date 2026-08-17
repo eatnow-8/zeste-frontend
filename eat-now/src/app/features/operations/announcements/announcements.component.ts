@@ -389,7 +389,8 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
     if (this.quickChannels.email) channels.push('EMAIL');
     if (this.quickChannels.sms) channels.push('SMS');
     if (this.quickChannels.whatsapp) channels.push('WHATSAPP');
-    return { channels, pushEnabled: this.quickChannels.push };
+    if (this.quickChannels.push) channels.push('PUSH_NOTIFICATION');
+    return { channels, pushEnabled: !!this.quickChannels.push };
   }
 
   private submitQuickAnnouncement(scheduledSends?: { scheduledAt: string }[]): void {

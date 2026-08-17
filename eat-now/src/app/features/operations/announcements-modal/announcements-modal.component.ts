@@ -217,6 +217,7 @@ export class AnnouncementsModalComponent implements OnInit {
       if (formValue.channelEmail) channels.push('EMAIL');
       if (formValue.channelSms) channels.push('SMS');
       if (formValue.channelWhatsapp) channels.push('WHATSAPP');
+      if (formValue.pushEnabled) channels.push('PUSH_NOTIFICATION');
       payload.channels = channels;
       payload.pushEnabled = formValue.pushEnabled;
 

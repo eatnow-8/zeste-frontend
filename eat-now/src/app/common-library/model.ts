@@ -635,7 +635,7 @@ export type AnnouncementAudienceType =
   | 'SPECIFIC_FLOORS'
   | 'NEW_TENANTS_ONLY';
 
-export type AnnouncementChannel = 'EMAIL' | 'SMS' | 'WHATSAPP';
+export type AnnouncementChannel = 'EMAIL' | 'SMS' | 'WHATSAPP' | 'PUSH_NOTIFICATION';
 
 export type AnnouncementDispatchMode = 'SEND_NOW' | 'SCHEDULED';
 
