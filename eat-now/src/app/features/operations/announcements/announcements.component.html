@@ -5,7 +5,7 @@
     <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3">
       <div class="d-flex align-items-center gap-3">
         <div class="heading-icon-wrapper">
-          <i class="bi bi-megaphone-fill icon-flip-x"></i>
+          <i class="bi bi-megaphone icon-flip-x"></i>
         </div>
         <div class="heading-content">
           <h1 class="heading-title">Announcements</h1>
@@ -93,7 +93,7 @@
         <input type="text" class="custom-search-input f-14-r" placeholder="Search announcements..."
           [(ngModel)]="searchTerm" (keyup.enter)="onSearchChange(searchTerm)">
         <button *ngIf="searchTerm" class="clear-btn text-muted" (click)="searchTerm=''; onSearchChange('')">
-          <i class="bi bi-x-circle-fill"></i>
+          <i class="bi bi-x-circle"></i>
         </button>
       </div>
       <button *ngIf="searchTerm || hasActiveFilters" type="button"
@@ -196,10 +196,8 @@
             <div class="f-12-r text-muted">{{ getCustomRangeLabel(paginator) }}</div>
             <div class="d-inline-flex align-items-center gap-2">
               <span class="f-12-r text-muted">Rows per page:</span>
-              <select class="rows-per-page" [value]="paginator?.pageSize"
-                (change)="onCustomPageSizeChange(paginator, $any($event.target).value)">
-                <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
-              </select>
+              <app-page-size-select [pageSize]="paginator?.pageSize" [options]="pageSizeOptions"
+              (pageSizeChange)="onCustomPageSizeChange(paginator, $event)"></app-page-size-select>
             </div>
           </div>
           <nav>

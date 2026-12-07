@@ -122,8 +122,8 @@
         <div class="hd-field">
           <span class="hd-field-label">Terms Accepted</span>
           <span class="hd-field-value">
-            <i class="bi" [class.bi-check-circle-fill]="hostel.termsAndConditionsAccepted"
-              [class.bi-x-circle-fill]="!hostel.termsAndConditionsAccepted"
+            <i class="bi" [class.bi-check-circle]="hostel.termsAndConditionsAccepted"
+              [class.bi-x-circle]="!hostel.termsAndConditionsAccepted"
               [class.text-success]="hostel.termsAndConditionsAccepted"
               [class.text-danger]="!hostel.termsAndConditionsAccepted"></i>
             {{ hostel.termsAndConditionsAccepted ? 'Yes' : 'No' }}

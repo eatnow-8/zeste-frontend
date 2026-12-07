@@ -25,7 +25,7 @@
                 <div class="gateway-info-row">
                     <span class="gateway-name-text">{{gateway.name}}</span>
                     <span class="status-badge" [class.active]="connected && config?.active">
-                        <i class="bi" [class.bi-check-circle-fill]="connected" [class.bi-x-circle]="!connected"></i>
+                        <i class="bi" [class.bi-check-circle]="connected" [class.bi-x-circle]="!connected"></i>
                         <ng-container *ngIf="isLoadingConfig">Checking...</ng-container>
                         <ng-container *ngIf="!isLoadingConfig">
                             {{ !connected ? 'Not connected' : (config?.active ? 'Connected' : 'Disabled') }}
@@ -43,7 +43,7 @@
                     [class.gateway-action-btn--manage]="connected"
                     [disabled]="isLoadingConfig"
                     (click)="connect()">
-                    <i class="bi" [class.bi-plug-fill]="!connected" [class.bi-gear-fill]="connected"></i>
+                    <i class="bi" [class.bi-plug]="!connected" [class.bi-gear]="connected"></i>
                     {{ connected ? 'Manage Integration' : 'Configure Gateway' }}
                 </button>
             </mat-card-content>
@@ -87,7 +87,7 @@
                     </button>
                 </mat-form-field>
                 <p class="text-danger f-12-m mb-2">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    <i class="bi bi-exclamation-triangle me-1"></i>
                     This secret is shown only once. Copy it into Razorpay now; if you lose it, rotate the webhook secret
                     and update Razorpay with the new one.
                 </p>

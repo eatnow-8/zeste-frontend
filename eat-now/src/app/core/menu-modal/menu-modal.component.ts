@@ -58,9 +58,9 @@ export class MenuModalComponent implements OnInit {
 
   // Item type options for template
   readonly itemTypeOptions: { value: ItemType; label: string; icon: string; colorClass: string }[] = [
-    { value: 'VEG', label: 'Veg', icon: 'bi-circle-fill', colorClass: 'text-success' },
-    { value: 'NON_VEG', label: 'Non-Veg', icon: 'bi-circle-fill', colorClass: 'text-danger' },
-    { value: 'EGG', label: 'Egg', icon: 'bi-egg-fill', colorClass: 'text-warning' }
+    { value: 'VEG', label: 'Veg', icon: 'bi-record-circle', colorClass: 'text-success' },
+    { value: 'NON_VEG', label: 'Non-Veg', icon: 'bi-caret-up-square', colorClass: 'text-danger' },
+    { value: 'EGG', label: 'Egg', icon: 'bi-egg', colorClass: 'text-warning' }
   ];
 
   newMealType = '';

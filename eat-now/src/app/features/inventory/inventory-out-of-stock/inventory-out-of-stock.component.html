@@ -19,7 +19,7 @@
           <input type="text" class="custom-search-input f-14-r" placeholder="Search by item name..."
             [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
           <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearchChange('')">
-            <i class="bi bi-x-circle-fill"></i>
+            <i class="bi bi-x-circle"></i>
           </button>
         </div>
 
@@ -123,7 +123,7 @@
 
                 <!-- PO Created locked state -->
                 <div *ngIf="a._poCreated" class="oos-expand-inner oos-po-created-inner">
-                  <i class="bi bi-check-circle-fill" style="color:var(--status-success-color);font-size:22px;flex-shrink:0"></i>
+                  <i class="bi bi-check-circle" style="color:var(--status-success-color);font-size:22px;flex-shrink:0"></i>
                   <div class="ms-2">
                     <div class="f-14-m fw-bold" style="color:var(--status-success-color)">Purchase Order Created</div>
                     <div class="f-12-r text-muted">A PO has already been raised for this item. No further action needed.</div>
@@ -256,7 +256,7 @@
 
           <!-- PO Created locked state -->
           <div *ngIf="a._poCreated" class="d-flex align-items-center gap-2 py-1">
-            <i class="bi bi-check-circle-fill" style="color:var(--status-success-color);font-size:20px;flex-shrink:0"></i>
+            <i class="bi bi-check-circle" style="color:var(--status-success-color);font-size:20px;flex-shrink:0"></i>
             <div>
               <div class="f-14-m fw-bold" style="color:var(--status-success-color)">Purchase Order Created</div>
               <div class="f-12-r text-muted">A PO has already been raised for this item.</div>
@@ -314,9 +314,7 @@
         </div>
         <div class="d-inline-flex align-items-center gap-2">
           <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
-          <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
-            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
-          </select>
+          <app-page-size-select [pageSize]="pageSize" [options]="pageSizeOptions" (pageSizeChange)="onPageSizeChange($event)"></app-page-size-select>
         </div>
       </div>
       <nav aria-label="Table pagination">

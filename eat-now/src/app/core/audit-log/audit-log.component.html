@@ -78,13 +78,19 @@
           <div class="col-6 col-md-4 col-lg-3">
             <label class="field-label">From</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-              <input matInput type="datetime-local" formControlName="from">
+              <input matInput [matDatepicker]="fromPicker" formControlName="from" [max]="filterForm.controls.to.value"
+                placeholder="Start date" (focus)="fromPicker.open()">
+              <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
+              <mat-datepicker #fromPicker></mat-datepicker>
             </mat-form-field>
           </div>
           <div class="col-6 col-md-4 col-lg-3">
             <label class="field-label">To</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-              <input matInput type="datetime-local" formControlName="to">
+              <input matInput [matDatepicker]="toPicker" formControlName="to" [min]="filterForm.controls.from.value"
+                placeholder="End date" (focus)="toPicker.open()">
+              <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>
+              <mat-datepicker #toPicker></mat-datepicker>
             </mat-form-field>
           </div>
           <div class="col-12 col-md-4 col-lg-6 d-flex gap-2 justify-content-md-end">
@@ -273,10 +279,7 @@
           </div>
           <div class="d-inline-flex align-items-center gap-2">
             <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
-            <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)"
-              [ngModelOptions]="{ standalone: true }">
-              <option *ngFor="let size of pageSizeOptions; trackBy: trackBySize" [ngValue]="size">{{ size }}</option>
-            </select>
+            <app-page-size-select [pageSize]="pageSize" [options]="pageSizeOptions" (pageSizeChange)="onPageSizeChange($event)"></app-page-size-select>
           </div>
         </div>
 

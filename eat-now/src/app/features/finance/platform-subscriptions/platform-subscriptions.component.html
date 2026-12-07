@@ -28,11 +28,21 @@
       <form class="d-flex align-items-end flex-wrap gap-2" (ngSubmit)="loadRevenue()">
         <label class="date-field">
           <span class="f-12-m text-muted">From</span>
-          <input type="date" class="form-control form-control-sm" name="revenueStart" [(ngModel)]="revenueStart" [max]="revenueEnd" required>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select date-picker-field">
+            <input matInput [matDatepicker]="revStartPicker" name="revenueStart" required aria-label="From date"
+              [ngModel]="revenueStart | isoDate" (ngModelChange)="revenueStart = toIsoDateString($event)" [max]="revenueEnd | isoDate">
+            <mat-datepicker-toggle matIconSuffix [for]="revStartPicker"></mat-datepicker-toggle>
+            <mat-datepicker #revStartPicker></mat-datepicker>
+          </mat-form-field>
         </label>
         <label class="date-field">
           <span class="f-12-m text-muted">To</span>
-          <input type="date" class="form-control form-control-sm" name="revenueEnd" [(ngModel)]="revenueEnd" [min]="revenueStart" required>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select date-picker-field">
+            <input matInput [matDatepicker]="revEndPicker" name="revenueEnd" required aria-label="To date"
+              [ngModel]="revenueEnd | isoDate" (ngModelChange)="revenueEnd = toIsoDateString($event)" [min]="revenueStart | isoDate">
+            <mat-datepicker-toggle matIconSuffix [for]="revEndPicker"></mat-datepicker-toggle>
+            <mat-datepicker #revEndPicker></mat-datepicker>
+          </mat-form-field>
         </label>
         <button type="submit" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1" [disabled]="revenueLoading">
           <i class="bi bi-arrow-repeat"></i>
@@ -93,7 +103,7 @@
           <input type="text" class="custom-search-input f-14-r" placeholder="Search by hostel..." maxlength="100"
             [ngModel]="searchText" (ngModelChange)="onSearchChange($event)" aria-label="Search by hostel">
           <button *ngIf="searchText" type="button" class="clear-btn text-muted" (click)="onSearchChange('')" aria-label="Clear search">
-            <i class="bi bi-x-circle-fill"></i>
+            <i class="bi bi-x-circle"></i>
           </button>
         </div>
 
@@ -296,9 +306,7 @@
         </div>
         <div class="d-inline-flex align-items-center gap-2">
           <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
-          <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)" aria-label="Rows per page">
-            <option *ngFor="let size of pageSizeOptions; trackBy: trackByNumber" [ngValue]="size">{{ size }}</option>
-          </select>
+          <app-page-size-select [pageSize]="pageSize" [options]="pageSizeOptions" (pageSizeChange)="onPageSizeChange($event)"></app-page-size-select>
         </div>
       </div>
 

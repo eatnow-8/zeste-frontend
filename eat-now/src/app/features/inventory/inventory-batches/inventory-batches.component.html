@@ -26,10 +26,12 @@
     <!-- Toolbar -->
     <div class="page-header d-flex align-items-center flex-wrap gap-3">
       <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
-        <select class="rows-per-page toolbar-select" aria-label="Search by"
-          [ngModel]="searchField" (ngModelChange)="onSearchFieldChange($event)">
-          <option *ngFor="let f of searchFields" [ngValue]="f.value">{{ f.label }}</option>
-        </select>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select mat-compact-select--wide">
+          <mat-select [value]="searchField" (selectionChange)="onSearchFieldChange($event.value)"
+            aria-label="Search by" panelClass="mat-compact-select-panel">
+            <mat-option *ngFor="let f of searchFields" [value]="f.value">{{ f.label }}</mat-option>
+          </mat-select>
+        </mat-form-field>
 
         <div class="search-input-wrapper flex-grow-1">
           <i class="bi bi-search search-icon text-muted"></i>
@@ -37,15 +39,17 @@
             [placeholder]="'Search by ' + (searchField === 'itemName' ? 'item name' : searchField === 'batchNumber' ? 'batch number' : 'store name') + '...'"
             [ngModel]="searchText" (ngModelChange)="onSearchChange($event)">
           <button *ngIf="searchText" type="button" class="clear-btn text-muted" (click)="onReset()" aria-label="Clear search">
-            <i class="bi bi-x-circle-fill"></i>
+            <i class="bi bi-x-circle"></i>
           </button>
         </div>
 
-        <select class="rows-per-page toolbar-select" aria-label="Sort"
-          [ngModel]="sortMode" (ngModelChange)="onSortChange($event)">
-          <option ngValue="newest">Newest first</option>
-          <option ngValue="expiry">Expiring soonest</option>
-        </select>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select mat-compact-select--wide">
+          <mat-select [value]="sortMode" (selectionChange)="onSortChange($event.value)"
+            aria-label="Sort" panelClass="mat-compact-select-panel">
+            <mat-option value="newest">Newest first</mat-option>
+            <mat-option value="expiry">Expiring soonest</mat-option>
+          </mat-select>
+        </mat-form-field>
 
         <button *ngIf="searchText || sortMode !== 'newest'" type="button"
           class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
@@ -222,9 +226,7 @@
         </div>
         <div class="d-inline-flex align-items-center gap-2">
           <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
-          <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
-            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
-          </select>
+          <app-page-size-select [pageSize]="pageSize" [options]="pageSizeOptions" (pageSizeChange)="onPageSizeChange($event)"></app-page-size-select>
         </div>
       </div>
 

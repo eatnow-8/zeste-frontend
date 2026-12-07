@@ -1,3 +1,6 @@
+import { parseIsoDate, toIsoMonthString } from '../../../common-library/utils/date-input';
+import { MatDatepicker, MatDatepickerModule } from '@angular/material/datepicker';
+import { MAT_DATE_FORMATS, MatDateFormats } from '@angular/material/core';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -8,6 +11,16 @@ import { MatInputModule } from '@angular/material/input';
 import { ApiService } from '../../../common-library/services/api.service';
 import { RevenueTargetService } from '../revenue-target.service';
 import { RevenueTarget } from '../revenue-target.models';
+
+const MONTH_PICKER_FORMATS: MatDateFormats = {
+  parse: { dateInput: null },
+  display: {
+    dateInput: { year: 'numeric', month: 'long' },
+    monthYearLabel: { year: 'numeric', month: 'short' },
+    dateA11yLabel: { year: 'numeric', month: 'long' },
+    monthYearA11yLabel: { year: 'numeric', month: 'long' }
+  }
+};
 
 export interface SetTargetDialogData {
   /** Month to preselect, yyyy-MM. */
@@ -20,7 +33,9 @@ export interface SetTargetDialogData {
 @Component({
   selector: 'app-set-target-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule],
+  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatDatepickerModule],
+  // The month picker shows "March 2026" instead of a full date.
+  providers: [{ provide: MAT_DATE_FORMATS, useValue: MONTH_PICKER_FORMATS }],
   templateUrl: './set-target-dialog.component.html',
   styleUrls: ['./set-target-dialog.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -44,6 +59,19 @@ export class SetTargetDialogComponent {
     @Inject(MAT_DIALOG_DATA) public data: SetTargetDialogData
   ) {
     this.form.setValue({ month: data?.month || '', targetAmount: data?.targetAmount ?? null });
+  }
+
+  /** The selected 'yyyy-MM' as a Date, for the month picker. */
+  get monthDate(): Date | null {
+    return parseIsoDate(this.form.controls.month.value ? `${this.form.controls.month.value}-01` : null);
+  }
+
+  /** Month view: store 'yyyy-MM' and close without going down to the day view. */
+  onMonthSelected(month: Date, picker: MatDatepicker<Date>): void {
+    this.form.controls.month.setValue(toIsoMonthString(month));
+    this.form.controls.month.markAsTouched();
+    picker.close();
+    this.cdr.markForCheck();
   }
 
   onCancel(): void {

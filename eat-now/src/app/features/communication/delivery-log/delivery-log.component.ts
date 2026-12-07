@@ -1,3 +1,9 @@
+import { toIsoDateString } from '../../../common-library/utils/date-input';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { IsoDatePipe } from '../../../common-library/utils/iso-date.pipe';
+import { PageSizeSelectComponent } from '../../../shared/page-size-select/page-size-select.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -30,7 +36,7 @@ const CHANNEL_ICONS: Record<string, string> = {
 @Component({
     selector: 'app-delivery-log',
     standalone: true,
-    imports: [CommonModule, FormsModule, MatCardModule, MatDialogModule],
+    imports: [PageSizeSelectComponent, CommonModule, FormsModule, MatCardModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, IsoDatePipe],
     templateUrl: './delivery-log.component.html',
     styleUrl: './delivery-log.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -52,6 +58,7 @@ export class DeliveryLogComponent implements OnInit {
     channel = '';
     status = '';
     templateCode = '';
+    readonly toIsoDateString = toIsoDateString;
     fromDate = '';
     toDate = '';
 

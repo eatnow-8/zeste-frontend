@@ -14,7 +14,7 @@
 
   <!-- Provider notice -->
   <div class="info-banner mb-3" role="note">
-    <i class="bi bi-info-circle-fill"></i>
+    <i class="bi bi-info-circle"></i>
     <span>
       <strong>SMS and WhatsApp messages are logged, not sent,</strong> until the Gupshup provider is connected.
       They appear here marked <em>Logged only</em>. Emails and in-app notifications are delivered normally.
@@ -31,16 +31,26 @@
             maxlength="100" aria-label="Recipient"
             [(ngModel)]="recipientText" (ngModelChange)="onRecipientChange($event)">
           <button *ngIf="recipientText" class="clear-btn text-muted" (click)="clearRecipient()" aria-label="Clear">
-            <i class="bi bi-x-circle-fill"></i>
+            <i class="bi bi-x-circle"></i>
           </button>
         </div>
 
         <div class="date-range d-inline-flex align-items-center gap-1">
-          <input type="date" class="form-control form-control-sm" aria-label="From date"
-            [(ngModel)]="fromDate" (ngModelChange)="onDateChange()" [max]="toDate || null">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select date-picker-field">
+            <input matInput [matDatepicker]="fromPicker" aria-label="From date" placeholder="From"
+              [ngModel]="fromDate | isoDate" (ngModelChange)="fromDate = toIsoDateString($event); onDateChange()"
+              [max]="toDate | isoDate">
+            <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
+            <mat-datepicker #fromPicker></mat-datepicker>
+          </mat-form-field>
           <span class="f-12-r text-muted">to</span>
-          <input type="date" class="form-control form-control-sm" aria-label="To date"
-            [(ngModel)]="toDate" (ngModelChange)="onDateChange()" [min]="fromDate || null">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select date-picker-field">
+            <input matInput [matDatepicker]="toPicker" aria-label="To date" placeholder="To"
+              [ngModel]="toDate | isoDate" (ngModelChange)="toDate = toIsoDateString($event); onDateChange()"
+              [min]="fromDate | isoDate">
+            <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>
+            <mat-datepicker #toPicker></mat-datepicker>
+          </mat-form-field>
         </div>
 
         <button *ngIf="hasAnyFilter" type="button"
@@ -228,9 +238,7 @@
         </div>
         <div class="d-inline-flex align-items-center gap-2">
           <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
-          <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
-            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
-          </select>
+          <app-page-size-select [pageSize]="pageSize" [options]="pageSizeOptions" (pageSizeChange)="onPageSizeChange($event)"></app-page-size-select>
         </div>
       </div>
 

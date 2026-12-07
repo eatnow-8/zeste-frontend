@@ -300,7 +300,7 @@
       <div class="inv-alert-list" *ngIf="alertsState !== 'loading' || alertItems.length">
         <div class="inv-alert-row" *ngFor="let item of alertItems; trackBy: trackByAlert">
           <div class="inv-alert-icon-wrap" [class.inv-alert-icon-out]="item.currentQty === 0">
-            <i class="bi bi-exclamation-triangle-fill"></i>
+            <i class="bi bi-exclamation-triangle"></i>
           </div>
           <div class="inv-alert-info">
             <span class="inv-alert-name">{{ item.itemName }}</span>
@@ -312,7 +312,7 @@
           <button class="inv-po-btn" type="button" (click)="onCreatePO()">PO</button>
         </div>
         <div class="inv-empty" *ngIf="alertItems.length === 0 && (alertsState === 'ready' || summaryState === 'ready')">
-          <i class="bi bi-check-circle-fill"></i>
+          <i class="bi bi-check-circle"></i>
           <p>All items above minimum stock levels</p>
         </div>
         <div class="inv-empty" *ngIf="alertItems.length === 0 && alertsState === 'error' && summaryState === 'error'">

@@ -40,7 +40,7 @@
           <input type="text" class="custom-search-input f-14-r" placeholder="Search by asset name or tag (AST-...)"
             maxlength="100" [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)" aria-label="Search assets">
           <button *ngIf="searchText" class="clear-btn text-muted" (click)="clearSearch()" aria-label="Clear search">
-            <i class="bi bi-x-circle-fill"></i>
+            <i class="bi bi-x-circle"></i>
           </button>
         </div>
 
@@ -246,9 +246,7 @@
         </div>
         <div class="d-inline-flex align-items-center gap-2">
           <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
-          <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)" aria-label="Rows per page">
-            <option *ngFor="let size of pageSizeOptions; trackBy: trackByNumber" [ngValue]="size">{{ size }}</option>
-          </select>
+          <app-page-size-select [pageSize]="pageSize" [options]="pageSizeOptions" (pageSizeChange)="onPageSizeChange($event)"></app-page-size-select>
         </div>
       </div>
 

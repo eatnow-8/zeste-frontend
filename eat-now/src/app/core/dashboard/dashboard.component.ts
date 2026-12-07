@@ -65,7 +65,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private applicationStatusMeta = [
     {
       title: 'Active Residents',
-      icon: 'bi-people-fill',
+      icon: 'bi-people',
       color: 'var(--pure-white)',
       iconBg: 'var(--oh-accent)',
       bgColor: 'var(--status-success-bg)'
@@ -79,14 +79,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
     },
     {
       title: 'Overdue Rent',
-      icon: 'bi-exclamation-triangle-fill',
+      icon: 'bi-exclamation-triangle',
       color: 'var(--pure-white)',
       iconBg: 'var(--status-error-color)',
       bgColor: 'var(--status-error-bg)'
     },
     {
       title: 'Total Capacity',
-      icon: 'bi-door-closed-fill',
+      icon: 'bi-door-closed',
       color: 'var(--pure-white)',
       iconBg: 'var(--oh-primary-600)',
       bgColor: 'var(--oh-primary-50)',
@@ -272,7 +272,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     {
       title: 'Occupancy Rate',
       value: '89.2%',
-      icon: 'bi-bar-chart-fill',
+      icon: 'bi-bar-chart',
       color: 'var(--pure-white)',
       iconBg: 'var(--oh-primary-400)',
       bgColor: 'var(--status-info-bg)'
@@ -542,7 +542,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
             {
               title: 'Occupancy Rate',
               value: d.occupancyRate ? `${d.occupancyRate.percentage}%` : '0%',
-              icon: 'bi-bar-chart-fill',
+              icon: 'bi-bar-chart',
               color: 'var(--pure-white)',
               iconBg: 'var(--oh-primary-400)',
               bgColor: 'var(--status-info-bg)'

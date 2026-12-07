@@ -29,7 +29,7 @@
           <input type="text" class="custom-search-input f-14-r" placeholder="Search menu items..."
             [(ngModel)]="searchText" (keyup.enter)="onSearch()">
           <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
-            <i class="bi bi-x-circle-fill"></i>
+            <i class="bi bi-x-circle"></i>
           </button>
         </div>
 
@@ -89,9 +89,9 @@
                                 'type-nonveg': item.itemType === 'NON_VEG',
                                 'type-egg': item.itemType === 'EGG'
                             }">
-                                <i class="bi type-icon" [class.bi-circle-fill]="item.itemType === 'VEG'"
-                                    [class.bi-square-fill]="item.itemType === 'NON_VEG'"
-                                    [class.bi-egg-fill]="item.itemType === 'EGG'"></i>
+                                <i class="bi type-icon" [class.bi-record-circle]="item.itemType === 'VEG'"
+                                    [class.bi-caret-up-square]="item.itemType === 'NON_VEG'"
+                                    [class.bi-egg]="item.itemType === 'EGG'"></i>
                                 <span class="type-text">
                                     {{ item.itemType === 'VEG' ? 'Veg' : item.itemType === 'NON_VEG' ? 'Non-Veg' : 'Egg'
                                     }}
@@ -188,9 +188,9 @@
                   'type-nonveg': item.itemType === 'NON_VEG',
                   'type-egg': item.itemType === 'EGG'
                 }">
-                                <i class="bi type-icon" [class.bi-circle-fill]="item.itemType === 'VEG'"
-                                    [class.bi-square-fill]="item.itemType === 'NON_VEG'"
-                                    [class.bi-egg-fill]="item.itemType === 'EGG'"></i>
+                                <i class="bi type-icon" [class.bi-record-circle]="item.itemType === 'VEG'"
+                                    [class.bi-caret-up-square]="item.itemType === 'NON_VEG'"
+                                    [class.bi-egg]="item.itemType === 'EGG'"></i>
                                 <span class="type-text">
                                     {{
                                     item.itemType === 'VEG'
@@ -234,11 +234,7 @@
                     <span class="f-12-r text-muted text-high-contrast">
                         Rows per page:
                     </span>
-                    <select class="rows-per-page" [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange($event)">
-                        <option *ngFor="let size of pageSizeOptions" [ngValue]="size">
-                            {{ size }}
-                        </option>
-                    </select>
+                    <app-page-size-select [pageSize]="pageSize" [options]="pageSizeOptions" (pageSizeChange)="onPageSizeChange($event)"></app-page-size-select>
                 </div>
             </div>
 

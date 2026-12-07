@@ -1,3 +1,6 @@
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { PageSizeSelectComponent } from '../../../shared/page-size-select/page-size-select.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -28,7 +31,7 @@ export interface BatchRow {
 @Component({
   selector: 'app-inventory-batches',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatTableModule, MatDialogModule],
+  imports: [PageSizeSelectComponent, CommonModule, FormsModule, MatCardModule, MatTableModule, MatDialogModule, MatFormFieldModule, MatSelectModule],
   templateUrl: './inventory-batches.component.html',
   styleUrl: './inventory-batches.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -1,3 +1,4 @@
+import { PageSizeSelectComponent } from '../../shared/page-size-select/page-size-select.component';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -31,7 +32,7 @@ import {
   styleUrl: './staff-onboarding-get-all.component.scss',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [PageSizeSelectComponent, 
     CommonModule,
     FormsModule,
     MatCardModule,

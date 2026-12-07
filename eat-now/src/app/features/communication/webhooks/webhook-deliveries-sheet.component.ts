@@ -1,3 +1,5 @@
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -17,7 +19,7 @@ export interface WebhookDeliveriesSheetData {
 @Component({
     selector: 'app-webhook-deliveries-sheet',
     standalone: true,
-    imports: [CommonModule, FormsModule, MatDialogModule],
+    imports: [CommonModule, FormsModule, MatDialogModule, MatFormFieldModule, MatSelectModule],
     templateUrl: './webhook-deliveries-sheet.component.html',
     styleUrls: ['./side-sheet.scss', './webhook-deliveries-sheet.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush

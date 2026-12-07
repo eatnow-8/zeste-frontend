@@ -1,3 +1,4 @@
+import { PageSizeSelectComponent } from '../page-size-select/page-size-select.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -37,7 +38,7 @@ export interface TableColumn {
 @Component({
   selector: 'app-en-common-table',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatTableModule, MatSlideToggleModule],
+  imports: [PageSizeSelectComponent, CommonModule, FormsModule, MatTableModule, MatSlideToggleModule],
   templateUrl: './en-common-table.component.html',
   styleUrl: './en-common-table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

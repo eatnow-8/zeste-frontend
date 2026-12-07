@@ -180,9 +180,9 @@ describe('SubscriptionBillingHistoryComponent', () => {
   });
 
   it('should return correct status icon', () => {
-    expect(component.getStatusIcon('paid')).toBe('bi-check-circle-fill');
+    expect(component.getStatusIcon('paid')).toBe('bi-check-circle');
     expect(component.getStatusIcon('pending')).toBe('bi-hourglass-split');
-    expect(component.getStatusIcon('failed')).toBe('bi-x-circle-fill');
+    expect(component.getStatusIcon('failed')).toBe('bi-x-circle');
     expect(component.getStatusIcon('refunded')).toBe('bi-arrow-counterclockwise');
   });
 

@@ -175,15 +175,15 @@
 
       <ol class="progress-list f-12-r mt-3">
         <li *ngIf="deposit" [class.done]="stage !== 'SETTLE' || alreadySettled">
-          <i class="bi" [ngClass]="stage !== 'SETTLE' || alreadySettled ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+          <i class="bi" [ngClass]="stage !== 'SETTLE' || alreadySettled ? 'bi-check-circle' : 'bi-circle'"></i>
           Settle deposit
         </li>
         <li [class.done]="stage === 'BED' || stage === 'DONE'">
-          <i class="bi" [ngClass]="stage === 'BED' || stage === 'DONE' ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+          <i class="bi" [ngClass]="stage === 'BED' || stage === 'DONE' ? 'bi-check-circle' : 'bi-circle'"></i>
           Check the resident out
         </li>
         <li [class.done]="stage === 'DONE'">
-          <i class="bi" [ngClass]="stage === 'DONE' ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+          <i class="bi" [ngClass]="stage === 'DONE' ? 'bi-check-circle' : 'bi-circle'"></i>
           Free the bed
         </li>
       </ol>

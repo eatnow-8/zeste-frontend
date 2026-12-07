@@ -1,3 +1,5 @@
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -28,6 +30,8 @@ export interface SearchFilterDialogData {
     CommonModule,
     ReactiveFormsModule,
     MatDialogModule,
+    MatFormFieldModule,
+    MatSelectModule,
   ]
 })
 export class SearchFilterDialogComponent implements OnInit {

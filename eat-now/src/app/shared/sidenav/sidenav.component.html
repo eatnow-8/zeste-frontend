@@ -6,7 +6,7 @@
     <div class="logo-section">
       <div class="logo-container">
         <div class="logo-icon">
-          <i class="bi bi-house-door-fill"></i>
+          <i class="bi bi-house-door"></i>
         </div>
         <span class="logo-text" *ngIf="!isCollapsed || isMobile">one<span class="hostel">Hostel</span></span>
       </div>
@@ -81,7 +81,7 @@
           <div class="progress-fill" [style.width.%]="(hostelsUsed / totalHostels) * 100"></div>
         </div>
         <button class="upgrade-btn" (click)="navigateTo('/core/finance/subscription-upgrade')">
-          <i class="bi bi-lightning-charge-fill me-1"></i> Upgrade
+          <i class="bi bi-lightning-charge me-1"></i> Upgrade
         </button>
       </div>
     </div>

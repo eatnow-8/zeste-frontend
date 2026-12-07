@@ -32,14 +32,14 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
             id: 'EMAIL',
             label: 'Email',
             description: 'Manage email notification and alert templates',
-            icon: 'bi-envelope-fill',
+            icon: 'bi-envelope',
             theme: 'primary'
         },
         {
             id: 'SMS',
             label: 'SMS',
             description: 'Manage SMS alert and reminder templates',
-            icon: 'bi-chat-text-fill',
+            icon: 'bi-chat-text',
             theme: 'info',
             upcoming: true
         },
@@ -47,7 +47,7 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
             id: 'IN_APP',
             label: 'In-app Notification',
             description: 'Manage in-app notification templates',
-            icon: 'bi-bell-fill',
+            icon: 'bi-bell',
             theme: 'warning',
             upcoming: true
         },

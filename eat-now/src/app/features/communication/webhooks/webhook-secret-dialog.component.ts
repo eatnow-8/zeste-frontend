@@ -20,14 +20,14 @@ export interface WebhookSecretDialogData {
     template: `
     <div class="secret-dialog">
       <div class="secret-header d-flex align-items-center gap-2">
-        <i class="bi bi-key-fill"></i>
+        <i class="bi bi-key"></i>
         <p class="f-18-m mb-0">{{ data.rotated ? 'New signing secret' : 'Webhook created' }}</p>
       </div>
 
       <div class="secret-body">
         <ng-container *ngIf="data.secret; else noSecret">
           <div class="secret-warning" role="alert">
-            <i class="bi bi-exclamation-triangle-fill"></i>
+            <i class="bi bi-exclamation-triangle"></i>
             <span><strong>Copy this secret now. You won't see it again.</strong>
               Use it to verify the signature on every request sent to
               <strong>{{ data.webhookName }}</strong>.

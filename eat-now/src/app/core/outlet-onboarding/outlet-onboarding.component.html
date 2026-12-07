@@ -70,7 +70,7 @@
         <div class="step-view" *ngIf="activeStep === 1">
           <h2 class="ob-form-title">Owner Details</h2>
           <div class="ceo-locked-notice" *ngIf="isCeo && isHostelDetailsMode">
-            <i class="bi bi-lock-fill"></i>
+            <i class="bi bi-lock"></i>
             <span>Owner details are locked. To request changes, please raise a request with <strong>One Hostel</strong>.</span>
           </div>
           <form [formGroup]="ownerForm" class="form-grid">
@@ -141,7 +141,7 @@
         <div class="step-view" *ngIf="activeStep === 2">
           <h2 class="ob-form-title">Hostel Details</h2>
           <div class="ceo-locked-notice" *ngIf="isCeo && isHostelDetailsMode">
-            <i class="bi bi-lock-fill"></i>
+            <i class="bi bi-lock"></i>
             <span>Basic hostel details are locked. You can update photos below. To request other changes, raise a request with <strong>One Hostel</strong>.</span>
           </div>
           <form [formGroup]="hostelForm" class="form-grid">
@@ -204,7 +204,7 @@
                           <button mat-icon-button *ngIf="stateSearchQuery || hostelForm.get('state')?.value"
                             (click)="clearStateSearch(); clearStateSelection($event); stateSearchInput.value = ''"
                             matTooltip="Clear Selection" class="clear-selection-btn-inner">
-                            <i class="bi bi-x-circle-fill"></i>
+                            <i class="bi bi-x-circle"></i>
                           </button>
                         </div>
                       </div>
@@ -260,7 +260,7 @@
           <h2 class="ob-form-title">License & Property</h2>
           <form [formGroup]="licenseForm" class="form-grid">
             <div class="ceo-locked-notice" *ngIf="isCeo && isHostelDetailsMode">
-              <i class="bi bi-lock-fill"></i>
+              <i class="bi bi-lock"></i>
               <span>Property ownership is locked. You can update the food license section below. To request other changes, raise a request with <strong>One Hostel</strong>.</span>
             </div>
             <div class="form-item">

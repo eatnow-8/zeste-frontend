@@ -84,7 +84,7 @@
             <mat-form-field appearance="outline" class="w-100">
               <input matInput [(ngModel)]="config.apiKey" [type]="showApiKey ? 'text' : 'password'" [placeholder]="maskedApiKey ? ('Saved (' + maskedApiKey + '), leave blank to keep') : 'Enter API token key'">
               <button mat-icon-button matSuffix type="button" (click)="toggleApiKeyVisibility()">
-                <i class="bi" [ngClass]="showApiKey ? 'bi-eye-fill' : 'bi-eye-slash-fill'"></i>
+                <i class="bi" [ngClass]="showApiKey ? 'bi-eye' : 'bi-eye-slash'"></i>
               </button>
             </mat-form-field>
           </div>

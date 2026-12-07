@@ -4,7 +4,7 @@
     <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3">
       <div class="d-flex align-items-center gap-3">
         <div class="heading-icon-wrapper">
-          <i class="bi bi-credit-card-fill"></i>
+          <i class="bi bi-credit-card"></i>
         </div>
         <div class="heading-content">
           <h1 class="heading-title">Payments</h1>
@@ -82,7 +82,7 @@
           <input type="text" class="custom-search-input f-14-r" placeholder="Search by tenant name..." 
             [ngModel]="searchText()" (ngModelChange)="onSearchChange($event)" (keyup.enter)="onSearch()">
           <button *ngIf="searchText()" class="clear-btn text-muted" (click)="onSearchChange(''); onSearch()">
-            <i class="bi bi-x-circle-fill"></i>
+            <i class="bi bi-x-circle"></i>
           </button>
         </div>
 

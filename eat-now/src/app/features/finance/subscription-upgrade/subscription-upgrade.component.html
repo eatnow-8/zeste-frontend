@@ -17,7 +17,7 @@
   <div class="upgrade-header">
     <div class="header-content">
       <div class="header-badge">
-        <i class="bi bi-calculator-fill"></i>
+        <i class="bi bi-calculator"></i>
         Per-Bed Subscription Model
       </div>
       <h1 class="header-title">Per-Bed Pricing for OneHostel</h1>
@@ -38,7 +38,7 @@
 
     <!-- Success Notification -->
     <div class="success-banner" *ngIf="upgradeSuccess">
-      <i class="bi bi-check-circle-fill me-2"></i>
+      <i class="bi bi-check-circle me-2"></i>
       Subscription plan updated successfully.
     </div>
 
@@ -77,7 +77,7 @@
 
       <!-- Lifecycle notices -->
       <div class="plan-notice notice-danger mt-3" *ngIf="effectiveStatus?.status === 'GRACE'">
-        <i class="bi bi-exclamation-octagon-fill"></i>
+        <i class="bi bi-exclamation-octagon"></i>
         <span>
           <strong>Your plan ended.</strong> Renew by
           <strong>{{ effectiveStatus?.graceUntil | date: 'd MMM y' }}</strong> to keep paid features.
@@ -85,7 +85,7 @@
         </span>
       </div>
       <div class="plan-notice notice-danger mt-3" *ngIf="effectiveStatus?.status === 'EXPIRED'">
-        <i class="bi bi-x-octagon-fill"></i>
+        <i class="bi bi-x-octagon"></i>
         <span>Your paid plan has expired and the hostel is on the Free plan limits. Your data is kept — choose a plan below to restore paid features.</span>
       </div>
       <div class="plan-notice notice-warn mt-3"
@@ -201,7 +201,7 @@
       <div class="terms-grid" *ngIf="perBedRates.length > 0">
         <div *ngFor="let rate of perBedRates" class="term-card" [class.selected]="selectedTerm === rate.term" [class.best-offer]="rate.term === 'annual'" (click)="setTerm(rate.term)">
           <div class="badge-best-offer" *ngIf="rate.term === 'annual'">
-            <i class="bi bi-star-fill me-1"></i> Best Value
+            <i class="bi bi-star me-1"></i> Best Value
           </div>
           <div class="badge-discount" *ngIf="rate.term === 'six_months'">
             Save ~12%
@@ -227,7 +227,7 @@
           </div>
 
           <button type="button" class="term-select-btn" [class.active]="selectedTerm === rate.term">
-            <i class="bi" [class.bi-check-circle-fill]="selectedTerm === rate.term" [class.bi-circle]="selectedTerm !== rate.term"></i>
+            <i class="bi" [class.bi-check-circle]="selectedTerm === rate.term" [class.bi-circle]="selectedTerm !== rate.term"></i>
             {{ selectedTerm === rate.term ? 'Selected Term' : 'Select Term' }}
           </button>
         </div>
@@ -266,7 +266,7 @@
             </div>
 
             <div class="min-billing-alert mt-2" [class.text-warning]="isDowngrade">
-              <i class="bi bi-info-circle-fill me-1"></i>
+              <i class="bi bi-info-circle me-1"></i>
               {{ changeTypeText }}
             </div>
 
@@ -296,7 +296,7 @@
             </div>
             <button type="button" class="btn btn-primary btn-lg btn-subscribe-now px-4" [disabled]="isProcessing || isLoadingQuote" (click)="onUpgradePerBed()">
               <span *ngIf="isProcessing" class="spinner-border spinner-border-sm me-2"></span>
-              <i *ngIf="!isProcessing" class="bi bi-lightning-charge-fill me-2"></i>
+              <i *ngIf="!isProcessing" class="bi bi-lightning-charge me-2"></i>
               {{ isProcessing ? 'Processing…' : (quote.payableAmount > 0 ? (isDowngrade ? 'Pay & Schedule Downgrade' : 'Pay Now') : 'Switch Plan') }}
             </button>
           </div>
@@ -418,7 +418,7 @@
       <div class="row g-2">
         <div *ngFor="let feat of includedFeatures" class="col-md-6">
           <div class="feature-checklist-item d-flex align-items-center gap-2 p-2 rounded">
-            <i class="bi bi-check-circle-fill text-success f-16-b"></i>
+            <i class="bi bi-check-circle text-success f-16-b"></i>
             <span class="f-14-m text-dark">{{ feat }}</span>
           </div>
         </div>
@@ -572,7 +572,7 @@
             <h3 class="info-section-title">Features Included (All Plans)</h3>
             <ul class="info-features-list mb-4">
                 <li *ngFor="let feat of includedFeatures">
-                    <i class="bi bi-check-circle-fill text-success me-2"></i>{{ feat }}
+                    <i class="bi bi-check-circle text-success me-2"></i>{{ feat }}
                 </li>
             </ul>
 

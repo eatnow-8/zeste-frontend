@@ -60,9 +60,9 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
   isTermsAccepted = false;
 
   steps = [
-    { id: 1, title: 'Owner Details', subtitle: 'Personal information', icon: 'bi bi-person-fill', status: 'active' },
-    { id: 2, title: 'Branch Details', subtitle: 'Basic branch info', icon: 'bi bi-building-fill', status: 'pending' },
-    { id: 3, title: 'License & Property', subtitle: 'Legal certifications', icon: 'bi bi-file-earmark-check-fill', status: 'pending' }
+    { id: 1, title: 'Owner Details', subtitle: 'Personal information', icon: 'bi bi-person', status: 'active' },
+    { id: 2, title: 'Branch Details', subtitle: 'Basic branch info', icon: 'bi bi-building', status: 'pending' },
+    { id: 3, title: 'License & Property', subtitle: 'Legal certifications', icon: 'bi bi-file-earmark-check', status: 'pending' }
   ];
 
   ownerForm!: FormGroup;

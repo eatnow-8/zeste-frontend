@@ -1,3 +1,5 @@
+import { parseIsoDate, toIsoDateString } from '../../../common-library/utils/date-input';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -26,7 +28,7 @@ export interface RoomAssetFormDialogData {
 @Component({
   selector: 'app-room-asset-form-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatDatepickerModule],
   templateUrl: './room-asset-form-dialog.component.html',
   styleUrls: ['./room-asset-dialog.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,9 +53,9 @@ export class RoomAssetFormDialogComponent implements OnInit {
     bedId: [''],
     location: ['', [Validators.maxLength(200)]],
     condition: ['NEW'],
-    purchaseDate: [''],
+    purchaseDate: [null as Date | null],
     purchaseCost: [null as number | null, [Validators.min(0)]],
-    warrantyUntil: [''],
+    warrantyUntil: [null as Date | null],
     notes: ['', [Validators.maxLength(5000)]],
   });
 
@@ -127,9 +129,9 @@ export class RoomAssetFormDialogComponent implements OnInit {
       bedId: a.bedId || '',
       location: a.location || '',
       condition: a.condition || 'NEW',
-      purchaseDate: (a.purchaseDate || '').substring(0, 10),
+      purchaseDate: parseIsoDate(a.purchaseDate),
       purchaseCost: a.purchaseCost ?? null,
-      warrantyUntil: (a.warrantyUntil || '').substring(0, 10),
+      warrantyUntil: parseIsoDate(a.warrantyUntil),
       notes: a.notes || '',
     }, { emitEvent: false });
   }
@@ -159,9 +161,9 @@ export class RoomAssetFormDialogComponent implements OnInit {
       serialNumber: clean(v.serialNumber),
       location: clean(v.location),
       condition: v.condition || undefined,
-      purchaseDate: v.purchaseDate || undefined,
+      purchaseDate: toIsoDateString(v.purchaseDate) || undefined,
       purchaseCost: v.purchaseCost ?? undefined,
-      warrantyUntil: v.warrantyUntil || undefined,
+      warrantyUntil: toIsoDateString(v.warrantyUntil) || undefined,
       notes: clean(v.notes),
     };
     if (!this.isEditMode) {

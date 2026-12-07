@@ -15,9 +15,13 @@
         <div class="col-12">
           <label class="field-label required" for="targetMonth">Month</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <input matInput id="targetMonth" type="month" formControlName="month" />
-            <mat-error *ngIf="form.controls.month.invalid">Pick a month</mat-error>
+            <input matInput id="targetMonth" readonly placeholder="Select month"
+              [matDatepicker]="monthPicker" [value]="monthDate" (click)="monthPicker.open()" />
+            <mat-datepicker-toggle matIconSuffix [for]="monthPicker"></mat-datepicker-toggle>
+            <mat-datepicker #monthPicker startView="multi-year"
+              (monthSelected)="onMonthSelected($event, monthPicker)"></mat-datepicker>
           </mat-form-field>
+          <div class="field-error-text" *ngIf="form.controls.month.touched && form.controls.month.invalid">Pick a month</div>
         </div>
         <div class="col-12">
           <label class="field-label required" for="targetAmount">Target amount</label>

@@ -3,7 +3,7 @@
     <mat-card class="heading-card">
         <mat-card-content>
             <div class="heading-icon-wrapper">
-                <i class="bi bi-tag-fill"></i>
+                <i class="bi bi-tag"></i>
             </div>
             <div class="heading-content">
                 <h1 class="heading-title">Category Management</h1>
@@ -72,7 +72,7 @@
                     <tr class="mat-row" *matNoDataRow>
                         <td class="mat-cell text-center py-5 text-muted" colspan="5">
                             <div class="no-records-container py-5">
-                                <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                                <i class="bi bi-inbox d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
                                 <p class="f-16-m mb-1 text-high-contrast">No categories found.</p>
                                 <p class="f-12-r text-muted">Organize your inventory by creating your first category.</p>
                             </div>
@@ -88,7 +88,7 @@
             <!-- Mobile Cards -->
             <div class="mobile-cards">
                 <div *ngIf="dataSource?.data?.length === 0" class="no-records-container py-5 text-center">
-                    <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                    <i class="bi bi-inbox d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
                     <p class="f-16-m mb-1 text-high-contrast">No categories found.</p>
                 </div>
                 <div *ngFor="let element of dataSource?.data; trackBy: trackRow" class="mobile-card">

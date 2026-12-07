@@ -16,10 +16,13 @@
   <div class="modal-body">
     <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
       <label class="f-12-r text-muted mb-0" for="wh-del-status">Status</label>
-      <select id="wh-del-status" class="rows-per-page" [ngModel]="status" (ngModelChange)="onStatusChange($event)">
-        <option value="">All</option>
-        <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
-      </select>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select mat-compact-select--wide">
+        <mat-select id="wh-del-status" [value]="status" (selectionChange)="onStatusChange($event.value)"
+          aria-label="Status" panelClass="mat-compact-select-panel">
+          <mat-option value="">All</mat-option>
+          <mat-option *ngFor="let s of statuses" [value]="s">{{ s }}</mat-option>
+        </mat-select>
+      </mat-form-field>
       <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1 ms-auto"
         (click)="refresh()" [disabled]="isLoading">
         <i class="bi bi-arrow-clockwise"></i> Refresh

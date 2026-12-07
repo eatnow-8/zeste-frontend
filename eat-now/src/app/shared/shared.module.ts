@@ -13,6 +13,7 @@ import { MaskPipe } from './pipes/mask.pipe';
 import { MaskInputDirective } from './pipes/mask-input.directive';
 import { InrPipe } from './pipes/inr.pipe';
 import { GlobalSearchComponent } from './global-search/global-search.component';
+import { PageSizeSelectComponent } from './page-size-select/page-size-select.component';
 
 
 @NgModule({
@@ -33,7 +34,8 @@ import { GlobalSearchComponent } from './global-search/global-search.component';
     MaskInputDirective,
     InrPipe,
     EnCommonTableComponent,
-    GlobalSearchComponent
+    GlobalSearchComponent,
+    PageSizeSelectComponent
   ],
   exports: [
     SidenavComponent,
@@ -46,7 +48,8 @@ import { GlobalSearchComponent } from './global-search/global-search.component';
     MaskPipe,
     MaskInputDirective,
     InrPipe,
-    EnCommonTableComponent
+    EnCommonTableComponent,
+    PageSizeSelectComponent
   ]
 })
 export class SharedModule { }

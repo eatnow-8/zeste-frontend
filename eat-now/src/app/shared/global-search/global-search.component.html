@@ -8,7 +8,7 @@
       [maxLength]="maxLength" [value]="query" (input)="onInput(searchInput.value)" (focus)="onFocus()"
       (keydown)="onKeydown($event)">
     <button *ngIf="query" type="button" class="gs-clear" aria-label="Clear search" (click)="clear()">
-      <i class="bi bi-x-circle-fill"></i>
+      <i class="bi bi-x-circle"></i>
     </button>
     <span *ngIf="!query" class="gs-shortcut f-12-r">Ctrl K</span>
   </div>

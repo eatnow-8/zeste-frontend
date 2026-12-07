@@ -62,10 +62,10 @@ export class SystemConfigComponent implements OnInit {
   hasExistingConfig = false;
 
   steps: ConfigStep[] = [
-    { id: 1, title: 'App Identity',        subtitle: 'General info & branding',        icon: 'bi bi-info-circle-fill',    status: 'active'  },
-    { id: 2, title: 'Business Profile',    subtitle: 'Legal entity & tax details',      icon: 'bi bi-building-fill',       status: 'pending' },
+    { id: 1, title: 'App Identity',        subtitle: 'General info & branding',        icon: 'bi bi-info-circle',    status: 'active'  },
+    { id: 2, title: 'Business Profile',    subtitle: 'Legal entity & tax details',      icon: 'bi bi-building',       status: 'pending' },
     { id: 3, title: 'Regional & Language', subtitle: 'Timezone, dates & translations',  icon: 'bi bi-globe2',              status: 'pending' },
-    { id: 4, title: 'Distribution',        subtitle: 'PWA & app publishing',            icon: 'bi bi-cloud-download-fill', status: 'pending' },
+    { id: 4, title: 'Distribution',        subtitle: 'PWA & app publishing',            icon: 'bi bi-cloud-download', status: 'pending' },
   ];
 
   // ── 1. App Identity ─────────────────────────────────────────────────────

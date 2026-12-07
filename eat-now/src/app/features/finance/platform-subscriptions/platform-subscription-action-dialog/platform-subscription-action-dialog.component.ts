@@ -1,3 +1,5 @@
+import { toIsoDateString } from '../../../../common-library/utils/date-input';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
@@ -47,7 +49,8 @@ const BILLING_CYCLES: ReadonlyArray<{ value: ApiBillingCycle; label: string }> =
     MatInputModule,
     MatSelectModule,
     MatCheckboxModule,
-    MatRadioModule
+    MatRadioModule,
+    MatDatepickerModule
   ],
   templateUrl: './platform-subscription-action-dialog.component.html',
   styleUrls: ['./platform-subscription-action-dialog.component.scss'],
@@ -69,13 +72,13 @@ export class PlatformSubscriptionActionDialogComponent implements OnInit {
     clientId: ['', Validators.required],
     packageId: ['', Validators.required],
     billingCycle: ['MONTHLY' as ApiBillingCycle, Validators.required],
-    billingStartDate: ['']
+    billingStartDate: [null as Date | null]
   });
 
   readonly extendForm = this.fb.nonNullable.group({
     by: ['days' as 'days' | 'endDate'],
     days: [30 as number | null, [Validators.min(1), Validators.max(3650)]],
-    endDate: [''],
+    endDate: [null as Date | null],
     reason: ['', [Validators.required, Validators.maxLength(500)]]
   }, { validators: [PlatformSubscriptionActionDialogComponent.extendTargetValidator] });
 
@@ -181,14 +184,14 @@ export class PlatformSubscriptionActionDialogComponent implements OnInit {
         clientId,
         packageId: v.packageId,
         billingCycle: v.billingCycle,
-        billingStartDate: v.billingStartDate || undefined
+        billingStartDate: toIsoDateString(v.billingStartDate) || undefined
       });
     }
     if (this.data.mode === 'extend') {
       const v = this.extendForm.getRawValue();
       return this.subscriptionService.extendSubscription({
         clientId,
-        ...(v.by === 'days' ? { days: Number(v.days) } : { endDate: v.endDate }),
+        ...(v.by === 'days' ? { days: Number(v.days) } : { endDate: toIsoDateString(v.endDate) }),
         reason: v.reason.trim()
       });
     }

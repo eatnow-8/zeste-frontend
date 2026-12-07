@@ -86,35 +86,35 @@ describe('ToastComponent', () => {
 
   // ── icon getter ───────────────────────────────────────────────────────────
 
-  it('should return "bi-check-circle-fill" for SUCCESS type', () => {
+  it('should return "bi-check-circle" for SUCCESS type', () => {
     createComponent({ message: 'OK', type: 'SUCCESS', duration: 0 });
-    expect(component.icon).toBe('bi-check-circle-fill');
+    expect(component.icon).toBe('bi-check-circle');
   });
 
-  it('should return "bi-x-circle-fill" for ERROR type', () => {
+  it('should return "bi-x-circle" for ERROR type', () => {
     createComponent({ message: 'Fail', type: 'ERROR', duration: 0 });
-    expect(component.icon).toBe('bi-x-circle-fill');
+    expect(component.icon).toBe('bi-x-circle');
   });
 
-  it('should return "bi-exclamation-triangle-fill" for WARN type', () => {
+  it('should return "bi-exclamation-triangle" for WARN type', () => {
     createComponent({ message: 'Careful', type: 'WARN', duration: 0 });
-    expect(component.icon).toBe('bi-exclamation-triangle-fill');
+    expect(component.icon).toBe('bi-exclamation-triangle');
   });
 
-  it('should return "bi-info-circle-fill" for INFO type', () => {
+  it('should return "bi-info-circle" for INFO type', () => {
     createComponent({ message: 'FYI', type: 'INFO', duration: 0 });
-    expect(component.icon).toBe('bi-info-circle-fill');
+    expect(component.icon).toBe('bi-info-circle');
   });
 
-  it('should return "bi-bell-fill" for NOTIFICATION type', () => {
+  it('should return "bi-bell" for NOTIFICATION type', () => {
     createComponent({ message: 'Alert', type: 'NOTIFICATION', duration: 0 });
-    expect(component.icon).toBe('bi-bell-fill');
+    expect(component.icon).toBe('bi-bell');
   });
 
-  it('should return "bi-info-circle-fill" for unknown type via icon getter', () => {
+  it('should return "bi-info-circle" for unknown type via icon getter', () => {
     createComponent({ message: 'Test', type: 'SUCCESS', duration: 0 });
     (component.data as any).type = 'UNKNOWN';
-    expect(component.icon).toBe('bi-info-circle-fill');
+    expect(component.icon).toBe('bi-info-circle');
   });
 
   // ── dismiss() ─────────────────────────────────────────────────────────────

@@ -112,24 +112,24 @@ describe('ConfirmDialogComponent', () => {
 
   // ── icon getter ───────────────────────────────────────────────────────────
 
-  it('should return trash icon "bi-trash3-fill" for danger type', () => {
+  it('should return trash icon "bi-trash3" for danger type', () => {
     setup({ ...fullMockData, type: 'danger' });
-    expect(component.icon).toBe('bi-trash3-fill');
+    expect(component.icon).toBe('bi-trash3');
   });
 
-  it('should return warning icon "bi-exclamation-triangle-fill" for warning type', () => {
+  it('should return warning icon "bi-exclamation-triangle" for warning type', () => {
     setup({ ...fullMockData, type: 'warning' });
-    expect(component.icon).toBe('bi-exclamation-triangle-fill');
+    expect(component.icon).toBe('bi-exclamation-triangle');
   });
 
-  it('should return info icon "bi-info-circle-fill" for info type', () => {
+  it('should return info icon "bi-info-circle" for info type', () => {
     setup({ ...fullMockData, type: 'info' });
-    expect(component.icon).toBe('bi-info-circle-fill');
+    expect(component.icon).toBe('bi-info-circle');
   });
 
-  it('should return trash icon "bi-trash3-fill" when type defaults to danger', () => {
+  it('should return trash icon "bi-trash3" when type defaults to danger', () => {
     setup({ title: 'T', message: 'M' });
-    expect(component.icon).toBe('bi-trash3-fill');
+    expect(component.icon).toBe('bi-trash3');
   });
 
   // ── onConfirm ─────────────────────────────────────────────────────────────
@@ -182,6 +182,6 @@ describe('ConfirmDialogComponent', () => {
     expect(component.confirmText).toBe('Yes, do it');
     expect(component.cancelText).toBe('Abort');
     expect(component.type).toBe('info');
-    expect(component.icon).toBe('bi-info-circle-fill');
+    expect(component.icon).toBe('bi-info-circle');
   });
 });

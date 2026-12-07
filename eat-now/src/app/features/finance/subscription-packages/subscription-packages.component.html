@@ -4,7 +4,7 @@
         <mat-card-content class="d-flex align-items-center justify-content-between p-3">
             <div class="d-flex align-items-center gap-3">
                 <div class="heading-icon-wrapper light-green-bg">
-                    <i class="bi bi-box-fill text-brand-primary"></i>
+                    <i class="bi bi-box text-brand-primary"></i>
                 </div>
                 <div class="heading-content m-0">
                     <h1 class="heading-title f-18-m text-dark m-0 fw-bold">Subscription Packages</h1>
@@ -111,7 +111,7 @@
                     <input type="text" class="custom-search-input f-14-r" placeholder="Search by name, client ID or status..."
                         [(ngModel)]="searchTerm">
                     <button *ngIf="searchTerm" class="clear-btn text-muted" (click)="searchTerm=''">
-                        <i class="bi bi-x-circle-fill"></i>
+                        <i class="bi bi-x-circle"></i>
                     </button>
                 </div>
 
@@ -321,11 +321,7 @@
                     <span class="f-12-r text-muted text-high-contrast">
                         Rows per page:
                     </span>
-                    <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
-                        <option *ngFor="let size of pageSizeOptions" [ngValue]="size">
-                            {{ size }}
-                        </option>
-                    </select>
+                    <app-page-size-select [pageSize]="pageSize" [options]="pageSizeOptions" (pageSizeChange)="onPageSizeChange($event)"></app-page-size-select>
                 </div>
             </div>
 
@@ -488,7 +484,7 @@
             <h3 class="info-section-title">Features Included (All Plans)</h3>
             <ul class="info-features-list mb-4">
                 <li *ngFor="let feat of includedFeatures">
-                    <i class="bi bi-check-circle-fill text-success me-2"></i>{{ feat }}
+                    <i class="bi bi-check-circle text-success me-2"></i>{{ feat }}
                 </li>
             </ul>
 

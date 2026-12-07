@@ -1,3 +1,4 @@
+import { PageSizeSelectComponent } from '../../../shared/page-size-select/page-size-select.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -23,7 +24,7 @@ import { WebhookSecretDialogComponent, WebhookSecretDialogData } from './webhook
 @Component({
     selector: 'app-webhooks',
     standalone: true,
-    imports: [
+    imports: [PageSizeSelectComponent, 
         CommonModule, FormsModule, RouterModule, MatCardModule, MatDialogModule, MatSlideToggleModule,
         MatTableModule, MatTooltipModule
     ],
@@ -256,7 +257,7 @@ export class WebhooksComponent implements OnInit {
             'Rotate signing secret?',
             `A new secret will be created for "${w.name}" and the current one stops working immediately. ` +
             'Update your receiving server with the new secret.',
-            { confirmText: 'Rotate', type: 'warning', icon: 'bi-key-fill' }
+            { confirmText: 'Rotate', type: 'warning', icon: 'bi-key' }
         ).pipe(
             filter(ok => ok),
             tap(() => { this.busy.add(w.id); this.cdr.markForCheck(); }),

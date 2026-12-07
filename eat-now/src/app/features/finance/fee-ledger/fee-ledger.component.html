@@ -33,7 +33,7 @@
                     <input type="text" class="custom-search-input f-14-r" placeholder="Search this page by status or date..."
                         [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
                     <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearchChange('')">
-                        <i class="bi bi-x-circle-fill"></i>
+                        <i class="bi bi-x-circle"></i>
                     </button>
                 </div>
                 <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
@@ -173,10 +173,8 @@
                 <div class="f-12-r text-muted text-high-contrast">{{ getCustomRangeLabel(paginator) }}</div>
                 <div class="d-inline-flex align-items-center gap-2">
                     <span class="f-12-r text-muted">Rows per page:</span>
-                    <select class="rows-per-page" [value]="paginator?.pageSize"
-                        (change)="onCustomPageSizeChange(paginator, $any($event.target).value)">
-                        <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
-                    </select>
+                    <app-page-size-select [pageSize]="paginator?.pageSize" [options]="pageSizeOptions"
+              (pageSizeChange)="onCustomPageSizeChange(paginator, $event)"></app-page-size-select>
                 </div>
             </div>
             <nav aria-label="Table pagination">
@@ -287,11 +285,13 @@
                 <button type="button" class="tab-btn" [class.active]="activeTab === 'adjustments'" (click)="activeTab = 'adjustments'">Adjustments</button>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <select class="fy-select f-14-r">
-                    <option>FY 2025-26</option>
-                    <option>FY 2024-25</option>
-                    <option>FY 2023-24</option>
-                </select>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select mat-compact-select--wide">
+                    <mat-select value="FY 2025-26" aria-label="Financial year" panelClass="mat-compact-select-panel">
+                        <mat-option value="FY 2025-26">FY 2025-26</mat-option>
+                        <mat-option value="FY 2024-25">FY 2024-25</mat-option>
+                        <mat-option value="FY 2023-24">FY 2023-24</mat-option>
+                    </mat-select>
+                </mat-form-field>
                 <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
                     <i class="bi bi-funnel"></i>
                     <span class="f-14-m">Filter</span>

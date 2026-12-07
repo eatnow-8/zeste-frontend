@@ -56,10 +56,10 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
   activeStep: number = 1;
 
   steps = [
-    { id: 1, title: 'Identity', subtitle: 'Basic staff details', icon: 'bi bi-person-fill', status: 'active' },
-    { id: 2, title: 'Contact', subtitle: 'Communication info', icon: 'bi bi-telephone-fill', status: 'pending' },
-    { id: 3, title: 'Employment', subtitle: 'Work & Bank info', icon: 'bi bi-briefcase-fill', status: 'pending' },
-    { id: 4, title: 'Address', subtitle: 'Location details', icon: 'bi bi-geo-alt-fill', status: 'pending' }
+    { id: 1, title: 'Identity', subtitle: 'Basic staff details', icon: 'bi bi-person', status: 'active' },
+    { id: 2, title: 'Contact', subtitle: 'Communication info', icon: 'bi bi-telephone', status: 'pending' },
+    { id: 3, title: 'Employment', subtitle: 'Work & Bank info', icon: 'bi bi-briefcase', status: 'pending' },
+    { id: 4, title: 'Address', subtitle: 'Location details', icon: 'bi bi-geo-alt', status: 'pending' }
   ];
 
   staffForm!: FormGroup;

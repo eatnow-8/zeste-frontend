@@ -1,3 +1,5 @@
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { PageSizeSelectComponent } from '../../shared/page-size-select/page-size-select.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -44,7 +46,7 @@ const KNOWN_FIELDS = new Set([
 @Component({
   selector: 'app-audit-log',
   standalone: true,
-  imports: [
+  imports: [PageSizeSelectComponent, 
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -53,6 +55,7 @@ const KNOWN_FIELDS = new Set([
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    MatDatepickerModule,
     MatTooltipModule,
   ],
   templateUrl: './audit-log.component.html',
@@ -80,8 +83,8 @@ export class AuditLogComponent implements OnInit {
     entity: ['', Validators.maxLength(100)],
     entityId: ['', Validators.maxLength(100)],
     outcome: [''],
-    from: [''],
-    to: [''],
+    from: [null as Date | null],
+    to: [null as Date | null],
   });
 
   rows: AuditRow[] = [];
@@ -158,7 +161,7 @@ export class AuditLogComponent implements OnInit {
 
   get rangeInvalid(): boolean {
     const { from, to } = this.filterForm.getRawValue();
-    return !!from && !!to && new Date(from).getTime() > new Date(to).getTime();
+    return !!from && !!to && from.getTime() > to.getTime();
   }
 
   onApply(): void {
@@ -184,18 +187,23 @@ export class AuditLogComponent implements OnInit {
     if (v.entity.trim()) f.entity = v.entity.trim();
     if (v.entityId.trim()) f.entityId = v.entityId.trim();
     if (v.outcome) f.outcome = v.outcome as AuditOutcome;
-    const from = this.toIso(v.from);
-    const to = this.toIso(v.to);
+    const from = this.toIso(v.from, false);
+    const to = this.toIso(v.to, true);
     if (from) f.from = from;
     if (to) f.to = to;
     return f;
   }
 
-  /** datetime-local (local time) -> ISO string with Z. */
-  private toIso(local: string): string | undefined {
-    if (!local) return undefined;
-    const d = new Date(local);
-    return isNaN(d.getTime()) ? undefined : d.toISOString();
+  /** Picked day (local) -> ISO instant with Z: start of the day for "from", end of the day for "to". */
+  private toIso(day: Date | null, endOfDay: boolean): string | undefined {
+    if (!day || isNaN(day.getTime())) return undefined;
+    const d = new Date(day);
+    if (endOfDay) {
+      d.setHours(23, 59, 59, 999);
+    } else {
+      d.setHours(0, 0, 0, 0);
+    }
+    return d.toISOString();
   }
 
   /* ---------------- Pagination ---------------- */

@@ -1,5 +1,5 @@
 <div *ngIf="visible && status" class="plan-status-banner" [class.is-grace]="isGrace" role="status" aria-live="polite">
-  <i class="bi banner-icon" [class.bi-exclamation-octagon-fill]="isGrace" [class.bi-clock-history]="!isGrace" aria-hidden="true"></i>
+  <i class="bi banner-icon" [class.bi-exclamation-octagon]="isGrace" [class.bi-clock-history]="!isGrace" aria-hidden="true"></i>
 
   <div class="banner-text f-14-r">
     <ng-container *ngIf="isGrace; else expiringTpl">

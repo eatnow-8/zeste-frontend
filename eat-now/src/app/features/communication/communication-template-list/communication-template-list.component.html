@@ -7,7 +7,7 @@
     <mat-card class="heading-card">
         <mat-card-content>
             <div class="heading-icon-wrapper">
-                <i class="bi bi-chat-dots-fill"></i>
+                <i class="bi bi-chat-dots"></i>
             </div>
             <div class="heading-content">
                 <h1 class="heading-title">Communication</h1>
@@ -20,7 +20,7 @@
 
         <!-- Hint Card -->
         <div class="hint-card mb-4">
-            <div class="hint-icon"><i class="bi bi-lightbulb-fill"></i></div>
+            <div class="hint-icon"><i class="bi bi-lightbulb"></i></div>
             <p class="hint-text">Click on any channel card below to view and manage templates for that communication type.</p>
         </div>
 
@@ -94,7 +94,7 @@
                         <input type="text" class="custom-search-input f-14-r" placeholder="Search templates by code or subject..."
                             [(ngModel)]="searchText" (keyup.enter)="onSearch()">
                         <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
-                            <i class="bi bi-x-circle-fill"></i>
+                            <i class="bi bi-x-circle"></i>
                         </button>
                     </div>
 
@@ -248,9 +248,7 @@
                     </div>
                     <div class="d-inline-flex align-items-center gap-2">
                         <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
-                        <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
-                            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
-                        </select>
+                        <app-page-size-select [pageSize]="pageSize" [options]="pageSizeOptions" (pageSizeChange)="onPageSizeChange($event)"></app-page-size-select>
                     </div>
                 </div>
                 <nav aria-label="Table pagination">

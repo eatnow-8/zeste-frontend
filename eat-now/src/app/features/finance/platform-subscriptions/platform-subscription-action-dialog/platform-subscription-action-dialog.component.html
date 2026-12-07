@@ -53,7 +53,9 @@
       <div class="col-md-6">
         <label class="field-label">Start date</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-          <input matInput type="date" formControlName="billingStartDate">
+          <input matInput [matDatepicker]="startPicker" formControlName="billingStartDate" placeholder="Today">
+          <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+          <mat-datepicker #startPicker></mat-datepicker>
           <mat-hint>Leave empty to start today.</mat-hint>
         </mat-form-field>
       </div>
@@ -86,7 +88,9 @@
       <div class="col-md-6" *ngIf="extendForm.controls.by.value === 'endDate'">
         <label class="field-label required">New end date</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-          <input matInput type="date" [min]="today" formControlName="endDate">
+          <input matInput [matDatepicker]="endPicker" [min]="today" formControlName="endDate">
+          <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+          <mat-datepicker #endPicker></mat-datepicker>
         </mat-form-field>
       </div>
 

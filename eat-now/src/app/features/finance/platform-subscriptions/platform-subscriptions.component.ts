@@ -1,3 +1,9 @@
+import { toIsoDateString } from '../../../common-library/utils/date-input';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { IsoDatePipe } from '../../../common-library/utils/iso-date.pipe';
+import { PageSizeSelectComponent } from '../../../shared/page-size-select/page-size-select.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -45,7 +51,7 @@ interface ListQuery {
 @Component({
   selector: 'app-platform-subscriptions',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatTableModule, MatDialogModule],
+  imports: [PageSizeSelectComponent, CommonModule, FormsModule, MatCardModule, MatTableModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, IsoDatePipe],
   templateUrl: './platform-subscriptions.component.html',
   styleUrls: ['./platform-subscriptions.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -60,6 +66,7 @@ export class PlatformSubscriptionsComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   // ── Revenue ──
+  readonly toIsoDateString = toIsoDateString;
   revenueStart = '';
   revenueEnd = '';
   revenue: RevenueSummary | null = null;

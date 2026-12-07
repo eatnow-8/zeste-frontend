@@ -223,11 +223,11 @@ export class SubscriptionBillingHistoryComponent implements OnInit {
   getStatusIcon(status: BillingStatus): string {
     switch (status) {
       case 'paid':
-        return 'bi-check-circle-fill';
+        return 'bi-check-circle';
       case 'pending':
         return 'bi-hourglass-split';
       case 'failed':
-        return 'bi-x-circle-fill';
+        return 'bi-x-circle';
       case 'refunded':
         return 'bi-arrow-counterclockwise';
     }

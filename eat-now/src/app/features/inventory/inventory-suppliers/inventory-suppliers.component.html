@@ -29,7 +29,7 @@
           <input type="text" class="custom-search-input f-14-r" placeholder="Search by name, phone or email..."
             [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
           <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearchChange('')">
-            <i class="bi bi-x-circle-fill"></i>
+            <i class="bi bi-x-circle"></i>
           </button>
         </div>
 

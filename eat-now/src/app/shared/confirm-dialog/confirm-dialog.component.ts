@@ -35,9 +35,9 @@ export class ConfirmDialogComponent {
   get icon(): string {
     if (this.data.icon) return this.data.icon;
     switch (this.type) {
-      case 'warning': return 'bi-exclamation-triangle-fill';
-      case 'info':    return 'bi-info-circle-fill';
-      default:        return 'bi-trash3-fill';
+      case 'warning': return 'bi-exclamation-triangle';
+      case 'info':    return 'bi-info-circle';
+      default:        return 'bi-trash3';
     }
   }
 

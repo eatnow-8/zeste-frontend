@@ -45,12 +45,12 @@ export class ToastComponent {
   /** Returns the Bootstrap Icons class name corresponding to the current toast type. */
   get icon(): string {
     switch (this.data.type) {
-      case 'SUCCESS':      return 'bi-check-circle-fill';
-      case 'ERROR':        return 'bi-x-circle-fill';
-      case 'WARN':         return 'bi-exclamation-triangle-fill';
-      case 'INFO':         return 'bi-info-circle-fill';
-      case 'NOTIFICATION': return 'bi-bell-fill';
-      default:             return 'bi-info-circle-fill';
+      case 'SUCCESS':      return 'bi-check-circle';
+      case 'ERROR':        return 'bi-x-circle';
+      case 'WARN':         return 'bi-exclamation-triangle';
+      case 'INFO':         return 'bi-info-circle';
+      case 'NOTIFICATION': return 'bi-bell';
+      default:             return 'bi-info-circle';
     }
   }
 

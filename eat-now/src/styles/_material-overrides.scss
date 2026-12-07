@@ -305,3 +305,61 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='3' width='4' height='12' rx='1.5'/%3E%3Crect x='6' y='7' width='16' height='8' rx='1.5'/%3E%3Crect x='2' y='15' width='20' height='4' rx='1'/%3E%3Crect x='2.5' y='19' width='3' height='3' rx='.5'/%3E%3Crect x='18.5' y='19' width='3' height='3' rx='.5'/%3E%3Crect x='8' y='9' width='5.5' height='4' rx='1'/%3E%3C/svg%3E") no-repeat center / contain;
   vertical-align: -0.125em;
 }
+
+/* ---------------------------------------------------------------
+  COMPACT MATERIAL SELECT
+  Small mat-select used in table footers ("Rows per page") and list toolbars
+  (search-by / sort / status filters). Replaces the old native <select>s.
+--------------------------------------------------------------- */
+.mat-mdc-form-field.mat-compact-select {
+  --mat-form-field-container-height: 32px;
+  --mat-form-field-container-vertical-padding: 4px;
+  --mat-form-field-container-text-size: 13px;
+  --mat-select-trigger-text-size: 13px;
+  font-size: 13px;
+  min-width: 72px;
+
+  .mat-mdc-text-field-wrapper {
+    padding-left: 10px;
+    padding-right: 6px;
+  }
+
+  .mat-mdc-form-field-infix {
+    min-height: 32px;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    width: auto;
+  }
+
+  .mat-mdc-select-arrow-wrapper {
+    height: 20px;
+  }
+
+  // Wider variant for text options (search-by, sort, status, category).
+  &.mat-compact-select--wide {
+    min-width: 150px;
+  }
+}
+
+.mat-compact-select-panel .mat-mdc-option {
+  min-height: 36px;
+  font-size: 13px;
+}
+
+// Compact datepicker in list toolbars (date-range filters).
+.mat-mdc-form-field.mat-compact-select.date-picker-field {
+  width: 160px;
+
+  .mat-mdc-form-field-icon-suffix .mat-mdc-icon-button {
+    --mdc-icon-button-state-layer-size: 28px;
+    width: 28px;
+    height: 28px;
+    padding: 2px;
+  }
+}
+
+.field-error-text {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--mat-form-field-error-text-color, #dc2626);
+}

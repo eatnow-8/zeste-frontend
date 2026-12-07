@@ -4,7 +4,7 @@
     <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3">
       <div class="d-flex align-items-center gap-3">
         <div class="heading-icon-wrapper">
-          <i class="bi bi-people-fill"></i>
+          <i class="bi bi-people"></i>
         </div>
         <div class="heading-content">
           <h1 class="heading-title">Tenant management</h1>
@@ -31,7 +31,7 @@
     <div class="col-6 col-md-3">
       <div class="tenant-stat-card">
         <div class="tenant-stat-icon teal">
-          <i class="bi bi-people-fill"></i>
+          <i class="bi bi-people"></i>
         </div>
         <div class="tenant-stat-info">
           <p class="tenant-stat-label">Total tenants</p>
@@ -42,7 +42,7 @@
     <div class="col-6 col-md-3">
       <div class="tenant-stat-card">
         <div class="tenant-stat-icon green">
-          <i class="bi bi-check-circle-fill"></i>
+          <i class="bi bi-check-circle"></i>
         </div>
         <div class="tenant-stat-info">
           <p class="tenant-stat-label">Paid this cycle</p>
@@ -53,7 +53,7 @@
     <div class="col-6 col-md-3">
       <div class="tenant-stat-card">
         <div class="tenant-stat-icon red">
-          <i class="bi bi-exclamation-triangle-fill"></i>
+          <i class="bi bi-exclamation-triangle"></i>
         </div>
         <div class="tenant-stat-info">
           <p class="tenant-stat-label">Overdue</p>
@@ -84,7 +84,7 @@
           <input type="text" class="custom-search-input f-14-r" placeholder="Search by name..."
             [(ngModel)]="searchText" (keyup.enter)="onSearch()">
           <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
-            <i class="bi bi-x-circle-fill"></i>
+            <i class="bi bi-x-circle"></i>
           </button>
         </div>
 

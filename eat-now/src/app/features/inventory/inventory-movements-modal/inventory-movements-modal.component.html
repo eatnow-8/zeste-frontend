@@ -249,7 +249,7 @@
             &middot; {{ nearestStock.availableQty | number }} {{ nearestStock.uom || '' }} available
           </span>
           <span *ngIf="itemForm.selectedWarehouseId === nearestStock.warehouseId" class="text-success">
-            <i class="bi bi-check-circle-fill"></i> Selected
+            <i class="bi bi-check-circle"></i> Selected
           </span>
           <button *ngIf="itemForm.selectedWarehouseId !== nearestStock.warehouseId" type="button"
             class="btn btn-outline-secondary btn-sm" (click)="useSuggestedStore()">

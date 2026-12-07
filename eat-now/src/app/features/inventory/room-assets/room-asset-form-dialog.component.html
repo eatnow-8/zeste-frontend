@@ -104,7 +104,9 @@
       <div class="col-md-4">
         <label class="field-label">Purchase Date</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-          <input matInput type="date" formControlName="purchaseDate">
+          <input matInput [matDatepicker]="purchasePicker" formControlName="purchaseDate" placeholder="Select date">
+          <mat-datepicker-toggle matIconSuffix [for]="purchasePicker"></mat-datepicker-toggle>
+          <mat-datepicker #purchasePicker></mat-datepicker>
         </mat-form-field>
       </div>
       <div class="col-md-4">
@@ -117,7 +119,10 @@
       <div class="col-md-4">
         <label class="field-label">Warranty Until</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-          <input matInput type="date" formControlName="warrantyUntil">
+          <input matInput [matDatepicker]="warrantyPicker" formControlName="warrantyUntil" placeholder="Select date"
+            [min]="form.controls.purchaseDate.value">
+          <mat-datepicker-toggle matIconSuffix [for]="warrantyPicker"></mat-datepicker-toggle>
+          <mat-datepicker #warrantyPicker></mat-datepicker>
         </mat-form-field>
       </div>
       <div class="col-12">
