@@ -24,10 +24,10 @@
     <!-- ASSIGN -->
     <ng-container *ngIf="action === 'assign'" [formGroup]="assignForm">
       <div class="form-section-title f-14-m mb-3">Move To</div>
-      <div class="choice-row mb-3 f-14-r">
-        <label><input type="radio" formControlName="target" value="ROOM"> Room / bed</label>
-        <label><input type="radio" formControlName="target" value="STORE"> Back to store</label>
-      </div>
+      <mat-radio-group class="choice-row mb-3 f-14-r d-flex gap-3" formControlName="target" aria-label="Move to">
+        <mat-radio-button color="primary" value="ROOM">Room / bed</mat-radio-button>
+        <mat-radio-button color="primary" value="STORE">Back to store</mat-radio-button>
+      </mat-radio-group>
       <div class="row g-3" *ngIf="assignForm.controls.target.value === 'ROOM'">
         <div class="col-md-6">
           <label class="field-label required">Room</label>

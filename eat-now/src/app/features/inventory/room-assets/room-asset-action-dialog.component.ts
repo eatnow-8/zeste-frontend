@@ -1,3 +1,4 @@
+import { MatRadioModule } from '@angular/material/radio';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -31,7 +32,7 @@ export interface RoomAssetActionDialogData {
 @Component({
   selector: 'app-room-asset-action-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatRadioModule],
   templateUrl: './room-asset-action-dialog.component.html',
   styleUrls: ['./room-asset-dialog.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

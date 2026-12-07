@@ -56,10 +56,8 @@
           <ng-container matColumnDef="select">
             <th mat-header-cell *matHeaderCellDef class="oos-cb-cell"></th>
             <td mat-cell *matCellDef="let a" class="oos-cb-cell">
-              <input type="checkbox" class="oos-checkbox"
-                [checked]="a._checked"
-                [disabled]="a._poCreated"
-                (change)="onRowCheckChange(a, $event)">
+              <mat-checkbox color="primary" [checked]="a._checked" [disabled]="a._poCreated"
+                (change)="onRowCheckChange(a, $event.checked)" [attr.aria-label]="'Select ' + (a.itemName || 'item')"></mat-checkbox>
             </td>
           </ng-container>
 
@@ -232,9 +230,8 @@
       <div *ngFor="let a of alerts; trackBy: trackByAlertId" class="mobile-card">
         <div class="mobile-card-header d-flex justify-content-between align-items-center">
           <div class="d-flex align-items-center gap-2">
-            <input type="checkbox" class="oos-checkbox" [checked]="a._checked"
-              [disabled]="a._poCreated"
-              (change)="onRowCheckChange(a, $event)">
+            <mat-checkbox color="primary" [checked]="a._checked" [disabled]="a._poCreated"
+              (change)="onRowCheckChange(a, $event.checked)" [attr.aria-label]="'Select ' + (a.itemName || 'item')"></mat-checkbox>
             <div class="f-16-m fw-bold">{{ a.itemName || '-' }}</div>
           </div>
           <span class="status-pill" [ngClass]="getStatusClass(a.status)">

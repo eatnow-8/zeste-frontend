@@ -146,8 +146,7 @@ export class InventoryOutOfStockComponent implements OnInit {
     } catch {}
   }
 
-  onRowCheckChange(alert: OutOfStockAlert, event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
+  onRowCheckChange(alert: OutOfStockAlert, checked: boolean): void {
     alert._checked = checked;
 
     if (checked && (!alert._vendorOptions || alert._vendorOptions.length === 0)) {

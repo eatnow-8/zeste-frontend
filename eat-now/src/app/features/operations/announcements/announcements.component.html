@@ -279,21 +279,10 @@
         <div class="quick-form-group quick-channels-group">
           <label class="quick-label">Channels</label>
           <div class="channel-checkboxes">
-            <label class="channel-check-label">
-              <input type="checkbox"
-                [checked]="allChannelsSelected"
-                [indeterminate]="someChannelsSelected"
-                (change)="toggleAllChannels()">
-              <span>All</span>
-            </label>
-            <label class="channel-check-label">
-              <input type="checkbox" [(ngModel)]="quickChannels.push">
-              <span>Push</span>
-            </label>
-            <label class="channel-check-label">
-              <input type="checkbox" [(ngModel)]="quickChannels.email">
-              <span>Email</span>
-            </label>
+            <mat-checkbox color="primary" class="channel-check-label" [checked]="allChannelsSelected"
+              [indeterminate]="someChannelsSelected" (change)="toggleAllChannels()">All</mat-checkbox>
+            <mat-checkbox color="primary" class="channel-check-label" [(ngModel)]="quickChannels.push">Push</mat-checkbox>
+            <mat-checkbox color="primary" class="channel-check-label" [(ngModel)]="quickChannels.email">Email</mat-checkbox>
             <!-- SMS and WhatsApp are hidden until those channels are supported; quickChannels.sms/whatsapp stay false. -->
           </div>
         </div>

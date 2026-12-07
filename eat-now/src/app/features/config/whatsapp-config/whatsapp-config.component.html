@@ -141,7 +141,10 @@
 
             <div *ngIf="rule.enabled" class="template-editor-box mt-3">
               <label class="field-label small mb-1">Message Template</label>
-              <textarea class="form-control template-textarea" rows="2" [(ngModel)]="rule.template"></textarea>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+                <textarea matInput class="template-textarea" rows="2" [(ngModel)]="rule.template"
+                  aria-label="Message template"></textarea>
+              </mat-form-field>
               <span class="placeholders-hint">Tokens: &#123;tenant_name&#125;, &#123;hostel_name&#125;, &#123;amount&#125;, &#123;due_date&#125;, &#123;receipt_no&#125;</span>
             </div>
           </div>
