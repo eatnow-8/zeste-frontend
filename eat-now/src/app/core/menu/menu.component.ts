@@ -348,8 +348,7 @@ export class MenuComponent implements OnInit, OnDestroy {
       descriptionEn: data.description,
       mealTypeId: data.mealTypeId,
       itemType: data.itemType,
-      imageUrl: imageUrl,
-      available: data.isAvailable
+      imageUrl: imageUrl
     };
 
     this.menuItemService.updateMenuItem(request).subscribe({
@@ -368,24 +367,7 @@ export class MenuComponent implements OnInit, OnDestroy {
     });
   }
 
-  onDeleteMenu(id: string) {
-    this.confirmService.confirmDelete('this menu item').subscribe(confirmed => {
-      if (confirmed) {
-        // Assuming a soft delete or deactivation via update
-        this.isLoading = true;
-        this.menuItemService.updateMenuItem({ id, active: false, available: false }).subscribe({
-          next: (res) => {
-            this.apiService.openSnackBar('Menu item deactivated', 'SUCCESS');
-            this.loadMenuItems();
-          },
-          error: (err) => {
-            this.isLoading = false;
-            this.apiService.openSnackBar('Error deleting menu item', 'ERROR');
-          }
-        });
-      }
-    });
-  }
+  // No delete: zestecore has no menu-item delete endpoint and its update ignores active/available.
 
   onFilter() {
     // This could be updated to call the API with mealTypeId filter

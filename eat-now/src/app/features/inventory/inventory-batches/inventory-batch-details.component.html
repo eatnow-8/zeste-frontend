@@ -1,0 +1,113 @@
+<div class="modal-slide-in">
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">Batch {{ batch?.batchNumber || '' }}</p>
+      <small class="text-muted">Quantities, source and expiry of this batch.</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="onClose()" aria-label="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="modal-body">
+    <div *ngIf="isLoading" class="text-center py-3">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2 f-14-r text-muted">Loading details...</span>
+    </div>
+
+    <div *ngIf="loadFailed && !isLoading" class="detail-warning f-13-r mb-3">
+      <i class="bi bi-exclamation-circle"></i>
+      {{ batch ? 'Could not refresh this batch; showing the list values.' : 'Could not load this batch.' }}
+    </div>
+
+    <ng-container *ngIf="batch">
+      <div class="expiry-banner f-13-r mb-3" *ngIf="expiry.level === 'expired' || expiry.level === 'soon'"
+        [class.expiry-banner-expired]="expiry.level === 'expired'">
+        <i class="bi" [class.bi-x-octagon]="expiry.level === 'expired'" [class.bi-hourglass-split]="expiry.level === 'soon'"></i>
+        <span>
+          {{ expiry.label }}.
+          {{ expiry.level === 'expired'
+            ? 'Write the remaining quantity off as a DAMAGE movement (reason: Expired).'
+            : 'This batch is issued first for this item (FEFO); use it before it expires.' }}
+        </span>
+      </div>
+
+      <div class="form-section-title f-14-m mb-3">Batch</div>
+      <div class="view-detail-grid mb-4">
+        <div class="view-field">
+          <span class="view-label">Batch No.</span>
+          <span class="view-value">{{ batch.batchNumber || '-' }}</span>
+        </div>
+        <div class="view-field">
+          <span class="view-label">Status</span>
+          <span class="status-pill mt-1" [ngClass]="batch.status === 'ACTIVE' ? 'status-available' : 'status-maintenance'">
+            <span class="status-dot"></span>{{ sourceLabel(batch.status) }}
+          </span>
+        </div>
+        <div class="view-field">
+          <span class="view-label">Item</span>
+          <span class="view-value">
+            {{ batch.itemName || '-' }}
+            <span *ngIf="batch.itemTypeName" class="text-muted">({{ batch.itemTypeName }})</span>
+          </span>
+        </div>
+        <div class="view-field">
+          <span class="view-label">Store</span>
+          <span class="view-value">{{ batch.warehouseName || '-' }}</span>
+        </div>
+      </div>
+
+      <div class="form-section-title f-14-m mb-3">Quantities</div>
+      <div class="view-detail-grid mb-4">
+        <div class="view-field">
+          <span class="view-label">Received</span>
+          <span class="view-value">{{ batch.receivedQty | number }}</span>
+        </div>
+        <div class="view-field">
+          <span class="view-label">Available</span>
+          <span class="view-value f-16-m fw-bold">{{ batch.availableQty | number }}</span>
+        </div>
+        <div class="view-field">
+          <span class="view-label">Reserved</span>
+          <span class="view-value">{{ (batch.reservedQty || 0) | number }}</span>
+        </div>
+        <div class="view-field">
+          <span class="view-label">Used / written off</span>
+          <span class="view-value">{{ consumedQty | number }}</span>
+        </div>
+        <div class="view-field" *ngIf="(batch.unitCost !== null && batch.unitCost !== undefined)">
+          <span class="view-label">Unit cost</span>
+          <span class="view-value">{{ batch.unitCost | currency: 'INR' : 'symbol' : '1.0-2' }}</span>
+        </div>
+      </div>
+
+      <div class="form-section-title f-14-m mb-3">Source &amp; dates</div>
+      <div class="view-detail-grid">
+        <div class="view-field">
+          <span class="view-label">Source</span>
+          <span class="view-value">{{ sourceLabel(batch.sourceType) }}</span>
+        </div>
+        <div class="view-field">
+          <span class="view-label">Received at</span>
+          <span class="view-value">{{ batch.receivedAt ? (batch.receivedAt | date: 'dd MMM yyyy, h:mm a') : '-' }}</span>
+        </div>
+        <div class="view-field">
+          <span class="view-label">Expiry date</span>
+          <span class="view-value" [class.expiry-expired]="expiry.level === 'expired'" [class.expiry-soon]="expiry.level === 'soon'">
+            {{ batch.expiryDate ? (batch.expiryDate | date: 'dd MMM yyyy') : 'No expiry' }}
+          </span>
+        </div>
+        <div class="view-field">
+          <span class="view-label">Last updated</span>
+          <span class="view-value">{{ batch.updatedAt ? (batch.updatedAt | date: 'dd MMM yyyy, h:mm a') : '-' }}</span>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="modal-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="onClose()">
+      <i class="bi bi-x-lg"></i> Close
+    </button>
+  </div>
+</div>

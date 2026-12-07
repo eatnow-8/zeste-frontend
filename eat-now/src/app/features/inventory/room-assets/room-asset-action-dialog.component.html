@@ -1,0 +1,131 @@
+<div class="modal-slide-in">
+  <!-- Header -->
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">{{ title }}</p>
+      <small class="text-muted">{{ subtitle }}</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="onCancel()" aria-label="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="modal-body">
+    <div class="asset-summary f-14-r">
+      <div class="f-16-m">{{ asset.name }}</div>
+      <div class="text-muted">
+        {{ asset.assetTag || '-' }} <span *ngIf="asset.category">&middot; {{ asset.category }}</span>
+      </div>
+      <div class="mt-1"><strong>Placement:</strong> {{ currentPlacement }}</div>
+      <div *ngIf="asset.condition"><strong>Condition:</strong> {{ asset.condition }}</div>
+    </div>
+
+    <!-- ASSIGN -->
+    <ng-container *ngIf="action === 'assign'" [formGroup]="assignForm">
+      <div class="form-section-title f-14-m mb-3">Move To</div>
+      <div class="choice-row mb-3 f-14-r">
+        <label><input type="radio" formControlName="target" value="ROOM"> Room / bed</label>
+        <label><input type="radio" formControlName="target" value="STORE"> Back to store</label>
+      </div>
+      <div class="row g-3" *ngIf="assignForm.controls.target.value === 'ROOM'">
+        <div class="col-md-6">
+          <label class="field-label required">Room</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select formControlName="roomId" placeholder="Select room">
+              <mat-option *ngFor="let r of rooms; trackBy: trackById" [value]="r.id">
+                {{ r.roomNumber }}<span *ngIf="r.floorName"> - {{ r.floorName }}</span>
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="assignForm.controls.roomId.hasError('required')">Select a room.</mat-error>
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Bed</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select formControlName="bedId" placeholder="Whole room">
+              <mat-option value="">Whole room</mat-option>
+              <mat-option *ngFor="let b of beds; trackBy: trackById" [value]="b.id">{{ b.bedNumber }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-12">
+          <label class="field-label">Location note</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput type="text" placeholder="e.g. Near window" formControlName="location" maxlength="200">
+          </mat-form-field>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- MAINTENANCE -->
+    <ng-container *ngIf="action === 'maintenance'" [formGroup]="maintenanceForm">
+      <div class="form-section-title f-14-m mb-3">Maintenance</div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="field-label required">Event</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select formControlName="action">
+              <mat-option *ngFor="let a of maintenanceActions; trackBy: trackByValue" [value]="a.value">{{ a.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label" [class.required]="maintenanceForm.controls.action.value === 'CONDITION_CHANGED'">Condition</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select formControlName="condition" placeholder="Unchanged">
+              <mat-option value="">Unchanged</mat-option>
+              <mat-option *ngFor="let c of conditionOptions; trackBy: trackByValue" [value]="c.value">{{ c.label }}</mat-option>
+            </mat-select>
+            <mat-error *ngIf="maintenanceForm.controls.condition.hasError('required')">Select the new condition.</mat-error>
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Cost (&#8377;)</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput type="number" min="0" step="0.01" placeholder="0.00" formControlName="cost">
+            <mat-error *ngIf="maintenanceForm.controls.cost.hasError('min')">Cost cannot be negative.</mat-error>
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Complaint ID</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput type="text" placeholder="Optional linked complaint" formControlName="complaintId" maxlength="100">
+          </mat-form-field>
+        </div>
+        <div class="col-12">
+          <label class="field-label">Note</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <textarea matInput rows="3" placeholder="What was done / what is wrong" formControlName="note" maxlength="5000"></textarea>
+          </mat-form-field>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- DISPOSE -->
+    <ng-container *ngIf="action === 'dispose'" [formGroup]="disposeForm">
+      <div class="form-section-title f-14-m mb-3">Disposal</div>
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="field-label required">Reason</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <textarea matInput rows="4" placeholder="e.g. Broken beyond repair, sold to scrap dealer" formControlName="reason" maxlength="5000"></textarea>
+            <mat-error *ngIf="disposeForm.controls.reason.hasError('required')">A reason is required.</mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- Footer -->
+  <div class="modal-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
+      <i class="bi bi-x-lg"></i> Cancel
+    </button>
+    <button type="button" class="btn-save" (click)="onSubmit()" [disabled]="isSaving || activeFormInvalid">
+      <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!isSaving" class="bi" [ngClass]="action === 'dispose' ? 'bi-trash3' : 'bi-check2'"></i>
+      {{ isSaving ? 'Saving...' : (action === 'dispose' ? 'Dispose' : 'Save') }}
+    </button>
+  </div>
+</div>

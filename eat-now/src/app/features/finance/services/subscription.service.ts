@@ -1,13 +1,36 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { BehaviorSubject, Observable, of } from 'rxjs';
-import { catchError, delay, map, tap } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
+import { catchError, map, shareReplay, tap } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import { TokenService } from '../../../common-library/services/token.service';
+import { LoginService } from '../../../auth/login.service';
 import { PackageModule, SubscriptionPackage } from '../subscription-packages/subscription-packages.component';
 import { APIPath } from '../../../common-library/api-enum';
+import { ApiService } from '../../../common-library/services/api.service';
+import {
+  CancelSubscriptionRequest,
+  ExtendSubscriptionRequest,
+  HostelRef,
+  PagedRecords,
+  PlanStatusInfo,
+  RevenueSummary,
+  RevenueSummaryRequest,
+  SubscriptionEnvelope,
+  SubscriptionListFilter,
+  SubscriptionUsageView,
+  TenantSubscription,
+  UsageMeter,
+  daysUntil
+} from './subscription.models';
 
 export type BillingTerm = 'monthly' | 'six_months' | 'annual';
+
+/** Backend billing cycles (SubscriptionEnums.BillingCycle). */
+export type ApiBillingCycle = 'MONTHLY' | 'SIX_MONTHS' | 'YEARLY';
+
+/** Backend package categories (SubscriptionEnums.PackageCategory). */
+export type ApiPackageCategory = 'SUBSCRIPTION_PLAN' | 'WHATSAPP_ADDON' | 'SMS_ADDON';
 
 export interface PerBedPricingRule {
   term: BillingTerm;
@@ -53,55 +76,57 @@ export interface ActiveSubscription {
   status: 'active' | 'trial' | 'expired' | 'cancelled' | 'pending' | string;
 }
 
+/**
+ * Plan modules beyond the always-included core (SubscriptionEnums.MODULE_*).
+ * These keys are sent as-is in Package.modulesIncluded.
+ */
+export const PLAN_MODULES: ReadonlyArray<{ key: string; label: string }> = [
+  { key: 'INVENTORY', label: 'Inventory' },
+  { key: 'ADVANCED_REPORTS', label: 'Advanced Reports' },
+  { key: 'WEBHOOKS', label: 'Webhooks' },
+  { key: 'CUSTOM_TEMPLATES', label: 'Custom Message Templates' }
+];
+
 // ── Backend API Payload / Response Interfaces ─────────────────────────
 
+/**
+ * Exactly the fields of the backend Package model. subscriptioncore converts requestObject
+ * with strict Jackson, so no other field may be sent. Null limits mean "unlimited".
+ */
 export interface ApiPackageRequestObject {
   id?: string | null;
   packageName: string;
-  packageCategory?: 'SUBSCRIPTION_PLAN' | 'WHATSAPP_ADDON' | string;
-  addOnMessageCount?: number;
-  addOnPrice?: number;
-  packageType?: string;
+  packageCategory?: ApiPackageCategory | string;
+  addOnMessageCount?: number | null;
+  addOnPrice?: number | null;
+  addOnValidityMonths?: number | null;
+  packageType?: string | null;
   currency?: string;
   description?: string;
-  planType?: string;
+  planType?: string | null;
   active?: boolean;
   recommended?: boolean;
   privateAccess?: boolean;
-  maxBedCapacityLimit?: number;
+  defaultFree?: boolean;
+  maxBedCapacityLimit?: number | null;
+  maxBranches?: number | null;
+  storageLimitMb?: number | null;
+  emailsPerMonth?: number | null;
+  smsPerBedPerMonth?: number | null;
   whatsappEnabled?: boolean;
-  whatsappMessagesPerBed?: number;
-  minimumMonthlyBillingAmount?: number;
-  perBedPriceMonthly?: number;
-  perBedPrice6Months?: number;
-  perBedPrice1Year?: number;
+  whatsappMessagesPerBed?: number | null;
+  minimumMonthlyBillingAmount?: number | null;
+  perBedPriceMonthly?: number | null;
+  perBedPrice6Months?: number | null;
+  perBedPrice1Year?: number | null;
   fixedPackagePricing?: number | null;
   modulesIncluded?: string[];
 }
 
-export interface ApiPackageResponseData {
+export interface ApiPackageResponseData extends ApiPackageRequestObject {
   id: string;
-  packageName: string;
-  packageCategory?: string;
-  currency?: string;
-  addOnMessageCount?: number;
-  addOnPrice?: number;
-  packageType?: string;
-  description?: string;
-  planType?: string;
-  active?: boolean;
-  recommended?: boolean;
-  privateAccess?: boolean;
-  maxBedCapacityLimit?: number;
-  whatsappEnabled?: boolean;
-  whatsappMessagesPerBed?: number;
-  minimumMonthlyBillingAmount?: number;
-  perBedPriceMonthly?: number;
-  perBedPrice6Months?: number;
-  perBedPrice1Year?: number;
-  fixedPackagePricing?: number | null;
-  modulesIncluded?: string[];
   createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ApiResponse<T> {
@@ -113,10 +138,9 @@ export interface ApiResponse<T> {
 
 export interface AssignSubscriptionRequestObject {
   clientId: string;
-  childClientId?: string | null;
   packageId: string;
-  billingCycle: 'MONTHLY' | '6MONTHS' | 'YEARLY' | 'SIX_MONTHS';
-  billingStartDate: string;
+  billingCycle: ApiBillingCycle;
+  billingStartDate?: string;
 }
 
 export interface AssignSubscriptionResponseData {
@@ -146,29 +170,34 @@ export interface CurrentSubscriptionResponseData {
     billableBedCount: number;
     cycleAmount: number;
     whatsappMonthlyQuota: number;
-  };
+    graceUntil?: string | null;
+    scheduledStartDate?: string | null;
+    cancelAtPeriodEnd?: boolean | null;
+  } | null;
   packageName: string;
-  whatsappQuota: WhatsappQuotaInfo;
+  whatsappQuota: WhatsappQuotaInfo | null;
 }
 
 // ── 1. List Available Plans API Interface ─────────────────────────────
 export interface ApiAvailablePlan {
   packageId: string;
   packageName: string;
-  billingCycle: 'MONTHLY' | 'SIX_MONTHS' | 'YEARLY' | string;
+  billingCycle: ApiBillingCycle | string;
   termMonths: number;
   pricePerBedPerMonth: number;
   pricePerBedForTerm: number;
   discountPercentage: number;
-  whatsappMessagesPerBed: number;
+  whatsappMessagesPerBed: number | null;
 }
 
 // ── 2. Price Quote Preview API Interface ──────────────────────────────
 export interface ApiSubscriptionQuoteRequest {
   packageId: string;
-  billingCycle: 'MONTHLY' | 'SIX_MONTHS' | 'YEARLY' | string;
+  billingCycle: ApiBillingCycle | string;
   bedCount?: number;
 }
+
+export type ApiChangeType = 'NEW' | 'RENEWAL' | 'UPGRADE' | 'DOWNGRADE';
 
 export interface ApiSubscriptionQuoteResponseData {
   bedCount: number;
@@ -179,16 +208,30 @@ export interface ApiSubscriptionQuoteResponseData {
   termMonths: number;
   monthlyAmount: number;
   totalAmount: number;
-  includedMessagesPerBed: number;
-  includedMessagesPerMonth: number;
+  includedMessagesPerBed: number | null;
+  includedMessagesPerMonth: number | null;
   billingStartDate: string;
   billingEndDate: string;
+  /** Unused-days credit from the running plan (upgrades only). */
+  creditAmount: number;
+  gstRate: number;
+  gstAmount: number;
+  /** What Razorpay will actually charge: totalAmount - creditAmount + GST. */
+  payableAmount: number;
+  changeType: ApiChangeType | string;
 }
 
 // ── 3. Create Subscription Self-Service API Interface ──────────────────
 export interface ApiCreateSubscriptionRequest {
   packageId: string;
-  billingCycle: 'MONTHLY' | 'SIX_MONTHS' | 'YEARLY' | string;
+  billingCycle: ApiBillingCycle | string;
+}
+
+export interface ApiPaymentInitiation {
+  orderId: string;
+  razorpayKey: string;
+  amount: number;
+  currency: string;
 }
 
 export interface ApiCreateSubscriptionResponseData {
@@ -204,13 +247,11 @@ export interface ApiCreateSubscriptionResponseData {
     billableBedCount: number;
     cycleAmount: number;
     whatsappMonthlyQuota: number;
+    /** Set for a downgrade: the new plan starts at the end of the current term. */
+    scheduledStartDate?: string | null;
   };
-  payment: {
-    orderId: string;
-    razorpayKey: string;
-    amount: number;
-    currency: string;
-  };
+  /** Null when the change was fully covered by credit and applied immediately (nothing to pay). */
+  payment: ApiPaymentInitiation | null;
 }
 
 // ── 4. Verify Payment API Interface ───────────────────────────────────
@@ -218,6 +259,11 @@ export interface ApiVerifyPaymentRequest {
   orderId: string;
   paymentId: string;
   signature: string;
+}
+
+/** SUCCESS = captured and applied; PENDING = authorised, the webhook will confirm the capture. */
+export interface ApiVerifyPaymentResponseData {
+  status: 'SUCCESS' | 'PENDING' | string;
 }
 
 // ── 5. List All Subscriptions (Platform Admin) Interface ─────────────
@@ -240,7 +286,7 @@ export interface ApiAllSubscriptionItem {
   updatedAt?: string;
 }
 
-// ── 6. WhatsApp Add-On Interfaces ─────────────────────────────────────
+// ── 6. Add-On Pack Interfaces ─────────────────────────────────────────
 export interface ApiWhatsappAddonPack {
   packageId: string;
   packageName: string;
@@ -254,6 +300,32 @@ export interface ApiAddonPurchaseResponseData {
   razorpayKey: string;
   amount: number;
   currency: string;
+}
+
+// ── 7. Invoices (POST /subscriptioncore/invoices/list) ────────────────
+export interface ApiSubscriptionInvoice {
+  id: string;
+  subscriptionId?: string | null;
+  clientId: string;
+  amount: number;
+  currency?: string;
+  status: 'INITIATED' | 'SUCCESS' | 'FAILED' | 'EXPIRED' | string;
+  gatewayPaymentId?: string | null;
+  addOnPackageId?: string | null;
+  addOnMessageCount?: number | null;
+  planPackageId?: string | null;
+  planBillingCycle?: string | null;
+  baseAmount?: number | null;
+  creditAmount?: number | null;
+  gstRate?: number | null;
+  gstAmount?: number | null;
+  /** NEW, RENEWAL, UPGRADE, DOWNGRADE, MANUAL, ADDON. */
+  changeType?: string | null;
+  planStartDate?: string | null;
+  invoiceNumber: string;
+  note?: string | null;
+  createdAt?: string;
+  paidAt?: string | null;
 }
 
 export const PER_BED_RATES: PerBedPricingRule[] = [];
@@ -286,42 +358,40 @@ export const ALL_INCLUDED_FEATURES = [
   'Multi-Branch Support (As per customer plan)'
 ];
 
-const INITIAL_PACKAGES: SubscriptionPackage[] = [];
+/** Empty input -> null (backend: null = unlimited / not set); otherwise a number. */
+function numOrNull(v: unknown): number | null {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return isNaN(n) ? null : n;
+}
+
+export function termToCycle(term: BillingTerm): ApiBillingCycle {
+  return term === 'annual' ? 'YEARLY' : term === 'six_months' ? 'SIX_MONTHS' : 'MONTHLY';
+}
+
+export function cycleToTerm(cycle?: string | null): BillingTerm {
+  const c = (cycle || '').toUpperCase();
+  if (c === 'YEARLY') return 'annual';
+  if (c === 'SIX_MONTHS') return 'six_months';
+  return 'monthly';
+}
 
 @Injectable({ providedIn: 'root' })
 export class SubscriptionService {
   private packagesSubject = new BehaviorSubject<SubscriptionPackage[]>([]);
   packages$ = this.packagesSubject.asObservable();
 
-  private activeSubscriptionSubject = new BehaviorSubject<ActiveSubscription>({
-    packageName: 'Standard WhatsApp Plan',
-    planType: 'per_bed',
-    billingTerm: 'annual',
-    bedCapacity: 100,
-    monthlyPerBedRate: 25,
-    monthlyPrice: 2500,
-    totalBilledAmount: 2500,
-    includedWhatsappMessages: 2000,
-    extraWhatsappPacks: [],
-    totalWhatsappQuota: 2000,
-    whatsappQuota: {
-      allocated: 2000,
-      used: 450,
-      remaining: 1550,
-      periodStart: new Date().toISOString().substring(0, 10),
-      periodEnd: new Date(Date.now() + 30 * 86400000).toISOString().substring(0, 10)
-    },
-    startDate: new Date().toISOString(),
-    status: 'active',
-  });
+  /** Null until /subscriptions/current has answered (no mock defaults). */
+  private activeSubscriptionSubject = new BehaviorSubject<ActiveSubscription | null>(null);
   activeSubscription$ = this.activeSubscriptionSubject.asObservable();
 
   constructor(
     private http: HttpClient,
-    private tokenService: TokenService
+    private tokenService: TokenService,
+    private loginService: LoginService,
+    private apiService: ApiService
   ) {
-    this.fetchPackagesFromApi().subscribe();
-    this.fetchCurrentSubscriptionFromApi().subscribe();
+    // Nothing is fetched here: /packages/all is CEO-only, and each screen loads what it needs.
   }
 
   private getHeaders(): HttpHeaders {
@@ -330,33 +400,32 @@ export class SubscriptionService {
     if (token) {
       headers = headers.set('Authorization', `Bearer ${token}`);
     }
-    const clientId = this.tokenService.getClientId();
-    if (clientId) {
-      headers = headers.set('clientId', clientId);
-      headers = headers.set('clientid', clientId);
-    }
     return headers;
   }
 
-  // ── 1. List Available Plans (POST /subscriptioncore/plans/available) ──────
+  private url(path: APIPath): string {
+    return `${environment.apiBaseUrl}${path}`;
+  }
+
+  private failure<T>(err: any, fallback: string, data: T): Observable<ApiResponse<T>> {
+    return of({
+      success: false,
+      message: err?.error?.message || fallback,
+      data,
+      status: err?.status || 500
+    });
+  }
+
+  // ── 1. List Available Plans (POST /subscriptioncore/plans/available) — any authenticated user ──
   fetchAvailablePlansFromApi(): Observable<ApiResponse<ApiAvailablePlan[]>> {
-    const url = `${environment.apiBaseUrl}/subscriptioncore/plans/available`;
-    return this.http.post<ApiResponse<ApiAvailablePlan[]>>(url, { requestObject: {} }, { headers: this.getHeaders() }).pipe(
-      catchError(err => {
-        console.warn('API /subscriptioncore/plans/available error:', err);
-        return of({
-          success: false,
-          message: 'Failed to fetch plans',
-          data: [],
-          status: 500
-        });
-      })
+    return this.http.post<ApiResponse<ApiAvailablePlan[]>>(this.url(APIPath.PLANS_AVAILABLE), { requestObject: {} }, { headers: this.getHeaders() }).pipe(
+      catchError(err => this.failure<ApiAvailablePlan[]>(err, 'Failed to fetch plans', []))
     );
   }
 
   // ── 2. Price Quote Preview (POST /subscriptioncore/subscriptions/quote) ────
+  /** Without bedCount the backend uses the real bed count, i.e. the amount that will actually be charged. */
   getSubscriptionQuoteFromApi(packageId: string, billingCycle: string, bedCount?: number): Observable<ApiResponse<ApiSubscriptionQuoteResponseData>> {
-    const url = `${environment.apiBaseUrl}/subscriptioncore/subscriptions/quote`;
     const reqObj: ApiSubscriptionQuoteRequest = {
       packageId,
       billingCycle: billingCycle.toUpperCase()
@@ -365,103 +434,65 @@ export class SubscriptionService {
       reqObj.bedCount = bedCount;
     }
 
-    return this.http.post<ApiResponse<ApiSubscriptionQuoteResponseData>>(url, { requestObject: reqObj }, { headers: this.getHeaders() }).pipe(
-      catchError(err => {
-        console.warn('API /subscriptioncore/subscriptions/quote error:', err);
-        return of({
-          success: false,
-          message: 'Failed to generate quote',
-          data: null as any,
-          status: 500
-        });
-      })
+    return this.http.post<ApiResponse<ApiSubscriptionQuoteResponseData>>(this.url(APIPath.SUBSCRIPTION_QUOTE), { requestObject: reqObj }, { headers: this.getHeaders() }).pipe(
+      catchError(err => this.failure<ApiSubscriptionQuoteResponseData>(err, 'Failed to generate quote', null as any))
     );
   }
 
   // ── 3. Create Subscription (POST /subscriptioncore/subscriptions/create) ──
   createSubscriptionSelfServiceApi(packageId: string, billingCycle: string): Observable<ApiResponse<ApiCreateSubscriptionResponseData>> {
-    const url = `${environment.apiBaseUrl}/subscriptioncore/subscriptions/create`;
-    const payload = {
+    const payload: { requestObject: ApiCreateSubscriptionRequest } = {
       requestObject: {
         packageId,
         billingCycle: billingCycle.toUpperCase()
       }
     };
 
-    return this.http.post<ApiResponse<ApiCreateSubscriptionResponseData>>(url, payload, { headers: this.getHeaders() }).pipe(
-      catchError(err => {
-        console.warn('API /subscriptioncore/subscriptions/create error:', err);
-        const errorMsg = err?.error?.message || 'Failed to create subscription';
-        return of({
-          success: false,
-          message: errorMsg,
-          data: null as any,
-          status: err?.status || 500
-        });
-      })
+    return this.http.post<ApiResponse<ApiCreateSubscriptionResponseData>>(this.url(APIPath.SUBSCRIPTION_CREATE), payload, { headers: this.getHeaders() }).pipe(
+      catchError(err => this.failure<ApiCreateSubscriptionResponseData>(err, 'Failed to create subscription', null as any))
     );
   }
 
   // ── 4. Verify Payment Callback (POST /subscriptioncore/subscriptions/payments/verify) ──
-  verifySubscriptionPaymentApi(orderId: string, paymentId: string, signature: string): Observable<ApiResponse<null>> {
-    const url = `${environment.apiBaseUrl}/subscriptioncore/subscriptions/payments/verify`;
-    const payload = {
-      requestObject: {
-        orderId,
-        paymentId,
-        signature
-      }
+  verifySubscriptionPaymentApi(orderId: string, paymentId: string, signature: string): Observable<ApiResponse<ApiVerifyPaymentResponseData | null>> {
+    const payload: { requestObject: ApiVerifyPaymentRequest } = {
+      requestObject: { orderId, paymentId, signature }
     };
 
-    return this.http.post<ApiResponse<null>>(url, payload, { headers: this.getHeaders() }).pipe(
+    return this.http.post<ApiResponse<ApiVerifyPaymentResponseData | null>>(this.url(APIPath.SUBSCRIPTION_VERIFY), payload, { headers: this.getHeaders() }).pipe(
       tap(res => {
         if (res && res.success) {
+          this.invalidatePlanStatus();
           this.fetchCurrentSubscriptionFromApi().subscribe();
         }
       }),
-      catchError(err => {
-        console.warn('API /subscriptioncore/subscriptions/payments/verify error:', err);
-        return of({
-          success: false,
-          message: err?.error?.message || 'Payment verification failed',
-          data: null,
-          status: err?.status || 500
-        });
-      })
+      catchError(err => this.failure<ApiVerifyPaymentResponseData | null>(err, 'Payment verification failed', null))
     );
   }
 
   // ── 5. List All Subscriptions (Platform Admin) (POST /subscriptioncore/subscriptions/all) ──
   fetchAllSubscriptionsFromApi(): Observable<ApiResponse<ApiAllSubscriptionItem[]>> {
-    const url = `${environment.apiBaseUrl}/subscriptioncore/subscriptions/all`;
-    return this.http.post<ApiResponse<ApiAllSubscriptionItem[]>>(url, { requestObject: {} }, { headers: this.getHeaders() }).pipe(
-      catchError(err => {
-        console.warn('API /subscriptioncore/subscriptions/all error:', err);
-        return of({
-          success: false,
-          message: err?.error?.message || 'No subscriptions found',
-          data: null as any,
-          status: err?.status || 200
-        });
-      })
+    return this.http.post<ApiResponse<ApiAllSubscriptionItem[]>>(this.url(APIPath.SUBSCRIPTION_ALL), { requestObject: {} }, { headers: this.getHeaders() }).pipe(
+      catchError(err => this.failure<ApiAllSubscriptionItem[]>(err, 'No subscriptions found', null as any))
     );
   }
 
-  // ── API: List Packages (POST /subscriptioncore/packages/all) ─────────
+  // ── API: List Packages (POST /subscriptioncore/packages/all) — CEO (platform) only ─────────
   fetchPackagesFromApi(): Observable<SubscriptionPackage[]> {
-    const url = `${environment.apiBaseUrl}/subscriptioncore/packages/all`;
-    return this.http.post<ApiResponse<ApiPackageResponseData[]>>(url, { requestObject: {} }, { headers: this.getHeaders() }).pipe(
+    if (!this.loginService.hasRole('CEO')) {
+      // Owners use /plans/available; calling /packages/all would always be rejected.
+      this.packagesSubject.next([]);
+      return of([]);
+    }
+    return this.http.post<ApiResponse<ApiPackageResponseData[]>>(this.url(APIPath.PACKAGE_ALL), { requestObject: {} }, { headers: this.getHeaders() }).pipe(
       map(res => {
-        if (res && res.success && Array.isArray(res.data)) {
-          const mapped = res.data.map(p => this.mapApiPackageToUi(p));
-          this.packagesSubject.next(mapped);
-          return mapped;
-        }
-        this.packagesSubject.next([]);
-        return [];
+        const mapped = res && res.success && Array.isArray(res.data)
+          ? res.data.map(p => this.mapApiPackageToUi(p))
+          : [];
+        this.packagesSubject.next(mapped);
+        return mapped;
       }),
-      catchError(err => {
-        console.warn('API /subscriptioncore/packages/all error:', err);
+      catchError(() => {
         this.packagesSubject.next([]);
         return of([]);
       })
@@ -470,296 +501,365 @@ export class SubscriptionService {
 
   // ── API: Save Package (POST /subscriptioncore/packages/save) ──────────
   savePackageToApi(pkg: SubscriptionPackage): Observable<ApiResponse<ApiPackageResponseData>> {
-    const url = `${environment.apiBaseUrl}/subscriptioncore/packages/save`;
-    const payload = {
-      requestObject: this.mapUiPackageToApi(pkg)
-    };
+    const payload = { requestObject: this.mapUiPackageToApi(pkg) };
 
-    return this.http.post<ApiResponse<ApiPackageResponseData>>(url, payload, { headers: this.getHeaders() }).pipe(
+    return this.http.post<ApiResponse<ApiPackageResponseData>>(this.url(APIPath.PACKAGE_SAVE), payload, { headers: this.getHeaders() }).pipe(
       tap(res => {
         if (res && res.success) {
           this.fetchPackagesFromApi().subscribe();
         }
       }),
-      catchError(err => {
-        console.warn('API /subscriptioncore/packages/save error, updating local state:', err);
-        this.savePackageLocal(pkg);
-        return of({
-          success: true,
-          message: 'Package saved locally (offline mode)',
-          data: this.mapUiPackageToApi(pkg) as any,
-          status: 200
-        });
-      })
+      catchError(err => this.failure<ApiPackageResponseData>(err, 'Failed to save package', null as any))
     );
   }
 
   // ── API: Update Package (POST /subscriptioncore/packages/update) ────────
+  /** The backend replaces the whole document, so every field must be sent (null = unlimited / not set). */
   updatePackageToApi(pkg: SubscriptionPackage): Observable<ApiResponse<ApiPackageResponseData>> {
-    const url = `${environment.apiBaseUrl}${APIPath.PACKAGE_UPDATE}`;
-    const payload = {
-      requestObject: this.mapUiPackageToApi(pkg)
-    };
+    const payload = { requestObject: this.mapUiPackageToApi(pkg) };
 
-    return this.http.post<ApiResponse<ApiPackageResponseData>>(url, payload, { headers: this.getHeaders() }).pipe(
+    return this.http.post<ApiResponse<ApiPackageResponseData>>(this.url(APIPath.PACKAGE_UPDATE), payload, { headers: this.getHeaders() }).pipe(
       tap(res => {
         if (res && res.success) {
           this.fetchPackagesFromApi().subscribe();
         }
       }),
-      catchError(err => {
-        console.warn('API /subscriptioncore/packages/update error:', err);
-        return of({
-          success: false,
-          message: err?.error?.message || 'Package not found — nothing to update',
-          data: null as any,
-          status: err?.status || 400
-        });
-      })
+      catchError(err => this.failure<ApiPackageResponseData>(err, 'Package not found — nothing to update', null as any))
     );
   }
 
   // ── API: Package Inquiry (POST /subscriptioncore/packages/inquiry) ──────
   inquirePackageApi(id: string): Observable<ApiResponse<ApiPackageResponseData>> {
-    const url = `${environment.apiBaseUrl}${APIPath.PACKAGE_INQUIRY}`;
-    const payload = {
-      requestObject: { id }
-    };
-
-    return this.http.post<ApiResponse<ApiPackageResponseData>>(url, payload, { headers: this.getHeaders() }).pipe(
-      catchError(err => {
-        console.warn('API /subscriptioncore/packages/inquiry error:', err);
-        return of({
-          success: false,
-          message: err?.error?.message || 'Package not found',
-          data: null as any,
-          status: err?.status || 404
-        });
-      })
+    return this.http.post<ApiResponse<ApiPackageResponseData>>(this.url(APIPath.PACKAGE_INQUIRY), { requestObject: { id } }, { headers: this.getHeaders() }).pipe(
+      catchError(err => this.failure<ApiPackageResponseData>(err, 'Package not found', null as any))
     );
   }
 
   // ── API: Delete Package (POST /subscriptioncore/packages/delete) ────────
   deletePackageFromApi(id: string): Observable<ApiResponse<null>> {
-    const url = `${environment.apiBaseUrl}${APIPath.PACKAGE_DELETE}`;
-    const payload = {
-      requestObject: { id }
-    };
-
-    return this.http.post<ApiResponse<null>>(url, payload, { headers: this.getHeaders() }).pipe(
+    return this.http.post<ApiResponse<null>>(this.url(APIPath.PACKAGE_DELETE), { requestObject: { id } }, { headers: this.getHeaders() }).pipe(
       tap(res => {
         if (res && res.success) {
           this.fetchPackagesFromApi().subscribe();
         }
       }),
-      catchError(err => {
-        console.warn('API /subscriptioncore/packages/delete error:', err);
-        return of({
-          success: false,
-          message: err?.error?.message || 'Cannot delete — this package is in use.',
-          data: null,
-          status: err?.status || 400
-        });
-      })
+      catchError(err => this.failure<null>(err, 'Cannot delete — this package is in use.', null))
     );
   }
 
   // ── API: Search Packages (POST /subscriptioncore/packages/search) ───────
   searchPackagesFromApi(searchParams: { name?: string; packageCategory?: string; planType?: string; active?: boolean }): Observable<ApiResponse<ApiPackageResponseData[]>> {
-    const url = `${environment.apiBaseUrl}${APIPath.PACKAGE_SEARCH}`;
-    const payload = {
-      requestObject: searchParams
-    };
-
-    return this.http.post<ApiResponse<ApiPackageResponseData[]>>(url, payload, { headers: this.getHeaders() }).pipe(
-      catchError(err => {
-        console.warn('API /subscriptioncore/packages/search error:', err);
-        return of({
-          success: false,
-          message: err?.error?.message || 'Search failed',
-          data: [],
-          status: err?.status || 500
-        });
-      })
+    return this.http.post<ApiResponse<ApiPackageResponseData[]>>(this.url(APIPath.PACKAGE_SEARCH), { requestObject: searchParams }, { headers: this.getHeaders() }).pipe(
+      catchError(err => this.failure<ApiPackageResponseData[]>(err, 'Search failed', []))
     );
   }
 
   savePackage(pkg: SubscriptionPackage): Observable<ApiResponse<ApiPackageResponseData>> {
-    if (pkg.apiId || (pkg.id && typeof pkg.id === 'string' && pkg.id.length > 3)) {
-      return this.updatePackageToApi(pkg);
-    }
-    return this.savePackageToApi(pkg);
+    return pkg.apiId ? this.updatePackageToApi(pkg) : this.savePackageToApi(pkg);
   }
 
-  // ── API: Assign / Renew Subscription (POST /subscriptioncore/subscriptions/assign) ──
+  // ── API: Assign / Renew Subscription (POST /subscriptioncore/subscriptions/assign) — CEO only ──
   assignSubscriptionToApi(
     packageId: string,
-    billingCycle: 'MONTHLY' | '6MONTHS' | 'YEARLY' | 'SIX_MONTHS',
-    billingStartDate?: string,
-    targetClientId?: string
+    billingCycle: ApiBillingCycle,
+    targetClientId: string,
+    billingStartDate?: string
   ): Observable<ApiResponse<AssignSubscriptionResponseData>> {
-    const url = `${environment.apiBaseUrl}/subscriptioncore/subscriptions/assign`;
-    const payload = {
-      requestObject: {
-        clientId: targetClientId || this.tokenService.getClientId(),
-        childClientId: null,
-        packageId: packageId,
-        billingCycle: billingCycle,
-        billingStartDate: billingStartDate || new Date().toISOString().substring(0, 10)
-      }
+    const requestObject: AssignSubscriptionRequestObject = {
+      clientId: targetClientId,
+      packageId,
+      billingCycle
     };
+    if (billingStartDate) {
+      requestObject.billingStartDate = billingStartDate;
+    }
 
-    return this.http.post<ApiResponse<AssignSubscriptionResponseData>>(url, payload, { headers: this.getHeaders() }).pipe(
-      tap(res => {
-        if (res && res.success) {
-          this.fetchCurrentSubscriptionFromApi(targetClientId).subscribe();
-        }
-      }),
-      catchError(err => {
-        console.warn('API /subscriptioncore/subscriptions/assign error, updating local state:', err);
-        return of({
-          success: true,
-          message: 'Subscription assigned locally (offline mode)',
-          data: {
-            id: 'sub-' + Date.now(),
-            clientId: targetClientId || this.tokenService.getClientId(),
-            childClientId: null,
-            packageId: packageId,
-            billingCycle: billingCycle,
-            billingStartDate: billingStartDate || new Date().toISOString().substring(0, 10),
-            billingEndDate: new Date(Date.now() + 30 * 86400000).toISOString().substring(0, 10),
-            status: 'ACTIVE',
-            billableBedCount: 100,
-            cycleAmount: 2500,
-            whatsappMonthlyQuota: 2000
-          },
-          status: 200
-        });
-      })
+    return this.http.post<ApiResponse<AssignSubscriptionResponseData>>(this.url(APIPath.SUBSCRIPTION_ASSIGN), { requestObject }, { headers: this.getHeaders() }).pipe(
+      catchError(err => this.failure<AssignSubscriptionResponseData>(err, 'Failed to assign subscription', null as any))
     );
   }
 
   // ── API: Get Current Subscription + Quota (POST /subscriptioncore/subscriptions/current) ──
   fetchCurrentSubscriptionFromApi(targetClientId?: string, targetChildClientId?: string): Observable<ApiResponse<CurrentSubscriptionResponseData>> {
-    const url = `${environment.apiBaseUrl}/subscriptioncore/subscriptions/current`;
     const reqBody = targetClientId
       ? { requestObject: { clientId: targetClientId, childClientId: targetChildClientId || null } }
       : { requestObject: {} };
 
-    return this.http.post<ApiResponse<CurrentSubscriptionResponseData>>(url, reqBody, { headers: this.getHeaders() }).pipe(
+    return this.http.post<ApiResponse<CurrentSubscriptionResponseData>>(this.url(APIPath.SUBSCRIPTION_CURRENT), reqBody, { headers: this.getHeaders() }).pipe(
       tap(res => {
         if (res && res.success && res.data) {
           const subData = res.data.subscription;
-          const defaultAllocated = subData?.whatsappMonthlyQuota || (subData?.billableBedCount ? subData.billableBedCount * 20 : 2000);
-          const quotaData = res.data.whatsappQuota || {
-            allocated: defaultAllocated,
-            used: 0,
-            remaining: defaultAllocated,
-            periodStart: subData?.billingStartDate,
-            periodEnd: subData?.billingEndDate
-          };
-
-          let term: BillingTerm = 'monthly';
-          if (subData?.billingCycle === 'YEARLY' || subData?.billingCycle === 'annual') term = 'annual';
-          else if (subData?.billingCycle === '6MONTHS' || subData?.billingCycle === 'SIX_MONTHS' || subData?.billingCycle === 'six_months') term = 'six_months';
+          const quotaData = res.data.whatsappQuota || undefined;
+          const beds = subData?.billableBedCount || 0;
+          const cycleAmount = subData?.cycleAmount || 0;
+          const term = cycleToTerm(subData?.billingCycle);
+          const months = term === 'annual' ? 12 : term === 'six_months' ? 6 : 1;
+          const allocated = quotaData?.allocated ?? subData?.whatsappMonthlyQuota ?? 0;
 
           const activeSub: ActiveSubscription = {
             apiSubscriptionId: subData?.id,
             clientId: subData?.clientId,
             childClientId: subData?.childClientId,
             packageId: subData?.packageId,
-            packageName: res.data.packageName || 'Standard WhatsApp Plan',
-            planType: 'per_bed',
+            packageName: res.data.packageName || (subData ? 'Subscription' : 'Free plan'),
+            planType: subData ? 'per_bed' : 'free',
             billingTerm: term,
-            bedCapacity: subData?.billableBedCount || 100,
-            monthlyPerBedRate: subData?.cycleAmount && subData?.billableBedCount ? (subData.cycleAmount / subData.billableBedCount) : 25,
-            monthlyPrice: subData?.cycleAmount || 2500,
-            totalBilledAmount: subData?.cycleAmount || 2500,
-            includedWhatsappMessages: quotaData?.allocated || subData?.whatsappMonthlyQuota || 2000,
-            totalWhatsappQuota: quotaData?.allocated || subData?.whatsappMonthlyQuota || 2000,
+            bedCapacity: beds,
+            monthlyPerBedRate: beds ? (cycleAmount / months) / beds : 0,
+            monthlyPrice: cycleAmount / months,
+            totalBilledAmount: cycleAmount,
+            includedWhatsappMessages: allocated,
+            totalWhatsappQuota: allocated,
             whatsappQuota: quotaData,
-            startDate: subData?.billingStartDate || new Date().toISOString(),
+            startDate: subData?.billingStartDate || '',
             nextBillingDate: subData?.billingEndDate,
-            status: (subData?.status || 'active').toLowerCase()
+            status: (subData?.status || (subData ? 'pending' : 'active')).toLowerCase()
           };
 
           this.activeSubscriptionSubject.next(activeSub);
+          this.planStatusCache = { token: this.tokenService.getAccessToken(), obs: of(this.toPlanStatus(res.data)) };
         }
       }),
-      catchError(err => {
-        console.warn('API /subscriptioncore/subscriptions/current error, retaining current state:', err);
-        return of({
-          success: false,
-          message: 'Failed to fetch active subscription',
-          data: null as any,
-          status: 500
-        });
-      })
+      catchError(err => this.failure<CurrentSubscriptionResponseData>(err, 'Failed to fetch active subscription', null as any))
     );
   }
 
-  // ── 6. List Available WhatsApp Add-On Packs (POST /subscriptioncore/packages/addons/available) ──
+  // ── 6. List Available Add-On Packs (POST /subscriptioncore/packages/addons/available) ──
   fetchAvailableAddonPacksFromApi(): Observable<ApiResponse<ApiWhatsappAddonPack[]>> {
-    const url = `${environment.apiBaseUrl}${APIPath.WHATSAPP_ADDONS_AVAILABLE}`;
-    return this.http.post<ApiResponse<ApiWhatsappAddonPack[]>>(url, { requestObject: {} }, { headers: this.getHeaders() }).pipe(
-      catchError(err => {
-        console.warn('API /subscriptioncore/packages/addons/available error:', err);
-        return of({
-          success: false,
-          message: err?.error?.message || 'No WhatsApp add-on packs are currently available',
-          data: null as any,
-          status: err?.status || 200
-        });
-      })
+    return this.http.post<ApiResponse<ApiWhatsappAddonPack[]>>(this.url(APIPath.WHATSAPP_ADDONS_AVAILABLE), { requestObject: {} }, { headers: this.getHeaders() }).pipe(
+      catchError(err => this.failure<ApiWhatsappAddonPack[]>(err, 'No add-on packs are currently available', null as any))
     );
   }
 
-  // ── 7. Purchase WhatsApp Add-On Pack (POST /subscriptioncore/packages/addons/purchase) ──
+  // ── 7. Purchase Add-On Pack (POST /subscriptioncore/packages/addons/purchase) ──
   purchaseAddonPackApi(packageId: string): Observable<ApiResponse<ApiAddonPurchaseResponseData>> {
-    const url = `${environment.apiBaseUrl}${APIPath.WHATSAPP_ADDONS_PURCHASE}`;
-    const payload = {
-      requestObject: {
-        packageId
-      }
-    };
-
-    return this.http.post<ApiResponse<ApiAddonPurchaseResponseData>>(url, payload, { headers: this.getHeaders() }).pipe(
-      catchError(err => {
-        console.warn('API /subscriptioncore/packages/addons/purchase error:', err);
-        return of({
-          success: false,
-          message: err?.error?.message || 'Failed to purchase WhatsApp add-on pack',
-          data: null as any,
-          status: err?.status || 500
-        });
-      })
+    return this.http.post<ApiResponse<ApiAddonPurchaseResponseData>>(this.url(APIPath.WHATSAPP_ADDONS_PURCHASE), { requestObject: { packageId } }, { headers: this.getHeaders() }).pipe(
+      catchError(err => this.failure<ApiAddonPurchaseResponseData>(err, 'Failed to purchase add-on pack', null as any))
     );
   }
 
-  // ── 8. Create / Save WhatsApp Add-On Pack (POST /subscriptioncore/packages/save - WHATSAPP_ADDON) ──
-  saveAddonPackageApi(packageName: string, messageCount: number, price: number, active: boolean = true): Observable<ApiResponse<ApiPackageResponseData>> {
-    const url = `${environment.apiBaseUrl}/subscriptioncore/packages/save`;
-    const payload = {
-      requestObject: {
-        packageName,
-        packageCategory: 'WHATSAPP_ADDON',
-        currency: 'INR',
-        addOnMessageCount: messageCount,
-        addOnPrice: price,
-        active
+  // ── 8. Invoices (POST /subscriptioncore/invoices/list, /download) ──
+  fetchInvoicesFromApi(): Observable<ApiResponse<ApiSubscriptionInvoice[]>> {
+    return this.http.post<ApiResponse<ApiSubscriptionInvoice[]>>(this.url(APIPath.SUBSCRIPTION_INVOICES_LIST), { requestObject: {} }, { headers: this.getHeaders() }).pipe(
+      catchError(err => this.failure<ApiSubscriptionInvoice[]>(err, 'Failed to load invoices', []))
+    );
+  }
+
+  /** The invoice PDF (GST invoice with CGST/SGST lines). */
+  downloadInvoicePdf(txnId: string): Observable<Blob> {
+    return this.http.post(this.url(APIPath.SUBSCRIPTION_INVOICE_DOWNLOAD), { requestObject: { txnId } }, {
+      headers: this.getHeaders().set('Accept', 'application/pdf'),
+      responseType: 'blob'
+    });
+  }
+
+  // ── 9. Plan status (cached once per session) ──────────────────────────
+  /** Cache of the silent subscriptions/current call, keyed by the access token (a new login refetches). */
+  private planStatusCache: { token: string | null; obs: Observable<PlanStatusInfo | null> } | null = null;
+  private planStatusChangedSubject = new Subject<void>();
+  /** Emits after a purchase / plan change so cached consumers (banner) reload. */
+  planStatusChanged$ = this.planStatusChangedSubject.asObservable();
+
+  /** Plan status for banners: one silent subscriptions/current call per session (shareReplay). */
+  getPlanStatus$(): Observable<PlanStatusInfo | null> {
+    const token = this.tokenService.getAccessToken();
+    if (this.planStatusCache && this.planStatusCache.token === token) {
+      return this.planStatusCache.obs;
+    }
+    const obs = this.apiService
+      .doPost<SubscriptionEnvelope<CurrentSubscriptionResponseData | null>>(APIPath.SUBSCRIPTION_CURRENT, { requestObject: {} }, true)
+      .pipe(
+        map(res => (res && res.success ? this.toPlanStatus(res.data) : null)),
+        catchError(() => of(null)),
+        shareReplay({ bufferSize: 1, refCount: false })
+      );
+    this.planStatusCache = { token, obs };
+    return obs;
+  }
+
+  /** Drop the cached plan status (call after a purchase or plan change). */
+  invalidatePlanStatus(): void {
+    this.planStatusCache = null;
+    this.planStatusChangedSubject.next();
+  }
+
+  /** Normalises subscriptions/current (or the plan part of subscriptions/usage) into PlanStatusInfo. */
+  toPlanStatus(data: unknown): PlanStatusInfo | null {
+    if (!data || typeof data !== 'object') return null;
+    const d = data as Record<string, any>;
+    const sub: Record<string, any> | null = d['subscription'] && typeof d['subscription'] === 'object'
+      ? d['subscription']
+      : (d['status'] && d['packageId'] ? d : null);
+    const pkg: Record<string, any> = (d['package'] || d['plan'] || {}) as Record<string, any>;
+    const status = String(sub?.['status'] || d['status'] || 'ACTIVE').toUpperCase();
+    const billingEndDate: string | null = sub?.['billingEndDate'] || d['billingEndDate'] || null;
+    const graceUntil: string | null = sub?.['graceUntil'] || d['graceUntil'] || null;
+    const planType = String(pkg['planType'] || d['planType'] || '').toUpperCase();
+    const isFree = !sub || planType === 'FREE' || pkg['defaultFree'] === true;
+    const packageName = d['packageName'] || pkg['packageName'] || (isFree ? 'Free plan' : 'Subscription');
+    const daysLeft = status === 'GRACE' ? daysUntil(graceUntil) : (isFree ? null : daysUntil(billingEndDate));
+    return {
+      packageName,
+      status,
+      isFree,
+      billingEndDate,
+      graceUntil,
+      daysLeft,
+      scheduledStartDate: sub?.['scheduledStartDate'] || null,
+      cancelAtPeriodEnd: !!sub?.['cancelAtPeriodEnd']
+    };
+  }
+
+  // ── 10. Usage (POST /subscriptioncore/subscriptions/usage) ────────────
+  getUsage(clientId?: string): Observable<SubscriptionUsageView | null> {
+    const requestObject = clientId ? { clientId } : {};
+    return this.apiService
+      .doPost<SubscriptionEnvelope<Record<string, any> | null>>(APIPath.SUBSCRIPTION_USAGE, { requestObject })
+      .pipe(map(res => {
+        if (!res || !res.success) {
+          this.apiService.openSnackBar(res?.message || 'Failed to load plan usage', 'ERROR');
+          return null;
+        }
+        return this.toUsageView(res.data || {});
+      }));
+  }
+
+  /**
+   * The usage payload is not fully specified ("beds, branches, storage and email / SMS / WhatsApp
+   * used and left this month"), so the mapper accepts flat keys, nested {used, limit, left} objects,
+   * and `usage` / `limits` / `plan` sub-objects.
+   */
+  private toUsageView(d: Record<string, any>): SubscriptionUsageView {
+    const usage = (d['usage'] || {}) as Record<string, any>;
+    const limits = (d['limits'] || {}) as Record<string, any>;
+    const plan = (d['package'] || d['plan'] || {}) as Record<string, any>;
+    const usedSrc = [usage, d];
+    const limitSrc = [limits, plan, d];
+
+    const isNum = (v: unknown): v is number => typeof v === 'number' && !isNaN(v);
+    const pick = (srcs: Record<string, any>[], keys: string[]): number | null | undefined => {
+      for (const s of srcs) {
+        for (const k of keys) {
+          if (k in s && (s[k] === null || isNum(s[k]))) return s[k];
+        }
       }
+      return undefined;
+    };
+    const nested = (keys: string[]): Record<string, any> | null => {
+      for (const s of [usage, d]) {
+        for (const k of keys) {
+          if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) return s[k];
+        }
+      }
+      return null;
     };
 
-    return this.http.post<ApiResponse<ApiPackageResponseData>>(url, payload, { headers: this.getHeaders() }).pipe(
-      catchError(err => {
-        console.warn('API /subscriptioncore/packages/save (WHATSAPP_ADDON) error:', err);
-        return of({
-          success: false,
-          message: err?.error?.message || 'Failed to save WhatsApp add-on pack',
-          data: null as any,
-          status: err?.status || 500
-        });
-      })
+    const build = (
+      key: UsageMeter['key'], label: string, icon: string,
+      nestedKeys: string[], usedKeys: string[], limitKeys: string[], leftKeys: string[], unit?: string
+    ): UsageMeter | null => {
+      const n = nested(nestedKeys);
+      let used: unknown = n ? (n['used'] ?? n['count'] ?? n['current']) : pick(usedSrc, usedKeys);
+      let limit: unknown = n ? (n['limit'] ?? n['allocated'] ?? n['max'] ?? n['quota']) : pick(limitSrc, limitKeys);
+      const left: unknown = n ? (n['left'] ?? n['remaining']) : pick(usedSrc, leftKeys);
+      if (n && limit === undefined && !isNum(left)) {
+        limit = pick(limitSrc, limitKeys);
+      }
+      if (used === undefined && limit === undefined && left === undefined) return null;
+      if (!isNum(used) && isNum(limit) && isNum(left)) used = Math.max(0, limit - left);
+      if (limit === undefined && isNum(used) && isNum(left)) limit = used + left;
+      const u = isNum(used) ? used : 0;
+      const l = isNum(limit) ? limit : null;
+      const percent = l === null ? 0 : (l > 0 ? Math.round((u / l) * 100) : (u > 0 ? 100 : 0));
+      const level: UsageMeter['level'] = l === null ? 'ok' : percent >= 100 ? 'danger' : percent >= 80 ? 'warn' : 'ok';
+      return { key, label, icon, used: u, limit: l, unit, percent, level };
+    };
+
+    const meters = [
+      build('beds', 'Beds', 'bi-door-open', ['beds', 'bed'],
+        ['bedsUsed', 'usedBeds', 'bedCount', 'currentBeds', 'beds'],
+        ['bedLimit', 'bedsLimit', 'maxBeds', 'maxBedCapacityLimit'], ['bedsLeft', 'bedsRemaining']),
+      build('branches', 'Branches', 'bi-diagram-3', ['branches', 'branch'],
+        ['branchesUsed', 'usedBranches', 'branchCount', 'branches'],
+        ['branchLimit', 'branchesLimit', 'maxBranches'], ['branchesLeft', 'branchesRemaining']),
+      build('emails', 'Emails this month', 'bi-envelope', ['emails', 'email'],
+        ['emailsUsed', 'emailUsed', 'emailsSent'],
+        ['emailLimit', 'emailsLimit', 'emailsPerMonth', 'emailQuota'], ['emailsLeft', 'emailsRemaining', 'emailLeft']),
+      build('sms', 'SMS credits', 'bi-chat-left-text', ['sms'],
+        ['smsUsed', 'smsSent'],
+        ['smsLimit', 'smsQuota', 'smsMonthlyQuota', 'smsAllocated'], ['smsLeft', 'smsRemaining']),
+      build('whatsapp', 'WhatsApp credits', 'bi-whatsapp', ['whatsapp', 'whatsappQuota'],
+        ['whatsappUsed', 'whatsappSent'],
+        ['whatsappLimit', 'whatsappMonthlyQuota', 'whatsappAllocated'], ['whatsappLeft', 'whatsappRemaining']),
+      build('storage', 'Document storage', 'bi-hdd', ['storage'],
+        ['storageUsedMb', 'storageMbUsed', 'storageUsed'],
+        ['storageLimitMb', 'storageLimit'], ['storageLeftMb', 'storageRemainingMb'], 'MB')
+    ].filter((m): m is UsageMeter => !!m);
+
+    const modules: string[] = Array.isArray(d['modules']) ? d['modules']
+      : Array.isArray(d['modulesIncluded']) ? d['modulesIncluded']
+      : Array.isArray(plan['modulesIncluded']) ? plan['modulesIncluded'] : [];
+
+    return { plan: this.toPlanStatus(d), meters, modules };
+  }
+
+  // ── 11. Platform admin: list / assign / extend / cancel / revenue ─────
+  /** POST /subscriptioncore/subscriptions/list — status, expiringWithinDays, paging inside requestObject. */
+  listSubscriptions(filter: SubscriptionListFilter): Observable<SubscriptionEnvelope<PagedRecords<TenantSubscription>>> {
+    const requestObject: Record<string, unknown> = { page: filter.page, size: Math.min(filter.size, 500) };
+    if (filter.status) requestObject['status'] = filter.status;
+    if (filter.expiringWithinDays) requestObject['expiringWithinDays'] = filter.expiringWithinDays;
+    if (filter.packageId) requestObject['packageId'] = filter.packageId;
+    if (filter.search) requestObject['search'] = filter.search;
+    return this.apiService.doPost<SubscriptionEnvelope<PagedRecords<TenantSubscription> | TenantSubscription[] | null>>(
+      APIPath.SUBSCRIPTION_LIST, { requestObject }
+    ).pipe(map(res => {
+      const raw = res?.data;
+      const paged: PagedRecords<TenantSubscription> = Array.isArray(raw)
+        ? { records: raw, totalCount: raw.length, page: filter.page, size: filter.size }
+        : { records: raw?.records || [], totalCount: raw?.totalCount ?? 0, page: raw?.page ?? filter.page, size: raw?.size ?? filter.size };
+      return { success: !!res?.success, message: res?.message || '', status: res?.status ?? 0, data: paged };
+    }));
+  }
+
+  /** POST /subscriptioncore/subscriptions/assign — give a hostel a plan without payment. */
+  assignSubscription(req: AssignSubscriptionRequestObject): Observable<SubscriptionEnvelope<TenantSubscription | null>> {
+    const requestObject: AssignSubscriptionRequestObject = {
+      clientId: req.clientId, packageId: req.packageId, billingCycle: req.billingCycle
+    };
+    if (req.billingStartDate) requestObject.billingStartDate = req.billingStartDate;
+    return this.apiService.doPost<SubscriptionEnvelope<TenantSubscription | null>>(APIPath.SUBSCRIPTION_ASSIGN, { requestObject });
+  }
+
+  extendSubscription(req: ExtendSubscriptionRequest): Observable<SubscriptionEnvelope<TenantSubscription | null>> {
+    return this.apiService.doPost<SubscriptionEnvelope<TenantSubscription | null>>(APIPath.SUBSCRIPTION_EXTEND, { requestObject: req });
+  }
+
+  cancelSubscription(req: CancelSubscriptionRequest): Observable<SubscriptionEnvelope<TenantSubscription | null>> {
+    return this.apiService.doPost<SubscriptionEnvelope<TenantSubscription | null>>(APIPath.SUBSCRIPTION_CANCEL, { requestObject: req });
+  }
+
+  getRevenueSummary(req: RevenueSummaryRequest): Observable<SubscriptionEnvelope<RevenueSummary | null>> {
+    return this.apiService.doPost<SubscriptionEnvelope<RevenueSummary | null>>(APIPath.SUBSCRIPTION_REVENUE_SUMMARY, { requestObject: req });
+  }
+
+  /** Hostel names for the platform list (zestecore onboarding/all, first 500, silent). */
+  getHostelRefs(): Observable<HostelRef[]> {
+    return this.apiService
+      .doPost<SubscriptionEnvelope<PagedRecords<HostelRef> | HostelRef[] | null>>(APIPath.CLIENT_ONBOARDING_GET_ALL, { requestObject: { page: 0, size: 500 } }, true)
+      .pipe(
+        map(res => {
+          if (!res?.success || !res.data) return [];
+          return Array.isArray(res.data) ? res.data : (res.data.records || []);
+        }),
+        catchError(() => of([] as HostelRef[]))
+      );
+  }
+
+  /** Subscription plans (not add-ons) for platform pickers. CEO only. */
+  getPlanPackages(): Observable<SubscriptionPackage[]> {
+    return this.fetchPackagesFromApi().pipe(
+      map(list => list.filter(p => (p.packageCategory || 'SUBSCRIPTION_PLAN') === 'SUBSCRIPTION_PLAN'))
     );
   }
 
@@ -767,86 +867,95 @@ export class SubscriptionService {
 
   mapApiPackageToUi(apiPkg: ApiPackageResponseData): SubscriptionPackage {
     const isPaid = (apiPkg.planType || '').toUpperCase() === 'PAID';
-    const modulesIncluded = apiPkg.modulesIncluded || [];
+    const included = apiPkg.modulesIncluded || [];
 
-    const allModules: PackageModule[] = [
-      { key: 'hostel', label: 'Hostel Management', included: true },
-      { key: 'branches', label: 'Branches Management', included: true },
-      { key: 'rooms', label: 'Room & Bed Allocation', included: true },
-      { key: 'staff', label: 'Staff Management', included: true },
-      { key: 'tenants', label: 'Tenant Management', included: true },
-      { key: 'fees', label: 'Fees & Invoicing', included: true },
-      { key: 'expenses', label: 'Expenses Management', included: modulesIncluded.includes('EXPENSES') },
-      { key: 'online-pay', label: 'Online Payments', included: true },
-      { key: 'announcements', label: 'Notice & Announcements', included: true },
-      { key: 'complaints', label: 'Complaints & Support', included: true },
-      { key: 'tenant-mobile-app', label: 'Tenant Mobile App Access', included: true },
-      { key: 'visitors', label: 'Visitor Log', included: modulesIncluded.includes('VISITORS') },
-      { key: 'maintenance', label: 'Maintenance Tickets', included: modulesIncluded.includes('MAINTENANCE') },
-      { key: 'mess', label: 'Mess / Canteen', included: modulesIncluded.includes('MESS') },
-      { key: 'inventory', label: 'Inventory Control', included: modulesIncluded.includes('INVENTORY') },
-      { key: 'purchase-orders', label: 'Purchase Orders & Vendors', included: modulesIncluded.includes('PURCHASE_ORDERS') },
-      { key: 'communication', label: 'Communication Templates', included: modulesIncluded.includes('COMMUNICATION') },
-      { key: 'notifications', label: 'Notifications Center', included: true },
-      { key: 'whatsapp-notifications', label: 'WhatsApp Notifications', included: apiPkg.whatsappEnabled ?? true },
-      { key: 'uam', label: 'IAM & Access Control', included: modulesIncluded.includes('UAM') },
-      { key: 'reports', label: 'Reports & Analytics', included: true },
-      { key: 'payment-integrations', label: 'Payment Integrations', included: true },
-      { key: 'sms-integrations', label: 'SMS Integrations', included: modulesIncluded.includes('SMS') },
-    ];
+    const modules: PackageModule[] = PLAN_MODULES.map(m => ({ key: m.key, label: m.label, included: included.includes(m.key) }));
+    // Keep any module key the backend has that this UI does not know, so an update does not drop it.
+    included
+      .filter(k => !PLAN_MODULES.some(m => m.key === k))
+      .forEach(k => modules.push({ key: k, label: k, included: true }));
+
+    const flat = apiPkg.fixedPackagePricing !== null && apiPkg.fixedPackagePricing !== undefined;
 
     return {
-      id: apiPkg.id || 'pkg-' + Math.floor(Math.random() * 1000),
+      id: apiPkg.id,
       apiId: apiPkg.id,
       name: apiPkg.packageName,
+      packageCategory: apiPkg.packageCategory || 'SUBSCRIPTION_PLAN',
+      addOnMessageCount: apiPkg.addOnMessageCount ?? null,
+      addOnPrice: apiPkg.addOnPrice ?? null,
+      addOnValidityMonths: apiPkg.addOnValidityMonths ?? null,
       description: apiPkg.description || '',
       planType: isPaid ? 'paid' : 'free',
       packageType: (apiPkg.packageType || 'STANDARD').toLowerCase(),
-      currency: (apiPkg.currency || 'INR') as any,
-      monthlyPrice: apiPkg.perBedPriceMonthly || apiPkg.fixedPackagePricing || 0,
-      annualPrice: apiPkg.perBedPrice1Year || 0,
-      perBedPriceMonthly: apiPkg.perBedPriceMonthly || 25,
-      perBedPriceSixMonths: apiPkg.perBedPrice6Months || 22,
-      perBedPriceAnnual: apiPkg.perBedPrice1Year || 20,
-      minMonthlyBilling: apiPkg.minimumMonthlyBillingAmount || 500,
-      maxBeds: apiPkg.maxBedCapacityLimit || 500,
-      whatsappQuotaPerBed: apiPkg.whatsappMessagesPerBed || 20,
-      trialDays: 14,
+      currency: apiPkg.currency || 'INR',
+      pricingMode: flat ? 'flat' : 'per_bed',
+      monthlyPrice: apiPkg.fixedPackagePricing ?? null,
+      perBedPriceMonthly: apiPkg.perBedPriceMonthly ?? null,
+      perBedPriceSixMonths: apiPkg.perBedPrice6Months ?? null,
+      perBedPriceAnnual: apiPkg.perBedPrice1Year ?? null,
+      minMonthlyBilling: apiPkg.minimumMonthlyBillingAmount ?? null,
+      maxBeds: apiPkg.maxBedCapacityLimit ?? null,
+      maxBranches: apiPkg.maxBranches ?? null,
+      storageLimitMb: apiPkg.storageLimitMb ?? null,
+      emailsPerMonth: apiPkg.emailsPerMonth ?? null,
+      smsPerBedPerMonth: apiPkg.smsPerBedPerMonth ?? null,
+      whatsappEnabled: apiPkg.whatsappEnabled ?? false,
+      whatsappQuotaPerBed: apiPkg.whatsappMessagesPerBed ?? null,
       recommended: apiPkg.recommended ?? false,
       isPrivate: apiPkg.privateAccess ?? false,
-      isActive: apiPkg.active ?? true,
-      isDefault: false,
-      modules: allModules
+      isActive: apiPkg.active ?? false,
+      isDefault: apiPkg.defaultFree ?? false,
+      modules
     };
   }
 
+  /** Builds exactly the backend Package fields. Null limits stay null (= unlimited). */
   mapUiPackageToApi(uiPkg: SubscriptionPackage): ApiPackageRequestObject {
-    const activeModules = (uiPkg.modules || [])
-      .filter(m => m.included)
-      .map(m => m.key.toUpperCase().replace(/-/g, '_'));
-
-    return {
-      id: uiPkg.apiId || (typeof uiPkg.id === 'string' && uiPkg.id.length > 3 ? uiPkg.id : null),
+    const category = uiPkg.packageCategory || 'SUBSCRIPTION_PLAN';
+    const base: ApiPackageRequestObject = {
+      id: uiPkg.apiId || null,
       packageName: uiPkg.name,
-      packageCategory: uiPkg.packageCategory || 'SUBSCRIPTION_PLAN',
-      packageType: (uiPkg.packageType || 'STANDARD').toUpperCase(),
+      packageCategory: category,
       currency: uiPkg.currency || 'INR',
       description: uiPkg.description || '',
-      planType: uiPkg.planType === 'paid' ? 'PAID' : 'FREE',
       active: uiPkg.isActive ?? true,
       recommended: uiPkg.recommended ?? false,
-      privateAccess: uiPkg.isPrivate ?? false,
-      maxBedCapacityLimit: uiPkg.maxBeds || 500,
-      whatsappEnabled: true,
-      whatsappMessagesPerBed: uiPkg.whatsappQuotaPerBed || 20,
-      minimumMonthlyBillingAmount: uiPkg.minMonthlyBilling || 500,
-      perBedPriceMonthly: uiPkg.perBedPriceMonthly || 25,
-      perBedPrice6Months: uiPkg.perBedPriceSixMonths || 22,
-      perBedPrice1Year: uiPkg.perBedPriceAnnual || 20,
-      fixedPackagePricing: uiPkg.monthlyPrice || null,
-      addOnMessageCount: uiPkg.addOnMessageCount ? Number(uiPkg.addOnMessageCount) : undefined,
-      addOnPrice: uiPkg.addOnPrice ? Number(uiPkg.addOnPrice) : undefined,
-      modulesIncluded: activeModules.length > 0 ? activeModules : ['WHATSAPP_NOTIFICATIONS']
+      privateAccess: uiPkg.isPrivate ?? false
+    };
+
+    if (category === 'WHATSAPP_ADDON' || category === 'SMS_ADDON') {
+      return {
+        ...base,
+        addOnMessageCount: numOrNull(uiPkg.addOnMessageCount),
+        addOnPrice: numOrNull(uiPkg.addOnPrice),
+        addOnValidityMonths: numOrNull(uiPkg.addOnValidityMonths)
+      };
+    }
+
+    const isPaid = uiPkg.planType === 'paid';
+    const flat = isPaid && uiPkg.pricingMode === 'flat';
+    const waPerBed = numOrNull(uiPkg.whatsappQuotaPerBed);
+
+    return {
+      ...base,
+      packageType: (uiPkg.packageType || 'STANDARD').toUpperCase(),
+      planType: isPaid ? 'PAID' : 'FREE',
+      defaultFree: !isPaid && (uiPkg.isDefault ?? false),
+      maxBedCapacityLimit: numOrNull(uiPkg.maxBeds),
+      maxBranches: numOrNull(uiPkg.maxBranches),
+      storageLimitMb: numOrNull(uiPkg.storageLimitMb),
+      emailsPerMonth: numOrNull(uiPkg.emailsPerMonth),
+      smsPerBedPerMonth: numOrNull(uiPkg.smsPerBedPerMonth),
+      whatsappEnabled: (waPerBed ?? 0) > 0,
+      whatsappMessagesPerBed: waPerBed,
+      minimumMonthlyBillingAmount: isPaid ? numOrNull(uiPkg.minMonthlyBilling) : null,
+      // Flat plans: fixedPackagePricing is the whole monthly price and overrides per-bed pricing.
+      fixedPackagePricing: flat ? numOrNull(uiPkg.monthlyPrice) : null,
+      perBedPriceMonthly: isPaid && !flat ? numOrNull(uiPkg.perBedPriceMonthly) : null,
+      perBedPrice6Months: isPaid && !flat ? numOrNull(uiPkg.perBedPriceSixMonths) : null,
+      perBedPrice1Year: isPaid && !flat ? numOrNull(uiPkg.perBedPriceAnnual) : null,
+      modulesIncluded: (uiPkg.modules || []).filter(m => m.included).map(m => m.key)
     };
   }
 
@@ -856,7 +965,7 @@ export class SubscriptionService {
     return this.packagesSubject.value;
   }
 
-  getActiveSubscription(): ActiveSubscription {
+  getActiveSubscription(): ActiveSubscription | null {
     return this.activeSubscriptionSubject.value;
   }
 
@@ -889,45 +998,5 @@ export class SubscriptionService {
       months,
       whatsappQuota
     };
-  }
-
-  private savePackageLocal(pkg: SubscriptionPackage): void {
-    const current = [...this.packagesSubject.value];
-    const idx = current.findIndex(p => p.id === pkg.id || p.apiId === pkg.apiId);
-    if (idx >= 0) {
-      current[idx] = { ...pkg };
-    } else {
-      current.push({ ...pkg });
-    }
-    this.packagesSubject.next(current);
-  }
-
-  deletePackage(id: number | string): void {
-    this.packagesSubject.next(this.packagesSubject.value.filter(p => p.id !== id));
-  }
-
-  upgradePerBedSubscription(bedCapacity: number, term: BillingTerm, selectedPackageId?: string): Observable<{ success: boolean }> {
-    const cycle = term === 'annual' ? 'YEARLY' : term === 'six_months' ? 'SIX_MONTHS' : 'MONTHLY';
-    const pkgId = selectedPackageId || (this.packagesSubject.value[0]?.apiId || '66f1default');
-
-    return this.assignSubscriptionToApi(pkgId, cycle).pipe(
-      map(res => ({ success: res.success }))
-    );
-  }
-
-  purchaseExtraWhatsappPack(pack: ExtraWhatsappPack): Observable<{ success: boolean }> {
-    const currentSub = { ...this.activeSubscriptionSubject.value };
-    const packs = [...(currentSub.extraWhatsappPacks || []), pack];
-    const extraSum = packs.reduce((sum, p) => sum + p.messages, 0);
-
-    currentSub.extraWhatsappPacks = packs;
-    currentSub.totalWhatsappQuota = currentSub.includedWhatsappMessages + extraSum;
-
-    this.activeSubscriptionSubject.next(currentSub);
-    return of({ success: true }).pipe(delay(600));
-  }
-
-  upgradeSubscription(packageId: number | string, billingCycle: 'monthly' | 'annual'): Observable<{ success: boolean }> {
-    return this.upgradePerBedSubscription(100, billingCycle === 'annual' ? 'annual' : 'monthly', String(packageId));
   }
 }

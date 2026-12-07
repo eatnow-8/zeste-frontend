@@ -1,0 +1,119 @@
+/* Mobile card styles copied from inventory-warehouse. */
+.mobile-card {
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  width: 100%;
+}
+
+.mobile-card-header {
+  margin-bottom: 12px;
+}
+
+.mobile-card-body {
+  border-top: 1px dashed var(--card-border);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.mobile-card-footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.info-banner {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: var(--status-occupied-bg, var(--card-background));
+  color: var(--text-color);
+  font-size: 13px;
+  line-height: 1.5;
+
+  .bi { color: var(--brand-primary); font-size: 16px; }
+}
+
+.date-range input[type='date'] {
+  width: 150px;
+  background: var(--card-background);
+  color: var(--text-color);
+  border-color: var(--card-border);
+}
+
+.channel-chips {
+  .channel-chip {
+    border: 1px solid var(--card-border);
+    background: var(--card-background);
+    color: var(--text-color);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    cursor: pointer;
+
+    &.active {
+      border-color: var(--brand-primary);
+      color: var(--brand-primary);
+      font-weight: 600;
+    }
+  }
+}
+
+.delivery-table {
+  th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--card-background);
+    border-bottom: 1px solid var(--card-border);
+    white-space: nowrap;
+  }
+
+  td {
+    vertical-align: middle;
+    color: var(--text-color);
+    background: var(--card-background);
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .detail-row td {
+    background: var(--input-background, var(--card-background));
+  }
+}
+
+.delivery-details {
+  padding: 8px 4px;
+
+  .preview-text {
+    white-space: pre-wrap;
+    max-height: 200px;
+    overflow: auto;
+    margin: 4px 0 0;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid var(--card-border);
+    font-size: 12px;
+    color: var(--text-color);
+  }
+}
+
+.mono {
+  font-family: SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  word-break: break-all;
+}
+
+@media (max-width: 768px) {
+  .date-range {
+    width: 100%;
+
+    input[type='date'] { flex: 1; width: auto; }
+  }
+}

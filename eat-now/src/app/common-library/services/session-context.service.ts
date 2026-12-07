@@ -1,6 +1,6 @@
 import { Injectable, signal, computed, effect } from '@angular/core';
 import { TokenService } from './token.service';
-import { UserSession, DecodedToken } from '../../auth/models/auth.models';
+import { UserSession, DecodedToken, branchIdFromToken } from '../../auth/models/auth.models';
 
 /**
  * Session Context Service
@@ -71,7 +71,7 @@ export class SessionContextService {
             token: token,
             roles: payload.roles,
             clientId: payload.clientId,
-            childId: payload.childId,
+            childId: branchIdFromToken(payload),
             issuedAt: new Date(payload.iat * 1000),
             expiresAt: new Date(payload.exp * 1000),
             forcePasswordChange: this.tokenService.isForcePasswordChange()

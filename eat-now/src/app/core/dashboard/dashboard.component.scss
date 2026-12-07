@@ -1004,3 +1004,55 @@
     .card-value { font-size: 22px !important; }
   }
 }
+// ==========================================
+// REVENUE TARGETS CARD
+// ==========================================
+.targets-card {
+  .mat-mdc-card-header.header-with-action {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    .header-text {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  .target-progress-cell {
+    min-width: 140px;
+    white-space: nowrap;
+  }
+
+  .target-progress {
+    display: inline-block;
+    vertical-align: middle;
+    width: 90px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--oh-gray-200);
+    overflow: hidden;
+    margin-right: 8px;
+  }
+
+  .target-progress-fill {
+    display: block;
+    height: 100%;
+    background: var(--oh-accent);
+
+    &.met {
+      background: var(--status-success-color);
+    }
+  }
+
+  .target-progress-label {
+    font-size: 12px;
+
+    &.met {
+      color: var(--status-success-color);
+    }
+  }
+}

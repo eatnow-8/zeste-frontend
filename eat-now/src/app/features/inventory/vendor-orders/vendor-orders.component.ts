@@ -32,6 +32,8 @@ export class VendorOrdersComponent implements OnInit {
   dialogRemarks = '';
   dialogAmount: number | null = null;
   dialogNarration = '';
+  /** Partial-delivery offer: quantity the vendor can supply per line (sent as items[].receivedQty). */
+  partialItems: { itemId: string; itemName?: string; orderedQty: number; receivedQty: number }[] = [];
   isSubmitting = false;
 
   private searchSubject = new Subject<string>();
@@ -124,6 +126,14 @@ export class VendorOrdersComponent implements OnInit {
     this.dialogRemarks = '';
     this.dialogAmount = order.amount || null;
     this.dialogNarration = order.narration || '';
+    this.partialItems = type === 'partial'
+      ? (order.items || []).map((i: any) => ({
+          itemId: i.itemId,
+          itemName: i.itemName,
+          orderedQty: i.orderedQty || 0,
+          receivedQty: i.orderedQty || 0
+        }))
+      : [];
     this.isSubmitting = false;
     this.cdr.markForCheck();
   }
@@ -134,6 +144,7 @@ export class VendorOrdersComponent implements OnInit {
     this.dialogRemarks = '';
     this.dialogAmount = null;
     this.dialogNarration = '';
+    this.partialItems = [];
     this.isSubmitting = false;
     this.cdr.markForCheck();
   }
@@ -141,10 +152,17 @@ export class VendorOrdersComponent implements OnInit {
   confirmAction(): void {
     if (!this.selectedOrder || !this.activeDialog) return;
 
+    // A partial-delivery offer is not a vendor-update status: the backend only accepts it through
+    // purchase-order/request-partial-fulfillment (PO -> PARTIAL_ACCEPTANCE_REQUESTED, staff then approve).
+    if (this.activeDialog === 'partial') {
+      this.submitPartialOffer();
+      return;
+    }
+
+    // vendor-update accepts only APPROVED, SHIPPED or REJECTED (PurchaseOrderServiceImpl.vendorMayMove).
     const statusMap: Record<string, string> = {
       accept: 'APPROVED',
       reject: 'REJECTED',
-      partial: 'PARTIALLY_ACCEPTED',
       shipped: 'SHIPPED'
     };
 
@@ -156,11 +174,13 @@ export class VendorOrdersComponent implements OnInit {
 
     const payload: any = {
       id: this.selectedOrder.id,
-      amount: Number(this.dialogAmount || 0),
-      narration: this.dialogNarration.trim() || this.dialogRemarks.trim()
+      status,
+      remarks: this.dialogRemarks.trim(),
+      narration: this.dialogNarration.trim()
     };
-    if (status) {
-      payload.status = status;
+    // amount is stored as the vendor's quote (vendorQuotedAmount); only send a real figure.
+    if (this.dialogAmount && Number(this.dialogAmount) > 0) {
+      payload.amount = Number(this.dialogAmount);
     }
 
     this.inventoryService.vendorUpdateOrder(payload).subscribe({
@@ -170,14 +190,51 @@ export class VendorOrdersComponent implements OnInit {
           this.closeDialog();
           this.loadOrders();
         } else {
+          // The global interceptor already shows the backend message for success:false.
           this.isSubmitting = false;
-          this.apiService.openSnackBar(res?.message || 'Failed to update order.', 'ERROR');
           this.cdr.markForCheck();
         }
       },
       error: () => {
         this.isSubmitting = false;
-        this.apiService.openSnackBar('Failed to update order. Please try again.', 'ERROR');
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private submitPartialOffer(): void {
+    const bad = this.partialItems.find(i =>
+      i.receivedQty == null || Number(i.receivedQty) < 0 || Number(i.receivedQty) > i.orderedQty);
+    if (bad) {
+      this.apiService.openSnackBar(`Quantity for ${bad.itemName || bad.itemId} must be between 0 and ${bad.orderedQty}.`, 'WARN');
+      return;
+    }
+    if (this.partialItems.length === 0 || this.partialItems.every(i => Number(i.receivedQty) === 0)) {
+      this.apiService.openSnackBar('Enter the quantity you can supply for at least one item.', 'WARN');
+      return;
+    }
+
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
+    const payload = {
+      id: this.selectedOrder.id,
+      remarks: this.dialogRemarks.trim(),
+      items: this.partialItems.map(i => ({ itemId: i.itemId, receivedQty: Number(i.receivedQty) }))
+    };
+    this.inventoryService.requestPartialFulfillment(payload).subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          this.apiService.openSnackBar(res.message || 'Partial delivery offer sent.', 'SUCCESS');
+          this.closeDialog();
+          this.loadOrders();
+        } else {
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {
+        this.isSubmitting = false;
         this.cdr.markForCheck();
       }
     });
@@ -200,6 +257,7 @@ export class VendorOrdersComponent implements OnInit {
       case 'SHIPPED':            return 'status-available';
       case 'RECEIVED':           return 'status-available';
       case 'PARTIALLY_ACCEPTED': return 'status-pending';
+      case 'PARTIAL_ACCEPTANCE_REQUESTED': return 'status-pending';
       case 'REJECTED':           return 'status-maintenance';
       case 'CANCELLED':          return 'status-maintenance';
       default:                   return 'status-occupied';
@@ -220,7 +278,7 @@ export class VendorOrdersComponent implements OnInit {
     const map: Record<string, string> = {
       accept:  `You are about to accept Purchase Order ${po}. This confirms you will fulfill this order and notify the inventory team.`,
       reject:  `You are about to reject Purchase Order ${po}. This will cancel the order and notify the inventory team.`,
-      partial: `You are about to mark Purchase Order ${po} as partially fulfilled. Please specify what was delivered.`,
+      partial: `Offer a partial delivery for Purchase Order ${po}. Enter the quantity you can supply for each item; the hostel will approve or reject the offer.`,
       shipped: `You are about to mark Purchase Order ${po} as Shipped. Please confirm all items have been dispatched.`
     };
     return this.activeDialog ? (map[this.activeDialog] ?? '') : '';

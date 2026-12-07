@@ -129,8 +129,14 @@
                   {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No category records found.' }}
                 </p>
                 <p class="no-records-subtitle">
-                  {{ (selectedStatusFilter !== 'All' || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Organize your inventory by creating initial categories.' }}
+                  {{ (selectedStatusFilter !== 'All' || searchText) ? 'Try adjusting your filters or search text to find what you are looking for.' : 'Start with the ready-made hostel categories (kitchen, housekeeping, toiletries...) or create your own.' }}
                 </p>
+                <button *ngIf="showSeedDefaults" type="button" class="btn btn-primary btn-sm px-4 d-inline-flex align-items-center gap-2"
+                  (click)="onSeedDefaults()" [disabled]="isSeeding">
+                  <span *ngIf="isSeeding" class="spinner-border spinner-border-sm" role="status"></span>
+                  <i *ngIf="!isSeeding" class="bi bi-magic"></i>
+                  {{ isSeeding ? 'Setting up...' : 'Set up hostel categories' }}
+                </button>
               </div>
             </td>
           </tr>
@@ -184,6 +190,12 @@
           {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No categories found.' }}
         </p>
         <p class="no-records-subtitle" *ngIf="selectedStatusFilter !== 'All' || searchText">Try adjusting your filters or search text to find what you are looking for.</p>
+        <button *ngIf="showSeedDefaults" type="button" class="btn btn-primary btn-sm px-4 d-inline-flex align-items-center gap-2"
+          (click)="onSeedDefaults()" [disabled]="isSeeding">
+          <span *ngIf="isSeeding" class="spinner-border spinner-border-sm" role="status"></span>
+          <i *ngIf="!isSeeding" class="bi bi-magic"></i>
+          {{ isSeeding ? 'Setting up...' : 'Set up hostel categories' }}
+        </button>
       </div>
     </div>
 

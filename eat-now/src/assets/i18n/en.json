@@ -56,7 +56,6 @@
         "PARTIAL_ORDERS": "Partial Orders",
         "LEFTOVER_ORDERS": "Leftover Orders",
         "STOCK_MOVEMENT": "Stock Movement",
-        "REPORTS": "Reports",
         "SUBSCRIPTION": "Subscription",
         "PLANS": "Plans",
         "MY_SUBSCRIPTION": "My Subscription",
@@ -78,7 +77,12 @@
         "HOSTEL_DETAILS": "Hostel Details",
         "VENDOR_DASHBOARD": "Dashboard",
         "VENDOR_MY_ORDERS": "My Orders",
-        "VENDOR_PARTIAL_ORDERS": "Partial Orders"
+        "VENDOR_PARTIAL_ORDERS": "Partial Orders",
+        "ROOM_ASSETS": "Room Assets",
+        "STOCK_BATCHES": "Stock Batches",
+        "PLATFORM_SUBSCRIPTIONS": "Platform Subscriptions",
+        "WEBHOOKS": "Webhooks",
+        "DELIVERY_LOG": "Delivery Log"
     },
     "PRODUCT_CONFIG": {
         "TITLE": "Product",

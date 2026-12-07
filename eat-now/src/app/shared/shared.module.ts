@@ -12,6 +12,7 @@ import { CleanBreadcrumbPipe } from './breadcrumb/clean-breadcrumb.pipe';
 import { MaskPipe } from './pipes/mask.pipe';
 import { MaskInputDirective } from './pipes/mask-input.directive';
 import { InrPipe } from './pipes/inr.pipe';
+import { GlobalSearchComponent } from './global-search/global-search.component';
 
 
 @NgModule({
@@ -31,7 +32,8 @@ import { InrPipe } from './pipes/inr.pipe';
     MaskPipe,
     MaskInputDirective,
     InrPipe,
-    EnCommonTableComponent
+    EnCommonTableComponent,
+    GlobalSearchComponent
   ],
   exports: [
     SidenavComponent,

@@ -5,7 +5,9 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { UamService } from '../../uam/services/uam.service';
 import { LoginService } from '../../auth/login.service';
 import { ApiService } from '../../common-library/services/api.service';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { FileService } from '../../shared/services/file.service';
+import { ChangePasswordResponse } from '../../auth/models/auth.models';
 
 describe('UserProfileComponent', () => {
   let component: UserProfileComponent;
@@ -14,16 +16,18 @@ describe('UserProfileComponent', () => {
   let apiServiceSpy: jasmine.SpyObj<ApiService>;
 
   beforeEach(async () => {
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getUsername', 'changePassword']);
+    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getUsername', 'getUserSession', 'changePassword', 'logout']);
+    loginServiceSpy.getUserSession.and.returnValue(null);
     apiServiceSpy = jasmine.createSpyObj('ApiService', ['openSnackBar']);
-    loginServiceSpy.changePassword.and.returnValue(of({ success: true, message: 'Updated' }));
+    loginServiceSpy.changePassword.and.returnValue(of({ success: true, message: 'Updated', status: 200, data: null } as ChangePasswordResponse));
 
     await TestBed.configureTestingModule({
       imports: [UserProfileComponent, ReactiveFormsModule, NoopAnimationsModule],
       providers: [
         { provide: UamService, useValue: jasmine.createSpyObj('UamService', ['inquiryUser']) },
         { provide: LoginService, useValue: loginServiceSpy },
-        { provide: ApiService, useValue: apiServiceSpy }
+        { provide: ApiService, useValue: apiServiceSpy },
+        { provide: FileService, useValue: jasmine.createSpyObj('FileService', ['uploadFiles', 'downloadFile']) }
       ]
     }).compileComponents();
 
@@ -51,7 +55,8 @@ describe('UserProfileComponent', () => {
     expect(component.profileForm.contains('name')).toBeTrue();
     expect(component.profileForm.contains('email')).toBeTrue();
     expect(component.profileForm.contains('mobile')).toBeTrue();
-    expect(component.profileForm.contains('role')).toBeTrue();
+    // role is a disabled (read-only) control: present, but excluded by contains()
+    expect(component.profileForm.get('role')?.disabled).toBeTrue();
   });
 
   it('should initialize passwordForm with required controls', () => {
@@ -65,9 +70,11 @@ describe('UserProfileComponent', () => {
     expect(component.profileForm.get('name')?.hasError('required')).toBeTrue();
   });
 
-  it('should validate email format in profileForm', () => {
-    component.profileForm.get('email')?.setValue('invalid-email');
-    expect(component.profileForm.get('email')?.hasError('email')).toBeTrue();
+  it('should require email in profileForm (email is the username, not format-validated)', () => {
+    component.profileForm.get('email')?.setValue('');
+    expect(component.profileForm.get('email')?.hasError('required')).toBeTrue();
+    component.profileForm.get('email')?.setValue('admin');
+    expect(component.profileForm.get('email')?.valid).toBeTrue();
   });
 
   it('should toggle hideCurrent password visibility', () => {
@@ -104,5 +111,28 @@ describe('UserProfileComponent', () => {
     });
     component.onChangePassword();
     expect(loginServiceSpy.changePassword).toHaveBeenCalledWith('OldPass1', 'NewPass12');
+  });
+
+  it('should show success and log out after a successful password change', () => {
+    component.passwordForm.setValue({ currentPassword: 'OldPass1', newPassword: 'NewPass12', confirmPassword: 'NewPass12' });
+    component.onChangePassword();
+    expect(apiServiceSpy.openSnackBar).toHaveBeenCalledWith('Password updated successfully. Logging out...', 'SUCCESS');
+    expect(loginServiceSpy.logout).toHaveBeenCalled();
+  });
+
+  it('should show the server message when password change is not successful', () => {
+    loginServiceSpy.changePassword.and.returnValue(of({ success: false, message: 'Wrong password', status: 400, data: null } as ChangePasswordResponse));
+    component.passwordForm.setValue({ currentPassword: 'OldPass1', newPassword: 'NewPass12', confirmPassword: 'NewPass12' });
+    component.onChangePassword();
+    expect(apiServiceSpy.openSnackBar).toHaveBeenCalledWith('Wrong password', 'ERROR');
+    expect(loginServiceSpy.logout).not.toHaveBeenCalled();
+  });
+
+  it('should show the error message when password change fails', () => {
+    loginServiceSpy.changePassword.and.returnValue(throwError(() => new Error('Invalid current password.')));
+    component.passwordForm.setValue({ currentPassword: 'OldPass1', newPassword: 'NewPass12', confirmPassword: 'NewPass12' });
+    component.onChangePassword();
+    expect(apiServiceSpy.openSnackBar).toHaveBeenCalledWith('Invalid current password.', 'ERROR');
+    expect(component.isLoading).toBeFalse();
   });
 });

@@ -34,6 +34,16 @@ const routes: Routes = [
     { path: 'partial-orders', component: InventoryPartialOrdersComponent, data: { breadcrumb: 'Partial Orders' } },
     { path: 'leftover-orders', component: InventoryLeftoverOrdersComponent, data: { breadcrumb: 'Leftover Orders' } },
     { path: 'vendor-mapping', component: InventoryVendorMappingComponent, data: { breadcrumb: 'Vendor Mapping' } },
+    {
+        path: 'room-assets',
+        loadComponent: () => import('./room-assets/room-assets.component').then(m => m.RoomAssetsComponent),
+        data: { breadcrumb: 'Room Assets' }
+    },
+    {
+        path: 'batches',
+        loadComponent: () => import('./inventory-batches/inventory-batches.component').then(m => m.InventoryBatchesComponent),
+        data: { breadcrumb: 'Stock Batches' }
+    },
     { path: 'reports', component: InventoryReportsComponent, data: { breadcrumb: 'Reports' } },
     { path: 'settings', component: InventorySettingsComponent, data: { breadcrumb: 'Settings' } },
     { path: 'vendor-dashboard', component: VendorDashboardComponent, data: { breadcrumb: 'Vendor Dashboard' } },

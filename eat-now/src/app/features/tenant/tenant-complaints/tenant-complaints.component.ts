@@ -211,19 +211,8 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
         next: (res) => {
           if (res.success) {
             alert('Complaint submitted successfully!');
-            
-            // Trigger WebSocket Notifications for Assigned Admins/Owners
-            if (res.data && res.data.assignedUsernames) {
-              res.data.assignedUsernames.forEach((receiver: string) => {
-                this.notificationService.sendManualNotification({
-                  clientId: res.data.clientId,
-                  receiverId: receiver.toLowerCase(), // Normalize back to lowercase as backend logs show it
-                  title: 'New Complaint Raised',
-                  message: `New complaint #${res.data.complaintNumber} raised by ${res.data.raisedByUsername} for room ${res.data.roomNumber}`,
-                  type: 'info'
-                }).subscribe();
-              });
-            }
+            // Owners/staff are notified by the backend (ComplaintServiceImpl.notifyCreated);
+            // tenants may not call /communication/notify (no ANNOUNCEMENTS:CREATE).
 
             this.loadMyComplaints();
             this.showComplaintsList();

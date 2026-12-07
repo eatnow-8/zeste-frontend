@@ -96,36 +96,4 @@ describe('InventoryUnitsComponent', () => {
     component.prevPage();
     expect(component.currentPage).toBe(1);
   });
-
-  it('should open dialog to add new unit', () => {
-    const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['afterClosed']);
-    dialogRefSpy.afterClosed.and.returnValue(of({ name: 'Liters', shortName: 'L', isActive: true }));
-    dialogSpy.open.and.returnValue(dialogRefSpy);
-
-    component.onAddNewUnit();
-
-    expect(dialogSpy.open).toHaveBeenCalled();
-    expect(component.filteredUnits.some(u => u.name === 'Liters')).toBeTrue();
-  });
-
-  it('should open dialog to edit unit', () => {
-    const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['afterClosed']);
-    const updatedUnit = { ...mockUnits[0], name: 'Kilo' };
-    dialogRefSpy.afterClosed.and.returnValue(of(updatedUnit));
-    dialogSpy.open.and.returnValue(dialogRefSpy);
-
-    component.onEditUnit(mockUnits[0]);
-
-    expect(dialogSpy.open).toHaveBeenCalled();
-    expect(component.filteredUnits[0].name).toBe('Kilo');
-  });
-
-  it('should delete unit after confirmation', () => {
-    confirmSpy.confirmDelete.and.returnValue(of(true));
-    
-    component.onDeleteUnit(mockUnits[0]);
-
-    expect(confirmSpy.confirmDelete).toHaveBeenCalledWith('Kilograms');
-    expect((component as any).allUnits.length).toBe(2);
-  });
 });

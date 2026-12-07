@@ -493,3 +493,120 @@
     }
   }
 }
+
+/* ── My plan: status notices + usage meters ───────────────────────── */
+.plan-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  border: 1px solid transparent;
+
+  i {
+    font-size: 1rem;
+    margin-top: 1px;
+  }
+
+  &.notice-danger {
+    background: var(--status-error-bg);
+    border-color: var(--status-error-color);
+    color: var(--text-color);
+    i { color: var(--status-error-color); }
+  }
+
+  &.notice-warn {
+    background: var(--status-warning-bg);
+    border-color: var(--status-warning-color);
+    color: var(--text-color);
+    i { color: var(--status-warning-color); }
+  }
+
+  &.notice-info {
+    background: var(--status-info-bg);
+    border-color: var(--card-border);
+    color: var(--text-color);
+    i { color: var(--status-info-color); }
+  }
+}
+
+.usage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.usage-meter {
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: var(--card-background);
+
+  .meter-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: var(--text-color);
+  }
+
+  .meter-value {
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .meter-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--input-background);
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--status-success-color);
+    transition: width 0.3s ease;
+  }
+
+  .meter-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    color: var(--text-muted);
+  }
+
+  .meter-flag {
+    font-weight: 600;
+  }
+
+  &.level-warn {
+    border-color: var(--status-warning-color);
+    .meter-fill { background: var(--status-warning-color); }
+    .meter-flag { color: var(--status-warning-color); }
+  }
+
+  &.level-danger {
+    border-color: var(--status-error-color);
+    .meter-fill { background: var(--status-error-color); }
+    .meter-flag { color: var(--status-error-color); }
+  }
+}
+
+.modules-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.module-chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--bg-page);
+  color: var(--text-secondary);
+}

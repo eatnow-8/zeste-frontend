@@ -15,43 +15,50 @@ const routes: Routes = [
         path: 'fee-ledger',
         component: FeeLedgerComponent,
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'], breadcrumb: 'Fee Ledger' }
+        data: { roles: ['CEO'], permissions: ['BILLING'], breadcrumb: 'Fee Ledger' }
     },
     {
         path: 'payments',
         component: PaymentManagementComponent,
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'], breadcrumb: 'Payments' }
+        data: { roles: ['CEO'], permissions: ['BILLING'], breadcrumb: 'Payments' }
     },
     {
         path: 'expenses',
         component: ExpensesManagementComponent,
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'], breadcrumb: 'Expenses' }
+        data: { roles: ['CEO'], permissions: ['BILLING'], breadcrumb: 'Expenses' }
     },
     {
         path: 'subscription-packages',
         component: SubscriptionPackagesComponent,
         canActivate: [roleGuard],
-        data: { roles: ['CEO'], breadcrumb: 'Packages' }
+        data: { roles: ['CEO'], permissions: ['SUBSCRIPTION:MANAGE'], breadcrumb: 'Packages' }
     },
     {
         path: 'subscription-billing-history',
         component: SubscriptionBillingHistoryComponent,
         canActivate: [roleGuard],
-        data: { roles: ['CEO', 'ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'], breadcrumb: 'Billing History' }
+        data: { permissions: ['SUBSCRIPTION:VIEW', 'SUBSCRIPTION:PAY'], breadcrumb: 'Billing History' }
     },
     {
         path: 'subscription-packages-modal',
         component: SubscriptionPackagesModalComponent,
         canActivate: [roleGuard],
-        data: { roles: ['CEO'], breadcrumb: 'Package Details' }
+        data: { roles: ['CEO'], permissions: ['SUBSCRIPTION:MANAGE'], breadcrumb: 'Package Details' }
     },
     {
         path: 'subscription-upgrade',
         component: SubscriptionUpgradeComponent,
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'], breadcrumb: 'Upgrade Plan' }
+        data: { permissions: ['SUBSCRIPTION:VIEW', 'SUBSCRIPTION:PAY'], breadcrumb: 'My plan' }
+    },
+    {
+        path: 'platform-subscriptions',
+        loadComponent: () => import('./platform-subscriptions/platform-subscriptions.component')
+            .then(m => m.PlatformSubscriptionsComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['CEO'], permissions: ['SUBSCRIPTION:MANAGE'], breadcrumb: 'Platform subscriptions' }
     },
     { path: '', redirectTo: 'payments', pathMatch: 'full' }
 ];

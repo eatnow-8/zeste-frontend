@@ -26,7 +26,8 @@
     "e2e:ui": "playwright test --ui",
     "e2e:report": "playwright show-report",
     "generate:api": "openapi-generator-cli generate -c openapi-generator.json",
-    "generate:api:check": "openapi-generator-cli version-manager list"
+    "generate:api:check": "openapi-generator-cli version-manager list",
+    "start:local": "ng serve --configuration=local"
   },
   "lint-staged": {
     "src/**/*.{ts,html}": [

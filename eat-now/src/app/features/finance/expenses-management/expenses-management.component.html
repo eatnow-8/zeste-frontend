@@ -27,7 +27,7 @@
         <div class="search-input-wrapper flex-grow-1">
           <i class="bi bi-search search-icon text-muted"></i>
           <input type="text" class="custom-search-input f-14-r"
-            placeholder="Search expenses by title, category or vendor..."
+            placeholder="Search expenses by description..."
             [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)" (keyup.enter)="onSearch()">
           <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
             <i class="bi bi-x-circle-fill"></i>
@@ -76,9 +76,9 @@
 
           <!-- Title Column -->
           <ng-container matColumnDef="title">
-            <th mat-header-cell *matHeaderCellDef>Title</th>
+            <th mat-header-cell *matHeaderCellDef>Description</th>
             <td mat-cell *matCellDef="let expense" class="f-14-m">
-              <span class="text-truncate-cell" [title]="expense.title">{{ expense.title }}</span>
+              <span class="text-truncate-cell" [title]="expense.narration || ''">{{ expense.narration || '-' }}</span>
             </td>
           </ng-container>
 
@@ -86,7 +86,7 @@
           <ng-container matColumnDef="category">
             <th mat-header-cell *matHeaderCellDef>Category</th>
             <td mat-cell *matCellDef="let expense" class="f-14-r">
-              {{ getCategoryLabel(expense.category) }}
+              {{ getCategoryLabel(expense.category) }}<span *ngIf="expense.customCategory" class="text-muted"> ({{ expense.customCategory }})</span>
             </td>
           </ng-container>
 
@@ -102,7 +102,7 @@
           <ng-container matColumnDef="date">
             <th mat-header-cell *matHeaderCellDef>Date</th>
             <td mat-cell *matCellDef="let expense" class="f-14-r">
-              {{ expense.date | date: 'MMM d, y' }}
+              {{ expense.transactionDate | date: 'MMM d, y' }}
             </td>
           </ng-container>
 
@@ -110,7 +110,7 @@
           <ng-container matColumnDef="paymentMethod">
             <th mat-header-cell *matHeaderCellDef>Payment Method</th>
             <td mat-cell *matCellDef="let expense" class="f-14-r">
-              {{ getPaymentMethodLabel(expense.paymentMethod) }}
+              {{ getPaymentMethodLabel(expense.paymentMode || '') }}
             </td>
           </ng-container>
 
@@ -130,10 +130,6 @@
                 <button class="table-action-btn edit-btn"
                   (click)="onEditExpense(expense); $event.stopPropagation()">
                   <i class="bi bi-pencil-square"></i>
-                </button>
-                <button class="table-action-btn delete-btn"
-                  (click)="onDeleteExpense(expense.id); $event.stopPropagation()">
-                  <i class="bi bi-trash"></i>
                 </button>
               </div>
             </td>
@@ -174,22 +170,22 @@
     <div class="mobile-cards" *ngIf="!loading">
       <div *ngFor="let expense of expenses" class="mobile-card">
         <div class="mobile-card-header d-flex justify-content-between align-items-start">
-          <div class="expense-title f-16-m fw-semibold">{{ expense.title }}</div>
+          <div class="expense-title f-16-m fw-semibold">{{ expense.narration || '-' }}</div>
           <div class="expense-amount f-14-m fw-semibold">{{ expense.amount | inr }}</div>
         </div>
 
         <div class="mobile-card-body">
           <p class="f-14-r info-row">
             <span class="info-label"><strong>Category:</strong></span>
-            <span class="info-value">{{ getCategoryLabel(expense.category) }}</span>
+            <span class="info-value">{{ getCategoryLabel(expense.category) }}<span *ngIf="expense.customCategory" class="text-muted"> ({{ expense.customCategory }})</span></span>
           </p>
           <p class="f-14-r info-row">
             <span class="info-label"><strong>Date:</strong></span>
-            <span class="info-value">{{ expense.date | date: 'MMM d, y' }}</span>
+            <span class="info-value">{{ expense.transactionDate | date: 'MMM d, y' }}</span>
           </p>
           <p class="f-14-r info-row">
             <span class="info-label"><strong>Payment Method:</strong></span>
-            <span class="info-value">{{ getPaymentMethodLabel(expense.paymentMethod) }}</span>
+            <span class="info-value">{{ getPaymentMethodLabel(expense.paymentMode || '') }}</span>
           </p>
           <p class="f-14-r info-row">
             <span class="info-label"><strong>Vendor / Party:</strong></span>
@@ -200,9 +196,6 @@
         <div class="mobile-card-footer d-flex justify-content-end gap-3">
           <button type="button" class="icon-btn" (click)="onEditExpense(expense)">
             <i class="bi bi-pencil-square"></i>
-          </button>
-          <button type="button" class="icon-btn" (click)="onDeleteExpense(expense.id)">
-            <i class="bi bi-trash text-danger"></i>
           </button>
         </div>
       </div>

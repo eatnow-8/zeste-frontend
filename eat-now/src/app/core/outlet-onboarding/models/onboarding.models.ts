@@ -128,26 +128,19 @@ export interface ApiBaseResponse<T> {
 
 /**
  * Client Onboarding Update Request
+ * zestecore looks the record up by `id` and only applies ownerFullName, ownerPhone,
+ * hostelName, city, state and pincode (ClientOnboardingServiceImpl.update). Owner email
+ * cannot change; every other field is ignored, so it is not sent.
  */
 export interface ClientOnboardingUpdateRequest {
     requestObject: {
-        clientId: string;
-        hostelName: string;
-        hostelType: HostelType;
-        ownerFullName: string;
-        ownerEmail: string;
-        ownerPhone: string;
-        aadharNumber?: string;
-        panNumber?: string;
-        addressLine1: string;
-        addressLine2?: string;
-        city: string;
-        state: string;
-        pincode: string;
-        propertyOwnership: PropertyOwnership;
-        foodLicenseFssai?: string;
-        hostelPhotos?: string[];
-        termsAndConditionsAccepted: boolean;
+        id: string;
+        ownerFullName?: string;
+        ownerPhone?: string;
+        hostelName?: string;
+        city?: string;
+        state?: string;
+        pincode?: string;
     };
 }
 
@@ -157,8 +150,7 @@ export interface ClientOnboardingUpdateRequest {
  */
 export interface ClientOnboardingInquiryRequest {
     requestObject: {
-        id?: string;
-        clientId?: string;
+        id: string;
     };
 }
 

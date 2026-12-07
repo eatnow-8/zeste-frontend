@@ -112,6 +112,9 @@
 
         <div class="desktop-view">
             <div class="table-container mat-elevation-z0">
+                <div *ngIf="isLoading" class="text-center py-4 text-muted">
+                    <span class="spinner-border spinner-border-sm me-2"></span> Loading invoices…
+                </div>
                 <table mat-table [dataSource]="paginatedRecords" matSort class="mat-mdc-table">
                     <!-- Date Column -->
                     <ng-container matColumnDef="date">
@@ -131,8 +134,7 @@
                         <td mat-cell *matCellDef="let row">
                             <div class="d-flex flex-column py-2">
                                 <span class="f-14-m">{{ row.planName }}</span>
-                                <span class="f-11-r-07">{{ row.periodFrom | date: 'MMM d' }} - {{ row.periodTo | date:
-                                    'MMM d, y' }}</span>
+                                <span class="f-11-r-07" *ngIf="row.periodFrom">Starts {{ row.periodFrom | date: 'MMM d, y' }}</span>
                             </div>
                         </td>
                     </ng-container>
@@ -140,7 +142,10 @@
                     <!-- Amount Column -->
                     <ng-container matColumnDef="amount">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header> Amount </th>
-                        <td mat-cell *matCellDef="let row" class="f-14-b"> {{ row.amount | inr }} </td>
+                        <td mat-cell *matCellDef="let row" class="f-14-b">
+                            {{ row.amount | inr }}
+                            <div class="f-11-r-07" *ngIf="row.gstAmount">incl. GST {{ row.gstAmount | inr }}</div>
+                        </td>
                     </ng-container>
 
                     <!-- Status Column -->
@@ -168,7 +173,7 @@
                                 <button class="table-action-btn view-btn" (click)="viewInvoice(row)">
                                     <i class="bi bi-eye"></i>
                                 </button>
-                                <button class="table-action-btn view-btn" (click)="downloadInvoice(row)">
+                                <button class="table-action-btn view-btn" [disabled]="downloadingId === row.id" (click)="downloadInvoice(row)">
                                     <i class="bi bi-download"></i>
                                 </button>
                             </div>
@@ -181,6 +186,10 @@
                         *matRowDef="let row; columns: ['date', 'invoice', 'plan', 'amount', 'status', 'method', 'actions']"
                         class="tenant-data-row"></tr>
                 </table>
+                <div *ngIf="!isLoading && paginatedRecords.length === 0" class="text-center py-4 text-muted border-top">
+                    <i class="bi bi-inbox fs-3 d-block mb-1"></i>
+                    No invoices yet.
+                </div>
             </div>
         </div>
 

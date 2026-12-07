@@ -92,6 +92,8 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
   saving = false;
   isEmailVerified = false;
+  /** Mongo record id of the loaded onboarding (zestecore /onboarding/update looks up by id). */
+  private onboardingRecordId: string | null = null;
   verifyingEmail = false;
   hostelPhotos: PhotoUpload[] = [];
   fssaiDocument: File | null = null;
@@ -147,7 +149,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       if (!this.isStepValid(this.activeStep)) {
         this.markCurrentFormAsTouched();
         let errorMsg = 'Please fill all required fields in the current step first.';
-        if (this.activeStep === 1 && !this.isEmailVerified && !this.isSuperAdmin && !this.isViewOnly) {
+        if (this.activeStep === 1 && !this.isEmailVerified && !this.isRestrictedEdit && !this.isViewOnly) {
           errorMsg = 'Please verify your email address first.';
         }
         this.snackBar.open(errorMsg, 'Close', { duration: 3000 });
@@ -177,7 +179,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   }
 
   isStepValid(stepId: number): boolean {
-    if (this.isSuperAdmin || this.isViewOnly || (this.isCeo && this.isHostelDetailsMode)) return true;
+    if (this.isRestrictedEdit || this.isViewOnly) return true;
     if (stepId === 1) return this.ownerForm.valid && this.isEmailVerified;
     if (stepId === 2) return this.hostelForm.valid;
     if (stepId === 3) return this.licenseForm.valid;
@@ -251,7 +253,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       this.markCurrentFormAsTouched();
       let errorMsg = this.errorMessages.REQUIRED.DEFAULT + ' Please check all required fields.';
       
-      if (this.activeStep === 1 && !this.isEmailVerified && !this.isSuperAdmin && !this.isViewOnly) {
+      if (this.activeStep === 1 && !this.isEmailVerified && !this.isRestrictedEdit && !this.isViewOnly) {
         errorMsg = 'Please verify your email address first.';
       }
       
@@ -435,7 +437,15 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     return this.loginService.hasAnyRole(['SUPER_ADMIN']);
   }
 
-  get backRoute(): string {
+  /**
+   * Editing an existing hostel as SUPER_ADMIN (or as CEO from hostel details): core data is locked.
+   * Only applies in edit mode; creating a hostel/branch always goes through the full flow and OTP.
+   */
+  get isRestrictedEdit(): boolean {
+    return this.isEditMode && (this.isSuperAdmin || (this.isCeo && this.isHostelDetailsMode));
+  }
+
+    get backRoute(): string {
     const fromParam = this.route.snapshot.queryParams['from'];
     if (fromParam === 'branches' || fromParam === 'branches-management') {
       return '/core/branches-management';
@@ -450,7 +460,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   }
 
   private checkRoleRestrictions(): void {
-    if (this.isSuperAdmin || (this.isCeo && this.isHostelDetailsMode)) {
+    if (this.isRestrictedEdit) {
       this.ownerForm.disable({ emitEvent: false });
       this.hostelForm.disable({ emitEvent: false });
       this.licenseForm.disable({ emitEvent: false });
@@ -471,7 +481,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   private applyRestrictions(): void {
     if (this.isViewOnly) {
       this.disableAllForms();
-    } else if (this.isSuperAdmin || (this.isCeo && this.isHostelDetailsMode)) {
+    } else if (this.isRestrictedEdit) {
       this.ownerForm.disable({ emitEvent: false });
       this.hostelForm.disable({ emitEvent: false });
       this.licenseForm.disable({ emitEvent: false });
@@ -505,7 +515,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   }
 
   private fetchByClientIdFallback(id: string): void {
-    this.clientOnboardingService.inquiryOnboarding({ clientId: id }).subscribe({
+    this.clientOnboardingService.inquiryOnboardingByClientId(id).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.patchOnboardingData(res.data);
@@ -526,6 +536,8 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   }
 
   private patchOnboardingData(data: any): void {
+    // The update API needs the record id; the route param may be a clientId (fallback lookup).
+    this.onboardingRecordId = data?.id || null;
     // Owner Form
     this.ownerForm.patchValue({
       fullName: data.ownerFullName,
@@ -667,7 +679,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
    * Opens the acknowledgement dialog before checking the box
    */
   onTermsClick(event?: Event): void {
-    if (this.isSuperAdmin || this.isViewOnly || (this.isCeo && this.isHostelDetailsMode)) return;
+    if (this.isRestrictedEdit || this.isViewOnly) return;
 
     if (event) {
       event.preventDefault();
@@ -719,7 +731,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
   // Form Validation
   canSubmit(): boolean {
-    if (this.isSuperAdmin || (this.isCeo && this.isHostelDetailsMode)) return true;
+    if (this.isRestrictedEdit) return true;
     return this.ownerForm.valid &&
       this.isEmailVerified &&
       this.hostelForm.valid &&
@@ -794,7 +806,9 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (!this.isSuperAdmin && !this.isEmailVerified) {
+    // zestecore requires a verified EMAIL_VERIFY OTP for every create (including SUPER_ADMIN
+    // creating a branch). In edit mode the email is immutable and was verified at creation.
+    if (!this.isEditMode && !this.isEmailVerified) {
       this.snackBar.open('Please verify your email address before submitting.', 'Close', {
         duration: 4000,
         panelClass: ['warning-snackbar']
@@ -850,24 +864,16 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       // Submit or Update to API
       const request$ = this.isEditMode
         ? this.clientOnboardingService.updateOnboarding({
+            // zestecore looks the record up by `id` and only applies these six fields
+            // (ClientOnboardingServiceImpl.update); everything else would be ignored.
             requestObject: {
-              clientId: this.onboardingId!,
+              id: this.onboardingRecordId || this.onboardingId!,
               hostelName: this.hostelForm.get('hostelName')?.value,
-              hostelType: this.hostelForm.get('hostelType')?.value,
               city: this.hostelForm.get('city')?.value,
               state: this.hostelForm.get('state')?.value,
               pincode: this.hostelForm.get('pincode')?.value,
               ownerFullName: this.ownerForm.get('fullName')?.value,
-              ownerEmail: this.ownerForm.get('email')?.value,
-              ownerPhone: this.ownerForm.get('phone')?.value,
-              aadharNumber: this.ownerForm.get('aadharNumber')?.value?.replace(/\s/g, ''),
-              panNumber: this.ownerForm.get('panNumber')?.value?.toUpperCase(),
-              addressLine1: this.hostelForm.get('addressLine1')?.value,
-              addressLine2: this.hostelForm.get('addressLine2')?.value,
-              hostelPhotos: allPhotoUrls,
-              propertyOwnership: this.licenseForm.get('propertyType')?.value,
-              foodLicenseFssai: this.licenseForm.get('hasFoodLicense')?.value ? this.licenseForm.get('fssaiNumber')?.value : undefined,
-              termsAndConditionsAccepted: this.licenseForm.get('termsAccepted')?.value
+              ownerPhone: this.ownerForm.get('phone')?.value
             }
           })
         : this.clientOnboardingService.submitOnboarding(onboardingRequest);

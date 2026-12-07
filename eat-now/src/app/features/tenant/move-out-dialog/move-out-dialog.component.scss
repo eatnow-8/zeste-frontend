@@ -1,0 +1,127 @@
+.wizard-steps {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--card-border);
+  background: var(--card-background);
+  flex-shrink: 0;
+
+  li {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted, var(--slate-500));
+
+    &.active,
+    &.done {
+      color: var(--text-color);
+    }
+
+    &.active .step-no {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: var(--pure-white, #fff);
+    }
+
+    &.done .step-no {
+      border-color: var(--brand-primary);
+      color: var(--brand-primary);
+    }
+  }
+}
+
+.step-no {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.info-note {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--status-info-bg);
+  color: var(--text-color);
+
+  &.warn {
+    background: var(--status-error-bg);
+  }
+}
+
+.deduction-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+
+  .reason-field {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .amount-field {
+    flex: 0 0 150px;
+  }
+
+  .remove-btn {
+    margin-top: 10px;
+  }
+
+  @media (max-width: 480px) {
+    flex-wrap: wrap;
+
+    .reason-field {
+      flex-basis: 100%;
+    }
+
+    .amount-field {
+      flex: 1 1 auto;
+    }
+  }
+}
+
+.totals {
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 12px;
+
+  .total-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    color: var(--text-color);
+
+    &:last-of-type {
+      border-top: 1px dashed var(--card-border);
+      margin-top: 4px;
+      padding-top: 8px;
+    }
+  }
+}
+
+.progress-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    color: var(--text-muted, var(--slate-500));
+
+    &.done {
+      color: var(--status-success-color);
+    }
+  }
+}

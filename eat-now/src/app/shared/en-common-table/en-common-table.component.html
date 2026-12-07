@@ -85,7 +85,7 @@
                 <button class="table-action-btn edit-btn" (click)="onEdit(row); $event.stopPropagation()">
                   <i class="bi bi-pencil-square"></i>
                 </button>
-                <button class="table-action-btn delete-btn" (click)="onDelete(row); $event.stopPropagation()">
+                <button *ngIf="showDeleteAction" class="table-action-btn delete-btn" (click)="onDelete(row); $event.stopPropagation()">
                   <i [class]="col.deleteIcon || 'bi bi-trash'"></i>
                 </button>
                 <button *ngIf="showMessageAction" class="table-action-btn message-btn" (click)="onMessage(row); $event.stopPropagation()" title="Message">
@@ -187,7 +187,7 @@
           <button type="button" class="icon-btn" (click)="onEdit(row)">
             <i class="bi bi-pencil-square"></i>
           </button>
-          <button type="button" class="icon-btn" (click)="onDelete(row)">
+          <button *ngIf="showDeleteAction" type="button" class="icon-btn" (click)="onDelete(row)">
             <i class="bi bi-trash text-danger"></i>
           </button>
           <button *ngIf="showMessageAction" type="button" class="icon-btn" (click)="onMessage(row)" title="Message">

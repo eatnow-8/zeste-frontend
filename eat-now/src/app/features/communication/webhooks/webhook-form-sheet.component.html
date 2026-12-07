@@ -1,0 +1,98 @@
+<div class="modal-slide-in">
+  <!-- Header -->
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">{{ isEditMode ? 'Edit Webhook' : 'Add Webhook' }}</p>
+      <small class="text-muted">
+        {{ isEditMode ? 'Change where and which events are sent.' : 'Send hostel events to another system, for example your accounting tool.' }}
+      </small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="onCancel()" aria-label="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="modal-body">
+    <form [formGroup]="form" (ngSubmit)="onSave()">
+      <div class="form-section-title f-14-m mb-3">Endpoint</div>
+
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="field-label required" for="wh-name">Name</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput id="wh-name" formControlName="name" maxlength="100" placeholder="e.g. Accounting sync">
+            <mat-error *ngIf="form.get('name')?.hasError('required')">Name is required.</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-12">
+          <label class="field-label required" for="wh-url">URL</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput id="wh-url" type="url" formControlName="url" maxlength="500"
+              placeholder="https://example.com/hooks/zeste" autocomplete="off" spellcheck="false">
+            <mat-error *ngIf="form.get('url')?.invalid">{{ urlErrorText }}</mat-error>
+          </mat-form-field>
+          <div class="field-hint">Only https addresses on public servers are accepted.</div>
+        </div>
+
+        <div class="col-12">
+          <label class="field-label required" for="wh-events">Events</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select id="wh-events" formControlName="events" multiple
+              [placeholder]="loadingEvents ? 'Loading event types...' : 'Choose events'"
+              (selectionChange)="onEventsChange($event.value)">
+              <mat-select-trigger>
+                {{ eventLabel(form.value.events?.[0]) }}
+                <span *ngIf="(form.value.events?.length || 0) > 1" class="text-muted">
+                  (+{{ form.value.events.length - 1 }} more)
+                </span>
+              </mat-select-trigger>
+              <mat-option [value]="ALL_EVENTS">All events</mat-option>
+              <mat-option *ngFor="let e of eventTypes; trackBy: trackByCode" [value]="e.code"
+                [title]="e.description || e.code">
+                {{ e.label }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="form.get('events')?.hasError('required')">Choose at least one event.</mat-error>
+          </mat-form-field>
+          <div class="field-hint text-danger" *ngIf="eventsError">
+            Event types could not be loaded.
+            <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="loadEventTypes()">Try again</button>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <label class="field-label" for="wh-desc">Description</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <textarea matInput id="wh-desc" rows="3" formControlName="description" maxlength="5000"
+              placeholder="What this endpoint is used for"></textarea>
+          </mat-form-field>
+        </div>
+
+        <div class="col-12">
+          <mat-slide-toggle formControlName="active" color="primary">
+            {{ form.value.active ? 'Active: events are sent' : 'Paused: no events are sent' }}
+          </mat-slide-toggle>
+        </div>
+      </div>
+
+      <p class="field-hint mt-3" *ngIf="!isEditMode">
+        <i class="bi bi-shield-lock"></i>
+        After saving you will see the signing secret once. Copy it to verify requests on your server.
+      </p>
+    </form>
+  </div>
+
+  <!-- Footer -->
+  <div class="modal-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
+      <i class="bi bi-x-lg"></i> Cancel
+    </button>
+    <button type="button" class="btn-save" (click)="onSave()" [disabled]="isSaving || form.invalid">
+      <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!isSaving" class="bi bi-check2"></i>
+      {{ isSaving ? 'Saving...' : (isEditMode ? 'Update' : 'Create') }}
+    </button>
+  </div>
+</div>

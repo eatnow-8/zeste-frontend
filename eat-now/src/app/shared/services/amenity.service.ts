@@ -107,13 +107,5 @@ export class AmenityService {
         return this.apiService.doPost<ApiResponse<ApiPagingResponse<Amenity>>>(APIPath.AMENITY_SEARCH, payload);
     }
 
-    /**
-     * Delete an amenity by ID
-     * @param id Amenity ID
-     * @returns Observable of API response
-     */
-    deleteAmenity(id: string): Observable<ApiResponse<any>> {
-        const payload = { requestObject: { id } };
-        return this.apiService.doPost<ApiResponse<any>>(APIPath.AMENITY_DELETE, payload);
-    }
+    // No delete: zestecore has no delete endpoint for this entity.
 }

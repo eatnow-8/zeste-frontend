@@ -1,0 +1,24 @@
+<div *ngIf="visible && status" class="plan-status-banner" [class.is-grace]="isGrace" role="status" aria-live="polite">
+  <i class="bi banner-icon" [class.bi-exclamation-octagon-fill]="isGrace" [class.bi-clock-history]="!isGrace" aria-hidden="true"></i>
+
+  <div class="banner-text f-14-r">
+    <ng-container *ngIf="isGrace; else expiringTpl">
+      <strong>Your plan ended.</strong>
+      Renew by <strong>{{ status.graceUntil | date: 'd MMM y' }}</strong> to keep paid features.
+      After that the hostel moves to the Free plan (no data is deleted).
+    </ng-container>
+    <ng-template #expiringTpl>
+      <strong>Your {{ status.packageName }} plan ends {{ daysText }}</strong>
+      ({{ status.billingEndDate | date: 'd MMM y' }}).
+      <span *ngIf="status.cancelAtPeriodEnd">It is set to cancel at the end of the term.</span>
+      Renew now to avoid interruption.
+    </ng-template>
+  </div>
+
+  <a class="btn btn-sm banner-cta f-13-m" [routerLink]="upgradeLink">
+    {{ isGrace ? 'Renew plan' : 'View plan' }}
+  </a>
+  <button type="button" class="banner-close" (click)="dismiss()" aria-label="Dismiss plan notice">
+    <i class="bi bi-x-lg"></i>
+  </button>
+</div>

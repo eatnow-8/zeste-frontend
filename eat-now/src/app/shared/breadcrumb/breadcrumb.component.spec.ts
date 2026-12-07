@@ -5,6 +5,8 @@ import { BreadcrumbService } from '../services/breadcrumb.service';
 import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { Subject, BehaviorSubject, of } from 'rxjs';
 import { BreadcrumbItem } from '../../common-library/breadcrumb.model';
+import { CleanBreadcrumbPipe } from './clean-breadcrumb.pipe';
+import { TranslateModule } from '@ngx-translate/core';
 
 describe('BreadcrumbComponent', () => {
   let component: BreadcrumbComponent;
@@ -30,7 +32,8 @@ describe('BreadcrumbComponent', () => {
     cdrSpy = jasmine.createSpyObj('ChangeDetectorRef', ['detectChanges']);
 
     await TestBed.configureTestingModule({
-      declarations: [BreadcrumbComponent],
+      declarations: [BreadcrumbComponent, CleanBreadcrumbPipe],
+      imports: [TranslateModule.forRoot()],
       providers: [
         { provide: Router, useValue: routerSpy },
         { provide: ActivatedRoute, useValue: { params: of({}) } },

@@ -80,9 +80,9 @@
         <!-- Amount & Narration for Create PO -->
         <div class="row g-2 mb-3">
           <div class="col-md-6">
-            <label class="field-label required">Total Amount</label>
+            <label class="field-label">Estimated Amount</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-              <input matInput type="number" [(ngModel)]="createForm.amount" name="amount" placeholder="e.g. 25000" min="0" required />
+              <input matInput type="number" [(ngModel)]="createForm.amount" name="amount" placeholder="Optional - bill is confirmed at receipt" min="0" />
             </mat-form-field>
           </div>
           <div class="col-md-6">
@@ -105,6 +105,39 @@
           </mat-select>
         </mat-form-field>
       </div>
+
+      <!-- Goods receipt: bill amount + received qty per line (a short receipt creates a leftover order) -->
+      <ng-container *ngIf="isReceiving">
+        <div class="col-md-6">
+          <label class="field-label required">Bill Amount</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput type="number" [(ngModel)]="updateForm.billAmount" name="billAmount" min="0" placeholder="e.g. 25000" />
+            <mat-hint *ngIf="data.order?.vendorQuotedAmount">Vendor quote: {{ data.order?.vendorQuotedAmount }}</mat-hint>
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Narration</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput [(ngModel)]="updateForm.narration" name="receiptNarration" placeholder="e.g. Invoice #123" maxlength="300" />
+          </mat-form-field>
+        </div>
+        <div class="col-12">
+          <div class="form-section-title f-14-m mb-2">Received Quantities</div>
+          <div *ngFor="let item of updateForm.items; let idx = index" class="row g-2 align-items-center mb-2">
+            <div class="col-7 f-14-r">
+              <strong>{{ item.itemName || item.itemId }}</strong>
+              <small class="text-muted ms-2">Ordered: {{ item.orderedQty }}</small>
+            </div>
+            <div class="col-5">
+              <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                <input matInput type="number" [(ngModel)]="item.receivedQty" [name]="'receivedQty' + idx"
+                  [max]="item.orderedQty" min="0" placeholder="Qty received" />
+                <mat-hint>Max: {{ item.orderedQty }}</mat-hint>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+      </ng-container>
       <div class="col-12">
         <label class="field-label">Remarks</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
@@ -149,7 +182,7 @@
       (click)="onSave()" [disabled]="isSaving">
       <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
       <i *ngIf="!isSaving" class="bi bi-check2"></i>
-      {{ isSaving ? 'Saving...' : (mode === 'create' ? 'Create Order' : mode === 'partial' ? 'Request Partial' : 'Update Order') }}
+      {{ isSaving ? 'Saving...' : (mode === 'create' ? 'Create Order' : mode === 'partial' ? 'Request Partial' : isReceiving ? 'Receive Order' : 'Update Order') }}
     </button>
   </div>
 </div>

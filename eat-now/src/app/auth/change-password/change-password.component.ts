@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LoginService } from '../login.service';
-import { ChangePasswordResponse } from '../models/auth.models';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 
@@ -47,6 +46,7 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
             newPassword: ['', [
                 Validators.required,
                 Validators.minLength(10),
+                Validators.maxLength(72), // backend (BCrypt) limit
                 Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{10,}$/)
             ]],
             confirmPassword: ['', [Validators.required]]
@@ -161,16 +161,12 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
 
         const { tempPassword, newPassword } = this.changePasswordForm.value;
 
-        this.loginService.changePassword(tempPassword, newPassword)
+        // A successful change revokes the current token, so sign in again with the new password.
+        this.loginService.changePasswordAndSignIn(tempPassword, newPassword)
             .pipe(takeUntil(this.destroy$))
             .subscribe({
-                next: (response: ChangePasswordResponse) => {
-                    if (response.success) {
-                        this.handleSuccess(response);
-                    } else {
-                        this.errorMessage = response.message || 'Failed to change password.';
-                        this.autoClearError();
-                    }
+                next: () => {
+                    this.handleSuccess();
                     this.cdr.markForCheck();
                 },
                 error: (error: Error) => {
@@ -184,8 +180,8 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
     /**
      * Handle successful password change
      */
-    private handleSuccess(response: ChangePasswordResponse): void {
-        this.successMessage = response.message || 'Password changed successfully!';
+    private handleSuccess(): void {
+        this.successMessage = 'Password changed successfully!';
 
         // Show snackbar for persistent feedback across navigation
         this.snackBar.open(this.successMessage, 'Close', {
@@ -204,8 +200,8 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
         this.isLoading = false;
         this.cdr.detectChanges();
 
-        // Navigate to main application immediately as requested by user
-        this.router.navigate(['/core/dashboard']);
+        // Signed in again with the new password; go to the role's landing page
+        this.router.navigate([this.loginService.homeRoute()]);
     }
 
     /**

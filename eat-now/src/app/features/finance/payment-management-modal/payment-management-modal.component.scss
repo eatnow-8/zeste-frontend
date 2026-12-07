@@ -68,3 +68,20 @@ mat-label.required::after {
     padding: 12px 0 !important;
   }
 }
+.form-section-title {
+  color: var(--text-color);
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--card-border);
+}
+
+.detail-grid .detail-label {
+  display: block;
+  color: var(--text-muted, var(--slate-500));
+  margin-bottom: 2px;
+}
+
+.detail-grid .detail-value {
+  display: block;
+  color: var(--text-color);
+  word-break: break-word;
+}

@@ -3,7 +3,8 @@ import { firstValueFrom } from 'rxjs';
 import { LedgerService } from '../../../shared/services/ledger.service';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
-import { TenantFeeLedger, StatementEntry } from '../../../shared/models/ledger.model';
+import { TenantFeeLedger, StatementEntry, isDepositLedger, isPayableRentLedger, PaymentOrder, PaymentVerifyResult } from '../../../shared/models/ledger.model';
+import { PaymentItem } from '../finance.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
@@ -28,6 +29,10 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
     selectedLedger: TenantFeeLedger | null = null;
     tenantLedgerHistory: TenantFeeLedger[] = [];
     activeTab: string = 'ledger';
+    /** Held security deposit of the selected resident (from /deposits/get), null when unknown. */
+    depositHeld: number | null = null;
+    /** Payments of the selected resident (Receipts tab). */
+    tenantPayments: PaymentItem[] = [];
 
     displayedColumns: string[] = ['dueDate', 'totalAmount', 'paidAmount', 'dueAmount', 'status', 'actions'];
 
@@ -70,7 +75,9 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
         this.ledgerService.getLedgerAll(page, size).subscribe({
             next: (res) => {
                 if (res.success && res.data) {
-                    let records = res.data.records;
+                    // Rent list only: deposit ledgers (ledgerType DEPOSIT) are not rent dues.
+                    // The backend /all has no ledgerType filter, so this is done per page.
+                    let records = (res.data.records || []).filter(r => !isDepositLedger(r));
                     
                     if (this.searchText.trim()) {
                         const q = this.searchText.trim().toLowerCase();
@@ -113,9 +120,16 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
         this.loadLedgers(this.currentPage, this.pageSize);
     }
 
+    /** Only open rent ledgers can be paid (backend rejects PAID, CARRY_FORWARD and SETTLED). */
+    canPay(ledger: TenantFeeLedger): boolean {
+        return isPayableRentLedger(ledger);
+    }
+
     async onPay(ledger: TenantFeeLedger) {
-        if (ledger.dueAmount <= 0) {
-            this.snackBar.open('No due amount to pay', 'Close', { duration: 3000 });
+        if (!this.canPay(ledger)) {
+            this.snackBar.open(ledger.status === 'CARRY_FORWARD'
+                ? 'This balance was carried forward; collect it on the latest ledger.'
+                : 'No due amount to pay', 'Close', { duration: 3000 });
             return;
         }
 
@@ -140,15 +154,14 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
                 // Step 1: Call Initiate Payment API (Online gateway initiation)
                 const initiationResponse = await firstValueFrom(this.paymentService.initiatePayment(ledger.id, result.amount));
 
-                if (initiationResponse.status === 'SUCCESS' || initiationResponse.success) {
-                    const orderData = initiationResponse.data;
+                if (initiationResponse?.success && initiationResponse.data) {
+                    const orderData: PaymentOrder = initiationResponse.data;
 
-                    // Step 2: Open Razorpay Checkout (Side-panel feels like full screen)
-                    // We can pass prefill info if we have it in the ledger or from API
+                    // Step 2: Open Razorpay Checkout
                     const paymentResult = await this.paymentService.openRazorpayCheckout(orderData);
 
                     if (paymentResult && paymentResult.status === 'SUCCESS') {
-                        this.snackBar.open('Payment successful! Verifying records...', 'Done', { duration: 3000 });
+                        this.snackBar.open('Payment submitted. Verifying...', 'Close', { duration: 3000 });
 
                         // Properly verify the payment with the backend
                         await this.verifyAndRefresh(
@@ -157,25 +170,26 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
                             paymentResult.razorpay_signature
                         );
                     }
-                } else {
-                    this.snackBar.open(initiationResponse.message || 'Failed to initiate payment', 'Close', { duration: 3000 });
                 }
+                // success:false: the backend message is already shown by the global interceptor.
             } else {
                 this.snackBar.open('Recording offline payment...', 'Close', { duration: 2000 });
-                // Use the new payment offline API
+                // Reference is required (and entered by the user) for every channel except CASH.
                 const updateResponse = await firstValueFrom(this.paymentService.recordOfflinePayment(
                     ledger.id,
                     result.amount,
                     result.offlineMethod || 'CASH',
-                    result.transactionId || 'OFFLINE-' + Date.now()
+                    result.transactionId
                 ));
 
-                if (updateResponse && (updateResponse.success || updateResponse.status === 200)) {
-                    this.snackBar.open('Offline payment recorded successfully!', 'Close', { duration: 3000 });
+                if (updateResponse?.success) {
+                    const txn = updateResponse.data;
+                    this.showReceiptSnack(
+                        txn?.receiptNumber ? `Payment recorded. Receipt ${txn.receiptNumber}` : 'Offline payment recorded successfully!',
+                        txn);
                     this.loadLedgers(this.currentPage, this.pageSize);
-                } else {
-                    this.snackBar.open(updateResponse?.message || 'Failed to record payment', 'Close', { duration: 3000 });
                 }
+                // success:false: the backend message is already shown by the global interceptor.
             }
         } catch (error: any) {
             if (error?.status === 'CANCELLED' || error === 'CANCELLED') {
@@ -185,42 +199,76 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
             } else if (error?.message?.includes('CONFIG_ERROR')) {
                 this.snackBar.open('Payment Configuration Error: Service key is missing. Please contact support.', 'Close', { duration: 5000 });
             } else {
+                // HTTP errors are already toasted with the backend message by ApiService.
                 console.error('Payment error:', error);
-                this.snackBar.open('An error occurred during payment processing', 'Close', { duration: 3000 });
             }
         } finally {
             this.isProcessingPayment = false;
+            this.cdr.markForCheck();
         }
+    }
+
+    /** Success toast with a "Download receipt" action when the payment has a receipt. */
+    private showReceiptSnack(message: string, txn: { id?: string; receiptNumber?: string | null } | null | undefined): void {
+        const txnId = txn?.id;
+        if (txnId && txn?.receiptNumber) {
+            const receiptNumber = txn.receiptNumber;
+            const ref = this.snackBar.open(message, 'Download receipt', { duration: 10000 });
+            ref.onAction().subscribe(() => this.downloadReceipt({ id: txnId, receiptNumber }));
+        } else {
+            this.snackBar.open(message, 'Close', { duration: 4000 });
+        }
+    }
+
+    downloadReceipt(txn: Pick<PaymentItem, 'id' | 'receiptNumber'>): void {
+        this.paymentService.saveReceipt(txn.id, txn.receiptNumber || 'receipt');
     }
 
     private async verifyAndRefresh(orderId: string, paymentId: string, signature: string) {
         this.isLoading = true;
         try {
             const res = await firstValueFrom(this.paymentService.verifyPayment(orderId, paymentId, signature));
-            if (res.success || res.status === 'SUCCESS') {
-                this.snackBar.open('Payment Verified Successfully', 'Close', { duration: 3000 });
-            } else {
-                this.snackBar.open(res.message || 'Payment verification failed. It will be updated soon via webhook.', 'Warning', { duration: 5000 });
+            const result: PaymentVerifyResult | undefined = res?.data;
+            if (res?.success && result?.status === 'PENDING') {
+                // Authorised but not captured yet: the webhook / reconciler confirms it later.
+                this.snackBar.open('Payment authorised; confirmation is pending. The ledger will update once it is captured.', 'Close', { duration: 6000 });
+            } else if (res?.success) {
+                this.snackBar.open('Payment verified successfully', 'Close', { duration: 3000 });
+                if (result?.txnId) {
+                    // Fetch the receipt number for the confirmation and receipt download.
+                    const txnRes = await firstValueFrom(this.paymentService.getPaymentInquiry(result.txnId));
+                    if (txnRes?.success && txnRes.data?.receiptNumber) {
+                        this.showReceiptSnack(`Payment verified. Receipt ${txnRes.data.receiptNumber}`, txnRes.data);
+                    }
+                }
             }
+            // success:false: the backend message is already shown by the global interceptor.
         } catch (err) {
+            // HTTP errors (e.g. "Payment could not be verified") are toasted by ApiService.
             console.error('Verification error:', err);
-            this.snackBar.open('Payment verification failed. It will be updated soon via webhook.', 'Warning', { duration: 5000 });
         } finally {
             this.loadLedgers(this.currentPage, this.pageSize);
             this.isLoading = false;
+            this.cdr.markForCheck();
         }
     }
 
     onViewLedger(ledger: TenantFeeLedger): void {
         this.selectedLedger = ledger;
         this.activeTab = 'ledger';
+        this.depositHeld = null;
+        this.tenantPayments = [];
         this.loadTenantLedgerHistory(ledger.tenantId);
+        this.loadTenantDeposit(ledger.tenantId);
+        this.loadTenantPayments(ledger.tenantId);
         this.cdr.markForCheck();
     }
 
     onBackToList(): void {
         this.selectedLedger = null;
         this.tenantLedgerHistory = [];
+        this.depositHeld = null;
+        this.tenantPayments = [];
         this.cdr.markForCheck();
     }
 
@@ -229,7 +277,8 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
         this.ledgerService.searchLedgers(tenantId, undefined, 0, 50).subscribe({
             next: (res) => {
                 if (res.success && res.data?.records) {
-                    this.tenantLedgerHistory = [...res.data.records].sort((a, b) =>
+                    // Rent statement only; the deposit is shown separately.
+                    this.tenantLedgerHistory = res.data.records.filter(r => !isDepositLedger(r)).sort((a, b) =>
                         new Date(a.dueDate as string).getTime() - new Date(b.dueDate as string).getTime()
                     );
                 } else {
@@ -246,44 +295,95 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
         });
     }
 
+    /** Held deposit from /deposits/get (the rent ledger itself has no deposit amount). */
+    private loadTenantDeposit(tenantId: string): void {
+        this.paymentService.getDeposit(tenantId).subscribe({
+            next: (res) => {
+                if (res?.success && res.data && this.selectedLedger?.tenantId === tenantId) {
+                    this.depositHeld = Number(res.data.heldAmount) || 0;
+                    this.cdr.markForCheck();
+                }
+            },
+            error: () => { /* no deposit record for this resident */ }
+        });
+    }
+
+    /** Resident's payments (newest first) for the Receipts tab. */
+    private loadTenantPayments(tenantId: string): void {
+        this.paymentService.searchPayments({ tenantId }, 0, 50).subscribe({
+            next: (res) => {
+                if (this.selectedLedger?.tenantId !== tenantId) return;
+                this.tenantPayments = res?.success ? (res.data?.records ?? []) : [];
+                this.cdr.markForCheck();
+            },
+            error: () => { /* toasted by ApiService */ }
+        });
+    }
+
+    /** Receipt PDFs exist for confirmed (SUCCESS) payments and processed refunds (REFUNDED). */
+    hasReceipt(p: PaymentItem): boolean {
+        return !!p.receiptNumber && (p.status === 'SUCCESS' || p.status === 'REFUNDED');
+    }
+
+    /**
+     * Running statement over the rent ledgers (oldest first). totalAmount already includes the
+     * balance carried forward from the previous month (oldDueAmount), so only this month's rent
+     * (totalAmount - oldDueAmount) is debited; the carried balance is already in the running total.
+     */
     getStatementEntries(): StatementEntry[] {
         const entries: StatementEntry[] = [];
         let runningBalance = 0;
         const records = this.tenantLedgerHistory.length ? this.tenantLedgerHistory
                       : this.selectedLedger ? [this.selectedLedger] : [];
 
-        for (const record of records) {
+        records.forEach((record, index) => {
             const date = new Date(record.dueDate as string);
             const month = date.toLocaleString('default', { month: 'long' });
             const year = date.getFullYear();
+            const oldDue = Number(record.oldDueAmount) || 0;
 
-            runningBalance += record.totalAmount;
-            entries.push({ date: record.dueDate, description: `Rent — ${month} ${year}`, debit: record.totalAmount, credit: null, balance: runningBalance });
+            // Opening balance carried in from a month that is not in this list.
+            if (index === 0 && oldDue > 0) {
+                runningBalance += oldDue;
+                entries.push({ date: record.dueDate, description: 'Balance brought forward', debit: oldDue, credit: null, balance: runningBalance });
+            }
+
+            const rent = Math.max(0, (Number(record.totalAmount) || 0) - oldDue);
+            runningBalance += rent;
+            entries.push({ date: record.dueDate, description: `Rent — ${month} ${year}`, debit: rent, credit: null, balance: runningBalance });
 
             if (record.paidAmount > 0) {
                 runningBalance -= record.paidAmount;
-                entries.push({ date: record.createdAt || record.dueDate, description: 'Payment received', debit: null, credit: record.paidAmount, balance: runningBalance });
+                entries.push({ date: record.updatedAt || record.createdAt || record.dueDate, description: 'Payment received', debit: null, credit: record.paidAmount, balance: runningBalance });
             }
-        }
+        });
         return entries;
     }
 
+    /** Sum of open dues. A CARRY_FORWARD ledger's due is already inside the next ledger's total. */
     get detailOutstanding(): number {
+        const open = (r: TenantFeeLedger) => r.status !== 'CARRY_FORWARD' && r.status !== 'SETTLED' && !isDepositLedger(r);
         return this.tenantLedgerHistory.length
-            ? this.tenantLedgerHistory.reduce((s, r) => s + r.dueAmount, 0)
-            : (this.selectedLedger?.dueAmount ?? 0);
+            ? this.tenantLedgerHistory.filter(open).reduce((s, r) => s + (Number(r.dueAmount) || 0), 0)
+            : (this.selectedLedger && open(this.selectedLedger) ? this.selectedLedger.dueAmount : 0);
     }
 
     get detailLifetimePaid(): number {
         return this.tenantLedgerHistory.length
-            ? this.tenantLedgerHistory.reduce((s, r) => s + r.paidAmount, 0)
+            ? this.tenantLedgerHistory.reduce((s, r) => s + (Number(r.paidAmount) || 0), 0)
             : (this.selectedLedger?.paidAmount ?? 0);
+    }
+
+    getStatusLabel(status: string): string {
+        return status === 'CARRY_FORWARD' ? 'CARRIED FORWARD' : status;
     }
 
     getStatusClass(status: string): string {
         switch (status) {
-            case 'SUCCESS': return 'status-paid';
+            case 'PAID': return 'status-paid';
+            case 'SETTLED': return 'status-paid';
             case 'PENDING': return 'status-pending';
+            case 'CARRY_FORWARD': return 'status-partial';
             case 'PARTIAL': return 'status-partial';
             case 'OVERDUE': return 'status-overdue';
             default: return '';

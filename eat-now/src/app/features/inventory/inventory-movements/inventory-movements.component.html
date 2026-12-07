@@ -112,6 +112,12 @@
                 <button class="table-action-btn" (click)="onViewMovement(m)" title="View Details">
                   <i class="bi bi-eye"></i>
                 </button>
+                <button *ngIf="m.type === 'RESERVED'" class="table-action-btn" (click)="onUpdateStatus(m, 'CONFIRMED')" title="Confirm Reservation">
+                  <i class="bi bi-check-circle text-success"></i>
+                </button>
+                <button *ngIf="m.type === 'RESERVED'" class="table-action-btn" (click)="onUpdateStatus(m, 'RELEASED')" title="Release Reservation">
+                  <i class="bi bi-x-circle text-danger"></i>
+                </button>
               </div>
             </td>
           </ng-container>
@@ -162,6 +168,12 @@
         <div class="mobile-card-footer d-flex justify-content-end">
           <button type="button" class="icon-btn" (click)="onViewMovement(m)" title="View Details">
             <i class="bi bi-eye"></i>
+          </button>
+          <button *ngIf="m.type === 'RESERVED'" type="button" class="icon-btn" (click)="onUpdateStatus(m, 'CONFIRMED')" title="Confirm Reservation">
+            <i class="bi bi-check-circle text-success"></i>
+          </button>
+          <button *ngIf="m.type === 'RESERVED'" type="button" class="icon-btn" (click)="onUpdateStatus(m, 'RELEASED')" title="Release Reservation">
+            <i class="bi bi-x-circle text-danger"></i>
           </button>
         </div>
       </div>

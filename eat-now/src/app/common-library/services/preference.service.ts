@@ -166,10 +166,7 @@ export class PreferenceService {
      * Get child ID from token
      */
     getChildId(): string | null {
-        const token = this.tokenService.getAccessToken();
-        if (!token) return null;
-
-        const payload = this.tokenService.decodeTokenPayload(token);
-        return payload?.childId || null;
+        // Branch id is issued as the `childClientId` claim.
+        return this.tokenService.getChildId();
     }
 }

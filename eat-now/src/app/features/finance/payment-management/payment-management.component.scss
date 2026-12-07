@@ -356,3 +356,14 @@
     width: 20%;
   }
 }
+/* Refunded amount chip */
+.refund-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--status-info-bg);
+  color: var(--status-info-color);
+  white-space: nowrap;
+}

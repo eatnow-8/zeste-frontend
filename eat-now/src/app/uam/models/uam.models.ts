@@ -40,6 +40,22 @@ export interface UamUser {
     password?: string;
 }
 
+/** UAM UserCreateRequest (strict: only these fields). clientId/childClientId are honoured for platform callers. */
+export interface UamUserCreateRequest {
+    username: string;
+    email: string;
+    roleNames: string[];
+    clientId?: string;
+    childClientId?: string;
+}
+
+/** UAM UserUpdateRequest (strict). username/email must not be sent: UAM refuses to change them. */
+export interface UamUserUpdateRequest {
+    id: string;
+    roleNames?: string[];
+    active?: boolean;
+}
+
 export interface UamUserInquiryRequest {
     requestObject: {
         filters: {
@@ -91,18 +107,52 @@ export interface UamPrivilege {
 export type GetAllUsersResponse = UamResponse<UamUser>;
 export type GetAllRolesResponse = UamResponse<UamRole>;
 
+/**
+ * privileges/get-all page. The v2 spec returns `records`/`totalCount`; older builds return
+ * `content`/`totalElements`, so both are optional and read through `UamService.getAllPrivilegesList`.
+ */
 export interface UamPrivilegeResponse {
     data: {
-        content: UamPrivilege[];
+        content?: UamPrivilege[];
+        records?: UamPrivilege[];
         page: number;
         size: number;
-        totalElements: number;
-        totalPages: number;
+        totalElements?: number;
+        totalCount?: number;
+        totalPages?: number;
     };
+    totalCount?: number;
     message: string;
     status: number;
     success: boolean;
 }
+
+/** POST /uam/privileges/create (CEO only). `code` is MODULE:ACTION. */
+export interface UamPrivilegeCreateRequest {
+    code: string;
+    api?: string;
+    method?: string;
+    description?: string;
+}
+
+/** POST /uam/privileges/update (CEO only). */
+export interface UamPrivilegeUpdateRequest extends UamPrivilegeCreateRequest {
+    privilegeId: string;
+}
+
+export interface UamPrivilegeSaveResponse {
+    success: boolean;
+    message?: string;
+    data?: Partial<UamPrivilege>;
+    status?: number;
+}
+
+/** Text limits mirrored from the server. */
+export const UAM_NAME_MAX = 100;
+export const UAM_EMAIL_MAX = 100;
+export const UAM_DESCRIPTION_MAX = 5000;
+/** MODULE:ACTION, upper-case letters, digits and underscores. */
+export const PRIVILEGE_CODE_PATTERN = /^[A-Z][A-Z0-9_]*:[A-Z][A-Z0-9_]*$/;
 
 export interface UamSingleRoleResponse {
     data: UamRole;

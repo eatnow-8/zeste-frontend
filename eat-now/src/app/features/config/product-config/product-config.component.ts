@@ -247,7 +247,11 @@ export class ProductConfigComponent implements OnInit {
         this.wifiZoneVisibility[index] = !this.wifiZoneVisibility[index];
     }
 
+    /** Room fields the backend cannot change after creation (disabled while editing a room). */
+    private readonly roomLockedControls = ['roomNumber', 'floor', 'type'];
+
     resetForm(): void {
+        this.roomLockedControls.forEach(c => this.quickAddForm.get(c)?.enable({ emitEvent: false }));
         this.quickAddForm.reset();
         this.isEditMode = false;
         this.editingId = null;
@@ -642,7 +646,11 @@ export class ProductConfigComponent implements OnInit {
         this.showForm = true;
         this.openQuickAddDialog();
         if (this.selectedSubItem === 'room-management') {
-            this.quickAddForm.patchValue({ roomNumber: item.roomNumber, floor: item.floorId, type: item.roomTypeId, beds: item.beds, monthlyRent: item.monthlyRent, securityDeposit: item.securityDeposit, status: item.status, amenities: item.amenityIds || [], description: item.description, wifiSSID: item.wifiSSID || '', wifiPassword: item.wifiPassword || '', wifiZoneId: item.wifiZoneId || '' });
+            const st = (item.status || 'AVAILABLE').toString().toLowerCase();
+            const keys = item.secretkeys || {};
+            this.quickAddForm.patchValue({ roomNumber: item.roomNumber, floor: item.floorId, type: item.roomTypeId, beds: item.beds, monthlyRent: item.monthlyRent, securityDeposit: item.securityDeposit, status: st.charAt(0).toUpperCase() + st.slice(1), amenities: item.amenityIds || [], description: item.description, wifiSSID: keys['wifiSSID'] || '', wifiPassword: keys['wifiPassword'] || '', wifiZoneId: '' });
+            // zestecore room update ignores floor, room type, room number and amenities: show them read-only.
+            this.roomLockedControls.forEach(c => this.quickAddForm.get(c)?.disable({ emitEvent: false }));
         } else if (this.selectedSubItem === 'meal-type-management') {
             this.quickAddForm.patchValue({ itemName: item.itemName, description: item.description, mealTypeId: item.mealTypeId, itemType: item.itemType, isAvailable: item.isAvailable, imageUrl: item.imageUrl || '' });
             this.menuImagePreviewUrl = null;
@@ -658,7 +666,13 @@ export class ProductConfigComponent implements OnInit {
         }
     }
 
+    /** Hides delete actions for sections the backend cannot delete from. */
+    get canDelete(): boolean {
+        return this.data.canDelete(this.selectedSubItem);
+    }
+
     onDelete(item: ConfigItem): void {
+        if (!this.canDelete) return;
         this.confirmService.confirmDelete(item.name).subscribe(confirmed => {
             if (!confirmed) return;
             const obs = this.data.deleteBySection(this.selectedSubItem!, item.id);
@@ -702,7 +716,7 @@ export class ProductConfigComponent implements OnInit {
             'room-type-management': () => this.data.saveRoomType({ id, roomTypeName: v.name, noOfBeds: +v.extra || 0, description: v.description } as RoomType, !!id),
             'amenities-management': () => this.data.saveAmenity({ id, amenityName: v.name, description: v.description } as Amenity, !!id),
             'complaints-category':  () => this.data.saveComplaintType({ id, name: v.name, description: v.description } as ComplaintType, !!id),
-            'room-management':      () => this.data.saveRoom({ id, floorId: v.floor, roomTypeId: v.type, roomNumber: v.roomNumber, beds: +v.beds || 0, monthlyRent: +v.monthlyRent || 0, securityDeposit: +v.securityDeposit || 0, amenityIds: v.amenities || [], description: v.description, status: v.status?.toUpperCase(), wifiSSID: v.wifiSSID, wifiPassword: v.wifiPassword, wifiZoneId: v.wifiZoneId }, !!id),
+            'room-management':      () => this.data.saveRoom({ id, floorId: v.floor, roomTypeId: v.type, roomNumber: v.roomNumber, beds: +v.beds || 0, monthlyRent: +v.monthlyRent || 0, securityDeposit: +v.securityDeposit || 0, amenityIds: v.amenities || [], description: v.description, status: id ? v.status?.toUpperCase() : undefined, secretkeys: this.roomSecretKeys(v) }, !!id),
         };
 
         const obs = saveMap[this.selectedSubItem];
@@ -798,6 +812,14 @@ export class ProductConfigComponent implements OnInit {
     onRoomTypeChange(typeId: string): void {
         const t = this.roomTypesList.find(t => t.id === typeId);
         if (t) this.quickAddForm.patchValue({ beds: t.noOfBeds });
+    }
+
+    /** Room WiFi credentials go to zestecore Room.secretkeys (the only free key/value field). */
+    private roomSecretKeys(v: any): Record<string, string> | undefined {
+        const keys: Record<string, string> = {};
+        if (v.wifiSSID?.trim()) keys['wifiSSID'] = v.wifiSSID.trim();
+        if (v.wifiPassword) keys['wifiPassword'] = v.wifiPassword;
+        return Object.keys(keys).length ? keys : undefined;
     }
 
     onAmenityToggle(amenityId: string, selected: boolean): void {

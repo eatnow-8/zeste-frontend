@@ -101,7 +101,7 @@ export class HostelDetailsComponent implements OnInit, OnDestroy {
     this.error = '';
     this.cdr.markForCheck();
 
-    this.onboardingService.inquiryOnboarding({ clientId })
+    this.onboardingService.inquiryOnboardingByClientId(clientId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res) => {

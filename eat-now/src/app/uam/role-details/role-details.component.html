@@ -18,9 +18,12 @@
         <div class="form-field-wrapper">
           <label class="field-label f-14-m">Role Name <span class="required">*</span></label>
           <mat-form-field appearance="outline" class="w-100 mt-2">
-            <input matInput formControlName="roleName" maxlength="60" placeholder="System Admin" />
+            <input matInput formControlName="roleName" [maxlength]="nameMax" placeholder="System Admin" />
             <mat-error *ngIf="submitted && f['roleName'].errors?.['required']">
               Role name is required
+            </mat-error>
+            <mat-error *ngIf="f['roleName'].errors?.['maxlength']">
+              At most {{ nameMax }} characters
             </mat-error>
           </mat-form-field>
         </div>
@@ -28,10 +31,10 @@
         <div class="form-field-wrapper">
           <label class="field-label f-14-m">Description</label>
           <mat-form-field appearance="outline" class="w-100 mt-2">
-            <textarea matInput rows="3" formControlName="description" maxlength="160"
+            <textarea matInput rows="3" formControlName="description" [maxlength]="descriptionMax"
               placeholder="Manages entire platform, IAM..."></textarea>
             <mat-hint align="end">
-              {{ f['description'].value?.length || 0 }}/160
+              {{ f['description'].value?.length || 0 }}/{{ descriptionMax }}
             </mat-hint>
           </mat-form-field>
         </div>
@@ -40,11 +43,39 @@
       <mat-divider class="section-divider"></mat-divider>
 
       <!-- Features / permissions -->
-      <div class="mb-2 d-flex align-items-center justify-content-between">
-        <p class="f-16-m mb-0">Feature Privileges</p>
-        <div class="loading-indicator" *ngIf="loading">
-          <mat-spinner diameter="20"></mat-spinner>
+      <div class="mb-2 d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <p class="f-16-m mb-0">Feature Privileges</p>
+          <span class="f-12-r text-muted" *ngIf="!privilegesLoading && allPrivileges.length">
+            {{ permissionsSelection.size }} of {{ allPrivileges.length }} selected
+          </span>
+          <div class="loading-indicator" *ngIf="loading || privilegesLoading">
+            <mat-spinner diameter="20"></mat-spinner>
+          </div>
         </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div class="search-input-wrapper privilege-search">
+            <i class="bi bi-search search-icon text-muted"></i>
+            <input type="text" class="custom-search-input f-14-r" placeholder="Search permissions..."
+              [value]="privilegeFilter" (input)="onPrivilegeFilterChange($any($event.target).value)" maxlength="100">
+          </div>
+          <button *ngIf="canManagePrivileges" type="button"
+            class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onAddPrivilege()">
+            <i class="bi bi-plus-lg"></i>
+            <span class="f-14-m">Add permission</span>
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="privilegesError && !privilegesLoading" class="text-center py-4">
+        <p class="f-14-r text-muted mb-2">Could not load the permission list.</p>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="loadPrivileges()">Try again</button>
+      </div>
+
+      <div *ngIf="!privilegesError && !privilegesLoading && groupedPrivileges.length === 0" class="text-center py-4">
+        <p class="f-14-r text-muted mb-0">
+          {{ privilegeFilter ? 'No permissions match your search.' : 'No permissions found.' }}
+        </p>
       </div>
 
       <mat-accordion class="feature-accordion" multi>
@@ -68,13 +99,17 @@
 
             <div class="privileges-grid">
               <div class="privilege-item" *ngFor="let p of group.privileges; trackBy: trackByPrivilege">
-                <mat-checkbox [checked]="isSelected(p.privilegeId)"
-                  (change)="onPermissionChange(p.privilegeId, $event.checked)">
+                <mat-checkbox [checked]="isSelected(pid(p))"
+                  (change)="onPermissionChange(pid(p), $event.checked)">
                   <div class="d-flex flex-column">
                     <span class="f-14-m">{{ p.description }}</span>
                     <span class="f-11-r text-muted">{{ p.code }}</span>
                   </div>
                 </mat-checkbox>
+                <button *ngIf="canManagePrivileges" type="button" class="table-action-btn edit-btn privilege-edit-btn"
+                  title="Edit permission" aria-label="Edit permission" (click)="onEditPrivilege(p, $event)">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
               </div>
             </div>
           </div>

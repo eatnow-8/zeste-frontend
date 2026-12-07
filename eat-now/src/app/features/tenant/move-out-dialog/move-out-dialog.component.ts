@@ -1,0 +1,384 @@
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators
+} from '@angular/forms';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { DepositService } from '../../../shared/services/deposit.service';
+import { DepositDeduction, DepositInfo, DepositSettleRequest } from '../../../shared/services/deposit.models';
+import { TenantService } from '../../../shared/services/tenant.service';
+import { BedsService } from '../../../shared/services/beds.service';
+import { ApiService } from '../../../common-library/services/api.service';
+import { InrPipe } from '../../../shared/pipes/inr.pipe';
+import { Tenant } from '../../../common-library/model';
+
+export interface MoveOutDialogData {
+  tenant: Tenant;
+}
+
+type DeductionGroup = FormGroup<{ reason: FormControl<string>; amount: FormControl<number | null> }>;
+
+/** Where the confirm flow stopped, so a retry resumes there (never re-settling a settled deposit). */
+type MoveOutStage = 'SETTLE' | 'CHECKOUT' | 'BED' | 'DONE';
+
+/**
+ * Resident > Move out. There is no single move-out endpoint, the flow is:
+ *  1. deposits/get   -> show the deposit held
+ *  2. deposits/settle {tenantId, deductions[{reason, amount}], note} (deductions never more than held;
+ *     retrying the same call after a failure is safe: the backend continues)
+ *  3. tenants/update {id, checkOutDate, active:false}, then free the bed (beds/update status AVAILABLE).
+ * If the settlement succeeded but the check-out failed, "Retry check-out" repeats only step 3.
+ */
+@Component({
+  selector: 'app-move-out-dialog',
+  standalone: true,
+  imports: [
+    CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
+    MatDatepickerModule, MatNativeDateModule, InrPipe
+  ],
+  templateUrl: './move-out-dialog.component.html',
+  styleUrls: ['../security-deposit-dialog/security-deposit-dialog.component.scss', './move-out-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class MoveOutDialogComponent implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly depositService = inject(DepositService);
+  private readonly tenantService = inject(TenantService);
+  private readonly bedsService = inject(BedsService);
+  private readonly apiService = inject(ApiService);
+
+  readonly steps = ['Deposit', 'Deductions', 'Check-out'];
+  step = 0;
+
+  tenant: Tenant;
+  deposit: DepositInfo | null = null;
+  depositLoading = false;
+  /** deposits/get found nothing: there is no deposit to settle, only the check-out is done. */
+  noDeposit = false;
+  depositMessage = '';
+
+  stage: MoveOutStage = 'SETTLE';
+  isWorking = false;
+  /** Message of the last failure, shown above the footer with the matching retry button. */
+  failure = '';
+  /**
+   * Body of a settle call that failed with a server / network error. It may have half-run, so the
+   * retry resends exactly this body and the deductions are locked.
+   */
+  private pendingSettle: DepositSettleRequest | null = null;
+  private resultChanged = false;
+
+  readonly deductions: FormArray<DeductionGroup> = this.fb.array<DeductionGroup>([], { validators: this.totalWithinHeldValidator() });
+
+  readonly checkoutForm = this.fb.group({
+    checkoutDate: this.fb.control<Date | null>(new Date(), Validators.required),
+    note: this.fb.nonNullable.control('', Validators.maxLength(5000))
+  });
+
+  readonly minCheckoutDate: Date | null;
+
+  constructor(
+    private dialogRef: MatDialogRef<MoveOutDialogComponent, boolean>,
+    @Inject(MAT_DIALOG_DATA) public data: MoveOutDialogData
+  ) {
+    this.tenant = data.tenant;
+    this.minCheckoutDate = this.tenant?.checkInDate ? new Date(this.tenant.checkInDate) : null;
+  }
+
+  ngOnInit(): void {
+    this.loadDeposit();
+  }
+
+  /* ---------------------------- Deposit ---------------------------- */
+
+  loadDeposit(): void {
+    if (!this.tenant?.id) return;
+    this.depositLoading = true;
+    this.depositMessage = '';
+    this.cdr.markForCheck();
+    this.depositService.get(this.tenant.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: res => {
+          this.depositLoading = false;
+          if (res?.success && res.data?.ledger) {
+            this.deposit = { ...res.data, payments: res.data.payments || [], heldAmount: Number(res.data.heldAmount) || 0 };
+            this.noDeposit = false;
+            // Settled in an earlier attempt: go straight to the check-out.
+            if (this.deposit.ledger?.settledAt) this.stage = 'CHECKOUT';
+          } else {
+            this.deposit = null;
+            this.noDeposit = true;
+            this.depositMessage = res?.message || 'No security deposit is recorded for this resident.';
+          }
+          this.deductions.updateValueAndValidity();
+          this.cdr.markForCheck();
+        },
+        error: (err: Error) => {
+          this.depositLoading = false;
+          this.deposit = null;
+          this.noDeposit = true;
+          this.depositMessage = err?.message || 'No security deposit is recorded for this resident.';
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  get heldAmount(): number {
+    return this.deposit?.heldAmount || 0;
+  }
+
+  get alreadySettled(): boolean {
+    return !!this.deposit?.ledger?.settledAt;
+  }
+
+  /** Settlement is needed when a deposit exists and has not been settled yet. */
+  get needsSettlement(): boolean {
+    return !!this.deposit && !this.alreadySettled;
+  }
+
+  /* --------------------------- Deductions --------------------------- */
+
+  get deductionRows(): DeductionGroup[] {
+    return this.deductions.controls;
+  }
+
+  /** The note is part of the settle body: frozen while a half-run settlement waits for its retry. */
+  get pendingSettleLocked(): boolean {
+    return !!this.pendingSettle;
+  }
+
+  get deductionsLocked(): boolean {
+    return !!this.pendingSettle || this.stage !== 'SETTLE' || this.isWorking;
+  }
+
+  addDeduction(): void {
+    if (this.deductionsLocked) return;
+    this.deductions.push(this.fb.group({
+      reason: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(200), Validators.pattern(/\S/)]),
+      amount: this.fb.control<number | null>(null, [Validators.required, Validators.min(0.01), this.twoDecimalsValidator()])
+    }));
+    this.cdr.markForCheck();
+  }
+
+  removeDeduction(index: number): void {
+    if (this.deductionsLocked) return;
+    this.deductions.removeAt(index);
+    this.cdr.markForCheck();
+  }
+
+  get deductionTotal(): number {
+    const paise = this.deductions.controls.reduce((sum, g) => sum + Math.round((Number(g.controls.amount.value) || 0) * 100), 0);
+    return paise / 100;
+  }
+
+  get refundDue(): number {
+    return Math.max(0, Math.round((this.heldAmount - this.deductionTotal) * 100) / 100);
+  }
+
+  get deductionsExceedHeld(): boolean {
+    return this.deductions.hasError('exceedsHeld');
+  }
+
+  private totalWithinHeldValidator(): ValidatorFn {
+    return (c: AbstractControl): ValidationErrors | null => {
+      const arr = c as FormArray<DeductionGroup>;
+      const totalPaise = arr.controls.reduce((s, g) => s + Math.round((Number(g.controls.amount.value) || 0) * 100), 0);
+      const heldPaise = Math.round((this.deposit?.heldAmount || 0) * 100);
+      return totalPaise > heldPaise ? { exceedsHeld: true } : null;
+    };
+  }
+
+  private twoDecimalsValidator(): ValidatorFn {
+    return (c: AbstractControl): ValidationErrors | null => {
+      if ((c.value === null || c.value === undefined) || c.value === '') return null;
+      return /^\d+(\.\d{1,2})?$/.test(String(c.value)) ? null : { decimals: true };
+    };
+  }
+
+  trackByIndex(i: number): number {
+    return i;
+  }
+
+  /* ---------------------------- Wizard ---------------------------- */
+
+  canGoNext(): boolean {
+    if (this.step === 0) return !this.depositLoading;
+    // Step 2 validation runs in next() so the errors can be shown.
+    return this.step === 1;
+  }
+
+  next(): void {
+    if (this.step === 1 && this.needsSettlement && !this.deductionsLocked) {
+      this.deductions.markAllAsTouched();
+      if (this.deductions.invalid) return;
+    }
+    if (this.canGoNext() && this.step < this.steps.length - 1) {
+      this.step++;
+      this.cdr.markForCheck();
+    }
+  }
+
+  back(): void {
+    if (this.step > 0 && !this.isWorking) {
+      this.step--;
+      this.cdr.markForCheck();
+    }
+  }
+
+  /** Label of the main footer button on the last step. */
+  get confirmLabel(): string {
+    if (this.isWorking) return this.stage === 'SETTLE' ? 'Settling deposit...' : 'Checking out...';
+    if (this.failure && this.stage === 'SETTLE' && this.pendingSettle) return 'Retry settlement';
+    if (this.failure && (this.stage === 'CHECKOUT' || this.stage === 'BED')) return 'Retry check-out';
+    return 'Confirm move-out';
+  }
+
+  private toIsoDate(d: Date): string {
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${mm}-${dd}`;
+  }
+
+  private buildSettleRequest(): DepositSettleRequest {
+    const date = this.checkoutForm.controls.checkoutDate.value;
+    const note = this.checkoutForm.controls.note.value.trim()
+      || (date ? `Check-out on ${this.toIsoDate(date)}` : '');
+    const deductions: DepositDeduction[] = this.deductions.controls.map(g => ({
+      reason: g.controls.reason.value.trim(),
+      amount: Number(g.controls.amount.value)
+    }));
+    return { tenantId: this.tenant.id as string, deductions, ...(note ? { note } : {}) };
+  }
+
+  confirm(): void {
+    if (this.isWorking || this.stage === 'DONE') return;
+    this.checkoutForm.markAllAsTouched();
+    if (this.checkoutForm.invalid) return;
+    this.failure = '';
+
+    if (this.stage === 'SETTLE' && this.needsSettlement) {
+      if (!this.pendingSettle && this.deductions.invalid) {
+        this.step = 1;
+        this.cdr.markForCheck();
+        return;
+      }
+      this.runSettle(this.pendingSettle ?? this.buildSettleRequest());
+    } else {
+      if (this.stage === 'SETTLE') this.stage = 'CHECKOUT';
+      this.runCheckout();
+    }
+  }
+
+  private runSettle(request: DepositSettleRequest): void {
+    this.isWorking = true;
+    this.cdr.markForCheck();
+    this.depositService.settle(request)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: res => {
+          if (res?.success) {
+            this.pendingSettle = null;
+            this.resultChanged = true;
+            this.stage = 'CHECKOUT';
+            this.apiService.openSnackBar(`Deposit settled. Refund due: ₹${this.refundDue.toLocaleString('en-IN')}`, 'SUCCESS');
+            this.runCheckout();
+            return;
+          }
+          // Business refusal (e.g. deductions above the held amount): nothing happened, let the user fix it.
+          this.isWorking = false;
+          this.pendingSettle = null;
+          this.failure = res?.message || 'The deposit could not be settled.';
+          this.apiService.openSnackBar(this.failure, 'ERROR');
+          this.cdr.markForCheck();
+        },
+        error: (err: Error) => {
+          // Server / network error: it may have stopped half-way. Retry the very same call.
+          this.isWorking = false;
+          this.pendingSettle = request;
+          this.failure = err?.message || 'Settlement did not finish. Retry to continue it.';
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  private runCheckout(): void {
+    const date = this.checkoutForm.controls.checkoutDate.value;
+    if (!this.tenant.id || !date) return;
+    if (this.stage === 'BED') {
+      this.freeBed();
+      return;
+    }
+    this.isWorking = true;
+    this.cdr.markForCheck();
+    this.tenantService.updateTenant({ id: this.tenant.id, checkOutDate: this.toIsoDate(date), active: false })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: res => {
+          if (res?.success) {
+            this.resultChanged = true;
+            this.stage = 'BED';
+            this.freeBed();
+            return;
+          }
+          this.isWorking = false;
+          this.failure = (res?.message || 'The resident could not be checked out.') + ' The deposit is already settled: retry the check-out only.';
+          this.apiService.openSnackBar(res?.message || 'The resident could not be checked out.', 'ERROR');
+          this.cdr.markForCheck();
+        },
+        error: (err: Error) => {
+          this.isWorking = false;
+          this.failure = (err?.message || 'The resident could not be checked out.')
+            + (this.deposit ? ' The deposit is already settled: retry the check-out only.' : '');
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  /** Frees the resident's bed for the next admission. */
+  private freeBed(): void {
+    if (!this.tenant.bedId) {
+      this.finish();
+      return;
+    }
+    this.isWorking = true;
+    this.cdr.markForCheck();
+    this.bedsService.updateBed({ id: this.tenant.bedId, status: 'AVAILABLE' })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res: { success?: boolean; message?: string | null }) => {
+          if (res?.success) {
+            this.finish();
+            return;
+          }
+          this.isWorking = false;
+          this.failure = (res?.message || 'The bed could not be freed.') + ' The resident is checked out: retry to free the bed.';
+          this.cdr.markForCheck();
+        },
+        error: (err: Error) => {
+          this.isWorking = false;
+          this.failure = (err?.message || 'The bed could not be freed.') + ' The resident is checked out: retry to free the bed.';
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  private finish(): void {
+    this.isWorking = false;
+    this.stage = 'DONE';
+    this.apiService.openSnackBar(`${this.tenant.fullName || 'Resident'} checked out.`, 'SUCCESS');
+    this.dialogRef.close(true);
+  }
+
+  onCancel(): void {
+    if (this.isWorking) return;
+    this.dialogRef.close(this.resultChanged);
+  }
+}

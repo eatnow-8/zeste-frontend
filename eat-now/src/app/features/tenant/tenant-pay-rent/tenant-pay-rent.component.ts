@@ -4,7 +4,7 @@ import { LedgerService } from '../../../shared/services/ledger.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { TenantFeeLedger } from '../../../shared/models/ledger.model';
+import { TenantFeeLedger, isPayableRentLedger, PaymentOrder, PaymentVerifyResult } from '../../../shared/models/ledger.model';
 import { firstValueFrom } from 'rxjs';
 
 @Component({
@@ -18,14 +18,18 @@ export class TenantPayRentComponent implements OnInit {
   currentLedger: TenantFeeLedger | null = null;
   isLoading = false;
 
-  // Payment UI State
+  // Payment UI State. Residents can only pay online: the backend refuses offline payments
+  // recorded by residents ("Residents cannot record offline payments").
   payableAmount: number = 0;
-  paymentMode: 'ONLINE' | 'OFFLINE' = 'ONLINE';
-  offlineMethod: string = 'UPI'; // Default offline method for mobile
-  transactionId: string = '';
 
   isProcessing = false;
   paymentSuccess = false;
+  /** True when Razorpay authorised the payment but it is not captured yet (verify returned PENDING). */
+  paymentPending = false;
+  /** Amount of the payment shown in the result dialog (payableAmount is reset on reload). */
+  lastPaidAmount = 0;
+  lastTxnId: string | null = null;
+  lastReceiptNumber: string | null = null;
   today = new Date();
 
   constructor(
@@ -49,20 +53,28 @@ export class TenantPayRentComponent implements OnInit {
     this.loadCurrentLedger();
   }
 
+  /** This month's rent: totalAmount already includes the balance carried forward (oldDueAmount). */
+  get currentRent(): number {
+    if (!this.currentLedger) return 0;
+    return Math.max(0, (Number(this.currentLedger.totalAmount) || 0) - (Number(this.currentLedger.oldDueAmount) || 0));
+  }
+
   loadCurrentLedger(): void {
     this.isLoading = true;
-    // Fetch only the most recent ledger item
-    this.ledgerService.getLedgerAll(0, 1).subscribe({
+    // /tenant-fee-ledger/all is unsorted and also holds the deposit and carried-forward ledgers,
+    // so fetch the resident's ledgers and pick the latest open rent ledger.
+    this.ledgerService.getLedgerAll(0, 100).subscribe({
       next: (res) => {
-        if (res.success && res.data && res.data.records.length > 0) {
-          this.currentLedger = res.data.records[0];
-          this.payableAmount = this.currentLedger.dueAmount;
-        }
+        const open = (res?.success && res.data?.records ? res.data.records : [])
+          .filter(l => isPayableRentLedger(l))
+          .sort((a, b) => new Date(b.dueDate as string).getTime() - new Date(a.dueDate as string).getTime());
+        this.currentLedger = open.length ? open[0] : null;
+        this.payableAmount = this.currentLedger ? this.currentLedger.dueAmount : 0;
         this.isLoading = false;
       },
       error: () => {
+        // ApiService already shows the backend message.
         this.isLoading = false;
-        this.snackBar.open('Unable to fetch rent details.', 'Close', { duration: 3000 });
       }
     });
   }
@@ -72,49 +84,43 @@ export class TenantPayRentComponent implements OnInit {
       this.snackBar.open('Please enter a valid amount to pay.', 'Close', { duration: 3000 });
       return;
     }
+    if (this.payableAmount > this.currentLedger.dueAmount) {
+      this.snackBar.open('Amount cannot be more than the amount due.', 'Close', { duration: 3000 });
+      return;
+    }
 
     this.isProcessing = true;
+    const amount = this.payableAmount;
 
     try {
-      if (this.paymentMode === 'ONLINE') {
-        this.snackBar.open('Initiating online payment...', 'Close', { duration: 2000 });
-        const initiationResponse = await firstValueFrom(this.paymentService.initiatePayment(this.currentLedger.id, this.payableAmount));
+      const initiationResponse = await firstValueFrom(this.paymentService.initiatePayment(this.currentLedger.id, amount));
 
-        if (initiationResponse.success) {
-          const paymentResult = await this.paymentService.openRazorpayCheckout(initiationResponse.data);
+      if (initiationResponse?.success && initiationResponse.data) {
+        const order: PaymentOrder = initiationResponse.data;
+        const paymentResult = await this.paymentService.openRazorpayCheckout(order);
 
-          if (paymentResult && paymentResult.status === 'SUCCESS') {
-            await this.verifyAndSuccess(paymentResult);
-          }
-        } else {
-          throw new Error(initiationResponse.message || 'Payment initiation failed.');
-        }
-
-      } else {
-        // Offline Payment Flow
-        const res = await firstValueFrom(this.paymentService.recordOfflinePayment(
-          this.currentLedger.id,
-          this.payableAmount,
-          this.offlineMethod,
-          this.transactionId || `OFFLINE-${Date.now()}`
-        ));
-
-        if (res.success) {
-          this.paymentSuccess = true;
-          this.loadCurrentLedger();
-        } else {
-          throw new Error(res.message || 'Failed to record offline payment.');
+        if (paymentResult && paymentResult.status === 'SUCCESS') {
+          await this.verifyAndSuccess(paymentResult, amount);
         }
       }
+      // success:false: the backend message is already shown by the global interceptor.
     } catch (error: any) {
-      console.error('Payment error:', error);
-      this.snackBar.open(error.message || 'Payment failed. Please try again.', 'Close', { duration: 5000 });
+      if (error?.status === 'CANCELLED') {
+        this.snackBar.open('Payment cancelled.', 'Close', { duration: 3000 });
+      } else if (error?.status === 'FAILED') {
+        this.snackBar.open(`Payment failed: ${error.error?.description || 'please try again.'}`, 'Close', { duration: 5000 });
+      } else if (error?.message?.includes('SDK_LOAD_FAILED') || error?.message?.includes('CONFIG_ERROR')) {
+        this.snackBar.open('Online payment is not available right now. Please try again later.', 'Close', { duration: 5000 });
+      } else {
+        // HTTP errors are toasted with the backend message by ApiService.
+        console.error('Payment error:', error);
+      }
     } finally {
       this.isProcessing = false;
     }
   }
 
-  private async verifyAndSuccess(paymentResult: any) {
+  private async verifyAndSuccess(paymentResult: any, amount: number) {
     try {
       const res = await firstValueFrom(this.paymentService.verifyPayment(
         paymentResult.razorpay_order_id,
@@ -122,17 +128,43 @@ export class TenantPayRentComponent implements OnInit {
         paymentResult.razorpay_signature
       ));
 
-      if (res.success) {
-        this.paymentSuccess = true;
+      if (res?.success) {
+        const result: PaymentVerifyResult | undefined = res.data;
+        this.lastPaidAmount = amount;
+        this.lastTxnId = result?.txnId ?? null;
+        this.lastReceiptNumber = null;
+        this.paymentPending = result?.status === 'PENDING';
+        this.paymentSuccess = !this.paymentPending;
+        if (this.paymentSuccess && this.lastTxnId) {
+          this.loadReceiptNumber(this.lastTxnId);
+        }
         this.loadCurrentLedger();
       }
     } catch (err) {
-      this.snackBar.open('Payment verification in progress. Refreshing...', 'Close', { duration: 3000 });
+      // "Payment could not be verified" etc. is toasted by ApiService; refresh in case the webhook settled it.
       this.loadCurrentLedger();
+    }
+  }
+
+  private loadReceiptNumber(txnId: string): void {
+    this.paymentService.getPaymentInquiry(txnId).subscribe({
+      next: (res) => {
+        if (res?.success && this.lastTxnId === txnId) {
+          this.lastReceiptNumber = res.data?.receiptNumber ?? null;
+        }
+      },
+      error: () => { /* receipt number is optional in the dialog */ }
+    });
+  }
+
+  downloadReceipt(): void {
+    if (this.lastTxnId) {
+      this.paymentService.saveReceipt(this.lastTxnId, this.lastReceiptNumber || 'receipt');
     }
   }
 
   closeReceipt() {
     this.paymentSuccess = false;
+    this.paymentPending = false;
   }
 }

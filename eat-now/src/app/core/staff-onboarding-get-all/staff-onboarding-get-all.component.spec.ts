@@ -46,8 +46,9 @@ describe('StaffOnboardingGetAllComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize selectedStatusFilter to "All"', () => {
-    expect(component.selectedStatusFilter).toBe('All');
+  it('should initialize with no active filters', () => {
+    expect(component.activeFilters).toEqual({});
+    expect(component.hasActiveFilters).toBeFalse();
   });
 
   it('should initialize searchText as empty', () => {

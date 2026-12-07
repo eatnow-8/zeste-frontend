@@ -51,8 +51,10 @@ export class ClientOnboardingDetailComponent implements OnInit {
 
   fetchOnboardingDetail(id: string, useClientId = false): void {
     this.isLoading = true;
-    const identifier = useClientId ? { clientId: id } : { id };
-    this.onboardingService.inquiryOnboarding(identifier).subscribe({
+    const request$ = useClientId
+      ? this.onboardingService.inquiryOnboardingByClientId(id)
+      : this.onboardingService.inquiryOnboarding({ id });
+    request$.subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.onboardingData = res.data;

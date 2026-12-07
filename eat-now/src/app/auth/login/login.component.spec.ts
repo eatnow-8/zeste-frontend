@@ -10,7 +10,7 @@ import { Subject, of, throwError } from 'rxjs';
 
 import { LoginComponent } from './login.component';
 import { LoginService } from '../login.service';
-import { LoginResponse } from '../models/auth.models';
+import { ApiResponse, ChangePasswordResponse, LoginResponse } from '../models/auth.models';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;
@@ -34,6 +34,10 @@ describe('LoginComponent', () => {
     status: 200,
     data: { token: 'mock-token', forcePasswordChange: true, roles: [] }
   };
+
+  const forgotOk: ApiResponse<null> = { success: true, message: '', status: 200, data: null };
+  const resetOk: ChangePasswordResponse = { success: true, message: 'Password changed', status: 200, data: null };
+  const validResetValue = { tempPassword: 'temp123', newPassword: 'NewPass1234', confirmPassword: 'NewPass1234' };
 
   beforeEach(async () => {
     loadingSubject = new Subject<boolean>();
@@ -124,8 +128,8 @@ describe('LoginComponent', () => {
     expect(component.loginForm.contains('password')).toBeTrue();
   });
 
-  it('should initialize forgotForm with email control', () => {
-    expect(component.forgotForm.contains('email')).toBeTrue();
+  it('should initialize forgotForm with username control', () => {
+    expect(component.forgotForm.contains('username')).toBeTrue();
   });
 
   it('should initialize resetForm with tempPassword, newPassword and confirmPassword controls', () => {
@@ -140,7 +144,7 @@ describe('LoginComponent', () => {
   });
 
   it('should expose forgotForm controls via the forgotF getter', () => {
-    expect(component.forgotF['email']).toBeDefined();
+    expect(component.forgotF['username']).toBeDefined();
   });
 
   it('should expose resetForm controls via the resetF getter', () => {
@@ -181,18 +185,18 @@ describe('LoginComponent', () => {
 
   // ─── Forgot form validation ───────────────────────────────────────────────────
 
-  it('should require email in forgotForm', () => {
-    const ctrl = component.forgotForm.get('email');
+  it('should require username in forgotForm', () => {
+    const ctrl = component.forgotForm.get('username');
     ctrl?.setValue('');
     expect(ctrl?.hasError('required')).toBeTrue();
   });
 
-  it('should validate email format in forgotForm', () => {
-    const ctrl = component.forgotForm.get('email');
-    ctrl?.setValue('not-an-email');
-    expect(ctrl?.hasError('email')).toBeTrue();
-    ctrl?.setValue('valid@example.com');
-    expect(ctrl?.hasError('email')).toBeFalse();
+  it('should enforce minimum length of 3 on username in forgotForm', () => {
+    const ctrl = component.forgotForm.get('username');
+    ctrl?.setValue('ab');
+    expect(ctrl?.hasError('minlength')).toBeTrue();
+    ctrl?.setValue('user@example.com');
+    expect(ctrl?.valid).toBeTrue();
   });
 
   // ─── Reset form validation ────────────────────────────────────────────────────
@@ -203,14 +207,18 @@ describe('LoginComponent', () => {
     expect(ctrl?.hasError('required')).toBeTrue();
   });
 
-  it('should require newPassword with minimum length 6 in resetForm', () => {
+  it('should enforce the 10-72 char letters+digits policy on newPassword in resetForm', () => {
     const ctrl = component.resetForm.get('newPassword');
     ctrl?.setValue('');
     expect(ctrl?.hasError('required')).toBeTrue();
-    ctrl?.setValue('12345');
+    ctrl?.setValue('Abc123456');
     expect(ctrl?.hasError('minlength')).toBeTrue();
-    ctrl?.setValue('123456');
-    expect(ctrl?.hasError('minlength')).toBeFalse();
+    ctrl?.setValue('abcdefghijk');
+    expect(ctrl?.hasError('pattern')).toBeTrue();
+    ctrl?.setValue('a1'.repeat(37));
+    expect(ctrl?.hasError('maxlength')).toBeTrue();
+    ctrl?.setValue('NewPass1234');
+    expect(ctrl?.valid).toBeTrue();
   });
 
   it('should detect password mismatch in resetForm', () => {
@@ -338,22 +346,22 @@ describe('LoginComponent', () => {
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/dashboard']);
   });
 
-  it('should navigate to /core/tenant/complaints on successful login for TENANT role', () => {
+  it('should navigate to /core/tenant/home on successful login for TENANT role', () => {
     loginServiceSpy.login.and.returnValue(of(successResponse));
     loginServiceSpy.isPasswordChangeRequired.and.returnValue(false);
     loginServiceSpy.hasRole.and.callFake((role: string) => role === 'TENANT');
     component.loginForm.setValue(validLoginForm);
     component.onSubmit();
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/tenant/complaints']);
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/tenant/home']);
   });
 
-  it('should navigate to /core/tenant/complaints on successful login for ROLE_TENANT role', () => {
+  it('should navigate to /core/tenant/home on successful login for ROLE_TENANT role', () => {
     loginServiceSpy.login.and.returnValue(of(successResponse));
     loginServiceSpy.isPasswordChangeRequired.and.returnValue(false);
     loginServiceSpy.hasRole.and.callFake((role: string) => role === 'ROLE_TENANT');
     component.loginForm.setValue(validLoginForm);
     component.onSubmit();
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/tenant/complaints']);
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/tenant/home']);
   });
 
   it('should navigate to /auth/change-password after login when forcePasswordChange is true', fakeAsync(() => {
@@ -422,43 +430,47 @@ describe('LoginComponent', () => {
   // ─── onForgotSubmit ──────────────────────────────────────────────────────────
 
   it('should mark forgotForm fields touched when forgotForm is invalid on submit', () => {
-    component.forgotForm.get('email')?.setValue('');
+    component.forgotForm.get('username')?.setValue('');
     component.onForgotSubmit();
-    expect(component.forgotForm.get('email')?.touched).toBeTrue();
+    expect(component.forgotForm.get('username')?.touched).toBeTrue();
   });
 
   it('should not call loginService.forgotPassword when forgotForm is invalid', () => {
-    component.forgotForm.get('email')?.setValue('invalid');
+    component.forgotForm.get('username')?.setValue('ab');
     component.onForgotSubmit();
     expect(loginServiceSpy.forgotPassword).not.toHaveBeenCalled();
   });
 
-  it('should call loginService.forgotPassword with the email on valid submit', () => {
-    loginServiceSpy.forgotPassword.and.returnValue(of({}));
-    component.forgotForm.get('email')?.setValue('user@example.com');
+  it('should call loginService.forgotPassword with the username on valid submit', () => {
+    loginServiceSpy.forgotPassword.and.returnValue(of(forgotOk));
+    component.forgotForm.get('username')?.setValue('user@example.com');
     component.onForgotSubmit();
     expect(loginServiceSpy.forgotPassword).toHaveBeenCalledWith('user@example.com');
   });
 
-  it('should switch mode to reset after successful forgot password submit', () => {
-    loginServiceSpy.forgotPassword.and.returnValue(of({}));
-    component.forgotForm.get('email')?.setValue('user@example.com');
+  it('should switch mode to reset and remember the trimmed username after forgot password submit', () => {
+    loginServiceSpy.forgotPassword.and.returnValue(of(forgotOk));
+    component.forgotForm.get('username')?.setValue(' user@example.com ');
     component.onForgotSubmit();
     expect(component.currentMode).toBe('reset');
+    expect(component.resetUsername).toBe('user@example.com');
   });
 
-  it('should set successMessage after successful forgot password submit', () => {
-    loginServiceSpy.forgotPassword.and.returnValue(of({}));
-    component.forgotForm.get('email')?.setValue('user@example.com');
+  it('should set a generic successMessage after forgot password submit', () => {
+    loginServiceSpy.forgotPassword.and.returnValue(of(forgotOk));
+    component.forgotForm.get('username')?.setValue('user@example.com');
     component.onForgotSubmit();
-    expect(component.successMessage).toBe('A temporary password has been sent to your email.');
+    expect(component.successMessage).toBe(
+      'If the account exists, a temporary password (valid 15 minutes) has been sent to its registered email.'
+    );
   });
 
   it('should set errorMessage on forgotPassword service error', () => {
-    loginServiceSpy.forgotPassword.and.returnValue(throwError(() => new Error('Email not found')));
-    component.forgotForm.get('email')?.setValue('user@example.com');
+    loginServiceSpy.forgotPassword.and.returnValue(throwError(() => new Error('Too many requests')));
+    component.forgotForm.get('username')?.setValue('user@example.com');
     component.onForgotSubmit();
-    expect(component.errorMessage).toBe('Email not found');
+    expect(component.errorMessage).toBe('Too many requests');
+    expect(component.currentMode).toBe('login');
   });
 
   // ─── onResetSubmit ────────────────────────────────────────────────────────────
@@ -475,38 +487,41 @@ describe('LoginComponent', () => {
     expect(loginServiceSpy.resetPassword).not.toHaveBeenCalled();
   });
 
-  it('should call loginService.resetPassword with form data on valid submit', () => {
-    loginServiceSpy.resetPassword.and.returnValue(of({}));
-    component.resetForm.setValue({
-      tempPassword: 'temp123',
-      newPassword: 'NewPass1',
-      confirmPassword: 'NewPass1'
-    });
+  it('should go back to forgot mode when no username was captured', () => {
+    component.resetUsername = null;
+    component.resetForm.setValue(validResetValue);
     component.onResetSubmit();
-    expect(loginServiceSpy.resetPassword).toHaveBeenCalled();
+    expect(loginServiceSpy.resetPassword).not.toHaveBeenCalled();
+    expect(component.currentMode).toBe('forgot');
+  });
+
+  it('should call loginService.resetPassword with username, temp and new password on valid submit', () => {
+    loginServiceSpy.resetPassword.and.returnValue(of(resetOk));
+    component.resetUsername = 'user@example.com';
+    component.resetForm.setValue(validResetValue);
+    component.onResetSubmit();
+    expect(loginServiceSpy.resetPassword).toHaveBeenCalledWith({
+      username: 'user@example.com',
+      tempPassword: 'temp123',
+      newPassword: 'NewPass1234'
+    });
   });
 
   it('should switch mode to login and reset all forms after successful password reset', () => {
-    loginServiceSpy.resetPassword.and.returnValue(of({}));
-    component.resetForm.setValue({
-      tempPassword: 'temp123',
-      newPassword: 'NewPass1',
-      confirmPassword: 'NewPass1'
-    });
+    loginServiceSpy.resetPassword.and.returnValue(of(resetOk));
+    component.resetUsername = 'user@example.com';
+    component.resetForm.setValue(validResetValue);
     component.onResetSubmit();
     expect(component.currentMode).toBe('login');
     expect(component.loginForm.get('username')?.value).toBeNull();
-    expect(component.forgotForm.get('email')?.value).toBeNull();
+    expect(component.forgotForm.get('username')?.value).toBeNull();
     expect(component.resetForm.get('tempPassword')?.value).toBeNull();
   });
 
   it('should set successMessage after successful password reset', () => {
-    loginServiceSpy.resetPassword.and.returnValue(of({}));
-    component.resetForm.setValue({
-      tempPassword: 'temp123',
-      newPassword: 'NewPass1',
-      confirmPassword: 'NewPass1'
-    });
+    loginServiceSpy.resetPassword.and.returnValue(of(resetOk));
+    component.resetUsername = 'user@example.com';
+    component.resetForm.setValue(validResetValue);
     component.onResetSubmit();
     expect(component.successMessage).toBe(
       'Password updated successfully. Please login with your new password.'
@@ -514,23 +529,17 @@ describe('LoginComponent', () => {
   });
 
   it('should call clearPasswordChangeFlag after successful password reset', () => {
-    loginServiceSpy.resetPassword.and.returnValue(of({}));
-    component.resetForm.setValue({
-      tempPassword: 'temp123',
-      newPassword: 'NewPass1',
-      confirmPassword: 'NewPass1'
-    });
+    loginServiceSpy.resetPassword.and.returnValue(of(resetOk));
+    component.resetUsername = 'user@example.com';
+    component.resetForm.setValue(validResetValue);
     component.onResetSubmit();
     expect(loginServiceSpy.clearPasswordChangeFlag).toHaveBeenCalled();
   });
 
   it('should set errorMessage on resetPassword service error', () => {
     loginServiceSpy.resetPassword.and.returnValue(throwError(() => new Error('Reset failed')));
-    component.resetForm.setValue({
-      tempPassword: 'temp123',
-      newPassword: 'NewPass1',
-      confirmPassword: 'NewPass1'
-    });
+    component.resetUsername = 'user@example.com';
+    component.resetForm.setValue(validResetValue);
     component.onResetSubmit();
     expect(component.errorMessage).toBe('Reset failed');
   });

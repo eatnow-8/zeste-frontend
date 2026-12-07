@@ -25,6 +25,8 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   // States: 'login', 'forgot', 'reset'
   currentMode: 'login' | 'forgot' | 'reset' = 'login';
+  /** Username entered on the forgot-password step; change-password needs it. */
+  resetUsername: string | null = null;
   successMessage: string | null = null;
   errorMessage: string | null = null;
 
@@ -45,13 +47,20 @@ export class LoginComponent implements OnInit, OnDestroy {
       password: ['', [Validators.required, Validators.minLength(4)]]
     });
 
+    // UAM looks users up by username; for new users that is their lowercased email.
     this.forgotForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]]
+      username: ['', [Validators.required, Validators.minLength(3)]]
     });
 
+    // Mirrors the backend policy (AuthService): 10-72 characters with letters and digits.
     this.resetForm = this.fb.group({
       tempPassword: ['', Validators.required],
-      newPassword: ['', [Validators.required, Validators.minLength(6)]],
+      newPassword: ['', [
+        Validators.required,
+        Validators.minLength(10),
+        Validators.maxLength(72),
+        Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d).+$/)
+      ]],
       confirmPassword: ['', Validators.required]
     }, { validators: this.passwordMatchValidator });
   }
@@ -170,14 +179,16 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.clearMessages();
 
-    const { email } = this.forgotForm.value;
+    const { username } = this.forgotForm.value;
 
-    this.loginService.forgotPassword(email)
+    this.loginService.forgotPassword(username)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
+          this.resetUsername = username.trim();
           this.currentMode = 'reset';
-          this.successMessage = 'A temporary password has been sent to your email.';
+          // Generic on purpose: the backend never reveals whether the account exists.
+          this.successMessage = 'If the account exists, a temporary password (valid 15 minutes) has been sent to its registered email.';
           this.autoClearSuccess();
           this.cdr.markForCheck();
         },
@@ -200,9 +211,13 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.clearMessages();
 
-    const data = this.resetForm.value;
+    if (!this.resetUsername) {
+      this.setMode('forgot');
+      return;
+    }
+    const { tempPassword, newPassword } = this.resetForm.value;
 
-    this.loginService.resetPassword(data)
+    this.loginService.resetPassword({ username: this.resetUsername, tempPassword, newPassword })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {

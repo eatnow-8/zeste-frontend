@@ -1,279 +1,115 @@
 import { Injectable } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { ApiService } from '../../common-library/services/api.service';
 import { APIPath } from '../../common-library/api-enum';
-import { PreferenceService } from '../../common-library/services/preference.service';
 
+/** Backend template channels (communication-service EmailTemplate.channel). Null/blank means EMAIL. */
+export const TEMPLATE_CHANNELS = ['EMAIL', 'SMS', 'WHATSAPP', 'PUSH', 'IN_APP'] as const;
+
+/** Effective channel of a template returned by the backend (old documents have no channel = EMAIL). */
+export function templateChannel(t: any): string {
+    return (t?.channel && String(t.channel).trim()) ? String(t.channel).toUpperCase() : 'EMAIL';
+}
+
+/** Template record returned by templates/by-code. */
+export interface TemplateByCode {
+    id: string;
+    clientId?: string;
+    templateCode: string;
+    channel: string;
+    subject?: string | null;
+    body: string;
+    active: boolean;
+    systemDefault: boolean;
+    createdAt?: string;
+    updatedAt?: string;
+}
+
+/**
+ * Message templates. Template endpoints take FLAT JSON (no requestObject envelope) and return
+ * raw objects / arrays; errors come back as HTTP 400 {success:false, message}, toasted globally.
+ */
 @Injectable({
     providedIn: 'root'
 })
 export class CommunicationTemplateService {
-    private readonly STORAGE_KEY = 'communication_templates';
 
-    private defaultTemplates = [
-        {
-            active: true,
-            body: "\n{{username}}\n{{password}}",
-            clientId: "zeste07as",
-            createdAt: "2026-05-15T10:26:53.151",
-            id: "6a06f4ed5560670e83c4b144",
-            subject: "{{username}}",
-            templateCode: "USER_CREDENTIALS",
-            updatedAt: null,
-            type: "EMAIL"
-        },
-        {
-            active: true,
-            body: "\n{{otp}}",
-            clientId: "zeste07as",
-            createdAt: "2026-05-15T10:26:53.234",
-            id: "6a06f4ed5560670e83c4b145",
-            subject: "OTP VERIFICATION",
-            templateCode: "OTP_VERIFICATION",
-            updatedAt: null,
-            type: "EMAIL"
-        },
-        {
-            active: true,
-            body: "\n{{expiryTime}}\n{{username}}\n{{tempPassword}}",
-            clientId: "zeste07as",
-            createdAt: "2026-05-15T10:26:53.24",
-            id: "6a06f4ed5560670e83c4b146",
-            subject: "FORGOT PASSWORD",
-            templateCode: "FORGOT_PASSWORD",
-            updatedAt: null,
-            type: "EMAIL"
-        },
-        {
-            active: true,
-            body: "\n{{clientId}}\n{{status}}\n{{priority}}\n{{title}}\n{{complaintNumber}}",
-            clientId: "zeste07as",
-            createdAt: "2026-05-15T10:26:53.247",
-            id: "6a06f4ed5560670e83c4b147",
-            subject: "{{complaintNumber}}",
-            templateCode: "COMPLAINT_ASSIGNED",
-            updatedAt: null,
-            type: "EMAIL"
-        },
-        {
-            active: true,
-            body: "\n{{message}}",
-            clientId: "zeste07as",
-            createdAt: "2026-05-15T10:26:53.254",
-            id: "6a06f4ed5560670e83c4b148",
-            subject: "{{title}}",
-            templateCode: "HOSTEL_ANNOUNCEMENT",
-            updatedAt: null,
-            type: "EMAIL"
-        }
-    ];
-
-    constructor(
-        private apiService: ApiService,
-        private preferenceService: PreferenceService
-    ) {
-        this.initLocalStorage();
+    constructor(private apiService: ApiService) {
+        // Remove the old offline mock store that used to fake templates and successes.
+        try { localStorage.removeItem('communication_templates'); } catch { /* storage unavailable */ }
     }
 
-    private initLocalStorage(): void {
-        if (typeof window !== 'undefined' && window.localStorage) {
-            const saved = localStorage.getItem(this.STORAGE_KEY);
-            if (!saved) {
-                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.defaultTemplates));
-            }
-        }
-    }
-
-    private getLocalTemplates(): any[] {
-        if (typeof window !== 'undefined' && window.localStorage) {
-            const saved = localStorage.getItem(this.STORAGE_KEY);
-            if (saved) {
-                try {
-                    return JSON.parse(saved);
-                } catch (e) {
-                    return this.defaultTemplates;
-                }
-            }
-        }
-        return this.defaultTemplates;
-    }
-
-    private saveLocalTemplates(templates: any[]): void {
-        if (typeof window !== 'undefined' && window.localStorage) {
-            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(templates));
-        }
-    }
-
+    /** All templates for the caller (platform defaults plus the caller's overrides). Filtering is client-side. */
     getAllCommunication(search?: string): Observable<any> {
-        console.log('Communication Service: Calling getAllCommunication with search:', search);
-        const query = search?.trim();
-        const requestObject: any = {
-            page: 0,
-            size: 100
-        };
+        const query = search?.trim().toLowerCase();
+        return this.apiService.doPost(APIPath.GETALL_COMMUNICATION, {}).pipe(
+            map((res: any) => {
+                const list: any[] = Array.isArray(res) ? res
+                    : Array.isArray(res?.content) ? res.content
+                    : (Array.isArray(res?.data) ? res.data : null);
+                if (!list) {
+                    return { success: false, message: res?.message || 'Unable to load templates', data: [] };
+                }
+                const data = query
+                    ? list.filter(t =>
+                        t.templateCode?.toLowerCase().includes(query) ||
+                        t.subject?.toLowerCase().includes(query))
+                    : list;
+                return { success: true, data };
+            })
+        );
+    }
 
-        if (query) {
-            requestObject.search = query;
-        }
-
+    /** Create or update (upsert key: owner + templateCode + channel). Only declared fields are sent. */
+    saveCommunication(template: { templateCode: string; channel: string; subject?: string | null; body: string }): Observable<any> {
         const payload = {
-            preference: this.preferenceService.getPreferenceValue(),
-            requestObject
+            templateCode: template.templateCode?.trim(),
+            channel: template.channel || 'EMAIL',
+            subject: template.subject ?? null,
+            body: template.body
         };
-
-        const call = this.apiService.doPost(APIPath.GETALL_COMMUNICATION, payload);
-        if (call && typeof call.pipe === 'function') {
-            return call.pipe(
-                map((res: any) => {
-                    const apiData = res?.data || res;
-                    const isSuccess = res && (res.success || Array.isArray(res) || Array.isArray(res?.data));
-                    
-                    if (isSuccess && apiData) {
-                        const apiTemplates = Array.isArray(apiData) ? apiData : (apiData?.records || apiData?.content || []);
-                        const localTemplates = this.getLocalTemplates();
-                        
-                        const merged = [...apiTemplates];
-                        for (const localTpl of localTemplates) {
-                            if (!merged.some(t => t.id === localTpl.id)) {
-                                if (!localTpl.type) localTpl.type = 'EMAIL';
-                                merged.push(localTpl);
-                            }
-                        }
-                        
-                        let finalTemplates = merged;
-                        if (query) {
-                            finalTemplates = merged.filter(t => 
-                                t.templateCode?.toLowerCase().includes(query.toLowerCase()) ||
-                                t.subject?.toLowerCase().includes(query.toLowerCase())
-                            );
-                        }
-                        
-                        return {
-                            success: true,
-                            data: finalTemplates
-                        };
-                    }
-                    
-                    return this.getLocalFilteredResponse(query);
-                }),
-                catchError((err) => {
-                    console.warn('API error in getAllCommunication, falling back to localStorage templates:', err);
-                    return of(this.getLocalFilteredResponse(query));
-                })
-            );
-        }
-        return call;
-    }
-
-    private getLocalFilteredResponse(query?: string): any {
-        let templates = this.getLocalTemplates();
-        if (query) {
-            templates = templates.filter(t => 
-                t.templateCode?.toLowerCase().includes(query.toLowerCase()) ||
-                t.subject?.toLowerCase().includes(query.toLowerCase())
-            );
-        }
-        return {
-            success: true,
-            data: templates
-        };
-    }
-
-    saveCommunication(template: any): Observable<any> {
-        const localTemplates = this.getLocalTemplates();
-        const savedTemplate = { ...template };
-        
-        if (!savedTemplate.id) {
-            savedTemplate.id = 'mock' + Math.random().toString(16).substring(2, 10) + Math.random().toString(16).substring(2, 14);
-            savedTemplate.createdAt = new Date().toISOString();
-            savedTemplate.active = savedTemplate.active ?? true;
-            localTemplates.push(savedTemplate);
-        } else {
-            savedTemplate.updatedAt = new Date().toISOString();
-            const index = localTemplates.findIndex(t => t.id === savedTemplate.id);
-            if (index !== -1) {
-                localTemplates[index] = { ...localTemplates[index], ...savedTemplate };
-            } else {
-                localTemplates.push(savedTemplate);
-            }
-        }
-        
-        this.saveLocalTemplates(localTemplates);
-
-        const call = this.apiService.doPost(APIPath.SAVE_COMMUNICATION, template);
-        if (call && typeof call.pipe === 'function') {
-            return call.pipe(
-                map((res: any) => res || { success: true, data: savedTemplate }),
-                catchError((err) => {
-                    console.warn('API error in saveCommunication, template saved locally:', err);
-                    return of({ success: true, data: savedTemplate });
-                })
-            );
-        }
-        return call;
+        return this.apiService.doPost(APIPath.SAVE_COMMUNICATION, payload).pipe(
+            map((res: any) => (res && res.id && res.success !== false)
+                ? { success: true, data: res }
+                : { success: false, message: res?.message || res?.error || 'Template could not be saved' })
+        );
     }
 
     inquiryCommunication(id: string): Observable<any> {
-        const call = this.apiService.doPost(APIPath.INQUIRY_COMMUNICATION, { requestObject: { id } });
-        if (call && typeof call.pipe === 'function') {
-            return call.pipe(
-                map((res: any) => {
-                    const data = res?.data || res;
-                    const isSuccess = res && (res.success || (data && !res.error));
-                    if (isSuccess && data) {
-                        return res;
-                    }
-                    const local = this.getLocalTemplates().find(t => t.id === id);
-                    if (local) {
-                        return { success: true, data: local };
-                    }
-                    return res;
-                }),
-                catchError((err) => {
-                    console.warn('API error in inquiryCommunication, retrieving from localStorage:', err);
-                    const local = this.getLocalTemplates().find(t => t.id === id);
-                    if (local) {
-                        return of({ success: true, data: local });
-                    }
-                    return throwError(() => err);
-                })
-            );
-        }
-        return call;
+        return this.apiService.doPost(APIPath.INQUIRY_COMMUNICATION, { id }).pipe(
+            map((res: any) => (res && res.id)
+                ? { success: true, data: res }
+                : { success: false, message: res?.message || res?.error || 'Template not found' })
+        );
+    }
+
+    /**
+     * The template that applies to the caller's hostel for a code (hostel override, else platform default).
+     * Emits null when there is none. `silent` suppresses the global error toast (used for background checks).
+     */
+    getByCode(templateCode: string, channel?: string, silent = false): Observable<TemplateByCode | null> {
+        const body: { templateCode: string; channel?: string } = { templateCode: templateCode.trim() };
+        if (channel) body.channel = channel;
+        return this.apiService.doPost(APIPath.COMM_TEMPLATE_BY_CODE, body, silent).pipe(
+            map((res: any) => (res && typeof res.id === 'string' && res.success !== false) ? res as TemplateByCode : null)
+        );
     }
 
     deleteCommunication(id: string): Observable<any> {
-        let localTemplates = this.getLocalTemplates();
-        localTemplates = localTemplates.filter(t => t.id !== id);
-        this.saveLocalTemplates(localTemplates);
-
-        const call = this.apiService.doPost(APIPath.DELETE_COMMUNICATION, { requestObject: { id } });
-        if (call && typeof call.pipe === 'function') {
-            return call.pipe(
-                map((res: any) => res || { success: true }),
-                catchError((err) => {
-                    console.warn('API error in deleteCommunication, template deleted locally:', err);
-                    return of({ success: true });
-                })
-            );
-        }
-        return call;
+        return this.apiService.doPost(APIPath.DELETE_COMMUNICATION, { id }).pipe(
+            map((res: any) => ({ success: res?.success === true, message: res?.message || res?.error }))
+        );
     }
 
-    sendTest(id: string, recipient: string): Observable<any> {
-        const call = this.apiService.doPost(APIPath.SEND_TEST_COMMUNICATION, {
-            requestObject: { id, recipient }
-        });
-        if (call && typeof call.pipe === 'function') {
-            return call.pipe(
-                map((res: any) => res || { success: true, message: 'Test communication sent successfully' }),
-                catchError((err) => {
-                    console.warn('API error in sendTest, simulating success:', err);
-                    return of({ success: true, message: 'Test communication sent successfully (local mock)' });
-                })
-            );
-        }
-        return call;
+    /** The backend only sends tests to the caller's own login email or phone. */
+    sendTest(templateCode: string, channel: string, recipient: string): Observable<any> {
+        return this.apiService.doPost(APIPath.SEND_TEST_COMMUNICATION, {
+            templateCode,
+            channel: channel || 'EMAIL',
+            recipient
+        }).pipe(
+            map((res: any) => ({ success: res?.success === true, message: res?.message || res?.error }))
+        );
     }
 }

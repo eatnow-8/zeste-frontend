@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { Observable, throwError, BehaviorSubject } from 'rxjs';
-import { catchError, tap } from 'rxjs/operators';
+import { Observable, throwError, BehaviorSubject, of } from 'rxjs';
+import { catchError, switchMap, tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { environment } from '../../environments/environment';
 import {
@@ -11,7 +11,9 @@ import {
   UserSession,
   DecodedToken,
   ChangePasswordRequest,
-  ChangePasswordResponse
+  ChangePasswordResponse,
+  ApiResponse,
+  branchIdFromToken
 } from './models/auth.models';
 import { StorageKeys } from '../common-library/constants/storage-keys.constants';
 
@@ -37,6 +39,8 @@ export class LoginService {
   // Storage keys — single source of truth in StorageKeys constants
 
   private expirationTimer: any;
+  /** Temporary password, held in memory only for the forced change-password screen. */
+  private loginPassword: string | null = null;
 
   constructor(
     private http: HttpClient,
@@ -86,13 +90,19 @@ export class LoginService {
     }).pipe(
       tap(response => {
         this.loadingSubject.next(false);
-        if (response.success && response.data) {
-          // Store the password used for login to auto-patch in change password screen if needed
-          sessionStorage.setItem(StorageKeys.LOGIN_PWD, password);
-          this.handleSuccessfulLogin(response.data, username);
+        // The backend reports wrong credentials / lockout as HTTP 200 with success:false.
+        if (!response?.success || !response.data?.token) {
+          throw new Error(response?.message || 'Invalid username or password.');
         }
+        // Keep the password IN MEMORY only, and only for the forced change-password screen
+        // (temporary password). v2 guide: never persist passwords in browser storage.
+        this.loginPassword = response.data.forcePasswordChange ? password : null;
+        sessionStorage.removeItem(StorageKeys.LOGIN_PWD); // purge values stored by older builds
+        this.handleSuccessfulLogin(response.data, username);
       }),
-      catchError(error => this.handleLoginError(error))
+      catchError(error => error instanceof HttpErrorResponse
+        ? this.handleLoginError(error)
+        : throwError(() => error))
     );
   }
 
@@ -121,9 +131,10 @@ export class LoginService {
         sessionStorage.setItem(StorageKeys.CLIENT_ID, decodedToken.clientId);
       }
 
-      // Store child ID from token if present (for branch/child hostel)
-      if (decodedToken.childId) {
-        sessionStorage.setItem(StorageKeys.CHILD_ID, decodedToken.childId);
+      // Store branch ID (JWT claim `childClientId`) for branch-scoped users
+      const branchId = branchIdFromToken(decodedToken);
+      if (branchId) {
+        sessionStorage.setItem(StorageKeys.CHILD_ID, branchId);
       }
 
       const userSession: UserSession = {
@@ -131,7 +142,9 @@ export class LoginService {
         token: data.token,
         roles: userRoles,
         clientId: decodedToken.clientId,
-        childId: decodedToken.childId,
+        childId: branchId,
+        permissions: data.permissions || [],
+        scope: data.scope,
         issuedAt: new Date(decodedToken.iat * 1000),
         expiresAt: new Date(decodedToken.exp * 1000),
         forcePasswordChange: data.forcePasswordChange
@@ -159,6 +172,8 @@ export class LoginService {
       errorMessage = 'Unable to connect to the server. Please check your internet connection.';
     } else if (error.status === 401) {
       errorMessage = 'Invalid username or password.';
+    } else if (error.status === 429) {
+      errorMessage = 'Too many attempts. Please wait a few minutes and try again.';
     } else if (error.status === 403) {
       errorMessage = 'Access denied. Please contact administrator.';
     } else if (error.status === 404) {
@@ -265,7 +280,37 @@ export class LoginService {
   }
 
   /**
-   * Logout user and clear all session data
+   * Check whether the user holds a MODULE:ACTION permission from the login response,
+   * e.g. hasPermission('TENANT', 'CREATE'). CEO always passes.
+   */
+  hasPermission(module: string, action?: string): boolean {
+    const session = this.getUserSession();
+    if (session?.roles?.includes('CEO')) return true;
+    const perms = session?.permissions || [];
+    const m = module.toUpperCase();
+    return action
+      ? perms.includes(`${m}:${action.toUpperCase()}`)
+      : perms.some(p => p.startsWith(`${m}:`));
+  }
+
+  /**
+   * Revoke the token on the server (best effort), then clear the local session.
+   * Use this for every user-initiated logout so the token cannot be reused.
+   */
+  logoutEverywhere(): void {
+    const token = this.getToken();
+    if (!token) {
+      this.logout();
+      return;
+    }
+    this.http.post(`${this.getUamBaseUrl()}/auth/logout`, { requestObject: {} }, {
+      headers: this.createHttpOptions().set('Authorization', `Bearer ${token}`)
+    }).pipe(catchError(() => of(null)))
+      .subscribe(() => this.logout());
+  }
+
+  /**
+   * Logout user and clear all session data (local only — see logoutEverywhere)
    */
   logout(): void {
     // Clear expiration timer
@@ -285,6 +330,7 @@ export class LoginService {
     sessionStorage.removeItem(StorageKeys.CLIENT_ID);
     sessionStorage.removeItem(StorageKeys.CHILD_ID);
     sessionStorage.removeItem(StorageKeys.LOGIN_PWD);
+    this.loginPassword = null;
 
     // Update auth state
     this.authStateSubject.next(false);
@@ -350,13 +396,14 @@ export class LoginService {
    * Get the password used during login
    */
   getLoginPassword(): string | null {
-    return sessionStorage.getItem(StorageKeys.LOGIN_PWD);
+    return this.loginPassword;
   }
 
   /**
-   * Clear the temporary login password from storage
+   * Clear the temporary login password from memory
    */
   clearLoginPassword(): void {
+    this.loginPassword = null;
     sessionStorage.removeItem(StorageKeys.LOGIN_PWD);
   }
 
@@ -366,6 +413,7 @@ export class LoginService {
   clearPasswordFlags(): void {
     sessionStorage.removeItem(StorageKeys.FORCE_PASSWORD_CHANGE);
     sessionStorage.removeItem(StorageKeys.LOGIN_PWD);
+    this.loginPassword = null;
   }
 
   /**
@@ -407,12 +455,40 @@ export class LoginService {
       tap(response => {
         this.loadingSubject.next(false);
         if (response.success) {
-          // Clear the force password change flag after successful password update
+          // The backend revokes every token issued before the change, so the
+          // current session is dead: callers must send the user back to login.
           this.clearPasswordChangeFlag();
         }
       }),
-      catchError(error => this.handleChangePasswordError(error))
+      catchError(error => error instanceof HttpErrorResponse
+        ? this.handleChangePasswordError(error)
+        : throwError(() => error))
     );
+  }
+
+  /**
+   * Change the password, then sign in again with the new one.
+   * Needed because a successful change revokes every existing token (including the current one).
+   */
+  changePasswordAndSignIn(oldPassword: string, newPassword: string): Observable<LoginResponse> {
+    const username = this.getUsername();
+    return this.changePassword(oldPassword, newPassword).pipe(
+      switchMap(response => {
+        if (!response?.success) {
+          return throwError(() => new Error(response?.message || 'Failed to change password.'));
+        }
+        if (!username) {
+          return throwError(() => new Error('Password changed. Please log in again.'));
+        }
+        return this.login(username, newPassword);
+      }),
+      tap(() => this.clearLoginPassword())
+    );
+  }
+
+  /** Landing route for the signed-in user. */
+  homeRoute(): string {
+    return this.hasAnyRole(['TENANT']) ? '/core/tenant/home' : '/core/dashboard';
   }
 
   /**
@@ -430,6 +506,8 @@ export class LoginService {
       errorMessage = error.error?.message || 'Invalid request. Please check your input.';
     } else if (error.status === 401) {
       errorMessage = 'Invalid current password.';
+    } else if (error.status === 429) {
+      errorMessage = 'Too many attempts. Please wait a few minutes and try again.';
     } else if (error.status === 403) {
       errorMessage = 'Access denied. Please contact administrator.';
     } else if (error.status >= 500) {
@@ -442,40 +520,59 @@ export class LoginService {
   }
 
   /**
-   * Request a password reset link/temporary password
-   * @param email - User's email address
+   * Request a temporary password by email.
+   * The backend looks the user up by username (new users' username is their lowercased email)
+   * and always answers generically, so the UI must not reveal whether the account exists.
    */
-  forgotPassword(email: string): Observable<any> {
+  forgotPassword(username: string): Observable<ApiResponse<null>> {
     const apiUrl = `${this.getUamBaseUrl()}/auth/forgot-password`;
     this.loadingSubject.next(true);
 
-    return this.http.post(apiUrl, { email }, {
+    return this.http.post<ApiResponse<null>>(apiUrl, { requestObject: { username: username.trim() } }, {
       headers: this.createHttpOptions()
     }).pipe(
-      tap(() => this.loadingSubject.next(false)),
+      tap(response => {
+        this.loadingSubject.next(false);
+        if (!response?.success) {
+          throw new Error(response?.message || 'Failed to send reset request');
+        }
+      }),
       catchError(error => {
         this.loadingSubject.next(false);
-        return throwError(() => new Error(error.error?.message || 'Failed to send reset request'));
+        if (error instanceof HttpErrorResponse && error.status === 429) {
+          return throwError(() => new Error('Too many requests. Please wait a few minutes and try again.'));
+        }
+        return throwError(() => new Error(error?.error?.message || error?.message || 'Failed to send reset request'));
       })
     );
   }
 
   /**
-   * Reset password using temporary password
-   * @param data - Reset password data
+   * Set a new password using the emailed temporary password.
+   * There is no separate reset endpoint: change-password accepts the temporary password as oldPassword.
    */
-  resetPassword(data: any): Observable<any> {
-    const apiUrl = `${this.getUamBaseUrl()}/auth/reset-password`;
+  resetPassword(data: { username: string; tempPassword: string; newPassword: string }): Observable<ChangePasswordResponse> {
+    const request: ChangePasswordRequest = {
+      requestObject: {
+        username: data.username.trim(),
+        oldPassword: data.tempPassword,
+        newPassword: data.newPassword
+      }
+    };
     this.loadingSubject.next(true);
 
-    return this.http.post(apiUrl, data, {
+    return this.http.post<ChangePasswordResponse>(`${this.getUamBaseUrl()}/auth/change-password`, request, {
       headers: this.createHttpOptions()
     }).pipe(
-      tap(() => this.loadingSubject.next(false)),
-      catchError(error => {
+      tap(response => {
         this.loadingSubject.next(false);
-        return throwError(() => new Error(error.error?.message || 'Failed to reset password'));
-      })
+        if (!response?.success) {
+          throw new Error(response?.message || 'Failed to reset password');
+        }
+      }),
+      catchError(error => error instanceof HttpErrorResponse
+        ? this.handleChangePasswordError(error)
+        : throwError(() => error))
     );
   }
 }

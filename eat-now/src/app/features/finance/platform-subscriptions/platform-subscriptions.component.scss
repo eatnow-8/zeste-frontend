@@ -1,0 +1,102 @@
+.mobile-card {
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  width: 100%;
+}
+
+.mobile-card-header {
+  margin-bottom: 12px;
+}
+
+.mobile-card-body {
+  border-top: 1px dashed var(--card-border);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.mobile-card-footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* ── Revenue summary ─────────────────────────────────────────────── */
+.revenue-section {
+  margin-bottom: 16px;
+}
+
+.date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+
+  input {
+    min-width: 150px;
+    background: var(--input-background);
+    color: var(--text-color);
+    border-color: var(--card-border);
+  }
+}
+
+.revenue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.revenue-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--card-background);
+
+  .rev-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--brand-primary-light);
+    color: var(--brand-primary);
+    font-size: 1.1rem;
+  }
+
+  .rev-label {
+    color: var(--text-muted);
+  }
+
+  .rev-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-color);
+    word-break: break-word;
+  }
+}
+
+/* ── Quick status chips ──────────────────────────────────────────── */
+.status-chip {
+  border: 1px solid var(--card-border);
+  background: var(--card-background);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+
+  &.active {
+    border-color: var(--brand-primary);
+    background: var(--brand-primary-light);
+    color: var(--brand-primary);
+  }
+}

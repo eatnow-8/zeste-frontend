@@ -5,6 +5,10 @@ import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { TokenService } from '../../../common-library/services/token.service';
 import { environment } from '../../../../environments/environment';
+import { APIPath } from '../../../common-library/api-enum';
+
+/** Non-secret UI preferences only; credentials are never written to browser storage. */
+const LOCAL_PREFS_KEY = 'zeste_whatsapp_config';
 
 interface WhatsAppProvider {
   id: string;
@@ -61,6 +65,14 @@ export class WhatsappConfigComponent implements OnInit {
     webhookVerifyToken: '',
     senderPhoneNumber: ''
   };
+
+  /**
+   * Masked secrets returned by /whatsapp-config/get (e.g. "****1234"). Shown as placeholders only:
+   * the backend overwrites a secret whenever a non-blank value is sent, so the mask must never be
+   * sent back. config.apiKey / config.webhookVerifyToken hold only values the user typed.
+   */
+  maskedApiKey = '';
+  maskedWebhookVerifyToken = '';
 
   readonly providers: WhatsAppProvider[] = [
     { id: 'meta', name: 'Meta Cloud API', description: 'Official Direct WhatsApp Business API by Meta', badge: 'Official' },
@@ -128,7 +140,28 @@ export class WhatsappConfigComponent implements OnInit {
       { label: 'Configuration', url: '/features/config' },
       { label: 'WhatsApp', url: '/features/config/whatsapp-config' }
     ]);
+    this.purgeStoredCredentials();
     this.fetchWhatsappConfig();
+  }
+
+  /** Earlier versions saved the access token in localStorage; keep only the non-secret parts. */
+  private purgeStoredCredentials(): void {
+    try {
+      const saved = localStorage.getItem(LOCAL_PREFS_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.credentials) {
+          delete parsed.credentials;
+          localStorage.setItem(LOCAL_PREFS_KEY, JSON.stringify(parsed));
+        }
+      }
+    } catch {
+      try { localStorage.removeItem(LOCAL_PREFS_KEY); } catch { /* storage unavailable */ }
+    }
+  }
+
+  private isMasked(value: string | null | undefined): boolean {
+    return !!value && value.startsWith('****');
   }
 
   private getHeaders(): HttpHeaders {
@@ -172,7 +205,7 @@ export class WhatsappConfigComponent implements OnInit {
     this.isLoading = true;
     this.cdr.markForCheck();
 
-    const url = `${environment.apiBaseUrl}/zestecore/whatsapp-config/get`;
+    const url = `${environment.zesteApiBaseUrl}${APIPath.WHATSAPP_CONFIG_GET}`;
     this.http.post<ApiWhatsappConfigResponse>(url, { requestObject: {} }, { headers: this.getHeaders() }).pipe(
       catchError(err => {
         console.warn('API /zestecore/whatsapp-config/get error, checking local storage:', err);
@@ -187,11 +220,14 @@ export class WhatsappConfigComponent implements OnInit {
         this.config.phoneNumberId = d.phoneNumberId || '';
         this.config.businessAccountId = d.businessAccountId || '';
         this.config.senderPhoneNumber = d.senderPhoneNumber || '';
-        this.config.apiKey = d.accessToken || '';
-        this.config.webhookVerifyToken = d.webhookVerifyToken || '';
+        // Secrets come back masked: keep them out of the editable fields.
+        this.maskedApiKey = d.accessToken || '';
+        this.maskedWebhookVerifyToken = d.webhookVerifyToken || '';
+        this.config.apiKey = '';
+        this.config.webhookVerifyToken = '';
         this.isConnected = true;
       } else {
-        // Fallback to local storage if non-configured or offline
+        // Not configured yet (or offline): restore only the non-secret UI preferences.
         this.loadSavedConfigLocal();
       }
       this.cdr.markForCheck();
@@ -199,13 +235,13 @@ export class WhatsappConfigComponent implements OnInit {
   }
 
   loadSavedConfigLocal(): void {
-    const saved = localStorage.getItem('zeste_whatsapp_config');
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(LOCAL_PREFS_KEY); } catch { saved = null; }
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
         this.whatsappEnabled = parsed.enabled ?? true;
         this.selectedProvider = parsed.provider || 'meta';
-        this.config = { ...this.config, ...parsed.credentials };
         if (parsed.rules) {
           this.notificationRules = parsed.rules;
         }
@@ -220,7 +256,7 @@ export class WhatsappConfigComponent implements OnInit {
   }
 
   testConnection(): void {
-    if (!this.config.phoneNumberId && !this.config.apiKey) {
+    if (!this.config.phoneNumberId && !this.config.apiKey && !this.maskedApiKey) {
       this.apiService.openSnackBar('Please enter Phone Number ID and Access Token to test connection.', 'WARN');
       return;
     }
@@ -243,47 +279,53 @@ export class WhatsappConfigComponent implements OnInit {
     this.isSaving = true;
     this.cdr.markForCheck();
 
-    const payload = {
-      requestObject: {
-        provider: this.mapUiProviderToBackend(this.selectedProvider),
-        enabled: this.whatsappEnabled,
-        phoneNumberId: this.config.phoneNumberId || '',
-        businessAccountId: this.config.businessAccountId || '',
-        accessToken: this.config.apiKey || '',
-        senderPhoneNumber: this.config.senderPhoneNumber || '',
-        webhookVerifyToken: this.config.webhookVerifyToken || ''
-      }
+    const requestObject: Record<string, any> = {
+      provider: this.mapUiProviderToBackend(this.selectedProvider),
+      enabled: this.whatsappEnabled,
+      phoneNumberId: this.config.phoneNumberId || '',
+      businessAccountId: this.config.businessAccountId || '',
+      senderPhoneNumber: this.config.senderPhoneNumber || ''
     };
+    // Send a secret only when the user typed a new one; an absent value keeps the stored one.
+    const newToken = (this.config.apiKey || '').trim();
+    if (newToken && !this.isMasked(newToken)) {
+      requestObject['accessToken'] = newToken;
+    }
+    const newVerifyToken = (this.config.webhookVerifyToken || '').trim();
+    if (newVerifyToken && !this.isMasked(newVerifyToken)) {
+      requestObject['webhookVerifyToken'] = newVerifyToken;
+    }
 
-    const url = `${environment.apiBaseUrl}/zestecore/whatsapp-config/save`;
-    this.http.post<ApiWhatsappConfigResponse>(url, payload, { headers: this.getHeaders() }).pipe(
+    const url = `${environment.zesteApiBaseUrl}${APIPath.WHATSAPP_CONFIG_SAVE}`;
+    this.http.post<ApiWhatsappConfigResponse>(url, { requestObject }, { headers: this.getHeaders() }).pipe(
       catchError(err => {
-        console.warn('API /zestecore/whatsapp-config/save error, saving locally:', err);
-        return of({
-          success: true,
-          message: 'WhatsApp configuration saved locally (offline mode)'
-        } as ApiWhatsappConfigResponse);
+        console.warn('API /zestecore/whatsapp-config/save error:', err);
+        return of(null);
       })
     ).subscribe(res => {
       this.isSaving = false;
       if (res && res.success) {
         if (res.data) {
-          this.config.apiKey = res.data.accessToken || this.config.apiKey;
-          this.config.webhookVerifyToken = res.data.webhookVerifyToken || this.config.webhookVerifyToken;
+          this.maskedApiKey = res.data.accessToken || this.maskedApiKey;
+          this.maskedWebhookVerifyToken = res.data.webhookVerifyToken || this.maskedWebhookVerifyToken;
         }
+        this.config.apiKey = '';
+        this.config.webhookVerifyToken = '';
         this.isConnected = true;
         this.apiService.openSnackBar(res.message || 'WhatsApp integration saved successfully', 'SUCCESS');
-      } else {
-        this.apiService.openSnackBar(res?.message || 'Failed to save WhatsApp configuration', 'ERROR');
-      }
 
-      // Backup to localStorage
-      localStorage.setItem('zeste_whatsapp_config', JSON.stringify({
-        enabled: this.whatsappEnabled,
-        provider: this.selectedProvider,
-        credentials: this.config,
-        rules: this.notificationRules
-      }));
+        // Remember non-secret UI preferences only (notification rules are not stored by the backend).
+        try {
+          localStorage.setItem(LOCAL_PREFS_KEY, JSON.stringify({
+            enabled: this.whatsappEnabled,
+            provider: this.selectedProvider,
+            rules: this.notificationRules
+          }));
+        } catch { /* storage unavailable */ }
+      } else if (!res) {
+        this.apiService.openSnackBar('Failed to save WhatsApp configuration', 'ERROR');
+      }
+      // success:false business errors are already toasted by the global interceptor.
 
       this.cdr.markForCheck();
     });

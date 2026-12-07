@@ -63,6 +63,8 @@ export class EnCommonTableComponent {
   @Input() mobileStatusClassMap: Record<string, string> = {};
   @Input() mobileCardTemplate?: TemplateRef<any>;
   @Input() showMessageAction = false;
+  /** Hide the delete action for screens whose backend has no delete endpoint. */
+  @Input() showDeleteAction = true;
   @Input() messageIcon = 'bi-envelope';
 
   @Output() pageChanged = new EventEmitter<number>();

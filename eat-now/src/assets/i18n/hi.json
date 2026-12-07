@@ -35,7 +35,7 @@
         "EXPENSES": "खर्च",
         "MENU": "मेनू और भोजन",
         "MENU_LIST": "मेनू",
-        "REPORTS": "रिपोर्ट्स",
+        "REPORTS": "रिपोर्ट",
         "MENU_CONFIG": "मेनू कॉन्फ़िगरेशन",
         "INVENTORY": "इन्वेंटरी",
         "UNITS": "इकाइयाँ",
@@ -55,7 +55,6 @@
         "PARTIAL_ORDERS": "आंशिक आदेश",
         "LEFTOVER_ORDERS": "शेष आदेश",
         "STOCK_MOVEMENT": "स्टॉक मूवमेंट",
-        "REPORTS": "रिपोर्ट",
         "SUBSCRIPTION": "सदस्यता",
         "PLANS": "योजनाएं",
         "MY_SUBSCRIPTION": "मेरी सदस्यता",
@@ -75,7 +74,12 @@
         "COMMUNICATION": "संचार",
         "BRANCHES": "शाखाएं",
         "SETTINGS": "सेटिंग्स",
-        "HOSTEL_DETAILS": "हॉस्टल विवरण"
+        "HOSTEL_DETAILS": "हॉस्टल विवरण",
+        "ROOM_ASSETS": "कमरे की संपत्तियाँ",
+        "STOCK_BATCHES": "स्टॉक बैच",
+        "PLATFORM_SUBSCRIPTIONS": "प्लेटफ़ॉर्म सदस्यताएँ",
+        "WEBHOOKS": "वेबहुक",
+        "DELIVERY_LOG": "डिलीवरी लॉग"
     },
     "PRODUCT_CONFIG": {
         "TITLE": "उत्पाद कॉन्फ़िगरेशन",

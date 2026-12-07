@@ -1,4 +1,5 @@
 <div class="page-container">
+  <!-- Heading Card -->
   <mat-card class="heading-card">
     <mat-card-content>
       <div class="heading-icon-wrapper">
@@ -6,16 +7,179 @@
       </div>
       <div class="heading-content">
         <h1 class="heading-title">Vendor Mapping</h1>
-        <p class="heading-subtitle">Map vendors to inventory items and warehouses for streamlined ordering.</p>
+        <p class="heading-subtitle">Which vendor supplies each item to each store. Purchase orders are split per vendor from these mappings.</p>
       </div>
     </mat-card-content>
   </mat-card>
 
   <section class="case-card">
-    <div class="no-records-container py-5">
-      <div class="no-records-icon-shell"><i class="bi bi-diagram-3"></i></div>
-      <p class="no-records-title">Vendor Mapping</p>
-      <p class="no-records-subtitle">This feature is coming soon. You will be able to map vendors to items and warehouses here.</p>
+    <!-- Toolbar -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
+        <select class="rows-per-page search-field-select" aria-label="Search by"
+          [ngModel]="searchField" (ngModelChange)="onSearchFieldChange($event)">
+          <option *ngFor="let f of searchFields" [ngValue]="f.value">{{ f.label }}</option>
+        </select>
+
+        <div class="search-input-wrapper flex-grow-1">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" maxlength="100"
+            [placeholder]="'Search by ' + (searchField === 'vendorName' ? 'vendor' : searchField === 'itemName' ? 'item' : 'store') + ' name...'"
+            [ngModel]="searchText" (ngModelChange)="onSearchChange($event)">
+          <button *ngIf="searchText" type="button" class="clear-btn text-muted" (click)="onReset()">
+            <i class="bi bi-x-circle-fill"></i>
+          </button>
+        </div>
+
+        <button *ngIf="searchText" type="button"
+          class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-14-m">Reset all filters</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="toolbar-divider d-none d-md-block"></div>
+
+    <!-- Loading indicator -->
+    <div *ngIf="isLoading" class="text-center py-4">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2 f-14-r text-muted">Loading...</span>
+    </div>
+
+    <!-- Error state -->
+    <div *ngIf="!isLoading && loadError" class="no-records-container text-center py-5">
+      <div class="no-records-icon-shell"><i class="bi bi-exclamation-circle"></i></div>
+      <p class="no-records-title">Vendor mappings could not be loaded.</p>
+      <button type="button" class="btn btn-secondary btn-sm px-4" (click)="reload()">Try again</button>
+    </div>
+
+    <!-- Desktop Table View -->
+    <div class="desktop-view" *ngIf="!isLoading && !loadError">
+      <div class="table-container mat-elevation-z0">
+        <table mat-table [dataSource]="mappings" [trackBy]="trackByMappingId" class="mat-mdc-table" role="table" aria-label="Vendor mappings">
+
+          <ng-container matColumnDef="vendorName">
+            <th mat-header-cell *matHeaderCellDef>Vendor</th>
+            <td mat-cell *matCellDef="let m" class="f-14-m">
+              <span class="text-truncate-cell" [title]="m.vendorName">{{ m.vendorName || '-' }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="itemName">
+            <th mat-header-cell *matHeaderCellDef>Item</th>
+            <td mat-cell *matCellDef="let m" class="f-14-r">
+              <span class="text-truncate-cell" [title]="m.itemName">{{ m.itemName || '-' }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="warehouseName">
+            <th mat-header-cell *matHeaderCellDef>Store</th>
+            <td mat-cell *matCellDef="let m" class="f-14-r">{{ m.warehouseName || '-' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef>Mapped on</th>
+            <td mat-cell *matCellDef="let m" class="f-14-r">{{ m.createdAt ? (m.createdAt | date: 'dd MMM yyyy') : '-' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
+            <td mat-cell *matCellDef="let m" class="text-center">
+              <div class="table-action-icons">
+                <button type="button" class="table-action-btn edit-btn" (click)="onView(m)" title="View details">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell text-center py-5" colspan="5">
+              <div class="no-records-container">
+                <div class="no-records-icon-shell">
+                  <i class="bi" [class.bi-search]="searchText" [class.bi-diagram-3]="!searchText"></i>
+                </div>
+                <p class="no-records-title">{{ searchText ? 'No results found.' : 'No vendor mappings yet.' }}</p>
+                <p class="no-records-subtitle">
+                  {{ searchText ? 'Try adjusting your search text.' : 'Mappings are created when you add items and stores to a vendor.' }}
+                </p>
+                <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                  Clear Search
+                </button>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile Card View -->
+    <div class="mobile-cards" *ngIf="!isLoading && !loadError">
+      <div *ngFor="let m of mappings; trackBy: trackByMappingId" class="mobile-card">
+        <div class="mobile-card-header d-flex justify-content-between align-items-center">
+          <div class="f-16-m fw-bold">{{ m.vendorName || '-' }}</div>
+        </div>
+        <div class="mobile-card-body">
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Item:</strong></span>
+            <span class="info-value">{{ m.itemName || '-' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Store:</strong></span>
+            <span class="info-value">{{ m.warehouseName || '-' }}</span>
+          </p>
+        </div>
+        <div class="mobile-card-footer d-flex justify-content-end gap-3">
+          <button type="button" class="icon-btn" (click)="onView(m)" aria-label="View details">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="mappings.length === 0" class="no-records-container text-center py-5">
+        <div class="no-records-icon-shell"><i class="bi bi-diagram-3"></i></div>
+        <p class="no-records-title">{{ searchText ? 'No results found.' : 'No vendor mappings yet.' }}</p>
+        <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">Clear Search</button>
+      </div>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="table-footer">
+      <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
+        <div class="f-12-r text-muted text-high-contrast">
+          Showing {{ showingFrom }} to {{ showingTo }} of {{ totalCount }} entries
+        </div>
+        <div class="d-inline-flex align-items-center gap-2">
+          <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
+          <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+          </select>
+        </div>
+      </div>
+
+      <nav aria-label="Table pagination">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="currentPage === 0">
+            <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 0">
+              <i class="bi bi-chevron-left"></i>
+              <span class="prev-next-text">Previous</span>
+            </button>
+          </li>
+          <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPageDisplay">
+            <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
+          </li>
+          <li class="page-item" [class.disabled]="currentPageDisplay === totalPages">
+            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPageDisplay === totalPages">
+              <span class="prev-next-text">Next</span>
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </li>
+        </ul>
+      </nav>
     </div>
   </section>
 </div>

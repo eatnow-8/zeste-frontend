@@ -26,7 +26,8 @@ export interface StockMovement {
   status?: string;
 }
 
-export type MovementTypeFilter = 'All' | 'IN' | 'OUT' | 'TRANSFER';
+// Backend MovementType (inventorycore enums/MovementType.java).
+export type MovementTypeFilter = 'All' | 'IN' | 'OUT' | 'TRANSFER' | 'ADJUST' | 'DAMAGE' | 'RTO' | 'RESERVED' | 'CONFIRMED' | 'RELEASED';
 
 @Component({
   selector: 'app-inventory-movements',
@@ -108,7 +109,13 @@ export class InventoryMovementsComponent implements OnInit {
           options: [
             { value: 'IN', label: 'IN — Receiving stock' },
             { value: 'OUT', label: 'OUT — Dispatching stock' },
-            { value: 'TRANSFER', label: 'TRANSFER — Transferring stock' }
+            { value: 'TRANSFER', label: 'TRANSFER — Transferring stock' },
+            { value: 'ADJUST', label: 'ADJUST — Stock count correction' },
+            { value: 'DAMAGE', label: 'DAMAGE — Damaged / expired stock' },
+            { value: 'RTO', label: 'RTO — Returned stock' },
+            { value: 'RESERVED', label: 'RESERVED — Reserved stock' },
+            { value: 'CONFIRMED', label: 'CONFIRMED — Reservation confirmed' },
+            { value: 'RELEASED', label: 'RELEASED — Reservation released' }
           ]
         }
       ],
@@ -137,6 +144,7 @@ export class InventoryMovementsComponent implements OnInit {
     if (type === 'IN') return 'status-available';
     if (type === 'OUT') return 'status-terminated';
     if (type === 'TRANSFER') return 'status-occupied';
+    if (type === 'DAMAGE') return 'status-terminated';
     return 'status-occupied';
   }
 
@@ -168,8 +176,12 @@ export class InventoryMovementsComponent implements OnInit {
     });
   }
 
-  onUpdateStatus(movement: StockMovement): void {
-    const newStatus = movement.status === 'CONFIRMED' ? 'RELEASED' : 'CONFIRMED';
+  /**
+   * Confirm or release a reservation. The backend keys on the movement `type` (only RESERVED can change;
+   * it becomes CONFIRMED or RELEASED) - there is no `status` field on a stock movement.
+   */
+  onUpdateStatus(movement: StockMovement, newStatus: 'CONFIRMED' | 'RELEASED'): void {
+    if (movement.type !== 'RESERVED') return;
     this.inventoryService.updateStockMovementStatus(movement.id, newStatus).subscribe({
       next: (res: any) => {
         if (res?.success) {

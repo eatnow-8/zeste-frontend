@@ -20,9 +20,12 @@
                         Username <span class="required">*</span>
                     </label>
                     <mat-form-field appearance="outline" class="form-field">
-                        <input matInput formControlName="username" placeholder="Enter username" />
+                        <input matInput formControlName="username" placeholder="Enter username" [maxlength]="nameMax" />
                         <mat-error *ngIf="submitted && userForm.get('username')?.hasError('required')">
                             Username is required
+                        </mat-error>
+                        <mat-error *ngIf="userForm.get('username')?.hasError('maxlength')">
+                            At most {{ nameMax }} characters
                         </mat-error>
                     </mat-form-field>
                 </div>
@@ -33,7 +36,7 @@
                         Email ID <span class="required">*</span>
                     </label>
                     <mat-form-field appearance="outline" class="form-field">
-                        <input matInput type="email" formControlName="email" placeholder="Enter email address" />
+                        <input matInput type="email" formControlName="email" placeholder="Enter email address" [maxlength]="emailMax" />
                         <mat-icon matSuffix>email</mat-icon>
                         <mat-error *ngIf="submitted && userForm.get('email')?.hasError('required')">
                             Email is required
@@ -41,25 +44,26 @@
                         <mat-error *ngIf="submitted && userForm.get('email')?.hasError('email')">
                             Please enter a valid email
                         </mat-error>
-                    </mat-form-field>
-                </div>
-
-                <!-- Client ID -->
-                <div class="form-field-wrapper">
-                    <label class="field-label">
-                        Client ID <span class="required">*</span>
-                    </label>
-                    <mat-form-field appearance="outline" class="form-field">
-                        <input matInput formControlName="clientId" placeholder="Enter client ID" />
-                        <mat-error *ngIf="submitted && userForm.get('clientId')?.hasError('required')">
-                            Client ID is required
+                        <mat-error *ngIf="userForm.get('email')?.hasError('maxlength')">
+                            At most {{ emailMax }} characters
                         </mat-error>
                     </mat-form-field>
                 </div>
 
-                <!-- Active Status -->
-                <div class="form-field-wrapper d-flex align-items-end mb-3">
-                    <mat-slide-toggle formControlName="active" color="primary">
+                <!-- Client ID (only used by UAM when the caller is a platform user) -->
+                <div class="form-field-wrapper">
+                    <label class="field-label">
+                        Client ID
+                    </label>
+                    <mat-form-field appearance="outline" class="form-field">
+                        <input matInput formControlName="clientId" placeholder="Platform users only (optional)" maxlength="100" />
+                    </mat-form-field>
+                </div>
+
+                <!-- Active Status (new users are always created active) -->
+                <div class="form-field-wrapper d-flex align-items-end mb-3" *ngIf="isEditMode">
+                    <mat-slide-toggle formControlName="active" color="primary"
+                        [matTooltip]="isSelf ? 'You cannot deactivate yourself' : ''">
                         Active Account
                     </mat-slide-toggle>
                 </div>
@@ -73,7 +77,10 @@
             <!-- Assign Role -->
             <div class="roles-column">
                 <h2 class="section-title">Assign Role</h2>
-                <p class="subtitle mb-3">Select one or more roles to assign to this user.</p>
+                <p class="subtitle mb-3" *ngIf="!isSelf">Select one or more roles to assign to this user.</p>
+                <p class="subtitle mb-3 text-warning" *ngIf="isSelf">
+                    <i class="bi bi-lock me-1"></i>You cannot change your own roles or deactivate yourself.
+                </p>
 
                 <div class="role-table-container">
                     <table mat-table [dataSource]="roles" class="role-table">
@@ -82,7 +89,7 @@
                             <th mat-header-cell *matHeaderCellDef>Select</th>
                             <td mat-cell *matCellDef="let role">
                                 <mat-checkbox [checked]="role.selected" (change)="toggleRole(role, $event)"
-                                    (click)="$event.stopPropagation()" color="primary">
+                                    [disabled]="isSelf" (click)="$event.stopPropagation()" color="primary">
                                 </mat-checkbox>
                             </td>
                         </ng-container>
@@ -106,7 +113,7 @@
 
                         <tr mat-header-row *matHeaderRowDef="roleDisplayedColumns"></tr>
                         <tr mat-row *matRowDef="let row; columns: roleDisplayedColumns" (click)="onRowClick(row)"
-                            [class.selected-row]="row.selected" class="clickable-row"></tr>
+                            [class.selected-row]="row.selected" [class.clickable-row]="!isSelf"></tr>
                     </table>
 
                     <div class="no-data-msg p-5 text-center" *ngIf="roles.length === 0 && !loading">
@@ -199,9 +206,9 @@
             <button type="button" class="btn-cancel" (click)="onCancel()">
                 Cancel
             </button>
-            <!-- <button mat-raised-button color="primary" class="btn btn-primary btn-sm btn-create" (click)="onSaveUser()">
+            <button mat-raised-button color="primary" class="btn btn-primary btn-sm btn-create" [disabled]="loading || isSelf" (click)="onSaveUser()">
                 {{ isEditMode ? 'Update User' : 'Create User' }}
-            </button> -->
+            </button>
         </div>
     </mat-card>
 </div>

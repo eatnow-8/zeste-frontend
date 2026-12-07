@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DecodedToken, UserSession } from '../../auth/models/auth.models';
+import { DecodedToken, UserSession, branchIdFromToken } from '../../auth/models/auth.models';
 import { StorageKeys } from '../constants/storage-keys.constants';
 
 /**
@@ -231,9 +231,9 @@ export class TokenService {
     getChildId(): string | null {
         const token = this.getAccessToken();
         if (token) {
-            const payload = this.decodeTokenPayload(token);
-            if (payload?.childId) {
-                return payload.childId;
+            const branchId = branchIdFromToken(this.decodeTokenPayload(token));
+            if (branchId) {
+                return branchId;
             }
         }
         return sessionStorage.getItem(this.STORAGE_KEYS.CHILD_ID);

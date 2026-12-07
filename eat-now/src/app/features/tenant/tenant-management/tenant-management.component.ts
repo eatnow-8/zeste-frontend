@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef } from '@angular/core';
 import { Subject } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -31,6 +31,10 @@ import {
   FilterField
 } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 import { EnCommonTableComponent, TableColumn } from '../../../shared/en-common-table/en-common-table.component';
+import { MatMenuModule } from '@angular/material/menu';
+import { LoginService } from '../../../auth/login.service';
+import { SecurityDepositDialogComponent, SecurityDepositDialogData } from '../security-deposit-dialog/security-deposit-dialog.component';
+import { MoveOutDialogComponent, MoveOutDialogData } from '../move-out-dialog/move-out-dialog.component';
 
 @Component({
   selector: 'app-tenant-management',
@@ -53,10 +57,13 @@ import { EnCommonTableComponent, TableColumn } from '../../../shared/en-common-t
     MatChipsModule,
     MatFormFieldModule,
     MatInputModule,
+    MatMenuModule,
     EnCommonTableComponent
   ]
 })
 export class TenantManagementComponent implements OnInit, OnDestroy {
+  @ViewChild('moneyActionsTpl', { static: true }) moneyActionsTpl!: TemplateRef<unknown>;
+
   // Data
   private allTenants: Tenant[] = [];
 
@@ -76,8 +83,12 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
     { key: 'checkInDate', header: 'Check-in', type: 'date', dateFormat: 'MMM d, y', cssClass: 'f-14-r' },
     { key: 'rentAmount', header: 'Rent', type: 'currency-inr', cssClass: 'f-14-r' },
     { key: 'status', header: 'Enable/Disable', type: 'toggle' },
-    { key: 'actions', header: 'Actions', type: 'actions' }
+    { key: 'actions', header: 'Actions', type: 'actions' },
+    { key: 'moveOut', header: 'Deposit / exit', type: 'template', cssClass: 'text-center', headerClass: 'text-center', showInMobile: false }
   ];
+
+  /** Move-out = deposits/settle + tenants/update, so it needs the right to update residents. */
+  public readonly canMoveOut: boolean;
 
   // Filter: Fixed typo — "Inactive Chine" → "Inactive"
   public selectedCaseFilter: 'All' | 'Active' | 'Inactive' | 'Pending' = 'All';
@@ -120,10 +131,17 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
     private snackBar: MatSnackBar,
     private confirmService: ConfirmService,
     private cdr: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService
-  ) { }
+    private breadcrumbService: BreadcrumbService,
+    private loginService: LoginService
+  ) {
+    this.canMoveOut = this.loginService.hasPermission('TENANT', 'UPDATE');
+  }
+
 
   ngOnInit(): void {
+    // Static template query: available here, so the column is complete before the first render.
+    this.tableColumns = this.tableColumns.map(col =>
+      col.key === 'moveOut' ? { ...col, cellTemplate: this.moneyActionsTpl } : col);
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Tenants', url: '/core/tenant' },
@@ -152,16 +170,22 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
     const hasStatusFilter = this.selectedCaseFilter !== 'All';
     const hasActiveFilters = Object.keys(this.activeFilters).length > 0;
 
+    // /tenants/search filters are literal matches on Tenant fields (zestecore SafeSearch):
+    // free text goes to fullName, and the UI "status" maps to the boolean "active" field.
+    const filters: Record<string, any> = {
+      ...(hasSearch ? { fullName: this.searchText.trim() } : {}),
+      ...(hasStatusFilter ? { status: this.selectedCaseFilter.toUpperCase() } : {}),
+      ...this.activeFilters
+    };
+    if ('status' in filters) {
+      const st = String(filters['status'] || '').toUpperCase();
+      delete filters['status'];
+      if (st === 'ACTIVE') filters['active'] = true;
+      else if (st === 'INACTIVE') filters['active'] = false;
+    }
+
     const call$ = hasSearch || hasStatusFilter || hasActiveFilters
-      ? this.tenantService.searchTenants(
-          {
-            ...(hasSearch ? { search: this.searchText.trim() } : {}),
-            ...(hasStatusFilter ? { status: this.selectedCaseFilter.toUpperCase() } : {}),
-            ...this.activeFilters
-          },
-          page,
-          this.pageSize
-        )
+      ? this.tenantService.searchTenants(filters, page, this.pageSize)
       : this.tenantService.getTenants(page, this.pageSize);
 
     call$.subscribe({
@@ -462,6 +486,47 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
           }
         });
       }
+    });
+  }
+
+  /** Resident > Security deposit: view the deposit ledger, or create it for older residents. */
+  onSecurityDeposit(tenant: Tenant): void {
+    if (!tenant.id) return;
+    this.dialog.open<SecurityDepositDialogComponent, SecurityDepositDialogData, boolean>(SecurityDepositDialogComponent, {
+      width: '640px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container',
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      disableClose: false,
+      autoFocus: false,
+      data: { tenant }
+    });
+  }
+
+  /** Can this row be moved out: an active resident who has not been checked out yet. */
+  canMoveOutTenant(tenant: Tenant): boolean {
+    return this.canMoveOut && tenant.active !== false;
+  }
+
+  /** Resident > Move out: settle the deposit, then check the resident out and free the bed. */
+  onMoveOut(tenant: Tenant): void {
+    if (!tenant.id || !this.canMoveOutTenant(tenant)) return;
+    this.dialog.open<MoveOutDialogComponent, MoveOutDialogData, boolean>(MoveOutDialogComponent, {
+      width: '640px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container',
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      disableClose: true,
+      autoFocus: false,
+      data: { tenant }
+    }).afterClosed().subscribe(changed => {
+      if (changed) this.loadTenants();
     });
   }
 

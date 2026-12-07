@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { InventoryManagementService } from '../services/inventory-management.service';
+import { InventoryManagementService, INVENTORY_UOMS, InventoryUom } from '../services/inventory-management.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { InventoryItem } from '../inventory-items/inventory-items.component';
 
@@ -22,8 +22,13 @@ export class InventoryItemsModalComponent implements OnInit {
 
   form = {
     itemName: '',
-    itemTypeId: ''
+    itemTypeId: '',
+    uom: '' as InventoryUom | '',
+    trackExpiry: false,
+    shelfLifeDays: null as number | null
   };
+
+  readonly uomOptions = INVENTORY_UOMS;
 
   itemTypes: ItemTypeOption[] = [];
 
@@ -38,6 +43,9 @@ export class InventoryItemsModalComponent implements OnInit {
     if (data?.item) {
       this.form.itemName = data.item.itemName || '';
       this.form.itemTypeId = data.item.itemTypeId || '';
+      this.form.uom = data.item.uom || '';
+      this.form.trackExpiry = !!data.item.trackExpiry;
+      this.form.shelfLifeDays = data.item.shelfLifeDays ?? null;
     }
   }
 
@@ -67,15 +75,24 @@ export class InventoryItemsModalComponent implements OnInit {
   }
 
   onSave(): void {
-    if (!this.form.itemName.trim() || !this.form.itemTypeId) {
+    if (!this.form.itemName.trim() || !this.form.itemTypeId || !this.form.uom) {
       this.apiService.openSnackBar('Please fill in all required fields.', 'WARN');
+      return;
+    }
+    // Backend rule (ItemServiceImpl): shelfLifeDays > 0 is required when trackExpiry is on.
+    if (this.form.trackExpiry && !(Number(this.form.shelfLifeDays) > 0)) {
+      this.apiService.openSnackBar('Enter shelf life (days) greater than 0 when expiry tracking is on.', 'WARN');
       return;
     }
     this.isSaving = true;
 
+    // item/update overwrites uom, so it is always sent.
     const payload: any = {
       itemName: this.form.itemName.trim(),
-      itemTypeId: this.form.itemTypeId
+      itemTypeId: this.form.itemTypeId,
+      uom: this.form.uom,
+      trackExpiry: this.form.trackExpiry,
+      shelfLifeDays: this.form.trackExpiry ? Number(this.form.shelfLifeDays) : null
     };
 
     if (this.isEditMode && this.data.item?.id) {

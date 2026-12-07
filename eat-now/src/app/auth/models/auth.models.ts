@@ -22,7 +22,13 @@ export interface LoginResponseData {
     forcePasswordChange: boolean;
     roles: string[] | null;
     token: string;
+    /** Effective privileges as MODULE:ACTION strings, e.g. "TENANT:CREATE". */
+    permissions?: string[];
+    /** Data scope of the user: whole platform, whole hostel, one branch, or own records. */
+    scope?: UserScope;
 }
+
+export type UserScope = 'PLATFORM' | 'CLIENT' | 'BRANCH' | 'SELF';
 
 /**
  * API Base Response
@@ -50,7 +56,10 @@ export interface DecodedToken {
     username?: string;          // Username (alternative field)
     roles: string[];            // User roles
     clientId: string;           // Client identifier
-    childId?: string;           // Child hostel identifier (for branch management)
+    childClientId?: string;     // Branch identifier issued by UAM
+    /** @deprecated legacy claim name; the backend issues `childClientId`. */
+    childId?: string;
+    pwdChangeOnly?: boolean;    // Token only valid for changing a temporary password
     iat: number;                // Issued at timestamp
     exp: number;                // Expiration timestamp
 }
@@ -64,10 +73,17 @@ export interface UserSession {
     token: string;
     roles: string[];
     clientId: string;
-    childId?: string;           // Child hostel identifier (for branch management)
+    childId?: string;           // Branch identifier (from the `childClientId` claim)
+    permissions?: string[];
+    scope?: UserScope;
     issuedAt: Date;
     expiresAt: Date;
     forcePasswordChange: boolean;
+}
+
+/** Reads the branch id from a decoded token, accepting the legacy claim name. */
+export function branchIdFromToken(token: DecodedToken | null | undefined): string | undefined {
+    return token?.childClientId || token?.childId || undefined;
 }
 
 /**

@@ -2,6 +2,36 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../common-library/services/api.service';
 import { APIPath } from '../../../common-library/api-enum';
+import {
+  DashboardActiveAlert,
+  DashboardStockMovementRow,
+  DashboardWarehouseCapacityRow,
+  InvCriteria,
+  InvResponse,
+  InventoryBatch,
+  InventoryStockRecord,
+  NearestStockRequest,
+  PurchaseOrderRecord,
+  VendorMapping
+} from './inventory.models';
+import { newIdempotencyKey } from './idempotency';
+
+/**
+ * Units of measure. The backend has no units API: the list is the fixed enum
+ * inventorycore src/main/java/com/toucan/inventory/enums/UOM.java (keep in sync).
+ */
+export type InventoryUom = 'NOS' | 'KG' | 'GRAM' | 'LTR' | 'ML' | 'METER' | 'CM' | 'BOX' | 'PACK';
+export const INVENTORY_UOMS: { code: InventoryUom; name: string; description: string }[] = [
+  { code: 'NOS', name: 'Numbers', description: 'Countable pieces' },
+  { code: 'KG', name: 'Kilogram', description: 'Weight' },
+  { code: 'GRAM', name: 'Gram', description: 'Weight' },
+  { code: 'LTR', name: 'Liter', description: 'Liquid volume' },
+  { code: 'ML', name: 'Millilitre', description: 'Liquid volume' },
+  { code: 'METER', name: 'Meter', description: 'Length' },
+  { code: 'CM', name: 'Centimetre', description: 'Length' },
+  { code: 'BOX', name: 'Box', description: 'Box-based packaging' },
+  { code: 'PACK', name: 'Pack', description: 'Packaged units' }
+];
 
 @Injectable({ providedIn: 'root' })
 export class InventoryManagementService {
@@ -16,13 +46,15 @@ export class InventoryManagementService {
     return this.apiService.doPost(APIPath.INV_WAREHOUSE_UPDATE, { requestObject: data });
   }
 
-  getAllWarehouses(pageNo = 0, pageSize = 10, sortField = 'createdAt', sortOrder = 'DESC', silent = false): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_WAREHOUSE_GET_ALL, { pageNo, pageSize, sortField, sortOrder }, silent);
+  // Backend CommonRequestObject reads `page`/`size` (pageNo/pageSize are ignored).
+  getAllWarehouses(page = 0, size = 10, sortField = 'createdAt', sortOrder = 'DESC', silent = false): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_WAREHOUSE_GET_ALL, { page, size, sortField, sortOrder }, silent);
   }
 
   searchWarehouses(criteriaList: any[], page = 0, size = 10): Observable<any> {
+    // Inventory search: paging, sort and criteria sit at the top level of the body (spec).
     return this.apiService.doPost(APIPath.INV_WAREHOUSE_SEARCH, {
-      requestObject: { page, size, sortField: 'warehouseName', sortOrder: 'ASC', criteriaList }
+      requestObject: {}, page, size, sortField: 'warehouseName', sortOrder: 'ASC', criteriaList
     });
   }
 
@@ -31,6 +63,14 @@ export class InventoryManagementService {
   }
 
   // ─── ITEM TYPE ────────────────────────────────────────────────
+  /**
+   * Adds the ready-made hostel categories (kitchen, housekeeping, toiletries...). Safe to call again.
+   * The endpoint takes no body; an empty object is sent so the JSON content type stays valid.
+   */
+  seedDefaultItemTypes(): Observable<InvResponse<unknown>> {
+    return this.apiService.doPost<InvResponse<unknown>>(APIPath.INV_ITEM_TYPE_SEED_DEFAULTS, {});
+  }
+
   createItemType(data: any): Observable<any> {
     return this.apiService.doPost(APIPath.INV_ITEM_TYPE_CREATE, { requestObject: data });
   }
@@ -97,9 +137,20 @@ export class InventoryManagementService {
     return this.apiService.doPost(APIPath.INV_STOCK_INQUIRY, { requestObject: { id } });
   }
 
+  /** Nearest store holding the item (Inventory > Issue stock). Silent by default: it is only a suggestion. */
+  getNearestInventoryStock(req: NearestStockRequest, silent = true): Observable<InvResponse<InventoryStockRecord | null>> {
+    return this.apiService.doPost<InvResponse<InventoryStockRecord | null>>(
+      APIPath.INV_STOCK_NEAREST, { requestObject: req }, silent);
+  }
+
   // ─── STOCK MOVEMENT ───────────────────────────────────────────
+  /**
+   * Callers should pass one idempotencyKey per form submit (reused on retry of the same submit).
+   * A key is generated here as a safety net so the request never goes out without one.
+   */
   moveStock(data: any): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_STOCK_MOVEMENT_MOVE, { requestObject: data });
+    const requestObject = data?.idempotencyKey ? data : { ...data, idempotencyKey: newIdempotencyKey() };
+    return this.apiService.doPost(APIPath.INV_STOCK_MOVEMENT_MOVE, { requestObject });
   }
 
   updateStockMovementStatus(id: string, status: string): Observable<any> {
@@ -107,7 +158,7 @@ export class InventoryManagementService {
   }
 
   getAllStockMovements(page = 0, size = 10, sortField = 'createdAt', sortOrder = 'DESC'): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_STOCK_MOVEMENT_GET_ALL, { requestObject: { page, size, sortField, sortOrder } });
+    return this.apiService.doPost(APIPath.INV_STOCK_MOVEMENT_GET_ALL, { requestObject: {}, page, size, sortField, sortOrder });
   }
 
   searchStockMovements(criteriaList: any[], page = 0, size = 10): Observable<any> {
@@ -140,20 +191,21 @@ export class InventoryManagementService {
     return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_CREATE, { requestObject: data });
   }
 
-  updatePurchaseOrder(data: any): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_UPDATE, { requestObject: data });
+  /** Pass `silent` when the caller handles errors itself (receiving: 409 double-receive, over-capacity). */
+  updatePurchaseOrder(data: any, silent = false): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_UPDATE, { requestObject: data }, silent);
   }
 
   getAllPurchaseOrders(page = 0, size = 10, sortField = 'createdAt', sortOrder = 'DESC'): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_GET_ALL, { requestObject: { page, size, sortField, sortOrder } });
+    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_GET_ALL, { requestObject: {}, page, size, sortField, sortOrder });
   }
 
   searchPurchaseOrders(criteriaList: any[], page = 0, size = 10): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_SEARCH, { requestObject: { criteriaList, page, size } });
+    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_SEARCH, { requestObject: {}, page, size, criteriaList });
   }
 
-  inquiryPurchaseOrder(id: string): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_PURCHASE_ORDER_INQUIRY, { requestObject: { id } });
+  inquiryPurchaseOrder(id: string, silent = false): Observable<InvResponse<PurchaseOrderRecord>> {
+    return this.apiService.doPost<InvResponse<PurchaseOrderRecord>>(APIPath.INV_PURCHASE_ORDER_INQUIRY, { requestObject: { id } }, silent);
   }
 
   requestPartialFulfillment(data: any): Observable<any> {
@@ -170,7 +222,7 @@ export class InventoryManagementService {
 
   // ─── LEFTOVER PURCHASE ORDER ──────────────────────────────────
   getAllLeftoverPOs(page = 0, size = 10, sortField = 'createdAt', sortOrder = 'DESC'): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_LEFTOVER_PO_GET_ALL, { requestObject: { page, size, sortField, sortOrder } });
+    return this.apiService.doPost(APIPath.INV_LEFTOVER_PO_GET_ALL, { requestObject: {}, page, size, sortField, sortOrder });
   }
 
   searchLeftoverPOs(criteriaList: any[], page = 0, size = 10): Observable<any> {
@@ -201,7 +253,7 @@ export class InventoryManagementService {
 
   searchVendors(criteriaList: any[], page = 0, size = 10): Observable<any> {
     return this.apiService.doPost(APIPath.INV_VENDOR_SEARCH, {
-      requestObject: { page, size, sortField: 'name', sortOrder: 'ASC', criteriaList }
+      requestObject: {}, page, size, sortField: 'vendorName', sortOrder: 'ASC', criteriaList
     });
   }
 
@@ -209,25 +261,70 @@ export class InventoryManagementService {
     return this.apiService.doPost(APIPath.INV_VENDOR_INQUIRY, { requestObject: { id } });
   }
 
-  deleteVendor(id: string): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_VENDOR_DELETE, { requestObject: { id } });
+  // ─── VENDOR MAPPING ──────────────────────────────────────────
+  searchVendorMappings(criteriaList: any[], page = 0, size = 50, sortField = 'createdAt', sortOrder: 'ASC' | 'DESC' = 'DESC'): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_VENDOR_MAPPING_SEARCH, {
+      requestObject: {}, page, size: Math.min(size, 50), sortField, sortOrder, criteriaList
+    });
   }
 
-  // ─── VENDOR MAPPING ──────────────────────────────────────────
-  searchVendorMappings(criteriaList: any[], page = 0, size = 50): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_VENDOR_MAPPING_SEARCH, { page, size, criteriaList });
+  getAllVendorMappings(page = 0, size = 20, sortField = 'createdAt', sortOrder: 'ASC' | 'DESC' = 'DESC'): Observable<InvResponse<VendorMapping[]>> {
+    return this.apiService.doPost<InvResponse<VendorMapping[]>>(APIPath.INV_VENDOR_MAPPING_GET_ALL, {
+      requestObject: {}, page, size: Math.min(size, 500), sortField, sortOrder
+    });
+  }
+
+  inquiryVendorMapping(id: string): Observable<InvResponse<VendorMapping>> {
+    return this.apiService.doPost<InvResponse<VendorMapping>>(APIPath.INV_VENDOR_MAPPING_INQUIRY, { requestObject: { id } });
+  }
+
+  // ─── INVENTORY BATCH (expiry) ─────────────────────────────────
+  getAllBatches(page = 0, size = 20, sortField = 'createdAt', sortOrder: 'ASC' | 'DESC' = 'DESC'): Observable<InvResponse<InventoryBatch[]>> {
+    return this.apiService.doPost<InvResponse<InventoryBatch[]>>(APIPath.INV_BATCH_GET_ALL, {
+      requestObject: {}, page, size: Math.min(size, 500), sortField, sortOrder
+    });
+  }
+
+  searchBatches(criteriaList: InvCriteria[], page = 0, size = 20, sortField = 'createdAt', sortOrder: 'ASC' | 'DESC' = 'DESC'): Observable<InvResponse<InventoryBatch[]>> {
+    return this.apiService.doPost<InvResponse<InventoryBatch[]>>(APIPath.INV_BATCH_SEARCH, {
+      requestObject: {}, page, size: Math.min(size, 50), sortField, sortOrder, criteriaList
+    });
+  }
+
+  inquiryBatch(id: string): Observable<InvResponse<InventoryBatch>> {
+    return this.apiService.doPost<InvResponse<InventoryBatch>>(APIPath.INV_BATCH_INQUIRY, { requestObject: { id } });
   }
 
   // ─── INVENTORY DASHBOARD ──────────────────────────────────────
-  getDashboardSummary(period?: string, date?: string): Observable<any> {
+  getDashboardSummary(period?: string, date?: string, silent = false): Observable<any> {
     const requestObject: any = {};
     if (period) requestObject.period = period;
     if (date) requestObject.date = date;
-    return this.apiService.doPost(APIPath.INV_DASHBOARD_SUMMARY, { requestObject });
+    return this.apiService.doPost(APIPath.INV_DASHBOARD_SUMMARY, { requestObject }, silent);
   }
 
-  getRecentPurchaseOrdersForDashboard(limit = 5): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_DASHBOARD_RECENT_PURCHASE_ORDERS, { requestObject: { limit } });
+  getRecentPurchaseOrdersForDashboard(limit = 5, silent = false): Observable<any> {
+    return this.apiService.doPost(APIPath.INV_DASHBOARD_RECENT_PURCHASE_ORDERS, { requestObject: { limit } }, silent);
+  }
+
+  /** IN vs OUT totals per time bucket for the chosen period. */
+  getDashboardStockMovements(period?: string, silent = true): Observable<InvResponse<DashboardStockMovementRow[] | Record<string, unknown>>> {
+    const requestObject: { period?: string } = {};
+    if (period) requestObject.period = period;
+    return this.apiService.doPost<InvResponse<DashboardStockMovementRow[] | Record<string, unknown>>>(
+      APIPath.INV_DASHBOARD_STOCK_MOVEMENTS, { requestObject }, silent);
+  }
+
+  /** Available quantity against max capacity per store. */
+  getDashboardWarehouseCapacity(silent = true): Observable<InvResponse<DashboardWarehouseCapacityRow[]>> {
+    return this.apiService.doPost<InvResponse<DashboardWarehouseCapacityRow[]>>(
+      APIPath.INV_DASHBOARD_WAREHOUSE_CAPACITY, { requestObject: {} }, silent);
+  }
+
+  /** Open low-stock / out-of-stock alerts. */
+  getDashboardActiveAlerts(silent = true): Observable<InvResponse<DashboardActiveAlert[] | { items?: DashboardActiveAlert[] }>> {
+    return this.apiService.doPost<InvResponse<DashboardActiveAlert[] | { items?: DashboardActiveAlert[] }>>(
+      APIPath.INV_DASHBOARD_ACTIVE_ALERTS, { requestObject: {} }, silent);
   }
 
   // ─── VENDOR DASHBOARD ────────────────────────────────────────

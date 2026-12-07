@@ -22,6 +22,7 @@
       "resources": {
         "files": [
           "/assets/**",
+          "!/assets/runtime-config.json",
           "/media/*.(svg|cur|jpg|jpeg|png|apng|webp|avif|gif|otf|ttf|woff|woff2)"
         ]
       }
@@ -30,36 +31,19 @@
   "dataGroups": [
     {
       "name": "api-reference-data",
-      "description": "Long-lived reference data (categories, meal types, room types). Served fresh when online; falls back to cache when offline.",
+      "description": "Reference lists only (room types, amenities, floors, meal types, complaint types). Network first; cache is an offline fallback. Payments, ledgers, stock and residents are never cached: money and stock must be live.",
       "urls": [
-        "/zestecore/category/getAll",
-        "/zestecore/mealtype/list",
         "/zestecore/room-types/all",
         "/zestecore/amenities/all",
-        "/zestecore/floors/all"
+        "/zestecore/floors/all",
+        "/zestecore/mealtype/list",
+        "/zestecore/complainttypes/all"
       ],
       "cacheConfig": {
         "strategy": "freshness",
         "maxSize": 50,
         "maxAge": "1d",
         "timeout": "5s"
-      }
-    },
-    {
-      "name": "api-operational-data",
-      "description": "Frequently changing operational data. Always attempts network first; short cache for offline resilience.",
-      "urls": [
-        "/zestecore/tenants/**",
-        "/zestecore/inventory/**",
-        "/zestecore/stock/**",
-        "/zestecore/complaints/**",
-        "/zestecore/payments/**"
-      ],
-      "cacheConfig": {
-        "strategy": "freshness",
-        "maxSize": 100,
-        "maxAge": "15m",
-        "timeout": "10s"
       }
     }
   ]

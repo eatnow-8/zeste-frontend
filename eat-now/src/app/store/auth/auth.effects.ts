@@ -53,10 +53,16 @@ export class AuthEffects {
   logout$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AuthActions.logout, AuthActions.sessionExpired),
-      tap(() => {
+      tap(action => {
         this.dialog.closeAll();
-        this.sessionContext.clearSession();
-        this.router.navigate(['/auth/login']);
+        if (action.type === AuthActions.logout.type) {
+          // Revoke the token server-side first (it needs the token), then it clears storage and routes to login.
+          this.loginService.logoutEverywhere();
+          this.sessionContext.clearSession();
+        } else {
+          this.sessionContext.clearSession();
+          this.router.navigate(['/auth/login']);
+        }
       }),
       map(() => AuthActions.logoutSuccess())
     )
@@ -84,7 +90,8 @@ export class AuthEffects {
     this.actions$.pipe(
       ofType(AuthActions.changePassword),
       exhaustMap(({ oldPassword, newPassword }) =>
-        this.loginService.changePassword(oldPassword, newPassword).pipe(
+        // The change revokes the current token, so sign in again with the new password.
+        this.loginService.changePasswordAndSignIn(oldPassword, newPassword).pipe(
           map(() => AuthActions.changePasswordSuccess()),
           catchError(err =>
             of(AuthActions.changePasswordFailure({ error: err.message || 'Password change failed.' }))
@@ -99,7 +106,11 @@ export class AuthEffects {
       ofType(AuthActions.changePasswordSuccess),
       tap(() => {
         this.loginService.clearPasswordChangeFlag();
-        this.router.navigate(['/home']);
+        const session = this.loginService.getUserSession();
+        if (session) {
+          this.sessionContext.setSession(session);
+        }
+        this.router.navigate([this.loginService.homeRoute()]);
       })
     ),
     { dispatch: false }

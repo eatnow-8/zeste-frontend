@@ -1,0 +1,258 @@
+<div class="page-container">
+  <!-- Heading Card -->
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-envelope-check"></i>
+      </div>
+      <div class="heading-content">
+        <h1 class="heading-title">Delivery log</h1>
+        <p class="heading-subtitle">Check whether an email, SMS, WhatsApp or in-app message was sent.</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Provider notice -->
+  <div class="info-banner mb-3" role="note">
+    <i class="bi bi-info-circle-fill"></i>
+    <span>
+      <strong>SMS and WhatsApp messages are logged, not sent,</strong> until the Gupshup provider is connected.
+      They appear here marked <em>Logged only</em>. Emails and in-app notifications are delivered normally.
+    </span>
+  </div>
+
+  <section class="case-card">
+    <!-- Toolbar -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
+        <div class="search-input-wrapper flex-grow-1">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" placeholder="Search by recipient email or phone..."
+            maxlength="100" aria-label="Recipient"
+            [(ngModel)]="recipientText" (ngModelChange)="onRecipientChange($event)">
+          <button *ngIf="recipientText" class="clear-btn text-muted" (click)="clearRecipient()" aria-label="Clear">
+            <i class="bi bi-x-circle-fill"></i>
+          </button>
+        </div>
+
+        <div class="date-range d-inline-flex align-items-center gap-1">
+          <input type="date" class="form-control form-control-sm" aria-label="From date"
+            [(ngModel)]="fromDate" (ngModelChange)="onDateChange()" [max]="toDate || null">
+          <span class="f-12-r text-muted">to</span>
+          <input type="date" class="form-control form-control-sm" aria-label="To date"
+            [(ngModel)]="toDate" (ngModelChange)="onDateChange()" [min]="fromDate || null">
+        </div>
+
+        <button *ngIf="hasAnyFilter" type="button"
+          class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-14-m">Reset all filters</span>
+        </button>
+
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
+          [class.active]="activeFilterCount > 0" (click)="onFilter()">
+          <i class="bi bi-funnel"></i>
+          <span class="btn-text f-14-m">Filter</span>
+          <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
+        </button>
+      </div>
+
+      <!-- Channel quick filter -->
+      <div class="channel-chips d-flex flex-wrap gap-2 w-100">
+        <button type="button" class="channel-chip" [class.active]="!channel" (click)="onChannelChip('')">All channels</button>
+        <button type="button" *ngFor="let c of channels; trackBy: trackByValue" class="channel-chip"
+          [class.active]="channel === c" (click)="onChannelChip(c)">
+          <i class="bi" [ngClass]="channelIcon(c)"></i> {{ channelLabel(c) }}
+        </button>
+      </div>
+      <div *ngIf="dateRangeInvalid" class="f-12-r text-danger w-100">The start date must be on or before the end date.</div>
+    </div>
+
+    <div class="toolbar-divider d-none d-md-block"></div>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="text-center py-4">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2 f-14-r text-muted">Loading...</span>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="!isLoading && loadError" class="no-records-container text-center py-5">
+      <div class="no-records-icon-shell"><i class="bi bi-exclamation-triangle"></i></div>
+      <p class="no-records-title">The delivery log could not be loaded.</p>
+      <button type="button" class="btn btn-secondary btn-sm px-4" (click)="load()">Try again</button>
+    </div>
+
+    <!-- Empty -->
+    <div *ngIf="!isLoading && !loadError && deliveries.length === 0" class="no-records-container text-center py-5">
+      <div class="no-records-icon-shell">
+        <i class="bi" [class.bi-search]="hasAnyFilter" [class.bi-envelope]="!hasAnyFilter"></i>
+      </div>
+      <p class="no-records-title">{{ hasAnyFilter ? 'No results found.' : 'No messages sent yet.' }}</p>
+      <p class="no-records-subtitle">
+        {{ hasAnyFilter ? 'Try adjusting your filters or search text.' : 'Messages appear here as soon as the system sends them.' }}
+      </p>
+      <button *ngIf="hasAnyFilter" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+        Clear Search &amp; Filters
+      </button>
+    </div>
+
+    <ng-container *ngIf="!isLoading && !loadError && deliveries.length > 0">
+      <!-- Desktop -->
+      <div class="desktop-view">
+        <div class="table-container mat-elevation-z0">
+          <table class="table delivery-table mb-0" aria-label="Message deliveries">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Channel</th>
+                <th>Recipient</th>
+                <th>Template</th>
+                <th>Status</th>
+                <th class="text-center">Attempts</th>
+                <th class="text-center">Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngFor="let d of deliveries; trackBy: trackById">
+                <tr class="table-row-hover">
+                  <td class="f-12-r text-nowrap">{{ d.createdAt | date:'dd MMM yyyy, HH:mm' }}</td>
+                  <td class="f-14-r text-nowrap"><i class="bi me-1" [ngClass]="channelIcon(d.channel)"></i>{{ channelLabel(d.channel) }}</td>
+                  <td class="f-14-r"><span class="text-truncate-cell" [title]="d.recipient">{{ d.recipient }}</span></td>
+                  <td class="f-12-r">
+                    <span class="text-truncate-cell" [title]="d.subject || d.templateCode || ''">{{ d.templateCode || '—' }}</span>
+                  </td>
+                  <td>
+                    <span class="status-pill" [ngClass]="statusClass(d)">
+                      <span class="status-dot"></span>
+                      <span class="status-text">{{ d.mockProvider ? 'Logged only' : d.status }}</span>
+                    </span>
+                  </td>
+                  <td class="text-center f-14-r">{{ d.attempts }}</td>
+                  <td class="text-center">
+                    <button type="button" class="table-action-btn" (click)="toggleExpand(d)"
+                      [attr.aria-expanded]="expandedId === d.id" title="Details">
+                      <i class="bi" [class.bi-chevron-down]="expandedId !== d.id" [class.bi-chevron-up]="expandedId === d.id"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="expandedId === d.id" class="detail-row">
+                  <td colspan="7">
+                    <ng-container *ngTemplateOutlet="details; context: { $implicit: d }"></ng-container>
+                  </td>
+                </tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mobile -->
+      <div class="mobile-cards">
+        <div *ngFor="let d of deliveries; trackBy: trackById" class="mobile-card">
+          <div class="mobile-card-header d-flex justify-content-between align-items-center gap-2">
+            <div class="f-14-m text-truncate"><i class="bi me-1" [ngClass]="channelIcon(d.channel)"></i>{{ d.recipient }}</div>
+            <span class="status-pill" [ngClass]="statusClass(d)">
+              <span class="status-dot"></span>
+              {{ d.mockProvider ? 'Logged only' : d.status }}
+            </span>
+          </div>
+          <div class="mobile-card-body">
+            <p class="f-14-r info-row">
+              <span class="info-label"><strong>Date:</strong></span>
+              <span class="info-value">{{ d.createdAt | date:'dd MMM yyyy, HH:mm' }}</span>
+            </p>
+            <p class="f-14-r info-row">
+              <span class="info-label"><strong>Template:</strong></span>
+              <span class="info-value">{{ d.templateCode || '—' }}</span>
+            </p>
+            <p class="f-14-r info-row">
+              <span class="info-label"><strong>Attempts:</strong></span>
+              <span class="info-value">{{ d.attempts }}</span>
+            </p>
+            <div *ngIf="expandedId === d.id">
+              <ng-container *ngTemplateOutlet="details; context: { $implicit: d }"></ng-container>
+            </div>
+          </div>
+          <div class="mobile-card-footer d-flex justify-content-end">
+            <button type="button" class="btn btn-link btn-sm p-0" (click)="toggleExpand(d)">
+              {{ expandedId === d.id ? 'Hide details' : 'Details' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Row details (all values rendered as text, never as HTML) -->
+    <ng-template #details let-d>
+      <div class="delivery-details">
+        <div class="row g-2">
+          <div class="col-md-6" *ngIf="d.subject">
+            <div class="f-12-m">Subject</div>
+            <div class="f-14-r">{{ d.subject }}</div>
+          </div>
+          <div class="col-md-3" *ngIf="d.sentAt">
+            <div class="f-12-m">Sent at</div>
+            <div class="f-14-r">{{ d.sentAt | date:'dd MMM yyyy, HH:mm:ss' }}</div>
+          </div>
+          <div class="col-md-3" *ngIf="d.source">
+            <div class="f-12-m">Source</div>
+            <div class="f-14-r">{{ d.source }}</div>
+          </div>
+          <div class="col-12" *ngIf="d.contentPreview">
+            <div class="f-12-m">Content preview</div>
+            <pre class="preview-text">{{ d.contentPreview }}</pre>
+          </div>
+          <div class="col-12" *ngIf="d.lastError">
+            <div class="f-12-m">Last error</div>
+            <div class="f-12-r text-danger mono">{{ d.lastError }}</div>
+          </div>
+          <div class="col-md-6" *ngIf="d.providerRef">
+            <div class="f-12-m">Provider reference</div>
+            <div class="f-12-r mono">{{ d.providerRef }}</div>
+          </div>
+          <div class="col-12" *ngIf="d.mockProvider">
+            <div class="f-12-r text-muted">
+              <i class="bi bi-info-circle"></i> This message was recorded but not sent because no provider is connected for this channel yet.
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+
+    <!-- Pagination Footer -->
+    <div class="table-footer" *ngIf="!loadError">
+      <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
+        <div class="f-12-r text-muted text-high-contrast">
+          Showing {{ showingFrom }} to {{ showingTo }} of {{ totalCount }} entries
+        </div>
+        <div class="d-inline-flex align-items-center gap-2">
+          <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
+          <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+          </select>
+        </div>
+      </div>
+
+      <nav aria-label="Table pagination">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="currentPage === 0">
+            <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 0">
+              <i class="bi bi-chevron-left"></i>
+              <span class="prev-next-text">Previous</span>
+            </button>
+          </li>
+          <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPageDisplay">
+            <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
+          </li>
+          <li class="page-item" [class.disabled]="currentPageDisplay === totalPages">
+            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPageDisplay === totalPages">
+              <span class="prev-next-text">Next</span>
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </section>
+</div>

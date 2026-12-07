@@ -1,26 +1,23 @@
-import { Component, ChangeDetectionStrategy, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+import { ApiService } from '../../../common-library/services/api.service';
+import { SubscriptionService, ApiSubscriptionInvoice } from '../services/subscription.service';
 
 type BillingStatus = 'paid' | 'pending' | 'failed' | 'refunded';
-type PaymentMethod = 'card' | 'upi' | 'netbanking' | 'cash';
 
+/** One row of /subscriptioncore/invoices/list (an invoiced payment transaction). */
 interface BillingRecord {
-  id: number;
+  id: string;
   invoiceNumber: string;
-  date: Date;
+  date: Date | null;
   planName: string;
-  periodFrom: Date;
-  periodTo: Date;
+  periodFrom: Date | null;
   amount: number;
-  currency: 'INR';
+  gstAmount: number;
+  currency: string;
   status: BillingStatus;
-  paymentMethod: PaymentMethod;
-  paymentProvider?: string;
-  last4?: string;
-  autoRenew: boolean;
-  invoiceUrl?: string;
-  downloadUrl?: string;
+  method: string;
 }
 
 @Component({
@@ -30,7 +27,19 @@ interface BillingRecord {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SubscriptionBillingHistoryComponent implements OnInit {
-  constructor(private router: Router, private breadcrumbService: BreadcrumbService) { }
+  constructor(
+    private router: Router,
+    private breadcrumbService: BreadcrumbService,
+    private subscriptionService: SubscriptionService,
+    private apiService: ApiService,
+    private cdr: ChangeDetectorRef
+  ) { }
+
+  isLoading = false;
+  downloadingId: string | null = null;
+  private invoicesRaw: ApiSubscriptionInvoice[] = [];
+  private planNames = new Map<string, string>();
+  private currentPlan: { name: string; renewal: Date | null } | null = null;
 
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
@@ -39,95 +48,86 @@ export class SubscriptionBillingHistoryComponent implements OnInit {
       { label: 'Subscription', url: '/core/finance/subscription-packages' },
       { label: 'Billing History', url: '/core/finance/subscription-billing-history' }
     ]);
+
+    this.subscriptionService.fetchCurrentSubscriptionFromApi().subscribe(res => {
+      if (res?.success && res.data) {
+        const end = res.data.subscription?.billingEndDate;
+        this.currentPlan = { name: res.data.packageName || 'Free plan', renewal: end ? new Date(end) : null };
+        this.cdr.markForCheck();
+      }
+    });
+
+    // Plan names for invoice rows (an invoice only carries planPackageId).
+    this.subscriptionService.fetchAvailablePlansFromApi().subscribe(res => {
+      if (res?.success && Array.isArray(res.data)) {
+        res.data.forEach(p => this.planNames.set(p.packageId, p.packageName));
+        this.records = this.invoicesRaw.map(t => this.toRecord(t));
+        this.cdr.markForCheck();
+      }
+    });
+
+    this.loadInvoices();
   }
+
+  loadInvoices(): void {
+    this.isLoading = true;
+    this.cdr.markForCheck();
+    this.subscriptionService.fetchInvoicesFromApi().subscribe(res => {
+      this.isLoading = false;
+      this.invoicesRaw = res?.success && Array.isArray(res.data) ? res.data : [];
+      this.records = this.invoicesRaw.map(t => this.toRecord(t));
+      this.cdr.markForCheck();
+    });
+  }
+
+  private toRecord(t: ApiSubscriptionInvoice): BillingRecord {
+    const change = (t.changeType || '').toUpperCase();
+    const cycle = (t.planBillingCycle || '').toUpperCase();
+    const cycleText = cycle === 'YEARLY' ? '1 year' : cycle === 'SIX_MONTHS' ? '6 months' : cycle === 'MONTHLY' ? '1 month' : '';
+    let planName: string;
+    if (change === 'ADDON' || t.addOnPackageId) {
+      planName = `Message pack (+${t.addOnMessageCount ?? 0} messages)`;
+    } else {
+      const name = (t.planPackageId && this.planNames.get(t.planPackageId)) || 'Subscription plan';
+      planName = [name, cycleText, change.toLowerCase()].filter(Boolean).join(' · ');
+    }
+    const status: BillingStatus = t.status === 'SUCCESS' ? 'paid'
+      : t.status === 'INITIATED' ? 'pending' : 'failed';
+    return {
+      id: t.id,
+      invoiceNumber: t.invoiceNumber,
+      date: t.paidAt ? new Date(t.paidAt) : (t.createdAt ? new Date(t.createdAt) : null),
+      planName,
+      periodFrom: t.planStartDate ? new Date(t.planStartDate) : null,
+      amount: t.amount || 0,
+      gstAmount: t.gstAmount || 0,
+      currency: t.currency || 'INR',
+      status,
+      method: change === 'MANUAL' ? 'Assigned by Zeste' : ((t.amount || 0) > 0 ? 'Razorpay' : 'Unused-days credit')
+    };
+  }
+
   searchTerm = '';
   statusFilter: BillingStatus | 'all' = 'all';
   pageIndex = 0;
   pageSize = 5;
   pageSizeOptions = [5, 10, 25, 50, 100];
 
-  records: BillingRecord[] = [
-    {
-      id: 1,
-      invoiceNumber: 'INV-2024-0001',
-      date: new Date(2024, 3, 5),
-      planName: 'Ultimate Access',
-      periodFrom: new Date(2024, 3, 5),
-      periodTo: new Date(2024, 4, 4),
-      amount: 2499,
-      currency: 'INR',
-      status: 'paid',
-      paymentMethod: 'card',
-      paymentProvider: 'Razorpay',
-      last4: '1234',
-      autoRenew: true,
-      invoiceUrl: '#',
-      downloadUrl: '#',
-    },
-    {
-      id: 2,
-      invoiceNumber: 'INV-2024-0002',
-      date: new Date(2024, 2, 5),
-      planName: 'Growth',
-      periodFrom: new Date(2024, 2, 5),
-      periodTo: new Date(2024, 3, 4),
-      amount: 999,
-      currency: 'INR',
-      status: 'paid',
-      paymentMethod: 'upi',
-      paymentProvider: 'PhonePe',
-      autoRenew: false,
-      invoiceUrl: '#',
-      downloadUrl: '#',
-    },
-    {
-      id: 3,
-      invoiceNumber: 'INV-2024-0003',
-      date: new Date(2024, 1, 5),
-      planName: 'Growth',
-      periodFrom: new Date(2024, 1, 5),
-      periodTo: new Date(2024, 2, 4),
-      amount: 999,
-      currency: 'INR',
-      status: 'refunded',
-      paymentMethod: 'card',
-      paymentProvider: 'Razorpay',
-      last4: '5678',
-      autoRenew: false,
-      invoiceUrl: '#',
-      downloadUrl: '#',
-    },
-    {
-      id: 4,
-      invoiceNumber: 'INV-2024-0004',
-      date: new Date(2024, 4, 5),
-      planName: 'Growth',
-      periodFrom: new Date(2024, 4, 5),
-      periodTo: new Date(2024, 5, 4),
-      amount: 999,
-      currency: 'INR',
-      status: 'pending',
-      paymentMethod: 'upi',
-      paymentProvider: 'GPay',
-      autoRenew: true,
-      invoiceUrl: '#',
-      downloadUrl: '#',
-    },
-  ];
+  records: BillingRecord[] = [];
 
   // ✅ ADD THIS METHOD
-  trackByRecordId(index: number, record: BillingRecord): number {
+  trackByRecordId(index: number, record: BillingRecord): string {
     return record.id;
   }
 
   /** Get current plan name */
   get currentPlanName(): string {
-    return this.records.length > 0 ? this.records[0].planName : 'No Plan';
+    return this.currentPlan?.name || 'No Plan';
   }
 
   /** Get renewal date safely */
   get renewalDate(): Date | null {
-    return this.records.length > 0 ? this.records[0].periodTo : null;
+    return this.currentPlan?.renewal || null;
   }
 
   /** Get first record safely */
@@ -170,9 +170,8 @@ export class SubscriptionBillingHistoryComponent implements OnInit {
     this.pageIndex = index;
   }
 
-  onPageSizeChange(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    this.pageSize = Number(target.value);
+  onPageSizeChange(size: number | Event): void {
+    this.pageSize = typeof size === 'number' ? size : Number((size.target as HTMLSelectElement).value);
     this.pageIndex = 0;
   }
 
@@ -235,30 +234,49 @@ export class SubscriptionBillingHistoryComponent implements OnInit {
   }
 
   getPaymentLabel(record: BillingRecord): string {
-    const tail = record.last4 ? `•••• ${record.last4}` : '';
-    switch (record.paymentMethod) {
-      case 'card':
-        return `${record.paymentProvider || 'Card'} ${tail}`.trim();
-      case 'upi':
-        return `${record.paymentProvider || 'UPI'} ${tail}`.trim();
-      case 'netbanking':
-        return `${record.paymentProvider || 'Netbanking'}`;
-      case 'cash':
-        return 'Cash';
-    }
+    return record.method;
   }
 
+  /** Opens the GST invoice PDF in a new tab. */
   viewInvoice(record: BillingRecord): void {
-    console.log('Viewing invoice:', record.invoiceNumber);
-    if (record.invoiceUrl && record.invoiceUrl !== '#') {
-      window.open(record.invoiceUrl, '_blank');
-    }
+    this.fetchPdf(record, blob => {
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
   }
 
+  /** Downloads the GST invoice PDF (POST /subscriptioncore/invoices/download). */
   downloadInvoice(record: BillingRecord): void {
-    console.log('Download invoice', record.invoiceNumber);
-    if (record.downloadUrl && record.downloadUrl !== '#') {
-      window.open(record.downloadUrl, '_blank');
-    }
+    this.fetchPdf(record, blob => {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${record.invoiceNumber.replace(/\//g, '-')}.pdf`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    });
+  }
+
+  private fetchPdf(record: BillingRecord, done: (blob: Blob) => void): void {
+    if (this.downloadingId) return;
+    this.downloadingId = record.id;
+    this.cdr.markForCheck();
+    this.subscriptionService.downloadInvoicePdf(record.id).subscribe({
+      next: blob => {
+        this.downloadingId = null;
+        this.cdr.markForCheck();
+        if (blob && blob.type.includes('pdf')) {
+          done(blob);
+        } else {
+          this.apiService.openSnackBar('Invoice could not be downloaded.', 'ERROR');
+        }
+      },
+      error: () => {
+        this.downloadingId = null;
+        this.apiService.openSnackBar('Invoice could not be downloaded.', 'ERROR');
+        this.cdr.markForCheck();
+      }
+    });
   }
 }

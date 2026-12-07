@@ -5,6 +5,7 @@ import { Client, IMessage } from '@stomp/stompjs';
 import { LoginService } from '../../auth/login.service';
 import { Notification, NotificationRequest } from '../models/notification.model';
 import { environment } from '../../../environments/environment';
+import { resolveWsUrl } from '../../../environments/runtime-config';
 
 @Injectable({
   providedIn: 'root'
@@ -56,35 +57,28 @@ export class NotificationService implements OnDestroy {
     if (!this.userName) return;
     this.disconnect(); // clean up any existing client
 
-    const username = this.userName.split('@')[0].toLowerCase();
     const token    = this.loginService.getToken() || '';
+    // The backend only allows SUBSCRIBE to /topic/notifications/<token subject>, exactly as in the token.
+    const username = this.tokenSubject(token) || this.userName;
 
-    // Convert http/https to ws/wss protocols for native WebSocket
-    let rawWsUrl = environment.wsBaseUrl;
-    if (rawWsUrl.startsWith('http://')) {
-      rawWsUrl = rawWsUrl.replace('http://', 'ws://');
-    } else if (rawWsUrl.startsWith('https://')) {
-      rawWsUrl = rawWsUrl.replace('https://', 'wss://');
-    }
-
+    // Absolute (http/https/ws/wss) or same-origin ("/ws" behind nginx / the ALB) → ws(s) URL.
+    let wsUrl = resolveWsUrl(environment.wsBaseUrl);
     // Spring STOMP / SockJS fallback allows raw WebSocket connection at /websocket
-    if (!rawWsUrl.endsWith('/websocket')) {
-      rawWsUrl = `${rawWsUrl}/websocket`;
+    if (!wsUrl.endsWith('/websocket')) {
+      wsUrl = `${wsUrl}/websocket`;
     }
-
-    const wsUrl = `${rawWsUrl}?token=${encodeURIComponent(token)}`;
-    console.log(`[STOMP] Connecting to ${rawWsUrl} as ${username}`);
 
     this.stompClient = new Client({
       webSocketFactory: () => new WebSocket(wsUrl),
 
-      // Also pass token in STOMP CONNECT frame headers (belt-and-suspenders)
+      // v2 guide: the token goes in the STOMP CONNECT headers only — never in the URL,
+      // where it would be written to proxy / load-balancer access logs.
       connectHeaders: {
-        Authorization: `Bearer ${token}`,
-        username
+        Authorization: `Bearer ${token}`
       },
 
-      reconnectDelay: 5000,
+      // Jittered so thousands of open tabs don't reconnect in lockstep when a communication pod restarts.
+      reconnectDelay: 5000 + Math.floor(Math.random() * 5000),
 
       onConnect: () => {
         console.log(`[STOMP] Connected — subscribing to /topic/notifications/${username}`);
@@ -112,6 +106,19 @@ export class NotificationService implements OnDestroy {
     });
 
     this.stompClient.activate();
+  }
+
+  /** The JWT `sub` claim (the username the backend uses for the notification topic). */
+  private tokenSubject(token: string): string | null {
+    try {
+      const part = token.split('.')[1];
+      if (!part) return null;
+      const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64 + '='.repeat((4 - base64.length % 4) % 4)));
+      return typeof payload?.sub === 'string' && payload.sub ? payload.sub : null;
+    } catch {
+      return null;
+    }
   }
 
   private disconnect(): void {
@@ -167,17 +174,17 @@ export class NotificationService implements OnDestroy {
   public loadNotificationsFromApi(): void {
     if (!this.userName) return;
     this.loadingSubject.next(true);
-    const parsedUser = this.userName.split('@')[0].toLowerCase();
     const url = `${environment.apiBaseUrl}/communication/notifications/all`;
-    this.http.post<any[]>(url, { receiverId: parsedUser }).subscribe({
+    // The receiver always comes from the token on the backend.
+    this.http.post<any[]>(url, {}).subscribe({
       next: (list) => {
         const mapped: Notification[] = list.map(n => ({
           ...n,
           isRead: n.isRead !== undefined ? n.isRead : (n.read ?? false)
         }));
         this.notificationsListSubject.next(mapped);
-        this.unreadCountSubject.next(mapped.filter(n => !n.isRead).length);
         this.loadingSubject.next(false);
+        this.loadUnreadCount();
       },
       error: (err) => {
         console.error('[Notification] Failed to load notifications:', err);
@@ -189,23 +196,32 @@ export class NotificationService implements OnDestroy {
   public loadUnreadNotifications(): void {
     if (!this.userName) return;
     this.loadingSubject.next(true);
-    const parsedUser = this.userName.split('@')[0].toLowerCase();
     const url = `${environment.apiBaseUrl}/communication/notifications/unread`;
-    this.http.post<any[]>(url, { receiverId: parsedUser }).subscribe({
+    this.http.post<any[]>(url, {}).subscribe({
       next: (list) => {
         const mapped: Notification[] = list.map(n => ({
           ...n,
           isRead: n.isRead !== undefined ? n.isRead : (n.read ?? false)
         }));
         this.notificationsListSubject.next(mapped);
-        this.unreadCountSubject.next(mapped.filter(n => !n.isRead).length);
         this.loadingSubject.next(false);
+        this.loadUnreadCount();
       },
       error: (err) => {
         console.error('[Notification] Failed to load unread notifications:', err);
         this.loadingSubject.next(false);
       }
     });
+  }
+
+  /** Badge count from the server (the lists are capped at 50 items, so counting them is wrong). */
+  public loadUnreadCount(): void {
+    if (!this.userName) return;
+    this.http.post<{ count: number }>(`${environment.apiBaseUrl}/communication/notifications/unread-count`, {})
+      .subscribe({
+        next: (res) => this.unreadCountSubject.next(Number(res?.count) || 0),
+        error: (err) => console.error('[Notification] Failed to load unread count:', err)
+      });
   }
 
   // Snapshot for one-shot reads
@@ -240,10 +256,9 @@ export class NotificationService implements OnDestroy {
     this.unreadCountSubject.next(0);
 
     if (!this.userName) return;
-    const parsedUser = this.userName.split('@')[0].toLowerCase();
     this.http.post(
       `${environment.apiBaseUrl}/communication/notifications/mark-all-read`,
-      { receiverId: parsedUser }
+      {}
     ).subscribe({ error: err => console.error('[Notification] Mark-all-read API failed:', err) });
   }
 

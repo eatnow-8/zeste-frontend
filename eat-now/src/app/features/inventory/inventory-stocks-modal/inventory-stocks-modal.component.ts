@@ -3,6 +3,8 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { InventoryManagementService } from '../services/inventory-management.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { InventoryStock } from '../inventory-stocks/inventory-stocks.component';
+import { newIdempotencyKey } from '../services/idempotency';
+import { StockMovementRequest } from '../services/inventory.models';
 
 interface DropdownOption { id: string; label: string; }
 
@@ -42,6 +44,18 @@ export class InventoryStocksModalComponent implements OnInit {
     maxCapacity: null
   };
 
+  /**
+   * Edit mode: stock/update overwrites the quantities with no reason or batch trail, so quantities are not
+   * edited through it. A changed available qty is recorded as an ADJUST stock movement (counted qty + reason).
+   */
+  private original: { availableQty: number; reservedQty: number; damagedQty: number; rtoQty: number; uom: string | null } | null = null;
+  adjustReason = '';
+
+  get availableChanged(): boolean {
+    return this.isEditMode && !!this.original && this.form.availableQty !== null
+      && Number(this.form.availableQty) !== this.original.availableQty;
+  }
+
   constructor(
     public dialogRef: MatDialogRef<InventoryStocksModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { stock: InventoryStock | null; viewMode?: boolean },
@@ -70,8 +84,15 @@ export class InventoryStocksModalComponent implements OnInit {
     if (this.isEditMode && this.data.stock?.id) {
       this.inventoryService.inquiryStock(this.data.stock.id).subscribe({
         next: (res: any) => {
-          const s = res?.responseObject?.stock;
+          const s = this.stockFrom(res);
           if (s) {
+            this.original = {
+              availableQty: s.availableQty ?? 0,
+              reservedQty: s.reservedQty ?? 0,
+              damagedQty: s.damagedQty ?? 0,
+              rtoQty: s.rtoQty ?? 0,
+              uom: s.uom ?? null
+            };
             this.form = {
               itemId: s.itemId,
               warehouseId: s.warehouseId,
@@ -115,7 +136,7 @@ export class InventoryStocksModalComponent implements OnInit {
     this.cdr.markForCheck();
     this.inventoryService.inquiryStock(id).subscribe({
       next: (res: any) => {
-        this.stockDetail = res?.responseObject?.stock || null;
+        this.stockDetail = this.stockFrom(res);
         this.isLoadingDetail = false;
         this.cdr.markForCheck();
       },
@@ -123,11 +144,37 @@ export class InventoryStocksModalComponent implements OnInit {
     });
   }
 
+  /** stock/inquiry returns the record as responseObject (spec); tolerate the older `{ stock }` wrapper. */
+  private stockFrom(res: any): any {
+    if (!res?.success || !res.responseObject) return null;
+    return res.responseObject.stock ?? res.responseObject;
+  }
+
   onCancel(): void { this.dialogRef.close(false); }
 
   onSave(): void {
+    if (this.isSaving) return;
     if (!this.form.itemId || !this.form.warehouseId) {
       this.apiService.openSnackBar('Please select an item and warehouse.', 'WARN');
+      return;
+    }
+    if (this.form.minCapacity != null && this.form.maxCapacity != null
+      && Number(this.form.minCapacity) > Number(this.form.maxCapacity)) {
+      this.apiService.openSnackBar('Min capacity cannot be greater than max capacity.', 'WARN');
+      return;
+    }
+    if (this.availableChanged) {
+      if (Number(this.form.availableQty) < 0) {
+        this.apiService.openSnackBar('Counted quantity cannot be negative.', 'WARN');
+        return;
+      }
+      if (!this.adjustReason.trim()) {
+        this.apiService.openSnackBar('A reason is required to change the available quantity.', 'WARN');
+        return;
+      }
+    }
+    if (this.isEditMode && !this.original) {
+      this.apiService.openSnackBar('Could not load the current stock; please reopen and try again.', 'WARN');
       return;
     }
     this.isSaving = true;
@@ -141,10 +188,16 @@ export class InventoryStocksModalComponent implements OnInit {
       minCapacity: this.form.minCapacity ?? 0,
       maxCapacity: this.form.maxCapacity ?? 0
     };
-    if (this.isEditMode && this.data.stock?.id) {
+    if (this.isEditMode && this.data.stock?.id && this.original) {
       payload.id = this.data.stock.id;
       delete payload.itemId;
       delete payload.warehouseId;
+      // Keep the loaded quantities and uom (update overwrites every field); only min/max change here.
+      payload.availableQty = this.original.availableQty;
+      payload.reservedQty = this.original.reservedQty;
+      payload.damagedQty = this.original.damagedQty;
+      payload.rtoQty = this.original.rtoQty;
+      payload.uom = this.original.uom;
     }
 
     const obs = this.isEditMode
@@ -154,8 +207,45 @@ export class InventoryStocksModalComponent implements OnInit {
     obs.subscribe({
       next: (res: any) => {
         if (res?.success) {
+          if (this.availableChanged) {
+            this.adjustAvailable();
+            return;
+          }
           this.apiService.openSnackBar(res.message || (this.isEditMode ? 'Stock updated.' : 'Stock created.'), 'SUCCESS');
           this.dialogRef.close(true);
+        } else if (res?.message) {
+          this.apiService.openSnackBar(res.message, 'ERROR');
+        }
+        this.isSaving = false;
+        this.cdr.markForCheck();
+      },
+      error: () => { this.isSaving = false; this.cdr.markForCheck(); }
+    });
+  }
+
+  /** Key reused while the same adjustment is retried, so a double submit never adjusts twice. */
+  private adjustKey = { signature: '', key: '' };
+
+  /** Stock count correction through an ADJUST movement (quantity = counted figure, remarks = reason - required). */
+  private adjustAvailable(): void {
+    const body: Omit<StockMovementRequest, 'idempotencyKey'> = {
+      type: 'ADJUST',
+      remarks: this.adjustReason.trim(),
+      items: [{
+        itemId: this.form.itemId,
+        warehouseId: this.form.warehouseId,
+        quantity: Number(this.form.availableQty)
+      }]
+    };
+    const signature = JSON.stringify(body);
+    if (signature !== this.adjustKey.signature) this.adjustKey = { signature, key: newIdempotencyKey() };
+    this.inventoryService.moveStock({ ...body, idempotencyKey: this.adjustKey.key }).subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          this.apiService.openSnackBar('Stock updated and quantity adjusted.', 'SUCCESS');
+          this.dialogRef.close(true);
+        } else if (res?.message) {
+          this.apiService.openSnackBar('Limits saved, but the quantity was not adjusted: ' + res.message, 'ERROR');
         }
         this.isSaving = false;
         this.cdr.markForCheck();

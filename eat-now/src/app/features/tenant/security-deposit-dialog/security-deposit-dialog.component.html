@@ -1,0 +1,123 @@
+<div class="modal-slide-in">
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">Security deposit</p>
+      <small class="text-muted">
+        {{ tenant.fullName }}<ng-container *ngIf="tenant.roomNumber"> · Room {{ tenant.roomNumber }}</ng-container>
+      </small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="onClose()" aria-label="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="modal-body">
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="state-box text-center py-5">
+      <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+      <span class="f-14-r">Loading deposit...</span>
+    </div>
+
+    <!-- No deposit yet: create record -->
+    <ng-container *ngIf="!isLoading && !deposit">
+      <div class="state-box text-center py-4">
+        <div class="state-icon mb-2"><i class="bi bi-safe"></i></div>
+        <p class="f-14-m mb-1">No deposit record</p>
+        <p class="f-12-r text-muted mb-0">{{ loadMessage }}</p>
+      </div>
+
+      <div class="form-section-title f-14-m mt-3 mb-3">Create deposit record</div>
+      <p class="f-12-r text-muted">
+        For residents admitted before deposits were tracked. Leave the amount empty to use the deposit set on the resident
+        <ng-container *ngIf="tenant.securityDeposit">({{ tenant.securityDeposit | inr }})</ng-container>.
+      </p>
+      <form [formGroup]="createForm" (ngSubmit)="onCreate()">
+        <label class="field-label" [class.required]="!tenant.securityDeposit">Deposit amount</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <span matTextPrefix>₹&nbsp;</span>
+          <input matInput type="number" formControlName="amount" min="0.01" step="0.01" placeholder="0.00" />
+          <mat-error *ngIf="createForm.controls.amount.hasError('min')">Amount must be more than 0</mat-error>
+        </mat-form-field>
+      </form>
+    </ng-container>
+
+    <!-- Deposit ledger -->
+    <ng-container *ngIf="!isLoading && deposit as d">
+      <div class="deposit-summary mb-4">
+        <div class="summary-item highlight">
+          <span class="summary-label f-12-r">Held now</span>
+          <span class="summary-value f-18-m">{{ d.heldAmount | inr }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label f-12-r">Deposit</span>
+          <span class="summary-value f-16-m">{{ d.ledger?.totalAmount | inr }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label f-12-r">Paid</span>
+          <span class="summary-value f-16-m">{{ d.ledger?.paidAmount | inr }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label f-12-r">Still due</span>
+          <span class="summary-value f-16-m">{{ d.ledger?.dueAmount | inr }}</span>
+        </div>
+      </div>
+
+      <p class="f-12-r text-muted" *ngIf="!isSettled && (d.ledger?.dueAmount || 0) > 0">
+        <i class="bi bi-info-circle me-1"></i>The deposit is paid like rent: record it from the fee ledger (deposit row).
+      </p>
+
+      <ng-container *ngIf="isSettled">
+        <div class="form-section-title f-14-m mb-3">Settlement</div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <span class="detail-label f-12-r">Settled on</span>
+            <span class="detail-value f-14-m">{{ d.ledger?.settledAt | date: 'MMM d, y, h:mm a' }}</span>
+          </div>
+          <div class="col-6" *ngIf="d.ledger?.settledBy">
+            <span class="detail-label f-12-r">Settled by</span>
+            <span class="detail-value f-14-m">{{ d.ledger?.settledBy }}</span>
+          </div>
+          <div class="col-12" *ngIf="d.ledger?.settlementNote">
+            <span class="detail-label f-12-r">Note</span>
+            <span class="detail-value f-14-m">{{ d.ledger?.settlementNote }}</span>
+          </div>
+        </div>
+        <ul class="deduction-list f-14-r" *ngIf="deductionLines().length">
+          <li *ngFor="let ded of deductionLines(); trackBy: trackByIndex">
+            <span>{{ ded.reason }}</span>
+            <span *ngIf="ded.amount">{{ ded.amount | inr }}</span>
+          </li>
+        </ul>
+      </ng-container>
+
+      <div class="form-section-title f-14-m mb-2">Deposit payments</div>
+      <div *ngIf="!payments.length" class="f-12-r text-muted py-2">No deposit payments yet.</div>
+      <div class="payment-row" *ngFor="let p of payments; trackBy: trackById">
+        <div>
+          <div class="f-14-m">{{ p.amount | inr }}
+            <span class="type-tag f-12-r" *ngIf="p.type === 'REFUND'">Refund</span>
+          </div>
+          <div class="f-12-r text-muted">
+            {{ p.createdAt | date: 'MMM d, y' }} · {{ p.paymentChannel || p.paymentMode || '-' }} · {{ p.status }}
+          </div>
+        </div>
+        <button *ngIf="p.status === 'SUCCESS' || p.receiptNumber" type="button" class="icon-btn"
+          title="Download receipt" aria-label="Download receipt" (click)="onDownloadReceipt(p)">
+          <i class="bi bi-file-earmark-pdf"></i>
+        </button>
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="modal-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="onClose()" [disabled]="isCreating">
+      <i class="bi bi-x-lg"></i> Close
+    </button>
+    <button *ngIf="!isLoading && !deposit" type="button" class="btn-save" (click)="onCreate()"
+      [disabled]="isCreating || createForm.invalid">
+      <span *ngIf="isCreating" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!isCreating" class="bi bi-plus-lg"></i>
+      {{ isCreating ? 'Creating...' : 'Create deposit record' }}
+    </button>
+  </div>
+</div>

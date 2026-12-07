@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { MatSnackBar, MatSnackBarConfig, MatSnackBarModule } from '@angular/material/snack-bar';
 import { NgZone } from '@angular/core';
 
-import { ApiService } from './api.service';
+import { ApiError, ApiService, apiErrorStatus } from './api.service';
 import { APIPath } from '../api-enum';
 import { StorageKeys } from '../constants/storage-keys.constants';
 import { environment } from '../../../environments/environment';
@@ -187,43 +187,78 @@ describe('ApiService', () => {
     expect(lastToastData(snackBarSpy).type).toBe('ERROR');
   }));
 
-  it('handleError should attempt token refresh on 401 response', fakeAsync(() => {
+  it('handleError should not toast or refresh on 401 (no refresh endpoint; interceptor handles it)', fakeAsync(() => {
     (service as unknown as { onlineStatus: boolean }).onlineStatus = true;
-    sessionStorage.setItem(StorageKeys.REFRESH_TOKEN, 'refresh-xyz');
+    let caught: unknown;
+
+    service.doPost(APIPath.CREATE_CATEGORY, {}).subscribe({ error: (e) => caught = e });
+
+    const firstReq = httpMock.expectOne(environment.apiBaseUrl + APIPath.CREATE_CATEGORY);
+    firstReq.flush({ message: 'Session expired' }, { status: 401, statusText: 'Unauthorized' });
+    tick();
+
+    // httpMock.verify() in afterEach asserts no follow-up (refresh/retry) request was made.
+    expect(snackBarSpy.openFromComponent).not.toHaveBeenCalled();
+    expect(caught instanceof ApiError).toBeTrue();
+    expect(apiErrorStatus(caught)).toBe(401);
+  }));
+
+  it('handleError should rethrow an ApiError carrying status, code and body', fakeAsync(() => {
+    (service as unknown as { onlineStatus: boolean }).onlineStatus = true;
+    let caught: ApiError | undefined;
+    const body = { message: 'Record changed, reload', code: 'STALE_RECORD' };
+
+    service.doPost(APIPath.CREATE_CATEGORY, {}).subscribe({ error: (e: ApiError) => caught = e });
+
+    httpMock.expectOne(environment.apiBaseUrl + APIPath.CREATE_CATEGORY)
+      .flush(body, { status: 409, statusText: 'Conflict' });
+    tick();
+
+    expect(caught instanceof Error).toBeTrue();
+    expect(caught?.name).toBe('ApiError');
+    expect(caught?.message).toBe('Record changed, reload');
+    expect(caught?.status).toBe(409);
+    expect(caught?.code).toBe('STALE_RECORD');
+    expect(caught?.body).toEqual(body);
+    expect(lastToastData(snackBarSpy).message).toBe('Record changed, reload');
+  }));
+
+  it('handleError should not toast a 403 that carries a code (handled by interceptor)', fakeAsync(() => {
+    (service as unknown as { onlineStatus: boolean }).onlineStatus = true;
 
     service.doPost(APIPath.CREATE_CATEGORY, {}).subscribe({ error: () => {} });
 
-    const firstReq = httpMock.expectOne(environment.apiBaseUrl + APIPath.CREATE_CATEGORY);
-    firstReq.flush(null, { status: 401, statusText: 'Unauthorized' });
+    httpMock.expectOne(environment.apiBaseUrl + APIPath.CREATE_CATEGORY)
+      .flush({ code: 'PASSWORD_CHANGE_REQUIRED' }, { status: 403, statusText: 'Forbidden' });
     tick();
 
-    const refreshReq = httpMock.expectOne(environment.apiBaseUrl + APIPath.AUTH_REFRESH_TOKEN);
-    expect(refreshReq.request.method).toBe('GET');
-    expect(refreshReq.request.headers.get('X-Api-Key')).toBe('refresh-xyz');
-    refreshReq.flush({ success: false });
-    tick();
+    expect(snackBarSpy.openFromComponent).not.toHaveBeenCalled();
   }));
 
-  it('handleError should store new token and retry original request when refresh succeeds', fakeAsync(() => {
+  it('handleError should toast a permission message for a 403 without code', fakeAsync(() => {
     (service as unknown as { onlineStatus: boolean }).onlineStatus = true;
-    sessionStorage.setItem(StorageKeys.REFRESH_TOKEN, 'old-refresh');
-    const payload = { key: 'val' };
 
-    service.doPost(APIPath.CREATE_CATEGORY, payload).subscribe({ next: () => {}, error: () => {} });
+    service.doPost(APIPath.CREATE_CATEGORY, {}).subscribe({ error: () => {} });
 
-    const firstReq = httpMock.expectOne(environment.apiBaseUrl + APIPath.CREATE_CATEGORY);
-    firstReq.flush(null, { status: 401, statusText: 'Unauthorized' });
+    httpMock.expectOne(environment.apiBaseUrl + APIPath.CREATE_CATEGORY)
+      .flush(null, { status: 403, statusText: 'Forbidden' });
     tick();
 
-    const refreshReq = httpMock.expectOne(environment.apiBaseUrl + APIPath.AUTH_REFRESH_TOKEN);
-    refreshReq.flush({ success: true, token: 'brand-new-token' });
+    expect(lastToastData(snackBarSpy).message).toBe('You do not have permission to do this.');
+  }));
+
+  it('handleError should not toast when the request is silent', fakeAsync(() => {
+    (service as unknown as { onlineStatus: boolean }).onlineStatus = true;
+    let caught: unknown;
+
+    service.doPost(APIPath.CREATE_CATEGORY, {}, true).subscribe({ error: (e) => caught = e });
+
+    httpMock.expectOne(environment.apiBaseUrl + APIPath.CREATE_CATEGORY)
+      .flush({ message: 'boom' }, { status: 500, statusText: 'Server Error' });
     tick();
 
-    expect(sessionStorage.getItem(StorageKeys.ACCESS_TOKEN)).toBe('brand-new-token');
-
-    const retryReq = httpMock.expectOne(environment.apiBaseUrl + APIPath.CREATE_CATEGORY);
-    retryReq.flush({ success: true });
-    tick();
+    expect(snackBarSpy.openFromComponent).not.toHaveBeenCalled();
+    expect(apiErrorStatus(caught)).toBe(500);
   }));
 
   // ─── openSnackBar ────────────────────────────────────────────────────────────
@@ -246,20 +281,6 @@ describe('ApiService', () => {
   it('closeNotification should call snackBar.dismiss', () => {
     service.closeNotification();
     expect(snackBarSpy.dismiss).toHaveBeenCalledTimes(1);
-  });
-
-  // ─── refreshToken ────────────────────────────────────────────────────────────
-
-  it('refreshToken should GET with X-Api-Key header set to the stored refresh token', () => {
-    sessionStorage.setItem(StorageKeys.REFRESH_TOKEN, 'stored-refresh-token');
-    sessionStorage.setItem(StorageKeys.ACCESS_TOKEN, 'access-token');
-
-    service.refreshToken('/auth/refresh').subscribe();
-
-    const req = httpMock.expectOne(environment.apiBaseUrl + '/auth/refresh');
-    expect(req.request.method).toBe('GET');
-    expect(req.request.headers.get('X-Api-Key')).toBe('stored-refresh-token');
-    req.flush({ success: true, token: 'new-token' });
   });
 
   // ─── downloadFile ────────────────────────────────────────────────────────────

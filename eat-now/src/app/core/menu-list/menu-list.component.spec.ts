@@ -42,10 +42,16 @@ describe('MenuListComponent', () => {
     preferenceServiceSpy.getClientId.and.returnValue('client-1');
     branchServiceSpy.getAllBranches.and.returnValue(of({
       success: true,
+      message: '',
+      status: 200,
       data: {
-        records: [
-          { id: 'branch-1', childId: 'branch-1', branchName: 'Test Branch' }
-        ]
+        branches: [{
+          id: 'branch-1', childId: 'branch-1', hostelName: 'Test Branch', hostelType: 'BOYS',
+          city: 'Pune', state: 'MH', status: 'ACTIVE', createdAt: new Date()
+        }],
+        totalElements: 1,
+        totalPages: 1,
+        currentPage: 0
       }
     }));
 

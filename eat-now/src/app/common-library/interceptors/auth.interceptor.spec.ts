@@ -116,14 +116,14 @@ describe('AuthInterceptor', () => {
     req.flush({ success: true });
   });
 
-  it('should skip auth header for /auth/reset-password endpoint', () => {
+  it('should add the auth header for non-public auth endpoints (v2 has no reset-password endpoint)', () => {
     tokenServiceSpy.getAccessToken.and.returnValue('token-abc');
-    const publicUrl = 'http://test.api/auth/reset-password';
+    const url = 'http://test.api/auth/reset-password';
 
-    httpClient.post(publicUrl, {}).subscribe();
+    httpClient.post(url, {}).subscribe();
 
-    const req = httpMock.expectOne(publicUrl);
-    expect(req.request.headers.has('Authorization')).toBeFalse();
+    const req = httpMock.expectOne(url);
+    expect(req.request.headers.get('Authorization')).toBe('Bearer token-abc');
     req.flush({ success: true });
   });
 

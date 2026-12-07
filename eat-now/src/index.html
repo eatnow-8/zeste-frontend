@@ -8,36 +8,9 @@
     window.Buffer = window.Buffer || [];
   </script>
   <meta charset="utf-8">
-  <!--
-    Content-Security-Policy (meta tag fallback)
-    ─────────────────────────────────────────────────────────────────────────────
-    IMPORTANT: For full CSP enforcement, set these as HTTP response headers on
-    your web server (Nginx/Apache/CDN). The meta tag version is a defence-in-depth
-    fallback only — it does NOT cover redirects, workers loaded before the meta
-    tag, or frame-ancestors (which is ignored in meta tags).
-
-    See docs/security/server-security-headers.conf for the authoritative
-    server-level header configuration.
-    ─────────────────────────────────────────────────────────────────────────────
-  -->
-  <meta http-equiv="Content-Security-Policy" content="
-      default-src 'self';
-      script-src 'self' 'unsafe-inline' https://unpkg.com;
-      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-      font-src 'self' https://fonts.gstatic.com data:;
-      img-src 'self' data: blob: http://13.206.58.74:5000;
-      connect-src 'self'
-        http://13.206.58.74:5000
-        http://13.206.58.74:5003
-        ws://13.206.58.74:5003
-        wss://13.206.58.74:5003
-        https://*.ingest.sentry.io;
-      media-src 'self' blob:;
-      worker-src 'self' blob:;
-      object-src 'none';
-      base-uri 'self';
-      form-action 'self';
-    ">
+  <!-- Content-Security-Policy and other security headers are sent by nginx
+       (docker/templates/snippets/security-headers.conf.template), not a meta tag, so they can
+       follow the deployment's API origin and allow Razorpay Checkout. -->
   <title>OneHostel</title>
   <base href="/">
   <meta name="viewport"
@@ -52,7 +25,7 @@
     rel="stylesheet">
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <meta name="theme-color" content="#0F766E">
   <link rel="manifest" href="manifest.webmanifest">
 </head>

@@ -1,3 +1,4 @@
+import { LoginService } from '../../../../auth/login.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FeePaymentDialogComponent } from './fee-payment-dialog.component';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -27,7 +28,8 @@ describe('FeePaymentDialogComponent', () => {
       imports: [ReactiveFormsModule, NoopAnimationsModule],
       providers: [
         { provide: MatDialogRef, useValue: dialogRefSpy },
-        { provide: MAT_DIALOG_DATA, useValue: { ledger: mockLedger } }
+        { provide: MAT_DIALOG_DATA, useValue: { ledger: mockLedger } },
+        { provide: LoginService, useValue: { hasPermission: () => true } }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

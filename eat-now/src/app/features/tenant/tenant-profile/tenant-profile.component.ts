@@ -2,7 +2,8 @@ import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
-import { LedgerService } from '../../../shared/services/ledger.service';
+import { TenantService } from '../../../shared/services/tenant.service';
+import { PaymentService } from '../../../shared/services/payment.service';
 import { LoginService } from '../../../auth/login.service';
 import { BranchService } from '../../../common-library/services/branch.service';
 
@@ -21,13 +22,15 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
 
   roomNumber: string | null = null;
   joinedAt: string | Date | null = null;
+  /** Deposit currently held for the resident (/deposits/get heldAmount). */
   securityDeposit: number | null = null;
   hostelLabel = '';
   isLoading = false;
 
   constructor(
     private breadcrumbService: BreadcrumbService,
-    private ledgerService: LedgerService,
+    private tenantService: TenantService,
+    private paymentService: PaymentService,
     private loginService: LoginService,
     private branchService: BranchService,
     private router: Router,
@@ -98,16 +101,19 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
       .join(' ');
   }
 
+  /**
+   * Stay details come from /tenants/profile (the rent ledger has no room, join date or deposit);
+   * the held deposit comes from /deposits/get.
+   */
   loadTenantDetails(): void {
     this.isLoading = true;
-    this.ledgerService.getLedgerAll(0, 1, true).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (res: any) => {
+    this.tenantService.getMyProfile().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (profile) => {
         this.isLoading = false;
-        if (res.success && res.data?.records?.length > 0) {
-          const ledger = res.data.records[0];
-          this.roomNumber = ledger.roomNumber || null;
-          this.joinedAt = ledger.joinedAt || null;
-          this.securityDeposit = ledger.securityDeposit ?? null;
+        this.roomNumber = profile?.roomDetails?.roomNumber || null;
+        this.joinedAt = profile?.stayDetails?.checkInDate || null;
+        if (profile?.tenantId) {
+          this.loadDeposit(profile.tenantId);
         }
         this.cdr.markForCheck();
       },
@@ -118,11 +124,24 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
     });
   }
 
+  private loadDeposit(tenantId: string): void {
+    this.paymentService.getDeposit(tenantId).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        if (res?.success && res.data) {
+          this.securityDeposit = Number(res.data.heldAmount) || 0;
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => { /* no deposit record */ }
+    });
+  }
+
   navigateTo(path: string): void {
     this.router.navigate([path]);
   }
 
   logout(): void {
-    this.loginService.logout();
+    // Revoke the token on the server, then clear the local session
+    this.loginService.logoutEverywhere();
   }
 }

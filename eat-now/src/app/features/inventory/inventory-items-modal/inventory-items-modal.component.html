@@ -35,6 +35,27 @@
           </mat-select>
         </mat-form-field>
       </div>
+
+      <!-- Unit of Measure (fixed backend list) -->
+      <div class="col-12 mb-3">
+        <label class="field-label required">Unit</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-select [(ngModel)]="form.uom" name="uom" placeholder="Select unit">
+            <mat-option *ngFor="let u of uomOptions" [value]="u.code">{{ u.code }} - {{ u.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Expiry tracking -->
+      <div class="col-md-6 mb-3 d-flex align-items-center">
+        <mat-checkbox [(ngModel)]="form.trackExpiry" name="trackExpiry">Track expiry</mat-checkbox>
+      </div>
+      <div class="col-md-6 mb-3" *ngIf="form.trackExpiry">
+        <label class="field-label required">Shelf Life (days)</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="number" [(ngModel)]="form.shelfLifeDays" name="shelfLifeDays" min="1" placeholder="e.g. 30" />
+        </mat-form-field>
+      </div>
     </div>
   </div>
 
@@ -44,7 +65,7 @@
       <i class="bi bi-x-lg"></i> Cancel
     </button>
     <button type="button" class="btn-save"
-      (click)="onSave()" [disabled]="isSaving || !form.itemName.trim() || !form.itemTypeId">
+      (click)="onSave()" [disabled]="isSaving || !form.itemName.trim() || !form.itemTypeId || !form.uom || (form.trackExpiry && !form.shelfLifeDays)">
       <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
       <i *ngIf="!isSaving" class="bi bi-check2"></i>
       {{ isSaving ? 'Saving...' : (isEditMode ? 'Update Item' : 'Add Item') }}

@@ -297,12 +297,9 @@ export class TenantManagementModalComponent implements OnInit {
     this.isUploading = true;
 
     try {
-      if (this.tenant.idProofFile) {
-        const uploadRes = await firstValueFrom(this.fileService.uploadFiles([this.tenant.idProofFile]));
-        if (uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
-          this.tenant.idProofFileName = uploadRes.data[0];
-        }
-      }
+      // The ID-proof file is not uploaded: zestecore Tenant / TenantRequest has no document field
+      // (only idProofType) and rejects unknown fields, so the stored path could not be saved and
+      // the upload would be orphaned. Backend gap: add documents / idProofPath to Tenant.
 
       const result: any = {
         fullName: this.tenant.fullName,

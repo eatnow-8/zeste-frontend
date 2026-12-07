@@ -439,8 +439,29 @@ describe('RolesComponent', () => {
   // ─── onFilter ────────────────────────────────────────────────────────────────
 
   describe('onFilter()', () => {
-    it('should not throw when called', () => {
-      expect(() => component.onFilter()).not.toThrow();
+    it('should open the filter dialog with the current filters', () => {
+      dialogSpy.open.and.returnValue({ afterClosed: () => of(null) } as any);
+      component.onFilter();
+      const config = dialogSpy.open.calls.mostRecent().args[1] as any;
+      expect(config.data.title).toBe('Filter Roles');
+      expect(config.data.currentFilters).toEqual(component.activeFilters);
+    });
+
+    it('should apply the chosen filters, reset to page 1 and reload', () => {
+      dialogSpy.open.and.returnValue({ afterClosed: () => of({ roleName: 'ADMIN' }) } as any);
+      const loadSpy = spyOn(component, 'loadRoles');
+      component.currentPage = 3;
+      component.onFilter();
+      expect(component.activeFilters).toEqual({ roleName: 'ADMIN' });
+      expect(component.currentPage).toBe(1);
+      expect(loadSpy).toHaveBeenCalled();
+    });
+
+    it('should keep filters when the dialog is cancelled', () => {
+      dialogSpy.open.and.returnValue({ afterClosed: () => of(null) } as any);
+      const loadSpy = spyOn(component, 'loadRoles');
+      component.onFilter();
+      expect(loadSpy).not.toHaveBeenCalled();
     });
   });
 

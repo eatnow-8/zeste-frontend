@@ -1,0 +1,150 @@
+:host {
+  display: block;
+  flex: 1 1 auto;
+  max-width: 480px;
+  min-width: 0;
+  margin: 0 16px;
+}
+
+.global-search {
+  position: relative;
+  width: 100%;
+}
+
+.gs-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  background: var(--input-background, var(--card-background));
+  transition: border-color 0.15s ease;
+
+  &.focused {
+    border-color: var(--brand-primary);
+  }
+}
+
+.gs-search-icon {
+  color: var(--text-muted, #6b7280);
+}
+
+.gs-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-color);
+}
+
+.gs-clear {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--text-muted, #9ca3af);
+  cursor: pointer;
+}
+
+.gs-shortcut {
+  padding: 1px 6px;
+  border: 1px solid var(--card-border);
+  border-radius: 4px;
+  color: var(--text-muted, #9ca3af);
+  white-space: nowrap;
+}
+
+.gs-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 420px;
+  overflow-y: auto;
+  z-index: 1100;
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  padding: 6px 0;
+}
+
+.gs-state {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+}
+
+.gs-group + .gs-group {
+  border-top: 1px dashed var(--card-border);
+}
+
+.gs-group-title {
+  padding: 8px 16px 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #6b7280);
+}
+
+.gs-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 16px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  color: var(--text-color);
+  cursor: pointer;
+
+  &:hover,
+  &.active {
+    background: var(--hover-background, rgba(0, 0, 0, 0.05));
+  }
+}
+
+.gs-item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gs-item-title,
+.gs-item-subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gs-item-status {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+}
+
+.gs-footer {
+  padding: 8px 16px 4px;
+  border-top: 1px solid var(--card-border);
+}
+
+@media (max-width: 768px) {
+  :host {
+    margin: 0 8px;
+  }
+
+  .gs-shortcut {
+    display: none;
+  }
+
+  .gs-panel {
+    position: fixed;
+    top: 60px;
+    left: 8px;
+    right: 8px;
+  }
+}

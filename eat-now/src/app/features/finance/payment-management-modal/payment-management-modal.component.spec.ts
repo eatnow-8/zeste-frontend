@@ -1,99 +1,87 @@
+import { InrPipe } from '../../../shared/pipes/inr.pipe';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PaymentManagementModalComponent } from './payment-management-modal.component';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { PaymentService } from '../../../shared/services/payment.service';
+import { LoginService } from '../../../auth/login.service';
+import { PaymentItem } from '../finance.model';
 
 describe('PaymentManagementModalComponent', () => {
   let component: PaymentManagementModalComponent;
   let fixture: ComponentFixture<PaymentManagementModalComponent>;
   let dialogRefSpy: jasmine.SpyObj<MatDialogRef<PaymentManagementModalComponent>>;
+  let loginSpy: jasmine.SpyObj<LoginService>;
+  let paymentSpy: jasmine.SpyObj<PaymentService>;
 
-  const mockPayment = {
+  const mockPayment: PaymentItem = {
+    id: 'TX-1',
     referenceNumber: 'REF-001',
     tenantId: 'T-01',
+    tenantName: 'Asha',
     amount: 5000,
+    amountPaise: 500000,
+    refundedPaise: 100000,
     paymentMode: 'OFFLINE',
-    createdAt: new Date('2025-01-01'),
-    status: 'PENDING',
+    createdAt: '2025-01-01T10:00:00',
+    status: 'SUCCESS',
+    type: 'PAYMENT',
     paymentChannel: 'CASH',
-    initiatedBy: 'ADMIN_PANEL'
+    initiatedBy: 'ADMIN_PANEL',
+    childClientId: 'c',
+    clientId: 'c',
+    gatewayOrderId: null,
+    gatewayPaymentId: null,
+    ledgerId: 'L-1',
+    receiptNumber: 'RCPT/1'
   };
 
   beforeEach(async () => {
     dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
+    loginSpy = jasmine.createSpyObj('LoginService', ['hasPermission']);
+    paymentSpy = jasmine.createSpyObj('PaymentService', ['saveReceipt', 'getPaymentInquiry']);
+    loginSpy.hasPermission.and.returnValue(true);
 
     await TestBed.configureTestingModule({
       declarations: [PaymentManagementModalComponent],
-      imports: [NoopAnimationsModule],
+      imports: [NoopAnimationsModule, InrPipe],
       providers: [
         { provide: MatDialogRef, useValue: dialogRefSpy },
-        { provide: MAT_DIALOG_DATA, useValue: { payment: mockPayment } }
+        { provide: MAT_DIALOG_DATA, useValue: { payment: mockPayment } },
+        { provide: LoginService, useValue: loginSpy },
+        { provide: PaymentService, useValue: paymentSpy },
+        { provide: MatDialog, useValue: jasmine.createSpyObj('MatDialog', ['open']) }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(PaymentManagementModalComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should populate payment from dialog data', () => {
-    expect(component.payment.referenceNumber).toBe('REF-001');
-    expect((component.payment as any).amount).toBe(5000);
+  it('computes refunded and refundable amounts from paise', () => {
+    expect(component.refundedAmount).toBe(1000);
+    expect(component.refundableAmount).toBe(4000);
   });
 
-  it('should ensure createdAt is a Date object', () => {
-    expect(component.payment.createdAt instanceof Date).toBeTrue();
+  it('allows refund only with BILLING:APPROVE', () => {
+    expect(component.canRefund).toBeTrue();
+    loginSpy.hasPermission.and.returnValue(false);
+    expect(component.canRefund).toBeFalse();
   });
 
-  it('should close dialog on onCancel()', () => {
-    component.onCancel();
-    expect(dialogRefSpy.close).toHaveBeenCalled();
+  it('downloads the receipt through the blob download', () => {
+    component.onDownloadReceipt();
+    expect(paymentSpy.saveReceipt).toHaveBeenCalledWith('TX-1', 'RCPT/1');
   });
 
-  it('should close dialog with result on onSave()', () => {
-    component.onSave();
-    expect(dialogRefSpy.close).toHaveBeenCalledWith(jasmine.objectContaining({
-      referenceNumber: 'REF-001',
-      amount: 5000
-    }));
-  });
-
-  it('should return ISO string for createdAt on save', () => {
-    component.onSave();
-    const result = dialogRefSpy.close.calls.mostRecent().args[0];
-    expect(typeof result.createdAt).toBe('string');
-  });
-});
-
-describe('PaymentManagementModalComponent (no data)', () => {
-  let component: PaymentManagementModalComponent;
-  let fixture: ComponentFixture<PaymentManagementModalComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [PaymentManagementModalComponent],
-      imports: [NoopAnimationsModule],
-      providers: [
-        { provide: MatDialogRef, useValue: jasmine.createSpyObj('MatDialogRef', ['close']) },
-        { provide: MAT_DIALOG_DATA, useValue: {} }
-      ],
-      schemas: [NO_ERRORS_SCHEMA]
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(PaymentManagementModalComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should use default payment values when no data provided', () => {
-    expect(component.payment.paymentMode).toBe('OFFLINE');
-    expect(component.payment.paymentChannel).toBe('CASH');
-    expect(component.payment.status).toBe('PENDING');
+  it('closes with false when nothing changed', () => {
+    component.onClose();
+    expect(dialogRefSpy.close).toHaveBeenCalledWith(false);
   });
 });

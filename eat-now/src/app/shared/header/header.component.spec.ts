@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HeaderComponent } from './header.component';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router, Event as RouterEvent } from '@angular/router';
 import { ThemeService } from '../services/theme.service';
 import { LayoutService } from '../services/layout.service';
 import { LoginService } from '../../auth/login.service';
@@ -9,8 +9,13 @@ import { NotificationService } from '../services/notification.service';
 import { PreferenceService, PreferenceType } from '../../common-library/services/preference.service';
 import { TranslateService } from '@ngx-translate/core';
 import { ConfirmService } from '../services/confirm.service';
+import { BranchService } from '../../common-library/services/branch.service';
+import { FileService } from '../services/file.service';
+import { MaskPipe } from '../pipes/mask.pipe';
+import { GetAllBranchesResponse } from '../../common-library/models/branch.models';
+import { UserSession } from '../../auth/models/auth.models';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { Notification as AppNotification } from '../models/notification.model';
 
 describe('HeaderComponent', () => {
@@ -25,10 +30,13 @@ describe('HeaderComponent', () => {
   let prefServiceSpy: jasmine.SpyObj<PreferenceService>;
   let translateSpy: jasmine.SpyObj<TranslateService>;
   let confirmServiceSpy: jasmine.SpyObj<ConfirmService>;
+  let branchServiceSpy: jasmine.SpyObj<BranchService>;
+  let fileServiceSpy: jasmine.SpyObj<FileService>;
+  let routerEvents$: Subject<RouterEvent>;
 
   const collapsed$ = new BehaviorSubject<boolean>(false);
-  const notifications$ = new Subject<AppNotification>();
-  const unreadCount$ = new BehaviorSubject<number>(0);
+  let notificationsList$: BehaviorSubject<AppNotification[]>;
+  let unreadCount$: BehaviorSubject<number>;
 
   const sampleNotification: AppNotification = {
     id: 'n1',
@@ -41,11 +49,45 @@ describe('HeaderComponent', () => {
     createdAt: new Date().toISOString()
   };
 
+  const baseSession = (overrides: Partial<UserSession> = {}): UserSession => ({
+    username: 'john.doe@example.com',
+    roles: ['ROLE_ADMIN'],
+    token: 'mock-token',
+    clientId: 'c001',
+    childId: undefined,
+    issuedAt: new Date(),
+    expiresAt: new Date(Date.now() + 3600000),
+    forcePasswordChange: false,
+    ...overrides
+  });
+
+  const branchesResponse: GetAllBranchesResponse = {
+    success: true,
+    status: 200,
+    message: '',
+    data: {
+      branches: [
+        { childId: 'b1', hostelName: 'Alpha Hostel', hostelType: 'BOYS', city: 'Pune', state: 'MH', status: 'ACTIVE', createdAt: new Date() },
+        { childId: 'b2', hostelName: 'Beta Hostel', hostelType: 'GIRLS', city: 'Goa', state: 'GA', status: 'ACTIVE', createdAt: new Date() }
+      ],
+      totalElements: 2,
+      totalPages: 1,
+      currentPage: 0
+    }
+  };
+
   beforeEach(async () => {
-    routerSpy = jasmine.createSpyObj('Router', ['navigate', 'navigateByUrl']);
+    localStorage.removeItem('zeste_user_profile');
+    localStorage.removeItem('zeste_user_profile_avatar');
+    localStorage.removeItem('zeste_avatar_file_name');
+    notificationsList$ = new BehaviorSubject<AppNotification[]>([sampleNotification]);
+    unreadCount$ = new BehaviorSubject<number>(0);
+    routerEvents$ = new Subject<RouterEvent>();
+
+    routerSpy = jasmine.createSpyObj('Router', ['navigate', 'navigateByUrl'], { events: routerEvents$.asObservable() });
     routerSpy.navigateByUrl.and.returnValue(Promise.resolve(true));
     routerSpy.navigate.and.returnValue(Promise.resolve(true));
-    (routerSpy as any).url = '/core/dashboard';
+    Object.defineProperty(routerSpy, 'url', { value: '/core/dashboard' });
 
     themeServiceSpy = jasmine.createSpyObj('ThemeService', ['getState', 'setMode', 'init']);
     themeServiceSpy.getState.and.returnValue({ mode: 'light', color: '#002B61', fontFamily: 'Poppins' });
@@ -60,16 +102,7 @@ describe('HeaderComponent', () => {
       'logout',
       'getUsername'
     ]);
-    loginServiceSpy.getUserSession.and.returnValue({
-      username: 'john.doe@example.com',
-      roles: ['ROLE_ADMIN'],
-      token: 'mock-token',
-      clientId: 'c001',
-      childId: null,
-      issuedAt: new Date(),
-      expiresAt: new Date(Date.now() + 3600000),
-      forcePasswordChange: false
-    });
+    loginServiceSpy.getUserSession.and.returnValue(baseSession());
     loginServiceSpy.getUserRoles.and.returnValue(['ROLE_ADMIN']);
     loginServiceSpy.getUsername.and.returnValue('john.doe@example.com');
 
@@ -77,12 +110,14 @@ describe('HeaderComponent', () => {
     uamServiceSpy.logout.and.returnValue(of({ success: true, message: 'Logged out' } as any));
 
     notifServiceSpy = jasmine.createSpyObj('NotificationService', [
-      'getNotifications',
-      'markAllAsRead'
-    ]);
-    notifServiceSpy.getNotifications.and.returnValue([sampleNotification]);
-    (notifServiceSpy as any).notifications$ = notifications$.asObservable();
-    (notifServiceSpy as any).unreadCount$ = unreadCount$.asObservable();
+      'markAllAsRead',
+      'markAsReadLocal',
+      'deleteNotificationLocal',
+      'loadUnreadNotifications'
+    ], {
+      notificationsList$: notificationsList$.asObservable(),
+      unreadCount$: unreadCount$.asObservable()
+    });
 
     prefServiceSpy = jasmine.createSpyObj('PreferenceService', [
       'getPreferenceConfig',
@@ -102,8 +137,15 @@ describe('HeaderComponent', () => {
     confirmServiceSpy = jasmine.createSpyObj('ConfirmService', ['confirm']);
     confirmServiceSpy.confirm.and.returnValue(of(true));
 
+    branchServiceSpy = jasmine.createSpyObj('BranchService', ['getAllBranches']);
+    branchServiceSpy.getAllBranches.and.returnValue(of(branchesResponse));
+
+    fileServiceSpy = jasmine.createSpyObj('FileService', ['downloadFile']);
+    fileServiceSpy.downloadFile.and.returnValue(of({ success: true, data: { content: 'QUJD' } }));
+
     await TestBed.configureTestingModule({
       declarations: [HeaderComponent],
+      imports: [MaskPipe],
       providers: [
         { provide: Router, useValue: routerSpy },
         { provide: ThemeService, useValue: themeServiceSpy },
@@ -113,7 +155,9 @@ describe('HeaderComponent', () => {
         { provide: NotificationService, useValue: notifServiceSpy },
         { provide: PreferenceService, useValue: prefServiceSpy },
         { provide: TranslateService, useValue: translateSpy },
-        { provide: ConfirmService, useValue: confirmServiceSpy }
+        { provide: ConfirmService, useValue: confirmServiceSpy },
+        { provide: BranchService, useValue: branchServiceSpy },
+        { provide: FileService, useValue: fileServiceSpy }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -121,6 +165,14 @@ describe('HeaderComponent', () => {
     fixture = TestBed.createComponent(HeaderComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+    localStorage.removeItem('zeste_user_profile');
+    localStorage.removeItem('zeste_user_profile_avatar');
+    localStorage.removeItem('zeste_avatar_file_name');
+    sessionStorage.removeItem('active_branch_name');
   });
 
   // ── Creation ──────────────────────────────────────────────────────────────
@@ -168,18 +220,62 @@ describe('HeaderComponent', () => {
   });
 
   it('should set userRole to "User" when session roles array is empty', () => {
-    loginServiceSpy.getUserSession.and.returnValue({
-      username: 'admin@example.com',
-      roles: [],
-      token: 'tok',
-      clientId: 'c1',
-      childId: null,
-      issuedAt: new Date(),
-      expiresAt: new Date(),
-      forcePasswordChange: false
-    });
+    loginServiceSpy.getUserSession.and.returnValue(baseSession({ username: 'admin@example.com', roles: [] }));
     component.ngOnInit();
     expect(component.userRole).toBe('User');
+  });
+
+  it('should prefer the saved profile name/email from localStorage', () => {
+    localStorage.setItem('zeste_user_profile', JSON.stringify({ name: 'Johnny', email: 'johnny@example.com' }));
+    component.onProfileUpdated();
+    expect(component.userName).toBe('Johnny');
+    expect(component.userEmail).toBe('johnny@example.com');
+  });
+
+  it('should use a cached avatar from localStorage', () => {
+    localStorage.setItem('zeste_user_profile_avatar', 'data:image/png;base64,XYZ');
+    component.onProfileUpdated();
+    expect(component.userAvatar).toBe('data:image/png;base64,XYZ');
+    expect(fileServiceSpy.downloadFile).not.toHaveBeenCalled();
+  });
+
+  it('should download and cache the avatar when only the file name is stored', () => {
+    localStorage.setItem('zeste_avatar_file_name', 'avatars/me.png');
+    component.onProfileUpdated();
+    expect(fileServiceSpy.downloadFile).toHaveBeenCalledWith('avatars/me.png');
+    expect(component.userAvatar).toBe('data:image/png;base64,QUJD');
+    expect(localStorage.getItem('zeste_user_profile_avatar')).toBe('data:image/png;base64,QUJD');
+  });
+
+  it('should re-read the user on NavigationEnd', () => {
+    loginServiceSpy.getUserSession.and.returnValue(baseSession({ username: 'jane_smith@example.com' }));
+    routerEvents$.next(new NavigationEnd(1, '/a', '/a'));
+    expect(component.userName).toBe('Jane Smith');
+  });
+
+  // ── Branch details ────────────────────────────────────────────────────────
+
+  it('should load branches for the session client and default to the first branch', () => {
+    expect(branchServiceSpy.getAllBranches).toHaveBeenCalledWith('c001', 0, 100);
+    expect(component.branchesList.length).toBe(2);
+    expect(component.selectedHostelName).toBe('Alpha Hostel · Pune');
+    expect(sessionStorage.getItem('active_branch_name')).toBe('Alpha Hostel');
+  });
+
+  it('should select the branch matching the session childId', () => {
+    loginServiceSpy.getUserSession.and.returnValue(baseSession({ childId: 'b2' }));
+    component.ngOnInit();
+    expect(component.selectedHostelName).toBe('Beta Hostel · Goa');
+  });
+
+  it('should keep the default hostel name when branch loading fails', () => {
+    branchServiceSpy.getAllBranches.and.returnValue(throwError(() => new Error('boom')));
+    spyOn(console, 'error');
+    const fresh = TestBed.createComponent(HeaderComponent);
+    fresh.detectChanges();
+    expect(fresh.componentInstance.branchesList).toEqual([]);
+    expect(fresh.componentInstance.selectedHostelName).toBe('Sunrise Boys Hostel · Bengaluru');
+    fresh.destroy();
   });
 
   // ── userInitials getter ───────────────────────────────────────────────────
@@ -286,9 +382,8 @@ describe('HeaderComponent', () => {
 
   // ── Notifications ─────────────────────────────────────────────────────────
 
-  it('should load existing notifications from service on init', () => {
-    expect(notifServiceSpy.getNotifications).toHaveBeenCalled();
-    expect(component.notifications.length).toBeGreaterThan(0);
+  it('should show the shared notifications list on init', () => {
+    expect(component.notifications).toEqual([sampleNotification]);
   });
 
   it('should update notificationCount when unreadCount$ emits', () => {
@@ -296,8 +391,7 @@ describe('HeaderComponent', () => {
     expect(component.notificationCount).toBe(5);
   });
 
-  it('should prepend new notification to list when notifications$ emits', () => {
-    const initialCount = component.notifications.length;
+  it('should reflect updates of the shared notifications list', () => {
     const newNotif: AppNotification = {
       id: 'n2',
       clientId: 'c1',
@@ -308,16 +402,16 @@ describe('HeaderComponent', () => {
       isRead: false,
       createdAt: new Date().toISOString()
     };
-    notifications$.next(newNotif);
-    expect(component.notifications.length).toBe(initialCount + 1);
+    notificationsList$.next([newNotif, sampleNotification]);
+    expect(component.notifications.length).toBe(2);
     expect(component.notifications[0].id).toBe('n2');
   });
 
   it('should keep at most 10 notifications in the list', () => {
-    for (let i = 0; i < 12; i++) {
-      notifications$.next({ ...sampleNotification, id: `n${i}` });
-    }
-    expect(component.notifications.length).toBeLessThanOrEqual(10);
+    const many = Array.from({ length: 12 }, (_, i) => ({ ...sampleNotification, id: `n${i}` }));
+    notificationsList$.next(many);
+    expect(component.notifications.length).toBe(10);
+    expect(component.notifications[0].id).toBe('n0');
   });
 
   it('should call notificationService.markAllAsRead() on markAllAsRead()', () => {
@@ -325,32 +419,31 @@ describe('HeaderComponent', () => {
     expect(notifServiceSpy.markAllAsRead).toHaveBeenCalled();
   });
 
-  it('should mark notification as read on onNotificationClick()', () => {
-    const notif = { ...sampleNotification, isRead: false };
-    component.notificationCount = 3;
-    component.onNotificationClick(notif);
-    expect(notif.isRead).toBeTrue();
-    expect(component.notificationCount).toBe(2);
+  it('should mark an unread notification as read via the service on onNotificationClick()', () => {
+    component.onNotificationClick({ ...sampleNotification, isRead: false });
+    expect(notifServiceSpy.markAsReadLocal).toHaveBeenCalledWith('n1');
   });
 
-  it('should not decrement notificationCount below 0 on onNotificationClick()', () => {
-    const notif = { ...sampleNotification, isRead: false };
-    component.notificationCount = 0;
-    component.onNotificationClick(notif);
-    expect(component.notificationCount).toBe(0);
+  it('should not mark an already-read notification on onNotificationClick()', () => {
+    component.onNotificationClick({ ...sampleNotification, isRead: true });
+    expect(notifServiceSpy.markAsReadLocal).not.toHaveBeenCalled();
   });
 
-  it('should remove notification from list on dismissNotification()', () => {
-    component.notifications = [sampleNotification];
+  it('should delete the notification via the service on dismissNotification()', () => {
     const mockEvent = { stopPropagation: jasmine.createSpy() } as any;
     component.dismissNotification(sampleNotification, mockEvent);
-    expect(component.notifications.length).toBe(0);
+    expect(notifServiceSpy.deleteNotificationLocal).toHaveBeenCalledWith('n1');
   });
 
   it('should call event.stopPropagation() on dismissNotification()', () => {
     const mockEvent = { stopPropagation: jasmine.createSpy() } as any;
     component.dismissNotification(sampleNotification, mockEvent);
     expect(mockEvent.stopPropagation).toHaveBeenCalled();
+  });
+
+  it('should load unread notifications when the bell is clicked', () => {
+    component.onNotificationIconClick();
+    expect(notifServiceSpy.loadUnreadNotifications).toHaveBeenCalled();
   });
 
   it('should navigate to /notifications on viewAllNotifications()', () => {
@@ -378,6 +471,15 @@ describe('HeaderComponent', () => {
 
   it('should return "bi-info-circle" for unknown type', () => {
     expect(component.getNotificationIcon('unknown')).toBe('bi-info-circle');
+  });
+
+  it('should map domain notification types to icons and classes', () => {
+    expect(component.getNotificationIcon('PAYMENT_RECEIVED')).toBe('bi-check-circle');
+    expect(component.getNotificationIcon('PAYMENT_DUE')).toBe('bi-exclamation-triangle');
+    expect(component.getNotificationClass('PAYMENT_RECEIVED')).toBe('success');
+    expect(component.getNotificationClass('MAINTENANCE')).toBe('warning');
+    expect(component.getNotificationClass('ERROR')).toBe('error');
+    expect(component.getNotificationClass(null)).toBe('info');
   });
 
   it('should return "bi-info-circle" for null/undefined type', () => {
@@ -424,6 +526,14 @@ describe('HeaderComponent', () => {
     expect(component.preferenceConfig.preferenceValue).toBe(PreferenceType.ALL);
   });
 
+  it('should reload the current route on onPreferenceChange()', async () => {
+    component.onPreferenceChange(PreferenceType.ALL);
+    expect(routerSpy.navigateByUrl).toHaveBeenCalledWith('/', { skipLocationChange: true });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/dashboard']);
+  });
+
   // ── Logout ────────────────────────────────────────────────────────────────
 
   it('should call uamService.logout() and loginService.logout() on logout() if confirmed', () => {
@@ -442,9 +552,7 @@ describe('HeaderComponent', () => {
 
   it('should call loginService.logout() even when uamService.logout() errors', () => {
     confirmServiceSpy.confirm.and.returnValue(of(true));
-    uamServiceSpy.logout.and.returnValue(
-      new (require('rxjs').Observable)((obs: any) => obs.error(new Error('Server error')))
-    );
+    uamServiceSpy.logout.and.returnValue(throwError(() => new Error('Server error')));
     component.logout();
     expect(loginServiceSpy.logout).toHaveBeenCalled();
   });

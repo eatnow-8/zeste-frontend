@@ -1,0 +1,47 @@
+<div class="modal-slide-in">
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">Set revenue target</p>
+      <small class="text-muted">Monthly revenue goal shown against what was collected.</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="onCancel()" [disabled]="isSaving" aria-label="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="modal-body">
+    <form [formGroup]="form" (ngSubmit)="onSave()">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="field-label required" for="targetMonth">Month</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput id="targetMonth" type="month" formControlName="month" />
+            <mat-error *ngIf="form.controls.month.invalid">Pick a month</mat-error>
+          </mat-form-field>
+        </div>
+        <div class="col-12">
+          <label class="field-label required" for="targetAmount">Target amount</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <span matTextPrefix>₹&nbsp;</span>
+            <input matInput id="targetAmount" type="number" formControlName="targetAmount" min="1" step="1"
+              placeholder="e.g. 500000" />
+            <mat-error *ngIf="form.controls.targetAmount.hasError('required')">Enter the target</mat-error>
+            <mat-error *ngIf="form.controls.targetAmount.hasError('min')">Target must be at least ₹1</mat-error>
+            <mat-error *ngIf="form.controls.targetAmount.hasError('max')">Target is too large</mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
+      <i class="bi bi-x-lg"></i> Cancel
+    </button>
+    <button type="button" class="btn-save" (click)="onSave()" [disabled]="isSaving || form.invalid">
+      <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!isSaving" class="bi bi-check2"></i>
+      {{ isSaving ? 'Saving...' : 'Save target' }}
+    </button>
+  </div>
+</div>

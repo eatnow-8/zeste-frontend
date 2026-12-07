@@ -1,7 +1,20 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { Observable, Subject, catchError, from, map, of, switchMap } from 'rxjs';
 import { InventoryManagementService } from '../services/inventory-management.service';
 import { ApiService } from '../../../common-library/services/api.service';
+import {
+  InventoryStockRecord,
+  NearestStockRequest,
+  REMARKS_REQUIRED_TYPES,
+  STOCK_MOVEMENT_PURPOSES,
+  StockMovementLine,
+  StockMovementPurpose,
+  StockMovementRequest,
+  StockMovementType
+} from '../services/inventory.models';
+import { newIdempotencyKey } from '../services/idempotency';
 
 interface DropdownOption {
   id: string;
@@ -26,8 +39,11 @@ export class InventoryMovementsModalComponent implements OnInit {
   items: DropdownOption[] = [];
   warehouses: DropdownOption[] = [];
 
+  // Backend MovementType (inventorycore enums/MovementType.java). 'EXPIRY' is a UI-only alias:
+  // the backend has no EXPIRY type, so an expiry write-off is sent as DAMAGE with remarks "Expired".
   form = {
-    type: 'OUT' as 'IN' | 'OUT' | 'TRANSFER',
+    type: 'OUT' as 'IN' | 'OUT' | 'TRANSFER' | 'ADJUST' | 'DAMAGE' | 'EXPIRY',
+    purpose: '',
     referenceId: '',
     remarks: '',
     amount: null as number | null,
@@ -40,6 +56,39 @@ export class InventoryMovementsModalComponent implements OnInit {
     selectedWarehouseId: '',
     selectedQty: 1
   };
+
+  // Issue purposes accepted by the backend (StockMovementServiceImpl.PURPOSES).
+  readonly purposes: StockMovementPurpose[] = STOCK_MOVEMENT_PURPOSES;
+
+  /** ADJUST and DAMAGE need a reason (remarks) on the backend; expiry write-off fills it automatically. */
+  get reasonRequired(): boolean {
+    return REMARKS_REQUIRED_TYPES.includes(this.form.type as StockMovementType);
+  }
+
+  private readonly destroyRef = inject(DestroyRef);
+
+  /**
+   * One idempotencyKey per submitted movement: a retry of the identical payload (double click,
+   * network retry) reuses the key so the backend never moves stock twice; any change gets a new key.
+   */
+  private idempotency = { signature: '', key: '' };
+
+  // ── Nearest store suggestion (stock/nearest-inventory-stock) for issuing stock ──
+  private readonly nearestLookup$ = new Subject<string>();
+  nearestLoading = false;
+  /** undefined = not looked up, null = no store has the item. */
+  nearestStock: InventoryStockRecord | null | undefined = undefined;
+  private coords: { latitude: number; longitude: number } | null | undefined = undefined;
+
+  /** Suggest a source store only when stock leaves a store (issue, write-off, transfer), not when it arrives. */
+  get suggestsSourceStore(): boolean {
+    return this.form.type === 'OUT' || this.form.type === 'DAMAGE' || this.form.type === 'EXPIRY' || this.form.type === 'TRANSFER';
+  }
+
+  /** ADJUST takes the counted quantity, which may be 0; every other type needs > 0. */
+  get minQty(): number {
+    return this.form.type === 'ADJUST' ? 0 : 1;
+  }
 
   movementItems: { warehouseId: string; itemId: string; quantity: number }[] = [];
 
@@ -74,12 +123,15 @@ export class InventoryMovementsModalComponent implements OnInit {
   }
 
   addMovementItem(): void {
-    if (!this.itemForm.selectedItemId || !this.itemForm.selectedWarehouseId || this.itemForm.selectedQty <= 0) return;
+    if (!this.itemForm.selectedItemId || !this.itemForm.selectedWarehouseId || this.itemForm.selectedQty < this.minQty) return;
     const existing = this.movementItems.findIndex(
       i => i.itemId === this.itemForm.selectedItemId && i.warehouseId === this.itemForm.selectedWarehouseId
     );
     if (existing >= 0) {
-      this.movementItems[existing].quantity += this.itemForm.selectedQty;
+      // ADJUST is a counted figure, so the latest count replaces the previous one.
+      this.movementItems[existing].quantity = this.form.type === 'ADJUST'
+        ? this.itemForm.selectedQty
+        : this.movementItems[existing].quantity + this.itemForm.selectedQty;
     } else {
       this.movementItems.push({
         warehouseId: this.itemForm.selectedWarehouseId,
@@ -90,6 +142,8 @@ export class InventoryMovementsModalComponent implements OnInit {
     this.itemForm.selectedItemId = '';
     this.itemForm.selectedWarehouseId = '';
     this.itemForm.selectedQty = 1;
+    this.nearestStock = undefined;
+    this.nearestLookup$.next('');
     this.cdr.markForCheck();
   }
 
@@ -111,6 +165,32 @@ export class InventoryMovementsModalComponent implements OnInit {
       this.loadDetail(this.data.movement?.id);
       return;
     }
+
+    this.nearestLookup$.pipe(
+      switchMap(itemId => {
+        if (!itemId) return of(undefined);
+        this.nearestLoading = true;
+        this.cdr.markForCheck();
+        return this.locate().pipe(
+          switchMap(coords => {
+            const req: NearestStockRequest = { itemId };
+            if (coords) { req.latitude = coords.latitude; req.longitude = coords.longitude; }
+            return this.inventoryService.getNearestInventoryStock(req);
+          }),
+          map(res => (res?.success && res.responseObject && res.responseObject.warehouseId ? res.responseObject : null)),
+          catchError(() => of(null))
+        );
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(result => {
+      this.nearestLoading = false;
+      this.nearestStock = result;
+      // Pre-select the suggested store when the user has not picked one yet.
+      if (result && !this.itemForm.selectedWarehouseId && this.warehouses.some(w => w.id === result.warehouseId)) {
+        this.itemForm.selectedWarehouseId = result.warehouseId;
+      }
+      this.cdr.markForCheck();
+    });
 
     this.isLoadingDropdowns = true;
     let loaded = 0;
@@ -160,12 +240,56 @@ export class InventoryMovementsModalComponent implements OnInit {
     });
   }
 
+  /** Item picked in the add-line row: look up the nearest store that holds it. */
+  onItemSelected(itemId: string): void {
+    this.itemForm.selectedItemId = itemId;
+    this.nearestStock = undefined;
+    this.nearestLookup$.next(this.suggestsSourceStore ? itemId : '');
+  }
+
+  onTypeChange(type: InventoryMovementsModalComponent['form']['type']): void {
+    this.form.type = type;
+    if (this.itemForm.selectedItemId) this.onItemSelected(this.itemForm.selectedItemId);
+  }
+
+  useSuggestedStore(): void {
+    if (this.nearestStock?.warehouseId) {
+      this.itemForm.selectedWarehouseId = this.nearestStock.warehouseId;
+      this.cdr.markForCheck();
+    }
+  }
+
+  /** Device position for "nearest"; resolved once per sheet, falls back to no coordinates. */
+  private locate(): Observable<{ latitude: number; longitude: number } | null> {
+    if (this.coords !== undefined) return of(this.coords);
+    const geo = typeof navigator !== 'undefined' ? navigator.geolocation : undefined;
+    if (!geo) { this.coords = null; return of(null); }
+    return from(new Promise<{ latitude: number; longitude: number } | null>(resolve => {
+      geo.getCurrentPosition(
+        pos => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+        () => resolve(null),
+        { enableHighAccuracy: false, timeout: 4000, maximumAge: 10 * 60 * 1000 }
+      );
+    })).pipe(map(c => { this.coords = c; return c; }));
+  }
+
+  private idempotencyKeyFor(body: Omit<StockMovementRequest, 'idempotencyKey'>): string {
+    const signature = JSON.stringify(body);
+    if (signature !== this.idempotency.signature || !this.idempotency.key) {
+      this.idempotency = { signature, key: newIdempotencyKey() };
+    }
+    return this.idempotency.key;
+  }
+
+  trackByIndex(i: number): number { return i; }
+
   getItemLabel(id: string): string { return this.items.find(i => i.id === id)?.label || id; }
   getWarehouseLabel(id: string): string { return this.warehouses.find(w => w.id === id)?.label || id; }
 
   onCancel(): void { this.dialogRef.close(false); }
 
   onSave(): void {
+    if (this.isSaving) return;
     if (this.movementItems.length === 0) {
       this.apiService.openSnackBar('Please add at least one item.', 'WARN');
       return;
@@ -181,39 +305,56 @@ export class InventoryMovementsModalComponent implements OnInit {
         return;
       }
     }
+    if (this.reasonRequired && !this.form.remarks.trim()) {
+      this.apiService.openSnackBar('A reason (remarks) is required for ' + this.form.type + '.', 'WARN');
+      return;
+    }
+    if (this.form.type !== 'ADJUST' && this.movementItems.some(i => !(Number(i.quantity) > 0))) {
+      this.apiService.openSnackBar('Quantity must be greater than zero.', 'WARN');
+      return;
+    }
 
     this.isSaving = true;
 
-    const payload: any = {
-      type: this.form.type,
-      amount: Number(this.form.amount || 0),
-      narration: this.form.narration.trim(),
-      referenceId: this.form.referenceId.trim(),
-      remarks: this.form.remarks.trim(),
-      items: this.movementItems.map(item => ({
-        itemId: item.itemId,
-        warehouseId: item.warehouseId,
-        quantity: Number(item.quantity)
-      })),
-      selectedBatchIds: this.tempBatches.map(b => b.batchId)
+    const isExpiry = this.form.type === 'EXPIRY';
+    const remarks = this.form.remarks.trim();
+    const body: Omit<StockMovementRequest, 'idempotencyKey'> = {
+      type: (isExpiry ? 'DAMAGE' : this.form.type) as StockMovementType,
+      referenceId: this.form.referenceId.trim() || undefined,
+      remarks: isExpiry ? (remarks ? 'Expired - ' + remarks : 'Expired') : remarks,
+      // Backend (StockMovementBatchRequest.items[].toWarehouseId) reads the destination per item.
+      items: this.movementItems.map(item => {
+        const line: StockMovementLine = {
+          itemId: item.itemId,
+          warehouseId: item.warehouseId,
+          quantity: Number(item.quantity)
+        };
+        if (this.form.type === 'TRANSFER') {
+          line.toWarehouseId = this.form.selectedToWarehouseId;
+        }
+        return line;
+      })
     };
 
-    if (this.form.type === 'TRANSFER') {
-      payload.toWarehouseId = this.form.selectedToWarehouseId;
-      const toWarehouse = this.warehouses.find(w => w.id === this.form.selectedToWarehouseId);
-      payload.toWarehouseName = toWarehouse?.label || '';
+    if (this.form.type === 'IN') {
+      body.amount = Number(this.form.amount || 0);
+      body.narration = this.form.narration.trim();
+    }
+    const purpose = this.form.purpose as StockMovementPurpose;
+    if (this.form.type === 'OUT' && this.purposes.includes(purpose)) {
+      body.purpose = purpose;
     }
 
-    const firstItem = this.items.find(i => i.id === this.movementItems[0]?.itemId);
-    if (firstItem?.tenantId) {
-      payload.tenantId = firstItem.tenantId;
-    }
+    const payload: StockMovementRequest = { ...body, idempotencyKey: this.idempotencyKeyFor(body) };
 
     this.inventoryService.moveStock(payload).subscribe({
       next: (res: any) => {
         if (res?.success) {
           this.apiService.openSnackBar(res.message || 'Stock moved successfully.', 'SUCCESS');
           this.dialogRef.close(true);
+        } else if (res?.message) {
+          // Multi-item moves are all-or-nothing; the message names the short item.
+          this.apiService.openSnackBar(res.message, 'ERROR');
         }
         this.isSaving = false;
         this.cdr.markForCheck();

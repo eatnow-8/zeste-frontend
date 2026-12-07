@@ -55,7 +55,6 @@
         "PARTIAL_ORDERS": "పాక్షిక ఆర్డర్లు",
         "LEFTOVER_ORDERS": "మిగిలిన ఆర్డర్లు",
         "STOCK_MOVEMENT": "స్టాక్ కదలిక",
-        "REPORTS": "నివేదికలు",
         "SUBSCRIPTION": "సబ్స్క్రిప్షన్",
         "PLANS": "ప్లాన్లు",
         "MY_SUBSCRIPTION": "నా సబ్స్క్రిప్షన్",
@@ -73,7 +72,12 @@
         "COMMUNICATION": "కమ్యూనికేషన్",
         "BRANCHES": "శాఖలు",
         "SETTINGS": "సెట్టింగులు",
-        "HOSTEL_DETAILS": "హాస్టల్ వివరాలు"
+        "HOSTEL_DETAILS": "హాస్టల్ వివరాలు",
+        "ROOM_ASSETS": "గది ఆస్తులు",
+        "STOCK_BATCHES": "స్టాక్ బ్యాచ్‌లు",
+        "PLATFORM_SUBSCRIPTIONS": "ప్లాట్‌ఫారమ్ సభ్యత్వాలు",
+        "WEBHOOKS": "వెబ్‌హుక్‌లు",
+        "DELIVERY_LOG": "డెలివరీ లాగ్"
     },
     "PRODUCT_CONFIG": {
         "TITLE": "ఉత్పత్తి",

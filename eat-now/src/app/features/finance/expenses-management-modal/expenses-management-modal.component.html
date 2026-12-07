@@ -13,14 +13,14 @@
     <form #expenseForm="ngForm">
       <div class="row g-3">
 
-        <!-- Expense Title -->
-        <div class="col-12 col-md-6">
-          <mat-label class="required">Expense Title</mat-label>
+        <!-- Description (narration) -->
+        <div class="col-12">
+          <mat-label class="required">Description</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <input matInput [(ngModel)]="expense.title" name="title" #title="ngModel" required minlength="3"
-              maxlength="100" placeholder="e.g. Electricity Bill" />
-            <mat-error *ngIf="title.errors?.['required']">Title is required</mat-error>
-            <mat-error *ngIf="title.errors?.['minlength']">Min 3 characters required</mat-error>
+            <textarea matInput rows="2" [(ngModel)]="expense.narration" name="narration" #narration="ngModel"
+              required minlength="3" maxlength="500" placeholder="e.g. Electricity bill for March"></textarea>
+            <mat-error *ngIf="narration.errors?.['required']">Description is required</mat-error>
+            <mat-error *ngIf="narration.errors?.['minlength']">Min 3 characters required</mat-error>
           </mat-form-field>
         </div>
 
@@ -37,23 +37,33 @@
           </mat-form-field>
         </div>
 
-        <!-- Amount -->
+        <!-- Custom category -->
+        <div class="col-12 col-md-6">
+          <mat-label>Custom Category</mat-label>
+          <mat-form-field appearance="outline" class="w-100 mt-1">
+            <input matInput [(ngModel)]="expense.customCategory" name="customCategory"
+              maxlength="100" placeholder="e.g. Pest control" />
+          </mat-form-field>
+        </div>
+
+        <!-- Amount (cannot be changed after creation) -->
         <div class="col-12 col-md-6">
           <mat-label class="required">Amount (₹)</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
             <span matTextPrefix>₹&nbsp;</span>
             <input matInput type="number" [(ngModel)]="expense.amount" name="amount" #amount="ngModel"
-              required min="0.01" placeholder="0.00" />
+              required min="0.01" placeholder="0.00" [disabled]="isEditMode" />
             <mat-error *ngIf="amount.errors?.['required']">Amount is required</mat-error>
             <mat-error *ngIf="amount.errors?.['min']">Amount must be greater than zero</mat-error>
           </mat-form-field>
         </div>
 
-        <!-- Date -->
+        <!-- Date (cannot be changed after creation) -->
         <div class="col-12 col-md-6">
           <mat-label class="required">Date</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <input matInput [matDatepicker]="datePicker" [(ngModel)]="expense.date" name="date" required />
+            <input matInput [matDatepicker]="datePicker" [(ngModel)]="expense.date" name="date"
+              [required]="!isEditMode" [disabled]="isEditMode" />
             <mat-datepicker-toggle matIconSuffix [for]="datePicker"></mat-datepicker-toggle>
             <mat-datepicker #datePicker></mat-datepicker>
           </mat-form-field>
@@ -63,21 +73,21 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Payment Method</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <mat-select [(ngModel)]="expense.paymentMethod" name="paymentMethod"
-              #paymentMethod="ngModel" placeholder="Select" required>
+            <mat-select [(ngModel)]="expense.paymentMode" name="paymentMode"
+              #paymentMode="ngModel" placeholder="Select" required>
               <mat-option *ngFor="let pm of paymentMethods" [value]="pm">
                 {{ paymentMethodLabels[pm] || pm }}
               </mat-option>
             </mat-select>
-            <mat-error *ngIf="paymentMethod.errors?.['required']">Payment method is required</mat-error>
+            <mat-error *ngIf="paymentMode.errors?.['required']">Payment method is required</mat-error>
           </mat-form-field>
         </div>
 
-        <!-- Party Type -->
+        <!-- Party Type (cannot be changed after creation) -->
         <div class="col-12 col-md-6">
           <mat-label>Party Type</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <mat-select [(ngModel)]="expense.partyType" name="partyType" placeholder="Select">
+            <mat-select [(ngModel)]="expense.partyType" name="partyType" placeholder="Select" [disabled]="isEditMode">
               <mat-option value="">None</mat-option>
               <mat-option *ngFor="let pt of partyTypes" [value]="pt">
                 {{ partyTypeLabels[pt] || pt }}
@@ -86,133 +96,29 @@
           </mat-form-field>
         </div>
 
-        <!-- Vendor / Party Name -->
+        <!-- Vendor / Party Name (cannot be changed after creation) -->
         <div class="col-12 col-md-6">
           <mat-label>Vendor / Party Name</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
             <input matInput [(ngModel)]="expense.partyName" name="partyName"
-              maxlength="100" placeholder="e.g. State Electricity Board" />
+              maxlength="100" placeholder="e.g. State Electricity Board" [disabled]="isEditMode" />
           </mat-form-field>
         </div>
 
-        <!-- Reference Number -->
+        <!-- Reference (stored as referenceId, referenceType MANUAL_ENTRY) -->
         <div class="col-12 col-md-6">
           <mat-label>Reference Number</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
-            <input matInput [(ngModel)]="expense.referenceNumber" name="referenceNumber"
-              maxlength="100" placeholder="e.g. INV-2024-001" />
+            <input matInput [(ngModel)]="expense.referenceId" name="referenceId"
+              maxlength="100" placeholder="e.g. INV-2024-001" [disabled]="isEditMode" />
           </mat-form-field>
         </div>
 
-        <!-- Receipt / Attachment Section -->
-        <div class="col-12">
-          <mat-label>Receipt / Attachment</mat-label>
-
-          <!-- Camera Preview -->
-          <div class="camera-preview-container mt-2" *ngIf="showCameraPreview">
-            <div class="camera-preview-wrapper">
-              <video id="cameraPreview" autoplay playsinline muted></video>
-              <div class="camera-overlay">
-                <div class="camera-frame"></div>
-              </div>
-            </div>
-            <div class="camera-controls">
-              <button mat-fab type="button" color="warn" (click)="stopCamera()" class="camera-btn">
-                <i class="bi bi-x-lg"></i>
-              </button>
-              <button mat-fab type="button" color="primary" (click)="captureImage()" class="camera-btn capture-btn">
-                <i class="bi bi-camera"></i>
-              </button>
-              <button mat-fab type="button" color="accent" (click)="switchCamera()" class="camera-btn"
-                *ngIf="isMobileOrTablet">
-                <i class="bi bi-arrow-repeat"></i>
-              </button>
-            </div>
-            <p class="camera-hint">
-              Position the receipt within the frame and tap capture
-            </p>
-          </div>
-
-          <!-- Upload Dropzone -->
-          <div class="file-upload-dropzone mt-2" [class.has-file]="hasFile" *ngIf="!showCameraPreview">
-            <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*,.pdf" />
-
-            <div class="dropzone-content" *ngIf="!hasFile">
-              <div class="dropzone-icon">
-                <i class="bi bi-receipt"></i>
-              </div>
-              <p class="dropzone-title">
-                <span>Click to upload</span> or drag & drop receipt
-              </p>
-              <p class="dropzone-hint" [class.mb-2]="isMobileOrTablet && isCameraAvailable">
-                JPG, PNG, PDF — Max 10MB
-              </p>
-              <button *ngIf="isMobileOrTablet && isCameraAvailable" type="button"
-                class="btn btn-outline-primary btn-sm py-1 px-2 d-inline-flex align-items-center gap-1"
-                style="font-size: 11px; z-index: 5;"
-                (click)="openCamera(); $event.stopPropagation(); $event.preventDefault()">
-                <i class="bi bi-camera-fill"></i>
-                Take Photo
-              </button>
-            </div>
-
-            <div class="file-upload-preview" *ngIf="hasFile">
-              <img *ngIf="isImage && (capturedImageUrl || imagePreviewUrl)"
-                [src]="capturedImageUrl || imagePreviewUrl" alt="Receipt preview" class="preview-thumb" />
-              <div *ngIf="!isImage"
-                class="preview-thumb d-flex align-items-center justify-content-center bg-light text-danger">
-                <i class="bi bi-file-earmark-pdf fs-4"></i>
-              </div>
-
-              <div class="preview-info text-start">
-                <p class="preview-name text-truncate" style="max-width: 250px;">
-                  {{ attachmentName || expense.receiptFileName || 'Receipt' }}
-                </p>
-                <p class="preview-size text-muted f-12" *ngIf="attachmentSize">
-                  {{ formatFileSize(attachmentSize) }}
-                </p>
-              </div>
-
-              <div class="d-flex align-items-center gap-2" style="z-index: 5;">
-                <button *ngIf="isMobileOrTablet && isCameraAvailable" type="button"
-                  class="btn btn-outline-primary btn-sm py-1 px-2 d-inline-flex align-items-center gap-1"
-                  style="font-size: 11px;"
-                  (click)="openCamera(); $event.stopPropagation(); $event.preventDefault()">
-                  <i class="bi bi-camera-fill"></i>
-                  Retake
-                </button>
-                <button type="button" class="btn btn-link text-primary p-1"
-                  style="min-width: unset; height: auto;"
-                  (click)="downloadFile(); $event.stopPropagation(); $event.preventDefault()">
-                  <i class="bi bi-download"></i>
-                </button>
-                <button type="button" class="preview-remove"
-                  (click)="removeFile(); $event.stopPropagation(); $event.preventDefault()">
-                  <i class="bi bi-trash3"></i>
-                </button>
-              </div>
-            </div>
-          </div>
+        <div class="col-12" *ngIf="isEditMode">
+          <p class="f-12-r text-muted mb-0">
+            Only the description, category and payment method can be changed after an expense is recorded.
+          </p>
         </div>
-
-        <!-- Description -->
-        <div class="col-12">
-          <mat-label>Description</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
-            <textarea matInput rows="3" [(ngModel)]="expense.description" name="description"
-              maxlength="500" placeholder="Brief description of this expense..."></textarea>
-          </mat-form-field>
-        </div>
-
-        <!-- Notes -->
-        <div class="col-12">
-          <mat-label>Notes</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
-            <textarea matInput rows="2" [(ngModel)]="expense.notes" name="notes"
-              maxlength="500" placeholder="Any additional notes..."></textarea>
-          </mat-form-field>
-        </div>
-
       </div>
     </form>
   </div>

@@ -8,6 +8,18 @@ import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { of, throwError } from 'rxjs';
 import { UamUser, UamRole } from '../models/uam.models';
 import { MatCheckboxChange } from '@angular/material/checkbox';
+import { LoginService } from '../../auth/login.service';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { UserRole } from '../../common-library/constants/user-role.enum';
+import { UAM_NAME_MAX } from '../models/uam.models';
+
+/** Logged in as a CEO (may assign every role), who is not the user being edited. */
+function loginServiceStub(): jasmine.SpyObj<LoginService> {
+  const spy = jasmine.createSpyObj<LoginService>('LoginService', ['getUsername', 'hasAnyRole']);
+  spy.getUsername.and.returnValue('ceo@example.com');
+  spy.hasAnyRole.and.returnValue(true);
+  return spy;
+}
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
 
@@ -57,12 +69,13 @@ describe('UserDetailsComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [UserDetailsComponent],
-      imports: [ReactiveFormsModule],
+      imports: [ReactiveFormsModule, MatSlideToggleModule],
       providers: [
         { provide: UamService,     useValue: uamServiceSpy },
         { provide: MatSnackBar,    useValue: snackBarSpy },
         { provide: Router,         useValue: routerSpy },
         { provide: ActivatedRoute, useValue: { queryParams: of({}) } },
+        { provide: LoginService,   useValue: loginServiceStub() },
         ChangeDetectorRef
       ],
       schemas: [NO_ERRORS_SCHEMA]
@@ -111,8 +124,8 @@ describe('UserDetailsComponent', () => {
       expect(component.userForm.get('active')!.value).toBeTrue();
     });
 
-    it('should initialize clientId with the default value', () => {
-      expect(component.userForm.get('clientId')!.value).toBe('CLI-ac8eded9-3173-4427-9165-8ea59b63387d');
+    it('should initialize clientId empty (the backend takes the hostel from the token)', () => {
+      expect(component.userForm.get('clientId')!.value).toBe('');
     });
 
     it('should mark username as invalid when empty', () => {
@@ -120,8 +133,8 @@ describe('UserDetailsComponent', () => {
       expect(component.userForm.get('username')!.invalid).toBeTrue();
     });
 
-    it('should mark username as invalid when exceeds 50 characters', () => {
-      component.userForm.get('username')!.setValue('a'.repeat(51));
+    it('should mark username as invalid when it exceeds UAM_NAME_MAX characters', () => {
+      component.userForm.get('username')!.setValue('a'.repeat(UAM_NAME_MAX + 1));
       expect(component.userForm.get('username')!.invalid).toBeTrue();
     });
 
@@ -200,8 +213,12 @@ describe('UserDetailsComponent', () => {
       expect(uamServiceSpy.getAllRoles).toHaveBeenCalledWith(0, 100);
     });
 
-    it('should populate roles from API response', () => {
-      expect(component.roles.length).toBe(2);
+    it('should populate roles from API response plus the missing built-in roles', () => {
+      const names = component.roles.map(r => r.roleName);
+      expect(names.slice(0, 2)).toEqual(['ADMIN', 'OPERATOR']);
+      Object.values(UserRole).forEach(code => expect(names).toContain(code));
+      // ADMIN comes from the API, so it is not added twice
+      expect(component.roles.length).toBe(2 + Object.values(UserRole).length - 1);
     });
 
     it('should add selected=false to all roles initially', () => {
@@ -431,12 +448,13 @@ describe('UserDetailsComponent - Edit Mode (via queryParams)', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [UserDetailsComponent],
-      imports: [ReactiveFormsModule],
+      imports: [ReactiveFormsModule, MatSlideToggleModule],
       providers: [
         { provide: UamService,     useValue: jasmine.createSpyObj('UamService', ['getAllRoles', 'inquiryUser', 'createUser', 'updateUser']) },
         { provide: MatSnackBar,    useValue: jasmine.createSpyObj('MatSnackBar', ['open']) },
         { provide: Router,         useValue: jasmine.createSpyObj('Router', ['navigate']) },
         { provide: ActivatedRoute, useValue: { queryParams: of({ id: 'user-001' }) } },
+        { provide: LoginService,   useValue: loginServiceStub() },
         ChangeDetectorRef
       ],
       schemas: [NO_ERRORS_SCHEMA]

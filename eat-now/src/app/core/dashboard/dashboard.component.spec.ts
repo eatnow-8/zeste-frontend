@@ -1,3 +1,4 @@
+import { RevenueTargetService } from './revenue-target.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { DashboardComponent } from './dashboard.component';
@@ -8,6 +9,10 @@ import { ThemeService } from '../../shared/services/theme.service';
 import { Router } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
+import { Chart, registerables } from 'chart.js';
+
+// AppModule registers the Chart.js controllers globally; the standalone component under test needs the same.
+Chart.register(...registerables);
 
 const mockSummary: DashboardSummary = {
   residentPopulation: { total: 186 },
@@ -40,7 +45,7 @@ describe('DashboardComponent', () => {
   let dashboardServiceSpy: jasmine.SpyObj<DashboardService>;
 
   beforeEach(async () => {
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getUserSession', 'getUserRoles', 'hasAnyRole']);
+    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getUserSession', 'getUserRoles', 'hasAnyRole', 'hasPermission']);
     themeServiceSpy = jasmine.createSpyObj('ThemeService', ['getState']);
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
     dashboardServiceSpy = jasmine.createSpyObj('DashboardService', ['getSummary', 'getRecentPayments']);
@@ -58,7 +63,8 @@ describe('DashboardComponent', () => {
         { provide: LoginService, useValue: loginServiceSpy },
         { provide: ThemeService, useValue: themeServiceSpy },
         { provide: Router, useValue: routerSpy },
-        { provide: DashboardService, useValue: dashboardServiceSpy }
+        { provide: DashboardService, useValue: dashboardServiceSpy },
+        { provide: RevenueTargetService, useValue: { list: () => of({ success: true, message: null, data: { records: [] } }), set: () => of({ success: true, message: null, data: true }) } }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

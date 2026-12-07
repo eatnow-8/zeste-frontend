@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { PaymentService } from './payment.service';
 import { ApiService } from '../../common-library/services/api.service';
 import { PreferenceType } from '../../common-library/services/preference.service';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
+import { SinglePaymentResponse } from '../../features/finance/finance.model';
 
 describe('PaymentService', () => {
   let service: PaymentService;
@@ -15,6 +17,7 @@ describe('PaymentService', () => {
     apiServiceSpy.doPost.and.returnValue(of(mockSuccessResponse));
 
     TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
       providers: [
         PaymentService,
         { provide: ApiService, useValue: apiServiceSpy }
@@ -90,10 +93,21 @@ describe('PaymentService', () => {
   });
 
   it('getAllPayments() should accept custom preference', () => {
-    service.getAllPayments(1, 5, PreferenceType.ALL).subscribe();
+    service.getAllPayments(1, 5, undefined, PreferenceType.ALL).subscribe();
 
     const callArgs = apiServiceSpy.doPost.calls.mostRecent().args[1] as any;
     expect(callArgs.preference).toBe(PreferenceType.ALL);
+  });
+
+  it('getAllPayments() should use the search endpoint with tenantName when a search term is given', () => {
+    service.getAllPayments(0, 10, '  Ravi ').subscribe();
+
+    expect(apiServiceSpy.doPost).toHaveBeenCalledWith(
+      jasmine.stringContaining('/payments/search'),
+      jasmine.objectContaining({
+        requestObject: { page: 0, size: 10, tenantName: 'Ravi' }
+      })
+    );
   });
 
   // ─── getPaymentInquiry ──────────────────────────────────────────────────────
@@ -112,7 +126,8 @@ describe('PaymentService', () => {
   // ─── getPaymentStatus ───────────────────────────────────────────────────────
 
   it('getPaymentStatus() should delegate to getPaymentInquiry', () => {
-    spyOn(service, 'getPaymentInquiry').and.returnValue(of(mockSuccessResponse));
+    const inquiry = { success: true, message: 'OK', status: 200, data: { id: 'payment-001' } } as SinglePaymentResponse;
+    spyOn(service, 'getPaymentInquiry').and.returnValue(of(inquiry));
 
     service.getPaymentStatus('payment-001').subscribe();
 
@@ -143,7 +158,7 @@ describe('PaymentService', () => {
     service.verifyRazorpayKeys('rzp_test_key', 'secret_key').subscribe();
 
     expect(apiServiceSpy.doPost).toHaveBeenCalledWith(
-      jasmine.stringContaining('/razorpay'),
+      jasmine.stringContaining('/onboarding/verify-razorpay'),
       jasmine.objectContaining({
         razorpayKeyId: 'rzp_test_key',
         razorpayKeySecret: 'secret_key'
@@ -170,21 +185,27 @@ describe('PaymentService', () => {
 
   // ─── getPaymentGateway ──────────────────────────────────────────────────────
 
-  it('getPaymentGateway() should call doPost with gateway name', () => {
+  it('getPaymentGateway() should call doPost silently (by default) with gateway name', () => {
     service.getPaymentGateway('RAZORPAY').subscribe();
 
     expect(apiServiceSpy.doPost).toHaveBeenCalledWith(
       jasmine.stringContaining('/payment-gateway/get'),
       jasmine.objectContaining({
         requestObject: jasmine.objectContaining({ gateway: 'RAZORPAY' })
-      })
+      }),
+      true
     );
+  });
+
+  it('getPaymentGateway() should allow a non-silent call', () => {
+    service.getPaymentGateway('RAZORPAY', false).subscribe();
+    expect(apiServiceSpy.doPost.calls.mostRecent().args[2]).toBeFalse();
   });
 
   // ─── updatePaymentGateway ───────────────────────────────────────────────────
 
   it('updatePaymentGateway() should call doPost with id, keys, and active flag', () => {
-    service.updatePaymentGateway('gw-001', 'new_key', 'new_secret', true).subscribe();
+    service.updatePaymentGateway('gw-001', { keyId: 'new_key', keySecret: 'new_secret', active: true }).subscribe();
 
     expect(apiServiceSpy.doPost).toHaveBeenCalledWith(
       jasmine.stringContaining('/payment-gateway/update'),

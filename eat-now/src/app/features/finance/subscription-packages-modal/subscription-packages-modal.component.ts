@@ -6,7 +6,7 @@ import {
   SubscriptionPackage,
   PlanType,
 } from '../subscription-packages/subscription-packages.component';
-import { SubscriptionService } from '../services/subscription.service';
+import { PLAN_MODULES, SubscriptionService } from '../services/subscription.service';
 import { ApiService } from '../../../common-library/services/api.service';
 
 export interface SubscriptionPackagesModalData {
@@ -42,26 +42,30 @@ export class SubscriptionPackagesModalComponent implements OnInit {
   ngOnInit(): void {
     const pkg = this.pkgToEdit;
 
+    // Limits: an empty field is sent as null, which the backend treats as "unlimited".
     this.form = this.fb.group({
       id: [pkg?.id ?? 0],
       packageCategory: [pkg?.packageCategory ?? 'SUBSCRIPTION_PLAN', Validators.required],
       addOnMessageCount: [pkg?.addOnMessageCount ?? 1000, [Validators.min(1)]],
       addOnPrice: [pkg?.addOnPrice ?? 199, [Validators.min(0)]],
+      addOnValidityMonths: [pkg ? (pkg.addOnValidityMonths ?? null) : 12, [Validators.min(1)]],
       name: [pkg?.name ?? '', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]],
       description: [pkg?.description ?? '', [Validators.maxLength(500)]],
       planType: [pkg?.planType ?? ('paid' as PlanType), Validators.required],
       packageType: [pkg?.packageType ?? 'standard', Validators.required],
       currency: [pkg?.currency ?? 'INR', Validators.required],
+      pricingMode: [pkg?.pricingMode ?? 'per_bed'],
       monthlyPrice: [pkg?.monthlyPrice ?? null, [Validators.min(0)]],
-      annualPrice: [pkg?.annualPrice ?? null, [Validators.min(0)]],
-      lifetimePrice: [pkg?.lifetimePrice ?? null, [Validators.min(0)]],
-      maxBeds: [pkg?.maxBeds ?? 100, [Validators.min(1)]],
-      perBedPriceMonthly: [pkg?.perBedPriceMonthly ?? 25, [Validators.min(0)]],
-      perBedPriceSixMonths: [pkg?.perBedPriceSixMonths ?? 22, [Validators.min(0)]],
-      perBedPriceAnnual: [pkg?.perBedPriceAnnual ?? 20, [Validators.min(0)]],
-      minMonthlyBilling: [pkg?.minMonthlyBilling ?? 500, [Validators.min(0)]],
-      whatsappQuotaPerBed: [pkg?.whatsappQuotaPerBed ?? 20, [Validators.min(0)]],
-      trialDays: [pkg?.trialDays ?? null, [Validators.min(1)]],
+      maxBeds: [pkg ? (pkg.maxBeds ?? null) : 100, [Validators.min(1)]],
+      maxBranches: [pkg?.maxBranches ?? null, [Validators.min(1)]],
+      storageLimitMb: [pkg?.storageLimitMb ?? null, [Validators.min(0)]],
+      emailsPerMonth: [pkg?.emailsPerMonth ?? null, [Validators.min(0)]],
+      smsPerBedPerMonth: [pkg?.smsPerBedPerMonth ?? null, [Validators.min(0)]],
+      perBedPriceMonthly: [pkg ? (pkg.perBedPriceMonthly ?? null) : 25, [Validators.min(0)]],
+      perBedPriceSixMonths: [pkg ? (pkg.perBedPriceSixMonths ?? null) : 22, [Validators.min(0)]],
+      perBedPriceAnnual: [pkg ? (pkg.perBedPriceAnnual ?? null) : 20, [Validators.min(0)]],
+      minMonthlyBilling: [pkg ? (pkg.minMonthlyBilling ?? null) : 500, [Validators.min(0)]],
+      whatsappQuotaPerBed: [pkg ? (pkg.whatsappQuotaPerBed ?? null) : 20, [Validators.min(0)]],
       recommended: [pkg?.recommended ?? false],
       isPrivate: [pkg?.isPrivate ?? false],
       isActive: [pkg?.isActive ?? true],
@@ -87,8 +91,13 @@ export class SubscriptionPackagesModalComponent implements OnInit {
     return this.form.get('modules') as FormArray;
   }
 
+  get isAddon(): boolean {
+    const c = this.form?.get('packageCategory')?.value;
+    return c === 'WHATSAPP_ADDON' || c === 'SMS_ADDON';
+  }
+
   private updatePriceFieldState(planType: PlanType): void {
-    const priceControls = ['monthlyPrice', 'annualPrice', 'lifetimePrice', 'perBedPriceMonthly', 'perBedPriceSixMonths', 'perBedPriceAnnual'];
+    const priceControls = ['monthlyPrice', 'perBedPriceMonthly', 'perBedPriceSixMonths', 'perBedPriceAnnual', 'minMonthlyBilling'];
     if (planType === 'free') {
       priceControls.forEach((c) =>
         this.form.get(c)?.disable({ emitEvent: false })
@@ -100,51 +109,19 @@ export class SubscriptionPackagesModalComponent implements OnInit {
     }
   }
 
+  /** Backend modules (INVENTORY, ADVANCED_REPORTS, WEBHOOKS, CUSTOM_TEMPLATES) plus any unknown keys already on the package. */
   private getMergedModules(existingModules?: PackageModule[]): PackageModule[] {
-    const defaults = this.getDefaultModules();
+    const defaults: PackageModule[] = PLAN_MODULES.map(m => ({ key: m.key, label: m.label, included: false }));
     if (!existingModules || existingModules.length === 0) {
       return defaults;
     }
-    const map = new Map<string, boolean>();
-    existingModules.forEach(m => map.set(m.key, m.included));
-
-    return defaults.map(d => ({
-      ...d,
-      included: map.has(d.key) ? map.get(d.key)! : false
-    }));
-  }
-
-  /**
-   * Defaults for a brand-new package. The features listed under "Features Included
-   * (All Plans)" in the per-bed pricing model doc are pre-checked here so every new
-   * package starts consistent with that guarantee (matches the Subscription Info popup).
-   */
-  private getDefaultModules(): PackageModule[] {
-    return [
-      { key: 'hostel', label: 'Hostel Management', included: true },
-      { key: 'branches', label: 'Branches Management', included: true },
-      { key: 'rooms', label: 'Room & Bed Allocation', included: true },
-      { key: 'staff', label: 'Staff Management', included: true },
-      { key: 'tenants', label: 'Tenant Management', included: true },
-      { key: 'fees', label: 'Fees & Invoicing', included: true },
-      { key: 'expenses', label: 'Expenses Management', included: false },
-      { key: 'online-pay', label: 'Online Payments', included: true },
-      { key: 'announcements', label: 'Notice & Announcements', included: true },
-      { key: 'complaints', label: 'Complaints & Support', included: true },
-      { key: 'tenant-mobile-app', label: 'Tenant Mobile App Access', included: true },
-      { key: 'visitors', label: 'Visitor Log', included: false },
-      { key: 'maintenance', label: 'Maintenance Tickets', included: false },
-      { key: 'mess', label: 'Mess / Canteen', included: false },
-      { key: 'inventory', label: 'Inventory Control', included: false },
-      { key: 'purchase-orders', label: 'Purchase Orders & Vendors', included: false },
-      { key: 'communication', label: 'Communication Templates', included: false },
-      { key: 'notifications', label: 'Notifications Center', included: false },
-      { key: 'whatsapp-notifications', label: 'WhatsApp Notifications', included: true },
-      { key: 'uam', label: 'IAM & Access Control', included: false },
-      { key: 'reports', label: 'Reports & Analytics', included: true },
-      { key: 'payment-integrations', label: 'Payment Integrations', included: true },
-      { key: 'sms-integrations', label: 'SMS Integrations', included: false },
-    ];
+    const included = new Map<string, boolean>();
+    existingModules.forEach(m => included.set(m.key, m.included));
+    const merged = defaults.map(d => ({ ...d, included: included.get(d.key) ?? false }));
+    existingModules
+      .filter(m => !defaults.some(d => d.key === m.key))
+      .forEach(m => merged.push({ ...m }));
+    return merged;
   }
 
   toggleAllModules(value: boolean): void {
@@ -164,43 +141,24 @@ export class SubscriptionPackagesModalComponent implements OnInit {
     }
 
     const rawData = this.form.getRawValue();
-    const isAddon = rawData.packageCategory === 'WHATSAPP_ADDON';
+    const data: SubscriptionPackage = {
+      ...rawData,
+      // Only an existing backend package has an apiId; it decides save vs update.
+      apiId: this.pkgToEdit?.apiId
+    };
+    const label = rawData.packageCategory === 'SMS_ADDON' ? 'SMS add-on pack'
+      : rawData.packageCategory === 'WHATSAPP_ADDON' ? 'WhatsApp add-on pack' : 'Package';
 
-    if (isAddon) {
-      this.subscriptionService.saveAddonPackageApi(
-        rawData.name,
-        Number(rawData.addOnMessageCount || 1000),
-        Number(rawData.addOnPrice || 0),
-        rawData.isActive ?? true
-      ).subscribe(res => {
-        if (res && res.success) {
-          this.apiService.openSnackBar(`WhatsApp Add-on Pack "${rawData.name}" saved successfully.`, 'SUCCESS');
-          this.router.navigate(['/core/finance/subscription-packages']);
-        } else {
-          this.apiService.openSnackBar(res?.message || 'Failed to save WhatsApp add-on pack.', 'ERROR');
-        }
-      });
-    } else {
-      const data: SubscriptionPackage = {
-        ...rawData,
-        apiId: this.pkgToEdit?.apiId || (typeof rawData.id === 'string' ? rawData.id : undefined)
-      };
-      this.subscriptionService.savePackage(data).subscribe({
-        next: (res) => {
-          if (res && res.success) {
-            const msg = this.mode === 'create'
-              ? `Package "${data.name}" created successfully.`
-              : `Package "${data.name}" updated successfully.`;
-            this.apiService.openSnackBar(msg, 'SUCCESS');
-            this.router.navigate(['/core/finance/subscription-packages']);
-          } else {
-            this.apiService.openSnackBar(res?.message || 'Failed to save package.', 'ERROR');
-          }
-        },
-        error: (err) => {
-          this.apiService.openSnackBar(err?.error?.message || 'Failed to save package.', 'ERROR');
-        }
-      });
-    }
+    this.subscriptionService.savePackage(data).subscribe(res => {
+      if (res && res.success) {
+        const msg = this.mode === 'create'
+          ? `${label} "${data.name}" created successfully.`
+          : `${label} "${data.name}" updated successfully.`;
+        this.apiService.openSnackBar(msg, 'SUCCESS');
+        this.router.navigate(['/core/finance/subscription-packages']);
+      } else {
+        this.apiService.openSnackBar(res?.message || `Failed to save ${label.toLowerCase()}.`, 'ERROR');
+      }
+    });
   }
 }

@@ -4,6 +4,10 @@ import { ApiService } from '../../../common-library/services/api.service';
 import { APIPath } from '../../../common-library/api-enum';
 import { PreferenceService } from '../../../common-library/services/preference.service';
 
+/**
+ * zestecore MenuItemRequest (strict: unknown fields are rejected). There is no `active` /
+ * `available` field and no delete endpoint, so items cannot be deactivated or deleted from the UI.
+ */
 export interface MenuItemRequest {
     id?: string;
     mealTypeId?: string;
@@ -11,8 +15,18 @@ export interface MenuItemRequest {
     descriptionEn?: string;
     itemType?: 'VEG' | 'NON_VEG' | 'EGG';
     imageUrl?: string;
-    active?: boolean;
-    available?: boolean;
+}
+
+/** Copy only the fields the backend DTO declares. */
+function toMenuItemDto(menuItem: Partial<MenuItemRequest>): MenuItemRequest {
+    const dto: MenuItemRequest = {};
+    if (menuItem.id !== undefined) dto.id = menuItem.id;
+    if (menuItem.mealTypeId !== undefined) dto.mealTypeId = menuItem.mealTypeId;
+    if (menuItem.itemNameEn !== undefined) dto.itemNameEn = menuItem.itemNameEn;
+    if (menuItem.descriptionEn !== undefined) dto.descriptionEn = menuItem.descriptionEn;
+    if (menuItem.itemType !== undefined) dto.itemType = menuItem.itemType;
+    if (menuItem.imageUrl !== undefined) dto.imageUrl = menuItem.imageUrl;
+    return dto;
 }
 
 @Injectable({
@@ -30,43 +44,41 @@ export class MenuItemService {
      * @param menuItem MenuItem data
      */
     saveMenuItem(menuItem: MenuItemRequest): Observable<any> {
-        const request = { requestObject: menuItem };
+        const request = { requestObject: toMenuItemDto(menuItem) };
         return this.apiService.doPost(APIPath.MENU_ITEM_SAVE, request);
     }
 
     /**
-     * Update an existing menu item
+     * Update an existing menu item (name, description, meal type, type, image only)
      * @param menuItem MenuItem data with ID
      */
     updateMenuItem(menuItem: Partial<MenuItemRequest>): Observable<any> {
-        // According to API contract, 'available' should not be sent in update payload
-        const { available, ...updateData } = menuItem;
-        const request = { requestObject: updateData };
+        const request = { requestObject: toMenuItemDto(menuItem) };
         return this.apiService.doPost(APIPath.MENU_ITEM_UPDATE, request);
     }
 
     /**
-     * List all menu items with pagination and searching
+     * List menu items with pagination. /menuitem/list takes only page/size, so a search term
+     * goes to /menuitem/search as a contains-match on the item name.
      * @param page Page number
      * @param size Page size
-     * @param searchText Optional search term
+     * @param search Optional search term
      */
     listMenuItem(page: number, size: number, search?: string): Observable<any> {
         const query = search?.trim();
-        const requestObject: any = {
-            page,
-            size
-        };
+        const preference = this.preferenceService.getPreferenceValue();
 
         if (query) {
-            requestObject.searchText = query;
+            return this.apiService.doPost(APIPath.MENU_ITEM_SEARCH, {
+                preference,
+                requestObject: { filters: { itemNameEn: query }, page, size }
+            });
         }
 
-        const request = {
-            preference: this.preferenceService.getPreferenceValue(),
-            requestObject
-        };
-        return this.apiService.doPost(APIPath.MENU_ITEM_LIST, request);
+        return this.apiService.doPost(APIPath.MENU_ITEM_LIST, {
+            preference,
+            requestObject: { page, size }
+        });
     }
 
     /**

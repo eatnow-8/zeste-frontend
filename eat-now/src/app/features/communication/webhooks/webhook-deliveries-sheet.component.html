@@ -1,0 +1,114 @@
+<div class="modal-slide-in">
+  <!-- Header -->
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <div class="min-w-0">
+      <p class="f-18-m mb-0">Deliveries</p>
+      <small class="text-muted d-block text-truncate" [title]="data.webhook.url">
+        {{ data.webhook.name }} · {{ data.webhook.url }}
+      </small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="close()" aria-label="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="modal-body">
+    <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+      <label class="f-12-r text-muted mb-0" for="wh-del-status">Status</label>
+      <select id="wh-del-status" class="rows-per-page" [ngModel]="status" (ngModelChange)="onStatusChange($event)">
+        <option value="">All</option>
+        <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+      </select>
+      <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1 ms-auto"
+        (click)="refresh()" [disabled]="isLoading">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center py-4">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2 f-14-r text-muted">Loading...</span>
+    </div>
+
+    <div *ngIf="!isLoading && loadError" class="no-records-container text-center py-5">
+      <div class="no-records-icon-shell"><i class="bi bi-exclamation-triangle"></i></div>
+      <p class="no-records-title">Deliveries could not be loaded.</p>
+      <button type="button" class="btn btn-secondary btn-sm px-4" (click)="refresh()">Try again</button>
+    </div>
+
+    <div *ngIf="!isLoading && !loadError && deliveries.length === 0" class="no-records-container text-center py-5">
+      <div class="no-records-icon-shell"><i class="bi bi-send"></i></div>
+      <p class="no-records-title">No deliveries yet.</p>
+      <p class="no-records-subtitle">Use "Send test" on the webhook list to try the endpoint.</p>
+    </div>
+
+    <ng-container *ngIf="!isLoading && !loadError">
+      <div *ngFor="let d of deliveries; trackBy: trackById" class="delivery-row">
+        <div class="d-flex align-items-start justify-content-between gap-2">
+          <div class="min-w-0">
+            <div class="f-14-m text-truncate">{{ d.eventType }}</div>
+            <div class="f-12-r text-muted">
+              {{ d.createdAt | date:'dd MMM yyyy, HH:mm' }}
+              <ng-container *ngIf="d.deliveredAt"> · delivered {{ d.deliveredAt | date:'HH:mm' }}</ng-container>
+            </div>
+          </div>
+          <span class="status-pill" [ngClass]="statusClass(d.status)">
+            <span class="status-dot"></span>
+            <span class="status-text">{{ d.status }}</span>
+          </span>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 mt-2 f-12-r flex-wrap">
+          <span>Response: <strong [ngClass]="responseClass(d.lastStatusCode)">{{ d.lastStatusCode || '—' }}</strong></span>
+          <span>Attempts: <strong>{{ d.attempts }}</strong></span>
+          <span *ngIf="d.status !== 'DELIVERED' && d.nextAttemptAt" class="text-muted">
+            Next try {{ d.nextAttemptAt | date:'dd MMM, HH:mm' }}
+          </span>
+          <div class="ms-auto d-flex gap-2">
+            <button type="button" class="btn btn-link btn-sm p-0" (click)="toggleExpand(d)"
+              *ngIf="d.lastError || d.lastResponseSnippet || d.payload">
+              {{ expandedId === d.id ? 'Hide details' : 'Details' }}
+            </button>
+            <button *ngIf="canRedeliver(d)" type="button"
+              class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+              (click)="redeliver(d)" [disabled]="redelivering.has(d.id)">
+              <span *ngIf="redelivering.has(d.id)" class="spinner-border spinner-border-sm" role="status"></span>
+              <i *ngIf="!redelivering.has(d.id)" class="bi bi-arrow-repeat"></i>
+              Redeliver
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="expandedId === d.id" class="delivery-details mt-2">
+          <div *ngIf="d.lastError" class="mb-2">
+            <div class="f-12-m">Last error</div>
+            <div class="mono text-danger">{{ d.lastError }}</div>
+          </div>
+          <div *ngIf="d.lastResponseSnippet" class="mb-2">
+            <div class="f-12-m">Response</div>
+            <pre class="mono">{{ d.lastResponseSnippet }}</pre>
+          </div>
+          <div *ngIf="d.payload">
+            <div class="f-12-m">Payload</div>
+            <pre class="mono">{{ d.payload }}</pre>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- Footer: pagination -->
+  <div class="modal-footer d-flex align-items-center justify-content-between">
+    <span class="f-12-r text-muted">{{ totalCount }} deliveries · page {{ page + 1 }} of {{ totalPages }}</span>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="prevPage()" [disabled]="page === 0 || isLoading">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="nextPage()"
+        [disabled]="page >= totalPages - 1 || isLoading">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>

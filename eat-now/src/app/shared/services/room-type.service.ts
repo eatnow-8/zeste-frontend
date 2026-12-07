@@ -110,13 +110,5 @@ export class RoomTypeService {
         return this.apiService.doPost(APIPath.ROOM_TYPE_SEARCH, payload);
     }
 
-    /**
-     * Delete a room type by ID
-     * @param id Room type ID
-     * @returns Observable of API response
-     */
-    deleteRoomType(id: string): Observable<any> {
-        const payload = { requestObject: { id } };
-        return this.apiService.doPost(APIPath.ROOM_TYPE_DELETE, payload);
-    }
+    // No delete: zestecore has no delete endpoint for this entity.
 }

@@ -37,7 +37,8 @@ export class RoomService {
                 monthlyRent: room.monthlyRent,
                 securityDeposit: room.securityDeposit,
                 amenityIds: room.amenityIds,
-                description: room.description
+                description: room.description,
+                secretkeys: room.secretkeys && Object.keys(room.secretkeys).length ? room.secretkeys : undefined
             }
         };
         return this.apiService.doPost(APIPath.ROOM_CREATE, payload);
@@ -50,16 +51,16 @@ export class RoomService {
      */
     updateRoom(room: Partial<Room> & { id: string }): Observable<any> {
         const payload = {
+            // zestecore update only honours beds, status, monthlyRent, securityDeposit, description
+            // and secretkeys; floor, room type, room number and amenities cannot be changed.
             requestObject: {
                 id: room.id,
-                floorId: room.floorId,
-                roomTypeId: room.roomTypeId,
-                roomNumber: room.roomNumber,
                 beds: room.beds,
+                status: room.status,
                 monthlyRent: room.monthlyRent,
                 securityDeposit: room.securityDeposit,
-                amenityIds: room.amenityIds,
-                description: room.description
+                description: room.description,
+                secretkeys: room.secretkeys && Object.keys(room.secretkeys).length ? room.secretkeys : undefined
             }
         };
         return this.apiService.doPost(APIPath.ROOM_UPDATE, payload);
@@ -95,13 +96,5 @@ export class RoomService {
         return this.apiService.doPost(APIPath.ROOM_SEARCH, payload);
     }
 
-    /**
-     * Delete a room by ID
-     * @param id Room ID
-     * @returns Observable of API response
-     */
-    deleteRoom(id: string): Observable<any> {
-        const payload = { requestObject: { id } };
-        return this.apiService.doPost(APIPath.ROOM_DELETE, payload);
-    }
+    // No delete: zestecore has no /rooms/delete endpoint.
 }

@@ -1,11 +1,8 @@
 export enum APIPath {
-    OUTLET_ONB = "/zestecore/outlet/save",
-
     // Authentication - UAM
     AUTH_LOGIN = "/auth/login",
     AUTH_LOGOUT = "/auth/logout",
     AUTH_CHANGE_PASSWORD = "/auth/change-password",
-    AUTH_REFRESH_TOKEN = "/uam/auth/refresh-token",
     UAM_USERS_GET_ALL = "/users/get-all",
     UAM_USERS_CREATE = "/users/create",
     UAM_USERS_UPDATE = "/users/update",
@@ -26,70 +23,32 @@ export enum APIPath {
     CLIENT_ONBOARDING_GET_ALL = "/zestecore/onboarding/all",
     CLIENT_ONBOARDING_SEARCH = "/zestecore/onboarding/search",
 
-    // CATEGORY
+    // CATEGORY (restaurant-era, no backend controller; still referenced by core/category-modal)
     CREATE_CATEGORY = "/zestecore/category/save",
-    UPDATE_CATEGORY = "/zestecore/category/update",
-    GETALL_CATEGORY = "/zestecore/category/getAll",
-    INQ_CATEGORY = "/zestecore/category/findById",
-
-    // MENU
-    CREATE_MENU = "/zestecore/menu/v1/save",
-    UPDATE_MENU = "/zestecore/menu/v1/update",
-    GETALL_MENU = "/zestecore/menu/v1/getAll",
-    INQ_CMENU = "/zestecore/menu/v1/findById",
-
-    // AREA
-    CREATE_AREA = "/zestecore/area/save",
-    UPDATE_AREA = "/zestecore/area/update",
-    GETALL_AREA = "/zestecore/area/getAll",
-    INQ_AREA = "/zestecore/area/findById",
-
-
-    // TABLE
-    CREATE_TABLE = "/zestecore/table/save",
-    UPDATE_TABLE = "/zestecore/table/update",
-    GETALL_TABLE = "/zestecore/table/getAll",
-    INQ_TABLE = "/zestecore/table/findById",
-
-    // INVENTORY
-    CREATE_INVENTORY = "/zestecore/inventory/save",
-    UPDATE_INVENTORY = "/zestecore/inventory/update",
-    GETALL_INVENTORY = "/zestecore/inventory/getAllByOutlet",
-    INQ_INVENTORY = "/zestecore/inventory/findById",
-
-    // STOCK MOVEMENT
-    CREATE_STOCK_MOVEMENT = "/zestecore/stock/save",
-    UPDATE_STOCK_MOVEMENT = "/zestecore/stock/update",
-    GETALL_STOCK_MOVEMENT = "/zestecore/stock/getAllByOutlet",
-    INQ_STOCK_MOVEMENT = "/zestecore/stock/findById",
 
     // FLOOR
     CREATE_FLOOR = "/zestecore/floors/create",
     UPDATE_FLOOR = "/zestecore/floors/update",
     GETALL_FLOOR = "/zestecore/floors/all",
     SEARCH_FLOOR = "/zestecore/floors/search",
-    DELETE_FLOOR = "/zestecore/floors/delete",
 
     // ROOM TYPE
     ROOM_TYPE_CREATE = "/zestecore/room-types/create",
     ROOM_TYPE_UPDATE = "/zestecore/room-types/update",
     ROOM_TYPE_GET_ALL = "/zestecore/room-types/all",
     ROOM_TYPE_SEARCH = "/zestecore/room-types/search",
-    ROOM_TYPE_DELETE = "/zestecore/room-types/delete",
 
     // AMENITIES
     AMENITY_CREATE = "/zestecore/amenities/create",
     AMENITY_UPDATE = "/zestecore/amenities/update",
     AMENITY_GET_ALL = "/zestecore/amenities/all",
     AMENITY_SEARCH = "/zestecore/amenities/search",
-    AMENITY_DELETE = "/zestecore/amenities/delete",
 
     // ROOMS
     ROOM_CREATE = "/zestecore/rooms/create",
     ROOM_UPDATE = "/zestecore/rooms/update",
     ROOM_GET_ALL = "/zestecore/rooms/all",
     ROOM_SEARCH = "/zestecore/rooms/search",
-    ROOM_DELETE = "/zestecore/rooms/delete",
 
     // BEDS
     BED_GET_ALL = "/zestecore/beds/all",
@@ -108,6 +67,7 @@ export enum APIPath {
     MENU_ITEM_UPDATE = "/zestecore/menuitem/update",
     MENU_ITEM_LIST = "/zestecore/menuitem/list",
     MENU_ITEM_INQUIRY = "/zestecore/menuitem/inquiry",
+    MENU_ITEM_SEARCH = "/zestecore/menuitem/search",
 
     // HOSTEL MENU (Weekly/Date)
     HOSTEL_MENU_SAVE = "/zestecore/hostelmenu/save",
@@ -122,6 +82,7 @@ export enum APIPath {
     TENANT_LIST = "/zestecore/tenants/list",
     TENANT_UPDATE = "/zestecore/tenants/update",
     TENANT_SEARCH = "/zestecore/tenants/search",
+    TENANT_PROFILE = "/zestecore/tenants/profile",
 
     // COMMUNICATION TEMPLATES
     SAVE_COMMUNICATION = "/communication/templates/save",
@@ -138,7 +99,6 @@ export enum APIPath {
     COMPLAINT_TYPE_INQUIRY = "/zestecore/complainttypes/inquiry",
     COMPLAINT_TYPE_GET_ALL = "/zestecore/complainttypes/all",
     COMPLAINT_TYPE_SEARCH = "/zestecore/complainttypes/search",
-    COMPLAINT_TYPE_DELETE = "/zestecore/complainttypes/delete",
 
     // COMPLAINTS
     COMPLAINT_CREATE = "/zestecore/complaints/create",
@@ -159,6 +119,11 @@ export enum APIPath {
     PAYMENT_VERIFY = "/zestecore/payments/verify",
     PAYMENT_GET_ALL = "/zestecore/payments/all",
     PAYMENT_OFFLINE = "/zestecore/payments/offline",
+    PAYMENT_SEARCH = "/zestecore/payments/search",
+    PAYMENT_RECEIPT = "/zestecore/payments/receipt",
+
+    // SECURITY DEPOSITS
+    DEPOSIT_GET = "/zestecore/deposits/get",
 
     // FILES
     FILE_UPLOAD = "/zestecore/files/upload",
@@ -172,7 +137,7 @@ export enum APIPath {
     STAFF_UPDATE = "/zestecore/staff/update",
     STAFF_GET_ALL = "/zestecore/staff/all",
     STAFF_SEARCH = "/zestecore/staff/search",
-    STAFF_INQUIRY = "/zestecore/staff/inq",
+    STAFF_INQUIRY = "/zestecore/staff/inquiry",
     PAYMENT_GATEWAY_CREATE = "/zestecore/payment-gateway/create",
     PAYMENT_GATEWAY_GET = "/zestecore/payment-gateway/get",
     PAYMENT_GATEWAY_UPDATE = "/zestecore/payment-gateway/update",
@@ -245,7 +210,6 @@ export enum APIPath {
     INV_VENDOR_GET_ALL = "/api/v1/inv/vendor/get-all",
     INV_VENDOR_INQUIRY = "/api/v1/inv/vendor/inquiry",
     INV_VENDOR_SEARCH = "/api/v1/inv/vendor/search",
-    INV_VENDOR_DELETE = "/api/v1/inv/vendor/delete",
 
     // VENDOR MAPPING
     INV_VENDOR_MAPPING_SEARCH = "/api/v1/inv/vendor-mapping/search",
@@ -276,6 +240,10 @@ export enum APIPath {
     EXECUTIVE_DASHBOARD_SUMMARY = "/zestecore/dashboard/executive/summary",
     EXECUTIVE_DASHBOARD_TRANSACTIONS = "/zestecore/dashboard/executive/transactions",
 
+    // WHATSAPP INTEGRATION CONFIG
+    WHATSAPP_CONFIG_SAVE = "/zestecore/whatsapp-config/save",
+    WHATSAPP_CONFIG_GET = "/zestecore/whatsapp-config/get",
+
     // SYSTEM CONFIG
     SYSTEM_CONFIG_GET = "/zestecore/system-config/get",
     SYSTEM_CONFIG_SAVE = "/zestecore/system-config/save",
@@ -296,6 +264,9 @@ export enum APIPath {
     SUBSCRIPTION_CREATE = "/subscriptioncore/subscriptions/create",
     SUBSCRIPTION_VERIFY = "/subscriptioncore/subscriptions/payments/verify",
     SUBSCRIPTION_ALL = "/subscriptioncore/subscriptions/all",
+    SUBSCRIPTION_ASSIGN = "/subscriptioncore/subscriptions/assign",
+    SUBSCRIPTION_INVOICES_LIST = "/subscriptioncore/invoices/list",
+    SUBSCRIPTION_INVOICE_DOWNLOAD = "/subscriptioncore/invoices/download",
 
     // WHATSAPP ADDONS
     WHATSAPP_ADDONS_AVAILABLE = "/subscriptioncore/packages/addons/available",
@@ -308,11 +279,87 @@ export enum APIPath {
     // FINANCIAL TRANSACTIONS
     FINANCIAL_TX_CREATE = "/zestecore/financial-transactions/create",
     FINANCIAL_TX_UPDATE = "/zestecore/financial-transactions/update",
-    FINANCIAL_TX_DELETE = "/zestecore/financial-transactions/delete",
     FINANCIAL_TX_GET_ALL = "/zestecore/financial-transactions/all",
     FINANCIAL_TX_SEARCH = "/zestecore/financial-transactions/search",
     FINANCIAL_TX_INQUIRY = "/zestecore/financial-transactions/inquiry",
     FINANCIAL_TX_DASHBOARD = "/zestecore/financial-transactions/dashboard",
     FINANCIAL_TX_MONTHLY_SUMMARY = "/zestecore/financial-transactions/monthly-summary",
     FINANCIAL_TX_CATEGORY_SUMMARY = "/zestecore/financial-transactions/category-summary",
+
+    // ─── v2 additions (Zeste v2 UI integration guide) ──────────────────────────
+
+    // UAM - privileges (CEO maintains the permission catalogue)
+    UAM_PRIVILEGES_CREATE = "/uam/privileges/create",
+    UAM_PRIVILEGES_UPDATE = "/uam/privileges/update",
+
+    // PROPERTY - single-record reads and bed count
+    AMENITY_INQUIRY = "/zestecore/amenities/inquiry",
+    AMENITY_GET = "/zestecore/amenities/get",
+    BED_INQUIRY = "/zestecore/beds/inquiry",
+    BED_COUNT = "/zestecore/beds/count",
+    FLOOR_INQUIRY = "/zestecore/floors/inquiry",
+    ROOM_INQUIRY = "/zestecore/rooms/inquiry",
+    ROOM_TYPE_INQUIRY = "/zestecore/room-types/inquiry",
+
+    // DASHBOARD - revenue targets
+    DASHBOARD_TARGETS_SET = "/zestecore/dashboard/targets/set",
+    DASHBOARD_TARGETS_LIST = "/zestecore/dashboard/targets/list",
+
+    // SEARCH & AUDIT (Phase 6; return 400 until search is enabled on the server)
+    SEARCH_GLOBAL = "/zestecore/search/global",
+    AUDIT_SEARCH = "/zestecore/audit/search",
+    SEARCH_REINDEX = "/zestecore/search/reindex",
+
+    // BILLING - deposits and refunds
+    DEPOSIT_CREATE = "/zestecore/deposits/create",
+    DEPOSIT_SETTLE = "/zestecore/deposits/settle",
+    PAYMENT_REFUND = "/zestecore/payments/refund",
+
+    // COMMUNICATION - templates, delivery log, outbound webhooks (plain JSON bodies)
+    COMM_TEMPLATE_BY_CODE = "/communication/templates/by-code",
+    COMM_DELIVERIES_SEARCH = "/communication/deliveries/search",
+    COMM_WEBHOOK_CREATE = "/communication/webhooks/create",
+    COMM_WEBHOOK_UPDATE = "/communication/webhooks/update",
+    COMM_WEBHOOK_LIST = "/communication/webhooks/list",
+    COMM_WEBHOOK_DELETE = "/communication/webhooks/delete",
+    COMM_WEBHOOK_ROTATE_SECRET = "/communication/webhooks/rotate-secret",
+    COMM_WEBHOOK_DELIVERIES = "/communication/webhooks/deliveries",
+    COMM_WEBHOOK_REDELIVER = "/communication/webhooks/redeliver",
+    COMM_WEBHOOK_TEST = "/communication/webhooks/test",
+    COMM_WEBHOOK_EVENT_TYPES = "/communication/webhooks/event-types",
+
+    // SUBSCRIPTIONS - owner usage and platform administration
+    SUBSCRIPTION_USAGE = "/subscriptioncore/subscriptions/usage",
+    SUBSCRIPTION_LIST = "/subscriptioncore/subscriptions/list",
+    SUBSCRIPTION_EXTEND = "/subscriptioncore/subscriptions/extend",
+    SUBSCRIPTION_CANCEL = "/subscriptioncore/subscriptions/cancel",
+    SUBSCRIPTION_REVENUE_SUMMARY = "/subscriptioncore/revenue/summary",
+
+    // INVENTORY - dashboard widgets
+    INV_DASHBOARD_STOCK_MOVEMENTS = "/api/v1/inv/dashboard/stock-movements",
+    INV_DASHBOARD_WAREHOUSE_CAPACITY = "/api/v1/inv/dashboard/warehouse-capacity",
+    INV_DASHBOARD_ACTIVE_ALERTS = "/api/v1/inv/dashboard/active-alerts",
+
+    // INVENTORY - batches, nearest stock, QR labels, item-type seeding, vendor mapping reads
+    INV_BATCH_GET_ALL = "/api/v1/inv/inventory-batch/get-all",
+    INV_BATCH_INQUIRY = "/api/v1/inv/inventory-batch/inquiry",
+    INV_BATCH_SEARCH = "/api/v1/inv/inventory-batch/search",
+    INV_STOCK_NEAREST = "/api/v1/inv/stock/nearest-inventory-stock",
+    INV_QR_GENERATE = "/api/v1/inv/qr/generate",
+    INV_QR_DOWNLOAD = "/api/v1/inv/qr/download",
+    INV_QR_UPLOAD = "/api/v1/inv/qr/upload",
+    INV_ITEM_TYPE_SEED_DEFAULTS = "/api/v1/inv/item-type/seed-defaults",
+    INV_VENDOR_MAPPING_GET_ALL = "/api/v1/inv/vendor-mapping/get-all",
+    INV_VENDOR_MAPPING_INQUIRY = "/api/v1/inv/vendor-mapping/inquiry",
+
+    // INVENTORY - room asset register
+    INV_ASSET_CREATE = "/api/v1/inv/assets/create",
+    INV_ASSET_UPDATE = "/api/v1/inv/assets/update",
+    INV_ASSET_ASSIGN = "/api/v1/inv/assets/assign",
+    INV_ASSET_MAINTENANCE = "/api/v1/inv/assets/maintenance",
+    INV_ASSET_DISPOSE = "/api/v1/inv/assets/dispose",
+    INV_ASSET_INQUIRY = "/api/v1/inv/assets/inquiry",
+    INV_ASSET_GET_ALL = "/api/v1/inv/assets/get-all",
+    INV_ASSET_SEARCH = "/api/v1/inv/assets/search",
+    INV_ASSET_DOWNLOAD = "/api/v1/inv/assets/download",
 }

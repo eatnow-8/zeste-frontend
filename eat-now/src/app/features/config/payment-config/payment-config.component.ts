@@ -3,6 +3,22 @@ import { PaymentService } from '../../../shared/services/payment.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { ApiService } from '../../../common-library/services/api.service';
 
+/** zestecore PaymentGatewayConfig as returned by /payment-gateway/get|create|update (secrets are never returned). */
+interface GatewayConfig {
+  id: string;
+  gateway: string;
+  keyId: string;
+  active: boolean;
+  verifiedAt?: string | null;
+  mode?: 'TEST' | 'LIVE' | string | null;
+  keySecretConfigured?: boolean;
+  webhookSecretConfigured?: boolean;
+  /** URL to register in Razorpay Dashboard -> Webhooks. */
+  webhookUrl?: string | null;
+  /** Only in the create / rotate response: shown once, never again. */
+  newWebhookSecret?: string | null;
+}
+
 @Component({
   selector: 'app-payment-config',
   templateUrl: './payment-config.component.html',
@@ -10,12 +26,31 @@ import { ApiService } from '../../../common-library/services/api.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PaymentConfigComponent implements OnInit {
-  // Razorpay Configuration
-  paymentGatewayEnabled: boolean = true;
-  showSecret: boolean = false;
-  isVerifying: boolean = false;
-  isVerified: boolean = false;
-  
+  // Razorpay is the only gateway zestecore supports.
+  readonly gateway = {
+    id: 'razorpay',
+    name: 'Razorpay',
+    logo: 'assets/Images/razorpay-logo.svg',
+    description: 'Accept UPI, cards, netbanking, wallets & more across India.'
+  };
+
+  /** Saved configuration (null when the hostel has not connected Razorpay yet). */
+  config: GatewayConfig | null = null;
+  isLoadingConfig = false;
+
+  // Form state
+  showForm = false;
+  keyId = '';
+  /** Always starts empty: the backend never returns the secret. Blank on update = keep the current one. */
+  keySecret = '';
+  paymentGatewayEnabled = true;
+  rotateWebhookSecret = false;
+  showSecret = false;
+  isSaving = false;
+
+  /** One-time webhook secret from the last create / rotate response. */
+  newWebhookSecret: string | null = null;
+
   constructor(
     private paymentService: PaymentService,
     private apiService: ApiService,
@@ -29,126 +64,114 @@ export class PaymentConfigComponent implements OnInit {
       { label: 'Configuration', url: '/features/config' },
       { label: 'Payments', url: '/features/config/payment-config' }
     ]);
+    this.loadConfig();
   }
 
-  gateways = [
-    {
-      id: 'razorpay',
-      name: 'Razorpay',
-      logo: 'assets/Images/razorpay-logo.svg',
-      description: 'Accept UPI, cards, netbanking, wallets & more across India.',
-      connected: true,
-      apiKey: 'rzp_test_51N...',
-      secretKey: 'sk_test_51N...'
-    },
-    {
-      id: 'stripe',
-      name: 'Stripe',
-      logo: 'assets/Images/stripe-logo.svg',
-      description: 'Accept international payments via cards, Apple Pay & Google Pay.',
-      connected: false,
-      apiKey: 'pk_test_...',
-      secretKey: 'sk_test_...'
-    }
-  ];
+  get connected(): boolean {
+    return !!this.config?.id;
+  }
 
-  selectedGateway: any = null;
-
-  connect(gateway: any) {
-    this.selectedGateway = { ...gateway, dbId: null };
-    this.isVerified = false;
-
-    // Load existing config from API
-    const gatewayName = gateway.id.toUpperCase(); // e.g. 'RAZORPAY'
-    this.paymentService.getPaymentGateway(gatewayName).subscribe({
+  loadConfig(): void {
+    this.isLoadingConfig = true;
+    this.paymentService.getPaymentGateway('RAZORPAY').subscribe({
       next: (res) => {
-        if (res.success && res.data) {
-          // Store the database ID so we can call the UPDATE API later
-          this.selectedGateway.dbId = res.data.id;
-          this.selectedGateway.keyId = res.data.keyId;
-          this.selectedGateway.keySecret = res.data.keySecret;
-          this.isVerified = true;
-          this.paymentGatewayEnabled = res.data.active !== false;
-        }
+        this.config = res?.success && res.data ? res.data as GatewayConfig : null;
+        this.isLoadingConfig = false;
         this.cdr.markForCheck();
       },
-      error: (err) => { console.error('Failed to load gateway config', err); this.cdr.markForCheck(); }
+      error: () => {
+        // "Gateway config not found": nothing configured yet.
+        this.config = null;
+        this.isLoadingConfig = false;
+        this.cdr.markForCheck();
+      }
     });
+  }
+
+  connect(): void {
+    this.showForm = true;
+    this.keyId = this.config?.keyId ?? '';
+    this.keySecret = '';
+    this.paymentGatewayEnabled = this.config ? this.config.active !== false : true;
+    this.rotateWebhookSecret = false;
+    this.showSecret = false;
+    this.cdr.markForCheck();
+  }
+
+  closeForm(): void {
+    this.showForm = false;
+    this.keySecret = '';
+    this.cdr.markForCheck();
   }
 
   toggleSecret() {
     this.showSecret = !this.showSecret;
   }
 
-  verifyRazorpay() {
-    if (!this.selectedGateway.keyId || !this.selectedGateway.keySecret) {
-      this.apiService.openSnackBar('Please enter both Key ID and Secret Key', 'ERROR');
+  saveConfig() {
+    const keyId = this.keyId.trim();
+    const keySecret = this.keySecret.trim();
+    if (!keyId) {
+      this.apiService.openSnackBar('Please enter the Razorpay Key ID', 'WARN');
+      return;
+    }
+    if (!/^rzp_(test|live)_/.test(keyId)) {
+      this.apiService.openSnackBar('Key ID must start with rzp_test_ or rzp_live_', 'WARN');
+      return;
+    }
+    if (!this.connected && !keySecret) {
+      this.apiService.openSnackBar('Please enter the Razorpay Key Secret', 'WARN');
       return;
     }
 
-    this.isVerifying = true;
-    this.paymentService.verifyRazorpayKeys(this.selectedGateway.keyId, this.selectedGateway.keySecret).subscribe({
+    // The backend validates the keys with Razorpay on create / update.
+    const request$ = this.config?.id
+      ? this.paymentService.updatePaymentGateway(this.config.id, {
+          keyId: keyId !== this.config.keyId ? keyId : undefined,
+          keySecret: keySecret || undefined,
+          active: this.paymentGatewayEnabled,
+          rotateWebhookSecret: this.rotateWebhookSecret
+        })
+      : this.paymentService.savePaymentGateway('RAZORPAY', keyId, keySecret);
+
+    const wasUpdate = this.connected;
+    this.isSaving = true;
+    this.cdr.markForCheck();
+    request$.subscribe({
       next: (res) => {
-        this.isVerifying = false;
-        if (res.success && res.data === true) {
-          this.isVerified = true;
-          this.apiService.openSnackBar('Razorpay keys verified successfully!', 'SUCCESS');
-        } else {
-          this.isVerified = false;
-          this.apiService.openSnackBar(res.message || 'Verification failed. Please check your keys.', 'ERROR');
+        this.isSaving = false;
+        if (res?.success && res.data) {
+          this.config = res.data as GatewayConfig;
+          this.newWebhookSecret = this.config.newWebhookSecret || null;
+          this.showForm = false;
+          this.keySecret = '';
+          this.apiService.openSnackBar(`Razorpay configuration ${wasUpdate ? 'updated' : 'saved'} successfully`, 'SUCCESS');
         }
+        // success:false: the backend message is already shown by the global interceptor.
         this.cdr.markForCheck();
       },
-      error: (_err) => {
-        this.isVerifying = false;
-        this.isVerified = false;
-        this.apiService.openSnackBar('An error occurred during verification.', 'ERROR');
+      error: () => {
+        // ApiService already shows the backend reason (e.g. "Razorpay rejected these keys").
+        this.isSaving = false;
         this.cdr.markForCheck();
       }
     });
   }
 
-  saveConfig() {
-    if (this.selectedGateway.id === 'razorpay' && !this.isVerified) {
-      this.apiService.openSnackBar('Please verify your credentials before saving', 'WARN');
+  copy(value: string | null | undefined, label: string): void {
+    if (!value) return;
+    if (!navigator.clipboard) {
+      this.apiService.openSnackBar('Copy is not available in this browser; select and copy the text.', 'WARN');
       return;
     }
+    navigator.clipboard.writeText(value).then(
+      () => this.apiService.openSnackBar(`${label} copied`, 'SUCCESS'),
+      () => this.apiService.openSnackBar('Could not copy; select and copy the text.', 'WARN')
+    );
+  }
 
-    const gatewayName = this.selectedGateway.id.toUpperCase();
-    
-    // Branch logic: if dbId exists, UPDATE. Else, CREATE.
-    const request$ = this.selectedGateway.dbId 
-      ? this.paymentService.updatePaymentGateway(
-          this.selectedGateway.dbId,
-          this.selectedGateway.keyId,
-          this.selectedGateway.keySecret,
-          this.paymentGatewayEnabled
-        )
-      : this.paymentService.savePaymentGateway(
-          gatewayName,
-          this.selectedGateway.keyId,
-          this.selectedGateway.keySecret
-        );
-
-    request$.subscribe({
-      next: (res) => {
-        if (res.success) {
-          const idx = this.gateways.findIndex(g => g.id === this.selectedGateway.id);
-          if (idx > -1) {
-            this.gateways[idx].connected = true;
-          }
-          this.apiService.openSnackBar(`${this.selectedGateway.name} configuration ${this.selectedGateway.dbId ? 'updated' : 'saved'} successfully`, 'SUCCESS');
-          this.selectedGateway = null;
-        } else {
-          this.apiService.openSnackBar(res.message || 'Action failed', 'ERROR');
-        }
-        this.cdr.markForCheck();
-      },
-      error: (err) => {
-        console.error('Config error:', err);
-        this.apiService.openSnackBar('Error processing configuration', 'ERROR');
-        this.cdr.markForCheck();
-      }
-    });
+  dismissWebhookSecret(): void {
+    this.newWebhookSecret = null;
+    this.cdr.markForCheck();
   }
 }

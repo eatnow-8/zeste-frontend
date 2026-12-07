@@ -17,16 +17,26 @@
                             <label class="field-label">Template Name <span class="required">*</span></label>
                             <mat-form-field appearance="outline" class="full-width">
                                 <input matInput formControlName="templateCode"
-                                    placeholder="e.g. Rent Reminder · 7 days">
+                                    placeholder="e.g. RENT_REMINDER_7_DAYS">
                                 <mat-error *ngIf="templateForm.get('templateCode')?.invalid">
-                                    Template name is required
+                                    Use 3-64 capital letters, digits or underscores
                                 </mat-error>
                             </mat-form-field>
+                            <div class="code-exists-hint" *ngIf="!isEditMode && existingTemplate">
+                                <i class="bi bi-info-circle"></i>
+                                <ng-container *ngIf="existingTemplate.systemDefault; else ownCopy">
+                                    A default template with this code exists. Saving creates your hostel's own version.
+                                </ng-container>
+                                <ng-template #ownCopy>
+                                    A template with this code already exists for this channel. Saving will replace its wording.
+                                </ng-template>
+                                <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="openExisting()">Open it</button>
+                            </div>
                         </div>
                         <div class="form-item flex-1">
                             <label class="field-label">Type</label>
                             <mat-form-field appearance="outline" class="full-width">
-                                <mat-select formControlName="type">
+                                <mat-select formControlName="channel">
                                     <mat-option *ngFor="let ct of channelTypes" [value]="ct.id">
                                         {{ ct.label }}
                                     </mat-option>
@@ -37,7 +47,7 @@
 
                     <!-- Subject -->
                     <div class="form-item">
-                        <label class="field-label">Subject <span class="required">*</span></label>
+                        <label class="field-label">Subject <span class="required" *ngIf="templateForm.get('channel')?.value === 'EMAIL'">*</span></label>
                         <mat-form-field appearance="outline" class="full-width">
                             <input matInput formControlName="subject"
                                 [placeholder]="'Hi {{tenant_name}}, rent of ₹{{amount}} due on {{due_date}}'">
@@ -106,9 +116,11 @@
             </div>
             <div class="preview-email-wrap">
                 <div class="preview-subject-label">Subject</div>
-                <div class="preview-subject" [innerHTML]="previewSubjectHtml"></div>
+                <div class="preview-subject">{{ previewSubject }}</div>
                 <hr class="preview-divider">
-                <div class="preview-body" [innerHTML]="previewBodyHtml"></div>
+                <!-- Sandboxed: no scripts, no same-origin access. Never render template HTML with [innerHTML]. -->
+                <iframe class="preview-frame" sandbox="" referrerpolicy="no-referrer" title="Message preview"
+                    [srcdoc]="previewDoc"></iframe>
             </div>
         </div>
 

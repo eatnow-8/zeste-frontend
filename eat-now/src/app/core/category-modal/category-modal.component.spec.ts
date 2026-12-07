@@ -7,6 +7,7 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { Categories } from '../../common-library/model';
+import { FileService } from '../../shared/services/file.service';
 
 describe('CategoryModalComponent', () => {
   let component: CategoryModalComponent;
@@ -14,6 +15,7 @@ describe('CategoryModalComponent', () => {
   let dialogRefSpy: jasmine.SpyObj<MatDialogRef<CategoryModalComponent>>;
   let apiSpy: jasmine.SpyObj<ApiService>;
   let encryptionSpy: jasmine.SpyObj<EncryptionService>;
+  let fileSpy: jasmine.SpyObj<FileService>;
 
   const mockCategoryData: Categories = {
     id: '',
@@ -30,6 +32,7 @@ describe('CategoryModalComponent', () => {
     ]);
     apiSpy = jasmine.createSpyObj('ApiService', ['doPost', 'getDynamic', 'postDynamic', 'openSnackBar']);
     encryptionSpy = jasmine.createSpyObj('EncryptionService', ['encrypt', 'decrypt']);
+    fileSpy = jasmine.createSpyObj('FileService', ['uploadFiles']);
 
     apiSpy.doPost.and.returnValue(of({ success: true, message: 'Category created' }));
 
@@ -39,7 +42,8 @@ describe('CategoryModalComponent', () => {
         { provide: MatDialogRef, useValue: dialogRefSpy },
         { provide: MAT_DIALOG_DATA, useValue: { type: 'Category' } },
         { provide: EncryptionService, useValue: encryptionSpy },
-        { provide: ApiService, useValue: apiSpy }
+        { provide: ApiService, useValue: apiSpy },
+        { provide: FileService, useValue: fileSpy }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

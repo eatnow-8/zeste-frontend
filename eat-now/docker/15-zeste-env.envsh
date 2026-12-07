@@ -1,0 +1,23 @@
+#!/bin/sh
+# Sourced by the nginx image entrypoint (before templates are rendered).
+# Derives values the nginx template and the SPA need from the container's env vars.
+# (No `set -e` here: this file is sourced into the entrypoint's own shell.)
+
+# DNS resolver: the one this container actually uses (Docker: 127.0.0.11, Kubernetes: cluster DNS).
+if [ -z "${NGINX_RESOLVER:-}" ]; then
+  NGINX_RESOLVER="$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf)"
+  export NGINX_RESOLVER="${NGINX_RESOLVER:-127.0.0.11}"
+fi
+
+# Host header for the gateway (host part of API_UPSTREAM, without the port).
+export API_UPSTREAM_HOSTNAME="${API_UPSTREAM%%:*}"
+
+# Runtime config for the SPA. Same origin by default (nginx proxies the API and /ws).
+# Set PUBLIC_API_BASE_URL / PUBLIC_WS_BASE_URL only to make browsers call another origin directly.
+cat > /usr/share/nginx/html/assets/runtime-config.json <<EOF
+{
+  "apiBaseUrl": "${PUBLIC_API_BASE_URL:-}",
+  "wsBaseUrl": "${PUBLIC_WS_BASE_URL:-/ws}",
+  "sentryDsn": "${SENTRY_DSN:-}"
+}
+EOF

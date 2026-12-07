@@ -1,9 +1,13 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatDialog } from '@angular/material/dialog';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { OPSMenu } from '../../shared/en-common-table/en-common-table.component';
 import { UamService } from '../services/uam.service';
-import { UamRole, UamPrivilege } from '../models/uam.models';
+import { UamRole, UamPrivilege, UAM_NAME_MAX, UAM_DESCRIPTION_MAX } from '../models/uam.models';
+import { LoginService } from '../../auth/login.service';
+import { PrivilegeFormComponent, PrivilegeFormData } from '../privilege-form/privilege-form.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { finalize } from 'rxjs/operators';
 
@@ -30,6 +34,14 @@ export class RoleDetailsComponent implements OnInit {
   allPrivileges: UamPrivilege[] = [];
   groupedPrivileges: GroupedPrivilege[] = [];
   permissionsSelection = new Set<string>(); // Stores privilegeId (e.g. P001)
+  privilegesLoading = false;
+  privilegesError = false;
+  privilegeFilter = '';
+  readonly nameMax = UAM_NAME_MAX;
+  readonly descriptionMax = UAM_DESCRIPTION_MAX;
+  /** Only the CEO maintains the permission catalogue. */
+  readonly canManagePrivileges: boolean;
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private fb: FormBuilder,
@@ -37,8 +49,12 @@ export class RoleDetailsComponent implements OnInit {
     private route: ActivatedRoute,
     private uamService: UamService,
     private snackBar: MatSnackBar,
-    private cdr: ChangeDetectorRef
-  ) { }
+    private cdr: ChangeDetectorRef,
+    private dialog: MatDialog,
+    private loginService: LoginService
+  ) {
+    this.canManagePrivileges = this.loginService.hasAnyRole(['CEO']);
+  }
 
   ngOnInit(): void {
     this.initForm();
@@ -48,8 +64,8 @@ export class RoleDetailsComponent implements OnInit {
 
   private initForm(): void {
     this.form = this.fb.group({
-      roleName: ['', [Validators.required, Validators.maxLength(60)]],
-      description: ['', [Validators.maxLength(160)]]
+      roleName: ['', [Validators.required, Validators.maxLength(UAM_NAME_MAX)]],
+      description: ['', [Validators.maxLength(UAM_DESCRIPTION_MAX)]]
     });
   }
 
@@ -89,6 +105,8 @@ export class RoleDetailsComponent implements OnInit {
             roleName: res.data.roleName,
             description: res.data.description
           });
+          // Roles are looked up by roleName on update, so the name cannot change.
+          this.form.get('roleName')?.disable();
           this.permissionsSelection.clear();
           if (res.data.privilegeIds) {
             res.data.privilegeIds.forEach(id => this.permissionsSelection.add(id));
@@ -103,42 +121,103 @@ export class RoleDetailsComponent implements OnInit {
     });
   }
 
-  private loadPrivileges(): void {
-    this.uamService.getAllPrivileges(0, 100).subscribe({
-      next: (res) => {
-        if (res.success && res.data) {
-          this.allPrivileges = res.data.content;
-          this.groupPrivileges();
-          this.cdr.markForCheck();
-        }
+  /** Loads every permission page (there are more than 100), then groups by MODULE. */
+  loadPrivileges(): void {
+    this.privilegesLoading = true;
+    this.privilegesError = false;
+    this.cdr.markForCheck();
+    this.uamService.getAllPrivilegesList().pipe(
+      finalize(() => { this.privilegesLoading = false; this.cdr.markForCheck(); }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (list) => {
+        this.allPrivileges = list;
+        this.groupPrivileges();
+      },
+      error: (err) => {
+        this.privilegesError = true;
+        this.snackBar.open(err?.message || 'Failed to load permissions', 'Close', { duration: 3000 });
       }
     });
   }
 
+  /** Stable id used for selection: v2 rows may only carry `id`. */
+  pid(p: UamPrivilege): string {
+    return p.privilegeId || p.id;
+  }
+
+  private moduleOf(p: UamPrivilege): string {
+    const code = p.code || '';
+    // v2 codes are MODULE:ACTION.
+    if (code.includes(':')) {
+      return code.split(':')[0].trim().toUpperCase() || 'General';
+    }
+    // Legacy codes such as PRIV_POST_ZESTECORE_ROOMS_SEARCH.
+    const parts = code.split('_');
+    if (parts.length >= 4) {
+      return parts.slice(2, -1).join(' ')
+        .replace(/ZESTECORE/gi, 'OneHostel Core')
+        .replace(/ZESTE/gi, 'OneHostel');
+    }
+    return 'General';
+  }
+
   private groupPrivileges(): void {
     const groups: { [key: string]: UamPrivilege[] } = {};
+    const term = this.privilegeFilter.trim().toLowerCase();
 
-    this.allPrivileges.forEach(p => {
-      // Logic to group privileges: Extract module name from code like PRIV_POST_ZESTECORE_ROOMS_SEARCH
-      // Module = ZESTECORE_ROOMS
-      const parts = p.code.split('_');
-      let moduleName = 'General';
+    this.allPrivileges
+      .filter(p => !term
+        || (p.code || '').toLowerCase().includes(term)
+        || (p.description || '').toLowerCase().includes(term))
+      .forEach(p => {
+        const moduleName = this.moduleOf(p);
+        if (!groups[moduleName]) groups[moduleName] = [];
+        groups[moduleName].push(p);
+      });
 
-      if (parts.length >= 4) {
-        // e.g. PRIV_POST_ZESTECORE_ONBOARDING_GET -> ONEHOSTEL CORE ONBOARDING
-        moduleName = parts.slice(2, -1).join(' ').replace(/_/g, ' ')
-          .replace(/ZESTECORE/gi, 'OneHostel Core')
-          .replace(/ZESTE/gi, 'OneHostel');
-      }
-
-      if (!groups[moduleName]) groups[moduleName] = [];
-      groups[moduleName].push(p);
-    });
-
-    this.groupedPrivileges = Object.keys(groups).map(key => ({
+    this.groupedPrivileges = Object.keys(groups).sort().map(key => ({
       module: key,
-      privileges: groups[key]
+      privileges: groups[key].sort((a, b) => (a.code || '').localeCompare(b.code || ''))
     }));
+  }
+
+  onPrivilegeFilterChange(value: string): void {
+    this.privilegeFilter = value;
+    this.groupPrivileges();
+    this.cdr.markForCheck();
+  }
+
+  /* -------- Permission catalogue (CEO only) -------- */
+
+  onAddPrivilege(): void {
+    this.openPrivilegeForm(null);
+  }
+
+  onEditPrivilege(p: UamPrivilege, event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
+    this.openPrivilegeForm(p);
+  }
+
+  private openPrivilegeForm(privilege: UamPrivilege | null): void {
+    if (!this.canManagePrivileges) return;
+    const isMobile = window.innerWidth < 768;
+    const data: PrivilegeFormData = { privilege: privilege ? { ...privilege } : null };
+    this.dialog.open(PrivilegeFormComponent, {
+      width: isMobile ? '100vw' : '700px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container',
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      disableClose: false,
+      autoFocus: false,
+      data
+    }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(saved => {
+      if (saved) this.loadPrivileges();
+    });
   }
 
   // Accessors
@@ -160,13 +239,13 @@ export class RoleDetailsComponent implements OnInit {
   isAllSelected(moduleName: string): boolean {
     const group = this.groupedPrivileges.find(g => g.module === moduleName);
     if (!group || group.privileges.length === 0) return false;
-    return group.privileges.every(p => this.permissionsSelection.has(p.privilegeId));
+    return group.privileges.every(p => this.permissionsSelection.has(this.pid(p)));
   }
 
   isIndeterminate(moduleName: string): boolean {
     const group = this.groupedPrivileges.find(g => g.module === moduleName);
     if (!group || group.privileges.length === 0) return false;
-    const selectedCount = group.privileges.filter(p => this.permissionsSelection.has(p.privilegeId)).length;
+    const selectedCount = group.privileges.filter(p => this.permissionsSelection.has(this.pid(p))).length;
     return selectedCount > 0 && selectedCount < group.privileges.length;
   }
 
@@ -176,9 +255,9 @@ export class RoleDetailsComponent implements OnInit {
 
     group.privileges.forEach(p => {
       if (checked) {
-        this.permissionsSelection.add(p.privilegeId);
+        this.permissionsSelection.add(this.pid(p));
       } else {
-        this.permissionsSelection.delete(p.privilegeId);
+        this.permissionsSelection.delete(this.pid(p));
       }
     });
     this.cdr.markForCheck();
@@ -194,14 +273,22 @@ export class RoleDetailsComponent implements OnInit {
       return;
     }
 
-    const payload: UamRole = {
-      id: this.currentRoleId || undefined,
-      roleName: this.form.value.roleName?.trim(),
-      description: this.form.value.description?.trim(),
-      privilegeIds: Array.from(this.permissionsSelection),
-      clientId: this.currentRole?.clientId,
-      childClientId: this.currentRole?.childClientId
-    };
+    const description = this.form.getRawValue().description?.trim();
+    const privilegeIds = Array.from(this.permissionsSelection);
+
+    // UAM rejects unknown fields: RoleUpdateRequest = {roleName (lookup key), description, privilegeIds};
+    // RoleCreateRequest = {roleName, description, privilegeIds, clientId?, childClientId?}.
+    const payload: UamRole = this.isEditMode
+      ? {
+          roleName: this.currentRole?.roleName ?? this.form.getRawValue().roleName?.trim(),
+          description,
+          privilegeIds
+        }
+      : {
+          roleName: this.form.value.roleName?.trim(),
+          description,
+          privilegeIds
+        };
 
     this.loading = true;
     const request = this.isEditMode ? this.uamService.updateRole(payload) : this.uamService.createRole(payload);
@@ -229,6 +316,6 @@ export class RoleDetailsComponent implements OnInit {
 
   // trackBys
   trackByModule = (_: number, item: GroupedPrivilege) => item.module;
-  trackByPrivilege = (_: number, item: UamPrivilege) => item.privilegeId;
+  trackByPrivilege = (_: number, item: UamPrivilege) => item.privilegeId || item.id;
   trackByCrumb = (_: number, item: OPSMenu) => (item as any)?.name;
 }

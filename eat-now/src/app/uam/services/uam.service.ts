@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError, BehaviorSubject } from 'rxjs';
-import { catchError, finalize, tap } from 'rxjs/operators';
+import { Observable, throwError, BehaviorSubject, forkJoin, of } from 'rxjs';
+import { catchError, finalize, map, switchMap, tap } from 'rxjs/operators';
+import { ApiService } from '../../common-library/services/api.service';
 import { environment } from '../../../environments/environment';
 import { TokenService } from '../../common-library/services/token.service';
 import { APIPath } from '../../common-library/api-enum';
@@ -14,11 +15,20 @@ import {
     UamSingleRoleResponse,
     UamPrivilegeResponse,
     UamUser,
+    UamUserCreateRequest,
+    UamUserUpdateRequest,
     UamSingleUserResponse,
     UamUserInquiryRequest,
     UamLogoutRequest,
-    UamLogoutResponse
+    UamLogoutResponse,
+    UamPrivilege,
+    UamPrivilegeCreateRequest,
+    UamPrivilegeUpdateRequest,
+    UamPrivilegeSaveResponse
 } from '../models/uam.models';
+
+/** Largest page the server accepts; used to fetch the full permission list in few calls. */
+const PRIVILEGE_PAGE_SIZE = 500;
 
 /**
  * UAM (User Access Management) Service
@@ -49,7 +59,8 @@ export class UamService {
     constructor(
         private http: HttpClient,
         private tokenService: TokenService,
-        private preferenceService: PreferenceService
+        private preferenceService: PreferenceService,
+        private apiService: ApiService
     ) { }
 
     /**
@@ -110,7 +121,7 @@ export class UamService {
      * Create a new user
      * @param user User data
      */
-    createUser(user: UamUser): Observable<UamSingleUserResponse> {
+    createUser(user: UamUserCreateRequest): Observable<UamSingleUserResponse> {
         const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_USERS_CREATE}`;
         const requestBody = { requestObject: user };
 
@@ -127,7 +138,7 @@ export class UamService {
      * Update an existing user
      * @param user User data to update
      */
-    updateUser(user: UamUser): Observable<UamSingleUserResponse> {
+    updateUser(user: UamUserUpdateRequest): Observable<UamSingleUserResponse> {
         const apiUrl = `${this.getUamApiBaseUrl()}${APIPath.UAM_USERS_UPDATE}`;
         const requestBody = { requestObject: user };
 
@@ -343,6 +354,61 @@ export class UamService {
             catchError(error => this.handleError(error)),
             finalize(() => this.loadingSubject.next(false))
         );
+    }
+
+    /**
+     * Loads every permission: there are more than 100, so all pages are requested
+     * (first page to learn the total, then the remaining pages in parallel).
+     */
+    getAllPrivilegesList(): Observable<UamPrivilege[]> {
+        const records = (res: UamPrivilegeResponse): UamPrivilege[] =>
+            res?.data?.records ?? res?.data?.content ?? [];
+        const total = (res: UamPrivilegeResponse): number =>
+            res?.data?.totalCount ?? res?.data?.totalElements ?? res?.totalCount ?? records(res).length;
+        const ensureOk = (res: UamPrivilegeResponse): UamPrivilegeResponse => {
+            if (!res?.success) {
+                throw new Error(res?.message || 'Failed to load permissions');
+            }
+            return res;
+        };
+
+        return this.getAllPrivileges(0, PRIVILEGE_PAGE_SIZE).pipe(
+            map(ensureOk),
+            switchMap(first => {
+                const firstRecords = records(first);
+                // The first page is full when more exist, so its length is the page size the
+                // server actually used (it may cap the requested size).
+                const pageSize = firstRecords.length || PRIVILEGE_PAGE_SIZE;
+                const pages = Math.ceil(total(first) / pageSize);
+                if (pages <= 1 || firstRecords.length === 0) {
+                    return of(firstRecords);
+                }
+                const rest = Array.from({ length: pages - 1 }, (_, i) =>
+                    this.getAllPrivileges(i + 1, pageSize).pipe(map(ensureOk), map(records))
+                );
+                return forkJoin(rest).pipe(map(more => firstRecords.concat(...more)));
+            }),
+            // Drop duplicates in case the list changed between page requests.
+            map(list => {
+                const seen = new Set<string>();
+                return list.filter(p => {
+                    const key = p.privilegeId || p.id || p.code;
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
+            })
+        );
+    }
+
+    /** CEO only: add a permission row (POST /uam/privileges/create). */
+    createPrivilege(req: UamPrivilegeCreateRequest): Observable<UamPrivilegeSaveResponse> {
+        return this.apiService.doPost<UamPrivilegeSaveResponse>(APIPath.UAM_PRIVILEGES_CREATE, { requestObject: req });
+    }
+
+    /** CEO only: correct a permission row (POST /uam/privileges/update). */
+    updatePrivilege(req: UamPrivilegeUpdateRequest): Observable<UamPrivilegeSaveResponse> {
+        return this.apiService.doPost<UamPrivilegeSaveResponse>(APIPath.UAM_PRIVILEGES_UPDATE, { requestObject: req });
     }
 
     /**

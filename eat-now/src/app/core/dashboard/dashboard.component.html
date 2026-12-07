@@ -310,4 +310,63 @@
       </mat-card-content>
     </mat-card>
   </div>
+
+  <!-- Revenue targets: target vs collected for the recent months (dashboard/targets/list) -->
+  <mat-card class="transactions-card targets-card">
+    <mat-card-header class="header-with-action">
+      <div class="header-text">
+        <h3>Revenue targets</h3>
+        <span class="card-subtitle">Target vs collected · last {{ targetRows.length }} months</span>
+      </div>
+      <button *ngIf="canSetTarget" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+        (click)="openSetTarget()">
+        <i class="bi bi-bullseye text-white"></i>
+        <span class="f-14-m text-white">Set target</span>
+      </button>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="isTargetsLoading" class="empty-state-text">
+        <span class="spinner-border spinner-border-sm me-2" role="status"></span>Loading targets...
+      </div>
+      <div class="table-responsive" *ngIf="!isTargetsLoading">
+        <table class="products-table">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Target</th>
+              <th>Collected</th>
+              <th>Progress</th>
+              <th *ngIf="canSetTarget"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of targetRows; trackBy: trackByMonth">
+              <td class="tx-name">{{ row.label }}</td>
+              <td>{{ row.target != null ? formatCurrency(row.target) : 'Not set' }}</td>
+              <td>{{ row.actual != null ? formatCurrency(row.actual) : '—' }}</td>
+              <td class="target-progress-cell">
+                <ng-container *ngIf="row.progress != null; else noProgress">
+                  <div class="target-progress" role="progressbar" [attr.aria-valuenow]="row.progress"
+                    aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="row.label + ' progress'">
+                    <span class="target-progress-fill" [class.met]="row.progress >= 100"
+                      [style.width.%]="row.progress > 100 ? 100 : row.progress"></span>
+                  </div>
+                  <span class="target-progress-label" [class.met]="row.progress >= 100">{{ row.progress }}%</span>
+                </ng-container>
+                <ng-template #noProgress>—</ng-template>
+              </td>
+              <td *ngIf="canSetTarget" class="text-end">
+                <button type="button" class="icon-btn" (click)="openSetTarget(row)"
+                  [title]="row.target != null ? 'Change target' : 'Set target'"
+                  [attr.aria-label]="(row.target != null ? 'Change target for ' : 'Set target for ') + row.label">
+                  <i class="bi" [ngClass]="row.target != null ? 'bi-pencil-square' : 'bi-plus-lg'"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="empty-state-text" *ngIf="!canSetTarget && !targetRows.length">No targets set yet.</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
 </div>

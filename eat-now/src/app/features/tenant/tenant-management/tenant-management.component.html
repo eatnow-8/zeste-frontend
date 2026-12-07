@@ -81,7 +81,7 @@
       <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
         <div class="search-input-wrapper flex-grow-1">
           <i class="bi bi-search search-icon text-muted"></i>
-          <input type="text" class="custom-search-input f-14-r" placeholder="Search by name, email or room..."
+          <input type="text" class="custom-search-input f-14-r" placeholder="Search by name..."
             [(ngModel)]="searchText" (keyup.enter)="onSearch()">
           <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
             <i class="bi bi-x-circle-fill"></i>
@@ -124,6 +124,7 @@
       mobileTitleKey="fullName"
       mobileStatusKey="status"
       [mobileStatusClassMap]="{ 'Active': 'status-active', 'Inactive': 'status-inactive', 'Pending': 'status-pending' }"
+      [mobileCardTemplate]="tenantMobileCardTpl"
       ariaLabel="Tenants"
       noDataTitle="No tenant records found."
       noDataSubtitle="Begin by adding your first tenant registration."
@@ -137,3 +138,74 @@
 
   </section>
 </div>
+
+<!-- Deposit / move-out row actions -->
+<ng-template #moneyActionsTpl let-row>
+  <button type="button" class="table-action-btn" [matMenuTriggerFor]="moneyMenu" [matMenuTriggerData]="{ row: row }"
+    title="Deposit and move-out" aria-label="Deposit and move-out" (click)="$event.stopPropagation()">
+    <i class="bi bi-three-dots-vertical"></i>
+  </button>
+</ng-template>
+
+<mat-menu #moneyMenu="matMenu">
+  <ng-template matMenuContent let-row="row">
+    <button mat-menu-item type="button" (click)="onSecurityDeposit(row)">
+      <i class="bi bi-safe me-2"></i><span>Security deposit</span>
+    </button>
+    <button mat-menu-item type="button" *ngIf="canMoveOutTenant(row)" (click)="onMoveOut(row)">
+      <i class="bi bi-box-arrow-right me-2 text-danger"></i><span>Move out</span>
+    </button>
+  </ng-template>
+</mat-menu>
+
+<!-- Mobile card (default card + deposit / move-out actions) -->
+<ng-template #tenantMobileCardTpl let-row>
+  <div class="mobile-card">
+    <div class="mobile-card-header d-flex justify-content-between align-items-start">
+      <div class="room-title f-16-m fw-semibold">{{ row.fullName }}</div>
+      <span class="status-pill" [ngClass]="row.active ? 'status-active' : 'status-inactive'">
+        <span class="status-dot"></span>{{ row.status }}
+      </span>
+    </div>
+    <div class="mobile-card-body">
+      <p class="f-14-r info-row">
+        <span class="info-label"><strong>Email:</strong></span><span class="info-value">{{ row.email || '-' }}</span>
+      </p>
+      <p class="f-14-r info-row">
+        <span class="info-label"><strong>Phone:</strong></span><span class="info-value">{{ row.phone || '-' }}</span>
+      </p>
+      <p class="f-14-r info-row">
+        <span class="info-label"><strong>Room No:</strong></span><span class="info-value">{{ row.roomNumber || '-' }}</span>
+      </p>
+      <p class="f-14-r info-row">
+        <span class="info-label"><strong>Check-in:</strong></span>
+        <span class="info-value">{{ row.checkInDate | date: 'MMM d, y' }}</span>
+      </p>
+      <p class="f-14-r info-row" *ngIf="row.checkOutDate">
+        <span class="info-label"><strong>Check-out:</strong></span>
+        <span class="info-value">{{ row.checkOutDate | date: 'MMM d, y' }}</span>
+      </p>
+      <p class="f-14-r info-row">
+        <span class="info-label"><strong>Rent:</strong></span>
+        <span class="info-value">
+          <ng-container *ngIf="row.rentAmount != null; else noRent">₹{{ row.rentAmount | number: '1.0-0' }}</ng-container>
+          <ng-template #noRent>-</ng-template>
+        </span>
+      </p>
+    </div>
+    <div class="mobile-card-footer d-flex justify-content-end gap-3">
+      <button type="button" class="icon-btn" title="Edit" aria-label="Edit" (click)="onEditTenant(row)">
+        <i class="bi bi-pencil-square"></i>
+      </button>
+      <button type="button" class="icon-btn" title="Security deposit" aria-label="Security deposit" (click)="onSecurityDeposit(row)">
+        <i class="bi bi-safe"></i>
+      </button>
+      <button *ngIf="canMoveOutTenant(row)" type="button" class="icon-btn" title="Move out" aria-label="Move out" (click)="onMoveOut(row)">
+        <i class="bi bi-box-arrow-right text-danger"></i>
+      </button>
+      <button type="button" class="icon-btn" title="Message" aria-label="Message" (click)="onMessageTenant(row)">
+        <i class="bi bi-chat-left"></i>
+      </button>
+    </div>
+  </div>
+</ng-template>

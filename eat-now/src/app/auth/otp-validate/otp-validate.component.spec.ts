@@ -267,22 +267,30 @@ describe('OtpValidateComponent', () => {
 
   // ─── countDown / startTimer ───────────────────────────────────────────────────
 
-  it('countDown should decrement seconds each second', fakeAsync(() => {
-    fixture.detectChanges();
+  // ngOnInit starts two timers (countDown and startTimer) that both decrement `seconds`;
+  // stop both so each one can be observed on its own.
+  function stopAllTimers(): void {
     component.clearTimer();
+    clearInterval(component.interval);
+  }
+
+  it('countDown should restart from 60 and decrement seconds each second', fakeAsync(() => {
+    fixture.detectChanges();
+    stopAllTimers();
     component.seconds = 5;
     component.countDown();
     tick(1000);
-    expect(component.seconds).toBe(4);
+    expect(component.seconds).toBe(59);
+    expect(component.formattedTime).toBe('00:59');
     component.clearTimer();
     discardPeriodicTasks();
   }));
 
   it('countDown should set show to true when seconds reach 0', fakeAsync(() => {
     fixture.detectChanges();
-    component.clearTimer();
-    component.seconds = 1;
+    stopAllTimers();
     component.countDown();
+    component.seconds = 0;
     tick(1000);
     expect(component.show).toBeTrue();
     discardPeriodicTasks();
@@ -344,6 +352,7 @@ describe('OtpValidateComponent', () => {
 
   it('clearTimer should stop the countdown interval', fakeAsync(() => {
     fixture.detectChanges();
+    clearInterval(component.interval); // the separate startTimer() interval
     component.seconds = 5;
     component.clearTimer();
     tick(3000);

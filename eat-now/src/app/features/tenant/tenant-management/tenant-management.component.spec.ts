@@ -1,3 +1,4 @@
+import { LoginService } from '../../../auth/login.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TenantManagementComponent } from './tenant-management.component';
 import { TenantService } from '../../../shared/services/tenant.service';
@@ -31,7 +32,8 @@ describe('TenantManagementComponent', () => {
         { provide: TenantService, useValue: tenantServiceSpy },
         { provide: MatDialog, useValue: dialogSpy },
         { provide: ConfirmService, useValue: confirmSpy },
-        { provide: MatSnackBar, useValue: snackBarSpy }
+        { provide: MatSnackBar, useValue: snackBarSpy },
+        { provide: LoginService, useValue: { hasPermission: () => true } }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

@@ -109,6 +109,14 @@
                         <span class="f-14-m text-white">Search</span>
                     </button>
 
+                    <button *ngIf="searchLooksLikeCode" type="button"
+                        class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2"
+                        [disabled]="openingByCode" (click)="onOpenByCode()" title="Open the template with this exact code">
+                        <span *ngIf="openingByCode" class="spinner-border spinner-border-sm" role="status"></span>
+                        <i *ngIf="!openingByCode" class="bi bi-box-arrow-up-right"></i>
+                        <span class="btn-text f-14-m">Open by code</span>
+                    </button>
+
                     <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn">
                         <i class="bi bi-funnel"></i>
                         <span class="btn-text f-14-m">Filter</span>

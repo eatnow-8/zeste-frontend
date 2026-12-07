@@ -52,22 +52,27 @@
                                 <span class="f-14-b">WhatsApp Add-on Pack</span>
                                 <span class="f-12-r-07 text-muted d-block">Extra WhatsApp notification message pack</span>
                             </mat-radio-button>
+                            <mat-radio-button value="SMS_ADDON" color="primary">
+                                <span class="f-14-b">SMS Add-on Pack</span>
+                                <span class="f-12-r-07 text-muted d-block">Extra SMS message pack</span>
+                            </mat-radio-button>
                         </mat-radio-group>
                     </mat-card-content>
                 </mat-card>
 
                 <!-- WHATSAPP ADD-ON CONFIGURATION -->
-                <mat-card class="case-card mb-4 addon-config-card" *ngIf="form.get('packageCategory')?.value === 'WHATSAPP_ADDON'">
+                <mat-card class="case-card mb-4 addon-config-card" *ngIf="isAddon">
                     <div class="tenant-card-header p-3 border-bottom">
                         <h2 class="tenant-card-title f-16-b">
-                            <i class="bi bi-whatsapp me-2 text-success"></i> WhatsApp Add-on Pack Configuration
+                            <i class="bi me-2 text-success" [ngClass]="form.get('packageCategory')?.value === 'SMS_ADDON' ? 'bi-chat-text' : 'bi-whatsapp'"></i>
+                            {{ form.get('packageCategory')?.value === 'SMS_ADDON' ? 'SMS' : 'WhatsApp' }} Add-on Pack Configuration
                         </h2>
                     </div>
                     <mat-card-content class="p-4">
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group mb-4">
-                                    <label class="field-label-outside">Add-on WhatsApp Message Count <span class="required">*</span></label>
+                                    <label class="field-label-outside">Message Count <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="w-100">
                                         <input matInput type="number" min="1" formControlName="addOnMessageCount" placeholder="1000" />
                                         <span matSuffix class="me-2 text-muted">Msgs</span>
@@ -77,7 +82,7 @@
                                     </mat-form-field>
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group mb-4">
                                     <label class="field-label-outside">Add-on Price <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="w-100">
@@ -86,6 +91,16 @@
                                         <mat-error *ngIf="form.get('addOnPrice')?.hasError('min')">
                                             Cannot be negative
                                         </mat-error>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-4">
+                                    <label class="field-label-outside">Validity</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <input matInput type="number" min="1" formControlName="addOnValidityMonths" placeholder="12" />
+                                        <span matSuffix class="me-2 text-muted">months</span>
+                                        <mat-hint>Empty = backend default (12)</mat-hint>
                                     </mat-form-field>
                                 </div>
                             </div>
@@ -114,7 +129,7 @@
                             </mat-form-field>
                         </div>
 
-                        <div class="row" *ngIf="form.get('packageCategory')?.value !== 'WHATSAPP_ADDON'">
+                        <div class="row" *ngIf="!isAddon">
                             <div class="col-md-6">
                                 <div class="form-group mb-4">
                                     <label class="field-label-outside">Package Type <span
@@ -143,16 +158,6 @@
                             </div>
                         </div>
 
-                        <div class="form-group mb-4" *ngIf="form.get('packageCategory')?.value !== 'WHATSAPP_ADDON' && form.get('packageType')?.value === 'trial'">
-                            <label class="field-label-outside">Trial Period (days)</label>
-                            <mat-form-field appearance="outline" class="w-100">
-                                <input matInput type="number" min="1" formControlName="trialDays" placeholder="30" />
-                                <mat-error *ngIf="form.get('trialDays')?.hasError('min')">
-                                    Min 1 day required
-                                </mat-error>
-                            </mat-form-field>
-                        </div>
-
                         <div class="form-group mb-0">
                             <label class="field-label-outside">Description</label>
                             <mat-form-field appearance="outline" class="w-100">
@@ -166,21 +171,58 @@
                     </mat-card-content>
                 </mat-card>
 
-                <!-- BED CAPACITY & PER-BED PRICING (Subscription Plan Only) -->
-                <mat-card class="case-card mb-4 bed-pricing-card" *ngIf="form.get('packageCategory')?.value !== 'WHATSAPP_ADDON'">
+                <!-- PLAN LIMITS & ALLOWANCES (Subscription Plan Only). Empty = unlimited (null). -->
+                <mat-card class="case-card mb-4 bed-pricing-card" *ngIf="!isAddon">
                     <div class="tenant-card-header p-3 border-bottom">
                         <h2 class="tenant-card-title f-16-b">
-                            <i class="bi bi-door-open me-2"></i> Bed Capacity & Per-Bed Model
+                            <i class="bi bi-door-open me-2"></i> Limits &amp; Monthly Allowances
                         </h2>
+                        <p class="f-12-r-07 text-muted mb-0">Leave a field empty for unlimited.</p>
                     </div>
                     <mat-card-content class="p-4">
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group mb-4">
-                                    <label class="field-label-outside">Max Bed Capacity Limit</label>
+                                    <label class="field-label-outside">Max Beds</label>
                                     <mat-form-field appearance="outline" class="w-100">
-                                        <input matInput type="number" min="1" formControlName="maxBeds" placeholder="100" />
+                                        <input matInput type="number" min="1" formControlName="maxBeds" placeholder="Unlimited" />
                                         <span matSuffix class="me-2 text-muted">Beds</span>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-4">
+                                    <label class="field-label-outside">Max Branches</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <input matInput type="number" min="1" formControlName="maxBranches" placeholder="Unlimited" />
+                                        <span matSuffix class="me-2 text-muted">Branches</span>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-4">
+                                    <label class="field-label-outside">Storage Limit</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <input matInput type="number" min="0" formControlName="storageLimitMb" placeholder="Unlimited" />
+                                        <span matSuffix class="me-2 text-muted">MB</span>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-4">
+                                    <label class="field-label-outside">Emails Per Month</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <input matInput type="number" min="0" formControlName="emailsPerMonth" placeholder="Unlimited" />
+                                        <span matSuffix class="me-2 text-muted">/mo</span>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-4">
+                                    <label class="field-label-outside">SMS Per Bed</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <input matInput type="number" min="0" formControlName="smsPerBedPerMonth" placeholder="Unlimited" />
+                                        <span matSuffix class="me-2 text-muted">msgs/mo</span>
                                     </mat-form-field>
                                 </div>
                             </div>
@@ -188,26 +230,37 @@
                                 <div class="form-group mb-4">
                                     <label class="field-label-outside">WhatsApp Msgs Per Bed</label>
                                     <mat-form-field appearance="outline" class="w-100">
-                                        <input matInput type="number" min="0" formControlName="whatsappQuotaPerBed" placeholder="20" />
+                                        <input matInput type="number" min="0" formControlName="whatsappQuotaPerBed" placeholder="0 = WhatsApp off" />
                                         <span matSuffix class="me-2 text-muted">msgs/mo</span>
                                     </mat-form-field>
                                 </div>
                             </div>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+
+                <!-- PRICING (Paid Subscription Plan Only) -->
+                <mat-card class="case-card mb-4 pricing-card" *ngIf="!isAddon && form.get('planType')?.value === 'paid'">
+                    <div class="tenant-card-header p-3 border-bottom">
+                        <h2 class="tenant-card-title f-16-b">
+                            <i class="bi bi-currency-rupee me-2"></i> Pricing
+                        </h2>
+                    </div>
+                    <mat-card-content class="p-4">
+                        <mat-radio-group class="d-flex flex-wrap gap-4 mb-4" formControlName="pricingMode">
+                            <mat-radio-button value="per_bed" color="primary">
+                                <span class="f-14-b">Per-bed pricing</span>
+                                <span class="f-12-r-07 text-muted d-block">Price per bed per month, by billing term</span>
+                            </mat-radio-button>
+                            <mat-radio-button value="flat" color="primary">
+                                <span class="f-14-b">Flat monthly price</span>
+                                <span class="f-12-r-07 text-muted d-block">One fixed price per month, whatever the bed count</span>
+                            </mat-radio-button>
+                        </mat-radio-group>
+
+                        <div class="row" *ngIf="form.get('pricingMode')?.value !== 'flat'">
                             <div class="col-md-4">
                                 <div class="form-group mb-4">
-                                    <label class="field-label-outside">Min Monthly Billing Rule</label>
-                                    <mat-form-field appearance="outline" class="w-100">
-                                        <span matPrefix class="ms-2 me-1">₹</span>
-                                        <input matInput type="number" min="0" formControlName="minMonthlyBilling" placeholder="999" />
-                                        <span matSuffix class="me-2 text-muted">/mo</span>
-                                    </mat-form-field>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row" *ngIf="form.get('planType')?.value === 'paid'">
-                            <div class="col-md-4">
-                                <div class="form-group mb-0">
                                     <label class="field-label-outside">Per-Bed Price (Monthly)</label>
                                     <mat-form-field appearance="outline" class="w-100">
                                         <span matPrefix class="ms-2 me-1">₹</span>
@@ -217,7 +270,7 @@
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <div class="form-group mb-0">
+                                <div class="form-group mb-4">
                                     <label class="field-label-outside">Per-Bed Price (6 Months)</label>
                                     <mat-form-field appearance="outline" class="w-100">
                                         <span matPrefix class="ms-2 me-1">₹</span>
@@ -227,7 +280,7 @@
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <div class="form-group mb-0">
+                                <div class="form-group mb-4">
                                     <label class="field-label-outside">Per-Bed Price (1 Year)</label>
                                     <mat-form-field appearance="outline" class="w-100">
                                         <span matPrefix class="ms-2 me-1">₹</span>
@@ -237,50 +290,27 @@
                                 </div>
                             </div>
                         </div>
-                    </mat-card-content>
-                </mat-card>
 
-                <!-- FIXED PRICING CONFIGURATION (Subscription Plan Only) -->
-                <mat-card class="case-card mb-4 pricing-card" *ngIf="form.get('packageCategory')?.value !== 'WHATSAPP_ADDON' && form.get('planType')?.value === 'paid'">
-                    <div class="tenant-card-header p-3 border-bottom">
-                        <h2 class="tenant-card-title f-16-b">
-                            <i class="bi bi-currency-rupee me-2"></i> Fixed Package Pricing (Optional)
-                        </h2>
-                    </div>
-                    <mat-card-content class="p-4">
                         <div class="row">
+                            <ng-container *ngIf="form.get('pricingMode')?.value === 'flat'">
                             <div class="col-md-4">
                                 <div class="form-group mb-4">
-                                    <label class="field-label-outside">Monthly Price</label>
+                                    <label class="field-label-outside">Flat Monthly Price</label>
                                     <mat-form-field appearance="outline" class="w-100">
                                         <span matPrefix class="ms-2 me-1">₹</span>
-                                        <input matInput type="number" min="0" formControlName="monthlyPrice"
-                                            placeholder="0" />
+                                        <input matInput type="number" min="0" formControlName="monthlyPrice" placeholder="0" />
                                         <span matSuffix class="me-2 text-muted">/mo</span>
-                                        <mat-error *ngIf="form.get('monthlyPrice')?.hasError('min')">
-                                            Cannot be negative
-                                        </mat-error>
                                     </mat-form-field>
                                 </div>
                             </div>
+                            </ng-container>
                             <div class="col-md-4">
                                 <div class="form-group mb-4">
-                                    <label class="field-label-outside">Annual Price</label>
+                                    <label class="field-label-outside">Minimum Monthly Billing</label>
                                     <mat-form-field appearance="outline" class="w-100">
                                         <span matPrefix class="ms-2 me-1">₹</span>
-                                        <input matInput type="number" min="0" formControlName="annualPrice"
-                                            placeholder="0" />
-                                        <span matSuffix class="me-2 text-muted">/yr</span>
-                                    </mat-form-field>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group mb-4">
-                                    <label class="field-label-outside">Lifetime Price</label>
-                                    <mat-form-field appearance="outline" class="w-100">
-                                        <span matPrefix class="ms-2 me-1">₹</span>
-                                        <input matInput type="number" min="0" formControlName="lifetimePrice"
-                                            placeholder="0" />
+                                        <input matInput type="number" min="0" formControlName="minMonthlyBilling" placeholder="None" />
+                                        <span matSuffix class="me-2 text-muted">/mo</span>
                                     </mat-form-field>
                                 </div>
                             </div>
@@ -289,10 +319,11 @@
                 </mat-card>
 
                 <!-- MODULES (Subscription Plan Only) -->
-                <mat-card class="case-card mb-4 modules-card" *ngIf="form.get('packageCategory')?.value !== 'WHATSAPP_ADDON'">
+                <mat-card class="case-card mb-4 modules-card" *ngIf="!isAddon">
                     <div class="tenant-card-header d-flex justify-content-between align-items-center p-3 border-bottom">
                         <h2 class="tenant-card-title f-16-b">
-                            <i class="bi bi-cpu me-2"></i> Modules Included
+                            <i class="bi bi-cpu me-2"></i> Extra Modules Included
+                            <span class="f-12-r-07 text-muted d-block">Core hostel features are included in every plan.</span>
                         </h2>
                         <div class="section-actions">
                             <button mat-button type="button" class="btn-text" (click)="toggleAllModules(true)">
@@ -324,7 +355,7 @@
 
             <div class="col-lg-4">
                 <!-- PLAN TYPE SELECTION -->
-                <mat-card class="case-card mb-4 sticky-top-offset">
+                <mat-card class="case-card mb-4 sticky-top-offset" *ngIf="!isAddon">
                     <div class="tenant-card-header p-3 border-bottom">
                         <h2 class="tenant-card-title f-16-b">
                             <i class="bi bi-layers me-2"></i> Plan Type
@@ -381,6 +412,16 @@
                                     <div class="f-11-r-07">Highlights package in plans list</div>
                                 </div>
                                 <mat-checkbox formControlName="recommended" color="primary"></mat-checkbox>
+                            </div>
+                        </div>
+
+                        <div class="setting-item mb-4" *ngIf="!isAddon && form.get('planType')?.value === 'free'">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="setting-info">
+                                    <div class="f-14-b">Default Free Plan</div>
+                                    <div class="f-11-r-07">The plan every owner gets by default (keep exactly one)</div>
+                                </div>
+                                <mat-checkbox formControlName="isDefault" color="primary"></mat-checkbox>
                             </div>
                         </div>
 

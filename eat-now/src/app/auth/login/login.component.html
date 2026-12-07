@@ -118,19 +118,17 @@
       <ng-container *ngIf="currentMode === 'forgot'">
         <div class="form-head">
           <h2 class="form-title">Forgot Password?</h2>
-          <p class="form-subtitle">Enter your email and we'll send you a temporary password.</p>
+          <p class="form-subtitle">Enter your username and we'll email you a temporary password.</p>
         </div>
 
         <form [formGroup]="forgotForm" (ngSubmit)="onForgotSubmit()" novalidate>
           <div class="field-wrap">
-            <label class="field-lbl">Email Address</label>
-            <input type="email" formControlName="email" placeholder="email@example.com" class="field-input"
-              [class.input-error]="forgotF['email'].touched && forgotF['email'].invalid" />
-            <span class="err-msg" *ngIf="forgotF['email'].touched && forgotF['email'].hasError('required')">
-              Email is required
-            </span>
-            <span class="err-msg" *ngIf="forgotF['email'].touched && forgotF['email'].hasError('email')">
-              Please enter a valid email
+            <label class="field-lbl">Username</label>
+            <input type="text" formControlName="username" placeholder="Usually your email address" class="field-input"
+              autocomplete="username"
+              [class.input-error]="forgotF['username'].touched && forgotF['username'].invalid" />
+            <span class="err-msg" *ngIf="forgotF['username'].touched && forgotF['username'].invalid">
+              Username is required
             </span>
           </div>
 
@@ -173,6 +171,18 @@
                 <i class="bi" [ngClass]="hideNew ? 'bi-eye-slash' : 'bi-eye'"></i>
               </button>
             </div>
+            <span class="err-msg" *ngIf="resetF['newPassword'].touched && resetF['newPassword'].invalid">
+              10 to 72 characters, with at least one letter and one digit
+            </span>
+          </div>
+
+          <div class="field-wrap">
+            <label class="field-lbl">Confirm New Password</label>
+            <input [type]="hideNew ? 'password' : 'text'" formControlName="confirmPassword" placeholder="••••••••"
+              class="field-input" autocomplete="new-password" />
+            <span class="err-msg" *ngIf="resetF['confirmPassword'].touched && resetForm.hasError('mismatch')">
+              Passwords do not match
+            </span>
           </div>
 
           <button type="submit" class="btn-primary-full" [disabled]="resetForm.invalid || isLoading">

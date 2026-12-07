@@ -23,7 +23,8 @@ describe('ClientOnboardingDetailComponent', () => {
     onboardingServiceSpy.inquiryOnboarding.and.returnValue(of({
       success: true,
       data: mockOnboardingData as any,
-      message: ''
+      message: '',
+      status: 200
     }));
 
     await TestBed.configureTestingModule({
@@ -31,7 +32,7 @@ describe('ClientOnboardingDetailComponent', () => {
       providers: [
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => 'o1' } } }
+          useValue: { snapshot: { paramMap: { get: () => 'o1' }, queryParamMap: { get: () => null } } }
         },
         { provide: Router, useValue: routerSpy },
         { provide: ClientOnboardingService, useValue: onboardingServiceSpy },
@@ -96,7 +97,7 @@ describe('ClientOnboardingDetailComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ClientOnboardingDetailComponent, NoopAnimationsModule],
       providers: [
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } } } },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null }, queryParamMap: { get: () => null } } } },
         { provide: Router, useValue: routerSpy2 },
         { provide: ClientOnboardingService, useValue: svcSpy2 },
         { provide: MatSnackBar, useValue: snackBarSpy2 }

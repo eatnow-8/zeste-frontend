@@ -1,9 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { InventoryUnitsPopupComponent } from '../inventory-units-popup/inventory-units-popup.component';
-import { ConfirmService } from '../../../shared/services/confirm.service';
 import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+import { INVENTORY_UOMS } from '../services/inventory-management.service';
 
 export type UnitStatusFilter = 'All' | 'Active' | 'Inactive';
 
@@ -35,7 +33,7 @@ export class InventoryUnitsComponent implements OnInit {
   private allUnits: InventoryUnit[] = [];
   public filteredUnits: InventoryUnit[] = [];
   public pagedUnits: InventoryUnit[] = [];
-  public displayedColumns: string[] = ['name', 'shortName', 'description', 'status', 'actions'];
+  public displayedColumns: string[] = ['name', 'shortName', 'description', 'status'];
 
   public tableColumns: TableColumn[] = [
     { key: 'name', header: 'Full Name', type: 'text', truncate: true, cssClass: 'f-14-m' },
@@ -43,13 +41,10 @@ export class InventoryUnitsComponent implements OnInit {
     { key: 'description', header: 'Description', type: 'text', truncate: true, cssClass: 'f-14-r' },
     { key: 'statusLabel', header: 'Status', type: 'status',
       valueGetter: (row) => row.isActive ? 'Active' : 'Inactive',
-      statusClassMap: { 'Active': 'status-active', 'Inactive': 'status-inactive' } },
-    { key: 'actions', header: 'Action', type: 'actions' }
+      statusClassMap: { 'Active': 'status-active', 'Inactive': 'status-inactive' } }
   ];
 
   constructor(
-    private dialog: MatDialog,
-    private confirmService: ConfirmService,
     private cdr: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService
   ) { }
@@ -60,58 +55,15 @@ export class InventoryUnitsComponent implements OnInit {
       { label: 'Inventory', url: '/core/inventory/dashboard' },
       { label: 'Units', url: '/core/inventory/units' }
     ]);
-    // Seed sample unit data
-    this.allUnits = [
-      {
-        id: '1',
-        name: 'Kilograms',
-        shortName: 'kg',
-        description: 'Standard weight unit',
-        isActive: true
-      },
-      {
-        id: '2',
-        name: 'Grams',
-        shortName: 'g',
-        description: 'Smaller weight unit',
-        isActive: true
-      },
-      {
-        id: '3',
-        name: 'Pieces',
-        shortName: 'pcs',
-        description: 'Countable items',
-        isActive: true
-      },
-      {
-        id: '4',
-        name: 'Liters',
-        shortName: 'L',
-        description: 'Liquid volume',
-        isActive: true
-      },
-      {
-        id: '5',
-        name: 'Meters',
-        shortName: 'm',
-        description: 'Length measurement',
-        isActive: false
-      },
-      {
-        id: '6',
-        name: 'Boxes',
-        shortName: 'box',
-        description: 'Box-based packaging',
-        isActive: true
-      },
-      {
-        id: '7',
-        name: 'Packs',
-        shortName: 'pack',
-        description: 'Packaged units',
-        isActive: false
-      }
-    ];
+    // Units are a fixed backend enum (inventorycore enums/UOM.java); there is no units API,
+    // so this screen is a read-only view of that list.
+    this.allUnits = INVENTORY_UOMS.map(u => ({
+      id: u.code,
+      name: u.name,
+      shortName: u.code,
+      description: u.description,
+      isActive: true
+    }));
 
     this.applyAllFilters();
   }
@@ -229,88 +181,5 @@ export class InventoryUnitsComponent implements OnInit {
     const start = (this.currentPage - 1) * this.pageSize;
     const end = start + this.pageSize;
     this.pagedUnits = this.filteredUnits.slice(start, end);
-  }
-
-  /* ------------------- Modal handling ------------------- */
-  onAddNewUnit(): void {
-    const isMobile = window.innerWidth < 768;
-    const width = isMobile ? '100vw' : '600px';
-
-    const dialogRef = this.dialog.open(InventoryUnitsPopupComponent, {
-      width: width,
-      maxWidth: '100vw',
-      height: '100vh',
-      position: { right: '0', top: '0' },
-      panelClass: 'custom-dialog-container',
-      hasBackdrop: true,
-      backdropClass: 'cdk-overlay-dark-backdrop',
-      disableClose: false,
-      autoFocus: false,
-      data: null // or { unit: null } depending on your popup TS
-    });
-
-    dialogRef.afterClosed().subscribe(
-      (newUnit: InventoryUnit | undefined) => {
-        if (newUnit) {
-          if (!newUnit.id) {
-            newUnit.id = this.generateId();
-          }
-          this.allUnits.push(newUnit);
-          this.applyAllFilters();
-          console.log('New Unit Created:', newUnit);
-          this.cdr.markForCheck();
-        }
-      }
-    );
-  }
-
-  onEditUnit(unit: InventoryUnit): void {
-    const isMobile = window.innerWidth < 768;
-    const width = isMobile ? '100vw' : '600px';
-
-    const dialogRef = this.dialog.open(InventoryUnitsPopupComponent, {
-      width: width,
-      maxWidth: '100vw',
-      height: '100vh',
-      position: { right: '0', top: '0' },
-      panelClass: 'custom-dialog-container',
-      hasBackdrop: true,
-      backdropClass: 'cdk-overlay-dark-backdrop',
-      disableClose: false,
-      autoFocus: false,
-      data: { unit: { ...unit } }
-    });
-
-    dialogRef.afterClosed().subscribe(
-      (updated: InventoryUnit | undefined) => {
-        if (updated) {
-          const idx = this.allUnits.findIndex(u => u.id === unit.id);
-          if (idx > -1) {
-            this.allUnits[idx] = { ...updated };
-            this.applyAllFilters();
-            this.cdr.markForCheck();
-          }
-        }
-      }
-    );
-  }
-
-  onDeleteUnit(unit: InventoryUnit): void {
-    this.confirmService.confirmDelete(unit.name).subscribe(confirmed => {
-      if (confirmed) {
-        this.allUnits = this.allUnits.filter(u => u.id !== unit.id);
-        this.applyAllFilters();
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
-  /** Simple ID generator based on existing numeric IDs */
-  private generateId(): string {
-    const numericIds = this.allUnits
-      .map(u => parseInt(u.id, 10))
-      .filter(n => !isNaN(n));
-    const next = numericIds.length ? Math.max(...numericIds) + 1 : 1;
-    return next.toString();
   }
 }

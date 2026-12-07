@@ -1,107 +1,80 @@
-<!-- payment-details-modal.component.html -->
 <div class="modal-slide-in">
   <div class="modal-header d-flex align-items-center justify-content-between">
-    <p class="f-18-m mb-0">
-      {{ data?.payment ? 'Edit' : 'Add' }} Payment Details
-    </p>
-    <button mat-icon-button type="button" (click)="onCancel()" class="text-muted">
+    <div>
+      <p class="f-18-m mb-0">Payment details</p>
+      <small class="text-muted" *ngIf="payment.receiptNumber">{{ payment.receiptNumber }}</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="onClose()" aria-label="Close">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
 
   <div class="modal-body">
-    <form #paymentForm="ngForm">
-      <div class="row g-3">
-        <!-- Reference Number -->
-        <div class="col-12 col-md-6">
-          <mat-label class="required">Reference Number</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
-            <input matInput [(ngModel)]="payment.referenceNumber" name="referenceNumber" #referenceNumber="ngModel" required
-              minlength="3" maxlength="100" placeholder="CASH-101" />
-            <mat-error *ngIf="referenceNumber.errors?.['required']">Reference number is required</mat-error>
-          </mat-form-field>
-        </div>
+    <div class="form-section-title f-14-m mb-3">Transaction</div>
+    <div class="row g-3 detail-grid">
+      <div class="col-12 col-md-6">
+        <span class="detail-label f-12-r">Resident</span>
+        <span class="detail-value f-14-m">{{ payment.tenantName || 'Unknown' }}</span>
+      </div>
+      <div class="col-12 col-md-6">
+        <span class="detail-label f-12-r">Amount</span>
+        <span class="detail-value f-14-m">{{ payment.amount | inr }}</span>
+      </div>
+      <div class="col-12 col-md-6">
+        <span class="detail-label f-12-r">Status</span>
+        <span class="detail-value f-14-m">{{ payment.status }}</span>
+      </div>
+      <div class="col-12 col-md-6">
+        <span class="detail-label f-12-r">Type / purpose</span>
+        <span class="detail-value f-14-m">{{ payment.type || 'PAYMENT' }} · {{ payment.purpose || 'RENT' }}</span>
+      </div>
+      <div class="col-12 col-md-6">
+        <span class="detail-label f-12-r">Mode / channel</span>
+        <span class="detail-value f-14-m">{{ payment.paymentMode || '-' }} · {{ payment.paymentChannel || '-' }}</span>
+      </div>
+      <div class="col-12 col-md-6">
+        <span class="detail-label f-12-r">Reference</span>
+        <span class="detail-value f-14-m">{{ payment.referenceNumber || payment.gatewayPaymentId || '-' }}</span>
+      </div>
+      <div class="col-12 col-md-6">
+        <span class="detail-label f-12-r">Date</span>
+        <span class="detail-value f-14-m">{{ payment.createdAt | date: 'MMM d, y, h:mm a' }}</span>
+      </div>
+      <div class="col-12 col-md-6" *ngIf="payment.settledAt">
+        <span class="detail-label f-12-r">Confirmed on</span>
+        <span class="detail-value f-14-m">{{ payment.settledAt | date: 'MMM d, y, h:mm a' }}</span>
+      </div>
+      <div class="col-12" *ngIf="payment.failureReason">
+        <span class="detail-label f-12-r">Failure reason</span>
+        <span class="detail-value f-14-m text-danger">{{ payment.failureReason }}</span>
+      </div>
+    </div>
 
-        <!-- Tenant ID -->
-        <div class="col-12 col-md-6">
-          <mat-label class="required">Tenant ID</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
-            <input matInput [(ngModel)]="payment.tenantId" name="tenantId" #tenantId="ngModel" required
-              minlength="1" maxlength="50" placeholder="TEN-001" />
-            <mat-error *ngIf="tenantId.errors?.['required']">Tenant ID is required</mat-error>
-          </mat-form-field>
+    <ng-container *ngIf="(payment.type || 'PAYMENT') === 'PAYMENT' && payment.status !== 'FAILED'">
+      <div class="form-section-title f-14-m mt-4 mb-3">Refunds</div>
+      <div class="row g-3 detail-grid">
+        <div class="col-6">
+          <span class="detail-label f-12-r">Refunded</span>
+          <span class="detail-value f-14-m">{{ refundedAmount | inr }}</span>
         </div>
-
-        <!-- Amount -->
-        <div class="col-12 col-md-6">
-          <mat-label class="required">Amount</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
-            <span matTextPrefix>₹&nbsp;</span>
-            <input matInput type="number" [(ngModel)]="payment.amount" name="amount" #amount="ngModel" required min="0"
-              placeholder="8000" />
-            <mat-error *ngIf="amount.errors?.['required']">Amount is required</mat-error>
-            <mat-error *ngIf="amount.errors?.['min']">Amount cannot be negative</mat-error>
-          </mat-form-field>
-        </div>
-
-        <!-- Payment Mode -->
-        <div class="col-12 col-md-6">
-          <mat-label class="required">Payment Mode</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
-            <mat-select [(ngModel)]="payment.paymentMode" name="paymentMode" #paymentMode="ngModel" required>
-              <mat-option value="OFFLINE">Offline</mat-option>
-              <mat-option value="ONLINE">Online</mat-option>
-            </mat-select>
-            <mat-error *ngIf="paymentMode.errors?.['required']">Payment mode is required</mat-error>
-          </mat-form-field>
-        </div>
-
-        <!-- Payment Date (createdAt) -->
-        <div class="col-12 col-md-6">
-          <mat-label class="required">Payment Date</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
-            <input matInput [matDatepicker]="createdDatePicker" [(ngModel)]="payment.createdAt" name="createdAt" required />
-            <mat-datepicker-toggle matIconSuffix [for]="createdDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #createdDatePicker></mat-datepicker>
-          </mat-form-field>
-        </div>
-
-        <!-- Status -->
-        <div class="col-12 col-md-6">
-          <mat-label>Status</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
-            <mat-select [(ngModel)]="payment.status" name="status">
-              <mat-option value="PENDING">Pending</mat-option>
-              <mat-option value="SUCCESS">Success</mat-option>
-              <mat-option value="FAILED">Failed</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-
-        <!-- Payment Channel -->
-        <div class="col-12 col-md-6">
-          <mat-label>Payment Channel</mat-label>
-          <mat-form-field appearance="outline" class="w-100 mt-1">
-            <mat-select [(ngModel)]="payment.paymentChannel" name="paymentChannel" placeholder="Select channel">
-              <mat-option value="CASH">Cash</mat-option>
-              <mat-option value="UPI">UPI</mat-option>
-              <mat-option value="BANK_TRANSFER">Bank Transfer</mat-option>
-              <mat-option value="CARD">Card</mat-option>
-            </mat-select>
-          </mat-form-field>
+        <div class="col-6">
+          <span class="detail-label f-12-r">Still refundable</span>
+          <span class="detail-value f-14-m">{{ refundableAmount | inr }}</span>
         </div>
       </div>
-    </form>
+    </ng-container>
   </div>
 
-  <div class="modal-footer d-flex justify-content-end gap-3">
-    <button type="button" class="btn-cancel" (click)="onCancel()">
-      <i class="bi bi-x-lg"></i>
-      Cancel
+  <div class="modal-footer d-flex justify-content-end gap-3 flex-wrap">
+    <button type="button" class="btn-cancel" (click)="onClose()">
+      <i class="bi bi-x-lg"></i> Close
     </button>
-    <button type="button" class="btn btn-primary btn-sm" (click)="onSave()" [disabled]="!paymentForm.valid">
-      <i class="bi bi-check2 me-1"></i>
-      {{ data?.payment ? 'Update' : 'Create' }} Payment
+    <button *ngIf="canDownload" type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2"
+      (click)="onDownloadReceipt()">
+      <i class="bi bi-file-earmark-pdf"></i> Download receipt
+    </button>
+    <button *ngIf="canRefund" type="button" class="btn-save" (click)="onRefund()">
+      <i class="bi bi-arrow-counterclockwise"></i> Refund
     </button>
   </div>
 </div>

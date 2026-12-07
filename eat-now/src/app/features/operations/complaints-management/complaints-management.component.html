@@ -11,13 +11,7 @@
           {{ complaintStats.open }} open &middot; {{ complaintStats.inProgress }} in progress &middot; {{ complaintStats.resolvedTotal }} resolved &middot; {{ complaintStats.avgResolutionHours }}h avg resolution
         </p>
       </div>
-      <div class="heading-actions">
-        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
-          (click)="onAddNewComplaint()">
-          <i class="bi bi-plus-circle"></i>
-          <span class="btn-text-primary f-14-m">Report Complaint</span>
-        </button>
-      </div>
+      <!-- No "Report Complaint" here: zestecore only lets residents create complaints (tenant portal). -->
     </mat-card-content>
   </mat-card>
 
@@ -139,7 +133,7 @@
       [searchText]="searchText"
       mobileTitleKey="complaintNumber"
       mobileStatusKey="status"
-      [mobileStatusClassMap]="{ 'OPEN': 'status-open', 'IN_PROGRESS': 'status-progress', 'CLOSED': 'status-closed', 'ON_HOLD': 'status-hold' }"
+      [mobileStatusClassMap]="{ 'OPEN': 'status-open', 'IN_PROGRESS': 'status-progress', 'RESOLVED': 'status-closed', 'CLOSED': 'status-closed', 'REJECTED': 'status-hold' }"
       ariaLabel="Complaints"
       noDataTitle="No complaint records found."
       noDataSubtitle="Awaiting your first service request."
@@ -163,8 +157,14 @@
         <button class="tab-btn" [class.active]="selectedCaseFilter === 'IN_PROGRESS'" (click)="onSelectCasesChange('IN_PROGRESS')">
           In progress <span class="tab-count tab-count-blue">{{ complaintStats.inProgress }}</span>
         </button>
+        <button class="tab-btn" [class.active]="selectedCaseFilter === 'RESOLVED'" (click)="onSelectCasesChange('RESOLVED')">
+          Resolved <span class="tab-count">{{ complaintStats.resolvedTotal }}</span>
+        </button>
         <button class="tab-btn" [class.active]="selectedCaseFilter === 'CLOSED'" (click)="onSelectCasesChange('CLOSED')">
-          Resolved
+          Closed
+        </button>
+        <button class="tab-btn" [class.active]="selectedCaseFilter === 'REJECTED'" (click)="onSelectCasesChange('REJECTED')">
+          Rejected
         </button>
       </div>
 

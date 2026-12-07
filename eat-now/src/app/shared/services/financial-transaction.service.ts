@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../common-library/services/api.service';
 import { APIPath } from '../../common-library/api-enum';
-import { ApiResponse } from '../../common-library/models/api-response.model';
 import {
     FinancialTransaction,
     FinancialTransactionListResponse,
@@ -35,34 +34,29 @@ export class FinancialTransactionService {
         return this.apiService.doPost<FinancialTransactionResponse>(APIPath.FINANCIAL_TX_UPDATE, payload);
     }
 
-    delete(id: string): Observable<ApiResponse<void>> {
-        const payload = { requestObject: { id } };
-        return this.apiService.doPost<ApiResponse<void>>(APIPath.FINANCIAL_TX_DELETE, payload);
-    }
+    // No delete: zestecore has no /financial-transactions/delete endpoint (ledger entries are immutable).
 
     getAll(
         page: number,
         size: number,
-        preference: TransactionPreference = 'YOURS',
-        searchText?: string
+        preference: TransactionPreference = 'YOURS'
     ): Observable<FinancialTransactionListResponse> {
+        // /all only reads page/size; text search goes through search() with field filters.
         const requestObject: TransactionGetAllRequest = { page, size };
-        if (searchText?.trim()) {
-            requestObject.searchText = searchText.trim();
-        }
         const payload = { requestObject, preference };
         return this.apiService.doPost<FinancialTransactionListResponse>(APIPath.FINANCIAL_TX_GET_ALL, payload);
     }
 
-    search(request: TransactionSearchRequest): Observable<FinancialTransactionListResponse> {
-        const payload = { requestObject: request };
+    search(request: TransactionSearchRequest, preference: TransactionPreference = 'YOURS'): Observable<FinancialTransactionListResponse> {
+        const payload = { requestObject: request, preference };
         return this.apiService.doPost<FinancialTransactionListResponse>(APIPath.FINANCIAL_TX_SEARCH, payload);
     }
 
     searchExpenses(page: number, size: number, searchText?: string): Observable<FinancialTransactionListResponse> {
         const requestObject: TransactionSearchRequest = { transactionType: 'EXPENSE', page, size };
         if (searchText?.trim()) {
-            requestObject.searchText = searchText.trim();
+            // Literal match on the narration (the backend has no free-text search here).
+            requestObject.narration = searchText.trim();
         }
         return this.search(requestObject);
     }

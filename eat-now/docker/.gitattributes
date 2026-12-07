@@ -1,0 +1,2 @@
+# Shell hooks and nginx templates run inside Linux containers: always LF.
+* text eol=lf

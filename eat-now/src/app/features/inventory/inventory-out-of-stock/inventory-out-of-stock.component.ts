@@ -33,7 +33,8 @@ export interface OutOfStockAlert {
   _poCreated?: boolean;
 }
 
-export type OOSStatusFilter = 'All' | 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
+// Mirrors inventorycore enums/OutOfStockStatus.java.
+export type OOSStatusFilter = 'All' | 'ALERT' | 'PO_CREATED' | 'IN_PROGRESS' | 'RESOLVED' | 'REJECTED';
 
 @Component({
   selector: 'app-inventory-out-of-stock',
@@ -203,8 +204,8 @@ export class InventoryOutOfStockComponent implements OnInit {
     alert._isCreatingPO = true;
     this.cdr.markForCheck();
 
+    // No amount: the bill is entered when the order is received (PoReceiving requires amount > 0 then).
     const payload = {
-      amount: 0,
       narration: `Auto-generated PO from Out of Stock Alert for ${alert.itemName || alert.itemId}`,
       items: [{
         itemId: alert.itemId,
@@ -244,9 +245,11 @@ export class InventoryOutOfStockComponent implements OnInit {
         {
           key: 'status', label: 'Status', type: 'select', icon: 'bi-check-circle',
           options: [
-            { value: 'OPEN', label: 'Open' },
+            { value: 'ALERT', label: 'Alert' },
+            { value: 'PO_CREATED', label: 'PO Created' },
             { value: 'IN_PROGRESS', label: 'In Progress' },
-            { value: 'RESOLVED', label: 'Resolved' }
+            { value: 'RESOLVED', label: 'Resolved' },
+            { value: 'REJECTED', label: 'Rejected' }
           ]
         }
       ],
@@ -275,7 +278,7 @@ export class InventoryOutOfStockComponent implements OnInit {
   trackByAlertId(_: number, a: OutOfStockAlert): string { return a.id; }
 
   getStatusClass(status: string): string {
-    if (status === 'OPEN') return 'status-maintenance';
+    if (status === 'ALERT' || status === 'REJECTED') return 'status-maintenance';
     if (status === 'IN_PROGRESS') return 'status-occupied';
     if (status === 'RESOLVED') return 'status-available';
     return 'status-occupied';

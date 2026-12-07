@@ -1,0 +1,142 @@
+<div class="modal-slide-in">
+  <!-- Header -->
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">{{ title }}</p>
+      <small class="text-muted">{{ subtitle }}</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="onCancel()" aria-label="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="modal-body">
+    <!-- ASSIGN -->
+    <form *ngIf="data.mode === 'assign'" [formGroup]="assignForm" class="row g-3" (ngSubmit)="onSubmit()">
+      <div class="col-12">
+        <label class="field-label required">Hostel</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-select formControlName="clientId" placeholder="Select hostel">
+            <mat-option *ngIf="data.subscription" [value]="data.subscription.clientId">
+              {{ data.hostelName || data.subscription.clientId }}
+            </mat-option>
+            <ng-container *ngIf="!data.subscription">
+              <mat-option *ngFor="let h of data.hostels; trackBy: trackByHostel" [value]="h.clientId">
+                {{ h.hostelName }}<span *ngIf="h.city" class="text-muted"> · {{ h.city }}</span>
+              </mat-option>
+            </ng-container>
+          </mat-select>
+          <mat-error *ngIf="assignForm.controls.clientId.hasError('required')">Select a hostel.</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col-12">
+        <label class="field-label required">Plan</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-select formControlName="packageId" placeholder="Select plan">
+            <mat-option *ngFor="let p of data.plans; trackBy: trackByPlan" [value]="p.id">{{ p.name }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="assignForm.controls.packageId.hasError('required')">Select a plan.</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-6">
+        <label class="field-label required">Billing cycle</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-select formControlName="billingCycle">
+            <mat-option *ngFor="let c of billingCycles; trackBy: trackByValue" [value]="c.value">{{ c.label }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-6">
+        <label class="field-label">Start date</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="date" formControlName="billingStartDate">
+          <mat-hint>Leave empty to start today.</mat-hint>
+        </mat-form-field>
+      </div>
+    </form>
+
+    <!-- EXTEND -->
+    <form *ngIf="data.mode === 'extend'" [formGroup]="extendForm" class="row g-3" (ngSubmit)="onSubmit()">
+      <div class="col-12" *ngIf="data.subscription?.billingEndDate">
+        <p class="f-13-r text-secondary mb-0">
+          Current end date: <strong>{{ data.subscription?.billingEndDate | date: 'd MMM y' }}</strong>
+          <span *ngIf="data.subscription?.graceUntil"> · grace until {{ data.subscription?.graceUntil | date: 'd MMM y' }}</span>
+        </p>
+      </div>
+
+      <div class="col-12">
+        <mat-radio-group formControlName="by" class="d-flex gap-4" aria-label="Extend by">
+          <mat-radio-button value="days">By number of days</mat-radio-button>
+          <mat-radio-button value="endDate">To an end date</mat-radio-button>
+        </mat-radio-group>
+      </div>
+
+      <div class="col-md-6" *ngIf="extendForm.controls.by.value === 'days'">
+        <label class="field-label required">Days</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="number" min="1" max="3650" step="1" formControlName="days">
+          <mat-error *ngIf="extendForm.controls.days.invalid">Enter 1 to 3650 days.</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-6" *ngIf="extendForm.controls.by.value === 'endDate'">
+        <label class="field-label required">New end date</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="date" [min]="today" formControlName="endDate">
+        </mat-form-field>
+      </div>
+
+      <div class="col-12">
+        <label class="field-label required">Reason</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <textarea matInput rows="3" maxlength="500" formControlName="reason"
+            placeholder="e.g. Goodwill extension, payment delayed by bank"></textarea>
+          <mat-hint align="end">{{ extendForm.controls.reason.value.length }}/500</mat-hint>
+          <mat-error *ngIf="extendForm.controls.reason.hasError('required')">A reason is required.</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="col-12" *ngIf="extendForm.hasError('target') && extendForm.touched">
+        <small class="text-danger">Enter the number of days or a new end date.</small>
+      </div>
+    </form>
+
+    <!-- CANCEL -->
+    <form *ngIf="data.mode === 'cancel'" [formGroup]="cancelForm" class="row g-3" (ngSubmit)="onSubmit()">
+      <div class="col-12">
+        <mat-checkbox formControlName="atPeriodEnd">Cancel at the end of the current term</mat-checkbox>
+        <p class="f-12-r text-muted mb-0 mt-1">
+          {{ cancelForm.controls.atPeriodEnd.value
+            ? 'Paid features stay on until ' + ((data.subscription?.billingEndDate | date: 'd MMM y') || 'the end of the term') + '.'
+            : 'The plan ends now and the hostel moves to the Free plan. No data is deleted.' }}
+        </p>
+      </div>
+
+      <div class="col-12">
+        <label class="field-label required">Reason</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <textarea matInput rows="3" maxlength="500" formControlName="reason"
+            placeholder="e.g. Owner requested cancellation"></textarea>
+          <mat-hint align="end">{{ cancelForm.controls.reason.value.length }}/500</mat-hint>
+          <mat-error *ngIf="cancelForm.controls.reason.hasError('required')">A reason is required.</mat-error>
+        </mat-form-field>
+      </div>
+    </form>
+  </div>
+
+  <!-- Footer -->
+  <div class="modal-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
+      <i class="bi bi-x-lg"></i> Close
+    </button>
+    <button type="button" class="btn-save" [class.btn-danger-save]="data.mode === 'cancel'"
+      (click)="onSubmit()" [disabled]="isSaving || currentForm.invalid">
+      <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!isSaving" class="bi bi-check2"></i>
+      {{ isSaving ? 'Saving...' : (data.mode === 'assign' ? 'Assign plan' : data.mode === 'extend' ? 'Extend' : 'Cancel plan') }}
+    </button>
+  </div>
+</div>

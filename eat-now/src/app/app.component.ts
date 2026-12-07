@@ -298,7 +298,8 @@ export class AppComponent implements OnInit, OnDestroy {
 
   // -------- navigation helpers --------
   logout(): void {
-    this.loginService.logout();
+    // Revoke the token on the server, then clear the local session
+    this.loginService.logoutEverywhere();
     this.snackbar.open('Logged out successfully', 'Close', {
       duration: 3000,
       horizontalPosition: 'end',

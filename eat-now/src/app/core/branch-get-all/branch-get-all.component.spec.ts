@@ -5,9 +5,15 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { BranchService } from '../../common-library/services/branch.service';
 import { PreferenceService } from '../../common-library/services/preference.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import { MatDialog } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of, throwError } from 'rxjs';
-import { BranchData } from '../../common-library/models/branch.models';
+import { BranchData, GetAllBranchesResponse } from '../../common-library/models/branch.models';
+import { ClientOnboardingService } from '../outlet-onboarding/services/client-onboarding.service';
+import {
+  ClientOnboardingResponseData,
+  GetAllOnboardingResponse
+} from '../outlet-onboarding/models/onboarding.models';
 
 describe('BranchGetAllComponent', () => {
   let component: BranchGetAllComponent;
@@ -17,27 +23,32 @@ describe('BranchGetAllComponent', () => {
   let preferenceServiceSpy: jasmine.SpyObj<PreferenceService>;
   let confirmServiceSpy: jasmine.SpyObj<ConfirmService>;
   let snackBarSpy: jasmine.SpyObj<MatSnackBar>;
+  let onboardingServiceSpy: jasmine.SpyObj<ClientOnboardingService>;
+  let dialogSpy: jasmine.SpyObj<MatDialog>;
 
-  const mockBranches: Partial<BranchData>[] = [
-    { childId: 'b1', hostelName: 'Branch Alpha', status: 'active', city: 'Hyderabad', managerName: 'Alice' },
-    { childId: 'b2', hostelName: 'Branch Beta', status: 'inactive', city: 'Mumbai', managerName: 'Bob' },
-    { childId: 'b3', hostelName: 'Branch Gamma', status: 'active', city: 'Chennai', managerName: 'Charlie' }
+  const mockRecords: ClientOnboardingResponseData[] = [
+    { id: 'b1', hostelName: 'Branch Alpha', hostelType: 'BOYS', city: 'Hyderabad', ownerFullName: 'Alice', active: true, status: 'Active' },
+    { id: 'b2', hostelName: 'Branch Beta', hostelType: 'GIRLS', city: 'Mumbai', ownerFullName: 'Bob', active: false },
+    { id: 'b3', hostelName: 'Branch Gamma', hostelType: 'BOYS', city: 'Chennai', ownerFullName: 'Charlie', active: true, status: 'Active' }
   ];
 
-  const mockSuccessResponse = {
+  const onboardingResponse = (records: ClientOnboardingResponseData[]): GetAllOnboardingResponse => ({
     success: true,
-    data: {
-      branches: mockBranches,
-      totalElements: 3,
-      totalPages: 1
-    },
-    message: ''
-  };
+    message: '',
+    status: 200,
+    data: { records, totalCount: records.length, page: 0, size: 5, totalPages: 1 }
+  });
 
-  const mockFailureResponse = {
-    success: false,
-    data: null,
-    message: 'Failed to load branches'
+  const branchServiceResponse: GetAllBranchesResponse = {
+    success: true,
+    message: '',
+    status: 200,
+    data: {
+      branches: [{ childId: 'c1', hostelName: 'Fallback Branch', hostelType: 'BOYS', city: 'Pune', state: 'MH', status: 'Active', createdAt: new Date() }],
+      totalElements: 1,
+      totalPages: 1,
+      currentPage: 0
+    }
   };
 
   beforeEach(async () => {
@@ -46,8 +57,12 @@ describe('BranchGetAllComponent', () => {
     preferenceServiceSpy = jasmine.createSpyObj('PreferenceService', ['getClientId']);
     confirmServiceSpy = jasmine.createSpyObj('ConfirmService', ['confirmDelete']);
     snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
+    onboardingServiceSpy = jasmine.createSpyObj('ClientOnboardingService', ['getAllOnboardings', 'searchOnboardings']);
+    dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
 
-    branchServiceSpy.getAllBranches.and.returnValue(of(mockSuccessResponse as any));
+    onboardingServiceSpy.getAllOnboardings.and.returnValue(of(onboardingResponse(mockRecords)));
+    onboardingServiceSpy.searchOnboardings.and.returnValue(of(onboardingResponse([mockRecords[0]])));
+    branchServiceSpy.getAllBranches.and.returnValue(of(branchServiceResponse));
     preferenceServiceSpy.getClientId.and.returnValue('client-001');
     confirmServiceSpy.confirmDelete.and.returnValue(of(true));
 
@@ -56,11 +71,14 @@ describe('BranchGetAllComponent', () => {
       providers: [
         { provide: Router, useValue: routerSpy },
         { provide: BranchService, useValue: branchServiceSpy },
+        { provide: ClientOnboardingService, useValue: onboardingServiceSpy },
         { provide: PreferenceService, useValue: preferenceServiceSpy },
         { provide: ConfirmService, useValue: confirmServiceSpy },
         { provide: MatSnackBar, useValue: snackBarSpy }
       ]
-    }).compileComponents();
+    })
+      .overrideProvider(MatDialog, { useValue: dialogSpy })
+      .compileComponents();
 
     fixture = TestBed.createComponent(BranchGetAllComponent);
     component = fixture.componentInstance;
@@ -83,40 +101,24 @@ describe('BranchGetAllComponent', () => {
     expect(preferenceServiceSpy.getClientId).toHaveBeenCalled();
   });
 
-  it('should call getAllBranches on init when clientId is present', () => {
-    expect(branchServiceSpy.getAllBranches).toHaveBeenCalledWith('client-001', 0, 5);
-  });
-
-  it('should redirect to login and show snackbar when clientId is missing', async () => {
-    preferenceServiceSpy.getClientId.and.returnValue(null);
-    branchServiceSpy.getAllBranches.calls.reset();
-
-    const fixture2 = TestBed.createComponent(BranchGetAllComponent);
-    const component2 = fixture2.componentInstance;
-    fixture2.detectChanges();
-
-    expect(snackBarSpy.open).toHaveBeenCalledWith(
-      'Client ID not found. Please login again.',
-      'Close',
-      { duration: 3000 }
-    );
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/auth/login']);
+  it('should load onboardings (page 0, size 5) on init when no filters/search are active', () => {
+    expect(onboardingServiceSpy.getAllOnboardings).toHaveBeenCalledWith({ page: 0, size: 5 });
+    expect(onboardingServiceSpy.searchOnboardings).not.toHaveBeenCalled();
     expect(branchServiceSpy.getAllBranches).not.toHaveBeenCalled();
-
-    component2.ngOnDestroy();
   });
 
   // ─── Data Loading ─────────────────────────────────────────────────────────────
 
-  it('should populate branches array on successful load', () => {
+  it('should map onboarding records to branches on successful load', () => {
     expect(component.branches.length).toBe(3);
+    expect(component.branches[0]).toEqual(jasmine.objectContaining({
+      childId: 'b1', hostelName: 'Branch Alpha', managerName: 'Alice', status: 'Active'
+    }));
+    expect(component.branches[1].status).toBe('Inactive');
   });
 
-  it('should set totalItems from response on successful load', () => {
+  it('should set totalItems and totalPages from response on successful load', () => {
     expect(component.totalItems).toBe(3);
-  });
-
-  it('should set totalPages from response on successful load', () => {
     expect(component.totalPages).toBe(1);
   });
 
@@ -124,29 +126,57 @@ describe('BranchGetAllComponent', () => {
     expect(component.loading).toBeFalse();
   });
 
-  it('should show snackbar when API returns success:false', () => {
-    branchServiceSpy.getAllBranches.and.returnValue(of(mockFailureResponse as any));
+  it('should fall back to BranchService when onboarding list is empty and clientId exists', () => {
+    onboardingServiceSpy.getAllOnboardings.and.returnValue(of(onboardingResponse([])));
     component.loadBranches();
-    expect(snackBarSpy.open).toHaveBeenCalledWith('Failed to load branches', 'Close', { duration: 3000 });
+    expect(branchServiceSpy.getAllBranches).toHaveBeenCalledWith('client-001', 0, 5);
+    expect(component.branches.length).toBe(1);
+    expect(component.branches[0].hostelName).toBe('Fallback Branch');
   });
 
-  it('should show error snackbar when API call throws error', () => {
+  it('should show snackbar when BranchService fallback returns success:false with a real message', () => {
+    onboardingServiceSpy.getAllOnboardings.and.returnValue(of(onboardingResponse([])));
+    branchServiceSpy.getAllBranches.and.returnValue(of({ success: false, data: null, message: 'Failed to load branches', status: 500 }));
+    component.loadBranches();
+    expect(snackBarSpy.open).toHaveBeenCalledWith('Failed to load branches', 'Close', { duration: 3000 });
+    expect(component.branches).toEqual([]);
+  });
+
+  it('should not show snackbar when BranchService fallback reports no data', () => {
+    onboardingServiceSpy.getAllOnboardings.and.returnValue(of(onboardingResponse([])));
+    branchServiceSpy.getAllBranches.and.returnValue(of({ success: false, data: null, message: 'No data found', status: 404 }));
+    snackBarSpy.open.calls.reset();
+    component.loadBranches();
+    expect(snackBarSpy.open).not.toHaveBeenCalled();
+  });
+
+  it('should show error snackbar when the fallback BranchService call throws', () => {
+    onboardingServiceSpy.getAllOnboardings.and.returnValue(throwError(() => new Error('Network Error')));
     branchServiceSpy.getAllBranches.and.returnValue(throwError(() => new Error('Network Error')));
     component.loadBranches();
     expect(snackBarSpy.open).toHaveBeenCalledWith('Error loading branches. Please try again.', 'Close', { duration: 3000 });
   });
 
-  it('should not call loadBranches when parentClientId is null', () => {
+  it('should clear branches and show error snackbar when load fails and there is no clientId', () => {
     (component as any).parentClientId = null;
-    branchServiceSpy.getAllBranches.calls.reset();
+    onboardingServiceSpy.getAllOnboardings.and.returnValue(throwError(() => new Error('Network Error')));
     component.loadBranches();
     expect(branchServiceSpy.getAllBranches).not.toHaveBeenCalled();
+    expect(component.branches).toEqual([]);
+    expect(snackBarSpy.open).toHaveBeenCalledWith('Error loading branches. Please try again.', 'Close', { duration: 3000 });
+  });
+
+  it('should use searchOnboardings when filters are active', () => {
+    component.activeFilters = { status: 'active' };
+    component.loadBranches();
+    expect(onboardingServiceSpy.searchOnboardings).toHaveBeenCalledWith({ status: 'active' }, 0, 5);
   });
 
   // ─── Default State ────────────────────────────────────────────────────────────
 
-  it('should initialize selectedStatusFilter to "All"', () => {
-    expect(component.selectedStatusFilter).toBe('All');
+  it('should initialize with no active filters', () => {
+    expect(component.activeFilters).toEqual({});
+    expect(component.hasActiveFilters).toBeFalse();
   });
 
   it('should initialize searchText as empty string', () => {
@@ -167,22 +197,27 @@ describe('BranchGetAllComponent', () => {
 
   // ─── filteredBranches getter ──────────────────────────────────────────────────
 
-  it('should return all branches when filter is "All" and no search text', () => {
+  it('should return all branches when no filter and no search text', () => {
     expect(component.filteredBranches.length).toBe(3);
   });
 
-  it('should filter to only active branches when selectedStatusFilter is "Active"', () => {
-    component.selectedStatusFilter = 'Active';
+  it('should filter to only active branches when status filter is "active"', () => {
+    component.activeFilters = { status: 'active' };
     const result = component.filteredBranches;
     expect(result.length).toBe(2);
     result.forEach(b => expect(b.status?.toLowerCase()).toBe('active'));
   });
 
-  it('should filter to only inactive branches when selectedStatusFilter is "Inactive"', () => {
-    component.selectedStatusFilter = 'Inactive';
+  it('should filter to only inactive branches when status filter is "inactive"', () => {
+    component.activeFilters = { status: 'inactive' };
     const result = component.filteredBranches;
     expect(result.length).toBe(1);
     expect(result[0].hostelName).toBe('Branch Beta');
+  });
+
+  it('should filter by hostelType', () => {
+    component.activeFilters = { hostelType: 'GIRLS' };
+    expect(component.filteredBranches.map(b => b.hostelName)).toEqual(['Branch Beta']);
   });
 
   it('should search branches by hostelName (case-insensitive)', () => {
@@ -209,7 +244,7 @@ describe('BranchGetAllComponent', () => {
   });
 
   it('should apply both status filter and search together', () => {
-    component.selectedStatusFilter = 'Active';
+    component.activeFilters = { status: 'active' };
     component.searchText = 'hyderabad';
     expect(component.filteredBranches.length).toBe(1);
     expect(component.filteredBranches[0].hostelName).toBe('Branch Alpha');
@@ -217,38 +252,40 @@ describe('BranchGetAllComponent', () => {
 
   // ─── onSearchChange ───────────────────────────────────────────────────────────
 
-  it('should emit to searchSubject on onSearchChange', fakeAsync(() => {
+  it('should debounce onSearchChange and reload via searchOnboardings', fakeAsync(() => {
     component.onSearchChange('test search');
     tick(300);
     expect(component.searchText).toBe('test search');
+    expect(component.currentPage).toBe(1);
+    expect(onboardingServiceSpy.searchOnboardings).toHaveBeenCalledWith({ search: 'test search' }, 0, 5);
   }));
 
   // ─── onFilter ────────────────────────────────────────────────────────────────
 
-  it('should cycle from "All" to "Active" on first onFilter() call', () => {
-    component.selectedStatusFilter = 'All';
+  it('should open the filter dialog with current filters and apply the result', () => {
+    component.activeFilters = { hostelType: 'BOYS' };
+    dialogSpy.open.and.returnValue({ afterClosed: () => of({ status: 'inactive' }) } as any);
     component.onFilter();
-    expect(component.selectedStatusFilter).toBe('Active');
+    const config = dialogSpy.open.calls.mostRecent().args[1] as any;
+    expect(config.data.title).toBe('Filter Branches');
+    expect(config.data.currentFilters).toEqual({ hostelType: 'BOYS' });
+    expect(component.activeFilters).toEqual({ status: 'inactive' });
+    expect(component.hasActiveFilters).toBeTrue();
   });
 
-  it('should cycle from "Active" to "Inactive" on second onFilter() call', () => {
-    component.selectedStatusFilter = 'Active';
+  it('should keep filters unchanged when the filter dialog is dismissed', () => {
+    component.activeFilters = { hostelType: 'BOYS' };
+    dialogSpy.open.and.returnValue({ afterClosed: () => of(null) } as any);
     component.onFilter();
-    expect(component.selectedStatusFilter).toBe('Inactive');
-  });
-
-  it('should cycle from "Inactive" back to "All" on third onFilter() call', () => {
-    component.selectedStatusFilter = 'Inactive';
-    component.onFilter();
-    expect(component.selectedStatusFilter).toBe('All');
+    expect(component.activeFilters).toEqual({ hostelType: 'BOYS' });
   });
 
   // ─── onReset ─────────────────────────────────────────────────────────────────
 
-  it('should reset selectedStatusFilter to "All" on onReset()', () => {
-    component.selectedStatusFilter = 'Inactive';
+  it('should clear activeFilters on onReset()', () => {
+    component.activeFilters = { status: 'inactive' };
     component.onReset();
-    expect(component.selectedStatusFilter).toBe('All');
+    expect(component.activeFilters).toEqual({});
   });
 
   it('should reset searchText to empty string on onReset()', () => {
@@ -270,9 +307,9 @@ describe('BranchGetAllComponent', () => {
   });
 
   it('should reload branches on onReset()', () => {
-    branchServiceSpy.getAllBranches.calls.reset();
+    onboardingServiceSpy.getAllOnboardings.calls.reset();
     component.onReset();
-    expect(branchServiceSpy.getAllBranches).toHaveBeenCalledTimes(1);
+    expect(onboardingServiceSpy.getAllOnboardings).toHaveBeenCalledTimes(1);
   });
 
   // ─── Pagination Getters ───────────────────────────────────────────────────────
@@ -325,71 +362,71 @@ describe('BranchGetAllComponent', () => {
   // ─── Pagination Actions ───────────────────────────────────────────────────────
 
   it('should change pageSize and reload on onPageSizeChange()', () => {
-    branchServiceSpy.getAllBranches.calls.reset();
+    onboardingServiceSpy.getAllOnboardings.calls.reset();
     component.onPageSizeChange(10);
     expect(component.pageSize).toBe(10);
     expect(component.currentPage).toBe(1);
-    expect(branchServiceSpy.getAllBranches).toHaveBeenCalled();
+    expect(onboardingServiceSpy.getAllOnboardings).toHaveBeenCalled();
   });
 
   it('should go to specified page and reload on goToPage()', () => {
     component.totalPages = 3;
-    branchServiceSpy.getAllBranches.calls.reset();
+    onboardingServiceSpy.getAllOnboardings.calls.reset();
     component.goToPage(2);
     expect(component.currentPage).toBe(2);
-    expect(branchServiceSpy.getAllBranches).toHaveBeenCalled();
+    expect(onboardingServiceSpy.getAllOnboardings).toHaveBeenCalled();
   });
 
   it('should not change page when goToPage() receives page < 1', () => {
     component.currentPage = 1;
-    branchServiceSpy.getAllBranches.calls.reset();
+    onboardingServiceSpy.getAllOnboardings.calls.reset();
     component.goToPage(0);
     expect(component.currentPage).toBe(1);
-    expect(branchServiceSpy.getAllBranches).not.toHaveBeenCalled();
+    expect(onboardingServiceSpy.getAllOnboardings).not.toHaveBeenCalled();
   });
 
   it('should not change page when goToPage() receives page > totalPages', () => {
     component.totalPages = 3;
     component.currentPage = 3;
-    branchServiceSpy.getAllBranches.calls.reset();
+    onboardingServiceSpy.getAllOnboardings.calls.reset();
     component.goToPage(5);
     expect(component.currentPage).toBe(3);
-    expect(branchServiceSpy.getAllBranches).not.toHaveBeenCalled();
+    expect(onboardingServiceSpy.getAllOnboardings).not.toHaveBeenCalled();
   });
 
   it('should decrement currentPage and reload on prevPage()', () => {
     component.currentPage = 2;
     component.totalPages = 3;
-    branchServiceSpy.getAllBranches.calls.reset();
+    onboardingServiceSpy.getAllOnboardings.calls.reset();
     component.prevPage();
     expect(component.currentPage).toBe(1);
-    expect(branchServiceSpy.getAllBranches).toHaveBeenCalled();
+    expect(onboardingServiceSpy.getAllOnboardings).toHaveBeenCalled();
   });
 
   it('should not decrement below 1 on prevPage()', () => {
     component.currentPage = 1;
-    branchServiceSpy.getAllBranches.calls.reset();
+    onboardingServiceSpy.getAllOnboardings.calls.reset();
     component.prevPage();
     expect(component.currentPage).toBe(1);
-    expect(branchServiceSpy.getAllBranches).not.toHaveBeenCalled();
+    expect(onboardingServiceSpy.getAllOnboardings).not.toHaveBeenCalled();
   });
 
   it('should increment currentPage and reload on nextPage()', () => {
     component.currentPage = 1;
     component.totalPages = 3;
-    branchServiceSpy.getAllBranches.calls.reset();
+    onboardingServiceSpy.getAllOnboardings.calls.reset();
     component.nextPage();
     expect(component.currentPage).toBe(2);
-    expect(branchServiceSpy.getAllBranches).toHaveBeenCalled();
+    expect(onboardingServiceSpy.getAllOnboardings).toHaveBeenCalled();
   });
 
   it('should not increment beyond totalPages on nextPage()', () => {
     component.currentPage = 3;
     component.totalPages = 3;
-    branchServiceSpy.getAllBranches.calls.reset();
+    onboardingServiceSpy.getAllOnboardings.calls.reset();
     component.nextPage();
     expect(component.currentPage).toBe(3);
-    expect(branchServiceSpy.getAllBranches).not.toHaveBeenCalled();
+    expect(onboardingServiceSpy.getAllOnboardings).not.toHaveBeenCalled();
   });
 
   // ─── trackById ────────────────────────────────────────────────────────────────
@@ -406,13 +443,31 @@ describe('BranchGetAllComponent', () => {
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/branch-onboarding']);
   });
 
-  it('should navigate to /core/branch-onboarding with id queryParam on onEditBranch()', () => {
+  it('should navigate to /core/outlet-onboarding with id queryParam on onEditBranch()', () => {
     const item = { childId: 'b1', hostelName: 'Branch Alpha' } as BranchData;
     component.onEditBranch(item);
     expect(routerSpy.navigate).toHaveBeenCalledWith(
-      ['/core/branch-onboarding'],
-      { queryParams: { id: 'b1' } }
+      ['/core/outlet-onboarding'],
+      { queryParams: { id: 'b1', from: 'branches' } }
     );
+  });
+
+  it('should navigate to /core/branch-onboarding on onEditBranch() when the item has no id', () => {
+    component.onEditBranch({ childId: '', hostelName: 'X' } as BranchData);
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/branch-onboarding']);
+  });
+
+  it('should navigate to outlet-onboarding in view mode on onViewBranch()', () => {
+    component.onViewBranch({ childId: 'b1', hostelName: 'Branch Alpha' } as BranchData);
+    expect(routerSpy.navigate).toHaveBeenCalledWith(
+      ['/core/outlet-onboarding'],
+      { queryParams: { id: 'b1', mode: 'view', from: 'branches' } }
+    );
+  });
+
+  it('should show a snackbar on onViewBranch() when the item has no id', () => {
+    component.onViewBranch({ childId: '', hostelName: 'X' } as BranchData);
+    expect(snackBarSpy.open).toHaveBeenCalledWith('Branch ID not found.', 'Close', { duration: 3000 });
   });
 
   it('should call confirmService.confirmDelete on onDeleteBranch()', () => {

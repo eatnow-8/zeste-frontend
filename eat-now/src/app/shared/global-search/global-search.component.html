@@ -1,0 +1,53 @@
+<div class="global-search" *ngIf="searchService.available() === true">
+  <div class="gs-input-wrapper" [class.focused]="open">
+    <i class="bi bi-search gs-search-icon"></i>
+    <input #searchInput type="text" class="gs-input f-14-r" placeholder="Search residents, rooms, complaints..."
+      autocomplete="off" role="combobox" aria-label="Global search" aria-autocomplete="list"
+      aria-controls="gs-listbox" [attr.aria-expanded]="showPanel"
+      [attr.aria-activedescendant]="activeIndex >= 0 ? 'gs-option-' + activeIndex : null"
+      [maxLength]="maxLength" [value]="query" (input)="onInput(searchInput.value)" (focus)="onFocus()"
+      (keydown)="onKeydown($event)">
+    <button *ngIf="query" type="button" class="gs-clear" aria-label="Clear search" (click)="clear()">
+      <i class="bi bi-x-circle-fill"></i>
+    </button>
+    <span *ngIf="!query" class="gs-shortcut f-12-r">Ctrl K</span>
+  </div>
+
+  <div class="gs-panel" *ngIf="showPanel" id="gs-listbox" role="listbox">
+    <div *ngIf="loading" class="gs-state">
+      <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
+      <span class="ms-2 f-13-r text-muted">Searching...</span>
+    </div>
+
+    <div *ngIf="!loading && error" class="gs-state f-13-r text-danger">
+      <i class="bi bi-exclamation-triangle me-2"></i>Search failed. Please try again.
+    </div>
+
+    <div *ngIf="!loading && !error && groups.length === 0" class="gs-state f-13-r text-muted">
+      <i class="bi bi-search me-2"></i>No results for "{{ query.trim() }}"
+    </div>
+
+    <ng-container *ngIf="!loading && !error">
+      <div class="gs-group" *ngFor="let group of groups; trackBy: trackByGroup">
+        <div class="gs-group-title f-12-m">
+          <i class="bi {{ group.icon }} me-1"></i>{{ group.label }}
+        </div>
+        <button type="button" class="gs-item" role="option" *ngFor="let item of group.items; trackBy: trackByItem"
+          [id]="'gs-option-' + indexOf(item)" [class.active]="indexOf(item) === activeIndex"
+          [attr.aria-selected]="indexOf(item) === activeIndex" (mousedown)="$event.preventDefault()"
+          (click)="select(item)">
+          <div class="gs-item-text">
+            <span class="gs-item-title f-14-m">{{ item.title }}</span>
+            <span class="gs-item-subtitle f-12-r text-muted" *ngIf="item.subtitle || item.ref">
+              {{ item.subtitle }}<ng-container *ngIf="item.subtitle && item.ref"> · </ng-container>{{ item.ref }}
+            </span>
+          </div>
+          <span class="gs-item-status f-11-r" *ngIf="item.status">{{ item.status }}</span>
+        </button>
+      </div>
+      <div class="gs-footer f-11-r text-muted" *ngIf="total > flat.length">
+        Showing {{ flat.length }} of {{ total }} results. Refine your search to narrow down.
+      </div>
+    </ng-container>
+  </div>
+</div>

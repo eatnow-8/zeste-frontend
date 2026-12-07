@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Subject, takeUntil, firstValueFrom } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { LedgerService } from '../../../shared/services/ledger.service';
-import { TenantFeeLedger } from '../../../shared/models/ledger.model';
+import { TenantFeeLedger, isPayableRentLedger } from '../../../shared/models/ledger.model';
 import { AnnouncementsService } from '../../../shared/services/announcements.service';
 import { HostelMenuService } from '../../../core/menu/services/hostel-menu.service';
 import { MealTypeService } from '../../../core/menu/services/meal-type.service';
@@ -120,11 +120,15 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
 
   loadLedger(): void {
     this.isLoadingLedger = true;
-    this.ledgerService.getLedgerAll(0, 1, true).pipe(takeUntil(this.destroy$)).subscribe({
+    // /all is unsorted and mixes deposit and carried-forward ledgers: pick the latest open rent ledger.
+    this.ledgerService.getLedgerAll(0, 100, true).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res: any) => {
         this.isLoadingLedger = false;
-        if (res.success && res.data?.records?.length > 0) {
-          this.ledger = res.data.records[0];
+        const open: TenantFeeLedger[] = (res?.success && res.data?.records ? res.data.records as TenantFeeLedger[] : [])
+          .filter(l => isPayableRentLedger(l))
+          .sort((a, b) => new Date(b.dueDate as string).getTime() - new Date(a.dueDate as string).getTime());
+        this.ledger = open.length ? open[0] : null;
+        if (this.ledger) {
           this.roomNumber = this.ledger?.roomNumber || null;
           if (this.ledger) {
             const due = new Date(this.ledger.dueDate);

@@ -82,7 +82,7 @@
           <div class="form-group mb-3">
             <label class="field-label">Permanent Access Token / API Key <span class="required">*</span></label>
             <mat-form-field appearance="outline" class="w-100">
-              <input matInput [(ngModel)]="config.apiKey" [type]="showApiKey ? 'text' : 'password'" placeholder="Enter API token key">
+              <input matInput [(ngModel)]="config.apiKey" [type]="showApiKey ? 'text' : 'password'" [placeholder]="maskedApiKey ? ('Saved (' + maskedApiKey + '), leave blank to keep') : 'Enter API token key'">
               <button mat-icon-button matSuffix type="button" (click)="toggleApiKeyVisibility()">
                 <i class="bi" [ngClass]="showApiKey ? 'bi-eye-fill' : 'bi-eye-slash-fill'"></i>
               </button>
@@ -99,7 +99,7 @@
           <div class="form-group mb-3">
             <label class="field-label">Webhook Verify Token</label>
             <mat-form-field appearance="outline" class="w-100">
-              <input matInput [(ngModel)]="config.webhookVerifyToken" placeholder="Verify token string">
+              <input matInput [(ngModel)]="config.webhookVerifyToken" [placeholder]="maskedWebhookVerifyToken ? ('Saved (' + maskedWebhookVerifyToken + '), leave blank to keep') : 'Verify token string'">
             </mat-form-field>
           </div>
 

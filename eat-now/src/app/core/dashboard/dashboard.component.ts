@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, HostListener, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { LoginService } from '../../auth/login.service';
 import { ChartConfiguration, ChartData } from 'chart.js';
@@ -13,7 +15,12 @@ import { ThemeService } from '../../shared/services/theme.service';
 import { Subscription } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 import { DashboardService } from './dashboard.service';
-import { DashboardPeriod, DashboardSummary, RecentPayment } from './dashboard.model';
+import { DashboardPeriod, DashboardSummary, RecentPayment, ExecutiveSummaryResponse } from './dashboard.model';
+import { RevenueTargetService } from './revenue-target.service';
+import { RevenueTarget, RevenueTargetRow } from './revenue-target.models';
+import { SetTargetDialogComponent, SetTargetDialogData } from './set-target-dialog/set-target-dialog.component';
+
+const MONTH_SHORT = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 @Component({
   selector: 'app-dashboard',
@@ -27,10 +34,23 @@ import { DashboardPeriod, DashboardSummary, RecentPayment } from './dashboard.mo
     MatFormFieldModule,
     MatSelectModule,
     BaseChartDirective,
-    TranslateModule
+    TranslateModule,
+    MatDialogModule
   ]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly dialog = inject(MatDialog);
+  private readonly revenueTargetService = inject(RevenueTargetService);
+
+  // ── Revenue targets (dashboard/targets/list vs actual revenue) ──
+  /** How many months (ending with the current one) the targets card shows. */
+  private readonly TARGET_MONTHS = 3;
+  private revenueTargets: RevenueTarget[] = [];
+  /** Executive dashboard revenue per period, used as "actual" for the CEO view. */
+  private executiveRevenueVsTarget: NonNullable<ExecutiveSummaryResponse['revenueVsTarget']> = [];
+  targetRows: RevenueTargetRow[] = [];
+  isTargetsLoading = false;
   userName = '';
   currentDate = new Date();
   occupancyFilter = 'Last 6 Months';
@@ -470,6 +490,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.loadSummary(this.selectedPeriod);
       this.loadRecentPayments();
     }
+    this.loadRevenueTargets();
 
     this.intervalId = setInterval(() => {
       this.currentDate = new Date();
@@ -498,7 +519,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private loadExecutiveDashboard(): void {
     this.isSummaryLoading = true;
     const currentYear = new Date().getFullYear();
-    const periodParam = this.selectedPeriod === '6M' ? 'MONTH' : this.selectedPeriod;
+    // Executive dashboard periods: TODAY, WEEK, MONTH, QUARTER, SIX_MONTHS, YEAR, CUSTOM (DashboardPeriodFilter).
+    const periodParam = this.selectedPeriod === '6M' ? 'SIX_MONTHS' : this.selectedPeriod;
 
     // 1. Single unified Executive Summary call: POST /zestecore/dashboard/executive/summary
     this.dashboardService.getExecutiveSummary(periodParam, null, 5, currentYear).subscribe({
@@ -583,6 +605,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
               }]
             };
           }
+
+          this.executiveRevenueVsTarget = d.revenueVsTarget || [];
+          this.buildTargetRows();
 
           // D. Revenue Vs Target (Bar Chart)
           if (d.revenueVsTarget && d.revenueVsTarget.length > 0) {
@@ -679,6 +704,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.serviceRequests = res.data.serviceRequests || [];
           this.applyBedOccupancyChart(res.data);
           this.applyRevenueCharts(res.data);
+          this.buildTargetRows();
         }
         this.cdr.markForCheck();
       },
@@ -746,6 +772,115 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const accent = this.getCssVar('--oh-accent');
     if (length === 0) return [];
     return Array.from({ length }, (_, i) => (i === length - 1 ? accent : brand));
+  }
+
+  // ── Revenue targets ─────────────────────────────────────────────
+
+  /** Owner / finance only (BILLING:APPROVE; CEO always passes). */
+  get canSetTarget(): boolean {
+    return this.loginService.hasPermission('BILLING', 'APPROVE');
+  }
+
+  private monthKey(d: Date): string {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  private recentMonthKeys(): string[] {
+    const now = new Date();
+    const keys: string[] = [];
+    for (let i = this.TARGET_MONTHS - 1; i >= 0; i--) {
+      keys.push(this.monthKey(new Date(now.getFullYear(), now.getMonth() - i, 1)));
+    }
+    return keys;
+  }
+
+  /** Loaded silently: a failure only leaves the targets card empty. */
+  private loadRevenueTargets(): void {
+    const months = this.recentMonthKeys();
+    this.isTargetsLoading = true;
+    this.revenueTargetService.list(months[0], months[months.length - 1], true)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: res => {
+          this.isTargetsLoading = false;
+          this.revenueTargets = res?.success && Array.isArray(res.data?.records) ? res.data.records : [];
+          this.buildTargetRows();
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.isTargetsLoading = false;
+          this.revenueTargets = [];
+          this.buildTargetRows();
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  /**
+   * yyyy-MM for a revenue chart label: accepts "2026-12", "2026-12-01", "Dec 2026" or just "Dec"
+   * (a bare month is taken as its most recent occurrence).
+   */
+  private monthKeyFromLabel(label: string | null | undefined): string | null {
+    if (!label) return null;
+    const iso = /^(\d{4})-(\d{2})/.exec(label);
+    if (iso) return `${iso[1]}-${iso[2]}`;
+    const idx = MONTH_SHORT.indexOf(label.trim().slice(0, 3).toLowerCase());
+    if (idx < 0) return null;
+    const now = new Date();
+    const yearMatch = /(\d{4})/.exec(label);
+    const year = yearMatch ? Number(yearMatch[1]) : (idx > now.getMonth() ? now.getFullYear() - 1 : now.getFullYear());
+    return `${year}-${String(idx + 1).padStart(2, '0')}`;
+  }
+
+  /** Collected revenue for a month, from the owner summary or the executive summary. */
+  private actualRevenueFor(month: string): number | null {
+    for (const point of this.summary?.monthlyRevenue || []) {
+      if (this.monthKeyFromLabel(point.label) === month) return point.amount;
+    }
+    for (const item of this.executiveRevenueVsTarget) {
+      const key = this.monthKeyFromLabel(item.startDate) || this.monthKeyFromLabel(item.period);
+      if (key === month) return item.revenue;
+    }
+    return null;
+  }
+
+  private buildTargetRows(): void {
+    this.targetRows = this.recentMonthKeys().map(month => {
+      const t = this.revenueTargets.find(r => (r.periodStart || '').slice(0, 7) === month);
+      const target = t ? Number(t.targetAmount) : null;
+      const actual = this.actualRevenueFor(month);
+      const [y, m] = month.split('-').map(Number);
+      return {
+        month,
+        label: new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'short', year: 'numeric' }),
+        target,
+        actual,
+        progress: target && actual != null ? Math.round((actual / target) * 100) : null
+      };
+    });
+  }
+
+  openSetTarget(row?: RevenueTargetRow): void {
+    if (!this.canSetTarget) return;
+    const month = row?.month ?? this.monthKey(new Date());
+    this.dialog.open<SetTargetDialogComponent, SetTargetDialogData>(SetTargetDialogComponent, {
+      width: '480px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container',
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      disableClose: false,
+      autoFocus: false,
+      data: { month, targetAmount: row?.target ?? null }
+    }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(saved => {
+      if (saved) this.loadRevenueTargets();
+    });
+  }
+
+  trackByMonth(_: number, row: RevenueTargetRow): string {
+    return row.month;
   }
 
   titleCaseStatus(status: string): string {

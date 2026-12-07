@@ -310,7 +310,7 @@
                                                     (click)="onEdit(element); $event.stopPropagation();" title="Edit">
                                                     <i class="bi bi-pencil-square"></i>
                                                 </button>
-                                                <button type="button" class="action-btn delete-btn"
+                                                <button type="button" class="action-btn delete-btn" *ngIf="canDelete"
                                                     (click)="onDelete(element); $event.stopPropagation();" title="Delete">
                                                     <i class="bi bi-trash"></i>
                                                 </button>
@@ -421,7 +421,7 @@
                                                 <i class="bi bi-pencil-square f-14-r text-muted" style="font-size: 16px !important;"></i>
                                             </button>
                                             <button type="button" class="table-action-btn delete-btn m-0 p-0" style="width: 32px; height: 32px;"
-                                                *ngIf="selectedSubItem !== 'meal-type-management'"
+                                                *ngIf="canDelete && selectedSubItem !== 'meal-type-management'"
                                                 (click)="onDelete(element)">
                                                 <i class="bi bi-trash f-14-r text-danger" style="font-size: 16px !important;"></i>
                                             </button>
@@ -508,7 +508,7 @@
                                     <button class="icon-btn" (click)="onEdit(element)">
                                         <i class="bi bi-pencil-square"></i>
                                     </button>
-                                    <button class="icon-btn text-danger" *ngIf="selectedSubItem !== 'meal-type-management'" (click)="onDelete(element)">
+                                    <button class="icon-btn text-danger" *ngIf="canDelete && selectedSubItem !== 'meal-type-management'" (click)="onDelete(element)">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </div>
@@ -908,6 +908,9 @@
 
                             <!-- Room Management Fields -->
                             <div *ngIf="selectedSubItem === 'room-management'">
+                                <p class="f-12-r text-muted mb-3" *ngIf="isEditMode">
+                                    Room number, floor, room type and amenities cannot be changed after the room is created.
+                                </p>
                                 <p class="f-14-m mb-2 text-dark">Room Number <span class="text-danger">*</span></p>
                                 <mat-form-field appearance="outline" class="w-100 mb-3">
                                     <input matInput formControlName="roomNumber" placeholder="e.g. 101" required>
@@ -954,8 +957,9 @@
                                     </div>
                                 </div>
 
-                                <p class="f-14-m mb-2 text-dark">Status <span class="text-danger">*</span></p>
-                                <mat-form-field appearance="outline" class="w-100 mb-3">
+                                <!-- New rooms always start AVAILABLE (backend); status can only be changed on edit -->
+                                <p class="f-14-m mb-2 text-dark" *ngIf="isEditMode">Status <span class="text-danger">*</span></p>
+                                <mat-form-field appearance="outline" class="w-100 mb-3" *ngIf="isEditMode">
                                     <mat-select formControlName="status" required>
                                         <mat-option *ngFor="let s of statusOptions" [value]="s">{{s}}</mat-option>
                                     </mat-select>
@@ -964,7 +968,7 @@
                                 <p class="f-14-m mb-2 text-dark">Amenities</p>
                                 <div class="mb-4">
                                     <mat-chip-listbox multiple aria-label="Amenities">
-                                        <mat-chip-option *ngFor="let a of amenityOptions"
+                                        <mat-chip-option *ngFor="let a of amenityOptions" [disabled]="isEditMode"
                                             [selected]="quickAddForm.get('amenities')?.value?.includes(a.id)"
                                             (selectionChange)="onAmenityToggle(a.id, $event.source.selected)">
                                             {{a.amenityName}}
@@ -978,31 +982,12 @@
                                         placeholder="Spacious room..."></textarea>
                                 </mat-form-field>
 
-                                <!-- WiFi Config for Room (Optional) -->
-                                <!-- <p class="f-14-m mb-2 text-dark">WiFi Configuration (Optional)</p>
-
-                                <div class="mb-3">
-                                    <p class="f-14-m mb-2 text-dark">Assign to WiFi Zone</p>
-                                    <mat-form-field appearance="outline" class="w-100 mb-3">
-                                        <mat-select formControlName="wifiZoneId"
-                                            placeholder="Select a zone (shared router)">
-                                            <mat-option [value]="''">None (Individual/Direct)</mat-option>
-                                            <ng-container *ngIf="quickAddForm.get('floor')?.value">
-                                                <ng-container *ngFor="let f of floorsList">
-                                                    <ng-container *ngIf="f.id === quickAddForm.get('floor')?.value">
-                                                        <mat-option *ngFor="let zone of f.wifiZones" [value]="zone.id">
-                                                            {{zone.zoneName}} ({{zone.ssid}})
-                                                        </mat-option>
-                                                    </ng-container>
-                                                </ng-container>
-                                            </ng-container>
-                                        </mat-select>
-                                    </mat-form-field>
-                                </div>
-
-                                <div class="row" *ngIf="!quickAddForm.get('wifiZoneId')?.value">
+                                <!-- WiFi Config for Room (Optional): stored in zestecore Room.secretkeys.
+                                     WiFi zones are not supported by the backend. -->
+                                <p class="f-14-m mb-2 text-dark">WiFi Configuration (Optional)</p>
+                                <div class="row">
                                     <div class="col-6">
-                                        <p class="f-14-m mb-2 text-dark">Room-Specific SSID (Override)</p>
+                                        <p class="f-14-m mb-2 text-dark">WiFi SSID</p>
                                         <mat-form-field appearance="outline" class="w-100 mb-3">
                                             <input matInput formControlName="wifiSSID" placeholder="Room WiFi">
                                         </mat-form-field>
@@ -1021,7 +1006,7 @@
                                             </button>
                                         </mat-form-field>
                                     </div>
-                                </div> -->
+                                </div>
                             </div>
 
                         </form>

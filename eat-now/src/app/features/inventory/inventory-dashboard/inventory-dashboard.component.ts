@@ -1,9 +1,30 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { forkJoin } from 'rxjs';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable } from 'rxjs';
 import { MatDatepicker } from '@angular/material/datepicker';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { InventoryManagementService } from '../services/inventory-management.service';
 import { ChartConfiguration, ChartData, ChartOptions } from 'chart.js';
+import {
+  DashboardActiveAlert,
+  DashboardMovementBucket,
+  DashboardStockMovementRow,
+  DashboardWarehouseCapacityRow,
+  InvResponse
+} from '../services/inventory.models';
+
+/** State of one independently loaded dashboard widget. */
+export type WidgetState = 'loading' | 'ready' | 'error';
+
+export interface WarehouseCapacityView {
+  key: string;
+  warehouseName: string;
+  availableQty: number;
+  maxCapacity: number;
+  /** null when the store has no max capacity set. */
+  percent: number | null;
+  level: 'ok' | 'warn' | 'full';
+}
 
 export type DashboardGranularity = 'DATE' | 'MONTH' | 'YEAR';
 
@@ -86,6 +107,8 @@ const CATEGORY_PALETTE = ['#0d9488', '#3b82f6', '#f59e0b', '#dc2626', '#8b5cf6',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryDashboardComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private cdr: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService,
@@ -94,6 +117,8 @@ export class InventoryDashboardComponent implements OnInit {
 
   isLoading = false;
   lastUpdated: Date | null = null;
+  /** Widgets still loading; the refresh spinner runs until all have answered. */
+  private pendingWidgets = 0;
 
   // ── KPI cards ─────────────────────────────────────────────────
   totalItems = 0;
@@ -103,8 +128,30 @@ export class InventoryDashboardComponent implements OnInit {
   pendingOrderCount = 0;
   activeSupplierCount = 0;
 
-  alertItems: LowStockAlertItem[] = [];
+  /** Alerts from the summary response (fallback when dashboard/active-alerts is unavailable). */
+  private summaryAlerts: LowStockAlertItem[] = [];
+  /** Alerts from dashboard/active-alerts; null until that call succeeds. */
+  private activeAlerts: LowStockAlertItem[] | null = null;
   recentPurchaseOrders: RecentPO[] = [];
+
+  summaryState: WidgetState = 'loading';
+  recentOrdersState: WidgetState = 'loading';
+
+  // ── Widget: stock in vs out per time bucket (dashboard/stock-movements) ──
+  movementWidgetState: WidgetState = 'loading';
+  movementBuckets: DashboardMovementBucket[] = [];
+  movementBucketMax = 0;
+
+  // ── Widget: store capacity (dashboard/warehouse-capacity) ──
+  capacityState: WidgetState = 'loading';
+  capacityRows: WarehouseCapacityView[] = [];
+
+  // ── Widget: active alerts (dashboard/active-alerts) ──
+  alertsState: WidgetState = 'loading';
+
+  get alertItems(): LowStockAlertItem[] {
+    return this.activeAlerts ?? this.summaryAlerts;
+  }
 
   // ── Category pie chart ───────────────────────────────────────
   categoryPieData: ChartData<'doughnut'> = { labels: [], datasets: [{ data: [], backgroundColor: [], borderWidth: 0, hoverOffset: 4 }] };
@@ -154,30 +201,171 @@ export class InventoryDashboardComponent implements OnInit {
     this.loadAll();
   }
 
+  /**
+   * Every widget loads on its own subscription, so one failing endpoint only
+   * empties its own card instead of blanking the whole dashboard.
+   */
   loadAll(): void {
+    this.pendingWidgets = 0;
     this.isLoading = true;
     this.cdr.markForCheck();
 
-    forkJoin({
-      summary: this.inventoryService.getDashboardSummary(this.granularity, this.formatDateParam(this.selectedDate)),
-      recentOrders: this.inventoryService.getRecentPurchaseOrdersForDashboard(6)
-    }).subscribe({
-      next: (res: any) => {
-        const summary: DashboardSummaryResponse | null = res.summary?.responseObject || null;
-        if (summary) this.applySummary(summary);
-
-        this.recentPurchaseOrders = res.recentOrders?.responseObject || [];
-
-        this.lastUpdated = new Date();
-        this.isLoading = false;
-        this.cdr.markForCheck();
+    this.loadWidget(
+      this.inventoryService.getDashboardSummary(this.granularity, this.formatDateParam(this.selectedDate)),
+      (res: InvResponse<DashboardSummaryResponse | null>) => {
+        if (res?.success && res.responseObject) this.applySummary(res.responseObject);
+        this.summaryState = res?.success ? 'ready' : 'error';
       },
-      error: () => {
+      () => { this.summaryState = 'error'; }
+    );
+
+    this.loadWidget(
+      this.inventoryService.getRecentPurchaseOrdersForDashboard(6, true),
+      (res: InvResponse<RecentPO[] | null>) => {
+        this.recentPurchaseOrders = res?.success && Array.isArray(res.responseObject) ? res.responseObject : [];
+        this.recentOrdersState = res?.success ? 'ready' : 'error';
+      },
+      () => { this.recentPurchaseOrders = []; this.recentOrdersState = 'error'; }
+    );
+
+    this.movementWidgetState = 'loading';
+    this.loadWidget(
+      this.inventoryService.getDashboardStockMovements(this.granularity),
+      res => {
+        this.applyMovementBuckets(res?.success ? this.normaliseMovementRows(res.responseObject) : []);
+        this.movementWidgetState = res?.success ? 'ready' : 'error';
+      },
+      () => { this.applyMovementBuckets([]); this.movementWidgetState = 'error'; }
+    );
+
+    this.capacityState = 'loading';
+    this.loadWidget(
+      this.inventoryService.getDashboardWarehouseCapacity(),
+      res => {
+        this.capacityRows = res?.success ? this.toCapacityViews(this.asArray<DashboardWarehouseCapacityRow>(res.responseObject)) : [];
+        this.capacityState = res?.success ? 'ready' : 'error';
+      },
+      () => { this.capacityRows = []; this.capacityState = 'error'; }
+    );
+
+    this.alertsState = 'loading';
+    this.loadWidget(
+      this.inventoryService.getDashboardActiveAlerts(),
+      res => {
+        if (res?.success) {
+          this.activeAlerts = this.asArray<DashboardActiveAlert>(res.responseObject).map(a => this.toAlertItem(a));
+          this.alertsState = 'ready';
+        } else {
+          this.activeAlerts = null;
+          this.alertsState = 'error';
+        }
+      },
+      () => { this.activeAlerts = null; this.alertsState = 'error'; }
+    );
+  }
+
+  private loadWidget<T>(source: Observable<T>, onNext: (res: T) => void, onError: () => void): void {
+    this.pendingWidgets++;
+    const settle = () => {
+      this.pendingWidgets = Math.max(0, this.pendingWidgets - 1);
+      if (this.pendingWidgets === 0) {
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.lastUpdated = new Date();
       }
+      this.cdr.markForCheck();
+    };
+    source.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: res => { onNext(res); settle(); },
+      error: () => { onError(); settle(); }
     });
   }
+
+  /** Accepts a bare array or an object wrapping one (`items` / `content` / `data` ...). */
+  private asArray<T>(value: unknown): T[] {
+    if (Array.isArray(value)) return value as T[];
+    if (value && typeof value === 'object') {
+      const obj = value as Record<string, unknown>;
+      for (const key of ['items', 'content', 'data', 'alerts', 'warehouses', 'buckets']) {
+        if (Array.isArray(obj[key])) return obj[key] as T[];
+      }
+    }
+    return [];
+  }
+
+  /**
+   * dashboard/stock-movements groups movements by time bucket. Rows may come pivoted
+   * ({ timeBucket, IN, OUT }) or one per type ({ _id: { timeBucket, type }, total }); both are folded here.
+   */
+  normaliseMovementRows(raw: unknown): DashboardMovementBucket[] {
+    let rows = this.asArray<DashboardStockMovementRow>(raw);
+    if (!rows.length && raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      const obj = raw as DashboardStockMovementRow;
+      if (obj.IN != null || obj.OUT != null) rows = [{ ...obj, timeBucket: obj.timeBucket || obj.period || 'Total' }];
+    }
+    const byLabel = new Map<string, DashboardMovementBucket>();
+    for (const row of rows) {
+      const id = row._id;
+      const idObj = typeof id === 'object' && id ? id : null;
+      const label = String(row.timeBucket ?? idObj?.timeBucket ?? (typeof id === 'string' ? id : undefined) ?? row.period ?? '-');
+      const bucket = byLabel.get(label) ?? { label, inQty: 0, outQty: 0 };
+      if (row.IN != null || row.OUT != null) {
+        bucket.inQty += Number(row.IN) || 0;
+        bucket.outQty += Number(row.OUT) || 0;
+      } else {
+        const type = String(row.type ?? idObj?.type ?? '').toUpperCase();
+        if (type === 'IN') bucket.inQty += Number(row.total) || 0;
+        if (type === 'OUT') bucket.outQty += Number(row.total) || 0;
+      }
+      byLabel.set(label, bucket);
+    }
+    return Array.from(byLabel.values()).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+  }
+
+  private applyMovementBuckets(buckets: DashboardMovementBucket[]): void {
+    // Keep the most recent 12 buckets so the card stays readable.
+    this.movementBuckets = buckets.slice(-12);
+    this.movementBucketMax = this.movementBuckets.reduce((m, b) => Math.max(m, b.inQty, b.outQty), 0);
+  }
+
+  barWidth(qty: number): number {
+    if (!this.movementBucketMax) return 0;
+    return Math.max(qty > 0 ? 2 : 0, Math.round((qty / this.movementBucketMax) * 100));
+  }
+
+  private toCapacityViews(rows: DashboardWarehouseCapacityRow[]): WarehouseCapacityView[] {
+    return rows.map((r, i) => {
+      const available = Number(r.availableQty) || 0;
+      const max = Number(r.maxCapacity) || 0;
+      const percent = max > 0 ? Math.round((available / max) * 100) : null;
+      const level: WarehouseCapacityView['level'] = percent == null ? 'ok' : percent >= 90 ? 'full' : percent >= 70 ? 'warn' : 'ok';
+      return {
+        key: r._id || r.warehouseId || r.warehouseName || String(i),
+        warehouseName: r.warehouseName || 'Unnamed store',
+        availableQty: available,
+        maxCapacity: max,
+        percent,
+        level
+      };
+    }).sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
+  }
+
+  private toAlertItem(a: DashboardActiveAlert): LowStockAlertItem {
+    return {
+      itemId: a.itemId || a.id || a._id || '',
+      itemName: a.itemName || a.message || 'Item',
+      itemTypeName: a.itemTypeName,
+      warehouseName: a.warehouseName,
+      currentQty: Number(a.currentQty) || 0,
+      minCapacity: Number(a.minCapacity) || 0,
+      status: a.status || a.type || 'ALERT'
+    };
+  }
+
+  trackByBucket(_: number, b: DashboardMovementBucket): string { return b.label; }
+  trackByCapacity(_: number, c: WarehouseCapacityView): string { return c.key; }
+  trackByAlert(i: number, a: LowStockAlertItem): string { return (a.itemId || '') + '|' + (a.warehouseName || '') + '|' + i; }
+  trackByPo(_: number, po: RecentPO): string { return po.id; }
+  trackByLegend(_: number, c: { label: string }): string { return c.label; }
 
   refresh(): void {
     this.loadAll();
@@ -191,7 +379,7 @@ export class InventoryDashboardComponent implements OnInit {
     this.pendingOrderCount = summary.pendingPurchaseOrders ?? 0;
     this.activeSupplierCount = summary.activeSuppliers ?? 0;
 
-    this.alertItems = summary.lowStockAlerts?.items || [];
+    this.summaryAlerts = summary.lowStockAlerts?.items || [];
 
     this.buildCategoryPie(summary.itemsByCategory || []);
     this.buildPoStatusChart(summary.purchaseOrdersByStatus || []);

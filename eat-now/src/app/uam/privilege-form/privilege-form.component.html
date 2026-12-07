@@ -1,0 +1,72 @@
+<div class="modal-slide-in">
+  <!-- Header -->
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">{{ isEditMode ? 'Edit Permission' : 'Add Permission' }}</p>
+      <small class="text-muted">
+        {{ isEditMode ? 'Correct this permission row.' : 'Permissions normally register themselves when a service starts. Add one only if it is missing.' }}
+      </small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="onCancel()" aria-label="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <form class="modal-body" [formGroup]="form" (ngSubmit)="onSave()" novalidate>
+    <div class="form-section-title f-14-m mb-3">Permission</div>
+
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="field-label required">Code</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput formControlName="code" placeholder="e.g. BILLING:APPROVE" maxlength="100"
+            (input)="onCodeInput()">
+          <mat-hint>Format MODULE:ACTION, capital letters, digits and underscores.</mat-hint>
+          <mat-error *ngIf="f.code.hasError('required')">Code is required.</mat-error>
+          <mat-error *ngIf="f.code.hasError('pattern')">Use MODULE:ACTION, e.g. COMPLAINTS:CREATE.</mat-error>
+          <mat-error *ngIf="f.code.hasError('maxlength')">At most 100 characters.</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-8">
+        <label class="field-label">API path</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput formControlName="api" placeholder="e.g. /zestecore/payments/approve" maxlength="200">
+          <mat-error *ngIf="f.api.hasError('maxlength')">At most 200 characters.</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-4">
+        <label class="field-label">Method</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-select formControlName="method" placeholder="Select">
+            <mat-option value="">None</mat-option>
+            <mat-option *ngFor="let m of methods" [value]="m">{{ m }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="col-12">
+        <label class="field-label">Description</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <textarea matInput rows="4" formControlName="description" [maxlength]="descriptionMax"
+            placeholder="What this permission allows"></textarea>
+          <mat-hint align="end">{{ f.description.value.length || 0 }}/{{ descriptionMax }}</mat-hint>
+        </mat-form-field>
+      </div>
+    </div>
+  </form>
+
+  <!-- Footer -->
+  <div class="modal-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
+      <i class="bi bi-x-lg"></i> Cancel
+    </button>
+    <button type="button" class="btn-save" (click)="onSave()" [disabled]="isSaving || form.invalid">
+      <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!isSaving" class="bi bi-check2"></i>
+      {{ isSaving ? 'Saving...' : (isEditMode ? 'Update' : 'Create') }}
+    </button>
+  </div>
+</div>

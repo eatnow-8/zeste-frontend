@@ -29,7 +29,7 @@
       <div class="ob-steps">
 
         <!-- Super Admin Policy Banner -->
-        <div class="ob-policy-banner" *ngIf="isSuperAdmin && !isViewOnly">
+        <div class="ob-policy-banner" *ngIf="isSuperAdmin && isEditMode && !isViewOnly">
           <mat-icon class="ob-policy-icon">info</mat-icon>
           <div class="ob-policy-text">
             <strong>Update Policy Note</strong>
@@ -306,9 +306,9 @@
               </div>
             </div>
 
-            <div class="terms-acceptance mt-5" (click)="onTermsClick($event)" [style.cursor]="(isSuperAdmin || isViewOnly || (isCeo && isHostelDetailsMode)) ? 'default' : 'pointer'" style="position: relative;">
+            <div class="terms-acceptance mt-5" (click)="onTermsClick($event)" [style.cursor]="(isRestrictedEdit || isViewOnly) ? 'default' : 'pointer'" style="position: relative;">
               <mat-checkbox [checked]="isTermsAccepted" color="primary"
-                style="pointer-events: none;" [disabled]="isSuperAdmin || isViewOnly || (isCeo && isHostelDetailsMode)">
+                style="pointer-events: none;" [disabled]="isRestrictedEdit || isViewOnly">
                 <span class="f-14-r">I agree to the <a href="javascript:void(0)" class="branded-link">Terms & Conditions</a> and <a href="javascript:void(0)" class="branded-link">Privacy Policy</a></span>
               </mat-checkbox>
               <mat-error *ngIf="licenseForm.get('termsAccepted')?.invalid && licenseForm.get('termsAccepted')?.touched" class="f-12 mt-1">
@@ -327,7 +327,7 @@
         </button>
         <span class="ob-autosave" *ngIf="!isViewOnly">Auto-save enabled</span>
         <button class="btn-continue" (click)="nextStep()"
-          [disabled]="saving || (!isSuperAdmin && !isViewOnly && (
+          [disabled]="saving || (!isRestrictedEdit && !isViewOnly && (
             (activeStep === 1 && (ownerForm.invalid || !isEmailVerified)) ||
             (activeStep === 2 && hostelForm.invalid) ||
             (activeStep === 3 && licenseForm.invalid)

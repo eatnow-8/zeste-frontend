@@ -282,28 +282,5 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
     );
   }
 
-  onDeleteVendor(vendor: Vendor): void {
-    this.confirmService.confirmDelete(vendor.vendorName || vendor.name || '').subscribe(confirmed => {
-      if (confirmed) {
-        this.isLoading = true;
-        this.cdr.markForCheck();
-        this.inventoryService.deleteVendor(vendor.id).subscribe({
-          next: (res: { success: boolean; message?: string }) => {
-            if (res?.success) {
-              this.apiService.openSnackBar(res.message || 'Vendor deleted successfully.', 'SUCCESS');
-              this.currentPage = 1;
-              this.loadVendors();
-            } else {
-              this.isLoading = false;
-              this.cdr.markForCheck();
-            }
-          },
-          error: () => {
-            this.isLoading = false;
-            this.cdr.markForCheck();
-          }
-        });
-      }
-    });
-  }
+  // No delete: inventorycore VendorController has no vendor/delete endpoint.
 }

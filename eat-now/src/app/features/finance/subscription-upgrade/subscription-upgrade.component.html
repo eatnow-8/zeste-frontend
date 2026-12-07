@@ -39,39 +39,150 @@
     <!-- Success Notification -->
     <div class="success-banner" *ngIf="upgradeSuccess">
       <i class="bi bi-check-circle-fill me-2"></i>
-      Subscription plan updated successfully! Your per-bed quota and features are now active.
+      Subscription plan updated successfully.
+    </div>
+
+    <!-- Payment authorised but not yet captured (verify returned PENDING) -->
+    <div class="current-plan-banner mb-3" *ngIf="paymentPending">
+      <div class="banner-icon">
+        <i class="bi bi-hourglass-split"></i>
+      </div>
+      <div class="banner-text">
+        <strong>Payment pending confirmation.</strong> Your plan will update automatically once the payment is confirmed.
+      </div>
     </div>
   </div>
 
-  <!-- SECTION 1: BED CAPACITY CALCULATOR -->
+  <!-- MY PLAN: status (ACTIVE / GRACE / EXPIRED) + usage vs plan limits (subscriptions/current + subscriptions/usage) -->
+  <mat-card class="case-card mb-4 plan-usage-card">
+    <mat-card-content class="p-4">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+          <h2 class="f-18-b mb-1">My plan</h2>
+          <p class="f-13-r text-secondary mb-0" *ngIf="effectiveStatus">
+            {{ effectiveStatus.packageName }}
+            <span *ngIf="effectiveStatus.billingEndDate && !effectiveStatus.isFree">
+              · ends {{ effectiveStatus.billingEndDate | date: 'd MMM y' }}
+            </span>
+          </p>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap" *ngIf="effectiveStatus">
+          <span class="status-pill" [ngClass]="statusClass">
+            <span class="status-dot"></span>
+            <span class="status-text">{{ statusLabel }}</span>
+          </span>
+          <span class="f-13-m text-secondary" *ngIf="daysLeftText">{{ daysLeftText }}</span>
+        </div>
+      </div>
+
+      <!-- Lifecycle notices -->
+      <div class="plan-notice notice-danger mt-3" *ngIf="effectiveStatus?.status === 'GRACE'">
+        <i class="bi bi-exclamation-octagon-fill"></i>
+        <span>
+          <strong>Your plan ended.</strong> Renew by
+          <strong>{{ effectiveStatus?.graceUntil | date: 'd MMM y' }}</strong> to keep paid features.
+          After that the hostel moves to the Free plan — no data is deleted.
+        </span>
+      </div>
+      <div class="plan-notice notice-danger mt-3" *ngIf="effectiveStatus?.status === 'EXPIRED'">
+        <i class="bi bi-x-octagon-fill"></i>
+        <span>Your paid plan has expired and the hostel is on the Free plan limits. Your data is kept — choose a plan below to restore paid features.</span>
+      </div>
+      <div class="plan-notice notice-warn mt-3"
+        *ngIf="effectiveStatus?.status === 'ACTIVE' && !effectiveStatus?.isFree && effectiveStatus?.daysLeft !== null && (effectiveStatus?.daysLeft ?? 99) <= 30">
+        <i class="bi bi-clock-history"></i>
+        <span>Your plan ends on <strong>{{ effectiveStatus?.billingEndDate | date: 'd MMM y' }}</strong> ({{ daysLeftText }}). Renew before then to avoid the 7-day grace period and the move to the Free plan.</span>
+      </div>
+      <div class="plan-notice notice-info mt-3" *ngIf="effectiveStatus?.scheduledStartDate">
+        <i class="bi bi-calendar-event"></i>
+        <span>A plan change is scheduled from <strong>{{ effectiveStatus?.scheduledStartDate | date: 'd MMM y' }}</strong>.</span>
+      </div>
+      <div class="plan-notice notice-info mt-3" *ngIf="effectiveStatus?.cancelAtPeriodEnd">
+        <i class="bi bi-info-circle"></i>
+        <span>This plan is set to cancel at the end of the current term.</span>
+      </div>
+
+      <!-- Usage meters -->
+      <div class="usage-section mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h3 class="f-15-m mb-0">Usage this month</h3>
+          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+            (click)="loadUsage()" [disabled]="usageLoading" aria-label="Refresh usage">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+        </div>
+
+        <div *ngIf="usageLoading" class="text-center py-3">
+          <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+          <span class="ms-2 f-14-r text-muted">Loading usage…</span>
+        </div>
+
+        <div *ngIf="!usageLoading && usageError" class="text-center py-3 text-muted">
+          <i class="bi bi-exclamation-circle d-block fs-4 mb-1"></i>
+          Usage could not be loaded.
+          <button type="button" class="btn btn-link btn-sm p-0 ms-1" (click)="loadUsage()">Try again</button>
+        </div>
+
+        <div *ngIf="!usageLoading && !usageError && usage && usage.meters.length === 0" class="text-center py-3 text-muted">
+          No usage data is available yet.
+        </div>
+
+        <div class="usage-grid" *ngIf="!usageLoading && usage && usage.meters.length > 0">
+          <div class="usage-meter" *ngFor="let m of usage.meters; trackBy: trackByMeter"
+            [class.level-warn]="m.level === 'warn'" [class.level-danger]="m.level === 'danger'">
+            <div class="meter-head">
+              <span class="meter-label f-13-m"><i class="bi {{ m.icon }} me-1"></i>{{ m.label }}</span>
+              <span class="meter-value f-13-r">
+                <ng-container *ngIf="m.limit !== 0; else notIncluded">
+                  {{ formatMeterValue(m, m.used) }} / {{ formatMeterValue(m, m.limit) }}
+                </ng-container>
+                <ng-template #notIncluded>Not included</ng-template>
+              </span>
+            </div>
+            <div class="meter-track" role="progressbar" [attr.aria-label]="m.label"
+              [attr.aria-valuenow]="m.percent" aria-valuemin="0" aria-valuemax="100">
+              <div class="meter-fill" [style.width.%]="m.limit === null ? 0 : meterWidth(m)"></div>
+            </div>
+            <div class="meter-foot f-12-r">
+              <span *ngIf="m.limit === null">Unlimited on your plan</span>
+              <span *ngIf="m.limit !== null && m.limit > 0">{{ m.percent }}% used</span>
+              <span *ngIf="m.limit === 0">Buy a message pack below to send {{ m.key === 'sms' ? 'SMS' : 'WhatsApp' }}</span>
+              <span *ngIf="m.level === 'danger' && m.limit !== 0" class="meter-flag">Limit reached</span>
+              <span *ngIf="m.level === 'warn'" class="meter-flag">Nearly full</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modules-row mt-3" *ngIf="usage && usage.modules.length > 0">
+          <span class="f-12-m text-secondary me-2">Modules:</span>
+          <span class="module-chip f-12-r" *ngFor="let mod of usage.modules; trackBy: trackByModule">{{ mod }}</span>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- SECTION 1: CHOOSE PLAN -->
   <mat-card class="case-card mb-4 bed-calculator-card">
     <mat-card-content class="p-4">
       <div class="section-title-wrap">
         <span class="step-number">1</span>
         <div>
-          <h2 class="f-18-b mb-1">Select Total Bed Capacity</h2>
-          <p class="f-13-r text-secondary">Enter or select the total number of beds across all your hostels/PGs.</p>
+          <h2 class="f-18-b mb-1">Choose Your Plan</h2>
+          <p class="f-13-r text-secondary">You are billed on the actual number of beds in your hostel.</p>
         </div>
       </div>
 
-      <div class="bed-input-row mt-3">
-        <div class="bed-input-wrapper">
-          <label class="f-12-b text-secondary uppercase mb-1 d-block">Bed Count</label>
-          <div class="input-group">
-            <span class="input-group-text"><i class="bi bi-door-open"></i></span>
-            <input type="number" min="25" max="10000" [value]="bedCapacity" (input)="onBedInput($event)" class="form-control form-control-lg bed-input" placeholder="e.g. 100">
-            <span class="input-group-text font-weight-bold">Beds</span>
-          </div>
-        </div>
+      <div class="preset-buttons mt-3" *ngIf="planChoices.length > 0">
+        <button type="button" *ngFor="let plan of planChoices" class="preset-btn"
+          [class.active]="selectedPackageId === plan.packageId" (click)="onPlanClick(plan.packageId)">
+          {{ plan.packageName }}
+          <span *ngIf="activeSubscription?.packageId === plan.packageId" class="ms-1">(current)</span>
+        </button>
+      </div>
 
-        <div class="preset-pills-wrapper">
-          <label class="f-12-b text-secondary uppercase mb-1 d-block">Quick Presets</label>
-          <div class="preset-buttons">
-            <button type="button" *ngFor="let opt of presetBedOptions" class="preset-btn" [class.active]="bedCapacity === opt" (click)="setPresetBeds(opt)">
-              {{ opt }} Beds
-            </button>
-          </div>
-        </div>
+      <div *ngIf="planChoices.length === 0" class="text-center py-4 text-muted border rounded bg-light mt-3">
+        <i class="bi bi-box-seam fs-3 d-block mb-1"></i>
+        No plans are currently available.
       </div>
     </mat-card-content>
   </mat-card>
@@ -129,49 +240,64 @@
     </mat-card-content>
   </mat-card>
 
-  <!-- SUMMARY & ORDER REVIEW BOX -->
+  <!-- SUMMARY & ORDER REVIEW BOX (server quote: what will actually be charged) -->
   <mat-card class="case-card mb-4 order-summary-card">
     <mat-card-content class="p-4">
-      <div class="row align-items-center">
+      <div *ngIf="!liveQuoteData" class="text-center py-3 text-muted">
+        <span *ngIf="isLoadingQuote" class="spinner-border spinner-border-sm me-2"></span>
+        {{ isLoadingQuote ? 'Fetching price quote…' : 'Select a plan and payment term to see the price.' }}
+      </div>
+
+      <div class="row align-items-center" *ngIf="liveQuoteData as quote">
         <div class="col-lg-7">
           <div class="summary-details">
             <div class="summary-badge">
-              <i class="bi bi-receipt-cutoff me-1"></i> Server Price Quote Preview
+              <i class="bi bi-receipt-cutoff me-1"></i> Price Quote
             </div>
             <h3 class="f-20-b mt-2 mb-2">
-              {{ liveQuoteData ? liveQuoteData.bedCount : currentCalc.bedCount }} Beds &nbsp;·&nbsp; {{ currentCalc.rule.label }}
+              {{ quote.packageName }} &nbsp;·&nbsp; {{ quote.bedCount }} Beds &nbsp;·&nbsp; {{ selectedRate?.label || (quote.termMonths + ' months') }}
             </h3>
             <div class="summary-meta text-secondary f-14-r">
-              <span>Per-Bed Rate: <strong>₹{{ liveQuoteData ? liveQuoteData.pricePerBed : currentCalc.pricePerBedMonthly }}/bed/mo</strong></span>
-              <span class="dot-separator">•</span>
-              <span>Included WhatsApp Messages: <strong class="text-success"><i class="bi bi-whatsapp me-1"></i>{{ (liveQuoteData ? liveQuoteData.includedMessagesPerMonth : currentCalc.whatsappQuota) | number }} Msgs/mo</strong></span>
+              <span>Per-Bed Rate: <strong>₹{{ quote.pricePerBed }}/bed/mo</strong></span>
+              <ng-container *ngIf="quote.includedMessagesPerMonth">
+                <span class="dot-separator">•</span>
+                <span>Included WhatsApp Messages: <strong class="text-success"><i class="bi bi-whatsapp me-1"></i>{{ quote.includedMessagesPerMonth | number }} Msgs/mo</strong></span>
+              </ng-container>
             </div>
 
-            <div class="summary-meta text-secondary f-12-r mt-2" *ngIf="liveQuoteData?.billingStartDate">
-              <i class="bi bi-calendar-check me-1 text-primary"></i>
-              Billing Cycle: <strong>{{ liveQuoteData?.billingStartDate }}</strong> to <strong>{{ liveQuoteData?.billingEndDate }}</strong>
-            </div>
-
-            <!-- Minimum billing rule notification -->
-            <div class="min-billing-alert mt-2" *ngIf="currentCalc.isMinRuleApplied && !liveQuoteData">
+            <div class="min-billing-alert mt-2" [class.text-warning]="isDowngrade">
               <i class="bi bi-info-circle-fill me-1"></i>
-              Minimum billing rule applied: ₹500/month minimum subscription rule for low bed counts.
+              {{ changeTypeText }}
+            </div>
+
+            <div class="summary-meta text-secondary f-12-r mt-2" *ngIf="quote.billingStartDate">
+              <i class="bi bi-calendar-check me-1 text-primary"></i>
+              Billing Cycle: <strong>{{ quote.billingStartDate }}</strong> to <strong>{{ quote.billingEndDate }}</strong>
             </div>
           </div>
         </div>
 
         <div class="col-lg-5 text-lg-end mt-3 mt-lg-0">
           <div class="summary-price-box">
+            <div class="total-billed-text f-13-r text-secondary">
+              Plan amount ({{ quote.termMonths }} {{ quote.termMonths === 1 ? 'month' : 'months' }}): <strong>₹{{ quote.totalAmount | number:'1.0-2' }}</strong>
+            </div>
+            <div class="total-billed-text f-13-r text-success" *ngIf="quote.creditAmount > 0">
+              Credit for unused days: <strong>− ₹{{ quote.creditAmount | number:'1.0-2' }}</strong>
+            </div>
+            <div class="total-billed-text f-13-r text-secondary mb-2">
+              GST ({{ quote.gstRate }}%): <strong>₹{{ quote.gstAmount | number:'1.0-2' }}</strong>
+            </div>
             <div class="effective-monthly font-weight-bold f-28-b text-primary">
-              ₹{{ (liveQuoteData ? liveQuoteData.monthlyAmount : currentCalc.effectiveMonthly) | number }}<span class="f-14-r text-secondary"> / month</span>
+              ₹{{ quote.payableAmount | number:'1.0-2' }}<span class="f-14-r text-secondary"> payable now</span>
             </div>
-            <div class="total-billed-text f-13-r text-secondary mb-3">
-              Total Billed: <strong>₹{{ (liveQuoteData ? liveQuoteData.totalAmount : currentCalc.totalBilled) | number }}</strong> for {{ liveQuoteData ? liveQuoteData.termMonths : currentCalc.months }} {{ (liveQuoteData ? liveQuoteData.termMonths : currentCalc.months) === 1 ? 'month' : 'months' }}
+            <div class="total-billed-text f-12-r text-secondary mb-3">
+              ₹{{ quote.monthlyAmount | number:'1.0-2' }} / month before GST
             </div>
-            <button type="button" class="btn btn-primary btn-lg btn-subscribe-now px-4" [disabled]="isProcessing" (click)="onUpgradePerBed()">
+            <button type="button" class="btn btn-primary btn-lg btn-subscribe-now px-4" [disabled]="isProcessing || isLoadingQuote" (click)="onUpgradePerBed()">
               <span *ngIf="isProcessing" class="spinner-border spinner-border-sm me-2"></span>
               <i *ngIf="!isProcessing" class="bi bi-lightning-charge-fill me-2"></i>
-              {{ isProcessing ? 'Processing Payment...' : 'Upgrade & Pay Now' }}
+              {{ isProcessing ? 'Processing…' : (quote.payableAmount > 0 ? (isDowngrade ? 'Pay & Schedule Downgrade' : 'Pay Now') : 'Switch Plan') }}
             </button>
           </div>
         </div>
@@ -199,10 +325,10 @@
       </div>
 
       <!-- Included Quota Calculation Display -->
-      <div class="whatsapp-quota-bar mt-3 p-3 bg-light rounded-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="whatsapp-quota-bar mt-3 p-3 bg-light rounded-3 d-flex justify-content-between align-items-center flex-wrap gap-2" *ngIf="liveQuoteData">
         <div>
-          <span class="text-secondary f-13-r">Your Included Quota ({{ liveQuoteData ? liveQuoteData.bedCount : currentCalc.bedCount }} Beds x {{ liveQuoteData ? liveQuoteData.includedMessagesPerBed : 20 }} msgs):</span>
-          <span class="f-18-b text-success ms-2">{{ (liveQuoteData ? liveQuoteData.includedMessagesPerMonth : currentCalc.whatsappQuota) | number }} WhatsApp Messages / Month</span>
+          <span class="text-secondary f-13-r">Your Included Quota ({{ liveQuoteData.bedCount }} Beds x {{ liveQuoteData.includedMessagesPerBed || 0 }} msgs):</span>
+          <span class="f-18-b text-success ms-2">{{ (liveQuoteData.includedMessagesPerMonth || 0) | number }} WhatsApp Messages / Month</span>
         </div>
         <span class="badge bg-success-light text-success px-3 py-2 rounded-pill f-12-b">
           Included at ₹0 extra cost

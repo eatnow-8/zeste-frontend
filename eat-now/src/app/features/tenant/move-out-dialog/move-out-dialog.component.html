@@ -1,0 +1,213 @@
+<div class="modal-slide-in">
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">Move out</p>
+      <small class="text-muted">
+        {{ tenant.fullName }}<ng-container *ngIf="tenant.roomNumber"> · Room {{ tenant.roomNumber }}</ng-container>
+        <ng-container *ngIf="tenant.bedNumber"> · Bed {{ tenant.bedNumber }}</ng-container>
+      </small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="onCancel()" [disabled]="isWorking" aria-label="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Step indicator -->
+  <ol class="wizard-steps" aria-label="Move-out steps">
+    <li *ngFor="let s of steps; let i = index; trackBy: trackByIndex"
+      [class.active]="i === step" [class.done]="i < step">
+      <span class="step-no">{{ i + 1 }}</span>
+      <span class="step-label f-12-m">{{ s }}</span>
+    </li>
+  </ol>
+
+  <div class="modal-body">
+    <!-- Step 1: deposit held -->
+    <ng-container *ngIf="step === 0">
+      <div *ngIf="depositLoading" class="state-box text-center py-5">
+        <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+        <span class="f-14-r">Loading deposit...</span>
+      </div>
+
+      <ng-container *ngIf="!depositLoading && deposit">
+        <div class="deposit-summary mb-3">
+          <div class="summary-item highlight">
+            <span class="summary-label f-12-r">Deposit held</span>
+            <span class="summary-value f-18-m">{{ heldAmount | inr }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label f-12-r">Deposit</span>
+            <span class="summary-value f-16-m">{{ deposit.ledger?.totalAmount | inr }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label f-12-r">Paid</span>
+            <span class="summary-value f-16-m">{{ deposit.ledger?.paidAmount | inr }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label f-12-r">Still due</span>
+            <span class="summary-value f-16-m">{{ deposit.ledger?.dueAmount | inr }}</span>
+          </div>
+        </div>
+        <div class="info-note f-12-r" *ngIf="alreadySettled">
+          <i class="bi bi-check-circle me-1"></i>
+          The deposit was already settled on {{ deposit.ledger?.settledAt | date: 'MMM d, y' }}. Only the check-out is left.
+        </div>
+        <div class="info-note f-12-r" *ngIf="!alreadySettled">
+          <i class="bi bi-info-circle me-1"></i>
+          Next, add any deductions (damages, unpaid dues). Whatever is left of the {{ heldAmount | inr }} held is refunded
+          and the deposit is closed.
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="!depositLoading && noDeposit">
+        <div class="state-box text-center py-4">
+          <div class="state-icon mb-2"><i class="bi bi-safe"></i></div>
+          <p class="f-14-m mb-1">No deposit to settle</p>
+          <p class="f-12-r text-muted mb-0">{{ depositMessage }}</p>
+        </div>
+        <div class="info-note f-12-r mt-3">
+          <i class="bi bi-info-circle me-1"></i>
+          You can still check the resident out. If a deposit was collected outside the app, create the deposit record from
+          "Security deposit" first.
+        </div>
+      </ng-container>
+    </ng-container>
+
+    <!-- Step 2: deductions -->
+    <ng-container *ngIf="step === 1">
+      <ng-container *ngIf="needsSettlement; else noSettlement">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="form-section-title f-14-m flex-grow-1 me-3">Deductions</div>
+          <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+            (click)="addDeduction()" [disabled]="deductionsLocked">
+            <i class="bi bi-plus-lg"></i> Add
+          </button>
+        </div>
+
+        <div class="info-note warn f-12-r mb-3" *ngIf="deductionsLocked && failure">
+          <i class="bi bi-lock me-1"></i>
+          A settlement with these deductions was started. Retry it unchanged to let it finish.
+        </div>
+
+        <p *ngIf="!deductionRows.length" class="f-12-r text-muted py-2 mb-2">
+          No deductions: the full {{ heldAmount | inr }} will be refunded.
+        </p>
+
+        <div class="deduction-row" *ngFor="let row of deductionRows; let i = index; trackBy: trackByIndex" [formGroup]="row">
+          <mat-form-field appearance="outline" class="reason-field" subscriptSizing="dynamic">
+            <input matInput formControlName="reason" maxlength="200" placeholder="Reason, e.g. Damaged cupboard"
+              [readonly]="deductionsLocked" aria-label="Deduction reason" />
+            <mat-error *ngIf="row.controls.reason.invalid">Enter a reason</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="amount-field" subscriptSizing="dynamic">
+            <span matTextPrefix>₹&nbsp;</span>
+            <input matInput type="number" formControlName="amount" min="0.01" step="0.01" placeholder="0.00"
+              [readonly]="deductionsLocked" aria-label="Deduction amount" />
+            <mat-error *ngIf="row.controls.amount.hasError('required')">Enter an amount</mat-error>
+            <mat-error *ngIf="row.controls.amount.hasError('min')">More than 0</mat-error>
+            <mat-error *ngIf="row.controls.amount.hasError('decimals')">2 decimals max</mat-error>
+          </mat-form-field>
+          <button type="button" class="icon-btn remove-btn" (click)="removeDeduction(i)" [disabled]="deductionsLocked"
+            title="Remove" aria-label="Remove deduction">
+            <i class="bi bi-trash text-danger"></i>
+          </button>
+        </div>
+
+        <div class="totals mt-3">
+          <div class="total-line f-14-r"><span>Deposit held</span><span>{{ heldAmount | inr }}</span></div>
+          <div class="total-line f-14-r"><span>Total deductions</span><span>− {{ deductionTotal | inr }}</span></div>
+          <div class="total-line f-16-m" [class.text-danger]="deductionsExceedHeld">
+            <span>Refund due</span><span>{{ refundDue | inr }}</span>
+          </div>
+          <div class="f-12-r text-danger mt-1" *ngIf="deductionsExceedHeld">
+            Deductions cannot be more than the deposit held ({{ heldAmount | inr }}).
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #noSettlement>
+        <div class="info-note f-12-r">
+          <i class="bi bi-info-circle me-1"></i>
+          {{ alreadySettled ? 'The deposit is already settled.' : 'There is no deposit to settle.' }} Continue to the check-out.
+        </div>
+      </ng-template>
+    </ng-container>
+
+    <!-- Step 3: check-out date + note, confirm -->
+    <ng-container *ngIf="step === 2">
+      <form [formGroup]="checkoutForm">
+        <div class="form-section-title f-14-m mb-3">Check-out</div>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="field-label required">Check-out date</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <input matInput [matDatepicker]="picker" formControlName="checkoutDate" [min]="minCheckoutDate"
+                [readonly]="isWorking" />
+              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
+              <mat-error *ngIf="checkoutForm.controls.checkoutDate.hasError('required')">Pick the check-out date</mat-error>
+              <mat-error *ngIf="checkoutForm.controls.checkoutDate.hasError('matDatepickerMin')">
+                Cannot be before the check-in date
+              </mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-12">
+            <label class="field-label">Note</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <textarea matInput formControlName="note" rows="3" maxlength="5000"
+                placeholder="e.g. Exit on 30 Dec, keys returned" [readonly]="isWorking || !!pendingSettleLocked"></textarea>
+            </mat-form-field>
+          </div>
+        </div>
+      </form>
+
+      <div class="form-section-title f-14-m mt-4 mb-2">Summary</div>
+      <div class="totals">
+        <ng-container *ngIf="needsSettlement">
+          <div class="total-line f-14-r"><span>Deposit held</span><span>{{ heldAmount | inr }}</span></div>
+          <div class="total-line f-14-r"><span>Deductions ({{ deductionRows.length }})</span><span>− {{ deductionTotal | inr }}</span></div>
+          <div class="total-line f-16-m"><span>Refund to resident</span><span>{{ refundDue | inr }}</span></div>
+        </ng-container>
+        <div class="total-line f-14-r" *ngIf="!needsSettlement">
+          <span>Deposit</span><span>{{ alreadySettled ? 'Already settled' : 'None' }}</span>
+        </div>
+        <div class="total-line f-14-r"><span>Resident</span><span>Marked checked out, bed freed</span></div>
+      </div>
+
+      <ol class="progress-list f-12-r mt-3">
+        <li *ngIf="deposit" [class.done]="stage !== 'SETTLE' || alreadySettled">
+          <i class="bi" [ngClass]="stage !== 'SETTLE' || alreadySettled ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+          Settle deposit
+        </li>
+        <li [class.done]="stage === 'BED' || stage === 'DONE'">
+          <i class="bi" [ngClass]="stage === 'BED' || stage === 'DONE' ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+          Check the resident out
+        </li>
+        <li [class.done]="stage === 'DONE'">
+          <i class="bi" [ngClass]="stage === 'DONE' ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+          Free the bed
+        </li>
+      </ol>
+    </ng-container>
+
+    <div class="info-note warn f-12-r mt-3" *ngIf="failure" role="alert">
+      <i class="bi bi-exclamation-triangle me-1"></i>{{ failure }}
+    </div>
+  </div>
+
+  <div class="modal-footer d-flex justify-content-between gap-3">
+    <button type="button" class="btn-cancel" (click)="step === 0 ? onCancel() : back()" [disabled]="isWorking">
+      <i class="bi" [ngClass]="step === 0 ? 'bi-x-lg' : 'bi-arrow-left'"></i>
+      {{ step === 0 ? 'Cancel' : 'Back' }}
+    </button>
+    <button *ngIf="step < steps.length - 1" type="button" class="btn-save" (click)="next()"
+      [disabled]="!canGoNext()">
+      Next <i class="bi bi-arrow-right"></i>
+    </button>
+    <button *ngIf="step === steps.length - 1" type="button" class="btn-save" (click)="confirm()"
+      [disabled]="isWorking || checkoutForm.invalid">
+      <span *ngIf="isWorking" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!isWorking" class="bi" [ngClass]="failure ? 'bi-arrow-repeat' : 'bi-box-arrow-right'"></i>
+      {{ confirmLabel }}
+    </button>
+  </div>
+</div>

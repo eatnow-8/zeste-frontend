@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable, NgZone } from '@angular/core';
 import {
   MatSnackBar,
@@ -7,16 +7,34 @@ import {
   MatSnackBarVerticalPosition,
 } from '@angular/material/snack-bar';
 import { ToastComponent } from '../../shared/toast/toast.component';
-import { catchError, Observable, of, switchMap, throwError } from 'rxjs';
+import { catchError, Observable, of, throwError } from 'rxjs';
 import { APIPath } from '../api-enum';
 import { environment } from '../../../environments/environment';
 import { TokenService } from './token.service';
-import { StorageKeys } from '../constants/storage-keys.constants';
+import { ServerNoticeService, SILENT_REQUEST } from './server-notice.service';
 
-/** Shape of the refresh-token endpoint response. */
-interface RefreshTokenResponse {
-  success: boolean;
-  token: string;
+/**
+ * Error re-thrown by ApiService. Still an `Error` (message = the server's message), but keeps the
+ * HTTP status and the backend error code so screens can react to e.g. 400 "search not enabled",
+ * 404, or 409 "stale record — reload".
+ */
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code?: string;
+  readonly body: unknown;
+
+  constructor(response: HttpErrorResponse) {
+    super(response.error?.message || response.message);
+    this.name = 'ApiError';
+    this.status = response.status;
+    this.code = response.error?.code;
+    this.body = response.error;
+  }
+}
+
+/** Status of an error from ApiService (0 when unknown). */
+export function apiErrorStatus(err: unknown): number {
+  return err instanceof ApiError ? err.status : 0;
 }
 
 @Injectable({
@@ -31,6 +49,7 @@ export class ApiService {
     private http: HttpClient,
     private ngZone: NgZone,
     private tokenService: TokenService,
+    private serverNotice: ServerNoticeService,
   ) {
     window.addEventListener('online', () => this.updateOnlineStatus(true));
     window.addEventListener('offline', () => this.updateOnlineStatus(false));
@@ -50,15 +69,10 @@ export class ApiService {
   private createHttpOptions(withAuth: boolean = false): HttpHeaders {
     let headers = new HttpHeaders({ 'Content-Type': 'application/json; charset=utf-8' });
     if (withAuth) {
+      // Tenant and branch are taken from the JWT on the backend; no client-id headers are needed.
       const token = this.tokenService.getAccessToken();
       if (token) {
         headers = headers.set('Authorization', `Bearer ${token}`);
-      }
-      const clientId = this.tokenService.getClientId();
-      if (clientId) {
-        headers = headers.set('clientId', clientId);
-        headers = headers.set('clientid', clientId);
-        headers = headers.set('client-id', clientId); // Common naming convention
       }
     }
     return headers;
@@ -112,7 +126,10 @@ export class ApiService {
 
     const apiURL = this.getBaseURL() + endPath;
     return this.http
-      .post<T>(apiURL, JSON.stringify(obj), { headers: this.createHttpOptions(true) })
+      .post<T>(apiURL, JSON.stringify(obj), {
+        headers: this.createHttpOptions(true),
+        context: new HttpContext().set(SILENT_REQUEST, silent),
+      })
       .pipe(catchError(err => this.handleError<T>(err, endPath, obj, silent)));
   }
 
@@ -126,44 +143,37 @@ export class ApiService {
       .pipe(catchError(err => this.handleError<T>(err, endPath, formData)));
   }
 
-  /** Handles HTTP errors; transparently retries the request once after refreshing a 401 token. */
+  /**
+   * Handles HTTP errors.
+   * 401 (session over), 403 with a `code` (password change / plan upgrade) and 429 are
+   * already handled and announced by AuthInterceptor, so they are not toasted again here.
+   * The backend has no refresh-token endpoint: tokens last 1 hour, then the user logs in again.
+   */
   public handleError<T>(
     httpErrorResponse: HttpErrorResponse,
-    endPath: APIPath,
-    obj: unknown,
+    _endPath: APIPath,
+    _obj: unknown,
     silent = false,
   ): Observable<T> {
-    if (httpErrorResponse.status === 401) {
-      return this.refreshToken<RefreshTokenResponse>(APIPath.AUTH_REFRESH_TOKEN).pipe(
-        switchMap(response => {
-          if (response.success) {
-            sessionStorage.setItem(StorageKeys.ACCESS_TOKEN, response.token);
-            return this.doPost<T>(endPath, obj, silent);
-          } else {
-            return throwError(() => new Error('refresh token generation failed.'));
-          }
-        }),
-        catchError((error: HttpErrorResponse) => {
-          this.handleTokenRefreshError(error);
-          return throwError(() => new Error('refresh token generation failed.'));
-        }),
-      );
-    } else if (!silent) {
+    const handledByInterceptor =
+      httpErrorResponse.status === 401 ||
+      httpErrorResponse.status === 429 ||
+      (httpErrorResponse.status === 403 && !!httpErrorResponse.error?.code);
+
+    if (!silent && !handledByInterceptor) {
       let errorMessage = 'An unexpected error occurred';
-      if (httpErrorResponse.error && httpErrorResponse.error.message) {
+      if (httpErrorResponse.status === 0) {
+        errorMessage = 'Unable to reach the server. Please try again.';
+      } else if (httpErrorResponse.status === 403) {
+        errorMessage = 'You do not have permission to do this.';
+      } else if (httpErrorResponse.error && httpErrorResponse.error.message) {
         errorMessage = httpErrorResponse.error.message;
       } else if (httpErrorResponse.message) {
         errorMessage = httpErrorResponse.message;
       }
       this.openSnackBar(errorMessage, 'ERROR');
     }
-    return throwError(() => new Error(httpErrorResponse.message));
-  }
-
-  private handleTokenRefreshError(error: HttpErrorResponse) {
-    if (error.status === 498 || error.status === 0) {
-      this.openSnackBar('Your session has expired. Please log in again.', 'ERROR');
-    }
+    return throwError(() => new ApiError(httpErrorResponse));
   }
 
   /** Displays a styled toast notification via the Material snack bar. */
@@ -174,6 +184,10 @@ export class ApiService {
     vPosition: MatSnackBarVerticalPosition = 'bottom',
     hPosition: MatSnackBarHorizontalPosition = 'right',
   ) {
+    // Keep the backend's specific reason on screen instead of a generic follow-up error.
+    if (type === 'ERROR' && this.serverNotice.shouldSuppressGeneric()) {
+      return;
+    }
     const config = new MatSnackBarConfig();
     config.politeness = 'assertive';
     config.duration = duration;
@@ -187,13 +201,5 @@ export class ApiService {
   /** Programmatically dismisses the currently visible snack bar notification. */
   public closeNotification() {
     this.snackBar.dismiss();
-  }
-
-  /** Requests a new access token from the server using the stored refresh token. */
-  public refreshToken<T = unknown>(endPath: string): Observable<T> {
-    const storedRefreshToken = sessionStorage.getItem(StorageKeys.REFRESH_TOKEN) ?? '';
-    const apiURL = this.getBaseURL() + endPath;
-    const httpOptions = this.createHttpOptions(true).set('X-Api-Key', storedRefreshToken);
-    return this.http.get<T>(apiURL, { headers: httpOptions });
   }
 }

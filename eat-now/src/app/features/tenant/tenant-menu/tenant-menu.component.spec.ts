@@ -1,21 +1,61 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
 import { TenantMenuComponent } from './tenant-menu.component';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { of } from 'rxjs';
+import { HostelMenuService } from '../../../core/menu/services/hostel-menu.service';
+import { MenuItemService } from '../../../core/menu/services/menu-item.service';
+import { MealTypeService } from '../../../core/menu/services/meal-type.service';
+import { FileService } from '../../../shared/services/file.service';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 
 describe('TenantMenuComponent', () => {
   let component: TenantMenuComponent;
   let fixture: ComponentFixture<TenantMenuComponent>;
+  let hostelMenuSpy: jasmine.SpyObj<HostelMenuService>;
+  let breadcrumbSpy: jasmine.SpyObj<BreadcrumbService>;
+
+  const todayDow = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'][new Date().getDay()];
+  const menuRecords = [
+    { id: 'w1', mealTypeId: 'mt1', menuType: 'WEEKLY', dayOfWeek: 'MONDAY', fromTime: '08:00:00', tillTime: '10:00:00', active: true, itemIds: ['i1'] },
+    { id: 'w2', mealTypeId: 'mt2', menuType: 'WEEKLY', dayOfWeek: todayDow, fromTime: '12:00:00', tillTime: '14:00:00', active: true, itemIds: [] },
+    { id: 'd1', mealTypeId: 'mt2', menuType: 'DATE', menuDate: new Date().toISOString(), active: false, itemIds: [] }
+  ];
 
   beforeEach(async () => {
+    hostelMenuSpy = jasmine.createSpyObj('HostelMenuService', ['listMenu']);
+    hostelMenuSpy.listMenu.and.returnValue(of({ success: true, data: { records: menuRecords } } as any));
+    const mealTypeSpy = jasmine.createSpyObj('MealTypeService', ['listMealType']);
+    mealTypeSpy.listMealType.and.returnValue(of({ success: true, data: { records: [{ id: 'mt1', name: 'Breakfast' }, { id: 'mt2', name: 'Lunch' }] } }));
+    const menuItemSpy = jasmine.createSpyObj('MenuItemService', ['listMenuItem']);
+    menuItemSpy.listMenuItem.and.returnValue(of({ success: true, data: { records: [
+      { id: 'i1', itemNameEn: 'Idli', descriptionEn: 'Soft', itemType: 'VEG', imageUrl: 'http://img/idli.png', available: true }
+    ] } }));
+    breadcrumbSpy = jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']);
+
     await TestBed.configureTestingModule({
       declarations: [TenantMenuComponent],
+      providers: [
+        { provide: HostelMenuService, useValue: hostelMenuSpy },
+        { provide: MealTypeService, useValue: mealTypeSpy },
+        { provide: MenuItemService, useValue: menuItemSpy },
+        { provide: FileService, useValue: jasmine.createSpyObj('FileService', ['downloadFile']) },
+        { provide: BreadcrumbService, useValue: breadcrumbSpy }
+      ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(TenantMenuComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
+
+  /** Runs ngOnInit and lets the async menu loading settle. */
+  async function init(): Promise<void> {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+  }
+
+  beforeEach(async () => init());
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -40,8 +80,24 @@ describe('TenantMenuComponent', () => {
     expect(component.daysOfWeek.length).toBe(7);
   });
 
-  it('should load weekly menus on init', () => {
-    expect(component.weeklyMenus.length).toBeGreaterThan(0);
+  it('should set the breadcrumbs on init', () => {
+    expect(breadcrumbSpy.setBreadcrumbs).toHaveBeenCalled();
+  });
+
+  it('should map weekly menus (meal type names, times, items) on init', () => {
+    expect(hostelMenuSpy.listMenu).toHaveBeenCalledWith(0, 100);
+    expect(component.weeklyMenus.length).toBe(2);
+    const monday = component.weeklyMenus.find(m => m.id === 'w1')!;
+    expect(monday.mealType).toBe('Breakfast');
+    expect(monday.dayOfWeek).toBe(1);
+    expect(monday.serveFrom).toBe('08:00');
+    expect(monday.items.length).toBe(1);
+    expect(monday.items[0].itemName).toBe('Idli');
+    expect(component.isLoading).toBeFalse();
+  });
+
+  it("should put today's weekly and dated menus in todayMenus", () => {
+    expect(component.todayMenus.map(m => m.id).sort()).toEqual(['d1', 'w2']);
   });
 
   it('should change viewMode on changeViewMode()', () => {

@@ -1,0 +1,110 @@
+/* Side-sheet shell copied from inventory-warehouse-modal. */
+.modal-slide-in {
+  width: 100%;
+  max-width: 100%;
+  background: var(--card-background);
+  border-left: 1px solid var(--card-border);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+  border-radius: 8px 0 0 8px;
+}
+
+@media (max-width: 768px) {
+  .modal-slide-in {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+    border-left: none;
+    box-shadow: none;
+  }
+}
+
+.modal-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--card-border);
+  background: var(--card-background);
+  flex-shrink: 0;
+}
+
+.modal-body {
+  flex: 1;
+  padding: 20px 24px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--card-border);
+  background: var(--card-background);
+  flex-shrink: 0;
+}
+
+/* Read-only detail grid (same as inventory-movements-modal view mode). */
+.view-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+
+  @media (max-width: 480px) { grid-template-columns: 1fr; }
+}
+
+.view-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &.view-field-full { grid-column: 1 / -1; }
+}
+
+.view-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+}
+
+.view-value {
+  font-size: 14px;
+  color: var(--text-primary);
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.detail-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--status-warning-bg, #fffbeb);
+  color: var(--status-warning-color, #b45309);
+}
+
+.form-section-title {
+  color: var(--text-color);
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--card-border);
+}
+
+.expiry-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--status-warning-bg, #fffbeb);
+  color: var(--status-warning-color, #b45309);
+
+  &.expiry-banner-expired {
+    background: var(--status-error-bg, #fef2f2);
+    color: var(--status-error-color, #dc2626);
+  }
+}
+
+.expiry-expired { color: var(--status-error-color, #dc2626); font-weight: 600; }
+.expiry-soon { color: var(--status-warning-color, #d97706); font-weight: 600; }

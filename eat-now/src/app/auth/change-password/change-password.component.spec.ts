@@ -11,7 +11,7 @@ import { Subject, of, throwError } from 'rxjs';
 
 import { ChangePasswordComponent } from './change-password.component';
 import { LoginService } from '../login.service';
-import { ChangePasswordResponse } from '../models/auth.models';
+import { LoginResponse } from '../models/auth.models';
 
 describe('ChangePasswordComponent', () => {
   let component: ChangePasswordComponent;
@@ -23,14 +23,15 @@ describe('ChangePasswordComponent', () => {
 
   const validFormValues = {
     tempPassword: 'temp123',
-    newPassword: 'NewPass1@',
-    confirmPassword: 'NewPass1@'
+    newPassword: 'NewPass12@',
+    confirmPassword: 'NewPass12@'
   };
 
-  const mockSuccessResponse: ChangePasswordResponse = {
+  /** changePasswordAndSignIn() emits the fresh login once the password is changed. */
+  const mockSignInResponse: LoginResponse = {
     success: true,
-    message: 'Password changed successfully!',
-    data: null,
+    message: 'Login successful',
+    data: { token: 'new-token', forcePasswordChange: false, roles: ['ROLE_ADMIN'] },
     status: 200
   };
 
@@ -41,7 +42,8 @@ describe('ChangePasswordComponent', () => {
       'getUsername',
       'isUserLoggedIn',
       'getLoginPassword',
-      'changePassword',
+      'changePasswordAndSignIn',
+      'homeRoute',
       'logout',
       'clearLoginPassword'
     ]);
@@ -52,6 +54,7 @@ describe('ChangePasswordComponent', () => {
     loginServiceSpy.isUserLoggedIn.and.returnValue(true);
     loginServiceSpy.getUsername.and.returnValue('testuser');
     loginServiceSpy.getLoginPassword.and.returnValue('temp123');
+    loginServiceSpy.homeRoute.and.returnValue('/core/dashboard');
 
     await TestBed.configureTestingModule({
       declarations: [ChangePasswordComponent],
@@ -159,12 +162,14 @@ describe('ChangePasswordComponent', () => {
     expect(ctrl?.hasError('required')).toBeTrue();
   });
 
-  it('should enforce minimum length of 8 on newPassword', () => {
+  it('should enforce length 10-72 on newPassword', () => {
     const ctrl = component.changePasswordForm.get('newPassword');
-    ctrl?.setValue('Ab1@123');
+    ctrl?.setValue('Ab1@12345');
     expect(ctrl?.hasError('minlength')).toBeTrue();
-    ctrl?.setValue('Ab1@1234');
+    ctrl?.setValue('Ab1@123456');
     expect(ctrl?.hasError('minlength')).toBeFalse();
+    ctrl?.setValue('Ab1@' + 'x'.repeat(69));
+    expect(ctrl?.hasError('maxlength')).toBeTrue();
   });
 
   it('should enforce password pattern on newPassword', () => {
@@ -268,25 +273,26 @@ describe('ChangePasswordComponent', () => {
     expect(component.changePasswordForm.get('confirmPassword')?.touched).toBeTrue();
   });
 
-  it('should not call changePassword when form is invalid', () => {
+  it('should not call changePasswordAndSignIn when form is invalid', () => {
     component.changePasswordForm.get('tempPassword')?.setValue('');
     component.onSubmit();
-    expect(loginServiceSpy.changePassword).not.toHaveBeenCalled();
+    expect(loginServiceSpy.changePasswordAndSignIn).not.toHaveBeenCalled();
   });
 
   // ─── onSubmit – success path ──────────────────────────────────────────────────
 
-  it('should call loginService.changePassword with correct arguments on valid form submission', () => {
-    loginServiceSpy.changePassword.and.returnValue(of(mockSuccessResponse));
+  it('should change the password and sign in again with the temp and new password', () => {
+    loginServiceSpy.changePasswordAndSignIn.and.returnValue(of(mockSignInResponse));
     component.changePasswordForm.setValue(validFormValues);
     component.onSubmit();
-    expect(loginServiceSpy.changePassword).toHaveBeenCalledWith('temp123', 'NewPass1@');
+    expect(loginServiceSpy.changePasswordAndSignIn).toHaveBeenCalledWith('temp123', 'NewPass12@');
   });
 
   it('should show snackBar with success message on successful password change', () => {
-    loginServiceSpy.changePassword.and.returnValue(of(mockSuccessResponse));
+    loginServiceSpy.changePasswordAndSignIn.and.returnValue(of(mockSignInResponse));
     component.changePasswordForm.setValue(validFormValues);
     component.onSubmit();
+    expect(component.successMessage).toBe('Password changed successfully!');
     expect(snackBarSpy.open).toHaveBeenCalledWith(
       'Password changed successfully!',
       'Close',
@@ -295,63 +301,40 @@ describe('ChangePasswordComponent', () => {
   });
 
   it('should call clearLoginPassword after successful password change', () => {
-    loginServiceSpy.changePassword.and.returnValue(of(mockSuccessResponse));
+    loginServiceSpy.changePasswordAndSignIn.and.returnValue(of(mockSignInResponse));
     component.changePasswordForm.setValue(validFormValues);
     component.onSubmit();
     expect(loginServiceSpy.clearLoginPassword).toHaveBeenCalled();
   });
 
-  it('should navigate to /core/dashboard after successful password change', () => {
-    loginServiceSpy.changePassword.and.returnValue(of(mockSuccessResponse));
+  it("should navigate to the role's home route after successful password change", () => {
+    loginServiceSpy.homeRoute.and.returnValue('/core/tenant/home');
+    loginServiceSpy.changePasswordAndSignIn.and.returnValue(of(mockSignInResponse));
     component.changePasswordForm.setValue(validFormValues);
     component.onSubmit();
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/dashboard']);
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/tenant/home']);
   });
 
   it('should reset form after successful password change', () => {
-    loginServiceSpy.changePassword.and.returnValue(of(mockSuccessResponse));
+    loginServiceSpy.changePasswordAndSignIn.and.returnValue(of(mockSignInResponse));
     component.changePasswordForm.setValue(validFormValues);
     component.onSubmit();
     expect(component.changePasswordForm.get('tempPassword')?.value).toBeNull();
   });
 
-  it('should use default success message when response message is absent', () => {
-    const responseNoMessage: ChangePasswordResponse = { success: true, message: '', data: null, status: 200 };
-    loginServiceSpy.changePassword.and.returnValue(of(responseNoMessage));
-    component.changePasswordForm.setValue(validFormValues);
-    component.onSubmit();
-    expect(snackBarSpy.open).toHaveBeenCalledWith(
-      'Password changed successfully!',
-      'Close',
-      jasmine.any(Object)
-    );
-  });
-
   // ─── onSubmit – failure path ──────────────────────────────────────────────────
 
-  it('should set errorMessage when response.success is false', () => {
-    const failResponse: ChangePasswordResponse = {
-      success: false,
-      message: 'Old password is incorrect.',
-      data: null,
-      status: 400
-    };
-    loginServiceSpy.changePassword.and.returnValue(of(failResponse));
+  it('should set errorMessage when the change is refused', () => {
+    loginServiceSpy.changePasswordAndSignIn.and.returnValue(throwError(() => new Error('Invalid current password.')));
     component.changePasswordForm.setValue(validFormValues);
     component.onSubmit();
-    expect(component.errorMessage).toBe('Old password is incorrect.');
-  });
-
-  it('should set default errorMessage when response.success is false with no message', () => {
-    const failResponse: ChangePasswordResponse = { success: false, message: '', data: null, status: 400 };
-    loginServiceSpy.changePassword.and.returnValue(of(failResponse));
-    component.changePasswordForm.setValue(validFormValues);
-    component.onSubmit();
-    expect(component.errorMessage).toBe('Failed to change password.');
+    expect(component.errorMessage).toBe('Invalid current password.');
+    expect(routerSpy.navigate).not.toHaveBeenCalledWith(['/core/dashboard']);
+    expect(loginServiceSpy.clearLoginPassword).not.toHaveBeenCalled();
   });
 
   it('should set errorMessage from error object on HTTP error', () => {
-    loginServiceSpy.changePassword.and.returnValue(throwError(() => new Error('Network error')));
+    loginServiceSpy.changePasswordAndSignIn.and.returnValue(throwError(() => new Error('Network error')));
     component.changePasswordForm.setValue(validFormValues);
     component.onSubmit();
     expect(component.errorMessage).toBe('Network error');
@@ -360,7 +343,7 @@ describe('ChangePasswordComponent', () => {
   it('should clear previous success and error messages before submitting', () => {
     component.successMessage = 'Previous success';
     component.errorMessage = 'Previous error';
-    loginServiceSpy.changePassword.and.returnValue(of(mockSuccessResponse));
+    loginServiceSpy.changePasswordAndSignIn.and.returnValue(of(mockSignInResponse));
     component.changePasswordForm.setValue(validFormValues);
     component.onSubmit();
     // After submit, successMessage is set by handleSuccess, but errorMessage cleared
@@ -368,8 +351,7 @@ describe('ChangePasswordComponent', () => {
   });
 
   it('should auto-clear errorMessage after 5 seconds', fakeAsync(() => {
-    const failResponse: ChangePasswordResponse = { success: false, message: 'Error!', data: null, status: 400 };
-    loginServiceSpy.changePassword.and.returnValue(of(failResponse));
+    loginServiceSpy.changePasswordAndSignIn.and.returnValue(throwError(() => new Error('Error!')));
     component.changePasswordForm.setValue(validFormValues);
     component.onSubmit();
     expect(component.errorMessage).toBe('Error!');

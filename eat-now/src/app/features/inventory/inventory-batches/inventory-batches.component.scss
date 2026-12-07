@@ -1,0 +1,73 @@
+.batch-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  background: var(--status-info-bg, #eff6ff);
+  color: var(--text-color);
+
+  i { color: var(--status-info-color, #2563eb); margin-top: 2px; }
+}
+
+.toolbar-select {
+  min-width: 120px;
+  height: 38px;
+}
+
+.expiry-chips {
+  margin-top: 12px;
+}
+
+.expiry-pill {
+  margin-left: 8px;
+  font-size: 11px;
+}
+
+.expiry-expired {
+  color: var(--status-error-color, #dc2626);
+  font-weight: 600;
+}
+
+.expiry-soon {
+  color: var(--status-warning-color, #d97706);
+  font-weight: 600;
+}
+
+.row-expired {
+  box-shadow: inset 3px 0 0 var(--status-error-color, #dc2626);
+}
+
+.row-expiring {
+  box-shadow: inset 3px 0 0 var(--status-warning-color, #d97706);
+}
+
+/* Mobile cards: copied from the reference warehouse page. */
+.mobile-card {
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  width: 100%;
+}
+
+.mobile-card-header {
+  margin-bottom: 12px;
+}
+
+.mobile-card-body {
+  border-top: 1px dashed var(--card-border);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.mobile-card-footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}

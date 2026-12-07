@@ -14,7 +14,9 @@ describe('PreferenceDropdownComponent', () => {
     ]);
     preferenceServiceSpy.getPreferenceConfig.and.returnValue({
       showDropdown: true,
-      preferenceValue: PreferenceType.YOURS
+      preferenceValue: PreferenceType.YOURS,
+      hasBranches: true,
+      isParent: true
     });
 
     await TestBed.configureTestingModule({
@@ -39,7 +41,7 @@ describe('PreferenceDropdownComponent', () => {
   });
 
   it('should have two preference options', () => {
-    expect(component.preferenceOptions.length).toBe(2);
+    expect(component.preferenceOptions.map(o => o.value)).toEqual([PreferenceType.ALL, PreferenceType.YOURS]);
   });
 
   it('should save preference and emit on change', () => {
@@ -53,7 +55,9 @@ describe('PreferenceDropdownComponent', () => {
   it('should hide dropdown when config says showDropdown is false', async () => {
     preferenceServiceSpy.getPreferenceConfig.and.returnValue({
       showDropdown: false,
-      preferenceValue: PreferenceType.YOURS
+      preferenceValue: PreferenceType.YOURS,
+      hasBranches: false,
+      isParent: false
     });
     fixture = TestBed.createComponent(PreferenceDropdownComponent);
     component = fixture.componentInstance;

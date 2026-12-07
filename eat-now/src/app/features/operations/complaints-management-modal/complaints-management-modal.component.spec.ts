@@ -7,6 +7,7 @@ import { FileService } from '../../../shared/services/file.service';
 import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
+import { FormsModule } from '@angular/forms';
 
 describe('ComplaintsManagementModalComponent (create mode)', () => {
   let component: ComplaintsManagementModalComponent;
@@ -28,7 +29,7 @@ describe('ComplaintsManagementModalComponent (create mode)', () => {
 
     await TestBed.configureTestingModule({
       declarations: [ComplaintsManagementModalComponent],
-      imports: [NoopAnimationsModule],
+      imports: [NoopAnimationsModule, FormsModule],
       providers: [
         { provide: MatDialogRef, useValue: dialogRefSpy },
         { provide: MAT_DIALOG_DATA, useValue: {} },
@@ -59,11 +60,8 @@ describe('ComplaintsManagementModalComponent (create mode)', () => {
     expect(component.priorities).toEqual(['LOW', 'MEDIUM', 'HIGH']);
   });
 
-  it('should have 4 statuses', () => {
-    expect(component.statuses).toContain('OPEN');
-    expect(component.statuses).toContain('IN_PROGRESS');
-    expect(component.statuses).toContain('CLOSED');
-    expect(component.statuses).toContain('ON_HOLD');
+  it('should only offer OPEN as status when creating a complaint', () => {
+    expect(component.statuses).toEqual(['OPEN']);
   });
 
   it('should load complaint types on init', () => {
@@ -89,7 +87,7 @@ describe('ComplaintsManagementModalComponent (edit mode)', () => {
     description: 'Water leakage',
     tenantName: 'Bob',
     roomNumber: '101',
-    status: 'OPEN',
+    status: 'IN_PROGRESS',
     actionTaken: ''
   };
 
@@ -99,7 +97,7 @@ describe('ComplaintsManagementModalComponent (edit mode)', () => {
 
     await TestBed.configureTestingModule({
       declarations: [ComplaintsManagementModalComponent],
-      imports: [NoopAnimationsModule],
+      imports: [NoopAnimationsModule, FormsModule],
       providers: [
         { provide: MatDialogRef, useValue: jasmine.createSpyObj('MatDialogRef', ['close']) },
         { provide: MAT_DIALOG_DATA, useValue: { issue: existingIssue } },
@@ -126,6 +124,10 @@ describe('ComplaintsManagementModalComponent (edit mode)', () => {
   });
 
   it('should set status from data', () => {
-    expect(component.issue.status).toBe('OPEN');
+    expect(component.issue.status).toBe('IN_PROGRESS');
+  });
+
+  it('should offer the current status plus the allowed transitions', () => {
+    expect(component.statuses).toEqual(['IN_PROGRESS', 'RESOLVED']);
   });
 });

@@ -7,14 +7,7 @@
       </div>
       <div class="heading-content">
         <h1 class="heading-title">Measurement Units</h1>
-        <p class="heading-subtitle">Define units of measurement for your inventory items.</p>
-      </div>
-      <div class="heading-actions">
-        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
-          (click)="onAddNewUnit()">
-          <i class="bi bi-plus-circle"></i>
-          <span class="btn-text-primary f-14-m">Add New Unit</span>
-        </button>
+        <p class="heading-subtitle">Units of measurement available for inventory items (fixed list).</p>
       </div>
     </mat-card-content>
   </mat-card>
@@ -63,11 +56,9 @@
       [mobileStatusClassMap]="{ 'Active': 'status-active', 'Inactive': 'status-inactive' }"
       ariaLabel="Units"
       noDataTitle="No unit records found."
-      noDataSubtitle="Define your first measurement unit to get started."
+      noDataSubtitle="No units match your search."
       (pageChanged)="goToPage($event)"
       (pageSizeChanged)="onPageSizeChange($event)"
-      (editRow)="onEditUnit($event)"
-      (deleteRow)="onDeleteUnit($event)"
       (reset)="onReset()">
     </app-en-common-table>
 

@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ChangeDetectionStrategy, signal, computed, effect, ViewChild, TemplateRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ChangeDetectionStrategy, signal, computed, effect, ViewChild, TemplateRef, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { Subject } from 'rxjs';
@@ -10,6 +12,9 @@ import { ConfirmService } from '../../../shared/services/confirm.service';
 import { ExportService, ExportColumn } from '../../../shared/services/export.service';
 import { PaymentItem, PaymentResponse, SinglePaymentResponse } from '../finance.model';
 import { HttpErrorResponse } from '@angular/common/http';
+import { LoginService } from '../../../auth/login.service';
+import { RefundDialogComponent, RefundDialogData, RefundDialogResult } from '../refund-dialog/refund-dialog.component';
+import { canDownloadReceipt, canRefundPayment, refundedRupees } from '../refund-dialog/refund.utils';
 
 
 @Component({
@@ -21,6 +26,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('tenantTpl') tenantTpl!: TemplateRef<any>;
   @ViewChild('modeTpl')   modeTpl!: TemplateRef<any>;
+  @ViewChild('refundTpl') refundTpl!: TemplateRef<any>;
+  @ViewChild('actionsTpl') actionsTpl!: TemplateRef<any>;
+  private readonly destroyRef = inject(DestroyRef);
+  /** Refunds need owner / finance rights (BILLING:APPROVE). */
+  public readonly canApproveRefunds: boolean;
   // Toolbar filters (Signals)
   public selectedStatusFilter = signal<string>('All');
   public searchText = signal<string>('');
@@ -48,8 +58,10 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
     { key: 'paymentMode', header: 'Mode', type: 'text', truncate: true, cssClass: 'f-14-r text-capitalize' },
     { key: 'createdAt', header: 'Date', type: 'date', dateFormat: 'MMM d, y, h:mm a', cssClass: 'f-14-r' },
     { key: 'status', header: 'Status', type: 'status',
-      statusClassMap: { 'PENDING': 'status-pending', 'SUCCESS': 'status-paid', 'FAILED': 'status-overdue' } },
-    { key: 'actions', header: 'Action', type: 'actions' }
+      statusClassMap: { 'PENDING': 'status-pending', 'SUCCESS': 'status-paid', 'FAILED': 'status-overdue', 'REFUNDED': 'status-waived' } },
+    { key: 'refundedPaise', header: 'Refunded', type: 'text', cssClass: 'f-14-r',
+      valueGetter: (r: PaymentItem) => refundedRupees(r) > 0 ? `₹${refundedRupees(r).toLocaleString('en-IN')}` : '-' },
+    { key: 'actions', header: 'Action', type: 'template', cssClass: 'text-center', headerClass: 'text-center', showInMobile: false }
   ]);
 
   // Widget stat computeds
@@ -86,8 +98,12 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
     private paymentService: PaymentService,
     private confirmService: ConfirmService,
     private exportService: ExportService,
-    private breadcrumbService: BreadcrumbService
-  ) {}
+    private breadcrumbService: BreadcrumbService,
+    private loginService: LoginService,
+    private router: Router
+  ) {
+    this.canApproveRefunds = this.loginService.hasPermission('BILLING', 'APPROVE');
+  }
 
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
@@ -101,6 +117,8 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
     this.tableColumns.update(cols => cols.map(col => {
       if (col.key === 'tenantName') return { ...col, type: 'template' as const, cellTemplate: this.tenantTpl };
       if (col.key === 'paymentMode') return { ...col, type: 'template' as const, cellTemplate: this.modeTpl };
+      if (col.key === 'refundedPaise') return { ...col, type: 'template' as const, cellTemplate: this.refundTpl };
+      if (col.key === 'actions') return { ...col, cellTemplate: this.actionsTpl };
       return col;
     }));
   }
@@ -224,10 +242,62 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
     return item.id;
   }
 
+  /* ------------------- Row helpers ------------------- */
+  canRefund(payment: PaymentItem): boolean {
+    return this.canApproveRefunds && canRefundPayment(payment);
+  }
+
+  canDownloadReceipt(payment: PaymentItem): boolean {
+    return canDownloadReceipt(payment);
+  }
+
+  refundedAmount(payment: PaymentItem): number {
+    return refundedRupees(payment);
+  }
+
   /* ------------------- Modal Interactions ------------------- */
+  /**
+   * Payments are recorded against a rent / deposit ledger (payments/offline needs the ledgerId),
+   * so "Record payment" goes to the fee ledger where the ledger row is picked.
+   */
   onAddNewPayment(): void {
-    const dialogRef = this.dialog.open(PaymentManagementModalComponent, {
-      width: '720px',
+    this.router.navigate(['/core/finance/fee-ledger']);
+  }
+
+  /** Opens the read-only payment details (fresh from payments/inquiry). */
+  onViewPayment(payment: PaymentItem): void {
+    this.paymentService.getPaymentInquiry(payment.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: SinglePaymentResponse) => {
+          if (!response?.success || !response.data) return;
+          this.dialog.open(PaymentManagementModalComponent, {
+            width: '720px',
+            maxWidth: '100vw',
+            height: '100vh',
+            position: { right: '0', top: '0' },
+            panelClass: 'custom-dialog-container',
+            hasBackdrop: true,
+            backdropClass: 'cdk-overlay-dark-backdrop',
+            disableClose: false,
+            autoFocus: false,
+            data: { payment: response.data }
+          }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((changed?: boolean) => {
+            if (changed) this.fetchPayments();
+          });
+        },
+        error: () => { /* ApiService already showed the message */ }
+      });
+  }
+
+  onDownloadReceipt(payment: PaymentItem): void {
+    this.paymentService.saveReceipt(payment.id, payment.receiptNumber || `receipt-${payment.id}`);
+  }
+
+  onRefund(payment: PaymentItem): void {
+    if (!this.canRefund(payment)) return;
+    this.dialog.open<RefundDialogComponent, RefundDialogData, RefundDialogResult>(RefundDialogComponent, {
+      width: '560px',
       maxWidth: '100vw',
       height: '100vh',
       position: { right: '0', top: '0' },
@@ -236,51 +306,9 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
       backdropClass: 'cdk-overlay-dark-backdrop',
       disableClose: false,
       autoFocus: false,
-      data: {}   // empty for "create"
-    });
-
-    dialogRef.afterClosed().subscribe((result: any) => {
-      if (result) {
-        this.fetchPayments();
-      }
-    });
-  }
-
-  onEditPayment(payment: PaymentItem): void {
-    this.paymentService.getPaymentInquiry(payment.id).subscribe({
-      next: (response: SinglePaymentResponse) => {
-        if (response.success) {
-          const dialogRef = this.dialog.open(PaymentManagementModalComponent, {
-            width: '720px',
-            maxWidth: '100vw',
-            height: '100vh',
-            position: { right: '0', top: '0' },
-            panelClass: 'custom-dialog-container',
-            hasBackdrop: true,
-            backdropClass: 'cdk-overlay-dark-backdrop',
-            data: { payment: response.data }
-          });
-
-          dialogRef.afterClosed().subscribe((updated: any) => {
-            if (updated) {
-              this.fetchPayments();
-            }
-          });
-        }
-      },
-      error: (err: any) => {
-        console.error('Error fetching payment details:', err);
-      }
-    });
-  }
-
-  onDeletePayment(payment: PaymentItem): void {
-    this.confirmService.confirmDelete(payment.referenceNumber).subscribe(confirmed => {
-      if (confirmed) {
-        // Assuming there's a delete API in PaymentService, if not we'll just log
-        console.log('Delete payment:', payment.id);
-        // this.paymentService.deletePayment(payment.id).subscribe(...)
-      }
+      data: { payment }
+    }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
+      if (result) this.fetchPayments();
     });
   }
 
@@ -322,4 +350,4 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
   onExportPdf(): void {
     this.exportService.exportPdf(this.prepareExportData(), this.exportColumns, 'payments', 'Payment Report');
   }
-}
+}

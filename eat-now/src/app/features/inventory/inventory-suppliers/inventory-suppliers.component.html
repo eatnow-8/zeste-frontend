@@ -66,8 +66,8 @@
       noDataSubtitle="Register your first vendor to start managing inventory."
       (pageChanged)="goToPage($event)"
       (pageSizeChanged)="onPageSizeChange($event)"
+      [showDeleteAction]="false"
       (editRow)="onEditVendor($event)"
-      (deleteRow)="onDeleteVendor($event)"
       (reset)="onReset()">
     </app-en-common-table>
   </section>

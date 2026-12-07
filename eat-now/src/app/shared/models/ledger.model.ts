@@ -1,19 +1,42 @@
+/** zestecore TenantFeeLedger.status. CARRY_FORWARD: balance moved into the next month's ledger. SETTLED: deposit closed at exit. */
+export type LedgerStatus = 'PENDING' | 'PARTIAL' | 'PAID' | 'OVERDUE' | 'CARRY_FORWARD' | 'SETTLED';
+
+/** Mirrors zestecore model TenantFeeLedger. */
 export interface TenantFeeLedger {
     id: string;
     clientId: string;
     childClientId: string;
     tenantId: string;
+    /** Not on the backend ledger; filled in on the client from the tenant list when available. */
     tenantName?: string;
+    /** Not on the backend ledger; filled in on the client from the tenant list when available. */
     roomNumber?: string;
-    joinedAt?: string;
-    securityDeposit?: number;
+    /** totalAmount = this month's rent + oldDueAmount (balance carried forward from the previous month). */
     totalAmount: number;
     paidAmount: number;
     dueAmount: number;
     oldDueAmount?: number | null;
     dueDate: string | Date;
-    status: 'PENDING' | 'PARTIAL' | 'SUCCESS' | 'OVERDUE';
+    status: LedgerStatus;
+    /** null / RENT = monthly rent ledger; DEPOSIT = security deposit. */
+    ledgerType?: 'RENT' | 'DEPOSIT' | null;
+    deductions?: { reason: string; amount: number }[] | null;
+    settledAt?: string | null;
+    settledBy?: string | null;
+    settlementNote?: string | null;
     createdAt?: string;
+    updatedAt?: string;
+}
+
+export function isDepositLedger(l: Pick<TenantFeeLedger, 'ledgerType'> | null | undefined): boolean {
+    return l?.ledgerType === 'DEPOSIT';
+}
+
+/** A rent ledger that can still be paid (not a deposit, not carried forward / paid / settled). */
+export function isPayableRentLedger(l: TenantFeeLedger | null | undefined): boolean {
+    return !!l && !isDepositLedger(l)
+        && (l.status === 'PENDING' || l.status === 'PARTIAL' || l.status === 'OVERDUE')
+        && (Number(l.dueAmount) || 0) > 0;
 }
 
 export interface StatementEntry {
@@ -61,4 +84,22 @@ export interface PaymentInitiateResponse {
 
 export interface PaymentStatusResponse {
     status: 'INITIATED' | 'SUCCESS' | 'FAILED' | 'PENDING';
+}
+
+/** /payments/initiate response data. */
+export interface PaymentOrder {
+    orderId: string;
+    razorpayKey: string;
+    /** Rupees. */
+    amount: number;
+    /** Exact order amount in paise: use this for Razorpay Checkout. */
+    amountPaise: number;
+    currency: string;
+    txnId: string;
+}
+
+/** /payments/verify response data. */
+export interface PaymentVerifyResult {
+    status: 'SUCCESS' | 'PENDING' | 'REFUNDED';
+    txnId: string;
 }

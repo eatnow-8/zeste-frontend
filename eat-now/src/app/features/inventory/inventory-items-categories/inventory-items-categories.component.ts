@@ -1,9 +1,12 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { map, switchMap } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { InventoryItemsCategoriesModalComponent } from '../inventory-items-categories-modal/inventory-items-categories-modal.component';
 import { InventoryManagementService } from '../services/inventory-management.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 export type CategoryStatusFilter = 'All' | 'Active' | 'Inactive';
 
 export interface InventoryCategory {
@@ -39,12 +42,24 @@ export class InventoryItemsCategoriesComponent implements OnInit {
   public pagedCategories: InventoryCategory[] = [];
   public displayedColumns: string[] = ['name', 'description', 'status', 'actions'];
 
+  /** True once the first list call has answered (avoids flashing the set-up prompt while loading). */
+  public hasLoaded = false;
+  public isSeeding = false;
+  private readonly destroyRef = inject(DestroyRef);
+
+  /** Spec: offer "Set up hostel categories" only when the hostel has no categories at all. */
+  get showSeedDefaults(): boolean {
+    return this.hasLoaded && !this.isLoading && this.totalCount === 0
+      && !this.searchText.trim() && this.selectedStatusFilter === 'All';
+  }
+
   constructor(
     private dialog: MatDialog,
     private inventoryService: InventoryManagementService,
     private apiService: ApiService,
     private cdr: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService
+    private breadcrumbService: BreadcrumbService,
+    private confirmService: ConfirmService
   ) {}
 
   ngOnInit(): void {
@@ -97,15 +112,91 @@ export class InventoryItemsCategoriesComponent implements OnInit {
           this.allCategories = data;
           this.pagedCategories = data;
           this.totalCount = res.totalCount ?? data.length;
+        } else if (res && res.success === false && res.message) {
+          this.apiService.openSnackBar(res.message, 'ERROR');
         }
+        this.hasLoaded = true;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
       error: () => {
+        this.hasLoaded = true;
         this.isLoading = false;
         this.cdr.markForCheck();
       }
     });
+  }
+
+  /**
+   * item-type/seed-defaults: adds the ready-made hostel categories (kitchen, housekeeping, toiletries...).
+   * Safe to call again (existing categories are skipped), but it is only offered while the list is empty.
+   */
+  onSeedDefaults(): void {
+    if (this.isSeeding) return;
+    this.confirmService.confirm(
+      'Set up hostel categories',
+      'This adds the ready-made hostel categories (kitchen, housekeeping, toiletries and more). You can edit or add to them afterwards.',
+      { confirmText: 'Add categories', type: 'info' }
+    ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(confirmed => {
+      if (!confirmed) return;
+      const before = this.totalCount;
+      this.isSeeding = true;
+      this.cdr.markForCheck();
+      this.inventoryService.seedDefaultItemTypes().pipe(
+        switchMap(res => {
+          if (!res?.success) throw { businessMessage: res?.message || 'Could not set up the default categories.' };
+          this.selectedStatusFilter = 'All';
+          this.searchText = '';
+          this.currentPage = 0;
+          return this.inventoryService.getAllItemTypes(0, this.pageSize).pipe(
+            // keep the seed response next to the refreshed list for the created count
+            map((list: any) => ({ seed: res, list }))
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      ).subscribe({
+        next: ({ seed, list }) => {
+          if (list?.success) {
+            const data: InventoryCategory[] = (list.responseObject || []).map((item: any) => this.mapToCategory(item));
+            this.allCategories = data;
+            this.pagedCategories = data;
+            this.totalCount = list.totalCount ?? data.length;
+          }
+          const created = this.createdCount(seed?.responseObject, this.totalCount - before);
+          this.apiService.openSnackBar(
+            created > 0
+              ? `${created} default ${created === 1 ? 'category was' : 'categories were'} added.`
+              : 'Default categories are already set up; nothing new was added.',
+            created > 0 ? 'SUCCESS' : 'WARN'
+          );
+          this.isSeeding = false;
+          this.hasLoaded = true;
+          this.cdr.markForCheck();
+        },
+        error: (err: unknown) => {
+          // HTTP errors were already toasted by ApiService; only business (success:false) errors are shown here.
+          const message = (err as { businessMessage?: string } | null)?.businessMessage;
+          if (message) this.apiService.openSnackBar(message, 'ERROR');
+          this.isSeeding = false;
+          this.cdr.markForCheck();
+        }
+      });
+    });
+  }
+
+  /** The seed response may be the created list, a number, or an object with a count; else use the list growth. */
+  private createdCount(response: unknown, fallback: number): number {
+    if (Array.isArray(response)) return response.length;
+    if (typeof response === 'number') return response;
+    if (response && typeof response === 'object') {
+      const r = response as Record<string, unknown>;
+      for (const key of ['created', 'createdCount', 'count', 'inserted', 'added']) {
+        const v = r[key];
+        if (typeof v === 'number') return v;
+        if (Array.isArray(v)) return v.length;
+      }
+    }
+    return Math.max(0, fallback);
   }
 
   private mapToCategory(item: any): InventoryCategory {

@@ -86,7 +86,7 @@
           </div>
         </div>
         <div class="inv-pie-legend">
-          <div class="inv-legend-item" *ngFor="let c of categoryLegend">
+          <div class="inv-legend-item" *ngFor="let c of categoryLegend; trackBy: trackByLegend">
             <span class="inv-legend-dot" [style.background-color]="c.color"></span>
             <span class="inv-legend-label">{{ c.label }}</span>
             <span class="inv-legend-value">{{ c.value }}</span>
@@ -143,6 +143,99 @@
     </div>
   </div>
 
+  <!-- ── Row: Stock in vs out (dashboard/stock-movements) + Store capacity (dashboard/warehouse-capacity) ── -->
+  <div class="inv-row-2col">
+
+    <div class="inv-card">
+      <div class="inv-card-header">
+        <div>
+          <span class="inv-card-title">Stock in vs out</span>
+          <p class="inv-card-subtitle">Quantities moved per period &middot; {{ selectedPeriodLabel }}</p>
+        </div>
+        <div class="inv-bar-legend">
+          <span><span class="inv-legend-dot inv-dot-in"></span>In</span>
+          <span><span class="inv-legend-dot inv-dot-out"></span>Out</span>
+        </div>
+      </div>
+
+      <div class="inv-widget-body">
+        <div class="inv-widget-loading" *ngIf="movementWidgetState === 'loading'">
+          <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+          <span>Loading movements…</span>
+        </div>
+
+        <div class="inv-empty" *ngIf="movementWidgetState === 'error'">
+          <i class="bi bi-exclamation-circle"></i>
+          <p>Stock movements could not be loaded.</p>
+        </div>
+
+        <ng-container *ngIf="movementWidgetState === 'ready'">
+          <div class="inv-move-row" *ngFor="let b of movementBuckets; trackBy: trackByBucket">
+            <span class="inv-move-label" [title]="b.label">{{ b.label }}</span>
+            <div class="inv-move-bars">
+              <div class="inv-hbar-track" [title]="'In: ' + b.inQty">
+                <div class="inv-hbar inv-hbar-in" [style.width.%]="barWidth(b.inQty)"></div>
+                <span class="inv-hbar-value">{{ b.inQty }}</span>
+              </div>
+              <div class="inv-hbar-track" [title]="'Out: ' + b.outQty">
+                <div class="inv-hbar inv-hbar-out" [style.width.%]="barWidth(b.outQty)"></div>
+                <span class="inv-hbar-value">{{ b.outQty }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="inv-empty" *ngIf="!movementBuckets.length">
+            <i class="bi bi-arrow-left-right"></i>
+            <p>No stock moved in this period</p>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="inv-card">
+      <div class="inv-card-header">
+        <div>
+          <span class="inv-card-title">Store capacity</span>
+          <p class="inv-card-subtitle">Available stock against each store's max capacity</p>
+        </div>
+      </div>
+
+      <div class="inv-widget-body">
+        <div class="inv-widget-loading" *ngIf="capacityState === 'loading'">
+          <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+          <span>Loading stores…</span>
+        </div>
+
+        <div class="inv-empty" *ngIf="capacityState === 'error'">
+          <i class="bi bi-exclamation-circle"></i>
+          <p>Store capacity could not be loaded.</p>
+        </div>
+
+        <ng-container *ngIf="capacityState === 'ready'">
+          <div class="inv-cap-row" *ngFor="let c of capacityRows; trackBy: trackByCapacity">
+            <div class="inv-cap-top">
+              <span class="inv-cap-name" [title]="c.warehouseName">{{ c.warehouseName }}</span>
+              <span class="inv-cap-figures">
+                {{ c.availableQty | number }}<ng-container *ngIf="c.maxCapacity"> / {{ c.maxCapacity | number }}</ng-container>
+                <strong *ngIf="c.percent !== null" class="inv-cap-pct" [ngClass]="'inv-cap-' + c.level">{{ c.percent }}%</strong>
+              </span>
+            </div>
+            <div class="inv-hbar-track inv-cap-track" *ngIf="c.percent !== null; else noMax">
+              <div class="inv-hbar" [ngClass]="'inv-cap-bar-' + c.level" [style.width.%]="c.percent > 100 ? 100 : c.percent"></div>
+            </div>
+            <ng-template #noMax>
+              <span class="inv-cap-nomax">No max capacity set</span>
+            </ng-template>
+          </div>
+          <div class="inv-empty" *ngIf="!capacityRows.length">
+            <i class="bi bi-building"></i>
+            <p>No stores with stock yet</p>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+  </div>
+
   <!-- ── Row: Recent purchase orders + Low-stock alerts ── -->
   <div class="inv-main">
 
@@ -163,7 +256,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let po of recentPurchaseOrders">
+            <tr *ngFor="let po of recentPurchaseOrders; trackBy: trackByPo">
               <td class="inv-td-strong">{{ po.poNumber }}</td>
               <td>{{ po.vendorName }}</td>
               <td>{{ getPoItemCount(po) }}</td>
@@ -178,9 +271,17 @@
           </tbody>
         </table>
       </div>
-      <div class="inv-empty" *ngIf="!recentPurchaseOrders.length">
+      <div class="inv-widget-loading" *ngIf="recentOrdersState === 'loading' && !recentPurchaseOrders.length">
+        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        <span>Loading orders…</span>
+      </div>
+      <div class="inv-empty" *ngIf="recentOrdersState === 'ready' && !recentPurchaseOrders.length">
         <i class="bi bi-file-earmark-text"></i>
         <p>No purchase orders yet</p>
+      </div>
+      <div class="inv-empty" *ngIf="recentOrdersState === 'error'">
+        <i class="bi bi-exclamation-circle"></i>
+        <p>Recent purchase orders could not be loaded.</p>
       </div>
     </div>
 
@@ -188,12 +289,16 @@
     <div class="inv-card inv-alerts-card">
       <div class="inv-card-header">
         <div>
-          <span class="inv-card-title">Low-stock alerts</span>
+          <span class="inv-card-title">Active stock alerts</span>
           <p class="inv-card-subtitle">{{ alertItems.length }} items below reorder point</p>
         </div>
       </div>
-      <div class="inv-alert-list">
-        <div class="inv-alert-row" *ngFor="let item of alertItems">
+      <div class="inv-widget-loading" *ngIf="alertsState === 'loading' && !alertItems.length">
+        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        <span>Loading alerts…</span>
+      </div>
+      <div class="inv-alert-list" *ngIf="alertsState !== 'loading' || alertItems.length">
+        <div class="inv-alert-row" *ngFor="let item of alertItems; trackBy: trackByAlert">
           <div class="inv-alert-icon-wrap" [class.inv-alert-icon-out]="item.currentQty === 0">
             <i class="bi bi-exclamation-triangle-fill"></i>
           </div>
@@ -206,9 +311,13 @@
           </div>
           <button class="inv-po-btn" type="button" (click)="onCreatePO()">PO</button>
         </div>
-        <div class="inv-empty" *ngIf="alertItems.length === 0">
+        <div class="inv-empty" *ngIf="alertItems.length === 0 && (alertsState === 'ready' || summaryState === 'ready')">
           <i class="bi bi-check-circle-fill"></i>
           <p>All items above minimum stock levels</p>
+        </div>
+        <div class="inv-empty" *ngIf="alertItems.length === 0 && alertsState === 'error' && summaryState === 'error'">
+          <i class="bi bi-exclamation-circle"></i>
+          <p>Stock alerts could not be loaded.</p>
         </div>
       </div>
     </div>

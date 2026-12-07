@@ -86,6 +86,9 @@ export interface GetAllBranchesRequest {
  * Branch data for listing
  */
 export interface BranchData {
+    /** client_onboarding record id (for /onboarding/get and /onboarding/update). */
+    id?: string;
+    /** Branch childClientId. */
     childId: string;
     hostelName: string;
     hostelType: string;

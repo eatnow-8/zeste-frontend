@@ -8,6 +8,7 @@ import { takeUntil, finalize } from 'rxjs/operators';
 import { UamService } from '../services/uam.service';
 import { UamUser } from '../models/uam.models';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import { LoginService } from '../../auth/login.service';
 import {
   SearchFilterDialogComponent,
   SearchFilterDialogData,
@@ -56,8 +57,15 @@ export class UsersComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
     private router: Router,
     private confirmService: ConfirmService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private loginService: LoginService
   ) { }
+
+  /** The logged-in user cannot deactivate themselves. */
+  isSelf(user: UamUser): boolean {
+    const me = (this.loginService.getUsername() || '').trim().toLowerCase();
+    return !!me && ((user.username || '').trim().toLowerCase() === me || (user.email || '').trim().toLowerCase() === me);
+  }
 
   ngOnInit(): void {
     this.loadUsers();
@@ -217,8 +225,12 @@ export class UsersComponent implements OnInit, OnDestroy {
       case 'CEO':         return 'badge-role-ceo';
       case 'SUPER_ADMIN': return 'badge-role-super-admin';
       case 'ADMIN':       return 'badge-role-admin';
-      case 'MANAGER':     return 'badge-role-manager';
-      case 'USER':        return 'badge-role-user';
+      case 'PROPERTY_MANAGER':
+      case 'FINANCE_MANAGER':
+      case 'INVENTORY_MANAGER':
+      case 'OPERATIONS_MANAGER': return 'badge-role-manager';
+      case 'TENANT':
+      case 'VENDOR':      return 'badge-role-user';
       case 'STAFF':       return 'badge-role-staff';
       default:            return 'badge-role-default';
     }

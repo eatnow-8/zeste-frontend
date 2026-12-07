@@ -389,7 +389,7 @@ describe('MenuComponent', () => {
     };
     component.onEditMenu(item);
     const callArgs = dialogSpy.open.calls.mostRecent().args[1];
-    expect(callArgs?.data?.menu).toEqual({ ...item });
+    expect((callArgs?.data as { menu: MenuItem } | undefined)?.menu).toEqual({ ...item });
   });
 
   it('should call updateMenuItem when edit dialog returns data', fakeAsync(() => {
@@ -417,39 +417,11 @@ describe('MenuComponent', () => {
     expect(menuItemServiceSpy.updateMenuItem).not.toHaveBeenCalled();
   }));
 
-  // ─── onDeleteMenu ─────────────────────────────────────────────────────────────
+  // ─── delete (removed) ─────────────────────────────────────────────────────────
 
-  it('should call confirmDelete on onDeleteMenu()', () => {
-    component.onDeleteMenu('mi1');
-    expect(confirmSpy.confirmDelete).toHaveBeenCalledWith('this menu item');
+  it('should not expose a delete action (backend has no menu-item delete endpoint)', () => {
+    expect((component as unknown as Record<string, unknown>)['onDeleteMenu']).toBeUndefined();
   });
-
-  it('should call updateMenuItem with active:false when delete is confirmed', fakeAsync(() => {
-    confirmSpy.confirmDelete.and.returnValue(of(true));
-    menuItemServiceSpy.updateMenuItem.calls.reset();
-    component.onDeleteMenu('mi1');
-    tick();
-    expect(menuItemServiceSpy.updateMenuItem).toHaveBeenCalledWith(
-      jasmine.objectContaining({ id: 'mi1', active: false, available: false })
-    );
-  }));
-
-  it('should not call updateMenuItem when delete is cancelled', fakeAsync(() => {
-    confirmSpy.confirmDelete.and.returnValue(of(false));
-    menuItemServiceSpy.updateMenuItem.calls.reset();
-    component.onDeleteMenu('mi1');
-    tick();
-    expect(menuItemServiceSpy.updateMenuItem).not.toHaveBeenCalled();
-  }));
-
-  it('should show error snackbar when delete API fails', fakeAsync(() => {
-    confirmSpy.confirmDelete.and.returnValue(of(true));
-    menuItemServiceSpy.updateMenuItem.and.returnValue(throwError(() => new Error('Delete failed')));
-    apiSpy.openSnackBar.calls.reset();
-    component.onDeleteMenu('mi1');
-    tick();
-    expect(apiSpy.openSnackBar).toHaveBeenCalledWith('Error deleting menu item', 'ERROR');
-  }));
 
   // ─── trackById ────────────────────────────────────────────────────────────────
 

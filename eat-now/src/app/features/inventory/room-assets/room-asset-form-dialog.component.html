@@ -1,0 +1,143 @@
+<div class="modal-slide-in" [formGroup]="form">
+  <!-- Header -->
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">{{ isEditMode ? 'Edit Asset' : 'Add Asset' }}</p>
+      <small class="text-muted">
+        {{ isEditMode ? 'Update the asset details.' : 'Register furniture or equipment. A tag (AST-nnnnnn) is created if you leave it blank.' }}
+      </small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="onCancel()" aria-label="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="modal-body">
+    <div *ngIf="isLoadingDetails" class="text-center py-3">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2 f-14-r text-muted">Loading asset...</span>
+    </div>
+
+    <div class="form-section-title f-14-m mb-3">Basic Information</div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="field-label required">Asset Name</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="text" placeholder="e.g. Study table" formControlName="name" maxlength="100">
+          <mat-error *ngIf="form.controls.name.hasError('required')">Name is required.</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="col-md-6">
+        <label class="field-label required">Category</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="text" placeholder="e.g. Furniture" formControlName="category" maxlength="100">
+          <mat-error *ngIf="form.controls.category.hasError('required')">Category is required.</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-6">
+        <label class="field-label">Asset Tag</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="text" placeholder="Auto-generated if blank" formControlName="assetTag" maxlength="50">
+        </mat-form-field>
+      </div>
+      <div class="col-md-6">
+        <label class="field-label">Serial Number</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="text" placeholder="e.g. SN-12345" formControlName="serialNumber" maxlength="100">
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-6">
+        <label class="field-label">Condition</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-select formControlName="condition">
+            <mat-option *ngFor="let c of conditionOptions; trackBy: trackByValue" [value]="c.value">{{ c.label }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-md-6">
+        <label class="field-label">Location</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="text" placeholder="e.g. Ground floor lobby" formControlName="location" maxlength="200">
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="form-section-title f-14-m mb-3 mt-3">Placement</div>
+    <div class="row g-3">
+      <ng-container *ngIf="!isEditMode; else placementInfo">
+        <div class="col-md-6">
+          <label class="field-label">Room</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select formControlName="roomId" placeholder="In store">
+              <mat-option value="">In store (no room)</mat-option>
+              <mat-option *ngFor="let r of rooms; trackBy: trackById" [value]="r.id">
+                {{ r.roomNumber }}<span *ngIf="r.floorName"> - {{ r.floorName }}</span>
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Bed</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select formControlName="bedId" placeholder="Whole room">
+              <mat-option value="">Whole room</mat-option>
+              <mat-option *ngFor="let b of beds; trackBy: trackById" [value]="b.id">{{ b.bedNumber }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </ng-container>
+      <ng-template #placementInfo>
+        <div class="col-12">
+          <p class="f-14-r mb-0">
+            <strong>Current placement:</strong> {{ placementLabel }}
+            <span class="text-muted d-block f-12-r">Use the Assign action on the list to move this asset.</span>
+          </p>
+        </div>
+      </ng-template>
+    </div>
+
+    <div class="form-section-title f-14-m mb-3 mt-3">Purchase &amp; Warranty</div>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="field-label">Purchase Date</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="date" formControlName="purchaseDate">
+        </mat-form-field>
+      </div>
+      <div class="col-md-4">
+        <label class="field-label">Purchase Cost (&#8377;)</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="number" min="0" step="0.01" placeholder="0.00" formControlName="purchaseCost">
+          <mat-error *ngIf="form.controls.purchaseCost.hasError('min')">Cost cannot be negative.</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="col-md-4">
+        <label class="field-label">Warranty Until</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="date" formControlName="warrantyUntil">
+        </mat-form-field>
+      </div>
+      <div class="col-12">
+        <label class="field-label">Notes</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <textarea matInput rows="3" placeholder="Any notes about this asset" formControlName="notes" maxlength="5000"></textarea>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="modal-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
+      <i class="bi bi-x-lg"></i> Cancel
+    </button>
+    <button type="button" class="btn-save" (click)="onSave()" [disabled]="isSaving || isLoadingDetails || form.invalid">
+      <span *ngIf="isSaving || isLoadingDetails" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!isSaving && !isLoadingDetails" class="bi bi-check2"></i>
+      {{ isSaving ? 'Saving...' : (isLoadingDetails ? 'Loading...' : (isEditMode ? 'Update' : 'Create')) }}
+    </button>
+  </div>
+</div>

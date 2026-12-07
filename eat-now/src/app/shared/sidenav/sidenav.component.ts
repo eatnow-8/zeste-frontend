@@ -28,6 +28,10 @@ interface MenuItem {
   route: string;
   icon: string;
   roles?: string[];
+  /** Shown if the user holds ANY of these permissions (module or MODULE:ACTION), in addition to `roles`. */
+  permissions?: string[];
+  /** Never shown to these roles (e.g. owner-only billing pages hidden from platform staff). */
+  hideForRoles?: string[];
   requiresBranches?: boolean;
   iconFlipX?: boolean;
   children?: MenuChildItem[];
@@ -61,68 +65,79 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'CORE',
       items: [
         { title: 'NAV.CLIENTS', route: '/core/outlet-getAll', icon: 'buildings', roles: ['ADMIN', 'CEO'] },
-        { title: 'NAV.BRANCHES', route: '/core/branches-management', icon: 'diagram-3', roles: ['SUPER_ADMIN'], requiresBranches: true },
-        { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll', icon: 'people', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] },
-        { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'person-vcard', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.ANNOUNCEMENTS', route: '/core/operations/announcements', icon: 'megaphone-fill', iconFlipX: true, roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.COMPLAINTS', route: '/core/operations/complaints', icon: 'chat-left', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'egg', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.REPORTS', route: '/core/reports', icon: 'file-earmark-bar-graph', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'] }
+        { title: 'NAV.BRANCHES', route: '/core/branches-management', icon: 'diagram-3', roles: ['SUPER_ADMIN'], permissions: ['BRANCHES'], requiresBranches: true },
+        { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll', icon: 'people', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['STAFF'] },
+        { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'person-vcard', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
+        { title: 'NAV.ANNOUNCEMENTS', route: '/core/operations/announcements', icon: 'megaphone-fill', iconFlipX: true, roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['ANNOUNCEMENTS'] },
+        { title: 'NAV.COMPLAINTS', route: '/core/operations/complaints', icon: 'chat-left', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['COMPLAINTS'] },
+        { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'egg', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['FOOD'] },
+        { title: 'NAV.REPORTS', route: '/core/reports', icon: 'file-earmark-bar-graph', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['REPORTS'] }
       ]
     },
     {
       title: 'FINANCE',
       items: [
-        { title: 'NAV.PAYMENTS', route: '/core/finance/payments', icon: 'credit-card', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'FINANCE_MANAGER'] },
-        { title: 'NAV.EXPENSES', route: '/core/finance/expenses', icon: 'cash-coin', roles: ['SUPER_ADMIN'] },
-        { title: 'NAV.SUBSCRIPTION', route: '/core/finance/subscription-packages', icon: 'box', roles: ['ADMIN', 'CEO'] },
-        { title: 'NAV.FEE_LEDGER', route: '/core/finance/fee-ledger', icon: 'file-earmark-text', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'] }
+        { title: 'NAV.PAYMENTS', route: '/core/finance/payments', icon: 'credit-card', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'FINANCE_MANAGER'], permissions: ['BILLING'] },
+        { title: 'NAV.EXPENSES', route: '/core/finance/expenses', icon: 'cash-coin', roles: ['SUPER_ADMIN'], permissions: ['BILLING'] },
+        { title: 'NAV.SUBSCRIPTION', route: '/core/finance/subscription-packages', icon: 'box', roles: ['CEO'] },
+        { title: 'NAV.PLATFORM_SUBSCRIPTIONS', route: '/core/finance/platform-subscriptions', icon: 'building-check', roles: ['CEO'], permissions: ['SUBSCRIPTION:MANAGE'] },
+        // Same permission lists as the routes in finance-routing.module.ts (v2 guide: menu must match the guard).
+        { title: 'NAV.MY_SUBSCRIPTION', route: '/core/finance/subscription-upgrade', icon: 'stars', permissions: ['SUBSCRIPTION:VIEW', 'SUBSCRIPTION:PAY'], hideForRoles: ['CEO', 'ADMIN'] },
+        { title: 'NAV.BILLING_HISTORY', route: '/core/finance/subscription-billing-history', icon: 'receipt', permissions: ['SUBSCRIPTION:VIEW', 'SUBSCRIPTION:PAY'], hideForRoles: ['CEO', 'ADMIN'] },
+        { title: 'NAV.FEE_LEDGER', route: '/core/finance/fee-ledger', icon: 'file-earmark-text', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'], permissions: ['BILLING'] }
       ]
     },
     {
       title: 'INVENTORY',
       items: [
-        { title: 'NAV.DASHBOARD', route: '/core/inventory/dashboard', icon: 'grid', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] },
-        { title: 'NAV.WAREHOUSE', route: '/core/inventory/warehouse', icon: 'building', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.ITEM_TYPES', route: '/core/inventory/items-categories', icon: 'tags', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.ITEMS', route: '/core/inventory/items', icon: 'archive', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.VENDOR', route: '/core/inventory/suppliers', icon: 'truck', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.VENDOR_MAPPING', route: '/core/inventory/vendor-mapping', icon: 'diagram-3', roles: ['ADMIN', 'SUPER_ADMIN'] },
-        { title: 'NAV.STOCK_LEVEL', route: '/core/inventory/stocks', icon: 'boxes', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] },
-        { title: 'NAV.OUT_OF_STOCK', route: '/core/inventory/out-of-stock', icon: 'exclamation-triangle', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] },
+        { title: 'NAV.DASHBOARD', route: '/core/inventory/dashboard', icon: 'grid', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'], permissions: ['INVENTORY'] },
+        { title: 'NAV.WAREHOUSE', route: '/core/inventory/warehouse', icon: 'building', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['INVENTORY'] },
+        { title: 'NAV.ITEM_TYPES', route: '/core/inventory/items-categories', icon: 'tags', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['INVENTORY'] },
+        { title: 'NAV.ITEMS', route: '/core/inventory/items', icon: 'archive', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['INVENTORY'] },
+        { title: 'NAV.VENDOR', route: '/core/inventory/suppliers', icon: 'truck', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['PROCUREMENT'] },
+        { title: 'NAV.VENDOR_MAPPING', route: '/core/inventory/vendor-mapping', icon: 'diagram-3', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['PROCUREMENT'] },
+        { title: 'NAV.STOCK_LEVEL', route: '/core/inventory/stocks', icon: 'boxes', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'], permissions: ['INVENTORY'] },
+        { title: 'NAV.OUT_OF_STOCK', route: '/core/inventory/out-of-stock', icon: 'exclamation-triangle', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'], permissions: ['INVENTORY'] },
         {
           title: 'Orders',
           route: '',
           icon: 'cart-check',
           roles: ['ADMIN', 'SUPER_ADMIN'],
+          permissions: ['PROCUREMENT'],
           children: [
             { title: 'NAV.PURCHASE_ORDERS', route: '/core/inventory/purchase-orders', icon: 'cart-check' },
             { title: 'NAV.PARTIAL_ORDERS', route: '/core/inventory/partial-orders', icon: 'file-earmark-diff' },
             { title: 'NAV.LEFTOVER_ORDERS', route: '/core/inventory/leftover-orders', icon: 'archive' }
           ]
         },
-        { title: 'NAV.STOCK_MOVEMENT', route: '/core/inventory/movements', icon: 'arrow-left-right', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] },
-        { title: 'NAV.REPORTS', route: '/core/inventory/reports', icon: 'bar-chart-line', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'] }
+        { title: 'NAV.STOCK_MOVEMENT', route: '/core/inventory/movements', icon: 'arrow-left-right', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'], permissions: ['INVENTORY'] },
+        { title: 'NAV.STOCK_BATCHES', route: '/core/inventory/batches', icon: 'stack', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'], permissions: ['INVENTORY'] },
+        { title: 'NAV.ROOM_ASSETS', route: '/core/inventory/room-assets', icon: 'qr-code', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'], permissions: ['INVENTORY'] },
+        { title: 'NAV.REPORTS', route: '/core/inventory/reports', icon: 'bar-chart-line', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'], permissions: ['INVENTORY'] }
       ]
     },
     {
       title: 'COMMUNICATION',
       items: [
-        { title: 'NAV.COMMUNICATION', route: '/communication/templates', icon: 'chat-left-dots-fill', roles: ['ADMIN', 'CEO'] }
+        { title: 'NAV.COMMUNICATION', route: '/communication/templates', icon: 'chat-left-dots-fill', roles: ['ADMIN', 'CEO'], permissions: ['SETTINGS'] },
+        { title: 'NAV.WEBHOOKS', route: '/communication/webhooks', icon: 'plug', roles: ['ADMIN', 'CEO'], permissions: ['SETTINGS'] },
+        { title: 'NAV.DELIVERY_LOG', route: '/communication/deliveries', icon: 'send-check', roles: ['ADMIN', 'CEO'], permissions: ['SETTINGS'] }
       ]
     },
     {
       title: 'USER MANAGEMENT',
       items: [
-        { title: 'NAV.USERS', route: '/uam/users', icon: 'person-gear', roles: ['CEO', 'SUPER_ADMIN'] },
-        { title: 'NAV.ROLES', route: '/uam/roles', icon: 'shield-check', roles: ['CEO', 'SUPER_ADMIN'] }
+        { title: 'NAV.USERS', route: '/uam/users', icon: 'person-gear', roles: ['CEO', 'SUPER_ADMIN'], permissions: ['USERS'] },
+        { title: 'NAV.ROLES', route: '/uam/roles', icon: 'shield-check', roles: ['CEO', 'SUPER_ADMIN'], permissions: ['USERS'] }
       ]
     },
     {
       title: 'TENANT',
       items: [
         { title: 'NAV.ANNOUNCEMENTS', route: '/core/tenant/announcements', icon: 'megaphone-fill', iconFlipX: true, roles: ['TENANT'] },
-        { title: 'NAV.COMPLAINTS', route: '/core/tenant/complaints', icon: 'chat-left', roles: ['TENANT'] }
+        { title: 'NAV.COMPLAINTS', route: '/core/tenant/complaints', icon: 'chat-left', roles: ['TENANT'] },
+        { title: 'NAV.PAY_RENT', route: '/core/tenant/pay-rent', icon: 'wallet2', roles: ['TENANT'] },
+        { title: 'NAV.MENU', route: '/core/tenant/menu', icon: 'egg-fried', roles: ['TENANT'] }
       ]
     },
     {
@@ -150,10 +165,11 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'CONFIGURATION',
       items: [
         { title: 'NAV.HOSTEL_DETAILS', route: '/core/hostel-details', icon: 'building-gear', roles: ['SUPER_ADMIN'] },
-        { title: 'NAV.PRODUCT_CONFIG', route: '/features/config/product-config', icon: 'gear', roles: ['SUPER_ADMIN'] },
-        { title: 'NAV.PAYMENT_CONFIG', route: '/features/config/payment-config', icon: 'credit-card', roles: ['SUPER_ADMIN', 'CEO'] },
-        { title: 'NAV.WHATSAPP_CONFIG', route: '/features/config/whatsapp-config', icon: 'whatsapp', roles: ['SUPER_ADMIN', 'CEO'] },
-        { title: 'NAV.SYSTEM_CONFIG', route: '/features/config/system-config', icon: 'sliders', roles: ['CEO'] }
+        { title: 'NAV.PRODUCT_CONFIG', route: '/features/config/product-config', icon: 'gear', roles: ['SUPER_ADMIN'], permissions: ['PROPERTY', 'COMPLAINTS'] },
+        { title: 'NAV.PAYMENT_CONFIG', route: '/features/config/payment-config', icon: 'credit-card', roles: ['SUPER_ADMIN', 'CEO'], permissions: ['SETTINGS'] },
+        { title: 'NAV.WHATSAPP_CONFIG', route: '/features/config/whatsapp-config', icon: 'whatsapp', roles: ['SUPER_ADMIN', 'CEO'], permissions: ['SETTINGS'] },
+        { title: 'NAV.SYSTEM_CONFIG', route: '/features/config/system-config', icon: 'sliders', roles: ['CEO'] },
+        { title: 'NAV.AUDIT_LOGS', route: '/core/audit-log', icon: 'journal-text', roles: ['SUPER_ADMIN', 'ADMIN', 'CEO'] }
       ]
     }
   ];
@@ -219,9 +235,16 @@ export class SidenavComponent implements OnInit, OnDestroy {
 
     this.visibleSections = this.menuSections.map(section => {
       const filteredItems = section.items.map(item => ({ ...item })).filter(item => {
-        const hasRoleAccess = !item.roles || item.roles.some(role => userRoles.includes(role));
+        const restricted = !!item.roles || !!item.permissions;
+        const hasRoleAccess = !restricted
+          || (item.roles || []).some(role => userRoles.includes(role))
+          || (item.permissions || []).some(p => {
+            const [module, action] = p.split(':');
+            return this.loginService.hasPermission(module, action);
+          });
         const hasBranchAccess = !item.requiresBranches || hasBranches;
-        return hasRoleAccess && hasBranchAccess;
+        const hidden = (item.hideForRoles || []).some(role => userRoles.includes(role));
+        return hasRoleAccess && hasBranchAccess && !hidden;
       });
 
       return {

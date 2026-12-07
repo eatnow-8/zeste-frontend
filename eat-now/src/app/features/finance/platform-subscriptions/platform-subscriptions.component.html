@@ -1,0 +1,326 @@
+<div class="page-container">
+  <!-- Heading Card -->
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-stars"></i>
+      </div>
+      <div class="heading-content">
+        <h1 class="heading-title">Platform subscriptions</h1>
+        <p class="heading-subtitle">Every hostel's plan, revenue, and plan changes made by Zeste staff.</p>
+      </div>
+      <div class="heading-actions" *ngIf="canManage">
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="onAssignNew()">
+          <i class="bi bi-plus-circle"></i>
+          <span class="btn-text-primary f-14-m">Assign plan</span>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Revenue summary -->
+  <section class="case-card revenue-section">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-3">
+      <div>
+        <h2 class="f-16-m mb-1">Subscription revenue</h2>
+        <p class="f-12-r text-muted mb-0">Paid plan and message-pack transactions in the selected period.</p>
+      </div>
+      <form class="d-flex align-items-end flex-wrap gap-2" (ngSubmit)="loadRevenue()">
+        <label class="date-field">
+          <span class="f-12-m text-muted">From</span>
+          <input type="date" class="form-control form-control-sm" name="revenueStart" [(ngModel)]="revenueStart" [max]="revenueEnd" required>
+        </label>
+        <label class="date-field">
+          <span class="f-12-m text-muted">To</span>
+          <input type="date" class="form-control form-control-sm" name="revenueEnd" [(ngModel)]="revenueEnd" [min]="revenueStart" required>
+        </label>
+        <button type="submit" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1" [disabled]="revenueLoading">
+          <i class="bi bi-arrow-repeat"></i>
+          <span class="f-13-m">Apply</span>
+        </button>
+      </form>
+    </div>
+
+    <div *ngIf="revenueLoading" class="text-center py-3">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2 f-14-r text-muted">Loading revenue…</span>
+    </div>
+
+    <div *ngIf="!revenueLoading && revenueError" class="text-center py-3 text-muted f-14-r">
+      <i class="bi bi-exclamation-circle d-block fs-4 mb-1"></i>
+      Revenue could not be loaded.
+      <button type="button" class="btn btn-link btn-sm p-0 ms-1" (click)="loadRevenue()">Try again</button>
+    </div>
+
+    <div class="revenue-grid" *ngIf="!revenueLoading && !revenueError">
+      <div class="revenue-card">
+        <span class="rev-icon"><i class="bi bi-cash-stack"></i></span>
+        <div>
+          <div class="rev-label f-12-m">Total revenue</div>
+          <div class="rev-value">{{ (revenue?.amount || 0) | currency: currency : 'symbol' : '1.0-2' }}</div>
+        </div>
+      </div>
+      <div class="revenue-card">
+        <span class="rev-icon"><i class="bi bi-box-seam"></i></span>
+        <div>
+          <div class="rev-label f-12-m">Plans</div>
+          <div class="rev-value">{{ (revenue?.subscriptionAmount || 0) | currency: currency : 'symbol' : '1.0-2' }}</div>
+        </div>
+      </div>
+      <div class="revenue-card">
+        <span class="rev-icon"><i class="bi bi-chat-dots"></i></span>
+        <div>
+          <div class="rev-label f-12-m">Message packs</div>
+          <div class="rev-value">{{ (revenue?.addOnAmount || 0) | currency: currency : 'symbol' : '1.0-2' }}</div>
+        </div>
+      </div>
+      <div class="revenue-card">
+        <span class="rev-icon"><i class="bi bi-receipt"></i></span>
+        <div>
+          <div class="rev-label f-12-m">Transactions</div>
+          <div class="rev-value">{{ (revenue?.transactionCount || 0) | number }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-card">
+    <!-- Toolbar -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
+        <div class="search-input-wrapper flex-grow-1">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" placeholder="Search by hostel..." maxlength="100"
+            [ngModel]="searchText" (ngModelChange)="onSearchChange($event)" aria-label="Search by hostel">
+          <button *ngIf="searchText" type="button" class="clear-btn text-muted" (click)="onSearchChange('')" aria-label="Clear search">
+            <i class="bi bi-x-circle-fill"></i>
+          </button>
+        </div>
+
+        <button *ngIf="activeFilterCount > 0 || searchText" type="button"
+          class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-14-m">Reset all filters</span>
+        </button>
+
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
+          [class.active]="activeFilterCount > 0" (click)="onFilter()">
+          <i class="bi bi-funnel"></i>
+          <span class="btn-text f-14-m">Filter</span>
+          <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
+        </button>
+      </div>
+
+      <!-- Quick status chips -->
+      <div class="status-chips d-flex flex-wrap gap-2 w-100">
+        <button type="button" class="status-chip f-12-m" [class.active]="!selectedStatus" (click)="onStatusChip('')">All</button>
+        <button type="button" *ngFor="let s of statuses; trackBy: trackByValue" class="status-chip f-12-m"
+          [class.active]="selectedStatus === s.value" (click)="onStatusChip(s.value)">{{ s.label }}</button>
+      </div>
+    </div>
+
+    <div class="toolbar-divider d-none d-md-block"></div>
+
+    <!-- Loading indicator -->
+    <div *ngIf="isLoading" class="text-center py-4">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2 f-14-r text-muted">Loading...</span>
+    </div>
+
+    <!-- Error state -->
+    <div *ngIf="!isLoading && loadError" class="no-records-container text-center py-5">
+      <div class="no-records-icon-shell"><i class="bi bi-exclamation-triangle"></i></div>
+      <p class="no-records-title">Subscriptions could not be loaded.</p>
+      <button type="button" class="btn btn-secondary btn-sm px-4" (click)="reload()">Try again</button>
+    </div>
+
+    <!-- Desktop Table View -->
+    <div class="desktop-view" *ngIf="!isLoading && !loadError">
+      <div class="table-container mat-elevation-z0">
+        <table mat-table [dataSource]="subscriptions" [trackBy]="trackBySubscription" class="mat-mdc-table" aria-label="Hostel subscriptions">
+
+          <ng-container matColumnDef="hostel">
+            <th mat-header-cell *matHeaderCellDef>Hostel</th>
+            <td mat-cell *matCellDef="let r" class="f-14-m">
+              <span class="text-truncate-cell" [title]="hostelName(r)">{{ hostelName(r) }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="plan">
+            <th mat-header-cell *matHeaderCellDef>Plan</th>
+            <td mat-cell *matCellDef="let r" class="f-14-r">
+              {{ planName(r.packageId) }}
+              <div class="f-12-r text-muted" *ngIf="r.scheduledPackageId">
+                → {{ planName(r.scheduledPackageId) }} from {{ r.scheduledStartDate | date: 'd MMM y' }}
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="cycle">
+            <th mat-header-cell *matHeaderCellDef>Cycle</th>
+            <td mat-cell *matCellDef="let r" class="f-14-r">{{ cycleLabel(r.billingCycle) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="period">
+            <th mat-header-cell *matHeaderCellDef>Term</th>
+            <td mat-cell *matCellDef="let r" class="f-14-r">
+              {{ (r.billingStartDate | date: 'd MMM y') || '-' }} – {{ (r.billingEndDate | date: 'd MMM y') || '-' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let r">
+              <span class="status-pill" [ngClass]="statusClass(r.status)">
+                <span class="status-dot"></span>
+                <span class="status-text">{{ statusLabel(r.status) }}</span>
+              </span>
+              <div class="f-12-r text-muted mt-1" *ngIf="daysNote(r)">{{ daysNote(r) }}</div>
+              <div class="f-12-r text-muted" *ngIf="r.status === 'GRACE' && r.graceUntil">until {{ r.graceUntil | date: 'd MMM y' }}</div>
+              <div class="f-12-r text-muted" *ngIf="r.cancelAtPeriodEnd">cancels at term end</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="beds">
+            <th mat-header-cell *matHeaderCellDef class="text-end">Beds</th>
+            <td mat-cell *matCellDef="let r" class="f-14-r text-end">{{ r.billableBedCount ?? '-' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="amount">
+            <th mat-header-cell *matHeaderCellDef class="text-end">Cycle amount</th>
+            <td mat-cell *matCellDef="let r" class="f-14-r text-end">
+              {{ (r.cycleAmount !== null && r.cycleAmount !== undefined) ? (r.cycleAmount | currency: 'INR' : 'symbol' : '1.0-2') : '-' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
+            <td mat-cell *matCellDef="let r" class="text-center">
+              <div class="table-action-icons" *ngIf="canManage; else noActions">
+                <button type="button" class="table-action-btn edit-btn" (click)="openAction('assign', r)" title="Assign plan" aria-label="Assign plan">
+                  <i class="bi bi-box-arrow-in-right"></i>
+                </button>
+                <button type="button" class="table-action-btn" *ngIf="canExtend(r)" (click)="openAction('extend', r)" title="Extend" aria-label="Extend">
+                  <i class="bi bi-calendar-plus"></i>
+                </button>
+                <button type="button" class="table-action-btn delete-btn" *ngIf="canCancel(r)" (click)="openAction('cancel', r)" title="Cancel" aria-label="Cancel subscription">
+                  <i class="bi bi-x-octagon"></i>
+                </button>
+              </div>
+              <ng-template #noActions>-</ng-template>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell text-center py-5" [attr.colspan]="displayedColumns.length">
+              <div class="no-records-container">
+                <div class="no-records-icon-shell">
+                  <i class="bi" [class.bi-search]="activeFilterCount > 0 || searchText" [class.bi-stars]="!(activeFilterCount > 0 || searchText)"></i>
+                </div>
+                <p class="no-records-title">
+                  {{ (activeFilterCount > 0 || searchText) ? 'No results found.' : 'No subscriptions yet.' }}
+                </p>
+                <p class="no-records-subtitle">
+                  {{ (activeFilterCount > 0 || searchText) ? 'Try adjusting your filters or search text.' : 'Hostels appear here once they have a plan.' }}
+                </p>
+                <button *ngIf="activeFilterCount > 0 || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                  Clear Search & Filters
+                </button>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile Card View -->
+    <div class="mobile-cards" *ngIf="!isLoading && !loadError">
+      <div *ngFor="let r of subscriptions; trackBy: trackBySubscription" class="mobile-card">
+        <div class="mobile-card-header d-flex justify-content-between align-items-center gap-2">
+          <div class="f-16-m fw-bold text-truncate">{{ hostelName(r) }}</div>
+          <span class="status-pill" [ngClass]="statusClass(r.status)">
+            <span class="status-dot"></span>
+            {{ statusLabel(r.status) }}
+          </span>
+        </div>
+        <div class="mobile-card-body">
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Plan:</strong></span>
+            <span class="info-value">{{ planName(r.packageId) }} · {{ cycleLabel(r.billingCycle) }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Term:</strong></span>
+            <span class="info-value">{{ (r.billingStartDate | date: 'd MMM y') || '-' }} – {{ (r.billingEndDate | date: 'd MMM y') || '-' }}</span>
+          </p>
+          <p class="f-14-r info-row" *ngIf="daysNote(r)">
+            <span class="info-label"><strong>Note:</strong></span>
+            <span class="info-value">{{ daysNote(r) }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Beds / amount:</strong></span>
+            <span class="info-value">{{ r.billableBedCount ?? '-' }} · {{ (r.cycleAmount !== null && r.cycleAmount !== undefined) ? (r.cycleAmount | currency: 'INR' : 'symbol' : '1.0-2') : '-' }}</span>
+          </p>
+        </div>
+        <div class="mobile-card-footer d-flex justify-content-end gap-3" *ngIf="canManage">
+          <button type="button" class="icon-btn" (click)="openAction('assign', r)" aria-label="Assign plan">
+            <i class="bi bi-box-arrow-in-right"></i>
+          </button>
+          <button type="button" class="icon-btn" *ngIf="canExtend(r)" (click)="openAction('extend', r)" aria-label="Extend">
+            <i class="bi bi-calendar-plus"></i>
+          </button>
+          <button type="button" class="icon-btn" *ngIf="canCancel(r)" (click)="openAction('cancel', r)" aria-label="Cancel subscription">
+            <i class="bi bi-x-octagon"></i>
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="subscriptions.length === 0" class="no-records-container text-center py-5">
+        <div class="no-records-icon-shell">
+          <i class="bi bi-stars"></i>
+        </div>
+        <p class="no-records-title">{{ (activeFilterCount > 0 || searchText) ? 'No results found.' : 'No subscriptions yet.' }}</p>
+        <button *ngIf="activeFilterCount > 0 || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+          Clear Filters
+        </button>
+      </div>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="table-footer" *ngIf="!loadError">
+      <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
+        <div class="f-12-r text-muted text-high-contrast">
+          Showing {{ showingFrom }} to {{ showingTo }} of {{ totalCount }} entries
+        </div>
+        <div class="d-inline-flex align-items-center gap-2">
+          <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
+          <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)" aria-label="Rows per page">
+            <option *ngFor="let size of pageSizeOptions; trackBy: trackByNumber" [ngValue]="size">{{ size }}</option>
+          </select>
+        </div>
+      </div>
+
+      <nav aria-label="Table pagination">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="currentPage === 0">
+            <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 0">
+              <i class="bi bi-chevron-left"></i>
+              <span class="prev-next-text">Previous</span>
+            </button>
+          </li>
+          <li class="page-item" *ngFor="let page of pageNumbers; trackBy: trackByNumber" [class.active]="page === currentPageDisplay">
+            <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
+          </li>
+          <li class="page-item" [class.disabled]="currentPageDisplay === totalPages">
+            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPageDisplay === totalPages">
+              <span class="prev-next-text">Next</span>
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </section>
+</div>

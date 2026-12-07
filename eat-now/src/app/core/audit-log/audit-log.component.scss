@@ -1,0 +1,77 @@
+.mobile-card {
+  background: var(--card-background);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  width: 100%;
+}
+
+.mobile-card-header {
+  margin-bottom: 12px;
+}
+
+.mobile-card-body {
+  border-top: 1px dashed var(--card-border);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.mobile-card-footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.audit-filters {
+  margin-bottom: 12px;
+}
+
+.text-truncate-cell {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+tr.detail-row {
+  height: 0;
+
+  &.collapsed td {
+    border-bottom-width: 0;
+    padding: 0;
+  }
+}
+
+.detail-cell {
+  padding: 0 16px;
+}
+
+.audit-detail {
+  padding: 12px 0 16px;
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 8px;
+  word-break: break-all;
+}
+
+.detail-json {
+  margin: 0;
+  padding: 12px;
+  max-height: 300px;
+  overflow: auto;
+  background: var(--input-background, rgba(0, 0, 0, 0.03));
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

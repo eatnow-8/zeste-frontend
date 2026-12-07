@@ -96,15 +96,15 @@
             <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
             <td mat-cell *matCellDef="let o" class="text-center">
               <div class="table-action-icons">
-                <button class="table-action-btn edit-btn" (click)="onEditOrder(o)" title="Update Status">
+                <button *ngIf="canEdit(o)" class="table-action-btn edit-btn" (click)="onEditOrder(o)" title="Update / Receive">
                   <i class="bi bi-pencil-square"></i>
                 </button>
-                <button *ngIf="o.status === 'CREATED' || o.status === 'SHIPPED'"
+                <button *ngIf="canRequestPartial(o)"
                   class="table-action-btn" style="color:var(--primary-color)"
                   (click)="onRequestPartialFulfillment(o)" title="Request Partial Fulfillment">
                   <i class="bi bi-scissors"></i>
                 </button>
-                <button *ngIf="o.status === 'PARTIALLY_ACCEPTED'"
+                <button *ngIf="o.status === 'PARTIAL_ACCEPTANCE_REQUESTED'"
                   class="table-action-btn" style="color:green"
                   (click)="onApproveFulfillment(o)" title="Approve Fulfillment">
                   <i class="bi bi-check2-all"></i>
@@ -159,14 +159,14 @@
           </p>
         </div>
         <div class="mobile-card-footer d-flex justify-content-end gap-3">
-          <button type="button" class="icon-btn" (click)="onEditOrder(o)">
+          <button *ngIf="canEdit(o)" type="button" class="icon-btn" (click)="onEditOrder(o)">
             <i class="bi bi-pencil-square"></i>
           </button>
-          <button *ngIf="o.status === 'CREATED' || o.status === 'SHIPPED'" type="button"
+          <button *ngIf="canRequestPartial(o)" type="button"
             class="icon-btn" (click)="onRequestPartialFulfillment(o)">
             <i class="bi bi-scissors"></i>
           </button>
-          <button *ngIf="o.status === 'PARTIALLY_ACCEPTED'" type="button"
+          <button *ngIf="o.status === 'PARTIAL_ACCEPTANCE_REQUESTED'" type="button"
             class="icon-btn" (click)="onApproveFulfillment(o)">
             <i class="bi bi-check2-all text-success"></i>
           </button>

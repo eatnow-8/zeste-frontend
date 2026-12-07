@@ -1,3 +1,4 @@
+import { LoginService } from '../../../auth/login.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PaymentManagementComponent } from './payment-management.component';
 import { PaymentService } from '../../../shared/services/payment.service';
@@ -7,6 +8,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
+import { Router } from '@angular/router';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 
 describe('PaymentManagementComponent', () => {
   let component: PaymentManagementComponent;
@@ -28,7 +31,10 @@ describe('PaymentManagementComponent', () => {
         { provide: PaymentService, useValue: paymentServiceSpy },
         { provide: ConfirmService, useValue: confirmSpy },
         { provide: ExportService, useValue: exportSpy },
-        { provide: MatDialog, useValue: dialogSpy }
+        { provide: MatDialog, useValue: dialogSpy },
+        { provide: LoginService, useValue: { hasPermission: () => true } },
+        { provide: BreadcrumbService, useValue: jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']) },
+        { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

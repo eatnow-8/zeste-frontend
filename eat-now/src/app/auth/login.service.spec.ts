@@ -31,6 +31,11 @@ function pastExp(offsetSeconds = 3600): number {
   return Math.floor(Date.now() / 1000) - offsetSeconds;
 }
 
+/** Cancels the auto-logout timer a successful login schedules (fakeAsync requires an empty queue). */
+function stopTokenMonitoring(svc: LoginService): void {
+  clearTimeout((svc as unknown as { expirationTimer: ReturnType<typeof setTimeout> }).expirationTimer);
+}
+
 // ─── Suite ───────────────────────────────────────────────────────────────────
 
 describe('LoginService', () => {
@@ -41,7 +46,6 @@ describe('LoginService', () => {
   const LOGIN_URL = `${environment.uamApiBaseUrl}/auth/login`;
   const CHANGE_PWD_URL = `${environment.uamApiBaseUrl}/auth/change-password`;
   const FORGOT_PWD_URL = `${environment.uamApiBaseUrl}/auth/forgot-password`;
-  const RESET_PWD_URL = `${environment.uamApiBaseUrl}/auth/reset-password`;
 
   const validToken = buildJwt({
     sub: 'john.doe',
@@ -181,7 +185,7 @@ describe('LoginService', () => {
   // ─── login() ─────────────────────────────────────────────────────────────────
 
   it('login() should POST credentials to the correct endpoint', () => {
-    service.login('user', 'pass').subscribe();
+    service.login('user', 'pass').subscribe({ error: () => {} });
 
     const req = httpMock.expectOne(LOGIN_URL);
     expect(req.request.method).toBe('POST');
@@ -191,7 +195,7 @@ describe('LoginService', () => {
   });
 
   it('login() should set Content-Type header', () => {
-    service.login('user', 'pass').subscribe();
+    service.login('user', 'pass').subscribe({ error: () => {} });
 
     const req = httpMock.expectOne(LOGIN_URL);
     expect(req.request.headers.get('Content-Type')).toContain('application/json');
@@ -210,6 +214,8 @@ describe('LoginService', () => {
 
     expect(sessionStorage.getItem(StorageKeys.ACCESS_TOKEN)).toBe(validToken);
     expect(sessionStorage.getItem(StorageKeys.USER_SESSION)).not.toBeNull();
+
+    stopTokenMonitoring(service);
   }));
 
   it('login() should store temp token alongside access token', fakeAsync(() => {
@@ -223,6 +229,8 @@ describe('LoginService', () => {
     tick();
 
     expect(sessionStorage.getItem(StorageKeys.TEMP_TOKEN)).toBe(validToken);
+
+    stopTokenMonitoring(service);
   }));
 
   it('login() should set forcePasswordChange flag when server requires it', fakeAsync(() => {
@@ -236,6 +244,11 @@ describe('LoginService', () => {
     tick();
 
     expect(sessionStorage.getItem(StorageKeys.FORCE_PASSWORD_CHANGE)).toBe('true');
+    // Kept in memory only (for the change-password screen), never in storage.
+    expect(service.getLoginPassword()).toBe('temp123');
+    expect(sessionStorage.getItem(StorageKeys.LOGIN_PWD)).toBeNull();
+
+    stopTokenMonitoring(service);
   }));
 
   it('login() should NOT set forcePasswordChange flag when it is false', fakeAsync(() => {
@@ -249,9 +262,11 @@ describe('LoginService', () => {
     tick();
 
     expect(sessionStorage.getItem(StorageKeys.FORCE_PASSWORD_CHANGE)).toBeNull();
+
+    stopTokenMonitoring(service);
   }));
 
-  it('login() should store login password in session storage for change-password pre-fill', fakeAsync(() => {
+  it('login() should not keep the login password when no password change is forced', fakeAsync(() => {
     const response: LoginResponse = {
       success: true, status: 200, message: 'OK',
       data: { token: validToken, forcePasswordChange: false, roles: [] }
@@ -261,7 +276,11 @@ describe('LoginService', () => {
     httpMock.expectOne(LOGIN_URL).flush(response);
     tick();
 
-    expect(sessionStorage.getItem(StorageKeys.LOGIN_PWD)).toBe('mypassword');
+    // v2: the password is never persisted; it is kept in memory only for a forced change.
+    expect(sessionStorage.getItem(StorageKeys.LOGIN_PWD)).toBeNull();
+    expect(service.getLoginPassword()).toBeNull();
+
+    stopTokenMonitoring(service);
   }));
 
   it('login() should store clientId from decoded token', fakeAsync(() => {
@@ -275,6 +294,8 @@ describe('LoginService', () => {
     tick();
 
     expect(sessionStorage.getItem(StorageKeys.CLIENT_ID)).toBe('client-001');
+
+    stopTokenMonitoring(service);
   }));
 
   it('login() should store childId from decoded token when present', fakeAsync(() => {
@@ -288,6 +309,8 @@ describe('LoginService', () => {
     tick();
 
     expect(sessionStorage.getItem(StorageKeys.CHILD_ID)).toBe('child-001');
+
+    stopTokenMonitoring(service);
   }));
 
   it('login() should throw descriptive error for 401 response', fakeAsync(() => {
@@ -508,9 +531,9 @@ describe('LoginService', () => {
 
   // ─── getLoginPassword() / clearLoginPassword() ───────────────────────────────
 
-  it('getLoginPassword() should return the stored login password', () => {
+  it('getLoginPassword() should ignore passwords persisted in storage by older builds', () => {
     sessionStorage.setItem(StorageKeys.LOGIN_PWD, 'secret123');
-    expect(service.getLoginPassword()).toBe('secret123');
+    expect(service.getLoginPassword()).toBeNull();
   });
 
   it('getLoginPassword() should return null when no password is stored', () => {
@@ -622,14 +645,22 @@ describe('LoginService', () => {
 
   // ─── forgotPassword() ────────────────────────────────────────────────────────
 
-  it('forgotPassword() should POST to the forgot-password endpoint', () => {
-    service.forgotPassword('user@example.com').subscribe();
+  it('forgotPassword() should POST the trimmed username to the forgot-password endpoint', () => {
+    service.forgotPassword(' user@example.com ').subscribe();
 
     const req = httpMock.expectOne(FORGOT_PWD_URL);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body.email).toBe('user@example.com');
-    req.flush({});
+    expect(req.request.body).toEqual({ requestObject: { username: 'user@example.com' } });
+    req.flush({ success: true, message: '', status: 200, data: null });
   });
+
+  it('login() should error with "Invalid username or password." on HTTP 200 success:false without message', fakeAsync(() => {
+    let errorMsg = '';
+    service.login('user', 'pass').subscribe({ error: (e: Error) => errorMsg = e.message });
+    httpMock.expectOne(LOGIN_URL).flush({ success: false, data: null, message: '', status: 200 });
+    tick();
+    expect(errorMsg).toBe('Invalid username or password.');
+  }));
 
   it('forgotPassword() should set loading true during request then false after', fakeAsync(() => {
     const states: boolean[] = [];
@@ -638,7 +669,7 @@ describe('LoginService', () => {
     service.forgotPassword('user@example.com').subscribe();
     expect(states).toContain(true);
 
-    httpMock.expectOne(FORGOT_PWD_URL).flush({});
+    httpMock.expectOne(FORGOT_PWD_URL).flush({ success: true, message: '', status: 200, data: null });
     tick();
 
     expect(states[states.length - 1]).toBeFalse();
@@ -656,40 +687,65 @@ describe('LoginService', () => {
     expect(errorMsg).toContain('Email not found');
   }));
 
+  it('forgotPassword() should report a friendly message on 429', fakeAsync(() => {
+    let errorMsg = '';
+    service.forgotPassword('user@example.com').subscribe({ error: (e: Error) => errorMsg = e.message });
+
+    httpMock.expectOne(FORGOT_PWD_URL).flush(null, { status: 429, statusText: 'Too Many Requests' });
+    tick();
+
+    expect(errorMsg).toBe('Too many requests. Please wait a few minutes and try again.');
+  }));
+
   // ─── resetPassword() ─────────────────────────────────────────────────────────
 
-  it('resetPassword() should POST to the reset-password endpoint', () => {
-    const payload = { tempPassword: 't', newPassword: 'n', confirmPassword: 'n' };
+  it('resetPassword() should POST to change-password with the temp password as oldPassword', () => {
+    const payload = { username: ' user@example.com ', tempPassword: 't', newPassword: 'n' };
     service.resetPassword(payload).subscribe();
 
-    const req = httpMock.expectOne(RESET_PWD_URL);
+    const req = httpMock.expectOne(CHANGE_PWD_URL);
     expect(req.request.method).toBe('POST');
-    req.flush({});
+    expect(req.request.body).toEqual({
+      requestObject: { username: 'user@example.com', oldPassword: 't', newPassword: 'n' }
+    });
+    req.flush({ success: true, message: '', status: 200, data: null });
   });
 
   it('resetPassword() should set loading true during request then false after', fakeAsync(() => {
     const states: boolean[] = [];
     service.loading$.subscribe(s => states.push(s));
 
-    service.resetPassword({}).subscribe();
+    service.resetPassword({ username: 'u', tempPassword: 't', newPassword: 'n' }).subscribe();
     expect(states).toContain(true);
 
-    httpMock.expectOne(RESET_PWD_URL).flush({});
+    httpMock.expectOne(CHANGE_PWD_URL).flush({ success: true, message: '', status: 200, data: null });
     tick();
 
     expect(states[states.length - 1]).toBeFalse();
   }));
 
-  it('resetPassword() should throw error with server message on failure', fakeAsync(() => {
+  it('resetPassword() should throw error with server message on 400 failure', fakeAsync(() => {
     let errorMsg = '';
-    service.resetPassword({}).subscribe({ error: (e: Error) => errorMsg = e.message });
+    service.resetPassword({ username: 'u', tempPassword: 't', newPassword: 'n' })
+      .subscribe({ error: (e: Error) => errorMsg = e.message });
 
-    httpMock.expectOne(RESET_PWD_URL).flush(
+    httpMock.expectOne(CHANGE_PWD_URL).flush(
       { message: 'Reset failed' }, { status: 400, statusText: 'Bad Request' }
     );
     tick();
 
     expect(errorMsg).toContain('Reset failed');
+  }));
+
+  it('resetPassword() should throw when the response is not successful', fakeAsync(() => {
+    let errorMsg = '';
+    service.resetPassword({ username: 'u', tempPassword: 't', newPassword: 'n' })
+      .subscribe({ error: (e: Error) => errorMsg = e.message });
+
+    httpMock.expectOne(CHANGE_PWD_URL).flush({ success: false, message: 'Temp password expired', status: 400, data: null });
+    tick();
+
+    expect(errorMsg).toBe('Temp password expired');
   }));
 
   // ─── Token monitoring: auto-logout on expiry ─────────────────────────────────

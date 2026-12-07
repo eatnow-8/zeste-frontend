@@ -120,13 +120,5 @@ export class ComplaintTypeService {
         return this.apiService.doPost(APIPath.COMPLAINT_TYPE_SEARCH, payload);
     }
 
-    /**
-     * Delete a complaint type by ID
-     * @param id Complaint type ID
-     * @returns Observable of API response
-     */
-    deleteComplaintType(id: string): Observable<any> {
-        const payload = { requestObject: { id } };
-        return this.apiService.doPost(APIPath.COMPLAINT_TYPE_DELETE, payload);
-    }
+    // zestecore has no /complainttypes/delete endpoint, so there is no delete method here.
 }

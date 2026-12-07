@@ -1,0 +1,106 @@
+<div class="modal-slide-in">
+  <!-- Header -->
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">Refund payment</p>
+      <small class="text-muted">
+        {{ payment.tenantName || 'Resident' }}
+        <ng-container *ngIf="payment.receiptNumber"> · {{ payment.receiptNumber }}</ng-container>
+      </small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="onCancel()" [disabled]="isSaving" aria-label="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="modal-body">
+    <div class="refund-summary mb-4">
+      <div class="summary-item">
+        <span class="summary-label f-12-r">Paid</span>
+        <span class="summary-value f-16-m">{{ paidAmount | inr }}</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label f-12-r">Already refunded</span>
+        <span class="summary-value f-16-m">{{ refundedAmount | inr }}</span>
+      </div>
+      <div class="summary-item highlight">
+        <span class="summary-label f-12-r">Refundable</span>
+        <span class="summary-value f-16-m">
+          <span *ngIf="isRefreshing" class="spinner-border spinner-border-sm me-1" role="status"></span>
+          {{ refundableAmount | inr }}
+        </span>
+      </div>
+    </div>
+
+    <div class="info-note f-12-r mb-3" *ngIf="isOnline">
+      <i class="bi bi-info-circle me-1"></i>
+      This was an online payment: the refund is sent back through Razorpay to the original payment method.
+    </div>
+    <div class="info-note f-12-r mb-3" *ngIf="!isOnline">
+      <i class="bi bi-info-circle me-1"></i>
+      This was an offline ({{ payment.paymentChannel || 'manual' }}) payment: hand the money back to the resident yourself.
+      The refund is recorded in the books.
+    </div>
+
+    <div class="info-note warn f-12-r mb-3" *ngIf="!isRefreshing && refundableAmount <= 0">
+      <i class="bi bi-exclamation-triangle me-1"></i>
+      This payment has already been refunded in full.
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onConfirm()">
+      <div class="form-section-title f-14-m mb-3">Refund details</div>
+
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="field-label required">Refund type</label>
+          <mat-radio-group formControlName="mode" class="d-flex flex-wrap gap-4 mt-1" aria-label="Refund type">
+            <mat-radio-button value="FULL">Full ({{ refundableAmount | inr }})</mat-radio-button>
+            <mat-radio-button value="PARTIAL">Partial</mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <div class="col-12" *ngIf="isPartial">
+          <label class="field-label required">Amount to refund</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <span matTextPrefix>₹&nbsp;</span>
+            <input matInput type="number" formControlName="amount" min="0.01" [max]="refundableAmount" step="0.01"
+              placeholder="0.00" />
+            <mat-hint>At most {{ refundableAmount | inr }}</mat-hint>
+            <mat-error *ngIf="form.controls.amount.hasError('required')">Enter the amount to refund</mat-error>
+            <mat-error *ngIf="form.controls.amount.hasError('min')">Amount must be more than 0</mat-error>
+            <mat-error *ngIf="form.controls.amount.hasError('maxRefundable')">
+              Cannot refund more than {{ refundableAmount | inr }}
+            </mat-error>
+            <mat-error *ngIf="form.controls.amount.hasError('decimals')">Use at most 2 decimals</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-12">
+          <label class="field-label required">Reason</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <textarea matInput formControlName="reason" rows="3" maxlength="5000"
+              placeholder="e.g. Booked wrong room"></textarea>
+            <mat-error *ngIf="form.controls.reason.invalid">Enter a reason for the refund</mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Footer -->
+  <div class="modal-footer d-flex justify-content-between align-items-center gap-3">
+    <span class="f-14-m">Refund now: {{ refundNowAmount | inr }}</span>
+    <div class="d-flex gap-3">
+      <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
+        <i class="bi bi-x-lg"></i> Cancel
+      </button>
+      <button type="button" class="btn-save" (click)="onConfirm()"
+        [disabled]="isSaving || isRefreshing || form.invalid || refundableAmount <= 0">
+        <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
+        <i *ngIf="!isSaving" class="bi bi-arrow-counterclockwise"></i>
+        {{ isSaving ? 'Refunding...' : 'Refund' }}
+      </button>
+    </div>
+  </div>
+</div>

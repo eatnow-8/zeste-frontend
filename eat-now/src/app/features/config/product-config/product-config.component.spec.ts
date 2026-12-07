@@ -15,13 +15,18 @@ import { ConfirmService } from '../../../shared/services/confirm.service';
 import { MealTypeService } from '../../../core/menu/services/meal-type.service';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { of } from 'rxjs';
+import { FileService } from '../../../shared/services/file.service';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+import { MenuItemService } from '../../../core/menu/services/menu-item.service';
 
 describe('ProductConfigComponent', () => {
   let component: ProductConfigComponent;
   let fixture: ComponentFixture<ProductConfigComponent>;
+  let breadcrumbSpy: jasmine.SpyObj<BreadcrumbService>;
 
   beforeEach(async () => {
     const mockPagedResponse = { success: true, data: { records: [], totalCount: 0, totalElements: 0 }, message: '' };
+    breadcrumbSpy = jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']);
 
     await TestBed.configureTestingModule({
       declarations: [ProductConfigComponent],
@@ -37,7 +42,10 @@ describe('ProductConfigComponent', () => {
         { provide: ApiService, useValue: jasmine.createSpyObj('ApiService', ['openSnackBar']) },
         { provide: ComplaintTypeService, useValue: jasmine.createSpyObj('ComplaintTypeService', ['getAllComplaintTypes', 'createComplaintType', 'updateComplaintType']) },
         { provide: ConfirmService, useValue: jasmine.createSpyObj('ConfirmService', ['confirmDelete']) },
-        { provide: MealTypeService, useValue: jasmine.createSpyObj('MealTypeService', ['listMealType', 'searchMealType', 'saveMealType', 'updateMealType']) }
+        { provide: MealTypeService, useValue: jasmine.createSpyObj('MealTypeService', ['listMealType', 'searchMealType', 'saveMealType', 'updateMealType']) },
+        { provide: MenuItemService, useValue: jasmine.createSpyObj('MenuItemService', ['listMenuItem', 'saveMenuItem', 'updateMenuItem']) },
+        { provide: FileService, useValue: jasmine.createSpyObj('FileService', ['uploadFiles', 'downloadFile']) },
+        { provide: BreadcrumbService, useValue: breadcrumbSpy }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -49,6 +57,10 @@ describe('ProductConfigComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should set the breadcrumbs on init', () => {
+    expect(breadcrumbSpy.setBreadcrumbs).toHaveBeenCalled();
   });
 
   it('should initialize activeSection to "rooms"', () => {

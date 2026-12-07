@@ -204,3 +204,15 @@
     }
   }
 }
+.privilege-item {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.privilege-edit-btn {
+  flex-shrink: 0;
+}
+
+.privilege-search {
+  min-width: 220px;
+}

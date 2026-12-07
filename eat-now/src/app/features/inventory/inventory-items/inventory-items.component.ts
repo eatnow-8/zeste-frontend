@@ -14,6 +14,9 @@ export interface InventoryItem {
   itemName: string;
   itemTypeId: string;
   itemTypeName?: string;
+  uom?: 'NOS' | 'KG' | 'GRAM' | 'LTR' | 'ML' | 'METER' | 'CM' | 'BOX' | 'PACK';
+  trackExpiry?: boolean;
+  shelfLifeDays?: number | null;
   active: boolean;
   tenantId?: string;
   createdAt?: string;

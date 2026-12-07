@@ -54,7 +54,7 @@ describe('BranchOnboardingComponent', () => {
     clientOnboardingServiceSpy.sendOtp.and.returnValue(of({ success: true, message: 'OTP sent' }));
     fileServiceSpy.uploadFiles.and.returnValue(of({ success: true, data: ['doc.pdf'] }));
     clientOnboardingServiceSpy.buildOnboardingRequest.and.returnValue({} as any);
-    clientOnboardingServiceSpy.submitOnboarding.and.returnValue(of({ success: true, message: 'Branch added successfully!' }));
+    clientOnboardingServiceSpy.submitOnboarding.and.returnValue(of({ success: true, message: 'Branch added successfully!', status: 200, data: null }));
     dialogSpy.open.and.returnValue(mockDialogRef as any);
 
     await TestBed.configureTestingModule({
@@ -481,7 +481,7 @@ describe('BranchOnboardingComponent', () => {
     component.isEmailVerified = true;
     component.saving = false;
     clientOnboardingServiceSpy.submitOnboarding.and.returnValue(
-      of({ success: true, message: 'Branch added successfully!' })
+      of({ success: true, message: 'Branch added successfully!', status: 200, data: null })
     );
     component.submitOnboarding();
     tick();

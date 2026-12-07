@@ -616,6 +616,7 @@ export class MenuListComponent implements OnInit {
   onModeChange(mode: MenuMode): void {
     this.menuMode = mode;
     this.editingMenuId = null;
+    this.setScheduleKeyLocked(false);
     this.selectedItemIds.clear();
 
     if (mode === 'DAY_OF_WEEK') {
@@ -689,6 +690,7 @@ export class MenuListComponent implements OnInit {
     const currentMode = this.menuMode;
 
     this.editingMenuId = null;
+    this.setScheduleKeyLocked(false);
     if (!preserveMode) {
       this.menuMode = 'DATE';
     }
@@ -735,7 +737,8 @@ export class MenuListComponent implements OnInit {
       return;
     }
 
-    const formValue = this.menuForm.value;
+    // getRawValue: meal type / date / day are disabled (but still needed for the view) while editing.
+    const formValue = this.menuForm.getRawValue();
 
     if (!this.selectedItemIds.size) {
       this.apiService.openSnackBar('Please select at least one item for this menu.', 'WARN');
@@ -760,8 +763,16 @@ export class MenuListComponent implements OnInit {
     }
 
     this.isLoading = true;
+    // hostelmenu/update only applies fromTime, tillTime, itemIds and active; meal type, menu type,
+    // date and day cannot change on an existing menu, so only the applied fields are sent.
     const obs = this.editingMenuId
-      ? this.hostelMenuService.updateMenu({ ...payload, id: this.editingMenuId })
+      ? this.hostelMenuService.updateMenu({
+          id: this.editingMenuId,
+          fromTime: payload.fromTime,
+          tillTime: payload.tillTime,
+          itemIds: payload.itemIds,
+          active: true
+        })
       : this.hostelMenuService.saveMenu(payload);
 
     obs.pipe(finalize(() => { this.isLoading = false; this.cdr.markForCheck(); })).subscribe({
@@ -885,6 +896,23 @@ export class MenuListComponent implements OnInit {
 
     this.applyFilters();
     this.selectedItemIds = new Set(menu.itemIds);
+    this.setScheduleKeyLocked(true);
+  }
+
+  /**
+   * While editing a published menu the backend ignores meal type, date and day changes,
+   * so those controls are read-only (to change them, remove the menu and create a new one).
+   */
+  private setScheduleKeyLocked(locked: boolean): void {
+    ['mealTypeId', 'date', 'dayOfWeek'].forEach(name => {
+      const control = this.menuForm?.get(name);
+      if (!control) return;
+      if (locked) {
+        control.disable({ emitEvent: false });
+      } else {
+        control.enable({ emitEvent: false });
+      }
+    });
   }
 
   onDeletePublished(id: string): void {
@@ -898,6 +926,7 @@ export class MenuListComponent implements OnInit {
               delete this.menuItemsCache[id];
               if (this.editingMenuId === id) {
                 this.editingMenuId = null;
+                this.setScheduleKeyLocked(false);
                 this.clearSelection();
               }
               this.loadPublishedMenus();

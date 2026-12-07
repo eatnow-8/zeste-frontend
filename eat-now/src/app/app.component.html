@@ -37,6 +37,8 @@
     <!-- Page Content (Single Router Outlet for all routes) -->
     <main class="page-content" [class.no-padding]="!showMainLayout || isTenantView">
       <div [class.content-container]="showMainLayout && !isTenantView">
+        <!-- Plan GRACE / expiring notice for hostel owners (renders nothing otherwise) -->
+        <app-plan-status-banner *ngIf="showMainLayout && !isTenantView"></app-plan-status-banner>
         <router-outlet></router-outlet>
       </div>
     </main>

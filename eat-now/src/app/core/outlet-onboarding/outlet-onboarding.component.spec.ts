@@ -11,6 +11,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
+import { LoginService } from '../../auth/login.service';
 
 describe('OutletOnboardingComponent (create mode)', () => {
   let component: OutletOnboardingComponent;
@@ -36,6 +37,7 @@ describe('OutletOnboardingComponent (create mode)', () => {
     await TestBed.configureTestingModule({
       imports: [OutletOnboardingComponent, NoopAnimationsModule],
       providers: [
+        { provide: LoginService, useValue: jasmine.createSpyObj('LoginService', { hasAnyRole: false }) },
         { provide: ClientOnboardingService, useValue: clientOnboardingServiceSpy },
         { provide: HostelService, useValue: hostelServiceSpy },
         { provide: FileService, useValue: fileServiceSpy },
@@ -251,7 +253,9 @@ describe('OutletOnboardingComponent (edit mode)', () => {
         pincode: '411001',
         propertyOwnership: 'RENTED',
         termsAndConditionsAccepted: true
-      }
+      } as any,
+      message: '',
+      status: 200
     }));
 
     const hostelServiceSpy = jasmine.createSpyObj('HostelService', ['getDraft', 'saveDraft']);
@@ -260,6 +264,7 @@ describe('OutletOnboardingComponent (edit mode)', () => {
     await TestBed.configureTestingModule({
       imports: [OutletOnboardingComponent, NoopAnimationsModule],
       providers: [
+        { provide: LoginService, useValue: jasmine.createSpyObj('LoginService', { hasAnyRole: false }) },
         { provide: ClientOnboardingService, useValue: clientOnboardingServiceSpy },
         { provide: HostelService, useValue: hostelServiceSpy },
         { provide: FileService, useValue: fileServiceSpy },

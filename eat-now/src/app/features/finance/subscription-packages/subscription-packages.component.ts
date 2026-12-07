@@ -25,30 +25,41 @@ export interface PackageModule {
   included: boolean;
 }
 
+/**
+ * UI view of a backend Package. Limits use null for "unlimited" (backend semantics).
+ * pricingMode 'flat' maps monthlyPrice to fixedPackagePricing; 'per_bed' uses the per-bed fields.
+ */
 export interface SubscriptionPackage {
   id: number | string;
   apiId?: string;
   name: string;
-  packageCategory?: 'SUBSCRIPTION_PLAN' | 'WHATSAPP_ADDON' | string;
+  packageCategory?: 'SUBSCRIPTION_PLAN' | 'WHATSAPP_ADDON' | 'SMS_ADDON' | string;
   addOnMessageCount?: number | null;
   addOnPrice?: number | null;
+  /** Months purchased pack messages stay valid (backend default 12). */
+  addOnValidityMonths?: number | null;
   description?: string;
   planType: PlanType;
   packageType: 'standard' | 'trial' | 'custom' | string;
   currency: 'INR' | string;
+  pricingMode?: 'per_bed' | 'flat';
+  /** Flat monthly price (fixedPackagePricing). Only used when pricingMode is 'flat'. */
   monthlyPrice?: number | null;
-  annualPrice?: number | null;
-  lifetimePrice?: number | null;
   perBedPriceMonthly?: number | null;
   perBedPriceSixMonths?: number | null;
   perBedPriceAnnual?: number | null;
   minMonthlyBilling?: number | null;
   maxBeds?: number | null;
+  maxBranches?: number | null;
+  storageLimitMb?: number | null;
+  emailsPerMonth?: number | null;
+  smsPerBedPerMonth?: number | null;
+  whatsappEnabled?: boolean;
   whatsappQuotaPerBed?: number | null;
-  trialDays?: number | null;
   recommended: boolean;
   isPrivate: boolean;
   isActive: boolean;
+  /** Backend defaultFree: the plan every owner gets by default. */
   isDefault: boolean;
   modules: PackageModule[];
 }
@@ -111,6 +122,8 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       });
 
+    // CEO screen: /packages/all is platform-only (the service also guards on the CEO role).
+    this.subscriptionService.fetchPackagesFromApi().subscribe();
     this.loadAllSubscriptions();
   }
 
@@ -255,6 +268,17 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
         this.api.openSnackBar(res?.message || 'Cannot delete package as it is currently in use.', 'ERROR');
       }
     });
+  }
+
+  /** Short price text for the catalogue: flat monthly, per-bed monthly, or add-on pack price. */
+  pricingLabel(pkg: SubscriptionPackage): string {
+    if (pkg.packageCategory === 'WHATSAPP_ADDON' || pkg.packageCategory === 'SMS_ADDON') {
+      const channel = pkg.packageCategory === 'SMS_ADDON' ? 'SMS' : 'WhatsApp';
+      return `₹${pkg.addOnPrice ?? 0} for ${pkg.addOnMessageCount ?? 0} ${channel} msgs`;
+    }
+    if (pkg.planType === 'free') return 'Free';
+    if (pkg.pricingMode === 'flat') return `₹${pkg.monthlyPrice ?? 0} /mo (flat)`;
+    return pkg.perBedPriceMonthly != null ? `₹${pkg.perBedPriceMonthly} /bed/mo` : '—';
   }
 
   countIncludedModules(pkg: SubscriptionPackage): number {

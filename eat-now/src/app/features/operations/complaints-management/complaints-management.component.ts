@@ -6,7 +6,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { ComplaintsManagementModalComponent } from '../complaints-management-modal/complaints-management-modal.component';
 import { ComplaintService } from '../../../shared/services/complaint.service';
-import { Complaint } from '../../../common-library/model';
+import { Complaint, ComplaintStatus, COMPLAINT_STATUS_TRANSITIONS } from '../../../common-library/model';
 import { ApiService } from '../../../common-library/services/api.service';
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { NotificationService } from '../../../shared/services/notification.service';
@@ -28,7 +28,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   @ViewChild('typeTpl', { static: true }) typeTpl!: TemplateRef<any>;
   @ViewChild('slaTpl', { static: true }) slaTpl!: TemplateRef<any>;
 
-  public selectedCaseFilter: 'All' | 'OPEN' | 'CLOSED' | 'IN_PROGRESS' | 'ON_HOLD' = 'All';
+  public selectedCaseFilter: 'All' | ComplaintStatus = 'All';
   public searchText: string = '';
 
   public complaintStats = {
@@ -60,7 +60,8 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   public activeFilters: Record<string, any> = {};
 
   private readonly filterFields: FilterField[] = [
-    { key: 'search', label: 'Search Content', type: 'text', placeholder: 'e.g. water leakage', icon: 'bi-search' },
+    // Complaint search takes a flat field map (contains-match on text fields), so free text goes to `description`.
+    { key: 'description', label: 'Search Content', type: 'text', placeholder: 'e.g. water leakage', icon: 'bi-search' },
     {
       key: 'status',
       label: 'Status',
@@ -68,8 +69,9 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
       options: [
         { value: 'OPEN', label: 'Open' },
         { value: 'IN_PROGRESS', label: 'In Progress' },
+        { value: 'RESOLVED', label: 'Resolved' },
         { value: 'CLOSED', label: 'Closed' },
-        { value: 'ON_HOLD', label: 'On Hold' }
+        { value: 'REJECTED', label: 'Rejected' }
       ],
       icon: 'bi-check-circle'
     },
@@ -110,10 +112,11 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
       { key: 'priority', header: 'Priority', type: 'priority',
         priorityClassMap: { 'HIGH': 'priority-high', 'MEDIUM': 'priority-medium', 'LOW': 'priority-low' } },
       { key: 'status', header: 'Status', type: 'status',
-        valueGetter: (r: any) => r.status === 'IN_PROGRESS' ? 'IN PROGRESS' : r.status === 'ON_HOLD' ? 'ON HOLD' : r.status,
-        statusClassMap: { 'OPEN': 'status-open', 'IN PROGRESS': 'status-progress', 'CLOSED': 'status-closed', 'ON HOLD': 'status-hold' } },
+        valueGetter: (r: any) => r.status === 'IN_PROGRESS' ? 'IN PROGRESS' : r.status,
+        statusClassMap: { 'OPEN': 'status-open', 'IN PROGRESS': 'status-progress', 'RESOLVED': 'status-closed', 'CLOSED': 'status-closed', 'REJECTED': 'status-hold' } },
       { key: 'createdAt', header: 'SLA', type: 'template', cellTemplate: this.slaTpl },
-      { key: 'actions', header: 'Action', type: 'actions', deleteIcon: 'bi bi-check-circle' }
+      // The second action button advances the complaint to its next allowed status.
+      { key: 'actions', header: 'Action', type: 'actions', deleteIcon: 'bi bi-arrow-right-circle' }
     ];
 
     this.searchSubject.pipe(
@@ -141,7 +144,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
     const call$ = hasSearch || hasStatusFilter || hasActiveFilters
       ? this.complaintService.searchComplaints({
           ...(hasStatusFilter ? { status: this.selectedCaseFilter } : {}),
-          ...(hasSearch ? { search: this.searchText.trim() } : {}),
+          ...(hasSearch ? { description: this.searchText.trim() } : {}),
           ...this.activeFilters,
           page,
           size: this.pageSize
@@ -179,7 +182,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
       total: this.complaintService.getComplaints(0, 1),
       open: this.complaintService.searchComplaints({ status: 'OPEN', page: 0, size: 1 }),
       inProgress: this.complaintService.searchComplaints({ status: 'IN_PROGRESS', page: 0, size: 1 }),
-      resolved: this.complaintService.searchComplaints({ status: 'CLOSED', page: 0, size: 1 })
+      resolved: this.complaintService.searchComplaints({ status: 'RESOLVED', page: 0, size: 1 })
     }).subscribe({
       next: ({ total, open, inProgress, resolved }) => {
         this.complaintStats.total = total.data?.totalCount ?? 0;
@@ -192,12 +195,12 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   }
 
   private computePageStats(records: Complaint[]): void {
-    const closed = records.filter(c => c.status === 'CLOSED' && c.actionAt && c.createdAt);
+    const closed = records.filter(c => (c.status === 'RESOLVED' || c.status === 'CLOSED') && c.actionAt && c.createdAt);
     if (closed.length > 0) {
       const avgMs = closed.reduce((sum, c) => sum + (new Date(c.actionAt!).getTime() - new Date(c.createdAt!).getTime()), 0) / closed.length;
       this.complaintStats.avgResolutionHours = (avgMs / (1000 * 60 * 60)).toFixed(1);
     }
-    this.complaintStats.slaBreaches = records.filter(c => c.priority === 'HIGH' && c.status !== 'CLOSED').length;
+    this.complaintStats.slaBreaches = records.filter(c => c.priority === 'HIGH' && (c.status === 'OPEN' || c.status === 'IN_PROGRESS')).length;
   }
 
   // Pagination Getters
@@ -262,7 +265,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
       this.activeFilters = result;
 
       if (result['status']) {
-        this.selectedCaseFilter = result['status'];
+        this.selectedCaseFilter = result['status'] as ComplaintStatus;
       } else {
         this.selectedCaseFilter = 'All';
       }
@@ -390,10 +393,12 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
 
           dialogRef.afterClosed().subscribe((updated) => {
             if (updated) {
+              // ComplaintServiceImpl.update applies only status (validated transition) and actionTaken
+              // (also used as the rejection reason; the modal makes it mandatory for REJECTED).
               const updatePayload = {
                 id: issue.id,
                 status: updated.status || res.data.status,
-                actionTaken: updated.actionTaken || 'Updated from dashboard'
+                actionTaken: (updated.actionTaken || '').trim() || 'Updated from dashboard'
               };
               this.complaintService.updateComplaint(updatePayload).subscribe({
                 next: (updateRes) => {
@@ -424,16 +429,26 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
     // TODO: open complaint detail/chat dialog
   }
 
+  /**
+   * Quick action: move the complaint to its next status along the only forward path the backend
+   * allows (OPEN -> IN_PROGRESS -> RESOLVED -> CLOSED). Rejecting (OPEN -> REJECTED) needs a reason,
+   * so it is done from the edit dialog.
+   */
   onDelete(issue: Complaint): void {
-    // No explicit delete API provided by user, but typical in maintenance.
-    // If not available, we can just close it or skip.
-    this.confirmService.confirm('Close Complaint', `Close complaint ${issue.complaintNumber}?`, { confirmText: 'Close', type: 'warning' }).subscribe(confirmed => {
+    const next = this.getNextStatus(issue.status);
+    if (!issue.id || !next) {
+      this.apiService.openSnackBar(`Complaint ${issue.complaintNumber || ''} is ${this.statusLabel(issue.status)}; no further status change is possible.`, 'INFO');
+      return;
+    }
+    const label = this.statusLabel(next);
+    this.confirmService.confirm('Update Complaint', `Mark complaint ${issue.complaintNumber} as ${label}?`, { confirmText: `Mark ${label}`, type: 'warning' }).subscribe(confirmed => {
       if (confirmed) {
-        this.complaintService.updateComplaint({ id: issue.id, status: 'CLOSED', actionTaken: 'Closed by admin' }).subscribe({
+        this.complaintService.updateComplaint({ id: issue.id, status: next, actionTaken: `Marked ${label} by admin` }).subscribe({
           next: (res) => {
             if (res.success) {
-              this.apiService.openSnackBar('Complaint closed successfully', 'SUCCESS');
+              this.apiService.openSnackBar(`Complaint marked ${label}`, 'SUCCESS');
               this.loadComplaints();
+              this.loadStats();
             }
           }
         });
@@ -441,12 +456,23 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Next status on the forward path (REJECTED is never the quick action). */
+  getNextStatus(status: ComplaintStatus | undefined): ComplaintStatus | null {
+    const allowed = COMPLAINT_STATUS_TRANSITIONS[status || 'OPEN'] || [];
+    return allowed.find(s => s !== 'REJECTED') || null;
+  }
+
+  private statusLabel(status: string | undefined): string {
+    return (status || '').replace('_', ' ');
+  }
+
   getStatusClass(status: string): string {
     switch (status) {
       case 'OPEN': return 'status-open';
       case 'IN_PROGRESS': return 'status-progress';
+      case 'RESOLVED': return 'status-closed';
       case 'CLOSED': return 'status-closed';
-      case 'ON_HOLD': return 'status-hold';
+      case 'REJECTED': return 'status-hold';
       default: return '';
     }
   }
@@ -483,7 +509,8 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   }
 
   getSlaInfo(row: Complaint): { label: string; cssClass: string } {
-    if (row.status === 'CLOSED') return { label: 'On time', cssClass: 'sla-ontime' };
+    if (row.status === 'RESOLVED' || row.status === 'CLOSED') return { label: 'On time', cssClass: 'sla-ontime' };
+    if (row.status === 'REJECTED') return { label: '—', cssClass: '' };
     if (!row.createdAt) return { label: '—', cssClass: '' };
     const slaHours: Record<string, number> = { HIGH: 4, MEDIUM: 24, LOW: 72 };
     const hours = slaHours[row.priority] ?? 24;

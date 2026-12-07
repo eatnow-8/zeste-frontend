@@ -246,11 +246,25 @@
     <div class="vo-dialog-body">
       <p class="vo-dialog-message">{{ getDialogMessage() }}</p>
 
+      <!-- Partial delivery offer: quantity the vendor can supply per item -->
+      <div class="mb-3" *ngIf="activeDialog === 'partial'">
+        <div *ngFor="let item of partialItems; let idx = index" class="row g-2 align-items-center mb-2">
+          <div class="col-7">
+            <strong>{{ item.itemName || item.itemId }}</strong>
+            <small class="text-muted ms-2">Ordered: {{ item.orderedQty }}</small>
+          </div>
+          <div class="col-5">
+            <input type="number" class="vo-field-input" [(ngModel)]="item.receivedQty" [name]="'partialQty' + idx"
+              min="0" [max]="item.orderedQty" placeholder="Qty you can supply" />
+          </div>
+        </div>
+      </div>
+
       <!-- Amount and Narration Fields -->
-      <div class="row g-2 mb-3">
+      <div class="row g-2 mb-3" *ngIf="activeDialog !== 'partial'">
         <div class="col-md-6">
           <div class="vo-field-wrap">
-            <label class="vo-field-label">Amount</label>
+            <label class="vo-field-label">Quoted Amount</label>
             <input type="number" class="vo-field-input" [(ngModel)]="dialogAmount" placeholder="e.g. 24500" />
           </div>
         </div>

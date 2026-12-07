@@ -24,8 +24,8 @@ const routes: Routes = [
     data: { breadcrumb: 'Hostel Details' }
   },
   { path: 'outlet-onboarding/:id', loadComponent: () => import('./outlet-onboarding/client-onboarding-detail/client-onboarding-detail.component').then(m => m.ClientOnboardingDetailComponent), data: { breadcrumb: 'Onboarding Detail' } },
-  { path: 'staff-onboarding', component: StaffOnboardingComponent, data: { breadcrumb: 'Staff Onboarding' } },
-  { path: 'staff-onboarding-getAll', component: StaffOnboardingGetAllComponent, data: { breadcrumb: 'Staff List' } },
+  { path: 'staff-onboarding', component: StaffOnboardingComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['STAFF:CREATE', 'STAFF:EDIT'], breadcrumb: 'Staff Onboarding' } },
+  { path: 'staff-onboarding-getAll', component: StaffOnboardingGetAllComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['STAFF'], breadcrumb: 'Staff List' } },
   { path: 'outlet-getAll', component: OutletsComponent, data: { breadcrumb: 'Outlets' } },
   { path: 'category', component: CategoryComponent, data: { breadcrumb: 'Category Management' } },
   { path: 'menu', component: MenuComponent, data: { breadcrumb: 'Menu Management' } },
@@ -36,7 +36,8 @@ const routes: Routes = [
     path: 'inventory',
     loadChildren: () => import('../features/inventory/inventory.module').then(m => m.InventoryModule),
     canActivate: [roleGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'INVENTORY_MANAGER', 'CEO', 'VENDOR'], breadcrumb: 'Inventory' }
+    // Matches backend grants: stores staff, procurement viewers (finance) and vendors. STAFF has no inventory access.
+    data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT', 'VENDOR_PORTAL'], breadcrumb: 'Inventory' }
   },
   {
     path: 'tenant',
@@ -47,7 +48,7 @@ const routes: Routes = [
     path: 'operations',
     loadChildren: () => import('../features/operations/operations.module').then(m => m.OperationsModule),
     canActivate: [roleGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'OPERATIONS_MANAGER', 'CEO'], breadcrumb: 'Operations' }
+    data: { roles: ['CEO'], permissions: ['COMPLAINTS', 'ANNOUNCEMENTS'], breadcrumb: 'Operations' }
   },
   {
     path: 'finance',
@@ -55,10 +56,17 @@ const routes: Routes = [
     data: { breadcrumb: 'Finance' }
   },
 
-  { path: 'reports', loadComponent: () => import('./reports/reports.component').then(m => m.ReportsComponent), data: { breadcrumb: 'Reports' } },
+  { path: 'reports', loadComponent: () => import('./reports/reports.component').then(m => m.ReportsComponent), canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['REPORTS'], breadcrumb: 'Reports' } },
 
-  { path: 'branch-onboarding', loadComponent: () => import('./branch-onboarding/branch-onboarding.component').then(m => m.BranchOnboardingComponent), data: { breadcrumb: 'Branch Onboarding' } },
-  { path: 'branches-management', loadComponent: () => import('./branches-management/branches-management.component').then(m => m.BranchesManagementComponent), data: { breadcrumb: 'Branches Management' } },
+  { path: 'branch-onboarding', loadComponent: () => import('./branch-onboarding/branch-onboarding.component').then(m => m.BranchOnboardingComponent), canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['BRANCHES:CREATE'], breadcrumb: 'Branch Onboarding' } },
+  { path: 'branches-management', loadComponent: () => import('./branches-management/branches-management.component').then(m => m.BranchesManagementComponent), canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['BRANCHES'], breadcrumb: 'Branches Management' } },
+  {
+    path: 'audit-log',
+    loadComponent: () => import('./audit-log/audit-log.component').then(m => m.AuditLogComponent),
+    canActivate: [roleGuard],
+    // v2 guide: Settings > Audit trail is for the owner, Zeste admins and the CEO.
+    data: { roles: ['SUPER_ADMIN', 'ADMIN', 'CEO'], breadcrumb: 'Audit trail' }
+  },
   { path: 'user-profile', component: UserProfileComponent, data: { breadcrumb: 'User Profile' } },
   { path: 'error/:code', component: ErrorPagesComponent, data: { breadcrumb: 'Error' } },
 ];

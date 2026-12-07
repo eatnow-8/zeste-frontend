@@ -2,19 +2,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ErrorPagesComponent } from './error-pages.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { of, Subject } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 
 describe('ErrorPagesComponent', () => {
   let component: ErrorPagesComponent;
   let fixture: ComponentFixture<ErrorPagesComponent>;
   let routerSpy: jasmine.SpyObj<Router>;
   let paramsSubject: Subject<{ code: string }>;
+  let routeStub: { params: Observable<{ code: string }> };
 
   function createWithCode(code: string) {
-    paramsSubject = new Subject();
-    TestBed.overrideProvider(ActivatedRoute, {
-      useValue: { params: of({ code }) }
-    });
+    routeStub.params = of({ code });
     const f = TestBed.createComponent(ErrorPagesComponent);
     f.detectChanges();
     return f.componentInstance;
@@ -23,11 +21,12 @@ describe('ErrorPagesComponent', () => {
   beforeEach(async () => {
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
     paramsSubject = new Subject();
+    routeStub = { params: of({ code: '404' }) };
 
     await TestBed.configureTestingModule({
       imports: [ErrorPagesComponent, NoopAnimationsModule],
       providers: [
-        { provide: ActivatedRoute, useValue: { params: of({ code: '404' }) } },
+        { provide: ActivatedRoute, useValue: routeStub },
         { provide: Router, useValue: routerSpy }
       ]
     }).compileComponents();

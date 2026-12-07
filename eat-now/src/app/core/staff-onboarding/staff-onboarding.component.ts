@@ -79,7 +79,9 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
     'Caretaker',
     'Cook / Chef',
     'Security Guard',
-    'Housekeeping Staff'
+    'Housekeeping Staff',
+    'Accountant',
+    'Store keeper'
   ];
 
   employmentTypes = [
@@ -157,7 +159,9 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
       'CARETAKER': 'Caretaker',
       'COOK': 'Cook / Chef',
       'SECURITY': 'Security Guard',
-      'HOUSEKEEPING': 'Housekeeping Staff'
+      'HOUSEKEEPING': 'Housekeeping Staff',
+      'ACCOUNTANT': 'Accountant',
+      'STORE_KEEPER': 'Store keeper'
     };
 
     const mappedRole = roleMapping[staff.role] || staff.role;
@@ -433,7 +437,10 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
         'Caretaker': 'CARETAKER',
         'Cook / Chef': 'COOK',
         'Security Guard': 'SECURITY',
-        'Housekeeping Staff': 'HOUSEKEEPING'
+        'Housekeeping Staff': 'HOUSEKEEPING',
+        // zestecore maps these to UAM roles: ACCOUNTANT -> FINANCE_MANAGER, STORE_KEEPER -> INVENTORY_MANAGER
+        'Accountant': 'ACCOUNTANT',
+        'Store keeper': 'STORE_KEEPER'
       };
 
       const staffPayload: StaffMember = {

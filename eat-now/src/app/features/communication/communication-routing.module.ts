@@ -19,6 +19,16 @@ const routes: Routes = [
     {
         path: 'templates/:id',
         component: CommunicationTemplateDetailComponent
+    },
+    {
+        path: 'webhooks',
+        loadComponent: () => import('./webhooks/webhooks.component').then(m => m.WebhooksComponent),
+        data: { breadcrumb: 'Webhooks' }
+    },
+    {
+        path: 'deliveries',
+        loadComponent: () => import('./delivery-log/delivery-log.component').then(m => m.DeliveryLogComponent),
+        data: { breadcrumb: 'Delivery log' }
     }
 ];
 

@@ -118,15 +118,21 @@ export class ProductConfigDataService {
 
     // ─── Delete ───────────────────────────────────────────────────────────────
 
+    /**
+     * zestecore has no delete endpoint for floors, room types, amenities, rooms or complaint
+     * types, so those sections offer no delete action. Only local-cache sections can delete.
+     */
+    private static readonly NO_SERVER_DELETE = [
+        'floors-management', 'room-type-management', 'amenities-management', 'room-management', 'complaints-category'
+    ];
+
+    canDelete(sectionId: string | null | undefined): boolean {
+        return !!sectionId && !ProductConfigDataService.NO_SERVER_DELETE.includes(sectionId);
+    }
+
+    /** Returns null for local-only sections (delete from the cache only). */
     deleteBySection(sectionId: string, itemId: string): Observable<any> | null {
-        switch (sectionId) {
-            case 'floors-management':     return this.floorService.deleteFloor(itemId);
-            case 'room-type-management':  return this.roomTypeService.deleteRoomType(itemId);
-            case 'amenities-management':  return this.amenityService.deleteAmenity(itemId);
-            case 'room-management':       return this.roomApiService.deleteRoom(itemId);
-            case 'complaints-category':   return this.complaintTypeService.deleteComplaintType(itemId);
-            default:                      return null;
-        }
+        return null;
     }
 
     // ─── Local-cache helpers ──────────────────────────────────────────────────

@@ -8,6 +8,7 @@ import { ConfirmService } from '../../shared/services/confirm.service';
 import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
+import { LoginService } from '../../auth/login.service';
 
 describe('OutletsComponent', () => {
   let component: OutletsComponent;
@@ -23,13 +24,15 @@ describe('OutletsComponent', () => {
 
     onboardingServiceSpy.getAllOnboardings = jasmine.createSpy().and.returnValue(of({
       success: true,
-      data: { records: [], totalCount: 0 },
-      message: ''
+      data: { records: [], totalCount: 0, page: 0, size: 5 },
+      message: '',
+      status: 200
     }));
 
     await TestBed.configureTestingModule({
       imports: [OutletsComponent, NoopAnimationsModule],
       providers: [
+        { provide: LoginService, useValue: jasmine.createSpyObj('LoginService', { hasAnyRole: false }) },
         { provide: ClientOnboardingService, useValue: onboardingServiceSpy },
         { provide: MatDialog, useValue: dialogSpy },
         { provide: MatSnackBar, useValue: snackBarSpy },
@@ -49,8 +52,9 @@ describe('OutletsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize selectedStatusFilter to "All"', () => {
-    expect(component.selectedStatusFilter).toBe('All');
+  it('should initialize with no active filters', () => {
+    expect(component.activeFilters).toEqual({});
+    expect(component.hasActiveFilters).toBeFalse();
   });
 
   it('should initialize searchText as empty', () => {

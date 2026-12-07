@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { CommunicationTemplateService } from '../communication-template.service';
+import { CommunicationTemplateService, templateChannel } from '../communication-template.service';
+import { TEMPLATE_SAMPLE_DATA, buildPreviewDocument, renderSubjectText } from '../shared/template-preview.util';
 
 export interface TemplateDialogData {
     template?: any;
@@ -20,12 +22,17 @@ export class CommunicationTemplateDialogComponent implements OnInit {
     isEditMode = false;
     saving = false;
 
+    // Values must match the backend channel enum: EMAIL, SMS, WHATSAPP, PUSH, IN_APP.
     channelTypes = [
         { id: 'EMAIL', label: 'Email' },
         { id: 'SMS', label: 'SMS' },
-        { id: 'NOTIFICATION', label: 'Push Notification' },
-        { id: 'WHATSAPP', label: 'WhatsApp' }
+        { id: 'WHATSAPP', label: 'WhatsApp' },
+        { id: 'PUSH', label: 'Push Notification' },
+        { id: 'IN_APP', label: 'In-app Notification' }
     ];
+
+    /** Backend rule: templateCode must match ^[A-Z0-9_]{3,64}$. */
+    readonly templateCodePattern = /^[A-Z0-9_]{3,64}$/;
 
     variables = [
         '{{tenant_name}}', '{{amount}}', '{{due_date}}', '{{billing_period}}',
@@ -43,15 +50,14 @@ If you have already paid, please ignore this email.
 Warm regards,
 {{hostel_name}} Team`;
 
-    private sampleData: Record<string, string> = {
-        tenant_name: 'Lokesh Kumar',
-        amount: '9,500',
-        due_date: '30 Apr 2026',
-        billing_period: 'April 2026',
-        hostel_name: 'Sunrise Boys Hostel',
-        room_no: '101',
-        pay_link: '#'
-    };
+    private sampleData: Record<string, string> = TEMPLATE_SAMPLE_DATA;
+    private destroyRef = inject(DestroyRef);
+
+    /** Subject with sample values, rendered as plain text. */
+    previewSubject = '';
+    /** srcdoc for the sandboxed preview iframe; recomputed only when the body changes. */
+    previewDoc: SafeHtml = '';
+    private lastPreviewBody: string | null = null;
 
     constructor(
         private fb: FormBuilder,
@@ -66,36 +72,45 @@ Warm regards,
         const t = this.data?.template;
         this.isEditMode = !!t?.id;
         this.templateForm = this.fb.group({
-            templateCode: [t?.templateCode || '', Validators.required],
-            type: [t?.type || this.data?.type || 'EMAIL', Validators.required],
+            templateCode: [t?.templateCode || '', [Validators.required, Validators.pattern(this.templateCodePattern)]],
+            channel: [t ? templateChannel(t) : (this.data?.type || 'EMAIL'), Validators.required],
             subject: [t?.subject || '', Validators.required],
             body: [t?.body || '', Validators.required],
             active: [t?.active ?? true]
         });
-        this.templateForm.valueChanges.subscribe(() => this.cdr.markForCheck());
+        this.applySubjectRule(this.templateForm.get('channel')!.value);
+        this.templateForm.get('channel')!.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(ch => this.applySubjectRule(ch));
+        this.templateForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+            this.refreshPreview();
+            this.cdr.markForCheck();
+        });
+        this.refreshPreview();
+    }
+
+    /** Rebuild the preview; the iframe document is only replaced when the body text really changed. */
+    private refreshPreview(): void {
+        const v = this.templateForm.getRawValue();
+        this.previewSubject = renderSubjectText(v.subject || '', this.sampleData);
+        const body: string = v.body || '';
+        if (body !== this.lastPreviewBody) {
+            this.lastPreviewBody = body;
+            // Safe to trust: the document only runs inside <iframe sandbox> (no scripts, no same-origin) with a strict CSP.
+            this.previewDoc = this.sanitizer.bypassSecurityTrustHtml(buildPreviewDocument(body, this.sampleData));
+        }
+    }
+
+    /** Subject is required only for EMAIL (backend rule); other channels use it as an optional title. */
+    private applySubjectRule(channel: string): void {
+        const subject = this.templateForm.get('subject');
+        if (!subject) return;
+        subject.setValidators(channel === 'EMAIL' ? [Validators.required] : []);
+        subject.updateValueAndValidity({ emitEvent: false });
     }
 
     get dialogTitle(): string {
         const code = this.templateForm?.get('templateCode')?.value;
         return code || (this.isEditMode ? 'Edit Template' : 'New Template');
-    }
-
-    get previewSubjectHtml(): SafeHtml {
-        const subject = this.templateForm.get('subject')?.value || '';
-        const html = subject.replace(/\{\{(\w+)\}\}/g, (_: string, key: string) =>
-            `<strong>${this.sampleData[key] || `{{${key}}}`}</strong>`
-        );
-        return this.sanitizer.bypassSecurityTrustHtml(html);
-    }
-
-    get previewBodyHtml(): SafeHtml {
-        const body = this.templateForm.get('body')?.value || '';
-        const html = body
-            .replace(/\{\{(\w+)\}\}/g, (_: string, key: string) =>
-                `<strong>${this.sampleData[key] || `{{${key}}}`}</strong>`
-            )
-            .replace(/\n/g, '<br>');
-        return this.sanitizer.bypassSecurityTrustHtml(html);
     }
 
     insertVariable(variable: string): void {
@@ -109,14 +124,14 @@ Warm regards,
         if (this.templateForm.invalid) return;
         this.saving = true;
         this.cdr.markForCheck();
-        const payload = {
-            ...this.templateForm.value,
-            id: this.isEditMode ? this.data.template.id : undefined
-        };
+        const v = this.templateForm.value;
+        const payload = { templateCode: v.templateCode, channel: v.channel, subject: v.subject, body: v.body };
         this.communicationService.saveCommunication(payload).subscribe({
-            next: () => {
+            next: (res: any) => {
                 this.saving = false;
-                this.dialogRef.close(true);
+                if (res?.success) {
+                    this.dialogRef.close(true);
+                }
                 this.cdr.markForCheck();
             },
             error: () => {

@@ -1,3 +1,4 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { LocaldataService } from './localdata.service';
@@ -6,7 +7,7 @@ describe('LocaldataService', () => {
   let service: LocaldataService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
     service = TestBed.inject(LocaldataService);
   });
 

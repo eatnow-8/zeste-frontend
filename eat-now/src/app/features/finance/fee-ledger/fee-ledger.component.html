@@ -30,7 +30,7 @@
             <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
                 <div class="search-input-wrapper flex-grow-1">
                     <i class="bi bi-search search-icon text-muted"></i>
-                    <input type="text" class="custom-search-input f-14-r" placeholder="Search fees by status or date..."
+                    <input type="text" class="custom-search-input f-14-r" placeholder="Search this page by status or date..."
                         [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
                     <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearchChange('')">
                         <i class="bi bi-x-circle-fill"></i>
@@ -79,7 +79,7 @@
                         <td mat-cell *matCellDef="let row">
                             <span class="status-pill {{getStatusClass(row.status)}}">
                                 <span class="status-dot"></span>
-                                {{row.status}}
+                                {{ getStatusLabel(row.status) }}
                             </span>
                         </td>
                     </ng-container>
@@ -92,9 +92,9 @@
                                     <i class="bi bi-eye"></i>
                                 </button>
                                 <button class="table-action-btn" title="Pay"
-                                    [disabled]="row.status === 'SUCCESS' || isProcessingPayment"
+                                    [disabled]="!canPay(row) || isProcessingPayment"
                                     (click)="onPay(row); $event.stopPropagation()"
-                                    [ngClass]="row.status === 'SUCCESS' ? 'delete-btn' : 'message-btn'">
+                                    [ngClass]="!canPay(row) ? 'delete-btn' : 'message-btn'">
                                     <i class="bi bi-credit-card"></i>
                                 </button>
                             </div>
@@ -126,7 +126,7 @@
                         <div class="f-16-m fw-bold">{{row.dueDate | date:'dd MMM yyyy'}}</div>
                     </div>
                     <span class="status-pill {{getStatusClass(row.status)}}">
-                        <span class="status-dot"></span>{{row.status}}
+                        <span class="status-dot"></span>{{ getStatusLabel(row.status) }}
                     </span>
                 </div>
                 <div class="mobile-card-body">
@@ -151,7 +151,7 @@
                         <i class="bi bi-eye"></i><span>View</span>
                     </button>
                     <button class="btn btn-primary btn-sm flex-fill d-flex align-items-center justify-content-center gap-1"
-                        [disabled]="row.status === 'SUCCESS' || isProcessingPayment" (click)="onPay(row)">
+                        [disabled]="!canPay(row) || isProcessingPayment" (click)="onPay(row)">
                         <mat-icon style="font-size:16px;width:16px;height:16px;">payments</mat-icon>
                         <span>Pay Now</span>
                     </button>
@@ -224,8 +224,7 @@
                     </h1>
                     <p class="heading-subtitle">
                         <ng-container *ngIf="selectedLedger.roomNumber">Room {{ selectedLedger.roomNumber }}</ng-container>
-                        <ng-container *ngIf="selectedLedger.joinedAt"> · Joined {{ selectedLedger.joinedAt | date:'d MMM y' }}</ng-container>
-                        <ng-container *ngIf="!selectedLedger.roomNumber && !selectedLedger.joinedAt">Ledger ID: {{ selectedLedger.id | slice:0:12 }}</ng-container>
+                        <ng-container *ngIf="!selectedLedger.roomNumber">Ledger ID: {{ selectedLedger.id | slice:0:12 }}</ng-container>
                     </p>
                 </div>
             </div>
@@ -263,15 +262,15 @@
         <div class="col-6 col-md-3">
             <div class="ledger-stat-card">
                 <p class="ledger-stat-label">Avg payment</p>
-                <h3 class="ledger-stat-value lsv-teal">{{ selectedLedger.securityDeposit != null ? '--' : '--' }} days</h3>
+                <h3 class="ledger-stat-value lsv-teal">-- days</h3>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="ledger-stat-card">
                 <p class="ledger-stat-label">Security deposit</p>
                 <h3 class="ledger-stat-value lsv-blue">
-                    <ng-container *ngIf="selectedLedger.securityDeposit != null">{{ selectedLedger.securityDeposit | inr }}</ng-container>
-                    <ng-container *ngIf="selectedLedger.securityDeposit == null">--</ng-container>
+                    <ng-container *ngIf="depositHeld != null">{{ depositHeld | inr }}</ng-container>
+                    <ng-container *ngIf="depositHeld == null">--</ng-container>
                 </h3>
             </div>
         </div>
@@ -370,8 +369,53 @@
             </div>
         </ng-container>
 
+        <!-- Receipts tab: resident payments (/payments/search {tenantId}) with receipt PDF download -->
+        <ng-container *ngIf="activeTab === 'receipts'">
+            <div class="table-container mat-elevation-z0">
+                <table class="statement-table w-100">
+                    <thead>
+                        <tr>
+                            <th class="st-date">DATE</th>
+                            <th class="st-desc">RECEIPT</th>
+                            <th class="st-desc">MODE</th>
+                            <th class="st-amount text-end">AMOUNT</th>
+                            <th class="st-desc">STATUS</th>
+                            <th class="st-amount text-end"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let p of tenantPayments">
+                            <td class="f-14-r text-muted st-date">{{ p.createdAt | date:'d MMM y' }}</td>
+                            <td class="f-14-m st-desc">
+                                {{ p.receiptNumber || '—' }}
+                                <span *ngIf="p.purpose === 'DEPOSIT'" class="f-12-r text-muted"> (deposit)</span>
+                                <span *ngIf="p.type === 'REFUND'" class="f-12-r text-muted"> (refund)</span>
+                            </td>
+                            <td class="f-14-r st-desc">{{ p.paymentChannel || p.paymentMode }}</td>
+                            <td class="f-14-r text-end st-amount">{{ p.amount | inr }}</td>
+                            <td class="f-14-r st-desc">{{ p.status }}</td>
+                            <td class="text-end st-amount">
+                                <button *ngIf="hasReceipt(p)" type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+                                    (click)="downloadReceipt(p)" title="Download receipt">
+                                    <i class="bi bi-download"></i><span class="f-12-m">Receipt</span>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr *ngIf="tenantPayments.length === 0 && !isLoading">
+                            <td colspan="6" class="text-center py-4">
+                                <div class="no-records-container">
+                                    <div class="no-records-icon-shell"><i class="bi bi-inbox"></i></div>
+                                    <p class="no-records-title">No payments found.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </ng-container>
+
         <!-- Other tabs: empty state -->
-        <ng-container *ngIf="activeTab !== 'ledger'">
+        <ng-container *ngIf="activeTab !== 'ledger' && activeTab !== 'receipts'">
             <div class="no-records-container text-center py-5">
                 <div class="no-records-icon-shell"><i class="bi bi-inbox"></i></div>
                 <p class="no-records-title">No records found.</p>

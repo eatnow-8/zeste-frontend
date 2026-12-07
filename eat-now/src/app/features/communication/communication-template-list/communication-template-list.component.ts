@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestro
 import { Subject } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
-import { CommunicationTemplateService } from '../communication-template.service';
+import { CommunicationTemplateService, templateChannel } from '../communication-template.service';
 import { Router, ActivatedRoute } from '@angular/router';
+import { ApiService } from '../../../common-library/services/api.service';
 
 interface CommunicationType {
     id: string;
@@ -39,9 +40,9 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
             upcoming: true
         },
         {
-            id: 'NOTIFICATION',
-            label: 'Push Notification',
-            description: 'Manage in-app push notification templates',
+            id: 'IN_APP',
+            label: 'In-app Notification',
+            description: 'Manage in-app notification templates',
             icon: 'bi-bell-fill',
             theme: 'warning',
             upcoming: true
@@ -81,8 +82,44 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
         private router: Router,
         private route: ActivatedRoute,
         private cdr: ChangeDetectorRef,
-        private breadcrumbService: BreadcrumbService
+        private breadcrumbService: BreadcrumbService,
+        private apiService: ApiService
     ) { }
+
+    /** Backend rule for template codes. */
+    private readonly templateCodePattern = /^[A-Z0-9_]{3,64}$/;
+    openingByCode = false;
+
+    /** The search text looks like a template code, so "Open by code" can look it up directly. */
+    get searchLooksLikeCode(): boolean {
+        return this.templateCodePattern.test((this.searchText || '').trim().toUpperCase());
+    }
+
+    /** Open the template that applies to this hostel for the typed code (templates/by-code). */
+    onOpenByCode(): void {
+        const code = (this.searchText || '').trim().toUpperCase();
+        if (!this.templateCodePattern.test(code) || this.openingByCode) return;
+        this.openingByCode = true;
+        this.cdr.markForCheck();
+        this.communicationService.getByCode(code, this.selectedType?.id, true)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+                next: t => {
+                    this.openingByCode = false;
+                    if (t?.id) {
+                        this.onEditTemplate(t);
+                    } else {
+                        this.apiService.openSnackBar(`No template found with code ${code}`, 'WARN');
+                    }
+                    this.cdr.markForCheck();
+                },
+                error: () => {
+                    this.openingByCode = false;
+                    this.apiService.openSnackBar(`No template found with code ${code}`, 'WARN');
+                    this.cdr.markForCheck();
+                }
+            });
+    }
 
     ngOnInit(): void {
         this.breadcrumbService.setBreadcrumbs([
@@ -90,7 +127,6 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
             { label: 'Communication', url: '/communication/templates' },
             { label: 'Templates', url: '/communication/templates' }
         ]);
-        console.log('Communication List: ngOnInit fired');
         this.searchSubject.pipe(
             debounceTime(300),
             distinctUntilChanged(),
@@ -119,7 +155,6 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
     }
 
     loadTemplates(): void {
-        console.log('Communication List: Calling loadTemplates with search:', this.searchText);
         this.loading = true;
         this.cdr.markForCheck();
         this.communicationService.getAllCommunication(this.searchText)
@@ -157,9 +192,8 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
                 t.templateCode?.toLowerCase().includes(this.searchText.toLowerCase()) ||
                 t.subject?.toLowerCase().includes(this.searchText.toLowerCase());
             
-            // If the template object is missing a 'type' field, we show it in the currently selected view
-            // to ensure "patched" data without type info still appears properly.
-            const matchesType = !this.selectedType || !t.type || t.type === this.selectedType.id;
+            // Backend field is `channel`; a missing channel means EMAIL.
+            const matchesType = !this.selectedType || templateChannel(t) === this.selectedType.id;
             
             return matchesSearch && matchesType;
         });
@@ -244,7 +278,7 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
         if (!confirm(`Delete template "${template.templateCode}"?`)) return;
         this.communicationService.deleteCommunication(template.id)
             .pipe(takeUntil(this.destroy$))
-            .subscribe({ next: () => this.loadTemplates() });
+            .subscribe({ next: (res: any) => { if (res?.success) this.loadTemplates(); }, error: () => { /* toasted by ApiService */ } });
     }
 
     onAddNewTemplate(): void {

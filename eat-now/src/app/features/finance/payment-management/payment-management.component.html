@@ -79,7 +79,7 @@
         <!-- Quick Search -->
         <div class="search-input-wrapper flex-grow-1">
           <i class="bi bi-search search-icon text-muted"></i>
-          <input type="text" class="custom-search-input f-14-r" placeholder="Search by name, channel or mode..." 
+          <input type="text" class="custom-search-input f-14-r" placeholder="Search by tenant name..." 
             [ngModel]="searchText()" (ngModelChange)="onSearchChange($event)" (keyup.enter)="onSearch()">
           <button *ngIf="searchText()" class="clear-btn text-muted" (click)="onSearchChange(''); onSearch()">
             <i class="bi bi-x-circle-fill"></i>
@@ -120,14 +120,15 @@
       [searchText]="searchText()"
       mobileTitleKey="tenantName"
       mobileStatusKey="status"
-      [mobileStatusClassMap]="{ 'PENDING': 'status-pending', 'SUCCESS': 'status-paid', 'FAILED': 'status-overdue' }"
+      [mobileStatusClassMap]="{ 'PENDING': 'status-pending', 'SUCCESS': 'status-paid', 'FAILED': 'status-overdue', 'REFUNDED': 'status-waived' }"
+      [mobileCardTemplate]="mobileCardTpl"
+      [showDeleteAction]="false"
       ariaLabel="Payments"
       noDataTitle="No payment records found."
       noDataSubtitle="Begin by recording your first tenant payment."
       (pageChanged)="goToPage($event)"
       (pageSizeChanged)="onPageSizeChange($event)"
-      (editRow)="onEditPayment($event)"
-      (deleteRow)="onDeletePayment($event)"
+      (editRow)="onViewPayment($event)"
       (reset)="onReset()">
     </app-en-common-table>
   </section>
@@ -151,4 +152,79 @@
   <span class="mode-badge" [ngClass]="getModeClass(row.paymentMode)">
     {{ row.paymentMode || '--' }}
   </span>
+</ng-template>
+
+<!-- Refunded amount cell -->
+<ng-template #refundTpl let-row>
+  <span *ngIf="refundedAmount(row) > 0; else noRefund" class="refund-chip f-12-m"
+    [title]="row.status === 'REFUNDED' ? 'Fully refunded' : 'Partly refunded'">
+    <i class="bi bi-arrow-counterclockwise"></i>
+    {{ refundedAmount(row) | inr }}
+  </span>
+  <ng-template #noRefund><span class="text-muted">-</span></ng-template>
+</ng-template>
+
+<!-- Row actions: view, receipt (blob download), refund (BILLING:APPROVE only) -->
+<ng-template #actionsTpl let-row>
+  <div class="table-action-icons justify-content-center">
+    <button type="button" class="table-action-btn edit-btn" title="View details" aria-label="View details"
+      (click)="onViewPayment(row); $event.stopPropagation()">
+      <i class="bi bi-eye"></i>
+    </button>
+    <button *ngIf="canDownloadReceipt(row)" type="button" class="table-action-btn" title="Download receipt"
+      aria-label="Download receipt" (click)="onDownloadReceipt(row); $event.stopPropagation()">
+      <i class="bi bi-file-earmark-pdf"></i>
+    </button>
+    <button *ngIf="canRefund(row)" type="button" class="table-action-btn delete-btn" title="Refund" aria-label="Refund"
+      (click)="onRefund(row); $event.stopPropagation()">
+      <i class="bi bi-arrow-counterclockwise"></i>
+    </button>
+  </div>
+</ng-template>
+
+<!-- Mobile card -->
+<ng-template #mobileCardTpl let-row>
+  <div class="mobile-card">
+    <div class="mobile-card-header">
+      <div class="payment-title">{{ row.tenantName || 'Unknown' }}</div>
+      <span class="status-pill" [ngClass]="{
+          'status-pending': row.status === 'PENDING',
+          'status-paid': row.status === 'SUCCESS',
+          'status-overdue': row.status === 'FAILED',
+          'status-waived': row.status === 'REFUNDED' }">
+        <span class="status-dot"></span>{{ row.status }}
+      </span>
+    </div>
+    <div class="mobile-card-body">
+      <p class="f-14-r info-row">
+        <span class="info-label"><strong>Amount:</strong></span>
+        <span class="info-value">{{ row.amount | inr }}</span>
+      </p>
+      <p class="f-14-r info-row">
+        <span class="info-label"><strong>Channel:</strong></span>
+        <span class="info-value">{{ row.paymentChannel || '-' }} · {{ row.paymentMode || '-' }}</span>
+      </p>
+      <p class="f-14-r info-row">
+        <span class="info-label"><strong>Date:</strong></span>
+        <span class="info-value">{{ row.createdAt | date: 'MMM d, y, h:mm a' }}</span>
+      </p>
+      <p class="f-14-r info-row" *ngIf="refundedAmount(row) > 0">
+        <span class="info-label"><strong>Refunded:</strong></span>
+        <span class="info-value">{{ refundedAmount(row) | inr }}</span>
+      </p>
+    </div>
+    <div class="mobile-card-footer">
+      <button type="button" class="icon-btn" title="View details" aria-label="View details" (click)="onViewPayment(row)">
+        <i class="bi bi-eye"></i>
+      </button>
+      <button *ngIf="canDownloadReceipt(row)" type="button" class="icon-btn" title="Download receipt"
+        aria-label="Download receipt" (click)="onDownloadReceipt(row)">
+        <i class="bi bi-file-earmark-pdf"></i>
+      </button>
+      <button *ngIf="canRefund(row)" type="button" class="icon-btn" title="Refund" aria-label="Refund"
+        (click)="onRefund(row)">
+        <i class="bi bi-arrow-counterclockwise text-danger"></i>
+      </button>
+    </div>
+  </div>
 </ng-template>

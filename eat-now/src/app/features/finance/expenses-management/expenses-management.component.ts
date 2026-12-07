@@ -3,10 +3,9 @@ import { Subject, Subscription } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
-import { ExpensesManagementModalComponent } from '../expenses-management-modal/expenses-management-modal.component';
-import { ConfirmService } from '../../../shared/services/confirm.service';
+import { ExpensesManagementModalComponent, EXPENSE_CATEGORIES, EXPENSE_CATEGORY_LABELS } from '../expenses-management-modal/expenses-management-modal.component';
 import { FinancialTransactionService } from '../../../shared/services/financial-transaction.service';
-import { FinancialTransaction, TransactionCategory, TransactionPreference } from '../financial-transaction.model';
+import { FinancialTransaction, TransactionCategory, TransactionSearchRequest } from '../financial-transaction.model';
 import { ApiService } from '../../../common-library/services/api.service';
 
 @Component({
@@ -33,31 +32,15 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
 
   public displayedColumns: string[] = ['title', 'category', 'amount', 'date', 'paymentMethod', 'partyName', 'actions'];
 
-  public categories: TransactionCategory[] = [
-    'INVENTORY_PURCHASE',
-    'SALARY_PAYMENT',
-    'UTILITY_BILL',
-    'MAINTENANCE',
-    'SUPPLIES',
-    'TRANSPORT',
-    'MARKETING',
-    'INSURANCE',
-    'TAXES',
-    'OTHER_EXPENSE',
-  ];
+  // Expense categories of zestecore ZesteEnums.FinancialCategory.
+  public categories: TransactionCategory[] = [...EXPENSE_CATEGORIES];
 
   public categoryLabels: Record<string, string> = {
-    INVENTORY_PURCHASE: 'Inventory Purchase',
-    SALARY_PAYMENT: 'Salary Payment',
+    ...EXPENSE_CATEGORY_LABELS,
     RENT_COLLECTION: 'Rent Collection',
-    UTILITY_BILL: 'Utility Bill',
-    MAINTENANCE: 'Maintenance',
-    SUPPLIES: 'Supplies',
-    TRANSPORT: 'Transport',
-    MARKETING: 'Marketing',
-    INSURANCE: 'Insurance',
-    TAXES: 'Taxes',
-    OTHER_EXPENSE: 'Other Expense',
+    SECURITY_DEPOSIT: 'Security Deposit',
+    PENALTY: 'Penalty',
+    REFUND_REVERSAL: 'Refund Reversal',
     OTHER_INCOME: 'Other Income',
   };
 
@@ -73,7 +56,6 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
 
   constructor(
     private dialog: MatDialog,
-    private confirmService: ConfirmService,
     private cdr: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService,
     private financialTxService: FinancialTransactionService,
@@ -132,48 +114,35 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.cdr.markForCheck();
 
+    // /financial-transactions/all ignores searchText and also returns income, so always use
+    // /search with literal field filters (zestecore SafeSearch): expense type, category, narration.
+    const request: TransactionSearchRequest = {
+      transactionType: 'EXPENSE',
+      page: this.currentPage,
+      size: this.pageSize
+    };
     if (this.selectedCategoryFilter !== 'All') {
-      const request: any = {
-        transactionType: 'EXPENSE',
-        page: this.currentPage,
-        size: this.pageSize
-      };
       request.category = this.selectedCategoryFilter;
-
-      if (this.searchText.trim()) {
-        request.searchText = this.searchText.trim();
-      }
-
-      this.subscriptions.add(
-        this.financialTxService.search(request).subscribe({
-          next: (res) => {
-            this.expenses = res?.data?.records ?? [];
-            this.totalItems = res?.data?.totalCount ?? 0;
-            this.loading = false;
-            this.cdr.markForCheck();
-          },
-          error: () => {
-            this.loading = false;
-            this.cdr.markForCheck();
-          }
-        })
-      );
-    } else {
-      this.subscriptions.add(
-        this.financialTxService.getAll(this.currentPage, this.pageSize, 'ALL', this.searchText).subscribe({
-          next: (res) => {
-            this.expenses = res?.data?.records ?? [];
-            this.totalItems = res?.data?.totalCount ?? 0;
-            this.loading = false;
-            this.cdr.markForCheck();
-          },
-          error: () => {
-            this.loading = false;
-            this.cdr.markForCheck();
-          }
-        })
-      );
     }
+    if (this.searchText.trim()) {
+      request.narration = this.searchText.trim();
+    }
+
+    this.subscriptions.add(
+      this.financialTxService.search(request, 'ALL').subscribe({
+        next: (res) => {
+          // success:false "No data found" means an empty page.
+          this.expenses = res?.success ? (res?.data?.records ?? []) : [];
+          this.totalItems = res?.success ? (res?.data?.totalCount ?? 0) : 0;
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.loading = false;
+          this.cdr.markForCheck();
+        }
+      })
+    );
   }
 
   // --- UI Actions ---
@@ -293,28 +262,5 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
     });
   }
 
-  onDeleteExpense(id: string): void {
-    this.confirmService.confirmDelete('this expense').subscribe(confirmed => {
-      if (confirmed) {
-        this.subscriptions.add(
-          this.financialTxService.delete(id).subscribe({
-            next: (res) => {
-              if (res?.success) {
-                this.apiService.openSnackBar('Expense deleted successfully.', 'SUCCESS');
-                if (this.expenses.length === 1 && this.currentPage > 0) {
-                  this.currentPage--;
-                }
-                this.loadExpenses();
-              } else {
-                this.apiService.openSnackBar(res?.message ?? 'Failed to delete expense.', 'ERROR');
-              }
-            },
-            error: () => {
-              this.apiService.openSnackBar('Failed to delete expense.', 'ERROR');
-            }
-          })
-        );
-      }
-    });
-  }
+  // No delete action: zestecore has no /financial-transactions/delete endpoint.
 }

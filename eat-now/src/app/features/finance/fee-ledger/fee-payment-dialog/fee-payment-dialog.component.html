@@ -63,7 +63,7 @@
                             </div>
                         </div>
 
-                        <div class="payment-option"
+                        <div class="payment-option" *ngIf="canRecordOffline"
                             [class.selected]="paymentForm.get('paymentMode')?.value === 'OFFLINE'"
                             (click)="paymentForm.get('paymentMode')?.setValue('OFFLINE')">
                             <div class="option-icon">
@@ -102,22 +102,24 @@
                                 <i class="bi bi-bank"></i>
                                 <span>Bank</span>
                             </div>
+                            <div class="sub-method-card"
+                                [class.active]="paymentForm.get('offlineMethod')?.value === 'QR'"
+                                (click)="paymentForm.get('offlineMethod')?.setValue('QR')">
+                                <i class="bi bi-qr-code"></i>
+                                <span>QR</span>
+                            </div>
                         </div>
 
                         <!-- Additional Details -->
                         <div class="row g-3 mt-1">
-                            <div class="col-12" *ngIf="paymentForm.get('offlineMethod')?.value !== 'CASH'">
-                                <mat-label class="f-14-m d-block mb-2">Transaction ID / Reference</mat-label>
+                            <div class="col-12" *ngIf="referenceRequired">
+                                <mat-label class="required f-14-m d-block mb-2">Transaction ID / Reference (UTR)</mat-label>
                                 <mat-form-field appearance="outline" class="w-100">
-                                    <input matInput formControlName="transactionId"
+                                    <input matInput formControlName="transactionId" maxlength="100"
                                         placeholder="Enter ID e.g. T2304..." />
-                                </mat-form-field>
-                            </div>
-                            <div class="col-12">
-                                <mat-label class="f-14-m d-block mb-2">Remarks / Note</mat-label>
-                                <mat-form-field appearance="outline" class="w-100">
-                                    <textarea matInput formControlName="referenceNote" rows="2"
-                                        placeholder="Any additional details..."></textarea>
+                                    <mat-error *ngIf="paymentForm.get('transactionId')?.invalid">
+                                        Reference is required for UPI, bank and QR payments
+                                    </mat-error>
                                 </mat-form-field>
                             </div>
                         </div>

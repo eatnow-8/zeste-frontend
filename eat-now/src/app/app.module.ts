@@ -11,6 +11,7 @@ import { HTTP_INTERCEPTORS, HttpClientModule, HttpClient } from '@angular/common
 import { AuthInterceptor } from './common-library/interceptors/auth.interceptor';
 import { CacheInterceptor } from './core/interceptors/cache.interceptor';
 import { RateLimitInterceptor } from './common-library/interceptors/rate-limit.interceptor';
+import { HttpResilienceInterceptor } from './common-library/interceptors/http-resilience.interceptor';
 import { Router } from '@angular/router';
 import { GlobalErrorHandler } from './core/handlers/global-error.handler';
 
@@ -27,6 +28,7 @@ import { ProductConfigComponent } from './features/config/product-config/product
 import { PaymentConfigComponent } from './features/config/payment-config/payment-config.component';
 import { WhatsappConfigComponent } from './features/config/whatsapp-config/whatsapp-config.component';
 import { SearchFilterDialogComponent } from './shared/search-filter-dialog/search-filter-dialog.component';
+import { PlanStatusBannerComponent } from './features/finance/plan-status-banner/plan-status-banner.component';
 
 // ─── NgRx Store ───────────────────────────────────────────────────────────────
 import { StoreModule } from '@ngrx/store';
@@ -56,6 +58,7 @@ Chart.register(...registerables);
     MaterialModule,
     HttpClientModule,
     SearchFilterDialogComponent,
+    PlanStatusBannerComponent,
     FormsModule,
     ReactiveFormsModule,
     BaseChartDirective,
@@ -92,7 +95,9 @@ Chart.register(...registerables);
       prefix: 'assets/i18n/',
       suffix: '.json'
     }),
-    // ─── HTTP Interceptors (order matters: rate-limit → auth → cache) ─────────
+    // ─── HTTP Interceptors (order matters: rate-limit → auth → cache/de-dup → resilience) ──
+    // Resilience sits closest to the network so its retries are invisible to the layers above
+    // (one logical request = one rate-limit slot, one cache entry, one error toast).
     {
       provide: HTTP_INTERCEPTORS,
       useClass: RateLimitInterceptor,
@@ -106,6 +111,11 @@ Chart.register(...registerables);
     {
       provide: HTTP_INTERCEPTORS,
       useClass: CacheInterceptor,
+      multi: true
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpResilienceInterceptor,
       multi: true
     },
     // ─── Custom Global error handler (Sentry + Toasts) ────────────────────────

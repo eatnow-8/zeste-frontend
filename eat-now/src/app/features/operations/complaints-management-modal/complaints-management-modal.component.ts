@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Inje
 import { firstValueFrom } from 'rxjs';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ComplaintTypeService } from '../../../shared/services/complaint-type.service';
-import { ComplaintType } from '../../../common-library/model';
+import { ComplaintType, ComplaintStatus, COMPLAINT_STATUS_TRANSITIONS } from '../../../common-library/model';
 import { ApiService } from '../../../common-library/services/api.service';
 import { FileService } from '../../../shared/services/file.service';
 
@@ -29,7 +29,8 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
 
   complaintTypes: ComplaintType[] = [];
   priorities: string[] = ['LOW', 'MEDIUM', 'HIGH'];
-  statuses: string[] = ['OPEN', 'IN_PROGRESS', 'CLOSED', 'ON_HOLD'];
+  /** Current status plus the transitions the backend allows from it. */
+  statuses: ComplaintStatus[] = ['OPEN'];
   isSubmitting = false;
 
   isMobileOrTablet: boolean = false;
@@ -53,6 +54,8 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
       if (data.issue.imagePreview) this.capturedImageUrl = data.issue.imagePreview;
       this.issue.status = data.issue.status || 'OPEN';
       this.issue.actionTaken = data.issue.actionTaken || '';
+      const current = this.issue.status as ComplaintStatus;
+      this.statuses = [current, ...(COMPLAINT_STATUS_TRANSITIONS[current] || [])];
     }
   }
 
@@ -249,12 +252,21 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
     return !!(this.issue.imageFile || this.issue.imagePreview || (this.issue.attachmentNames && this.issue.attachmentNames.length > 0));
   }
 
+  get isRejecting(): boolean {
+    return !!this.data?.issue && this.issue.status === 'REJECTED' && this.data.issue.status !== 'REJECTED';
+  }
+
   onCancel(): void {
     this.stopCamera();
     this.dialogRef.close();
   }
 
   async onSave(): Promise<void> {
+    // Rejection needs a reason; zestecore stores it in actionTaken.
+    if (this.isRejecting && !(this.issue.actionTaken || '').trim()) {
+      this.apiService.openSnackBar('Please enter the reason for rejecting this complaint.', 'ERROR');
+      return;
+    }
     this.isSubmitting = true;
     try {
       if (this.issue.imageFile) {

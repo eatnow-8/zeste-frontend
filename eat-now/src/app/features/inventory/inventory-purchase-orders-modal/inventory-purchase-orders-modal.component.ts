@@ -2,7 +2,13 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit }
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { InventoryManagementService } from '../services/inventory-management.service';
 import { ApiService } from '../../../common-library/services/api.service';
-import { PurchaseOrder, PurchaseOrderStatus } from '../inventory-purchase-orders/inventory-purchase-orders.component';
+import {
+  PO_RECEIVABLE_STATUSES,
+  PO_TERMINAL_STATUSES,
+  PurchaseOrder,
+  PurchaseOrderStatus,
+  staffPoTargets
+} from '../inventory-purchase-orders/inventory-purchase-orders.component';
 
 interface DropdownOption { id: string; label: string; }
 
@@ -34,7 +40,11 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
   // For update mode
   updateForm = {
     status: '' as PurchaseOrderStatus | '',
-    remarks: ''
+    remarks: '',
+    // Receipt (status RECEIVED): staff-confirmed bill amount + per-line received quantities (PoReceiving).
+    billAmount: null as number | null,
+    narration: '',
+    items: [] as { itemId: string; itemName?: string; orderedQty: number; receivedQty: number }[]
   };
 
   // For partial fulfillment mode
@@ -43,7 +53,8 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
     items: [] as { itemId: string; receivedQty: number; itemName?: string; orderedQty?: number }[]
   };
 
-  readonly statusOptions: PurchaseOrderStatus[] = ['CREATED', 'SHIPPED', 'RECEIVED', 'PARTIALLY_ACCEPTED', 'CANCELLED'];
+  /** Current status plus the moves the backend allows staff to make from it (PurchaseOrderServiceImpl.staffMayMove). */
+  statusOptions: PurchaseOrderStatus[] = [];
 
   constructor(
     public dialogRef: MatDialogRef<InventoryPurchaseOrdersModalComponent>,
@@ -56,6 +67,15 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
     if (this.mode === 'update' && data.order) {
       this.updateForm.status = data.order.status;
       this.updateForm.remarks = data.order.remarks || '';
+      this.statusOptions = [data.order.status, ...staffPoTargets(data.order.status)];
+      this.updateForm.billAmount = data.order.amount && data.order.amount > 0 ? data.order.amount : null;
+      this.updateForm.narration = data.order.narration || '';
+      this.updateForm.items = (data.order.items || []).map(i => ({
+        itemId: i.itemId,
+        itemName: i.itemName,
+        orderedQty: i.orderedQty || 0,
+        receivedQty: i.orderedQty || 0
+      }));
     }
     if (this.mode === 'partial' && data.order) {
       this.partialForm.remarks = data.order.remarks || '';
@@ -68,6 +88,10 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
     }
   }
 
+  get isReceiving(): boolean {
+    return this.mode === 'update' && this.updateForm.status === 'RECEIVED' && this.data.order?.status !== 'RECEIVED';
+  }
+
   get title(): string {
     if (this.mode === 'create') return 'Create Purchase Order';
     if (this.mode === 'partial') return 'Request Partial Fulfillment';
@@ -75,6 +99,10 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.mode === 'update') {
+      this.refreshOrderStatus();
+      return;
+    }
     if (this.mode !== 'create') return;
     this.isLoadingDropdowns = true;
     let loaded = 0;
@@ -95,6 +123,70 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
       },
       error: () => checkDone()
     });
+  }
+
+  /**
+   * Spec: load the record with inquiry before editing. The list row may be stale (another user or
+   * tab may have received the order), so the current status decides what this sheet allows.
+   */
+  private refreshOrderStatus(): void {
+    const id = this.data.order?.id;
+    if (!id) return;
+    this.inventoryService.inquiryPurchaseOrder(id, true).subscribe({
+      next: res => {
+        const latest = res?.success ? res.responseObject : null;
+        if (!latest || latest.status === this.data.order?.status) return;
+        const status = latest.status as PurchaseOrderStatus;
+        if (PO_TERMINAL_STATUSES.includes(status)) {
+          this.apiService.openSnackBar(`This order is already ${status.toLowerCase().replace(/_/g, ' ')} and can no longer be changed.`, 'WARN', 4000);
+          this.dialogRef.close(true);
+          return;
+        }
+        this.data.order = { ...this.data.order!, status };
+        this.updateForm.status = status;
+        this.statusOptions = [status, ...staffPoTargets(status)];
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  /**
+   * Receiving failed. A second receive returns 409: reload the order and, if it is already
+   * received, tell the user and refresh the list. Over-capacity refusals keep the sheet open.
+   */
+  private handleReceiveError(message: string | undefined): void {
+    const id = this.data.order!.id;
+    this.inventoryService.inquiryPurchaseOrder(id, true).subscribe({
+      next: res => {
+        const latest = res?.success ? res.responseObject : null;
+        if (latest && !PO_RECEIVABLE_STATUSES.includes(latest.status as PurchaseOrderStatus)) {
+          const when = latest.receivedAt ? ` on ${new Date(latest.receivedAt).toLocaleString('en-IN')}` : '';
+          const who = latest.receivedBy ? ` by ${latest.receivedBy}` : '';
+          this.apiService.openSnackBar(
+            latest.status === 'RECEIVED'
+              ? `This order was already received${when}${who}. Stock was not added again; the list has been refreshed.`
+              : `This order is now ${latest.status.toLowerCase().replace(/_/g, ' ')} and can no longer be received. The list has been refreshed.`,
+            'WARN', 5000);
+          this.dialogRef.close(true);
+          return;
+        }
+        this.showReceiveRefusal(message);
+      },
+      error: () => this.showReceiveRefusal(message)
+    });
+  }
+
+  private showReceiveRefusal(message: string | undefined): void {
+    const text = message || 'The order could not be received.';
+    if (/capacity|exceed|max(imum)?\s*(stock|qty|quantity)/i.test(text)) {
+      this.apiService.openSnackBar(
+        `${text} Receive a smaller quantity, or raise the store's maximum capacity in Stock Level and try again.`,
+        'ERROR', 6000);
+    } else {
+      this.apiService.openSnackBar(text, 'ERROR', 4000);
+    }
+    this.isSaving = false;
+    this.cdr.markForCheck();
   }
 
   getItemLabel(id: string): string { return this.items.find(i => i.id === id)?.label || id; }
@@ -126,6 +218,7 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
   onCancel(): void { this.dialogRef.close(false); }
 
   onSave(): void {
+    if (this.isSaving) return;
     this.isSaving = true;
 
     if (this.mode === 'create') {
@@ -134,16 +227,22 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
         this.isSaving = false;
         return;
       }
-      const payload = {
-        amount: Number(this.createForm.amount || 0),
+      // amount is optional on create; only send a real figure (0 would block receiving
+      // unless a bill amount is entered at receipt - PoReceiving.BILL_AMOUNT_REQUIRED).
+      const payload: any = {
         narration: this.createForm.narration.trim(),
         items: this.createItems
       };
+      if (this.createForm.amount && Number(this.createForm.amount) > 0) {
+        payload.amount = Number(this.createForm.amount);
+      }
       this.inventoryService.createPurchaseOrder(payload).subscribe({
         next: (res: any) => {
           if (res?.success) {
             this.apiService.openSnackBar(res.message || 'Purchase order created.', 'SUCCESS');
             this.dialogRef.close(true);
+          } else if (res?.message) {
+            this.apiService.openSnackBar(res.message, 'ERROR');
           }
           this.isSaving = false;
           this.cdr.markForCheck();
@@ -157,20 +256,60 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
         this.isSaving = false;
         return;
       }
-      this.inventoryService.updatePurchaseOrder({
+      const payload: any = {
         id: this.data.order!.id,
         status: this.updateForm.status,
         remarks: this.updateForm.remarks
-      }).subscribe({
+      };
+      if (this.isReceiving) {
+        const bill = Number(this.updateForm.billAmount || 0);
+        if (!(bill > 0)) {
+          this.apiService.openSnackBar('Enter the bill amount to receive this order.', 'WARN');
+          this.isSaving = false;
+          return;
+        }
+        const badLine = this.updateForm.items.find(i =>
+          i.receivedQty == null || Number(i.receivedQty) < 0 || Number(i.receivedQty) > i.orderedQty);
+        if (badLine) {
+          this.apiService.openSnackBar(`Received quantity for ${badLine.itemName || badLine.itemId} must be between 0 and ${badLine.orderedQty}.`, 'WARN');
+          this.isSaving = false;
+          return;
+        }
+        if (this.updateForm.items.length && this.updateForm.items.every(i => Number(i.receivedQty) === 0)) {
+          this.apiService.openSnackBar('Nothing was received - reject or cancel the order instead.', 'WARN');
+          this.isSaving = false;
+          return;
+        }
+        payload.amount = bill;
+        if (this.updateForm.narration.trim()) payload.narration = this.updateForm.narration.trim();
+        // Short receipt: the shortfall becomes a leftover order on the backend.
+        payload.items = this.updateForm.items.map(i => ({ itemId: i.itemId, receivedQty: Number(i.receivedQty) }));
+      }
+      const receiving = this.isReceiving;
+      // Receiving handles its own errors (409 double-receive, over-capacity), so that call is silent.
+      this.inventoryService.updatePurchaseOrder(payload, receiving).subscribe({
         next: (res: any) => {
           if (res?.success) {
-            this.apiService.openSnackBar(res.message || 'Purchase order updated.', 'SUCCESS');
+            this.apiService.openSnackBar(res.message || (receiving ? 'Order received; stock updated.' : 'Purchase order updated.'), 'SUCCESS');
             this.dialogRef.close(true);
+            return;
           }
+          if (receiving) {
+            this.handleReceiveError(res?.message);
+            return;
+          }
+          if (res?.message) this.apiService.openSnackBar(res.message, 'ERROR');
           this.isSaving = false;
           this.cdr.markForCheck();
         },
-        error: () => { this.isSaving = false; this.cdr.markForCheck(); }
+        error: (err: Error) => {
+          if (receiving) {
+            this.handleReceiveError(err?.message);
+            return;
+          }
+          this.isSaving = false;
+          this.cdr.markForCheck();
+        }
       });
 
     } else if (this.mode === 'partial') {
@@ -184,6 +323,8 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
           if (res?.success) {
             this.apiService.openSnackBar(res.message || 'Partial fulfillment requested.', 'SUCCESS');
             this.dialogRef.close(true);
+          } else if (res?.message) {
+            this.apiService.openSnackBar(res.message, 'ERROR');
           }
           this.isSaving = false;
           this.cdr.markForCheck();

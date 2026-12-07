@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError, BehaviorSubject } from 'rxjs';
-import { catchError, tap, finalize } from 'rxjs/operators';
+import { catchError, tap, finalize, map } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import { TokenService } from '../../../common-library/services/token.service';
 import { PreferenceService, PreferenceType } from '../../../common-library/services/preference.service';
@@ -13,7 +13,8 @@ import {
     GetAllOnboardingResponse,
     ClientOnboardingUpdateRequest,
     ClientOnboardingInquiryRequest,
-    ClientOnboardingSingleResponse
+    ClientOnboardingSingleResponse,
+    ClientOnboardingResponseData
 } from '../models/onboarding.models';
 
 /**
@@ -149,12 +150,13 @@ export class ClientOnboardingService {
     }
 
     /**
-     * Inquiry client onboarding by ID or Client ID
-     * 
-     * @param identifier - Object containing 'id' or 'clientId'
+     * Inquiry client onboarding by record id (zestecore /onboarding/get reads only requestObject.id).
+     * Use inquiryOnboardingByClientId() to look a hostel up by its clientId / branch childClientId.
+     *
+     * @param identifier - Object containing the record 'id'
      * @returns Observable with single onboarding record
      */
-    inquiryOnboarding(identifier: { id?: string; clientId?: string }): Observable<ClientOnboardingSingleResponse> {
+    inquiryOnboarding(identifier: { id: string }): Observable<ClientOnboardingSingleResponse> {
         const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_INQUIRY}`;
 
         const request: ClientOnboardingInquiryRequest = {
@@ -172,16 +174,39 @@ export class ClientOnboardingService {
     }
 
     /**
+     * Look a hostel/branch up by clientId (or branch childClientId).
+     * /onboarding/get only accepts the record id, so this uses /onboarding/search, whose
+     * clientId filter matches clientId OR childClientId, and picks the exact record.
+     */
+    inquiryOnboardingByClientId(clientId: string): Observable<ClientOnboardingSingleResponse> {
+        return this.searchOnboardings({ clientId }, 0, 100, PreferenceType.ALL).pipe(
+            map(res => {
+                const records = res?.success && res.data?.records ? res.data.records : [];
+                const record =
+                    records.find(r => r.childClientId === clientId) ||
+                    records.find(r => r.clientId === clientId && !r.childClientId) ||
+                    records[0];
+                return {
+                    success: !!record,
+                    message: record ? (res?.message ?? '') : (res?.message || 'Hostel not found'),
+                    status: res?.status,
+                    data: record as ClientOnboardingResponseData
+                } as ClientOnboardingSingleResponse;
+            })
+        );
+    }
+
+    /**
      * Search onboarding records by filters
      * @param filters - Filter criteria (hostelName, hostelType, city, etc.)
      * @param page - Page number (0-indexed)
      * @param size - Number of records per page
      */
-    searchOnboardings(filters: Record<string, any>, page: number, size: number): Observable<GetAllOnboardingResponse> {
+    searchOnboardings(filters: Record<string, any>, page: number, size: number, preference?: string): Observable<GetAllOnboardingResponse> {
         const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_SEARCH}`;
 
         const requestBody = {
-            preference: this.preferenceService.getPreferenceValue(),
+            preference: preference ?? this.preferenceService.getPreferenceValue(),
             requestObject: { filters, page, size }
         };
 

@@ -1,16 +1,18 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError, BehaviorSubject } from 'rxjs';
-import { catchError, finalize } from 'rxjs/operators';
+import { catchError, finalize, map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { TokenService } from './token.service';
+import { APIPath } from '../api-enum';
 import {
     BranchOnboardingRequest,
     BranchOnboardingResponse,
     UpdateClientConfigRequest,
     ClientConfigResponse,
     GetAllBranchesRequest,
-    GetAllBranchesResponse
+    GetAllBranchesResponse,
+    BranchData
 } from '../models/branch.models';
 
 /**
@@ -117,27 +119,57 @@ export class BranchService {
     }
 
     /**
-     * Get all branches for a parent client
+     * Get all branches for a parent client.
+     * zestecore has no /branches controller: branches are client_onboarding records whose
+     * parentClientId is the owner's clientId, so this uses /zestecore/onboarding/search
+     * (preference ALL so an owner sees its branches) and maps the records to BranchData.
      * @param parentClientId - Parent client identifier
-     * @param page - Page number
+     * @param page - Page number (0-based)
      * @param size - Page size
      */
     getAllBranches(parentClientId: string, page: number, size: number): Observable<GetAllBranchesResponse> {
-        const apiUrl = `${this.getZesteApiBaseUrl()}/zestecore/branches/all`;
+        const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_SEARCH}`;
 
-        const request: GetAllBranchesRequest = {
+        const request = {
+            preference: 'ALL',
             requestObject: {
-                parentClientId: parentClientId,
-                page: page,
-                size: size
+                filters: { parentClientId },
+                page,
+                size
             }
         };
 
         this.loadingSubject.next(true);
 
-        return this.http.post<GetAllBranchesResponse>(apiUrl, request, {
+        return this.http.post<any>(apiUrl, request, {
             headers: this.createHttpHeaders()
         }).pipe(
+            map((res): GetAllBranchesResponse => {
+                const records: any[] = res?.data?.records || [];
+                const total = Number(res?.data?.totalCount ?? records.length) || 0;
+                return {
+                    success: !!res?.success,
+                    message: res?.message,
+                    status: res?.status,
+                    data: res?.success ? {
+                        branches: records.map((r: any): BranchData => ({
+                            id: r.id,
+                            childId: r.childClientId,
+                            hostelName: r.hostelName,
+                            hostelType: r.hostelType,
+                            city: r.city,
+                            state: r.state,
+                            managerName: r.ownerFullName,
+                            managerPhone: r.ownerPhone,
+                            status: r.active === false ? 'INACTIVE' : 'ACTIVE',
+                            createdAt: r.createdAt
+                        })),
+                        totalElements: total,
+                        totalPages: res?.data?.totalPages ?? (size > 0 ? Math.ceil(total / size) : 1),
+                        currentPage: res?.data?.page ?? page
+                    } : null
+                };
+            }),
             catchError(error => this.handleError(error)),
             finalize(() => this.loadingSubject.next(false))
         );

@@ -7,7 +7,28 @@ import { ConfirmService } from '../../../shared/services/confirm.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { SearchFilterDialogComponent, SearchFilterDialogData } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 
-export type PurchaseOrderStatus = 'CREATED' | 'SHIPPED' | 'RECEIVED' | 'PARTIALLY_ACCEPTED' | 'CANCELLED';
+// Mirrors inventorycore enums/POStatus.java exactly.
+export type PurchaseOrderStatus = 'CREATED' | 'CANCELLED' | 'APPROVED' | 'SHIPPED' | 'REJECTED' | 'RECEIVED'
+  | 'PARTIALLY_ACCEPTED' | 'PARTIAL_ACCEPTANCE_REQUESTED';
+export const PO_STATUSES: PurchaseOrderStatus[] = ['CREATED', 'CANCELLED', 'APPROVED', 'SHIPPED', 'REJECTED', 'RECEIVED',
+  'PARTIALLY_ACCEPTED', 'PARTIAL_ACCEPTANCE_REQUESTED'];
+
+/** PurchaseOrderServiceImpl.isTerminal: nothing about the order can change any more. */
+export const PO_TERMINAL_STATUSES: PurchaseOrderStatus[] = ['RECEIVED', 'REJECTED', 'CANCELLED', 'PARTIALLY_ACCEPTED'];
+/** PoReceiving.RECEIVABLE: statuses an order can be received from. */
+export const PO_RECEIVABLE_STATUSES: PurchaseOrderStatus[] = ['CREATED', 'APPROVED', 'SHIPPED'];
+
+/** Mirrors PurchaseOrderServiceImpl.staffMayMove (plus RECEIVED via PoReceiving). */
+export function staffPoTargets(from: PurchaseOrderStatus): PurchaseOrderStatus[] {
+  if (PO_TERMINAL_STATUSES.includes(from)) return [];
+  const targets: PurchaseOrderStatus[] = [];
+  if (from === 'CREATED') targets.push('APPROVED');
+  if (from === 'APPROVED') targets.push('SHIPPED');
+  if (PO_RECEIVABLE_STATUSES.includes(from)) targets.push('RECEIVED');
+  if (from === 'CREATED' || from === 'APPROVED' || from === 'PARTIAL_ACCEPTANCE_REQUESTED') targets.push('REJECTED');
+  targets.push('CANCELLED');
+  return targets;
+}
 export type PurchaseOrderFilter = 'All' | PurchaseOrderStatus;
 
 export interface POItem {
@@ -16,6 +37,7 @@ export interface POItem {
   orderedQty: number;
   receivedQty?: number;
   pendingQty?: number;
+  unitPrice?: number;
 }
 
 export interface PurchaseOrder {
@@ -29,6 +51,9 @@ export interface PurchaseOrder {
   items: POItem[];
   status: PurchaseOrderStatus;
   remarks?: string;
+  amount?: number;
+  vendorQuotedAmount?: number;
+  narration?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -121,9 +146,12 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
           key: 'status', label: 'Status', type: 'select', icon: 'bi-check-circle',
           options: [
             { value: 'CREATED', label: 'Created' },
+            { value: 'APPROVED', label: 'Approved' },
             { value: 'SHIPPED', label: 'Shipped' },
             { value: 'RECEIVED', label: 'Received' },
+            { value: 'PARTIAL_ACCEPTANCE_REQUESTED', label: 'Partial Acceptance Requested' },
             { value: 'PARTIALLY_ACCEPTED', label: 'Partially Accepted' },
+            { value: 'REJECTED', label: 'Rejected' },
             { value: 'CANCELLED', label: 'Cancelled' }
           ]
         }
@@ -160,12 +188,25 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
   getStatusClass(status: string): string {
     switch (status) {
       case 'CREATED': return 'status-occupied';
+      case 'APPROVED': return 'status-available';
       case 'SHIPPED': return 'status-available';
       case 'RECEIVED': return 'status-available';
+      case 'PARTIAL_ACCEPTANCE_REQUESTED': return 'status-occupied';
       case 'PARTIALLY_ACCEPTED': return 'status-occupied';
       case 'CANCELLED': return 'status-maintenance';
+      case 'REJECTED': return 'status-maintenance';
       default: return 'status-occupied';
     }
+  }
+
+  /** Edit/receive is allowed for every non-terminal order (backend PurchaseOrderServiceImpl.isTerminal). */
+  canEdit(order: PurchaseOrder): boolean {
+    return !PO_TERMINAL_STATUSES.includes(order.status);
+  }
+
+  /** request-partial-fulfillment is accepted only from CREATED or APPROVED. */
+  canRequestPartial(order: PurchaseOrder): boolean {
+    return order.status === 'CREATED' || order.status === 'APPROVED';
   }
 
   onAddNewOrder(): void {
@@ -217,13 +258,19 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
   }
 
   onApproveFulfillment(order: PurchaseOrder): void {
-    this.confirmService.confirmDelete(`Approve partial fulfillment for ${order.poNumber || order.id}?`).subscribe(confirmed => {
+    this.confirmService.confirm(
+      'Approve partial fulfillment',
+      `Approve the vendor's partial fulfillment for ${order.poNumber || order.id}?`,
+      { confirmText: 'Approve', type: 'info' }
+    ).subscribe(confirmed => {
       if (confirmed) {
         this.inventoryService.approveFulfillmentRequest(order.id).subscribe({
           next: (res: any) => {
             if (res?.success) {
               this.apiService.openSnackBar(res.message || 'Fulfillment approved.', 'SUCCESS');
               this.loadOrders();
+            } else if (res?.message) {
+              this.apiService.openSnackBar(res.message, 'ERROR');
             }
           }
         });

@@ -115,27 +115,33 @@
       <!-- Quantities -->
       <div class="row g-3 mb-3">
         <div class="col-md-6">
-          <label class="field-label">Available Qty</label>
+          <label class="field-label">{{ isEditMode ? 'Available Qty (counted)' : 'Available Qty' }}</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <input matInput type="number" [(ngModel)]="form.availableQty" name="availableQty" min="0" placeholder="e.g. 100" />
+          </mat-form-field>
+        </div>
+        <div class="col-md-6" *ngIf="availableChanged">
+          <label class="field-label required">Reason for adjustment</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput [(ngModel)]="adjustReason" name="adjustReason" maxlength="200" placeholder="e.g. Physical stock count" />
           </mat-form-field>
         </div>
         <div class="col-md-6">
           <label class="field-label">Reserved Qty</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <input matInput type="number" [(ngModel)]="form.reservedQty" name="reservedQty" min="0" placeholder="e.g. 0" />
+            <input matInput type="number" [(ngModel)]="form.reservedQty" name="reservedQty" min="0" [disabled]="isEditMode" placeholder="e.g. 0" />
           </mat-form-field>
         </div>
         <div class="col-md-6">
           <label class="field-label">Damaged Qty</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <input matInput type="number" [(ngModel)]="form.damagedQty" name="damagedQty" min="0" placeholder="e.g. 0" />
+            <input matInput type="number" [(ngModel)]="form.damagedQty" name="damagedQty" min="0" [disabled]="isEditMode" placeholder="e.g. 0" />
           </mat-form-field>
         </div>
         <div class="col-md-6">
           <label class="field-label">RTO Qty</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <input matInput type="number" [(ngModel)]="form.rtoQty" name="rtoQty" min="0" placeholder="e.g. 0" />
+            <input matInput type="number" [(ngModel)]="form.rtoQty" name="rtoQty" min="0" [disabled]="isEditMode" placeholder="e.g. 0" />
           </mat-form-field>
         </div>
       </div>
@@ -163,7 +169,7 @@
       <i class="bi bi-x-lg"></i> {{ data?.viewMode ? 'Close' : 'Cancel' }}
     </button>
     <button *ngIf="!data?.viewMode" type="button" class="btn-save"
-      (click)="onSave()" [disabled]="isSaving">
+      (click)="onSave()" [disabled]="isSaving || (availableChanged && !adjustReason.trim())">
       <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
       <i *ngIf="!isSaving" class="bi bi-check2"></i>
       {{ isSaving ? 'Saving...' : (isEditMode ? 'Update Stock' : 'Add Stock') }}

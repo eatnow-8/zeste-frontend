@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+.angular
+e2e
+playwright-report
+test-results
+*.log
+*.txt
+.git
+.vscode
+.idea

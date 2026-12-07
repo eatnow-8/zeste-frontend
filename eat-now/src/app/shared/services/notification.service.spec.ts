@@ -1,64 +1,34 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import {
   HttpClientTestingModule,
   HttpTestingController
 } from '@angular/common/http/testing';
 import { BehaviorSubject } from 'rxjs';
+import { Client, IMessage, StompHeaders } from '@stomp/stompjs';
 
 import { NotificationService } from './notification.service';
 import { LoginService } from '../../auth/login.service';
 import { Notification, NotificationRequest } from '../models/notification.model';
 import { environment } from '../../../environments/environment';
 
-// ── WebSocket mock ─────────────────────────────────────────────────────────────
-
-class MockWebSocket {
-  static instances: MockWebSocket[] = [];
-  readyState: number = WebSocket.CONNECTING;
-  onopen:    ((e: Event) => void) | null = null;
-  onmessage: ((e: MessageEvent) => void) | null = null;
-  onerror:   ((e: Event) => void) | null = null;
-  onclose:   ((e: CloseEvent) => void) | null = null;
-
-  constructor(public url: string) {
-    MockWebSocket.instances.push(this);
-  }
-
-  close = jasmine.createSpy('close');
-
-  /** Helper: simulate a successful open */
-  triggerOpen(): void {
-    this.readyState = WebSocket.OPEN;
-    if (this.onopen) this.onopen(new Event('open'));
-  }
-
-  /** Helper: simulate an incoming JSON message */
-  triggerMessage(payload: object): void {
-    const event = new MessageEvent('message', { data: JSON.stringify(payload) });
-    if (this.onmessage) this.onmessage(event);
-  }
-
-  /** Helper: simulate a close event */
-  triggerClose(code = 1000): void {
-    this.readyState = WebSocket.CLOSED;
-    const event = new CloseEvent('close', { code, wasClean: code === 1000 });
-    if (this.onclose) this.onclose(event);
-  }
-
-  /** Helper: simulate an error */
-  triggerError(): void {
-    if (this.onerror) this.onerror(new Event('error'));
-  }
+/** Builds an unsigned JWT with the given payload (only the payload is read by the service). */
+function buildJwt(payload: object): string {
+  const enc = (o: object) => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `${enc({ alg: 'HS256' })}.${enc(payload)}.sig`;
 }
-
-// ── Suite ──────────────────────────────────────────────────────────────────────
 
 describe('NotificationService', () => {
   let service: NotificationService;
   let httpMock: HttpTestingController;
   let loginServiceSpy: jasmine.SpyObj<LoginService>;
   let authStateSubject: BehaviorSubject<boolean>;
-  let originalWebSocket: typeof WebSocket;
+  let activateSpy: jasmine.Spy;
+  let deactivateSpy: jasmine.Spy;
+  let subscribeSpy: jasmine.Spy;
+
+  const ALL_URL = `${environment.apiBaseUrl}/communication/notifications/all`;
+  const UNREAD_URL = `${environment.apiBaseUrl}/communication/notifications/unread`;
+  const UNREAD_COUNT_URL = `${environment.apiBaseUrl}/communication/notifications/unread-count`;
 
   const sampleNotification: Notification = {
     id: 'n1',
@@ -71,20 +41,36 @@ describe('NotificationService', () => {
     createdAt: new Date().toISOString()
   };
 
+  /** The STOMP client the service created on the last connect(). */
+  function stompClient(): Client {
+    return (service as unknown as { stompClient: Client }).stompClient;
+  }
+
+  /** Logs in, answers the initial REST loads, simulates the STOMP connect and returns the message handler. */
+  function loginAndConnect(initial: Partial<Notification>[] = [], unread = 0): (msg: object) => void {
+    authStateSubject.next(true);
+    httpMock.expectOne(ALL_URL).flush(initial);
+    httpMock.expectOne(UNREAD_COUNT_URL).flush({ count: unread });
+    stompClient().onConnect({} as never);
+    const handler = subscribeSpy.calls.mostRecent().args[1] as (m: IMessage) => void;
+    return (payload: object) => handler({ body: JSON.stringify(payload) } as IMessage);
+  }
+
   beforeEach(() => {
-    MockWebSocket.instances = [];
     authStateSubject = new BehaviorSubject<boolean>(false);
 
     loginServiceSpy = jasmine.createSpyObj<LoginService>(
       'LoginService',
-      ['getUsername'],
+      ['getUsername', 'getToken'],
       { authState$: authStateSubject.asObservable() }
     );
     loginServiceSpy.getUsername.and.returnValue('john.doe');
+    loginServiceSpy.getToken.and.returnValue(buildJwt({ sub: 'jwt-subject' }));
 
-    // Replace browser WebSocket with our mock
-    originalWebSocket = (window as any).WebSocket;
-    (window as any).WebSocket = MockWebSocket;
+    // Never open a real socket: stub the STOMP client lifecycle.
+    activateSpy = spyOn(Client.prototype, 'activate').and.stub();
+    deactivateSpy = spyOn(Client.prototype, 'deactivate').and.returnValue(Promise.resolve());
+    subscribeSpy = spyOn(Client.prototype, 'subscribe').and.returnValue({ id: 's1', unsubscribe: () => {} });
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -96,10 +82,11 @@ describe('NotificationService', () => {
 
     service = TestBed.inject(NotificationService);
     httpMock = TestBed.inject(HttpTestingController);
+    // Avoid real audio playback in the browser under test.
+    spyOn(service as unknown as { playNotificationSound: () => void }, 'playNotificationSound').and.stub();
   });
 
   afterEach(() => {
-    (window as any).WebSocket = originalWebSocket;
     httpMock.verify();
     service.ngOnDestroy();
   });
@@ -110,16 +97,6 @@ describe('NotificationService', () => {
     expect(service).toBeTruthy();
   });
 
-  // ── Public observables ────────────────────────────────────────────────────
-
-  it('should expose notifications$ observable', () => {
-    expect(service.notifications$).toBeDefined();
-  });
-
-  it('should expose unreadCount$ observable', () => {
-    expect(service.unreadCount$).toBeDefined();
-  });
-
   it('should initialize unreadCount$ to 0', (done) => {
     service.unreadCount$.subscribe(count => {
       expect(count).toBe(0);
@@ -127,216 +104,180 @@ describe('NotificationService', () => {
     });
   });
 
-  // ── WebSocket connection lifecycle ────────────────────────────────────────
+  // ── Connection lifecycle ──────────────────────────────────────────────────
 
-  it('should create a WebSocket when authState$ emits true', () => {
+  it('should load notifications and activate the STOMP client when authState$ emits true', () => {
     authStateSubject.next(true);
-    expect(MockWebSocket.instances.length).toBe(1);
+    httpMock.expectOne(ALL_URL).flush([]);
+    httpMock.expectOne(UNREAD_COUNT_URL).flush({ count: 0 });
+    expect(activateSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should NOT create a WebSocket when authState$ emits false', () => {
+  it('should NOT connect when authState$ emits false', () => {
     authStateSubject.next(false);
-    expect(MockWebSocket.instances.length).toBe(0);
+    expect(activateSpy).not.toHaveBeenCalled();
   });
 
-  it('should NOT connect when getUsername() returns null', () => {
+  it('should NOT connect or load when getUsername() returns null', () => {
     loginServiceSpy.getUsername.and.returnValue(null);
     authStateSubject.next(true);
-    expect(MockWebSocket.instances.length).toBe(0);
+    expect(activateSpy).not.toHaveBeenCalled();
+    httpMock.expectNone(ALL_URL);
   });
 
-  it('should include username as query param in the WebSocket URL', () => {
+  it('should send the token only in the STOMP CONNECT headers, not in the URL', () => {
     authStateSubject.next(true);
-    expect(MockWebSocket.instances.length).toBe(1);
-    expect(MockWebSocket.instances[0].url).toContain('username=john.doe');
+    httpMock.expectOne(ALL_URL).flush([]);
+    httpMock.expectOne(UNREAD_COUNT_URL).flush({ count: 0 });
+    const headers = stompClient().connectHeaders as StompHeaders;
+    expect(headers['Authorization']).toBe(`Bearer ${loginServiceSpy.getToken()}`);
   });
 
-  it('should not create a second WebSocket if one is already OPEN', () => {
-    authStateSubject.next(true);
-    const ws = MockWebSocket.instances[0];
-    ws.triggerOpen();
-    // Simulate another login event — should not create a new socket
-    authStateSubject.next(true);
-    expect(MockWebSocket.instances.length).toBe(1);
+  it('should subscribe to the topic of the token subject on connect', () => {
+    loginAndConnect();
+    expect(subscribeSpy.calls.mostRecent().args[0]).toBe('/topic/notifications/jwt-subject');
   });
 
-  it('should close the WebSocket when authState$ emits false after login', () => {
-    authStateSubject.next(true);
-    const ws = MockWebSocket.instances[0];
-    ws.triggerOpen();
+  it('should fall back to the username topic when the token has no subject', () => {
+    loginServiceSpy.getToken.and.returnValue(null);
+    loginAndConnect();
+    expect(subscribeSpy.calls.mostRecent().args[0]).toBe('/topic/notifications/john.doe');
+  });
+
+  it('should deactivate the client and clear state when logged out', () => {
+    loginAndConnect([sampleNotification], 1);
     authStateSubject.next(false);
-    expect(ws.close).toHaveBeenCalled();
+    expect(deactivateSpy).toHaveBeenCalled();
+    expect(service.getNotifications()).toEqual([]);
+    let count = -1;
+    service.unreadCount$.subscribe(c => count = c);
+    expect(count).toBe(0);
   });
 
-  it('should clear userName when logged out', () => {
-    authStateSubject.next(true);
-    authStateSubject.next(false);
-    expect((service as any).userName).toBeNull();
+  // ── REST loading ──────────────────────────────────────────────────────────
+
+  it('should map the REST list ("read" -> isRead) and take the badge count from the server', () => {
+    loginAndConnect([{ ...sampleNotification, isRead: undefined, read: true } as unknown as Notification], 7);
+    expect(service.getNotifications()[0].isRead).toBeTrue();
+    let count = -1;
+    service.unreadCount$.subscribe(c => count = c);
+    expect(count).toBe(7);
   });
 
-  // ── Reconnect behaviour ───────────────────────────────────────────────────
-
-  it('should schedule a reconnect when WebSocket closes unexpectedly', fakeAsync(() => {
+  it('should stop loading when the REST list fails', () => {
+    spyOn(console, 'error');
     authStateSubject.next(true);
-    const ws = MockWebSocket.instances[0];
-    ws.triggerOpen();
-    ws.onclose = ws.onclose; // keep the close handler intact
-    ws.triggerClose(1006); // abnormal closure
-    tick(5000);
-    // A second WebSocket should have been created after 5s
-    expect(MockWebSocket.instances.length).toBe(2);
-    // Clean up any pending timers
-    MockWebSocket.instances[1].triggerOpen();
-    discardAllTimers();
-  }));
+    httpMock.expectOne(ALL_URL).flush(null, { status: 500, statusText: 'Server Error' });
+    let loading = true;
+    service.isLoading$.subscribe(l => loading = l);
+    expect(loading).toBeFalse();
+  });
 
-  it('should NOT reconnect when the service is destroyed', fakeAsync(() => {
-    authStateSubject.next(true);
-    const ws = MockWebSocket.instances[0];
-    ws.triggerOpen();
-    service.ngOnDestroy();
-    ws.triggerClose(1006);
-    tick(5000);
-    // Still only 1 WebSocket — reconnect was prevented
-    expect(MockWebSocket.instances.length).toBe(1);
-  }));
+  it('loadUnreadNotifications() should load the unread list', () => {
+    loginAndConnect();
+    service.loadUnreadNotifications();
+    httpMock.expectOne(UNREAD_URL).flush([sampleNotification]);
+    httpMock.expectOne(UNREAD_COUNT_URL).flush({ count: 1 });
+    expect(service.getNotifications().length).toBe(1);
+  });
 
   // ── Incoming notification handling ────────────────────────────────────────
 
   it('should emit incoming notification on notifications$', (done) => {
-    authStateSubject.next(true);
-    const ws = MockWebSocket.instances[0];
-    ws.triggerOpen();
-
+    const push = loginAndConnect();
     service.notifications$.subscribe(notif => {
       expect(notif.title).toBe(sampleNotification.title);
       expect(notif.type).toBe('INFO');
       done();
     });
-
-    ws.triggerMessage(sampleNotification);
+    push(sampleNotification);
   });
 
-  it('should increment unreadCount$ on each incoming notification', (done) => {
-    authStateSubject.next(true);
-    const ws = MockWebSocket.instances[0];
-    ws.triggerOpen();
-
-    const counts: number[] = [];
-    service.unreadCount$.subscribe(c => counts.push(c));
-
-    ws.triggerMessage(sampleNotification);
-
-    setTimeout(() => {
-      expect(counts).toContain(1);
-      done();
-    });
-  });
-
-  it('should store notification in internal list', () => {
-    authStateSubject.next(true);
-    const ws = MockWebSocket.instances[0];
-    ws.triggerOpen();
-    ws.triggerMessage(sampleNotification);
-    expect(service.getNotifications().length).toBe(1);
+  it('should increment unreadCount$ for an unread incoming notification', () => {
+    const push = loginAndConnect();
+    push(sampleNotification);
+    let count = -1;
+    service.unreadCount$.subscribe(c => count = c);
+    expect(count).toBe(1);
   });
 
   it('should prepend new notifications (most recent first)', () => {
-    authStateSubject.next(true);
-    const ws = MockWebSocket.instances[0];
-    ws.triggerOpen();
-
-    ws.triggerMessage({ ...sampleNotification, id: 'n1', title: 'First' });
-    ws.triggerMessage({ ...sampleNotification, id: 'n2', title: 'Second' });
-
+    const push = loginAndConnect();
+    push({ ...sampleNotification, id: 'n1', title: 'First' });
+    push({ ...sampleNotification, id: 'n2', title: 'Second' });
     const all = service.getNotifications();
     expect(all[0].title).toBe('Second');
     expect(all[1].title).toBe('First');
   });
 
+  it('should ignore a duplicate notification already in the list', () => {
+    const push = loginAndConnect([sampleNotification], 1);
+    push(sampleNotification);
+    expect(service.getNotifications().length).toBe(1);
+  });
+
   it('should map backend "read" field to "isRead" when isRead is undefined', (done) => {
-    authStateSubject.next(true);
-    const ws = MockWebSocket.instances[0];
-    ws.triggerOpen();
-
-    const backendPayload = { ...sampleNotification, isRead: undefined, read: true };
-
+    const push = loginAndConnect();
     service.notifications$.subscribe(notif => {
       expect(notif.isRead).toBeTrue();
       done();
     });
-
-    ws.triggerMessage(backendPayload);
+    push({ ...sampleNotification, isRead: undefined, read: true });
   });
 
   it('should default isRead to false when neither isRead nor read is provided', (done) => {
-    authStateSubject.next(true);
-    const ws = MockWebSocket.instances[0];
-    ws.triggerOpen();
-
-    const backendPayload = { ...sampleNotification };
-    delete (backendPayload as any).isRead;
-
+    const push = loginAndConnect();
+    const payload: Partial<Notification> = { ...sampleNotification };
+    delete payload.isRead;
     service.notifications$.subscribe(notif => {
       expect(notif.isRead).toBeFalse();
       done();
     });
-
-    ws.triggerMessage(backendPayload);
+    push(payload);
   });
-
-  // ── getNotifications() ────────────────────────────────────────────────────
 
   it('getNotifications() should return empty array initially', () => {
     expect(service.getNotifications()).toEqual([]);
   });
 
-  it('getNotifications() should accumulate multiple received notifications', () => {
-    authStateSubject.next(true);
-    const ws = MockWebSocket.instances[0];
-    ws.triggerOpen();
+  // ── markAsReadLocal / markAllAsRead / delete ──────────────────────────────
 
-    ws.triggerMessage({ ...sampleNotification, id: 'n1' });
-    ws.triggerMessage({ ...sampleNotification, id: 'n2' });
-    ws.triggerMessage({ ...sampleNotification, id: 'n3' });
-
-    expect(service.getNotifications().length).toBe(3);
+  it('markAsReadLocal() should mark one notification read, decrement the badge and sync', () => {
+    loginAndConnect([sampleNotification], 1);
+    service.markAsReadLocal('n1');
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/communication/notifications/mark-read`);
+    expect(req.request.body).toEqual({ id: 'n1' });
+    req.flush({});
+    expect(service.getNotifications()[0].isRead).toBeTrue();
+    let count = -1;
+    service.unreadCount$.subscribe(c => count = c);
+    expect(count).toBe(0);
   });
 
-  // ── markAllAsRead() ───────────────────────────────────────────────────────
-
-  it('markAllAsRead() should reset unreadCount$ to zero', () => {
-    authStateSubject.next(true);
-    const ws = MockWebSocket.instances[0];
-    ws.triggerOpen();
-
-    ws.triggerMessage(sampleNotification);
-    ws.triggerMessage({ ...sampleNotification, id: 'n2' });
-
-    let lastCount = -1;
-    service.unreadCount$.subscribe(c => (lastCount = c));
+  it('markAllAsRead() should mark everything read, reset the badge and sync', () => {
+    const push = loginAndConnect();
+    push(sampleNotification);
+    push({ ...sampleNotification, id: 'n2' });
 
     service.markAllAsRead();
-    expect(lastCount).toBe(0);
+    httpMock.expectOne(`${environment.apiBaseUrl}/communication/notifications/mark-all-read`).flush({});
+
+    service.getNotifications().forEach(n => expect(n.isRead).toBeTrue());
+    let count = -1;
+    service.unreadCount$.subscribe(c => count = c);
+    expect(count).toBe(0);
   });
 
-  it('markAllAsRead() should mark all cached notifications as isRead = true', () => {
-    authStateSubject.next(true);
-    const ws = MockWebSocket.instances[0];
-    ws.triggerOpen();
-
-    ws.triggerMessage(sampleNotification);
-    ws.triggerMessage({ ...sampleNotification, id: 'n2' });
-
-    service.markAllAsRead();
-
-    service.getNotifications().forEach(n => {
-      expect(n.isRead).toBeTrue();
-    });
-  });
-
-  it('markAllAsRead() should not throw when notifications list is empty', () => {
+  it('markAllAsRead() should not call the API when not logged in', () => {
     expect(() => service.markAllAsRead()).not.toThrow();
+    httpMock.expectNone(`${environment.apiBaseUrl}/communication/notifications/mark-all-read`);
+  });
+
+  it('deleteNotificationLocal() should remove the notification and sync', () => {
+    loginAndConnect([sampleNotification], 1);
+    service.deleteNotificationLocal('n1');
+    httpMock.expectOne(`${environment.apiBaseUrl}/communication/notifications/delete`).flush({});
+    expect(service.getNotifications()).toEqual([]);
   });
 
   // ── sendManualNotification() ──────────────────────────────────────────────
@@ -360,48 +301,26 @@ describe('NotificationService', () => {
 
   it('sendManualNotification() should pass through HTTP error to subscriber', () => {
     const req: NotificationRequest = {
-      clientId: 'c1',
-      receiverId: 'u1',
-      title: 'Fail',
-      message: 'Should fail',
-      type: 'ERROR'
+      clientId: 'c1', receiverId: 'u1', title: 'Fail', message: 'Should fail', type: 'ERROR'
     };
 
     let errorReceived = false;
-    service.sendManualNotification(req).subscribe({
-      error: () => { errorReceived = true; }
-    });
+    service.sendManualNotification(req).subscribe({ error: () => { errorReceived = true; } });
 
-    httpMock.expectOne(`${environment.apiBaseUrl}/communication/notify`).error(
-      new ErrorEvent('Network error')
-    );
+    httpMock.expectOne(`${environment.apiBaseUrl}/communication/notify`).error(new ProgressEvent('Network error'));
     expect(errorReceived).toBeTrue();
   });
 
   // ── ngOnDestroy ───────────────────────────────────────────────────────────
 
-  it('ngOnDestroy() should close the WebSocket', () => {
-    authStateSubject.next(true);
-    const ws = MockWebSocket.instances[0];
-    ws.triggerOpen();
+  it('ngOnDestroy() should deactivate the STOMP client', () => {
+    loginAndConnect();
     service.ngOnDestroy();
-    expect(ws.close).toHaveBeenCalled();
+    expect(deactivateSpy).toHaveBeenCalled();
+    expect(stompClient()).toBeNull();
   });
 
-  it('ngOnDestroy() should not throw when there is no open connection', () => {
+  it('ngOnDestroy() should not throw when there is no connection', () => {
     expect(() => service.ngOnDestroy()).not.toThrow();
   });
-
-  it('ngOnDestroy() should set isDestroyed flag to prevent reconnects', () => {
-    service.ngOnDestroy();
-    expect((service as any).isDestroyed).toBeTrue();
-  });
 });
-
-// Helper to safely discard any pending async timers in fakeAsync
-function discardAllTimers(): void {
-  try {
-    // If using fakeAsync, flush all pending timers
-    tick(0);
-  } catch { /* not in fakeAsync zone */ }
-}

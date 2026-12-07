@@ -1,6 +1,8 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { authGuard } from './auth/auth.guard';
+import { roleGuard } from './auth/role.guard';
+import { IdlePreloadingStrategy } from './common-library/services/idle-preloading.strategy';
 import { HomeComponent } from './home/home.component';
 import { SystemConfigComponent } from './features/config/system-config/system-config.component';
 import { ProductConfigComponent } from './features/config/product-config/product-config.component';
@@ -35,19 +37,20 @@ const routes: Routes = [
   {
     path: 'features/config',
     canActivate: [authGuard],
+    canActivateChild: [roleGuard],
     children: [
-      { path: 'system-config', component: SystemConfigComponent, data: { breadcrumb: 'System' } },
-      { path: 'product-config', component: ProductConfigComponent, data: { breadcrumb: 'Product' } },
-      { path: 'payment-config', component: PaymentConfigComponent, data: { breadcrumb: 'Payments' } },
-      { path: 'whatsapp-config', component: WhatsappConfigComponent, data: { breadcrumb: 'WhatsApp' } },
+      { path: 'system-config', component: SystemConfigComponent, data: { roles: ['CEO'], permissions: ['SETTINGS'], breadcrumb: 'System' } },
+      { path: 'product-config', component: ProductConfigComponent, data: { roles: ['CEO'], permissions: ['PROPERTY', 'COMPLAINTS'], breadcrumb: 'Product' } },
+      { path: 'payment-config', component: PaymentConfigComponent, data: { roles: ['CEO'], permissions: ['SETTINGS'], breadcrumb: 'Payments' } },
+      { path: 'whatsapp-config', component: WhatsappConfigComponent, data: { roles: ['CEO'], permissions: ['SETTINGS'], breadcrumb: 'WhatsApp' } },
       { path: '', redirectTo: 'product-config', pathMatch: 'full' }
     ]
   },
   {
     path: 'communication',
     loadChildren: () => import('./features/communication/communication.module').then(m => m.CommunicationModule),
-    canActivate: [authGuard],
-    data: { breadcrumb: 'Communication' }
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['CEO'], permissions: ['SETTINGS'], breadcrumb: 'Communication' }
   },
   {
     path: 'notifications',
@@ -58,8 +61,8 @@ const routes: Routes = [
   {
     path: 'uam',
     loadChildren: () => import('./uam/uam.module').then(m => m.UamModule),
-    canActivate: [authGuard],
-    data: { breadcrumb: 'IAM' }
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['CEO'], permissions: ['USERS'], breadcrumb: 'IAM' }
   },
   { path: '**', redirectTo: '/core/error/404' }
 
@@ -67,7 +70,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [RouterModule.forRoot(routes, { preloadingStrategy: IdlePreloadingStrategy })],
   exports: [RouterModule]
 })
 export class AppRoutingModule { }

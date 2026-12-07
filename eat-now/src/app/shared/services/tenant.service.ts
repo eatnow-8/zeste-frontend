@@ -55,14 +55,15 @@ export class TenantService {
      */
     getTenants(page: number, size: number, search?: string): Observable<ApiPagingResponse<Tenant>> {
         const query = search?.trim();
+        // /tenants/list maps the body strictly to SearchRequest {filters, page, size}: an unknown
+        // "searchText" is rejected. Text search goes through /tenants/search on fullName.
+        if (query) {
+            return this.searchTenants({ fullName: query }, page, size);
+        }
         const requestObject: any = {
             page,
             size
         };
-
-        if (query) {
-            requestObject.searchText = query;
-        }
 
         const payload = {
             preference: this.preferenceService.getPreferenceValue(),
@@ -103,4 +104,44 @@ export class TenantService {
         };
         return this.apiService.doPost(APIPath.TENANT_SEARCH, payload);
     }
+
+    /**
+     * Logged-in resident's own profile (POST /tenants/profile, identity from the JWT). The backend
+     * returns the TenantProfileResponse object directly, not wrapped in {success, data}.
+     */
+    getMyProfile(silent = true): Observable<TenantProfile> {
+        return this.apiService.doPost<TenantProfile>(APIPath.TENANT_PROFILE, { requestObject: {} }, silent);
+    }
+}
+
+/** zestecore dto TenantProfileResponse. */
+export interface TenantProfile {
+    tenantId: string;
+    clientId?: string;
+    childClientId?: string;
+    fullName?: string;
+    email?: string;
+    phone?: string;
+    occupation?: string;
+    address?: string;
+    stayDetails?: {
+        stayType?: string;
+        checkInDate?: string;
+        checkOutDate?: string | null;
+        rentAmount?: number;
+        securityDeposit?: number;
+        paymentDueDate?: string;
+        paymentMode?: string;
+    } | null;
+    roomDetails?: {
+        floorName?: string;
+        roomNumber?: string;
+        roomTypeName?: string;
+        totalBeds?: number;
+        monthlyRent?: number;
+        securityDeposit?: number;
+        amenities?: string[];
+        description?: string;
+    } | null;
+    bedDetails?: { bedNumber?: number; status?: string } | null;
 }

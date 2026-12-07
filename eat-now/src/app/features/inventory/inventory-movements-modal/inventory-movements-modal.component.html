@@ -78,6 +78,25 @@
         </div>
       </div>
 
+      <!-- Purpose -->
+      <div class="view-field" *ngIf="movementDetail.purpose">
+        <span class="view-label">Purpose</span>
+        <span class="view-value">
+          {{ movementDetail.purpose }}
+          <span *ngIf="movementDetail.purposeRefName" class="text-muted ms-1">({{ movementDetail.purposeRefName }})</span>
+        </span>
+      </div>
+
+      <!-- Batches consumed (FIFO / FEFO) -->
+      <div class="view-field view-field-full" *ngIf="movementDetail.batchConsumptions?.length">
+        <span class="view-label">Batches used (earliest expiry first, else oldest first)</span>
+        <div class="view-batch-tags mt-1">
+          <span *ngFor="let b of movementDetail.batchConsumptions; trackBy: trackByIndex" class="batch-tag">
+            {{ b.batchNumber || b.batchId }} &middot; {{ b.quantity }} units<ng-container *ngIf="b.expiryDate"> &middot; exp {{ b.expiryDate | date: 'dd MMM yyyy' }}</ng-container>
+          </span>
+        </div>
+      </div>
+
       <!-- Remarks -->
       <div class="view-field view-field-full" *ngIf="movementDetail.remarks">
         <span class="view-label">Remarks</span>
@@ -105,10 +124,13 @@
         <div class="col-md-4">
           <label class="field-label required">Movement Type</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <mat-select [(ngModel)]="form.type" name="type">
+            <mat-select [ngModel]="form.type" (ngModelChange)="onTypeChange($event)" name="type">
               <mat-option value="IN">IN — Receiving stock</mat-option>
               <mat-option value="OUT">OUT — Dispatching stock</mat-option>
               <mat-option value="TRANSFER">TRANSFER — Transferring stock</mat-option>
+              <mat-option value="ADJUST">ADJUST — Stock count correction</mat-option>
+              <mat-option value="DAMAGE">DAMAGE — Damaged stock</mat-option>
+              <mat-option value="EXPIRY">EXPIRY — Expired stock write-off</mat-option>
             </mat-select>
           </mat-form-field>
         </div>
@@ -120,12 +142,29 @@
           </mat-form-field>
         </div>
         <div class="col-md-4">
-          <label class="field-label">Remarks</label>
+          <label class="field-label" [class.required]="reasonRequired">{{ reasonRequired ? 'Reason' : 'Remarks' }}</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <input matInput [(ngModel)]="form.remarks" name="remarks"
-              placeholder="e.g. Order dispatch, Goods received" maxlength="200" />
+              [placeholder]="reasonRequired ? 'Reason for this ' + form.type : 'e.g. Order dispatch, Goods received'" maxlength="200" />
           </mat-form-field>
         </div>
+      </div>
+
+      <!-- Issue purpose (OUT only) -->
+      <div class="row g-3 mb-4" *ngIf="form.type === 'OUT'">
+        <div class="col-md-4">
+          <label class="field-label">Purpose</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select [(ngModel)]="form.purpose" name="purpose" placeholder="Select purpose">
+              <mat-option value="">None</mat-option>
+              <mat-option *ngFor="let p of purposes" [value]="p">{{ p }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="text-muted f-13-r mb-3" *ngIf="form.type === 'ADJUST'">
+        Enter the physically counted quantity for each item; it replaces the current available quantity.
       </div>
 
       <!-- Amount & Narration (Visible/Required for stock IN purchases) -->
@@ -163,7 +202,7 @@
         <div class="col-md-5">
           <label class="field-label required">Item</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <mat-select [(ngModel)]="itemForm.selectedItemId" name="selectedItemId" placeholder="Select item">
+            <mat-select [ngModel]="itemForm.selectedItemId" (ngModelChange)="onItemSelected($event)" name="selectedItemId" placeholder="Select item">
               <mat-option *ngFor="let item of items" [value]="item.id">{{ item.label }}</mat-option>
             </mat-select>
           </mat-form-field>
@@ -181,20 +220,46 @@
 
         <!-- Quantity Input -->
         <div class="col-md-2">
-          <label class="field-label required">Qty</label>
+          <label class="field-label required">{{ form.type === 'ADJUST' ? 'Counted Qty' : 'Qty' }}</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <input matInput type="number" [(ngModel)]="itemForm.selectedQty" name="qty" min="1" [disabled]="tempBatches.length > 0" />
+            <input matInput type="number" [(ngModel)]="itemForm.selectedQty" name="qty" [min]="minQty" [disabled]="tempBatches.length > 0" />
           </mat-form-field>
         </div>
 
         <!-- Add Button -->
         <div class="col-md-1 d-flex align-items-center pb-1">
           <button type="button" class="btn btn-primary btn-sm w-100"
-            [disabled]="!itemForm.selectedItemId || !itemForm.selectedWarehouseId || itemForm.selectedQty <= 0"
+            [disabled]="!itemForm.selectedItemId || !itemForm.selectedWarehouseId || itemForm.selectedQty < minQty"
             (click)="addMovementItem()">
             <i class="bi bi-plus-lg"></i> Add
           </button>
         </div>
+      </div>
+
+      <!-- Nearest store suggestion (stock/nearest-inventory-stock) -->
+      <div class="nearest-suggestion f-13-r mb-3" *ngIf="suggestsSourceStore && itemForm.selectedItemId && (nearestLoading || nearestStock !== undefined)">
+        <ng-container *ngIf="nearestLoading">
+          <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
+          <span>Finding the nearest store with this item...</span>
+        </ng-container>
+        <ng-container *ngIf="!nearestLoading && nearestStock">
+          <i class="bi bi-geo-alt"></i>
+          <span class="flex-grow-1">
+            Nearest store with stock: <strong>{{ nearestStock.warehouseName || getWarehouseLabel(nearestStock.warehouseId) }}</strong>
+            &middot; {{ nearestStock.availableQty | number }} {{ nearestStock.uom || '' }} available
+          </span>
+          <span *ngIf="itemForm.selectedWarehouseId === nearestStock.warehouseId" class="text-success">
+            <i class="bi bi-check-circle-fill"></i> Selected
+          </span>
+          <button *ngIf="itemForm.selectedWarehouseId !== nearestStock.warehouseId" type="button"
+            class="btn btn-outline-secondary btn-sm" (click)="useSuggestedStore()">
+            Use this store
+          </button>
+        </ng-container>
+        <ng-container *ngIf="!nearestLoading && nearestStock === null">
+          <i class="bi bi-exclamation-triangle text-warning"></i>
+          <span>No store has this item in stock right now.</span>
+        </ng-container>
       </div>
 
       <!-- Added Items List -->
@@ -218,42 +283,6 @@
         No movement items added yet. Please add at least one item.
       </div>
 
-      <!-- Batch Entry Section (Optional) -->
-      <div *ngIf="itemForm.selectedItemId && itemForm.selectedWarehouseId" class="batch-entry-container p-3 mb-3 border rounded bg-light">
-        <div class="f-13-m mb-2 text-dark"><i class="bi bi-tag-fill me-1"></i> Add Batches (Optional)</div>
-        <div class="row g-2 align-items-end">
-          <div class="col-md-7">
-            <label class="field-label">Batch ID</label>
-            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-              <input matInput [(ngModel)]="tempBatchId" name="tempBatchId" placeholder="e.g. JUN_09_2026_D99C5C" />
-            </mat-form-field>
-          </div>
-          <div class="col-md-4">
-            <label class="field-label">Batch Qty</label>
-            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-              <input matInput type="number" [(ngModel)]="tempBatchQty" name="tempBatchQty" min="1" placeholder="Qty" />
-            </mat-form-field>
-          </div>
-          <div class="col-md-1 d-flex align-items-center pb-1">
-            <button type="button" class="btn btn-outline-primary btn-sm w-100"
-              [disabled]="!tempBatchId.trim() || !tempBatchQty || tempBatchQty <= 0"
-              (click)="addTempBatch()">
-              <i class="bi bi-plus-lg"></i>
-            </button>
-          </div>
-        </div>
-
-        <!-- Temp Batches List -->
-        <div *ngIf="tempBatches.length > 0" class="temp-batches-list mt-3">
-          <span class="text-muted f-12-r d-block mb-1">Batches to be added:</span>
-          <div class="d-flex flex-wrap gap-2">
-            <span *ngFor="let tb of tempBatches; let bIdx = index" class="badge bg-secondary d-inline-flex align-items-center gap-2 py-2 px-3">
-              {{ tb.batchId }}: {{ tb.quantity }} units
-              <i class="bi bi-x-circle text-white cursor-pointer" style="cursor: pointer;" (click)="removeTempBatch(bIdx)"></i>
-            </span>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -262,7 +291,7 @@
       <i class="bi bi-x-lg"></i> {{ data?.viewMode ? 'Close' : 'Cancel' }}
     </button>
     <button *ngIf="!data?.viewMode" type="button" class="btn-save"
-      (click)="onSave()" [disabled]="isSaving || movementItems.length === 0 || (form.type === 'TRANSFER' && !form.selectedToWarehouseId) || (form.type === 'IN' && (!form.amount || !form.narration))">
+      (click)="onSave()" [disabled]="isSaving || movementItems.length === 0 || (form.type === 'TRANSFER' && !form.selectedToWarehouseId) || (form.type === 'IN' && (!form.amount || !form.narration)) || (reasonRequired && !form.remarks.trim())">
       <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
       <i *ngIf="!isSaving" class="bi bi-arrow-left-right"></i>
       {{ isSaving ? 'Processing...' : 'Move Stock' }}

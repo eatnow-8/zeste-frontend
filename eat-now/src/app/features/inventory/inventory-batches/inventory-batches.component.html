@@ -1,0 +1,252 @@
+<div class="page-container">
+  <!-- Heading Card -->
+  <mat-card class="heading-card">
+    <mat-card-content>
+      <div class="heading-icon-wrapper">
+        <i class="bi bi-calendar2-week"></i>
+      </div>
+      <div class="heading-content">
+        <h1 class="heading-title">Batches</h1>
+        <p class="heading-subtitle">Every receipt of stock is a batch. Track what is left in each one and when it expires.</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <section class="case-card">
+    <!-- FIFO / FEFO note -->
+    <div class="batch-note f-13-r">
+      <i class="bi bi-info-circle"></i>
+      <span>
+        Stock is issued from batches automatically: items that track expiry use the batch that
+        <strong>expires first</strong> (FEFO); other items use the <strong>oldest received</strong> batch first (FIFO).
+        Batches expiring within {{ expiryWarningDays }} days are highlighted &mdash; issue or write them off before they expire.
+      </span>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="page-header d-flex align-items-center flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
+        <select class="rows-per-page toolbar-select" aria-label="Search by"
+          [ngModel]="searchField" (ngModelChange)="onSearchFieldChange($event)">
+          <option *ngFor="let f of searchFields" [ngValue]="f.value">{{ f.label }}</option>
+        </select>
+
+        <div class="search-input-wrapper flex-grow-1">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" maxlength="100"
+            [placeholder]="'Search by ' + (searchField === 'itemName' ? 'item name' : searchField === 'batchNumber' ? 'batch number' : 'store name') + '...'"
+            [ngModel]="searchText" (ngModelChange)="onSearchChange($event)">
+          <button *ngIf="searchText" type="button" class="clear-btn text-muted" (click)="onReset()" aria-label="Clear search">
+            <i class="bi bi-x-circle-fill"></i>
+          </button>
+        </div>
+
+        <select class="rows-per-page toolbar-select" aria-label="Sort"
+          [ngModel]="sortMode" (ngModelChange)="onSortChange($event)">
+          <option ngValue="newest">Newest first</option>
+          <option ngValue="expiry">Expiring soonest</option>
+        </select>
+
+        <button *ngIf="searchText || sortMode !== 'newest'" type="button"
+          class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-14-m">Reset all filters</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="expiry-chips d-flex flex-wrap gap-2" *ngIf="!isLoading && !loadError && (expiredOnPage || expiringOnPage)">
+      <span class="status-pill status-terminated" *ngIf="expiredOnPage">
+        <span class="status-dot"></span>{{ expiredOnPage }} expired on this page
+      </span>
+      <span class="status-pill status-on-leave" *ngIf="expiringOnPage">
+        <span class="status-dot"></span>{{ expiringOnPage }} expiring within {{ expiryWarningDays }} days
+      </span>
+    </div>
+
+    <div class="toolbar-divider d-none d-md-block"></div>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="text-center py-4">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="ms-2 f-14-r text-muted">Loading...</span>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="!isLoading && loadError" class="no-records-container text-center py-5">
+      <div class="no-records-icon-shell"><i class="bi bi-exclamation-circle"></i></div>
+      <p class="no-records-title">Batches could not be loaded.</p>
+      <button type="button" class="btn btn-secondary btn-sm px-4" (click)="reload()">Try again</button>
+    </div>
+
+    <!-- Desktop Table View -->
+    <div class="desktop-view" *ngIf="!isLoading && !loadError">
+      <div class="table-container mat-elevation-z0">
+        <table mat-table [dataSource]="rows" [trackBy]="trackByBatchId" class="mat-mdc-table" role="table" aria-label="Inventory batches">
+
+          <ng-container matColumnDef="batchNumber">
+            <th mat-header-cell *matHeaderCellDef>Batch No.</th>
+            <td mat-cell *matCellDef="let r" class="f-14-m">
+              <span class="text-truncate-cell" [title]="r.batch.batchNumber">{{ r.batch.batchNumber || '-' }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="itemName">
+            <th mat-header-cell *matHeaderCellDef>Item</th>
+            <td mat-cell *matCellDef="let r" class="f-14-r">
+              <span class="text-truncate-cell" [title]="r.batch.itemName">{{ r.batch.itemName || '-' }}</span>
+              <small class="d-block text-muted" *ngIf="r.batch.itemTypeName">{{ r.batch.itemTypeName }}</small>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="warehouseName">
+            <th mat-header-cell *matHeaderCellDef>Store</th>
+            <td mat-cell *matCellDef="let r" class="f-14-r">{{ r.batch.warehouseName || '-' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="availableQty">
+            <th mat-header-cell *matHeaderCellDef>Qty left</th>
+            <td mat-cell *matCellDef="let r" class="f-14-r">
+              <strong>{{ r.batch.availableQty | number }}</strong>
+              <span class="text-muted"> / {{ r.batch.receivedQty | number }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="expiryDate">
+            <th mat-header-cell *matHeaderCellDef>Expiry</th>
+            <td mat-cell *matCellDef="let r" class="f-14-r">
+              <ng-container *ngIf="r.batch.expiryDate; else noExpiry">
+                <span [class.expiry-expired]="r.expiry.level === 'expired'" [class.expiry-soon]="r.expiry.level === 'soon'">
+                  {{ r.batch.expiryDate | date: 'dd MMM yyyy' }}
+                </span>
+                <span class="status-pill expiry-pill" *ngIf="r.expiry.level === 'expired' || r.expiry.level === 'soon'" [ngClass]="r.expiry.pillClass">
+                  <span class="status-dot"></span>{{ r.expiry.label }}
+                </span>
+              </ng-container>
+              <ng-template #noExpiry><span class="text-muted">No expiry</span></ng-template>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let r">
+              <span class="status-pill" [ngClass]="r.batch.status === 'ACTIVE' ? 'status-available' : 'status-maintenance'">
+                <span class="status-dot"></span>
+                <span class="status-text">{{ statusLabel(r.batch.status) }}</span>
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-center">Action</th>
+            <td mat-cell *matCellDef="let r" class="text-center">
+              <div class="table-action-icons">
+                <button type="button" class="table-action-btn edit-btn" (click)="onView(r)" title="View details">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"
+            [class.row-expired]="row.expiry.level === 'expired'" [class.row-expiring]="row.expiry.level === 'soon'"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell text-center py-5" colspan="7">
+              <div class="no-records-container">
+                <div class="no-records-icon-shell">
+                  <i class="bi" [class.bi-search]="searchText" [class.bi-calendar2-week]="!searchText"></i>
+                </div>
+                <p class="no-records-title">{{ searchText ? 'No results found.' : 'No batches yet.' }}</p>
+                <p class="no-records-subtitle">
+                  {{ searchText ? 'Try adjusting your search text.' : 'Batches are created when stock is received (purchase orders or stock IN).' }}
+                </p>
+                <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                  Clear Search
+                </button>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile Card View -->
+    <div class="mobile-cards" *ngIf="!isLoading && !loadError">
+      <div *ngFor="let r of rows; trackBy: trackByBatchId" class="mobile-card"
+        [class.row-expired]="r.expiry.level === 'expired'" [class.row-expiring]="r.expiry.level === 'soon'">
+        <div class="mobile-card-header d-flex justify-content-between align-items-center gap-2">
+          <div class="f-16-m fw-bold">{{ r.batch.batchNumber || '-' }}</div>
+          <span class="status-pill" [ngClass]="r.expiry.pillClass">
+            <span class="status-dot"></span>{{ r.expiry.label }}
+          </span>
+        </div>
+        <div class="mobile-card-body">
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Item:</strong></span>
+            <span class="info-value">{{ r.batch.itemName || '-' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Store:</strong></span>
+            <span class="info-value">{{ r.batch.warehouseName || '-' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Qty left:</strong></span>
+            <span class="info-value">{{ r.batch.availableQty | number }} / {{ r.batch.receivedQty | number }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Expiry:</strong></span>
+            <span class="info-value">{{ r.batch.expiryDate ? (r.batch.expiryDate | date: 'dd MMM yyyy') : 'No expiry' }}</span>
+          </p>
+        </div>
+        <div class="mobile-card-footer d-flex justify-content-end gap-3">
+          <button type="button" class="icon-btn" (click)="onView(r)" aria-label="View details">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="rows.length === 0" class="no-records-container text-center py-5">
+        <div class="no-records-icon-shell"><i class="bi bi-calendar2-week"></i></div>
+        <p class="no-records-title">{{ searchText ? 'No results found.' : 'No batches yet.' }}</p>
+        <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">Clear Search</button>
+      </div>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="table-footer">
+      <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
+        <div class="f-12-r text-muted text-high-contrast">
+          Showing {{ showingFrom }} to {{ showingTo }} of {{ totalCount }} entries
+        </div>
+        <div class="d-inline-flex align-items-center gap-2">
+          <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
+          <select class="rows-per-page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+          </select>
+        </div>
+      </div>
+
+      <nav aria-label="Table pagination">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="currentPage === 0">
+            <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 0">
+              <i class="bi bi-chevron-left"></i>
+              <span class="prev-next-text">Previous</span>
+            </button>
+          </li>
+          <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPageDisplay">
+            <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
+          </li>
+          <li class="page-item" [class.disabled]="currentPageDisplay === totalPages">
+            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPageDisplay === totalPages">
+              <span class="prev-next-text">Next</span>
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </section>
+</div>

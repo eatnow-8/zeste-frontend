@@ -189,6 +189,8 @@ export class Room {
   amenityIds!: string[];
   description?: string;
   status?: string;
+  /** zestecore Room.secretkeys (free key/value map, used for room WiFi credentials). */
+  secretkeys?: Record<string, string>;
   wifiSSID?: string;
   wifiPassword?: string;
   wifiZoneId?: string;
@@ -257,6 +259,18 @@ export class Tenant {
   idProofFileName?: string;
 }
 
+/** zestecore ZesteEnums.ComplaintStatus (no ASSIGNED / ON_HOLD). */
+export type ComplaintStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED' | 'REJECTED';
+
+/** Transitions ComplaintServiceImpl.validateStatusTransition allows (anything else is refused). */
+export const COMPLAINT_STATUS_TRANSITIONS: Record<ComplaintStatus, ComplaintStatus[]> = {
+  OPEN: ['IN_PROGRESS', 'REJECTED'],
+  IN_PROGRESS: ['RESOLVED'],
+  RESOLVED: ['CLOSED'],
+  CLOSED: [],
+  REJECTED: []
+};
+
 export class Complaint {
   id?: string;
   clientId?: string;
@@ -266,7 +280,7 @@ export class Complaint {
   complaintTypeName?: string;
   description!: string;
   priority!: 'LOW' | 'MEDIUM' | 'HIGH';
-  status?: 'OPEN' | 'IN_PROGRESS' | 'CLOSED' | 'ON_HOLD';
+  status?: ComplaintStatus;
   floorId?: string;
   floorName?: string;
   roomId?: string;

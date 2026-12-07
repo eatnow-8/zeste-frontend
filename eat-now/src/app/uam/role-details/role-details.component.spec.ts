@@ -7,6 +7,8 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { of, throwError, Subject } from 'rxjs';
 import { UamRole, UamPrivilege } from '../models/uam.models';
+import { LoginService } from '../../auth/login.service';
+import { UAM_NAME_MAX, UAM_DESCRIPTION_MAX } from '../models/uam.models';
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
 
@@ -15,11 +17,6 @@ const mockPrivileges: UamPrivilege[] = [
   { id: '2', privilegeId: 'P002', code: 'PRIV_GET_ZESTECORE_ROOMS_LIST',   description: 'List rooms',   method: 'GET',  api: '/rooms/list'   },
   { id: '3', privilegeId: 'P003', code: 'PRIV_POST_ZESTECORE_ONBOARDING_GET', description: 'Onboarding', method: 'POST', api: '/onboarding' }
 ];
-
-const mockPrivilegesResponse = {
-  success: true, status: 200, message: '',
-  data: { content: mockPrivileges, totalElements: 3, totalPages: 1, page: 0, size: 100 }
-};
 
 const mockRole: UamRole = {
   id: 'role-001',
@@ -42,10 +39,11 @@ function createModule(queryParams: object = {}) {
     declarations: [RoleDetailsComponent],
     imports: [ReactiveFormsModule],
     providers: [
-      { provide: UamService,     useValue: jasmine.createSpyObj('UamService', ['getAllPrivileges', 'inquiryRole', 'createRole', 'updateRole']) },
+      { provide: UamService,     useValue: jasmine.createSpyObj('UamService', ['getAllPrivilegesList', 'inquiryRole', 'createRole', 'updateRole']) },
       { provide: MatSnackBar,    useValue: jasmine.createSpyObj('MatSnackBar', ['open']) },
       { provide: Router,         useValue: jasmine.createSpyObj('Router', ['navigate']) },
       { provide: ActivatedRoute, useValue: { queryParams: of(queryParams) } },
+      { provide: LoginService,   useValue: jasmine.createSpyObj('LoginService', { hasAnyRole: false }) },
       ChangeDetectorRef
     ],
     schemas: [NO_ERRORS_SCHEMA]
@@ -68,7 +66,7 @@ describe('RoleDetailsComponent', () => {
     snackBarSpy   = TestBed.inject(MatSnackBar) as jasmine.SpyObj<MatSnackBar>;
     routerSpy     = TestBed.inject(Router)      as jasmine.SpyObj<Router>;
 
-    uamServiceSpy.getAllPrivileges.and.returnValue(of(mockPrivilegesResponse as any));
+    uamServiceSpy.getAllPrivilegesList.and.returnValue(of(mockPrivileges));
 
     fixture   = TestBed.createComponent(RoleDetailsComponent);
     component = fixture.componentInstance;
@@ -132,13 +130,13 @@ describe('RoleDetailsComponent', () => {
       expect(component.form.get('roleName')!.valid).toBeTrue();
     });
 
-    it('should mark roleName as invalid when exceeds 60 characters', () => {
-      component.form.get('roleName')!.setValue('A'.repeat(61));
+    it('should mark roleName as invalid when it exceeds UAM_NAME_MAX characters', () => {
+      component.form.get('roleName')!.setValue('A'.repeat(UAM_NAME_MAX + 1));
       expect(component.form.get('roleName')!.invalid).toBeTrue();
     });
 
-    it('should mark description as invalid when exceeds 160 characters', () => {
-      component.form.get('description')!.setValue('D'.repeat(161));
+    it('should mark description as invalid when it exceeds UAM_DESCRIPTION_MAX characters', () => {
+      component.form.get('description')!.setValue('D'.repeat(UAM_DESCRIPTION_MAX + 1));
       expect(component.form.get('description')!.invalid).toBeTrue();
     });
 
@@ -151,8 +149,10 @@ describe('RoleDetailsComponent', () => {
   // ─── loadPrivileges & grouping ───────────────────────────────────────────────
 
   describe('loadPrivileges()', () => {
-    it('should call uamService.getAllPrivileges with page 0 and size 100', () => {
-      expect(uamServiceSpy.getAllPrivileges).toHaveBeenCalledWith(0, 100);
+    it('should load every permission page via uamService.getAllPrivilegesList', () => {
+      expect(uamServiceSpy.getAllPrivilegesList).toHaveBeenCalled();
+      expect(component.allPrivileges.length).toBe(3);
+      expect(component.privilegesLoading).toBeFalse();
     });
 
     it('should group privileges by module extracted from code', () => {
@@ -163,12 +163,11 @@ describe('RoleDetailsComponent', () => {
       expect(roomsGroup).toBeTruthy();
     });
 
-    it('should not throw when getAllPrivileges fails', () => {
-      // rebuild component with a failing service
-      uamServiceSpy.getAllPrivileges.and.returnValue(throwError(() => new Error('fail')));
-      expect(() => {
-        component['loadPrivileges']();
-      }).not.toThrow();
+    it('should flag the error and show a snackbar when loading permissions fails', () => {
+      uamServiceSpy.getAllPrivilegesList.and.returnValue(throwError(() => new Error('fail')));
+      expect(() => component.loadPrivileges()).not.toThrow();
+      expect(component.privilegesError).toBeTrue();
+      expect(snackBarSpy.open).toHaveBeenCalledWith('fail', 'Close', { duration: 3000 });
     });
   });
 
@@ -364,11 +363,14 @@ describe('RoleDetailsComponent', () => {
       expect(uamServiceSpy.updateRole).toHaveBeenCalled();
     });
 
-    it('should include current role id in the payload', () => {
+    it('should send only roleName (lookup key), description and privilegeIds in the update payload', () => {
       uamServiceSpy.updateRole = jasmine.createSpy().and.returnValue(of({ success: true, message: 'Updated', status: 200, data: mockRole } as any));
       component.onSave();
       const calledWith = (uamServiceSpy.updateRole as jasmine.Spy).calls.mostRecent().args[0];
-      expect(calledWith.id).toBe('role-001');
+      // UAM rejects unknown fields: no id; the original role name is the lookup key.
+      expect(Object.keys(calledWith).sort()).toEqual(['description', 'privilegeIds', 'roleName']);
+      expect(calledWith.roleName).toBe('ADMIN');
+      expect(calledWith.privilegeIds).toContain('P001');
     });
 
     it('should navigate to /uam/roles on successful update', () => {
@@ -419,10 +421,11 @@ describe('RoleDetailsComponent - Edit Mode (via queryParams)', () => {
       declarations: [RoleDetailsComponent],
       imports: [ReactiveFormsModule],
       providers: [
-        { provide: UamService,     useValue: jasmine.createSpyObj('UamService', ['getAllPrivileges', 'inquiryRole', 'createRole', 'updateRole']) },
+        { provide: UamService,     useValue: jasmine.createSpyObj('UamService', ['getAllPrivilegesList', 'inquiryRole', 'createRole', 'updateRole']) },
         { provide: MatSnackBar,    useValue: jasmine.createSpyObj('MatSnackBar', ['open']) },
         { provide: Router,         useValue: jasmine.createSpyObj('Router', ['navigate']) },
         { provide: ActivatedRoute, useValue: { queryParams: of({ id: 'role-001' }) } },
+        { provide: LoginService,   useValue: jasmine.createSpyObj('LoginService', { hasAnyRole: false }) },
         ChangeDetectorRef
       ],
       schemas: [NO_ERRORS_SCHEMA]
@@ -431,10 +434,7 @@ describe('RoleDetailsComponent - Edit Mode (via queryParams)', () => {
     uamServiceSpy = TestBed.inject(UamService) as jasmine.SpyObj<UamService>;
     snackBarSpy   = TestBed.inject(MatSnackBar) as jasmine.SpyObj<MatSnackBar>;
 
-    uamServiceSpy.getAllPrivileges.and.returnValue(of({
-      success: true, status: 200, message: '',
-      data: { content: mockPrivileges, totalElements: 3, totalPages: 1, page: 0, size: 100 }
-    } as any));
+    uamServiceSpy.getAllPrivilegesList.and.returnValue(of(mockPrivileges));
 
     uamServiceSpy.inquiryRole.and.returnValue(of({
       success: true, status: 200, message: '',

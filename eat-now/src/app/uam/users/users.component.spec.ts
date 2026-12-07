@@ -8,6 +8,7 @@ import { ConfirmService } from '../../shared/services/confirm.service';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { of, throwError, Subject } from 'rxjs';
 import { UamUser } from '../models/uam.models';
+import { LoginService } from '../../auth/login.service';
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
 
@@ -40,6 +41,7 @@ const makeUsersPage = (users: UamUser[] = [], totalElements = 0, totalPages = 0)
 
 describe('UsersComponent', () => {
   let component: UsersComponent;
+  let loginSpy: jasmine.SpyObj<LoginService>;
   let fixture: ComponentFixture<UsersComponent>;
   let uamServiceSpy: jasmine.SpyObj<UamService>;
   let snackBarSpy: jasmine.SpyObj<MatSnackBar>;
@@ -57,6 +59,9 @@ describe('UsersComponent', () => {
     uamServiceSpy.getAllUsers.and.returnValue(of(makeUsersPage() as any));
     confirmSpy.confirmDelete.and.returnValue(of(false));
 
+    loginSpy = jasmine.createSpyObj('LoginService', ['getUsername']);
+    loginSpy.getUsername.and.returnValue('Admin@Example.com');
+
     await TestBed.configureTestingModule({
       declarations: [UsersComponent],
       providers: [
@@ -64,7 +69,8 @@ describe('UsersComponent', () => {
         { provide: MatSnackBar,    useValue: snackBarSpy },
         { provide: MatDialog,      useValue: dialogSpy },
         { provide: Router,         useValue: routerSpy },
-        { provide: ConfirmService, useValue: confirmSpy }
+        { provide: ConfirmService, useValue: confirmSpy },
+        { provide: LoginService,   useValue: loginSpy }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -290,8 +296,22 @@ describe('UsersComponent', () => {
   });
 
   describe('onFilter()', () => {
-    it('should not throw when called', () => {
-      expect(() => component.onFilter()).not.toThrow();
+    it('should apply the dialog result, reset to page 1 and reload', () => {
+      dialogSpy.open.and.returnValue({ afterClosed: () => of({ active: true }) } as any);
+      spyOn(component, 'loadUsers');
+      component.currentPage = 2;
+      component.onFilter();
+      expect((dialogSpy.open.calls.mostRecent().args[1] as any).data.title).toBe('Filter Users');
+      expect(component.activeFilters).toEqual({ active: true });
+      expect(component.currentPage).toBe(1);
+      expect(component.loadUsers).toHaveBeenCalled();
+    });
+
+    it('should do nothing when the dialog is cancelled', () => {
+      dialogSpy.open.and.returnValue({ afterClosed: () => of(null) } as any);
+      spyOn(component, 'loadUsers');
+      component.onFilter();
+      expect(component.loadUsers).not.toHaveBeenCalled();
     });
   });
 
@@ -433,12 +453,14 @@ describe('UsersComponent', () => {
       expect(component.getRoleBadgeClass('ADMIN')).toBe('badge-role-admin');
     });
 
-    it('should return badge-role-manager for MANAGER', () => {
-      expect(component.getRoleBadgeClass('MANAGER')).toBe('badge-role-manager');
+    it('should return badge-role-manager for every manager role', () => {
+      ['PROPERTY_MANAGER', 'FINANCE_MANAGER', 'INVENTORY_MANAGER', 'OPERATIONS_MANAGER'].forEach(r =>
+        expect(component.getRoleBadgeClass(r)).toBe('badge-role-manager'));
     });
 
-    it('should return badge-role-user for USER', () => {
-      expect(component.getRoleBadgeClass('USER')).toBe('badge-role-user');
+    it('should return badge-role-user for TENANT and VENDOR', () => {
+      expect(component.getRoleBadgeClass('TENANT')).toBe('badge-role-user');
+      expect(component.getRoleBadgeClass('vendor')).toBe('badge-role-user');
     });
 
     it('should return badge-role-staff for STAFF', () => {
@@ -589,6 +611,21 @@ describe('UsersComponent', () => {
       component.loadUsers();
       component.ngOnDestroy();
       expect(() => subject.next(makeUsersPage())).not.toThrow();
+    });
+  });
+
+  // ─── isSelf() ────────────────────────────────────────────────────────────────
+
+  describe('isSelf()', () => {
+    it('should match the logged-in user by username or email, case-insensitively', () => {
+      expect(component.isSelf({ username: 'admin@example.com' } as UamUser)).toBeTrue();
+      expect(component.isSelf({ username: 'x', email: ' ADMIN@example.com ' } as UamUser)).toBeTrue();
+      expect(component.isSelf({ username: 'someone.else', email: 'other@example.com' } as UamUser)).toBeFalse();
+    });
+
+    it('should be false when nobody is logged in', () => {
+      loginSpy.getUsername.and.returnValue(null);
+      expect(component.isSelf({ username: '' } as UamUser)).toBeFalse();
     });
   });
 });

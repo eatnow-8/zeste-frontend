@@ -163,13 +163,8 @@
                     <ng-container matColumnDef="pricing">
                         <th mat-header-cell *matHeaderCellDef> PRICING </th>
                         <td mat-cell *matCellDef="let pkg">
-                            <div class="f-14-m color-primary fw-bold" *ngIf="pkg.planType === 'free'">Free</div>
-                            <div class="d-flex flex-column py-1" *ngIf="pkg.planType === 'paid'">
-                                <div class="f-14-m" *ngIf="pkg.monthlyPrice">
-                                    ₹{{ pkg.monthlyPrice }} <span class="f-12-r-07">/mo</span>
-                                </div>
-                                <div class="f-11-r-07" *ngIf="pkg.annualPrice">₹{{ pkg.annualPrice }} /yr</div>
-                            </div>
+                            <div class="f-14-m" [class.color-primary]="pricingLabel(pkg) === 'Free'"
+                                [class.fw-bold]="pricingLabel(pkg) === 'Free'">{{ pricingLabel(pkg) }}</div>
                         </td>
                     </ng-container>
 
@@ -246,8 +241,7 @@
                 <div class="mobile-card-body">
                     <div class="info-row f-14-r">
                         <span class="info-label text-muted">Pricing:</span>
-                        <span class="info-value color-primary fw-bold" *ngIf="pkg.planType === 'free'">Free</span>
-                        <span class="info-value" *ngIf="pkg.planType === 'paid'">₹{{ pkg.monthlyPrice }}/mo</span>
+                        <span class="info-value">{{ pricingLabel(pkg) }}</span>
                     </div>
                     <div class="info-row f-14-r">
                         <span class="info-label text-muted">Description:</span>

@@ -241,3 +241,18 @@ mat-label.required::after {
     background-color: var(--input-background) !important;
   }
 }
+
+/* Nearest store suggestion (stock/nearest-inventory-stock) */
+.nearest-suggestion {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px dashed var(--card-border);
+  background: var(--status-info-bg, #eff6ff);
+  color: var(--text-color);
+
+  .bi-geo-alt { color: var(--status-info-color, #2563eb); }
+}
