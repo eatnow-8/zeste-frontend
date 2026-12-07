@@ -299,7 +299,8 @@ describe('BreadcrumbService', () => {
 
   it('cleanLabel: should return empty string for empty input', () => {
     service.setBreadcrumbs([{ label: '', url: '/' }]);
-    expect(service.getCurrentBreadcrumbs().length).toBe(0);
+    expect(service.getCurrentBreadcrumbs().length).toBe(1);
+    expect(service.getCurrentBreadcrumbs()[0].label).toBe('');
   });
 
   it('cleanLabel: should handle multiple consecutive spaces gracefully', () => {

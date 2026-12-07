@@ -219,7 +219,8 @@ describe('BreadcrumbComponent', () => {
   }));
 
   it('should set currentPageTitle to "Dashboard" when breadcrumbs are empty', fakeAsync(() => {
-    (breadcrumbServiceSpy as any).breadcrumbs = of([]);
+    // breadcrumbs$ is captured from the service in the constructor
+    (component as unknown as { breadcrumbs$: unknown }).breadcrumbs$ = of([]);
     component.ngOnInit();
     tick();
     expect(component.currentPageTitle).toBe('Dashboard');

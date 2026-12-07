@@ -15,6 +15,8 @@ import { MaskPipe } from '../pipes/mask.pipe';
 import { GetAllBranchesResponse } from '../../common-library/models/branch.models';
 import { UserSession } from '../../auth/models/auth.models';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { MatMenuModule } from '@angular/material/menu';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { Notification as AppNotification } from '../models/notification.model';
 
@@ -145,7 +147,7 @@ describe('HeaderComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [HeaderComponent],
-      imports: [MaskPipe],
+      imports: [MaskPipe, MatMenuModule, NoopAnimationsModule],
       providers: [
         { provide: Router, useValue: routerSpy },
         { provide: ThemeService, useValue: themeServiceSpy },

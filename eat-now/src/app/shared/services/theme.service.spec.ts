@@ -27,8 +27,8 @@ describe('ThemeService', () => {
 
   // ── Default state ─────────────────────────────────────────────────────────
 
-  it('should initialize with default brand color #002B61', () => {
-    expect(service.getState().color).toBe('#002B61');
+  it('should initialize with default brand color #0F766E', () => {
+    expect(service.getState().color).toBe('#0F766E');
   });
 
   it('should initialize with default mode "light"', () => {
@@ -218,7 +218,7 @@ describe('ThemeService', () => {
     TestBed.configureTestingModule({});
     const newService = TestBed.inject(ThemeService);
     // Should fall back to defaults
-    expect(newService.getState().color).toBe('#002B61');
+    expect(newService.getState().color).toBe('#0F766E');
     expect(newService.getState().mode).toBe('light');
   });
 
@@ -250,28 +250,34 @@ describe('ThemeService', () => {
 
   // ── Purple → Navy migration ───────────────────────────────────────────────
 
-  it('should migrate old purple color #8A4A9F to brand navy #002B61', () => {
+  it('should migrate old purple color #8A4A9F to brand teal #0F766E', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: 'light', color: '#8A4A9F', fontFamily: 'Poppins' }));
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({});
     const newService = TestBed.inject(ThemeService);
-    expect(newService.getState().color).toBe('#002B61');
+    expect(newService.getState().color).toBe('#0F766E');
   });
 
-  it('should migrate legacy purple #8B5CF6 to brand navy', () => {
+  it('should migrate legacy purple #8B5CF6 to brand teal', () => {
     localStorage.setItem(BRAND_KEY, '#8B5CF6');
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({});
     const newService = TestBed.inject(ThemeService);
-    expect(newService.getState().color).toBe('#002B61');
+    expect(newService.getState().color).toBe('#0F766E');
   });
 
-  it('should migrate indigo #4F46E5 to brand navy', () => {
+  it('should migrate the old navy default #002B61 to brand teal', () => {
+    localStorage.setItem('app-brand', '#002B61');
+    const newService = new ThemeService();
+    expect(newService.getState().color).toBe('#0F766E');
+  });
+
+  it('should migrate indigo #4F46E5 to brand teal', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: 'light', color: '#4F46E5', fontFamily: 'Poppins' }));
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({});
     const newService = TestBed.inject(ThemeService);
-    expect(newService.getState().color).toBe('#002B61');
+    expect(newService.getState().color).toBe('#0F766E');
   });
 
   // ── apply() side effects ──────────────────────────────────────────────────
@@ -281,7 +287,7 @@ describe('ThemeService', () => {
   });
 
   it('should set data-brand-color attribute on document root on construction', () => {
-    expect(document.documentElement.getAttribute('data-brand-color')).toBe('#002B61');
+    expect(document.documentElement.getAttribute('data-brand-color')).toBe('#0F766E');
   });
 
   it('should update data-brand-color attribute when setBrandColor() is called', () => {

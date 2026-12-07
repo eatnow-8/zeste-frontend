@@ -1,10 +1,11 @@
+import { ClientOnboardingService } from '../../core/outlet-onboarding/services/client-onboarding.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SidenavComponent } from './sidenav.component';
 import { Router, NavigationEnd } from '@angular/router';
 import { LoginService } from '../../auth/login.service';
 import { PreferenceService } from '../../common-library/services/preference.service';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { Subject, BehaviorSubject } from 'rxjs';
+import { Subject, BehaviorSubject, of } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 
 describe('SidenavComponent', () => {
@@ -30,13 +31,17 @@ describe('SidenavComponent', () => {
     prefServiceSpy = jasmine.createSpyObj('PreferenceService', ['isParentAccount', 'getPreferenceConfig']);
     prefServiceSpy.isParentAccount.and.returnValue(false);
 
+    const onboardingServiceSpy = jasmine.createSpyObj('ClientOnboardingService', ['getMyOnboarding']);
+    onboardingServiceSpy.getMyOnboarding.and.returnValue(of({ success: true, message: '', status: 200, data: { records: [], totalCount: 0, page: 0, size: 1 } }));
+
     await TestBed.configureTestingModule({
       declarations: [SidenavComponent],
       imports: [TranslateModule.forRoot()],
       providers: [
         { provide: Router, useValue: routerSpy },
         { provide: LoginService, useValue: loginServiceSpy },
-        { provide: PreferenceService, useValue: prefServiceSpy }
+        { provide: PreferenceService, useValue: prefServiceSpy },
+        { provide: ClientOnboardingService, useValue: onboardingServiceSpy }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

@@ -49,10 +49,10 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should have title "zeste"', () => {
+  it('should have title "oneHostel"', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toBe('zeste');
+    expect(app.title).toBe('oneHostel');
   });
 
   it('should initialize showInstallButton to false', () => {
