@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { provideRouter } from '@angular/router';
+import { InventoryModule } from '../inventory.module';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -27,13 +29,14 @@ describe('InventoryPurchaseOrdersModalComponent', () => {
     inventorySpy.getAllWarehouses.and.returnValue(of({ success: true, responseObject: [{ id: 'w1', warehouseName: 'Main' }] } as any));
 
     await TestBed.configureTestingModule({
-      declarations: [InventoryPurchaseOrdersModalComponent],
-      imports: [FormsModule, NoopAnimationsModule],
+      // The declaring module supplies the template's Material form controls (mat-select etc.).
+      imports: [InventoryModule, NoopAnimationsModule, TranslateModule.forRoot()],
       providers: [
         { provide: MatDialogRef, useValue: dialogRefSpy },
         { provide: MAT_DIALOG_DATA, useValue: data },
         { provide: InventoryManagementService, useValue: inventorySpy },
-        { provide: ApiService, useValue: apiSpy }
+        { provide: ApiService, useValue: apiSpy },
+        provideRouter([])
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

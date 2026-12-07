@@ -1,3 +1,4 @@
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { LoginService } from '../../../auth/login.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TenantManagementComponent } from './tenant-management.component';
@@ -13,10 +14,11 @@ describe('TenantManagementComponent', () => {
   let component: TenantManagementComponent;
   let fixture: ComponentFixture<TenantManagementComponent>;
   let tenantServiceSpy: jasmine.SpyObj<TenantService>;
+  let dialogSpy: jasmine.SpyObj<MatDialog>;
 
   beforeEach(async () => {
     tenantServiceSpy = jasmine.createSpyObj('TenantService', ['getTenants', 'searchTenants', 'createTenant', 'updateTenant']);
-    const dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
+    dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
     const confirmSpy = jasmine.createSpyObj('ConfirmService', ['confirmDelete']);
     const snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
 
@@ -29,6 +31,7 @@ describe('TenantManagementComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TenantManagementComponent, NoopAnimationsModule],
       providers: [
+        { provide: BreadcrumbService, useValue: jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']) },
         { provide: TenantService, useValue: tenantServiceSpy },
         { provide: MatDialog, useValue: dialogSpy },
         { provide: ConfirmService, useValue: confirmSpy },
@@ -74,16 +77,35 @@ describe('TenantManagementComponent', () => {
     expect(tenantServiceSpy.getTenants).toHaveBeenCalledWith(0, 5);
   });
 
-  it('should cycle selectedCaseFilter on onFilter()', () => {
+  it('should apply the filter dialog result and sync selectedCaseFilter from its status', () => {
     expect(component.selectedCaseFilter).toBe('All');
+    dialogSpy.open.and.returnValue({ afterClosed: () => of({ status: 'ACTIVE' }) } as any);
+    tenantServiceSpy.getTenants.calls.reset();
+    tenantServiceSpy.searchTenants.and.returnValue(of({ success: true, data: { records: [], totalCount: 0 }, message: '' } as any));
+
     component.onFilter();
+
+    expect((dialogSpy.open.calls.mostRecent().args[1] as any).data.title).toBe('Filter Tenants');
+    expect(component.activeFilters).toEqual({ status: 'ACTIVE' });
     expect(component.selectedCaseFilter).toBe('Active');
+    expect(component.currentPage).toBe(1);
+  });
+
+  it('should pass the current case filter to the dialog and reset to All when status is cleared', () => {
+    component.selectedCaseFilter = 'Pending';
+    dialogSpy.open.and.returnValue({ afterClosed: () => of({}) } as any);
+
     component.onFilter();
-    expect(component.selectedCaseFilter).toBe('Inactive');
-    component.onFilter();
-    expect(component.selectedCaseFilter).toBe('Pending');
-    component.onFilter();
+
+    expect((dialogSpy.open.calls.mostRecent().args[1] as any).data.currentFilters.status).toBe('PENDING');
     expect(component.selectedCaseFilter).toBe('All');
+  });
+
+  it('should keep filters when the dialog is cancelled', () => {
+    component.activeFilters = { status: 'INACTIVE' };
+    dialogSpy.open.and.returnValue({ afterClosed: () => of(null) } as any);
+    component.onFilter();
+    expect(component.activeFilters).toEqual({ status: 'INACTIVE' });
   });
 
   it('should reset to defaults on onReset()', () => {

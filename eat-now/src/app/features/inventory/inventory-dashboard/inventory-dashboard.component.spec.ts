@@ -1,3 +1,7 @@
+import { Chart, registerables } from 'chart.js';
+
+// AppModule registers the Chart.js controllers globally; do the same for this isolated test.
+Chart.register(...registerables);
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { InventoryDashboardComponent } from './inventory-dashboard.component';

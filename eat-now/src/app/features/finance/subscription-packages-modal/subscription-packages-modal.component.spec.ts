@@ -1,3 +1,8 @@
+import { of } from 'rxjs';
+import { MaterialModule } from '../../../material/material.module';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { ApiService } from '../../../common-library/services/api.service';
+import { SubscriptionService } from '../services/subscription.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SubscriptionPackagesModalComponent } from './subscription-packages-modal.component';
 import { Router } from '@angular/router';
@@ -8,15 +13,21 @@ describe('SubscriptionPackagesModalComponent', () => {
   let component: SubscriptionPackagesModalComponent;
   let fixture: ComponentFixture<SubscriptionPackagesModalComponent>;
   let routerSpy: jasmine.SpyObj<Router>;
+  let apiSpy: jasmine.SpyObj<ApiService>;
+  let subscriptionSpy: jasmine.SpyObj<SubscriptionService>;
 
   beforeEach(async () => {
     routerSpy = jasmine.createSpyObj('Router', ['navigate', 'getCurrentNavigation']);
     routerSpy.getCurrentNavigation.and.returnValue(null as any);
+    apiSpy = jasmine.createSpyObj('ApiService', ['openSnackBar']);
+    subscriptionSpy = jasmine.createSpyObj('SubscriptionService', ['savePackage']);
 
     await TestBed.configureTestingModule({
       declarations: [SubscriptionPackagesModalComponent],
-      imports: [ReactiveFormsModule],
+      imports: [ReactiveFormsModule, MaterialModule, NoopAnimationsModule],
       providers: [
+        { provide: ApiService, useValue: apiSpy },
+        { provide: SubscriptionService, useValue: subscriptionSpy },
         { provide: Router, useValue: routerSpy }
       ],
       schemas: [NO_ERRORS_SCHEMA]
@@ -75,8 +86,8 @@ describe('SubscriptionPackagesModalComponent', () => {
 
   it('should disable price fields when planType is "free"', () => {
     component.form.get('planType')!.setValue('free');
-    expect(component.form.get('monthlyPrice')!.disabled).toBeTrue();
-    expect(component.form.get('annualPrice')!.disabled).toBeTrue();
+    ['monthlyPrice', 'perBedPriceMonthly', 'perBedPriceSixMonths', 'perBedPriceAnnual', 'minMonthlyBilling']
+      .forEach(name => expect(component.form.get(name)!.disabled).withContext(name).toBeTrue());
   });
 
   it('should enable price fields when planType is "paid"', () => {
@@ -108,12 +119,20 @@ describe('SubscriptionPackagesModalComponent', () => {
     expect(component.form.touched).toBeTrue();
   });
 
-  it('should navigate on successful submit', () => {
+  it('should save the package, toast success and navigate back on successful submit', () => {
+    subscriptionSpy.savePackage.and.returnValue(of({ success: true, message: '' } as any));
     component.form.get('name')!.setValue('ValidName');
     component.submit();
-    expect(routerSpy.navigate).toHaveBeenCalledWith(
-      ['/core/finance/subscription-packages'],
-      jasmine.objectContaining({ state: jasmine.objectContaining({ mode: 'create' }) })
-    );
+    expect(subscriptionSpy.savePackage).toHaveBeenCalledWith(jasmine.objectContaining({ name: 'ValidName', apiId: undefined }));
+    expect(apiSpy.openSnackBar).toHaveBeenCalledWith('Package "ValidName" created successfully.', 'SUCCESS');
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/finance/subscription-packages']);
+  });
+
+  it('should stay on the page and show the error when saving fails', () => {
+    subscriptionSpy.savePackage.and.returnValue(of({ success: false, message: 'Name already used' } as any));
+    component.form.get('name')!.setValue('ValidName');
+    component.submit();
+    expect(apiSpy.openSnackBar).toHaveBeenCalledWith('Name already used', 'ERROR');
+    expect(routerSpy.navigate).not.toHaveBeenCalled();
   });
 });

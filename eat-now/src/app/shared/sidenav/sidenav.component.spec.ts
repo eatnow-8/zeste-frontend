@@ -18,12 +18,15 @@ describe('SidenavComponent', () => {
   let authStateSubject: BehaviorSubject<boolean>;
 
   beforeEach(async () => {
+    // Other specs override window.innerWidth; start every test from a desktop width.
+    Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true });
     routerSpy = jasmine.createSpyObj('Router', ['navigate', 'isActive']);
     (routerSpy as any).events = routerEvents$.asObservable();
     (routerSpy as any).url = '/core/dashboard';
     routerSpy.isActive.and.returnValue(false);
 
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getUserRoles', 'logout']);
+    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getUserRoles', 'logout', 'hasPermission']);
+    loginServiceSpy.hasPermission.and.returnValue(false);
     loginServiceSpy.getUserRoles.and.returnValue(['ROLE_ADMIN']);
     authStateSubject = new BehaviorSubject<boolean>(true);
     (loginServiceSpy as any).authState$ = authStateSubject.asObservable();
@@ -80,10 +83,20 @@ describe('SidenavComponent', () => {
   });
 
   it('should detect mobile when window width < 768 on onResize()', () => {
+    const original = Object.getOwnPropertyDescriptor(window, 'innerWidth');
     Object.defineProperty(window, 'innerWidth', { value: 400, configurable: true });
-    component.onResize();
-    expect(component.isMobile).toBeTrue();
-    expect(component.isCollapsed).toBeTrue();
+    try {
+      component.onResize();
+      expect(component.isMobile).toBeTrue();
+      expect(component.isCollapsed).toBeTrue();
+    } finally {
+      // Restore the real width so other tests are not run in "mobile" mode.
+      if (original) {
+        Object.defineProperty(window, 'innerWidth', original);
+      } else {
+        delete (window as unknown as { innerWidth?: number }).innerWidth;
+      }
+    }
   });
 
   it('should navigate to the given route on navigateTo()', () => {
@@ -102,24 +115,37 @@ describe('SidenavComponent', () => {
     expect(component.hasRole('CEO')).toBeFalse();
   });
 
-  it('should show CONFIGURATION section for SUPER_ADMIN with product-config and payment-config only', () => {
+  it('should show the owner CONFIGURATION items (no system-config) for SUPER_ADMIN', () => {
     loginServiceSpy.getUserRoles.and.returnValue(['ROLE_SUPER_ADMIN']);
     authStateSubject.next(true);
     (component as any).calculateVisibleMenu();
 
     const configSection = component.visibleSections.find(s => s.title === 'CONFIGURATION');
     expect(configSection).toBeTruthy();
-    expect(configSection?.items.length).toBe(2);
-    expect(configSection?.items[0].route).toBe('/features/config/product-config');
-    expect(configSection?.items[1].route).toBe('/features/config/payment-config');
+    expect(configSection?.items.map(i => i.route)).toEqual([
+      '/core/hostel-details',
+      '/features/config/product-config',
+      '/features/config/payment-config',
+      '/features/config/whatsapp-config',
+      '/core/audit-log'
+    ]);
   });
 
-  it('should not show CONFIGURATION section for ADMIN role', () => {
+  it('should only show audit logs in CONFIGURATION for ADMIN role', () => {
     loginServiceSpy.getUserRoles.and.returnValue(['ROLE_ADMIN']);
     (component as any).calculateVisibleMenu();
 
     const configSection = component.visibleSections.find(s => s.title === 'CONFIGURATION');
-    expect(configSection).toBeUndefined();
+    expect(configSection?.items.map(i => i.route)).toEqual(['/core/audit-log']);
+  });
+
+  it('should show items granted by permission even without the role', () => {
+    loginServiceSpy.getUserRoles.and.returnValue(['ROLE_STAFF']);
+    loginServiceSpy.hasPermission.and.callFake((module: string) => module === 'USERS');
+    (component as any).calculateVisibleMenu();
+
+    const uamSection = component.visibleSections.find(s => s.title === 'USER MANAGEMENT');
+    expect(uamSection?.items.map(i => i.route)).toEqual(['/uam/users', '/uam/roles']);
   });
 
   it('should show system-config and payment-config for CEO role', () => {
@@ -177,12 +203,19 @@ describe('SidenavComponent', () => {
     expect(uamSection?.items[1].title).toBe('NAV.ROLES');
   });
 
-  it('should not show USER MANAGEMENT section for SUPER_ADMIN role', () => {
+  it('should show USER MANAGEMENT section for SUPER_ADMIN (hostel owner) role', () => {
     loginServiceSpy.getUserRoles.and.returnValue(['ROLE_SUPER_ADMIN']);
     (component as any).calculateVisibleMenu();
 
     const uamSection = component.visibleSections.find(s => s.title === 'USER MANAGEMENT');
-    expect(uamSection).toBeUndefined();
+    expect(uamSection?.items.map(i => i.route)).toEqual(['/uam/users', '/uam/roles']);
+  });
+
+  it('should not show USER MANAGEMENT section for ADMIN role', () => {
+    loginServiceSpy.getUserRoles.and.returnValue(['ROLE_ADMIN']);
+    (component as any).calculateVisibleMenu();
+
+    expect(component.visibleSections.find(s => s.title === 'USER MANAGEMENT')).toBeUndefined();
   });
 
   it('should show COMMUNICATION section for ADMIN role', () => {

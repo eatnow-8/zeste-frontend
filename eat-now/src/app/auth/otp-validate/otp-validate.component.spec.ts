@@ -69,15 +69,17 @@ describe('OtpValidateComponent', () => {
     discardPeriodicTasks();
   }));
 
-  it('should start the countdown timer on init', fakeAsync(() => {
+  it('should start exactly one countdown timer on init', fakeAsync(() => {
     fixture.detectChanges();
-    expect(component.intervalId).toBeTruthy();
+    expect(component.interval).toBeTruthy();
+    expect(component.intervalId).toBeFalsy();
     discardPeriodicTasks();
   }));
 
-  it('should start the secondary timer on init', fakeAsync(() => {
+  it('should count down one second per tick', fakeAsync(() => {
     fixture.detectChanges();
-    expect(component.interval).toBeTruthy();
+    tick(3000);
+    expect(component.seconds).toBe(57);
     discardPeriodicTasks();
   }));
 

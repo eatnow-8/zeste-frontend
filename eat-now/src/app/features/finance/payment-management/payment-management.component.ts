@@ -90,8 +90,10 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
     const status = this.selectedStatusFilter();
     
     // Perform fetch (untracked to avoid circular dependencies if we were writing to signals here)
+    // fetchPayments() writes the isLoading signal; without allowSignalWrites Angular throws NG0600
+    // and the list never loads.
     this.fetchPayments();
-  });
+  }, { allowSignalWrites: true });
 
   constructor(
     private dialog: MatDialog,

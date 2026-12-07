@@ -1,3 +1,5 @@
+import { MatMenuModule } from '@angular/material/menu';
+import { InrPipe } from '../../../shared/pipes/inr.pipe';
 import { LoginService } from '../../../auth/login.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PaymentManagementComponent } from './payment-management.component';
@@ -26,7 +28,7 @@ describe('PaymentManagementComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [PaymentManagementComponent],
-      imports: [NoopAnimationsModule],
+      imports: [NoopAnimationsModule, InrPipe, MatMenuModule],
       providers: [
         { provide: PaymentService, useValue: paymentServiceSpy },
         { provide: ConfirmService, useValue: confirmSpy },
@@ -70,8 +72,10 @@ describe('PaymentManagementComponent', () => {
     expect(component.pageSize()).toBe(10);
   });
 
-  it('should fetch payments on initialization', () => {
-    expect(paymentServiceSpy.getAllPayments).toHaveBeenCalled();
+  it('should fetch payments on initialization (via the signal effect)', () => {
+    TestBed.flushEffects();
+    fixture.detectChanges();
+    expect(paymentServiceSpy.getAllPayments).toHaveBeenCalledWith(0, 10, '');
   });
 
   it('should update pagedPayments and totalCount when fetchPayments is successful', () => {

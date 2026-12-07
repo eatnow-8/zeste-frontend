@@ -32,8 +32,8 @@ interval: any;
   }
   ngOnInit() {
     this.email = localStorage.getItem('email') || '';
-    this.countDown()
-     this.startTimer();
+    // One timer only: running countDown() as well decremented `seconds` twice per tick.
+    this.startTimer();
   }
   movetoNext(event: any) {
     const pattern = new RegExp('^[0-9]+$');

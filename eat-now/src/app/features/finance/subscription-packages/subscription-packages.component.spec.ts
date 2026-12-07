@@ -1,5 +1,8 @@
+import { SubscriptionService } from '../services/subscription.service';
+import { BehaviorSubject, of } from 'rxjs';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SubscriptionPackagesComponent } from './subscription-packages.component';
+import { SubscriptionPackagesComponent, SubscriptionPackage } from './subscription-packages.component';
 import { Router } from '@angular/router';
 import { ApiService } from '../../../common-library/services/api.service';
 import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
@@ -8,14 +11,33 @@ describe('SubscriptionPackagesComponent', () => {
   let component: SubscriptionPackagesComponent;
   let fixture: ComponentFixture<SubscriptionPackagesComponent>;
   let routerSpy: jasmine.SpyObj<Router>;
+  let apiSpy: jasmine.SpyObj<ApiService>;
+  let subscriptionSpy: jasmine.SpyObj<SubscriptionService>;
+  let packages$: BehaviorSubject<SubscriptionPackage[]>;
+
+  const pkg = (id: string, name: string, planType: 'paid' | 'free', isDefault = false): SubscriptionPackage => ({
+    id, apiId: 'api-' + id, name, planType, packageType: 'standard', currency: 'INR',
+    recommended: false, isPrivate: false, isActive: true, isDefault,
+    modules: [{ key: 'rooms', label: 'Rooms', included: true }, { key: 'inventory', label: 'Inventory', included: planType === 'paid' }]
+  } as SubscriptionPackage);
+
+  const mockPackages = [pkg('1', 'Starter', 'free', true), pkg('2', 'Growth', 'paid'), pkg('3', 'Enterprise', 'paid')];
 
   beforeEach(async () => {
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-    const apiSpy = jasmine.createSpyObj('ApiService', ['get', 'post']);
+    apiSpy = jasmine.createSpyObj('ApiService', ['openSnackBar']);
+    packages$ = new BehaviorSubject<SubscriptionPackage[]>(mockPackages);
+    subscriptionSpy = jasmine.createSpyObj('SubscriptionService',
+      ['fetchPackagesFromApi', 'fetchAllSubscriptionsFromApi', 'deletePackageFromApi', 'calculatePerBedPrice'],
+      { packages$: packages$.asObservable() });
+    subscriptionSpy.fetchPackagesFromApi.and.returnValue(of(mockPackages));
+    subscriptionSpy.fetchAllSubscriptionsFromApi.and.returnValue(of({ success: true, message: '', data: [] } as any));
 
     await TestBed.configureTestingModule({
       declarations: [SubscriptionPackagesComponent],
       providers: [
+        { provide: SubscriptionService, useValue: subscriptionSpy },
+        { provide: BreadcrumbService, useValue: jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']) },
         { provide: Router, useValue: routerSpy },
         { provide: ApiService, useValue: apiSpy },
         ChangeDetectorRef
@@ -44,8 +66,16 @@ describe('SubscriptionPackagesComponent', () => {
     expect(component.pageSize).toBe(5);
   });
 
-  it('should have 3 packages', () => {
+  it('should load the package catalogue and all subscriptions on init', () => {
+    expect(subscriptionSpy.fetchPackagesFromApi).toHaveBeenCalled();
+    expect(subscriptionSpy.fetchAllSubscriptionsFromApi).toHaveBeenCalled();
     expect(component.packages.length).toBe(3);
+    expect(component.allSubscriptions).toEqual([]);
+  });
+
+  it('should recalculate stats when the package stream emits', () => {
+    packages$.next([mockPackages[1]]);
+    expect(component.stats).toEqual({ total: 1, active: 1, premium: 1, free: 0 });
   });
 
   it('should calculate stats on init', () => {
@@ -105,16 +135,22 @@ describe('SubscriptionPackagesComponent', () => {
 
   it('should not delete default package', () => {
     const defaultPkg = component.packages.find(p => p.isDefault)!;
-    const countBefore = component.packages.length;
     component.deletePackage(defaultPkg);
-    expect(component.packages.length).toBe(countBefore);
+    expect(subscriptionSpy.deletePackageFromApi).not.toHaveBeenCalled();
   });
 
-  it('should delete non-default package', () => {
+  it('should delete a non-default package by its API id and report success', () => {
+    subscriptionSpy.deletePackageFromApi.and.returnValue(of({ success: true, message: '' } as any));
     const nonDefaultPkg = component.packages.find(p => !p.isDefault)!;
-    const countBefore = component.packages.length;
     component.deletePackage(nonDefaultPkg);
-    expect(component.packages.length).toBe(countBefore - 1);
+    expect(subscriptionSpy.deletePackageFromApi).toHaveBeenCalledWith('api-2');
+    expect(apiSpy.openSnackBar).toHaveBeenCalledWith('Package "Growth" deleted.', 'SUCCESS');
+  });
+
+  it('should report an error when the package is in use', () => {
+    subscriptionSpy.deletePackageFromApi.and.returnValue(of({ success: false, message: '' } as any));
+    component.deletePackage(component.packages[2]);
+    expect(apiSpy.openSnackBar).toHaveBeenCalledWith('Cannot delete package as it is currently in use.', 'ERROR');
   });
 
   it('should count included modules correctly', () => {

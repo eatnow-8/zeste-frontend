@@ -1,3 +1,4 @@
+import { ApiService } from '../../../common-library/services/api.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommunicationTemplateListComponent } from './communication-template-list.component';
 import { CommunicationTemplateService } from '../communication-template.service';
@@ -24,6 +25,7 @@ describe('CommunicationTemplateListComponent', () => {
       declarations: [CommunicationTemplateListComponent],
       imports: [TranslateModule.forRoot()],
       providers: [
+        { provide: ApiService, useValue: jasmine.createSpyObj('ApiService', ['openSnackBar']) },
         { provide: CommunicationTemplateService, useValue: commServiceSpy },
         { provide: Router, useValue: routerSpy },
         {

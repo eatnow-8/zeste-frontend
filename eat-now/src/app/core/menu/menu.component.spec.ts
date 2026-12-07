@@ -171,11 +171,17 @@ describe('MenuComponent', () => {
     expect(component.allMenuItems[0].mealTypeName).toBe('Unknown');
   }));
 
-  it('should show error snackbar when listMenuItem fails', fakeAsync(() => {
+  it('should clear the list and show the error as empty-state text when listMenuItem fails', fakeAsync(() => {
+    // ApiService already toasts HTTP errors, so the component does not toast again.
     menuItemServiceSpy.listMenuItem.and.returnValue(throwError(() => new Error('API Error')));
+    apiSpy.openSnackBar.calls.reset();
     component.loadMenuItems();
     tick();
-    expect(apiSpy.openSnackBar).toHaveBeenCalledWith('Failed to fetch menu items', 'ERROR');
+    expect(component.allMenuItems).toEqual([]);
+    expect(component.totalItems).toBe(0);
+    expect(component.isLoading).toBeFalse();
+    expect(component.noDataMessage).toBe('API Error');
+    expect(apiSpy.openSnackBar).not.toHaveBeenCalled();
   }));
 
   it('should show error snackbar when loadInitialData fails', fakeAsync(() => {

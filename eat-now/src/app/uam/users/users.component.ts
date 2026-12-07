@@ -248,7 +248,7 @@ export class UsersComponent implements OnInit, OnDestroy {
 
   checkboxLabel(row?: UamUser): string {
     if (!row) {
-      return `${this.isAllSelected() ? 'select' : 'deselect'} all`;
+      return `${this.isAllSelected() ? 'deselect' : 'select'} all`;
     }
     return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.username}`;
   }

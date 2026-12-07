@@ -12,6 +12,7 @@ import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { LoginService } from '../../auth/login.service';
+import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 
 describe('OutletOnboardingComponent (create mode)', () => {
   let component: OutletOnboardingComponent;
@@ -20,7 +21,8 @@ describe('OutletOnboardingComponent (create mode)', () => {
   let hostelServiceSpy: jasmine.SpyObj<HostelService>;
 
   const mockActivatedRoute = {
-    queryParams: of({})
+    queryParams: of({}),
+    snapshot: { queryParams: {} }
   };
 
   beforeEach(async () => {
@@ -38,6 +40,7 @@ describe('OutletOnboardingComponent (create mode)', () => {
       imports: [OutletOnboardingComponent, NoopAnimationsModule],
       providers: [
         { provide: LoginService, useValue: jasmine.createSpyObj('LoginService', { hasAnyRole: false }) },
+        { provide: BreadcrumbService, useValue: jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']) },
         { provide: ClientOnboardingService, useValue: clientOnboardingServiceSpy },
         { provide: HostelService, useValue: hostelServiceSpy },
         { provide: FileService, useValue: fileServiceSpy },
@@ -141,7 +144,17 @@ describe('OutletOnboardingComponent (create mode)', () => {
     expect(component.activeStep).toBe(1);
   });
 
-  it('updateStepStatus() should mark steps correctly', () => {
+  it('updateStepStatus() should mark a previous invalid step as pending', () => {
+    component.activeStep = 2;
+    component.updateStepStatus();
+    // step 1 is not valid yet (empty owner form, email not verified)
+    expect(component.steps[0].status).toBe('pending');
+    expect(component.steps[1].status).toBe('active');
+    expect(component.steps[2].status).toBe('pending');
+  });
+
+  it('updateStepStatus() should mark a previous valid step as completed', () => {
+    spyOn(component, 'isStepValid').and.returnValue(true);
     component.activeStep = 2;
     component.updateStepStatus();
     expect(component.steps[0].status).toBe('completed');
@@ -149,10 +162,13 @@ describe('OutletOnboardingComponent (create mode)', () => {
     expect(component.steps[2].status).toBe('pending');
   });
 
-  it('isStepValid(1) returns true when ownerForm is valid', () => {
+  it('isStepValid(1) requires a valid ownerForm and a verified email', () => {
     component.ownerForm.get('fullName')?.setValue('John Owner');
     component.ownerForm.get('email')?.setValue('john@example.com');
     component.ownerForm.get('phone')?.setValue('9876543210');
+    expect(component.ownerForm.valid).toBeTrue();
+    expect(component.isStepValid(1)).toBeFalse();
+    component.isEmailVerified = true;
     expect(component.isStepValid(1)).toBeTrue();
   });
 
@@ -229,7 +245,8 @@ describe('OutletOnboardingComponent (edit mode)', () => {
   let clientOnboardingServiceSpy: jasmine.SpyObj<ClientOnboardingService>;
 
   const mockActivatedRoute = {
-    queryParams: of({ id: 'onboard-456' })
+    queryParams: of({ id: 'onboard-456' }),
+    snapshot: { queryParams: { id: 'onboard-456' } }
   };
 
   beforeEach(async () => {
@@ -265,6 +282,7 @@ describe('OutletOnboardingComponent (edit mode)', () => {
       imports: [OutletOnboardingComponent, NoopAnimationsModule],
       providers: [
         { provide: LoginService, useValue: jasmine.createSpyObj('LoginService', { hasAnyRole: false }) },
+        { provide: BreadcrumbService, useValue: jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']) },
         { provide: ClientOnboardingService, useValue: clientOnboardingServiceSpy },
         { provide: HostelService, useValue: hostelServiceSpy },
         { provide: FileService, useValue: fileServiceSpy },

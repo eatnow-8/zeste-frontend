@@ -71,7 +71,10 @@ describe('BranchOnboardingComponent', () => {
         { provide: ValidationPatternsService, useValue: validationPatternsMock },
         { provide: ErrorMessagesService, useValue: errorMessagesMock }
       ]
-    }).compileComponents();
+    })
+      // The standalone component imports MatDialogModule, which provides its own MatDialog.
+      .overrideProvider(MatDialog, { useValue: dialogSpy })
+      .compileComponents();
 
     fixture = TestBed.createComponent(BranchOnboardingComponent);
     component = fixture.componentInstance;
@@ -103,7 +106,8 @@ describe('BranchOnboardingComponent', () => {
   it('should redirect to login when clientId is null on init', () => {
     preferenceServiceSpy.getClientId.and.returnValue(null);
     const fixture2 = TestBed.createComponent(BranchOnboardingComponent);
-    fixture2.detectChanges();
+    // Call ngOnInit directly: the forms are never built on this path, so the template is not rendered here.
+    fixture2.componentInstance.ngOnInit();
     expect(snackBarSpy.open).toHaveBeenCalledWith('Session expired. Please login again.', 'Close', { duration: 3000 });
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/auth/login']);
     fixture2.componentInstance.ngOnDestroy();

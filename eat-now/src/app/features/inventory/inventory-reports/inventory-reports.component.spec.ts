@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { InventoryReportsComponent } from './inventory-reports.component';
-import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule, FormBuilder } from '@angular/forms';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MaterialModule } from '../../../material/material.module';
@@ -15,6 +15,7 @@ describe('InventoryReportsComponent', () => {
       imports: [
         HttpClientTestingModule,
         ReactiveFormsModule,
+        FormsModule,
         MatSnackBarModule,
         NoopAnimationsModule,
         MaterialModule
@@ -46,6 +47,9 @@ describe('InventoryReportsComponent', () => {
   }));
 
   it('should load stock report data by default', fakeAsync(() => {
+    // ngOnInit's simulated load ran outside this fakeAsync zone, so trigger it again here.
+    expect(component.selectedReportType).toBe('stock');
+    component.loadReportData();
     tick(501);
     expect(component.stockDataSource.data.length).toBeGreaterThan(0);
     expect(component.summaryData.totalItems).toBe(component.stockDataSource.data.length);

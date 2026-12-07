@@ -367,10 +367,17 @@ describe('RoleDetailsComponent', () => {
       uamServiceSpy.updateRole = jasmine.createSpy().and.returnValue(of({ success: true, message: 'Updated', status: 200, data: mockRole } as any));
       component.onSave();
       const calledWith = (uamServiceSpy.updateRole as jasmine.Spy).calls.mostRecent().args[0];
-      // UAM rejects unknown fields: no id; the original role name is the lookup key.
+      // UAM rejects unknown fields: no id; the role name is the lookup key.
       expect(Object.keys(calledWith).sort()).toEqual(['description', 'privilegeIds', 'roleName']);
-      expect(calledWith.roleName).toBe('ADMIN');
+      expect(calledWith.roleName).toBe('UPDATED_ADMIN');
       expect(calledWith.privilegeIds).toContain('P001');
+    });
+
+    it('should look the role up by its loaded name, not an edited one', () => {
+      component.currentRole = { ...mockRole };
+      uamServiceSpy.updateRole = jasmine.createSpy().and.returnValue(of({ success: true, message: 'Updated', status: 200, data: mockRole } as any));
+      component.onSave();
+      expect((uamServiceSpy.updateRole as jasmine.Spy).calls.mostRecent().args[0].roleName).toBe('ADMIN');
     });
 
     it('should navigate to /uam/roles on successful update', () => {

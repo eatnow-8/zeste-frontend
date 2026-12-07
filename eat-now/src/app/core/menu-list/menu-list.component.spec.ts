@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MenuListComponent } from './menu-list.component';
 import { HostelMenuService } from '../menu/services/hostel-menu.service';
@@ -10,6 +11,7 @@ import { PreferenceService } from '../../common-library/services/preference.serv
 import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
+import { FileService } from '../../shared/services/file.service';
 
 describe('MenuListComponent', () => {
   let component: MenuListComponent;
@@ -58,6 +60,7 @@ describe('MenuListComponent', () => {
     await TestBed.configureTestingModule({
       imports: [MenuListComponent, NoopAnimationsModule],
       providers: [
+        DatePipe, // provided by CoreModule in the app
         { provide: HostelMenuService, useValue: hostelMenuServiceSpy },
         { provide: MenuItemService, useValue: menuItemServiceSpy },
         { provide: MealTypeService, useValue: mealTypeServiceSpy },
@@ -65,6 +68,7 @@ describe('MenuListComponent', () => {
         { provide: ConfirmService, useValue: confirmSpy },
         { provide: BranchService, useValue: branchServiceSpy },
         { provide: PreferenceService, useValue: preferenceServiceSpy },
+        { provide: FileService, useValue: jasmine.createSpyObj('FileService', ['downloadFile']) },
         ChangeDetectorRef
       ],
       schemas: [NO_ERRORS_SCHEMA]

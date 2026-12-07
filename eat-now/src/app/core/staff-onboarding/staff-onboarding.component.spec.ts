@@ -1,3 +1,4 @@
+import { ClientOnboardingService } from '../outlet-onboarding/services/client-onboarding.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { StaffOnboardingComponent } from './staff-onboarding.component';
 import { StaffService } from './services/staff.service';
@@ -42,6 +43,7 @@ describe('StaffOnboardingComponent', () => {
       imports: [StaffOnboardingComponent, NoopAnimationsModule],
       providers: [
         { provide: StaffService, useValue: staffServiceSpy },
+        { provide: ClientOnboardingService, useValue: jasmine.createSpyObj('ClientOnboardingService', ['sendOtp']) },
         { provide: Router, useValue: routerSpy },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: Location, useValue: locationSpy },
@@ -96,9 +98,11 @@ describe('StaffOnboardingComponent', () => {
     expect(component.profilePhotoFile).toBeNull();
   });
 
-  it('should have 6 hostel roles', () => {
-    expect(component.hostelRoles.length).toBe(6);
+  it('should have 8 hostel roles', () => {
+    expect(component.hostelRoles.length).toBe(8);
     expect(component.hostelRoles).toContain('Cook / Chef');
+    expect(component.hostelRoles).toContain('Accountant');
+    expect(component.hostelRoles).toContain('Store keeper');
   });
 
   it('should have 3 employment types', () => {
@@ -170,7 +174,10 @@ describe('StaffOnboardingComponent', () => {
     expect(component.isStepValid(1)).toBeFalse();
   });
 
-  it('isStepValid(3) returns true by default', () => {
+  it('isStepValid(3) requires role and salary (shift defaults to Day Shift)', () => {
+    expect(component.isStepValid(3)).toBeFalse();
+    component.staffForm.get('role')?.setValue('Cook / Chef');
+    component.staffForm.get('basicSalary')?.setValue(15000);
     expect(component.isStepValid(3)).toBeTrue();
   });
 
@@ -213,40 +220,38 @@ describe('StaffOnboardingComponent (edit mode)', () => {
   };
 
   beforeEach(async () => {
-    staffServiceSpy = jasmine.createSpyObj('StaffService', ['searchStaff', 'createStaff', 'updateStaff']);
-    staffServiceSpy.searchStaff.and.returnValue(of({
+    staffServiceSpy = jasmine.createSpyObj('StaffService', ['searchStaff', 'getStaffById', 'createStaff', 'updateStaff']);
+    staffServiceSpy.getStaffById.and.returnValue(of({
       success: true,
       data: {
-        records: [{
-          id: 'staff-123',
-          firstName: 'John',
-          lastName: 'Doe',
-          dateOfBirth: '1990-01-01',
-          gender: 'MALE',
-          aadharNumber: '123456789012',
-          mobileNumber: '9876543210',
-          email: 'john@test.com',
-          emergencyContactName: 'Jane Doe',
-          emergencyContactMobile: '9876543211',
-          role: 'Cook / Chef',
-          shiftType: 'DAY',
-          salary: 15000,
-          currentStreet: '10 Street',
-          currentCity: 'Mumbai',
-          currentPincode: '400001',
-          permanentStreet: '10 Street',
-          permanentCity: 'Mumbai',
-          permanentPincode: '400001'
-        }],
-        totalCount: 1
-      },
+        id: 'staff-123',
+        firstName: 'John',
+        lastName: 'Doe',
+        dateOfBirth: '1990-01-01',
+        gender: 'MALE',
+        aadharNumber: '123456789012',
+        mobileNumber: '9876543210',
+        email: 'john@test.com',
+        emergencyContactName: 'Jane Doe',
+        emergencyContactMobile: '9876543211',
+        role: 'COOK',
+        shiftType: 'DAY',
+        salary: 15000,
+        currentStreet: '10 Street',
+        currentCity: 'Mumbai',
+        currentPincode: '400001',
+        permanentStreet: '10 Street',
+        permanentCity: 'Mumbai',
+        permanentPincode: '400001'
+      } as any,
       message: ''
-    }));
+    } as any));
 
     await TestBed.configureTestingModule({
       imports: [StaffOnboardingComponent, NoopAnimationsModule],
       providers: [
         { provide: StaffService, useValue: staffServiceSpy },
+        { provide: ClientOnboardingService, useValue: jasmine.createSpyObj('ClientOnboardingService', ['sendOtp']) },
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: Location, useValue: jasmine.createSpyObj('Location', ['back']) },
@@ -273,12 +278,15 @@ describe('StaffOnboardingComponent (edit mode)', () => {
     expect(component.staffId).toBe('staff-123');
   });
 
-  it('should call searchStaff on init in edit mode', () => {
-    expect(staffServiceSpy.searchStaff).toHaveBeenCalled();
+  it('should load the staff record by id on init in edit mode', () => {
+    expect(staffServiceSpy.getStaffById).toHaveBeenCalledWith('staff-123');
+    expect(component.isLoading).toBeFalse();
   });
 
-  it('should patch form with staff data', () => {
+  it('should patch form with staff data, mapping backend role and gender codes', () => {
     expect(component.staffForm.get('firstName')?.value).toBe('John');
     expect(component.staffForm.get('lastName')?.value).toBe('Doe');
+    expect(component.staffForm.get('gender')?.value).toBe('Male');
+    expect(component.staffForm.get('role')?.value).toBe('Cook / Chef');
   });
 });

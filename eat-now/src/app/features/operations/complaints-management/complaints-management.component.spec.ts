@@ -1,3 +1,5 @@
+import { NotificationService } from '../../../shared/services/notification.service';
+import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComplaintsManagementComponent } from './complaints-management.component';
 import { ComplaintService } from '../../../shared/services/complaint.service';
@@ -27,6 +29,8 @@ describe('ComplaintsManagementComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ComplaintsManagementComponent],
       providers: [
+        { provide: BreadcrumbService, useValue: jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']) },
+        { provide: NotificationService, useValue: jasmine.createSpyObj('NotificationService', { sendManualNotification: of({}) }) },
         { provide: ComplaintService, useValue: complaintServiceSpy },
         { provide: ApiService, useValue: apiSpy },
         { provide: ConfirmService, useValue: confirmSpy },

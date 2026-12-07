@@ -1,6 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { OperationsModule } from '../operations.module';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
@@ -14,8 +15,8 @@ describe('AnnouncementsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AnnouncementsComponent],
-      imports: [HttpClientTestingModule, NoopAnimationsModule, FormsModule],
+      // Import the declaring feature module so the template gets its real Material/Forms dependencies.
+      imports: [OperationsModule, HttpClientTestingModule, NoopAnimationsModule, TranslateModule.forRoot()],
       providers: [
         provideRouter([]),
         { provide: MatDialogRef, useValue: jasmine.createSpyObj('MatDialogRef', ['close']) },

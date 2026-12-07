@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
 import { CategoryModalComponent } from './category-modal.component';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { EncryptionService } from '../../shared/services/encryption.service';
@@ -122,61 +122,71 @@ describe('CategoryModalComponent', () => {
 
   // ─── createCategory ───────────────────────────────────────────────────────────
 
-  it('should call doPost with correct API path and payload on createCategory()', () => {
+  it('should upload the selected image first and send its stored path on createCategory()', fakeAsync(() => {
+    fileSpy.uploadFiles.and.returnValue(of({ success: true, data: ['uploads/snacks.png'] } as any));
+    const file = new File(['png'], 'snacks.png', { type: 'image/png' });
+    component.uploadFile({ target: { files: [file] } } as unknown as Event);
     component.dataObj = { categoryName: 'Snacks', description: 'Snack items' } as any;
-    component.uploadedImage = 'data:image/png;base64,xyz';
 
     component.createCategory();
+    flushMicrotasks();
 
+    expect(fileSpy.uploadFiles).toHaveBeenCalledWith([file]);
     expect(apiSpy.doPost).toHaveBeenCalledWith(
       jasmine.any(String),
       jasmine.objectContaining({
         requestObject: jasmine.objectContaining({
           categoryName: 'Snacks',
-          image: 'data:image/png;base64,xyz'
+          image: 'uploads/snacks.png'
         })
       })
     );
-  });
+  }));
 
-  it('should close dialog with payload when createCategory API returns success', () => {
+  it('should close dialog with payload when createCategory API returns success', fakeAsync(() => {
     apiSpy.doPost.and.returnValue(of({ success: true, message: 'Created' }));
     component.dataObj = { categoryName: 'Lunch', description: 'Lunch items' } as any;
 
     component.createCategory();
+    flushMicrotasks();
 
     expect(dialogRefSpy.close).toHaveBeenCalledWith(
       jasmine.objectContaining({ categoryName: 'Lunch' })
     );
-  });
+    expect(component.isSaving).toBeFalse();
+  }));
 
-  it('should not close dialog when createCategory API returns success:false', () => {
+  it('should not close dialog when createCategory API returns success:false', fakeAsync(() => {
     apiSpy.doPost.and.returnValue(of({ success: false, message: 'Creation failed' }));
     component.dataObj = { categoryName: 'Test', description: 'Test desc' } as any;
 
     component.createCategory();
+    flushMicrotasks();
 
     expect(dialogRefSpy.close).not.toHaveBeenCalled();
-  });
+  }));
 
-  it('should include empty string for image when uploadedImage is null', () => {
-    component.uploadedImage = null;
+  it('should send an empty image path when no image was selected', fakeAsync(() => {
     component.dataObj = { categoryName: 'Breakfast', description: 'Morning meal' } as any;
 
     component.createCategory();
+    flushMicrotasks();
 
+    expect(fileSpy.uploadFiles).not.toHaveBeenCalled();
     expect(apiSpy.doPost).toHaveBeenCalledWith(
       jasmine.any(String),
       jasmine.objectContaining({
         requestObject: jasmine.objectContaining({ image: '' })
       })
     );
-  });
+  }));
 
   // ─── data with category pre-filled ───────────────────────────────────────────
 
   it('should expose category data when dialog data contains category', () => {
-    TestBed.overrideProvider(MAT_DIALOG_DATA, { useValue: { type: 'Category', category: mockCategoryData } });
+    // MAT_DIALOG_DATA is a shared object reference, so it can be filled in before creating a new instance.
+    const data = TestBed.inject(MAT_DIALOG_DATA) as { type: string; category?: Categories };
+    data.category = mockCategoryData;
     const fixture2 = TestBed.createComponent(CategoryModalComponent);
     fixture2.detectChanges();
     expect(fixture2.componentInstance.data.category).toEqual(mockCategoryData);

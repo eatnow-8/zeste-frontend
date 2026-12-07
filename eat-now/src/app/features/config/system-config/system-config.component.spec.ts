@@ -1,3 +1,4 @@
+import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemConfigComponent } from './system-config.component';
 import { DynamicFieldService } from '../../../shared/services/dynamic-field.service';
@@ -30,6 +31,7 @@ describe('SystemConfigComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SystemConfigComponent],
+      imports: [FormsModule],
       providers: [
         { provide: DynamicFieldService, useValue: fieldServiceSpy },
         { provide: BreadcrumbService, useValue: breadcrumbSpy },

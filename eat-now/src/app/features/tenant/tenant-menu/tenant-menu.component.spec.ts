@@ -14,9 +14,12 @@ describe('TenantMenuComponent', () => {
   let hostelMenuSpy: jasmine.SpyObj<HostelMenuService>;
   let breadcrumbSpy: jasmine.SpyObj<BreadcrumbService>;
 
-  const todayDow = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'][new Date().getDay()];
+  const DAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+  const todayDow = DAYS[new Date().getDay()];
+  const otherDow = DAYS[(new Date().getDay() + 1) % 7];
+  const otherDowNum = (new Date().getDay() + 1) % 7;
   const menuRecords = [
-    { id: 'w1', mealTypeId: 'mt1', menuType: 'WEEKLY', dayOfWeek: 'MONDAY', fromTime: '08:00:00', tillTime: '10:00:00', active: true, itemIds: ['i1'] },
+    { id: 'w1', mealTypeId: 'mt1', menuType: 'WEEKLY', dayOfWeek: otherDow, fromTime: '08:00:00', tillTime: '10:00:00', active: true, itemIds: ['i1'] },
     { id: 'w2', mealTypeId: 'mt2', menuType: 'WEEKLY', dayOfWeek: todayDow, fromTime: '12:00:00', tillTime: '14:00:00', active: true, itemIds: [] },
     { id: 'd1', mealTypeId: 'mt2', menuType: 'DATE', menuDate: new Date().toISOString(), active: false, itemIds: [] }
   ];
@@ -87,12 +90,12 @@ describe('TenantMenuComponent', () => {
   it('should map weekly menus (meal type names, times, items) on init', () => {
     expect(hostelMenuSpy.listMenu).toHaveBeenCalledWith(0, 100);
     expect(component.weeklyMenus.length).toBe(2);
-    const monday = component.weeklyMenus.find(m => m.id === 'w1')!;
-    expect(monday.mealType).toBe('Breakfast');
-    expect(monday.dayOfWeek).toBe(1);
-    expect(monday.serveFrom).toBe('08:00');
-    expect(monday.items.length).toBe(1);
-    expect(monday.items[0].itemName).toBe('Idli');
+    const other = component.weeklyMenus.find(m => m.id === 'w1')!;
+    expect(other.mealType).toBe('Breakfast');
+    expect(other.dayOfWeek).toBe(otherDowNum);
+    expect(other.serveFrom).toBe('08:00');
+    expect(other.items.length).toBe(1);
+    expect(other.items[0].itemName).toBe('Idli');
     expect(component.isLoading).toBeFalse();
   });
 

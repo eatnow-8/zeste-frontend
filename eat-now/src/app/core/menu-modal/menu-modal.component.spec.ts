@@ -64,7 +64,20 @@ describe('MenuModalComponent (create mode)', () => {
     expect(component.itemTypeOptions.map(o => o.value)).toContain('EGG');
   });
 
-  it('should load meal types on init', () => {
-    expect(mealTypeServiceSpy.listMealType).toHaveBeenCalled();
+  it('should load meal types lazily (not on init in create mode)', () => {
+    expect(mealTypeServiceSpy.listMealType).not.toHaveBeenCalled();
+  });
+
+  it('should load meal types when the dropdown is first opened', () => {
+    mealTypeServiceSpy.listMealType.and.returnValue(of({
+      success: true, data: { records: [{ id: 'mt1', name: 'Lunch' }], totalCount: 1 }, message: ''
+    } as any));
+    component.onDropdownOpened(true);
+    expect(mealTypeServiceSpy.listMealType).toHaveBeenCalledWith(0, 100);
+    expect(component.availableMealTypes.length).toBe(1);
+
+    mealTypeServiceSpy.listMealType.calls.reset();
+    component.onDropdownOpened(true);
+    expect(mealTypeServiceSpy.listMealType).not.toHaveBeenCalled();
   });
 });

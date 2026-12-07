@@ -107,13 +107,13 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
+    // Build the forms first: the template binds to them even while we redirect away.
+    this.initForms();
     this.parentClientId = this.preferenceService.getClientId();
     if (!this.parentClientId) {
       this.snackBar.open('Session expired. Please login again.', 'Close', { duration: 3000 });
       this.router.navigate(['/auth/login']);
-      return;
     }
-    this.initForms();
   }
 
   ngOnDestroy(): void {
