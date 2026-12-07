@@ -70,7 +70,7 @@
         </div>
 
         <div class="mess-timeline" *ngIf="!isLoadingMeals && todayMeals.length">
-            <div *ngFor="let meal of todayMeals" class="meal-row">
+            <div *ngFor="let meal of todayMeals; trackBy: trackRow" class="meal-row">
                 <div class="meal-status-dot" [class.serving]="meal.timingStatus === 'serving'" [class.completed]="meal.timingStatus === 'completed'">
                     <i class="bi {{ getMealIcon(meal.mealType) }}"></i>
                 </div>
@@ -102,7 +102,7 @@
         </div>
 
         <div class="updates-list" *ngIf="!isLoadingAnnouncements && announcements.length">
-            <div *ngFor="let a of announcements" class="update-card" (click)="navigateTo('/core/tenant/announcements')">
+            <div *ngFor="let a of announcements; trackBy: trackRow" class="update-card" (click)="navigateTo('/core/tenant/announcements')">
                 <i class="bi {{ getAnnouncementIcon(a.priority) }} update-icon" [class.urgent]="a.priority === 'urgent'"></i>
                 <div class="update-text">
                     <span class="update-title">{{ a.title }}</span>

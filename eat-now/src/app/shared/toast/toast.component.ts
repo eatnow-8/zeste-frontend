@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar';
 import { CommonModule } from '@angular/common';
 
@@ -13,33 +13,21 @@ export interface ToastData {
   standalone: true,
   imports: [CommonModule],
   templateUrl: './toast.component.html',
-  styleUrl: './toast.component.scss'
+  styleUrl: './toast.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ToastComponent implements OnInit, OnDestroy {
-  progress = 100;
-  private intervalId: any;
-
+export class ToastComponent {
   constructor(
     @Inject(MAT_SNACK_BAR_DATA) public data: ToastData,
     public snackBarRef: MatSnackBarRef<ToastComponent>
   ) {}
 
-  ngOnInit(): void {
-    if (this.data.duration > 0) {
-      const steps = this.data.duration / 30;
-      const decrement = 100 / steps;
-      this.intervalId = setInterval(() => {
-        this.progress -= decrement;
-        if (this.progress <= 0) {
-          this.progress = 0;
-          clearInterval(this.intervalId);
-        }
-      }, 30);
-    }
-  }
-
-  ngOnDestroy(): void {
-    if (this.intervalId) clearInterval(this.intervalId);
+  /**
+   * Length of the progress-bar countdown in ms, or null for a sticky toast (bar stays full).
+   * The bar is animated in CSS: a JS interval here re-ran app-wide change detection every 30 ms.
+   */
+  get countdownMs(): number | null {
+    return this.data.duration > 0 ? this.data.duration : null;
   }
 
   /** Returns the human-readable label for the current toast type. */

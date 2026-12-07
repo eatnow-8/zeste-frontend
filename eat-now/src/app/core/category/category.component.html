@@ -91,7 +91,7 @@
                     <i class="bi bi-inbox-fill d-block mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
                     <p class="f-16-m mb-1 text-high-contrast">No categories found.</p>
                 </div>
-                <div *ngFor="let element of dataSource?.data" class="mobile-card">
+                <div *ngFor="let element of dataSource?.data; trackBy: trackRow" class="mobile-card">
                     <div class="mobile-card-header">
                         <div class="flex-grow-1 min-width-0">
                             <p class="f-15-m fw-semibold text-high-contrast mb-1">{{element.categoryName}}</p>

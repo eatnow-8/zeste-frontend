@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ConfirmService } from '../../../shared/services/confirm.service';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 interface NotificationSetting {
   id: string;
   name: string;
@@ -30,6 +31,9 @@ interface AutoPurchaseRule {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventorySettingsComponent implements OnInit {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   
   // General Settings Form
   generalSettingsForm!: FormGroup;

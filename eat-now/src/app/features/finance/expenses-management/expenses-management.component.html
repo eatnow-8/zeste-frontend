@@ -168,7 +168,7 @@
 
     <!-- Mobile: Card View -->
     <div class="mobile-cards" *ngIf="!loading">
-      <div *ngFor="let expense of expenses" class="mobile-card">
+      <div *ngFor="let expense of expenses; trackBy: trackRow" class="mobile-card">
         <div class="mobile-card-header d-flex justify-content-between align-items-start">
           <div class="expense-title f-16-m fw-semibold">{{ expense.narration || '-' }}</div>
           <div class="expense-amount f-14-m fw-semibold">{{ expense.amount | inr }}</div>

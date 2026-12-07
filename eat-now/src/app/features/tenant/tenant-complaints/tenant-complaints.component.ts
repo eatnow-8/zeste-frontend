@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Subject, firstValueFrom } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { NotificationService } from '../../../shared/services/notification.service';
@@ -7,6 +7,7 @@ import { ComplaintService } from '../../../shared/services/complaint.service';
 import { ComplaintTypeService } from '../../../shared/services/complaint-type.service';
 import { Complaint as GlobalComplaint } from '../../../common-library/model';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 interface Complaint extends GlobalComplaint {
     imageFile?: File;
     imagePreview?: string;
@@ -21,9 +22,13 @@ interface Complaint extends GlobalComplaint {
 @Component({
   selector: 'app-tenant-complaints',
   templateUrl: './tenant-complaints.component.html',
-  styleUrls: ['./tenant-complaints.component.scss']
+  styleUrls: ['./tenant-complaints.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TenantComplaintsComponent implements OnInit, OnDestroy {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   @ViewChild('fileInput') fileInput!: ElementRef;
   @ViewChild('cameraPreview') cameraPreview!: ElementRef;
 
@@ -66,7 +71,8 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
     private complaintService: ComplaintService,
     private complaintTypeService: ComplaintTypeService,
     private notificationService: NotificationService,
-    private breadcrumbService: BreadcrumbService
+    private breadcrumbService: BreadcrumbService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -86,6 +92,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       next: (res) => {
         if (res.success) {
           this.complaintTypes = res.data.records || [];
+          this.cdr.markForCheck();
         }
       }
     });
@@ -107,9 +114,11 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
           this.calculateStats();
         }
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -218,11 +227,13 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
             this.showComplaintsList();
           }
           this.isSubmitting = false;
+          this.cdr.markForCheck();
         },
         error: (err) => {
           console.error('Submission error:', err);
           alert('Failed to submit complaint. Please try again.');
           this.isSubmitting = false;
+          this.cdr.markForCheck();
         }
       });
 
@@ -230,6 +241,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       console.error('Error during submission:', error);
       alert('An error occurred. Please check your connection.');
       this.isSubmitting = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -262,6 +274,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       const reader = new FileReader();
       reader.onload = (e: any) => {
         this.newComplaint.imagePreview = e.target.result;
+        this.cdr.markForCheck();
       };
       reader.readAsDataURL(file);
     }
@@ -291,6 +304,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       console.error('Image download error:', err);
     } finally {
       this.isLoading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -316,6 +330,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       console.error('Error checking camera availability:', error);
       this.isCameraAvailable = false;
     }
+    this.cdr.markForCheck();
   }
 
   async openCamera(): Promise<void> {
@@ -331,6 +346,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
 
       this.currentStream = await navigator.mediaDevices.getUserMedia(constraints);
       this.showCameraPreview = true;
+      this.cdr.markForCheck();
 
       setTimeout(() => {
         const videoElement = document.getElementById('cameraPreview') as HTMLVideoElement;
@@ -350,6 +366,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       this.currentStream = null;
     }
     this.showCameraPreview = false;
+    this.cdr.markForCheck();
   }
 
   async switchCamera(): Promise<void> {

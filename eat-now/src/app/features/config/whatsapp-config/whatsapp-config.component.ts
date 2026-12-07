@@ -7,6 +7,7 @@ import { TokenService } from '../../../common-library/services/token.service';
 import { environment } from '../../../../environments/environment';
 import { APIPath } from '../../../common-library/api-enum';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 /** Non-secret UI preferences only; credentials are never written to browser storage. */
 const LOCAL_PREFS_KEY = 'zeste_whatsapp_config';
 
@@ -50,6 +51,9 @@ export interface ApiWhatsappConfigResponse {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class WhatsappConfigComponent implements OnInit {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   whatsappEnabled: boolean = true;
   selectedProvider: string = 'meta';
   showApiKey: boolean = false;

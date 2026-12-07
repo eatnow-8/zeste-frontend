@@ -15,18 +15,13 @@ import { HttpResilienceInterceptor } from './common-library/interceptors/http-re
 import { Router } from '@angular/router';
 import { GlobalErrorHandler } from './core/handlers/global-error.handler';
 
-import { BaseChartDirective } from 'ng2-charts';
-import { Chart, registerables } from 'chart.js';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import * as Sentry from '@sentry/angular';
+import { environment } from '../environments/environment';
 
 // i18n
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { provideTranslateHttpLoader, TranslateHttpLoader } from '@ngx-translate/http-loader';
-import { SystemConfigComponent } from './features/config/system-config/system-config.component';
-import { ProductConfigComponent } from './features/config/product-config/product-config.component';
-import { PaymentConfigComponent } from './features/config/payment-config/payment-config.component';
-import { WhatsappConfigComponent } from './features/config/whatsapp-config/whatsapp-config.component';
 import { SearchFilterDialogComponent } from './shared/search-filter-dialog/search-filter-dialog.component';
 import { PlanStatusBannerComponent } from './features/finance/plan-status-banner/plan-status-banner.component';
 
@@ -40,16 +35,10 @@ import { notificationReducer } from './store/notification/notification.reducer';
 import { AuthEffects } from './store/auth/auth.effects';
 import { NotificationEffects } from './store/notification/notification.effects';
 
-Chart.register(...registerables);
-
 @NgModule({
   declarations: [
     AppComponent,
-    HomeComponent,
-    SystemConfigComponent,
-    ProductConfigComponent,
-    PaymentConfigComponent,
-    WhatsappConfigComponent
+    HomeComponent
   ],
   imports: [
     BrowserModule,
@@ -61,7 +50,6 @@ Chart.register(...registerables);
     PlanStatusBannerComponent,
     FormsModule,
     ReactiveFormsModule,
-    BaseChartDirective,
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,
@@ -80,13 +68,11 @@ Chart.register(...registerables);
       notifications: notificationReducer
     }),
     EffectsModule.forRoot([AuthEffects, NotificationEffects]),
-    StoreDevtoolsModule.instrument({
-      maxAge: 25,
-      logOnly: !isDevMode(),
-      autoPause: true,
-      trace: false,
-      traceLimit: 75
-    })
+    // Devtools only in non-production builds: keeps the instrumentation out of the prod bundle
+    // and stops state (tokens, PII) being exposed to the Redux DevTools extension.
+    environment.production
+      ? []
+      : StoreDevtoolsModule.instrument({ maxAge: 25, autoPause: true, trace: false, traceLimit: 75 })
   ],
   providers: [
     provideClientHydration(),

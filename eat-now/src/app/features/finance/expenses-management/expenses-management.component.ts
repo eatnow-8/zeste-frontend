@@ -8,6 +8,7 @@ import { FinancialTransactionService } from '../../../shared/services/financial-
 import { FinancialTransaction, TransactionCategory, TransactionSearchRequest } from '../financial-transaction.model';
 import { ApiService } from '../../../common-library/services/api.service';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 @Component({
   selector: 'app-expenses-management',
   templateUrl: './expenses-management.component.html',
@@ -15,6 +16,9 @@ import { ApiService } from '../../../common-library/services/api.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ExpensesManagementComponent implements OnInit, OnDestroy {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   public selectedCategoryFilter: TransactionCategory | 'All' = 'All';
   public searchText: string = '';
 

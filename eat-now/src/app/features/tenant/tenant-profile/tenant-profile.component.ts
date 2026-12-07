@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
@@ -9,6 +9,7 @@ import { BranchService } from '../../../common-library/services/branch.service';
 
 @Component({
   selector: 'app-tenant-profile',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tenant-profile.component.html',
   styleUrls: ['./tenant-profile.component.scss']
 })

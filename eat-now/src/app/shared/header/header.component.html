@@ -63,7 +63,7 @@
 
 
 
-    <div class="notification-item" *ngFor="let notif of notifications" [class.unread]="!notif.isRead"
+    <div class="notification-item" *ngFor="let notif of notifications; trackBy: trackByNotification" [class.unread]="!notif.isRead"
       (click)="onNotificationClick(notif)">
       <div class="notif-header-row">
         <div class="notif-icon" [ngClass]="getNotificationClass(notif.type)">

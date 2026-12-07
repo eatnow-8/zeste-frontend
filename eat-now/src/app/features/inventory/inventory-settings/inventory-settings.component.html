@@ -344,7 +344,7 @@
                 </div>
 
                 <div class="rules-list" *ngIf="autoPurchaseRules.length > 0; else noRules">
-                  <div class="rule-card" *ngFor="let rule of autoPurchaseRules" [class.inactive]="!rule.isActive">
+                  <div class="rule-card" *ngFor="let rule of autoPurchaseRules; trackBy: trackRow" [class.inactive]="!rule.isActive">
                     <div class="rule-status">
                       <span class="status-badge" [class.active]="rule.isActive">
                         {{ rule.isActive ? 'Active' : 'Inactive' }}
@@ -582,7 +582,7 @@
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Default Supplier</mat-label>
             <mat-select formControlName="supplierId">
-              <mat-option *ngFor="let supplier of suppliers" [value]="supplier.id">
+              <mat-option *ngFor="let supplier of suppliers; trackBy: trackRow" [value]="supplier.id">
                 {{ supplier.name }}
               </mat-option>
             </mat-select>

@@ -10,6 +10,7 @@ import {
   staffPoTargets
 } from '../inventory-purchase-orders/inventory-purchase-orders.component';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 interface DropdownOption { id: string; label: string; }
 
 @Component({
@@ -19,6 +20,9 @@ interface DropdownOption { id: string; label: string; }
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryPurchaseOrdersModalComponent implements OnInit {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   mode: 'create' | 'update' | 'partial';
   isSaving = false;
   isLoadingDropdowns = false;

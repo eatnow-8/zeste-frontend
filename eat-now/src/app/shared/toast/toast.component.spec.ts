@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick, discardPeriodicTasks } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToastComponent, ToastData } from './toast.component';
 import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar';
 
@@ -34,9 +34,9 @@ describe('ToastComponent', () => {
 
   // ── Initial state ─────────────────────────────────────────────────────────
 
-  it('should start with progress at 100', () => {
+  it('should have no countdown for a sticky toast (duration 0)', () => {
     createComponent({ message: 'Test', type: 'SUCCESS', duration: 0 });
-    expect(component.progress).toBe(100);
+    expect(component.countdownMs).toBeNull();
   });
 
   it('should expose injected data via data property', () => {
@@ -132,58 +132,22 @@ describe('ToastComponent', () => {
     expect(snackBarRefSpy.dismiss).toHaveBeenCalledTimes(2);
   });
 
-  // ── Progress timer ────────────────────────────────────────────────────────
+  // ── Progress bar (CSS animation) ───────────────────────────────────────────
 
-  it('should not start timer when duration is 0', fakeAsync(() => {
+  function progressBar(): HTMLElement {
+    return fixture.nativeElement.querySelector('.toast-progress');
+  }
+
+  it('should not animate the progress bar when duration is 0', () => {
     createComponent({ message: 'Test', type: 'INFO', duration: 0 });
-    tick(500);
-    expect(component.progress).toBe(100); // no change
-    discardPeriodicTasks();
-  }));
+    expect(progressBar().classList).not.toContain('counting');
+    expect(progressBar().style.animationDuration).toBe('');
+  });
 
-  it('should decrement progress over time when duration > 0', fakeAsync(() => {
-    createComponent({ message: 'Test', type: 'SUCCESS', duration: 300 });
-    tick(150);
-    expect(component.progress).toBeLessThan(100);
-    expect(component.progress).toBeGreaterThan(0);
-    discardPeriodicTasks();
-  }));
-
-  it('should reach 0 progress after full duration elapses', fakeAsync(() => {
-    createComponent({ message: 'Test', type: 'SUCCESS', duration: 300 });
-    tick(300);
-    expect(component.progress).toBe(0);
-    discardPeriodicTasks();
-  }));
-
-  it('should not go below 0 after timer finishes', fakeAsync(() => {
-    createComponent({ message: 'Test', type: 'SUCCESS', duration: 300 });
-    tick(600); // much longer than duration
-    expect(component.progress).toBeGreaterThanOrEqual(0);
-    discardPeriodicTasks();
-  }));
-
-  it('should decrement progress in steps of 30ms intervals', fakeAsync(() => {
-    createComponent({ message: 'Test', type: 'SUCCESS', duration: 300 });
-    // After 60ms = 2 ticks of 30ms, progress should have decremented twice
-    tick(60);
-    const expectedDecrement = 2 * (100 / (300 / 30));
-    expect(component.progress).toBeCloseTo(100 - expectedDecrement, 0);
-    discardPeriodicTasks();
-  }));
-
-  // ── ngOnDestroy ────────────────────────────────────────────────────────────
-
-  it('should clear the interval on ngOnDestroy()', fakeAsync(() => {
+  it('should animate the progress bar over the toast duration', () => {
     createComponent({ message: 'Test', type: 'SUCCESS', duration: 3000 });
-    expect(() => {
-      component.ngOnDestroy();
-    }).not.toThrow();
-    discardPeriodicTasks();
-  }));
-
-  it('should not throw on ngOnDestroy() when no interval was started (duration = 0)', () => {
-    createComponent({ message: 'Test', type: 'INFO', duration: 0 });
-    expect(() => component.ngOnDestroy()).not.toThrow();
+    expect(component.countdownMs).toBe(3000);
+    expect(progressBar().classList).toContain('counting');
+    expect(progressBar().style.animationDuration).toBe('3000ms');
   });
 });

@@ -12,7 +12,7 @@ import { SharedModule } from '../shared/shared.module';
 import { MaterialModule } from '../material/material.module';
 
 // ng2-charts - Import BaseChartDirective for this module
-import { BaseChartDirective } from 'ng2-charts';
+import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 // All your component imports...
 
@@ -52,7 +52,9 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
     NgxMaterialTimepickerModule
   ],
   providers: [
-    DatePipe
+    DatePipe,
+    // Chart.js is registered here (not in AppModule) so it ships only with the lazy chunk that draws charts.
+    provideCharts(withDefaultRegisterables())
   ]
 })
 export class CoreModule { }

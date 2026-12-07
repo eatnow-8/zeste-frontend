@@ -203,7 +203,7 @@
 
             <!-- Mobile Cards View -->
             <div class="mobile-cards px-2 py-2">
-                <div *ngFor="let template of pagedTemplates" class="mobile-card" (click)="onEditTemplate(template)">
+                <div *ngFor="let template of pagedTemplates; trackBy: trackRow" class="mobile-card" (click)="onEditTemplate(template)">
                     <div class="mobile-card-header">
                         <div class="flex-grow-1 min-width-0">
                             <div class="f-14-b text-primary text-truncate">{{ template.templateCode }}</div>

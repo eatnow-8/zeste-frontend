@@ -283,7 +283,7 @@
 
                                 <!-- Grid of Room Types -->
                                 <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
-                                    <div *ngFor="let element of pagedData" class="col">
+                                    <div *ngFor="let element of pagedData; trackBy: trackRow" class="col">
                                         <div class="room-type-grid-card h-100 d-flex flex-column"
                                             [class.active]="selectedRoomTypeId === element.id"
                                             (click)="selectRoomTypeCard(element.id)">
@@ -449,7 +449,7 @@
 
                         <!-- Mobile Cards View -->
                         <div class="mobile-cards px-2 py-2">
-                            <div *ngFor="let element of pagedData" class="mobile-card">
+                            <div *ngFor="let element of pagedData; trackBy: trackRow" class="mobile-card">
                                 <div class="mobile-card-header">
                                     <div class="d-flex align-items-center gap-2 flex-grow-1 min-width-0">
                                         <!-- Bed icon for beds-management -->
@@ -564,7 +564,7 @@
 
                             <!-- Grid of Rooms -->
                             <div *ngIf="currentFloorLayout" class="row row-cols-2 row-cols-sm-4 row-cols-md-6 row-cols-lg-8 g-2">
-                                <div *ngFor="let room of currentFloorLayout.rooms" class="col">
+                                <div *ngFor="let room of currentFloorLayout.rooms; trackBy: trackRow" class="col">
                                     <div class="room-layout-card d-flex align-items-center gap-2"
                                         [ngClass]="'type-' + room.roomType">
                                         <mat-icon class="bed-icon-main">bed</mat-icon>
@@ -919,7 +919,7 @@
                                 <p class="f-14-m mb-2 text-dark">Floor <span class="text-danger">*</span></p>
                                 <mat-form-field appearance="outline" class="w-100 mb-3">
                                     <mat-select formControlName="floor" placeholder="Select floor" required>
-                                        <mat-option *ngFor="let f of floorsList"
+                                        <mat-option *ngFor="let f of floorsList; trackBy: trackRow"
                                             [value]="f.id">{{f.floorName}}</mat-option>
                                     </mat-select>
                                 </mat-form-field>
@@ -929,7 +929,7 @@
                                     <mat-select formControlName="type"
                                         (selectionChange)="onRoomTypeChange($event.value)" placeholder="Select type"
                                         required>
-                                        <mat-option *ngFor="let t of roomTypesList" [value]="t.id">
+                                        <mat-option *ngFor="let t of roomTypesList; trackBy: trackRow" [value]="t.id">
                                             {{t.roomTypeName}} ({{t.noOfBeds}} Beds)
                                         </mat-option>
                                     </mat-select>

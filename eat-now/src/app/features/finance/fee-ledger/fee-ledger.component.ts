@@ -11,6 +11,7 @@ import { MatTableDataSource } from '@angular/material/table';
 import { MatDialog } from '@angular/material/dialog';
 import { FeePaymentDialogComponent, PaymentDialogResult } from './fee-payment-dialog/fee-payment-dialog.component';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 @Component({
     selector: 'app-fee-ledger',
     templateUrl: './fee-ledger.component.html',
@@ -18,6 +19,9 @@ import { FeePaymentDialogComponent, PaymentDialogResult } from './fee-payment-di
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FeeLedgerComponent implements OnInit, AfterViewInit {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
 
     ledgers: TenantFeeLedger[] = [];
     dataSource: MatTableDataSource<TenantFeeLedger> = new MatTableDataSource<TenantFeeLedger>([]);

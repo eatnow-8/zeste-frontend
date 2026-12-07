@@ -230,7 +230,7 @@
 
         <!-- Mobile Cards View for Packages -->
         <div *ngIf="activeTab === 'packages'" class="mobile-cards px-3 py-2">
-            <div *ngFor="let pkg of filteredPackages" class="mobile-card mb-3">
+            <div *ngFor="let pkg of filteredPackages; trackBy: trackRow" class="mobile-card mb-3">
                 <div class="mobile-card-header d-flex justify-content-between align-items-center">
                     <div class="f-16-b text-high-contrast">{{ pkg.name }}</div>
                     <span class="status-pill sm" [class.status-active]="pkg.isActive"
@@ -285,7 +285,7 @@
                         </tr>
                     </thead>
                     <tbody class="f-13-r">
-                        <tr *ngFor="let sub of paginatedSubscriptions">
+                        <tr *ngFor="let sub of paginatedSubscriptions; trackBy: trackRow">
                             <td><span class="badge bg-light text-dark border fw-bold px-2 py-1">{{ sub.clientId }}</span></td>
                             <td class="fw-semibold text-primary">{{ sub.packageId }}</td>
                             <td><span class="badge bg-info text-dark">{{ sub.billingCycle || 'DEFAULT' }}</span></td>

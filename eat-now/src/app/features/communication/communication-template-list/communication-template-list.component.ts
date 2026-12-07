@@ -6,6 +6,7 @@ import { CommunicationTemplateService, templateChannel } from '../communication-
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../../common-library/services/api.service';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 interface CommunicationType {
     id: string;
     label: string;
@@ -22,6 +23,9 @@ interface CommunicationType {
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
 
     communicationTypes: CommunicationType[] = [
         {

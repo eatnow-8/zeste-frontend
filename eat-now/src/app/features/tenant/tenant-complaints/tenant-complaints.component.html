@@ -35,7 +35,7 @@
 
             <!-- List -->
             <div class="complaints-list-mobile">
-                <div *ngFor="let complaint of filteredComplaints" class="complaint-card-mobile"
+                <div *ngFor="let complaint of filteredComplaints; trackBy: trackRow" class="complaint-card-mobile"
                     (click)="viewComplaintDetail(complaint)">
                     <div class="top-row">
                         <span class="category"><i class="bi" [ngClass]="getCategoryIcon(complaint.complaintTypeName || 'Others')"></i> {{

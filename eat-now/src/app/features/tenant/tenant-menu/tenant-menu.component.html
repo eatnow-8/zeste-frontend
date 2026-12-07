@@ -71,7 +71,7 @@
                     <i class="bi" [class]="day.expanded ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
                 </div>
                 <div class="day-content" *ngIf="day.expanded">
-                    <div *ngFor="let menu of getMenusForDay(day.value)" class="mini-menu-row">
+                    <div *ngFor="let menu of getMenusForDay(day.value); trackBy: trackRow" class="mini-menu-row">
                         <span class="meal">{{ menu.mealType }}</span>
                         <div class="items">
                             <span *ngFor="let item of menu.items; let last = last">{{ item.itemName }}<span

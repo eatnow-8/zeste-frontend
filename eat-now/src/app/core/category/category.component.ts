@@ -15,6 +15,7 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
+import { trackRow } from '../../common-library/utils/track-by';
 @Component({
   selector: 'app-category',
   templateUrl: './category.component.html',
@@ -31,6 +32,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   ]
 })
 export class CategoryComponent {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   breadCrumb = new Array<OPSMenu>();
   displayedColumns: string[] = ['id', 'categoryName', 'description', 'status', 'actions'];
   pageNumber = 0;

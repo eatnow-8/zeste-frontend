@@ -57,7 +57,7 @@
 
         <!-- List -->
         <div class="announcements-list-mobile" *ngIf="!isLoading && filteredAnnouncements.length > 0">
-            <div *ngFor="let announcement of filteredAnnouncements" class="announcement-card-mobile"
+            <div *ngFor="let announcement of filteredAnnouncements; trackBy: trackRow" class="announcement-card-mobile"
                 [class.unread]="!announcement.isRead"
                 (click)="viewAnnouncement(announcement)">
 

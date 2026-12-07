@@ -77,7 +77,7 @@
                         <mat-select [(ngModel)]="tenant.roomId" name="roomId" required
                             (selectionChange)="onRoomChange($event.value)" placeholder="Select Room"
                             [disabled]="!tenant.roomTypeId">
-                            <mat-option *ngFor="let room of rooms" [value]="room.id">
+                            <mat-option *ngFor="let room of rooms; trackBy: trackRow" [value]="room.id">
                                 {{ room.roomNumber }}
                             </mat-option>
                             <mat-option *ngIf="rooms.length === 0 && tenant.roomTypeId" disabled>No rooms
@@ -93,7 +93,7 @@
                         <mat-select [(ngModel)]="tenant.bedId" name="bedId" required
                             (selectionChange)="onBedChange($event.value)" placeholder="Select Bed"
                             [disabled]="!tenant.roomId">
-                            <mat-option *ngFor="let bed of filteredBeds" [value]="bed.id">
+                            <mat-option *ngFor="let bed of filteredBeds; trackBy: trackRow" [value]="bed.id">
                                 Bed {{ bed.bedNumber }}
                             </mat-option>
                             <mat-option *ngIf="filteredBeds.length === 0 && tenant.roomId" disabled>No beds

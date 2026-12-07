@@ -1,8 +1,9 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { AnnouncementsService } from '../../../shared/services/announcements.service';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 interface Announcement {
   id: string;
   title: string;
@@ -18,10 +19,14 @@ interface Announcement {
 
 @Component({
   selector: 'app-tenant-announcements',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tenant-announcements.component.html',
   styleUrls: ['./tenant-announcements.component.scss']
 })
 export class TenantAnnouncementsComponent implements OnInit, OnDestroy {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   private destroy$ = new Subject<void>();
 
   announcements: Announcement[] = [];

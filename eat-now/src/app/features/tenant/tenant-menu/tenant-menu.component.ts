@@ -9,6 +9,7 @@ import { FileService } from '../../../shared/services/file.service';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ChangeDetectorRef } from '@angular/core';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 interface MenuItem {
   id: string;
   itemName: string;
@@ -39,6 +40,9 @@ interface Menu {
   styleUrls: ['./tenant-menu.component.scss']
 })
 export class TenantMenuComponent implements OnInit, OnDestroy {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   private destroy$ = new Subject<void>();
 
   // View modes

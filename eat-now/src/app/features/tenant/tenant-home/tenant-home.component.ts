@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, takeUntil, firstValueFrom } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
@@ -10,6 +10,7 @@ import { MealTypeService } from '../../../core/menu/services/meal-type.service';
 import { LoginService } from '../../../auth/login.service';
 import { BranchService } from '../../../common-library/services/branch.service';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 interface TodayMeal {
   mealType: string;
   serveFrom?: string;
@@ -27,10 +28,14 @@ interface HomeAnnouncement {
 
 @Component({
   selector: 'app-tenant-home',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tenant-home.component.html',
   styleUrls: ['./tenant-home.component.scss']
 })
 export class TenantHomeComponent implements OnInit, OnDestroy {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   private destroy$ = new Subject<void>();
 
   userName = 'there';

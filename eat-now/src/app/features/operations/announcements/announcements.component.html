@@ -263,7 +263,7 @@
           <mat-label class="quick-label">Select Rooms <span class="required-mark">*</span></mat-label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-select [(ngModel)]="quickSelectedRooms" name="quickSelectedRooms" multiple placeholder="Select rooms">
-              <mat-option *ngFor="let room of availableRooms" [value]="room.id">Room {{ room.roomNumber }} · {{ room.floorName }}</mat-option>
+              <mat-option *ngFor="let room of availableRooms; trackBy: trackRow" [value]="room.id">Room {{ room.roomNumber }} · {{ room.floorName }}</mat-option>
             </mat-select>
           </mat-form-field>
         </div>
@@ -273,7 +273,7 @@
           <mat-label class="quick-label">Select Floors <span class="required-mark">*</span></mat-label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-select [(ngModel)]="quickSelectedFloors" name="quickSelectedFloors" multiple placeholder="Select floors">
-              <mat-option *ngFor="let floor of availableFloors" [value]="floor.id">{{ floor.floorName }}</mat-option>
+              <mat-option *ngFor="let floor of availableFloors; trackBy: trackRow" [value]="floor.id">{{ floor.floorName }}</mat-option>
             </mat-select>
           </mat-form-field>
         </div>
@@ -303,7 +303,7 @@
         <!-- Schedule fields (shown when Schedule for later is toggled) -->
         <div class="quick-schedule-section" *ngIf="showScheduleFields">
 
-          <ng-container *ngFor="let schedule of schedules; let i = index; let last = last">
+          <ng-container *ngFor="let schedule of schedules; let i = index; let last = last; trackBy: trackRow">
             <div class="schedule-entry">
               <div class="schedule-entry-header">
                 <span class="schedule-entry-label">Schedule {{ i + 1 }}</span>

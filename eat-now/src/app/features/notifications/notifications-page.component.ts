@@ -1,16 +1,21 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { takeUntil } from 'rxjs/operators';
 import { NotificationService } from '../../shared/services/notification.service';
 import { Notification } from '../../shared/models/notification.model';
 
+import { trackRow } from '../../common-library/utils/track-by';
 @Component({
   selector: 'app-notifications-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './notifications-page.component.html',
   styleUrls: ['./notifications-page.component.scss']
 })
 export class NotificationsPageComponent implements OnInit, OnDestroy {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   allNotifications: Notification[] = [];
   filteredNotifications: Notification[] = [];
   activeTab: 'all' | 'unread' = 'all';

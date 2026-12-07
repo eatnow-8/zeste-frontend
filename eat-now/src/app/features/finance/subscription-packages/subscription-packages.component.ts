@@ -17,6 +17,7 @@ import {
   ApiAllSubscriptionItem
 } from '../services/subscription.service';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 export type PlanType = 'paid' | 'free';
 
 export interface PackageModule {
@@ -71,6 +72,9 @@ export interface SubscriptionPackage {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   activeTab: 'packages' | 'all-subscriptions' = 'packages';
   searchTerm = '';
   pageIndex = 0;

@@ -23,6 +23,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 @Component({
   selector: 'app-tenant-management-modal',
   templateUrl: './tenant-management-modal.component.html',
@@ -47,6 +48,9 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
   ]
 })
 export class TenantManagementModalComponent implements OnInit {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   tenant: any = {
     fullName: '',
     email: '',

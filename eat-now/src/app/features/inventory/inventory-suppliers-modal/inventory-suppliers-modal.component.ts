@@ -6,6 +6,7 @@ import { ErrorMessagesService } from '../../../common-library/services/error-mes
 import { ApiService } from '../../../common-library/services/api.service';
 import { InventoryManagementService } from '../services/inventory-management.service';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 @Component({
   selector: 'app-inventory-suppliers-modal',
   templateUrl: './inventory-suppliers-modal.component.html',
@@ -13,6 +14,9 @@ import { InventoryManagementService } from '../services/inventory-management.ser
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventorySuppliersModalComponent implements OnInit {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
 
   vendor: any = {
     vendorName: '',

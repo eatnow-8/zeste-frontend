@@ -7,7 +7,8 @@ import {
   Output,
   EventEmitter,
   HostListener,
-  ChangeDetectorRef
+  ChangeDetectorRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, EMPTY } from 'rxjs';
@@ -29,7 +30,10 @@ import { NavigationEnd } from '@angular/router';
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss']
+  styleUrls: ['./header.component.scss'],
+  // Rendered on every page: OnPush keeps it out of app-wide change detection. All async state
+  // changes below already call markForCheck(); template and host-listener events mark it automatically.
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() sidebarCollapsed = false;
@@ -315,6 +319,10 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onNotificationIconClick(): void {
     this.notificationService.loadUnreadNotifications();
+  }
+
+  trackByNotification(index: number, n: AppNotification): string | number {
+    return n.id ?? index;
   }
 
   viewAllNotifications(): void {

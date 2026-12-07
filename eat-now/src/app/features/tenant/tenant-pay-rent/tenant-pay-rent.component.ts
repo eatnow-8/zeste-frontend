@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { LedgerService } from '../../../shared/services/ledger.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
@@ -10,7 +10,8 @@ import { firstValueFrom } from 'rxjs';
 @Component({
   selector: 'app-tenant-pay-rent',
   templateUrl: './tenant-pay-rent.component.html',
-  styleUrls: ['./tenant-pay-rent.component.scss']
+  styleUrls: ['./tenant-pay-rent.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TenantPayRentComponent implements OnInit {
 
@@ -37,7 +38,8 @@ export class TenantPayRentComponent implements OnInit {
     private paymentService: PaymentService,
     private snackBar: MatSnackBar,
     private breadcrumbService: BreadcrumbService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) { }
 
   goBack(): void {
@@ -71,10 +73,12 @@ export class TenantPayRentComponent implements OnInit {
         this.currentLedger = open.length ? open[0] : null;
         this.payableAmount = this.currentLedger ? this.currentLedger.dueAmount : 0;
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         // ApiService already shows the backend message.
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -90,6 +94,7 @@ export class TenantPayRentComponent implements OnInit {
     }
 
     this.isProcessing = true;
+    this.cdr.markForCheck();
     const amount = this.payableAmount;
 
     try {
@@ -116,7 +121,9 @@ export class TenantPayRentComponent implements OnInit {
         console.error('Payment error:', error);
       }
     } finally {
+      // Razorpay's callbacks can resolve outside Angular's zone: always flag the view.
       this.isProcessing = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -138,6 +145,7 @@ export class TenantPayRentComponent implements OnInit {
         if (this.paymentSuccess && this.lastTxnId) {
           this.loadReceiptNumber(this.lastTxnId);
         }
+        this.cdr.markForCheck();
         this.loadCurrentLedger();
       }
     } catch (err) {
@@ -151,6 +159,7 @@ export class TenantPayRentComponent implements OnInit {
       next: (res) => {
         if (res?.success && this.lastTxnId === txnId) {
           this.lastReceiptNumber = res.data?.receiptNumber ?? null;
+          this.cdr.markForCheck();
         }
       },
       error: () => { /* receipt number is optional in the dialog */ }

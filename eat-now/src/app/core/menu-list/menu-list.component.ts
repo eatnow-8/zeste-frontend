@@ -54,6 +54,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatCardModule } from '@angular/material/card';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 
+import { trackRow } from '../../common-library/utils/track-by';
 @Component({
   selector: 'app-menu-list',
   templateUrl: './menu-list.component.html',
@@ -80,6 +81,9 @@ import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
   ]
 })
 export class MenuListComponent implements OnInit {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   @Input() isEmbedded = false;
   @Output() back = new EventEmitter<void>();
 

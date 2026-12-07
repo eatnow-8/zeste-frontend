@@ -101,7 +101,7 @@ $app-theme-light: mat.define-light-theme((
         warn:    $app-warn,
     ),
     typography: $app-typography,
-    density: 0,
+    density: -3,
 ));
 
 $app-theme-dark: mat.define-dark-theme((
@@ -115,14 +115,15 @@ $app-theme-dark: mat.define-dark-theme((
 ));
 
 :root {
+    // Density -3 is set in the theme itself, so it is emitted once (not 0 and then -3 again).
     @include mat.all-component-themes($app-theme-light);
-    @include mat.all-component-densities(-3);
     @include mat.button-density(-1);
     @include mat.form-field-density(-3);
 }
 
 [data-theme='dark'] {
-    @include mat.all-component-themes($app-theme-dark);
+    // Colors only: typography and density are identical to light and already emitted on :root.
+    @include mat.all-component-colors($app-theme-dark);
 
     .login-heading {
         color: var(--login-header-text) !important;

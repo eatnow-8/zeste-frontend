@@ -102,8 +102,25 @@
   bottom: 0;
   left: 0;
   height: 3px;
+  width: 100%;
   border-radius: 0 2px 0 0;
-  transition: width 30ms linear;
+  transform-origin: left center;
+
+  // Duration is bound from the component; transform runs on the compositor (no layout per frame).
+  &.counting {
+    animation-name: toast-countdown;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+}
+
+@keyframes toast-countdown {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-progress.counting { animation: none; }
 }
 
 .toast-success      .toast-progress { background: var(--status-success-color);  }

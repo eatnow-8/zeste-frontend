@@ -6,6 +6,7 @@ import { InventoryStock } from '../inventory-stocks/inventory-stocks.component';
 import { newIdempotencyKey } from '../services/idempotency';
 import { StockMovementRequest } from '../services/inventory.models';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 interface DropdownOption { id: string; label: string; }
 
 @Component({
@@ -15,6 +16,9 @@ interface DropdownOption { id: string; label: string; }
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryStocksModalComponent implements OnInit {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   isEditMode: boolean;
   isSaving = false;
   isLoadingDropdowns = false;

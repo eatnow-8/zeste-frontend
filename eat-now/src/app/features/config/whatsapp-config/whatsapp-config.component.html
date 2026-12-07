@@ -125,7 +125,7 @@
         </div>
 
         <div class="p-3 rules-list">
-          <div *ngFor="let rule of notificationRules" class="rule-card mb-3">
+          <div *ngFor="let rule of notificationRules; trackBy: trackRow" class="rule-card mb-3">
             <div class="d-flex align-items-start justify-content-between gap-2">
               <div class="d-flex align-items-start gap-3">
                 <span class="rule-icon-box" [class.enabled]="rule.enabled">

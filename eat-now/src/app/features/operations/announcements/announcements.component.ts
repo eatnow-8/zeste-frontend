@@ -36,6 +36,7 @@ import {
   FilterField
 } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 /** Custom labels: "Rows per page" + "Showing 1 to 5 of 7 entries" */
 export class AnnouncementPaginatorIntl extends MatPaginatorIntl {
   override itemsPerPageLabel = 'Rows per page:';
@@ -80,6 +81,9 @@ interface QuickChannels {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AnnouncementsComponent implements OnInit, AfterViewInit {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
   announcements: Announcement[] = [];
 
   isLoading: boolean = false;

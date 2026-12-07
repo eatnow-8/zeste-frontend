@@ -203,7 +203,7 @@
           <label class="field-label required">Item</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-select [ngModel]="itemForm.selectedItemId" (ngModelChange)="onItemSelected($event)" name="selectedItemId" placeholder="Select item">
-              <mat-option *ngFor="let item of items" [value]="item.id">{{ item.label }}</mat-option>
+              <mat-option *ngFor="let item of items; trackBy: trackRow" [value]="item.id">{{ item.label }}</mat-option>
             </mat-select>
           </mat-form-field>
         </div>
@@ -264,7 +264,7 @@
 
       <!-- Added Items List -->
       <div *ngIf="movementItems.length > 0" class="movement-items-list mb-3">
-        <div *ngFor="let mi of movementItems; let i = index"
+        <div *ngFor="let mi of movementItems; let i = index; trackBy: trackRow"
           class="movement-item-row d-flex justify-content-between align-items-center">
           <div class="f-14-r">
             <strong>{{ getItemLabel(mi.itemId) }}</strong>

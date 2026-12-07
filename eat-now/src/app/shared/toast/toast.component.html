@@ -17,6 +17,6 @@
   </button>
 
   <!-- Progress bar -->
-  <div class="toast-progress" [style.width.%]="progress"></div>
+  <div class="toast-progress" [class.counting]="countdownMs !== null" [style.animation-duration.ms]="countdownMs"></div>
 
 </div>

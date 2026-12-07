@@ -17,6 +17,7 @@ import {
     FilterField
 } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 
+import { trackRow } from '../../../common-library/utils/track-by';
 interface ConfigItem { id: string; name: string; description?: string; extra?: any; [key: string]: any; }
 
 @Component({
@@ -26,6 +27,9 @@ interface ConfigItem { id: string; name: string; description?: string; extra?: a
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProductConfigComponent implements OnInit {
+  /** Reuse row DOM across reloads (see common-library/utils/track-by). */
+  readonly trackRow = trackRow;
+
     @ViewChild('menuItemImageInput') menuItemImageInput!: ElementRef<HTMLInputElement>;
     @ViewChild('mealConfigTemplate') mealConfigTemplate!: any;
     mealConfigDialogRef: any = null;

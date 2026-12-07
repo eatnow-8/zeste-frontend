@@ -4,10 +4,6 @@ import { authGuard } from './auth/auth.guard';
 import { roleGuard } from './auth/role.guard';
 import { IdlePreloadingStrategy } from './common-library/services/idle-preloading.strategy';
 import { HomeComponent } from './home/home.component';
-import { SystemConfigComponent } from './features/config/system-config/system-config.component';
-import { ProductConfigComponent } from './features/config/product-config/product-config.component';
-import { PaymentConfigComponent } from './features/config/payment-config/payment-config.component';
-import { WhatsappConfigComponent } from './features/config/whatsapp-config/whatsapp-config.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', loadChildren: () => import('./auth/auth.module').then(m => m.AuthModule), data: { breadcrumb: false } },
@@ -38,13 +34,7 @@ const routes: Routes = [
     path: 'features/config',
     canActivate: [authGuard],
     canActivateChild: [roleGuard],
-    children: [
-      { path: 'system-config', component: SystemConfigComponent, data: { roles: ['CEO'], permissions: ['SETTINGS'], breadcrumb: 'System' } },
-      { path: 'product-config', component: ProductConfigComponent, data: { roles: ['CEO'], permissions: ['PROPERTY', 'COMPLAINTS'], breadcrumb: 'Product' } },
-      { path: 'payment-config', component: PaymentConfigComponent, data: { roles: ['CEO'], permissions: ['SETTINGS'], breadcrumb: 'Payments' } },
-      { path: 'whatsapp-config', component: WhatsappConfigComponent, data: { roles: ['CEO'], permissions: ['SETTINGS'], breadcrumb: 'WhatsApp' } },
-      { path: '', redirectTo: 'product-config', pathMatch: 'full' }
-    ]
+    loadChildren: () => import('./features/config/config.module').then(m => m.ConfigModule)
   },
   {
     path: 'communication',

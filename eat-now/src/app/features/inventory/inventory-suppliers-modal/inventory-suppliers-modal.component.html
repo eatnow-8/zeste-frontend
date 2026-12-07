@@ -152,7 +152,7 @@
                 <label class="field-label required">Available Item</label>
                 <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
                   <mat-select [(ngModel)]="mapping.itemId" name="itemId_{{idx}}" required placeholder="Select Item">
-                    <mat-option *ngFor="let item of items" [value]="item.id">
+                    <mat-option *ngFor="let item of items; trackBy: trackRow" [value]="item.id">
                       {{ item.label }}
                     </mat-option>
                   </mat-select>

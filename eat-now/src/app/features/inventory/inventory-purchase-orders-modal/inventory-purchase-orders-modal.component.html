@@ -29,7 +29,7 @@
             <label class="field-label">Item</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
               <mat-select [(ngModel)]="createForm.selectedItemId" placeholder="Select item">
-                <mat-option *ngFor="let item of items" [value]="item.id">{{ item.label }}</mat-option>
+                <mat-option *ngFor="let item of items; trackBy: trackRow" [value]="item.id">{{ item.label }}</mat-option>
               </mat-select>
             </mat-form-field>
           </div>

@@ -16,7 +16,7 @@ import { MatOptionModule } from '@angular/material/core';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { MatSortModule } from '@angular/material/sort';
-import { BaseChartDirective } from 'ng2-charts';
+import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 // Components
 import { InventoryDashboardComponent } from './inventory-dashboard/inventory-dashboard.component';
@@ -95,6 +95,7 @@ import { VendorPartialOrdersComponent } from './vendor-partial-orders/vendor-par
         MatSortModule,
         BaseChartDirective,
         ScrollingModule
-    ]
+    ],
+    providers: [provideCharts(withDefaultRegisterables())]
 })
 export class InventoryModule { }

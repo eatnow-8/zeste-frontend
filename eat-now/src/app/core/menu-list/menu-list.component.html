@@ -274,7 +274,7 @@
             <mat-divider></mat-divider>
 
             <div class="menu-grid" *ngIf="filteredItems.length; else noItems">
-                <div *ngFor="let item of filteredItems; let i = index" 
+                <div *ngFor="let item of filteredItems; let i = index; trackBy: trackRow" 
                      class="menu-card" 
                      [class.selected-card]="isSelected(item)"
                      [ngClass]="'color-' + (i % 5)"
@@ -320,7 +320,7 @@
                     </div>
                 </div>
 
-                <div class="menu-summary" *ngFor="let m of menusForSelectedDate"
+                <div class="menu-summary" *ngFor="let m of menusForSelectedDate; trackBy: trackRow"
                     [class.editing-highlight]="editingMenuId === m.id">
                     <div class="summary-header">
                         <div class="summary-info">
@@ -347,7 +347,7 @@
                     <div class="items-list">
                         <div class="items-header">Items ({{ getMenuItemsCount(m.id) }})</div>
                         <div class="item-row" [class.item-completed]="it.status === 'COMPLETED'"
-                            *ngFor="let it of getMenuItems(m.id)">
+                            *ngFor="let it of getMenuItems(m.id); trackBy: trackRow">
                             <div class="item-name">
                                 <span class="item-type-dot" [ngClass]="typeClass(it.menuItem.itemType)"></span>
                                 {{ it.menuItem.itemName }}
@@ -383,7 +383,7 @@
                     </button>
                 </div>
 
-                <div class="menu-summary" *ngFor="let m of menusForSelectedDay"
+                <div class="menu-summary" *ngFor="let m of menusForSelectedDay; trackBy: trackRow"
                     [class.editing-highlight]="editingMenuId === m.id">
                     <div class="summary-header">
                         <div class="summary-info">
@@ -409,7 +409,7 @@
                     <div class="items-list">
                         <div class="items-header">Included Items</div>
                         <div class="item-row" [class.item-completed]="it.status === 'COMPLETED'"
-                            *ngFor="let it of getMenuItems(m.id)">
+                            *ngFor="let it of getMenuItems(m.id); trackBy: trackRow">
                             <div class="item-name">
                                 <span class="item-type-dot" [ngClass]="typeClass(it.menuItem.itemType)"></span>
                                 {{ it.menuItem.itemName }}
