@@ -1623,9 +1623,10 @@
 }
 
 .hs-label {
-    font-size: 12px;
+    // Same as .field-label in hostel onboarding.
+    font-size: 14px;
     font-weight: 500;
-    color: var(--text-secondary);
+    color: var(--text-color);
 }
 
 // ── Material field overrides for hostel basics panel ──────────────────────
@@ -1824,10 +1825,12 @@
             margin-bottom: 1.25rem !important;
         }
 
+        // Field labels: same as .field-label in hostel onboarding (14px, weight 500).
         p.f-14-m {
             margin-bottom: 0.5rem !important;
             color: var(--text-color) !important;
-            font-weight: 600;
+            font-size: 14px !important;
+            font-weight: 500 !important;
         }
 
         .text-dark {

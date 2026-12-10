@@ -453,6 +453,30 @@
         .content-area {
             border-radius: 12px;
             padding: 16px;
+            margin-left: 0 !important;
+
+            // The header bleeds to the card edge: match the 16px mobile padding (desktop uses 40px).
+            .section-header {
+                margin: -16px -16px 16px -16px;
+                padding: 16px 16px 12px 16px;
+            }
+
+            .section-footer {
+                margin: 20px -16px -16px -16px;
+                padding: 12px 16px 16px 16px;
+                flex-wrap: wrap;
+            }
+
+            // One field per row on phones.
+            .section-body form.row {
+                column-gap: 0 !important;
+                row-gap: 16px !important;
+
+                .col-md-6 {
+                    width: 100% !important;
+                    max-width: none !important;
+                }
+            }
         }
 
         .section-header {

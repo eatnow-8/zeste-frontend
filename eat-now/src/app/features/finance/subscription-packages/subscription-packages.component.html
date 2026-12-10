@@ -93,11 +93,11 @@
     <!-- Combined Card: Search & Table Section -->
     <section class="case-card">
         <!-- Tabs for Packages vs All Subscriptions (Platform Admin) -->
-        <div class="d-flex align-items-center gap-2 mb-3 border-bottom pb-2 px-3 pt-3">
-            <button type="button" class="btn btn-sm" [class.btn-primary]="activeTab === 'packages'" [class.btn-light]="activeTab !== 'packages'" (click)="activeTab = 'packages'">
+        <div class="d-flex align-items-center gap-2 mb-3 border-bottom pb-2 px-3 pt-3 flex-nowrap overflow-auto">
+            <button type="button" class="btn btn-sm flex-shrink-0 text-nowrap" [class.btn-primary]="activeTab === 'packages'" [class.btn-light]="activeTab !== 'packages'" (click)="activeTab = 'packages'">
                 <i class="bi bi-box-seam me-1"></i> Packages Catalog
             </button>
-            <button type="button" class="btn btn-sm" [class.btn-primary]="activeTab === 'all-subscriptions'" [class.btn-light]="activeTab !== 'all-subscriptions'" (click)="activeTab = 'all-subscriptions'">
+            <button type="button" class="btn btn-sm flex-shrink-0 text-nowrap" [class.btn-primary]="activeTab === 'all-subscriptions'" [class.btn-light]="activeTab !== 'all-subscriptions'" (click)="activeTab = 'all-subscriptions'">
                 <i class="bi bi-card-checklist me-1"></i> All Client Subscriptions
                 <span class="badge bg-dark ms-1" *ngIf="allSubscriptions.length > 0">{{ allSubscriptions.length }}</span>
             </button>

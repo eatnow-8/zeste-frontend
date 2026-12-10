@@ -458,6 +458,77 @@
   }
 }
 
+/* Phones: heading actions must never overflow or overlap the title.
+   - One action  → compact icon square beside the title; any label text is hidden.
+   - Two or more → a full-width row under the title, labels kept, buttons share the width. */
+@media (max-width: 576px) {
+  .heading-card .mat-mdc-card-content {
+    flex-wrap: wrap !important;
+  }
+
+  .heading-card .heading-actions {
+    min-width: 0;
+    max-width: 100%;
+
+    /* Single icon button: hide whatever label markup the page uses (span or bare text). */
+    &:not(:has(> :nth-child(2))) > button:has(> i, > mat-icon, > .mat-icon) {
+      font-size: 0 !important;
+      width: 38px !important;
+      min-width: 38px !important;
+      padding: 0 !important;
+
+      > span:not(.spinner-border):not(.mat-icon):not(.mdc-button__label):not(.mat-mdc-button-touch-target) { display: none !important; }
+      i, mat-icon, .mat-icon { font-size: 18px !important; margin: 0 !important; }
+    }
+
+    &:has(> :nth-child(2)) {
+      flex: 1 1 100% !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+
+      > button, > a, > .btn {
+        flex: 1 1 calc(50% - 4px) !important;
+        width: auto !important;
+        min-width: 0 !important;
+        height: 38px !important;
+        padding: 0 10px !important;
+        font-size: 13px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+
+        .btn-text-primary, .btn-text { display: inline !important; }
+        .btn-text-primary, .btn-text, > span:not(.spinner-border), .mdc-button__label {
+          font-size: 13px !important;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .spinner-border { display: inline-block !important; }
+        i, mat-icon, .mat-icon { font-size: 16px !important; margin: 0 !important; flex-shrink: 0; }
+      }
+    }
+  }
+}
+
+/* Horizontally scrollable tab / chip strips never widen their card. */
+.status-tabs,
+.config-tabs-wrapper,
+.navigation-card {
+  max-width: 100%;
+}
+
+/* Shared table wrapper: let flex/grid children shrink instead of pushing the page wider. */
+app-en-common-table {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* ---------------------------------------------------------------
   GLOBAL EMPTY STATE: NO RECORDS FOUND
   Ensures consistent visibility and styling for all tables/lists
@@ -1258,4 +1329,53 @@ mat-label, .field-label {
 .mat-mdc-progress-spinner:not(.spinner-white) {
   --mdc-circular-progress-active-indicator-color: var(--brand-primary);
   --mat-progress-spinner-active-indicator-color: var(--brand-primary);
+}
+
+/* ---------------------------------------------------------------
+   ONBOARDING / SETUP WIZARDS (.ob-*) on phones
+   Used by hostel, branch and staff onboarding and system config.
+   --------------------------------------------------------------- */
+@media (max-width: 576px) {
+  .ob-topbar {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+
+    .ob-topbar-left { flex: 1 1 auto; min-width: 0; }
+    .ob-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Actions move to their own full-width row. */
+    .ob-topbar-right {
+      flex: 1 1 100% !important;
+      display: flex !important;
+      gap: 8px !important;
+
+      > button { flex: 1 1 0; min-width: 0; white-space: nowrap; justify-content: center; }
+    }
+  }
+
+  .ob-body { align-items: stretch !important; }
+  .ob-sidebar, .ob-content { width: 100% !important; max-width: 100% !important; min-width: 0 !important; }
+
+  /* All steps on one row: compact number + short label. */
+  .ob-steps {
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+
+    .ob-step {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      padding: 8px 4px !important;
+      gap: 4px !important;
+    }
+
+    .ob-step-name {
+      display: block;
+      max-width: 100%;
+      font-size: 10.5px !important;
+      line-height: 1.25;
+      white-space: normal;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+  }
 }

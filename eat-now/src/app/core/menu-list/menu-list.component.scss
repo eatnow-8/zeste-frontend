@@ -1406,4 +1406,21 @@
     }
   }
 }
-
+
+/* Phones: the week selector spans the row; each button keeps its label on one line. */
+@media (max-width: 576px) {
+  .planner-controls-row {
+    .week-selector-group {
+      width: 100%;
+
+      .btn-week-nav {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 6px 4px !important;
+        font-size: 13px;
+        white-space: nowrap;
+        margin: 0 2px !important;
+      }
+    }
+  }
+}

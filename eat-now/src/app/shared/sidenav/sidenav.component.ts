@@ -72,7 +72,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.BRANCHES', route: '/core/branches-management', icon: 'diagram-3', roles: ['SUPER_ADMIN'], permissions: ['BRANCHES'], requiresBranches: true },
         { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll', icon: 'people', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['STAFF'] },
         { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'person-vcard', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
-        { title: 'NAV.ANNOUNCEMENTS', route: '/core/operations/announcements', icon: 'megaphone-fill', iconFlipX: true, roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['ANNOUNCEMENTS'] },
+        { title: 'NAV.ANNOUNCEMENTS', route: '/core/operations/announcements', icon: 'megaphone', iconFlipX: true, roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['ANNOUNCEMENTS'] },
         { title: 'NAV.COMPLAINTS', route: '/core/operations/complaints', icon: 'chat-left', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['COMPLAINTS'] },
         { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'egg', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['FOOD'] },
         { title: 'NAV.REPORTS', route: '/core/reports', icon: 'file-earmark-bar-graph', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['REPORTS'] }
@@ -115,7 +115,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
           ]
         },
         { title: 'NAV.STOCK_MOVEMENT', route: '/core/inventory/movements', icon: 'arrow-left-right', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'], permissions: ['INVENTORY'] },
-        { title: 'NAV.STOCK_BATCHES', route: '/core/inventory/batches', icon: 'stack', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'], permissions: ['INVENTORY'] },
+        { title: 'NAV.STOCK_BATCHES', route: '/core/inventory/batches', icon: 'layers', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'], permissions: ['INVENTORY'] },
         { title: 'NAV.ROOM_ASSETS', route: '/core/inventory/room-assets', icon: 'qr-code', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'], permissions: ['INVENTORY'] },
         { title: 'NAV.REPORTS', route: '/core/inventory/reports', icon: 'bar-chart-line', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'], permissions: ['INVENTORY'] }
       ]
@@ -123,7 +123,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
     {
       title: 'COMMUNICATION',
       items: [
-        { title: 'NAV.COMMUNICATION', route: '/communication/templates', icon: 'chat-left-dots-fill', roles: ['ADMIN', 'CEO'], permissions: ['SETTINGS'] },
+        { title: 'NAV.COMMUNICATION', route: '/communication/templates', icon: 'chat-left-dots', roles: ['ADMIN', 'CEO'], permissions: ['SETTINGS'] },
         { title: 'NAV.WEBHOOKS', route: '/communication/webhooks', icon: 'plug', roles: ['ADMIN', 'CEO'], permissions: ['SETTINGS'] },
         { title: 'NAV.DELIVERY_LOG', route: '/communication/deliveries', icon: 'send-check', roles: ['ADMIN', 'CEO'], permissions: ['SETTINGS'] }
       ]
@@ -138,7 +138,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
     {
       title: 'TENANT',
       items: [
-        { title: 'NAV.ANNOUNCEMENTS', route: '/core/tenant/announcements', icon: 'megaphone-fill', iconFlipX: true, roles: ['TENANT'] },
+        { title: 'NAV.ANNOUNCEMENTS', route: '/core/tenant/announcements', icon: 'megaphone', iconFlipX: true, roles: ['TENANT'] },
         { title: 'NAV.COMPLAINTS', route: '/core/tenant/complaints', icon: 'chat-left', roles: ['TENANT'] },
         { title: 'NAV.PAY_RENT', route: '/core/tenant/pay-rent', icon: 'wallet2', roles: ['TENANT'] },
         { title: 'NAV.MENU', route: '/core/tenant/menu', icon: 'egg-fried', roles: ['TENANT'] }

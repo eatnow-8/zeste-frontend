@@ -16,7 +16,7 @@
     align-items: center;
     gap: 8px;
 
-    i { font-size: 1.4rem; color: var(--primary-color, #3f51b5); }
+    i { font-size: 1.4rem; color: var(--brand-primary); }
 
     h1 {
       font-size: 1.4rem;
@@ -57,16 +57,16 @@
     transition: all 0.2s;
 
     &.active {
-      background: var(--primary-color, #3f51b5);
-      border-color: var(--primary-color, #3f51b5);
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
       color: #fff;
 
       .tab-count { background: rgba(255,255,255,0.25); color: #fff; }
     }
 
     &:hover:not(.active) {
-      border-color: var(--primary-color, #3f51b5);
-      color: var(--primary-color, #3f51b5);
+      border-color: var(--brand-primary);
+      color: var(--brand-primary);
     }
 
     .tab-count {
@@ -118,7 +118,7 @@
 
   &.unread {
     background: var(--unread-bg, #f0f4ff);
-    border-left: 3px solid var(--primary-color, #3f51b5);
+    border-left: 3px solid var(--brand-primary);
 
     .notif-title { font-weight: 700; }
   }
@@ -159,7 +159,7 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--primary-color, #3f51b5);
+      background: var(--brand-primary);
       display: inline-block;
       flex-shrink: 0;
     }

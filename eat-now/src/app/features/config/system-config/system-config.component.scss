@@ -717,6 +717,12 @@
     }
 
     .mat-mdc-select-trigger { padding-left: 14px !important; }
+
+    // A prefix icon already provides the left inset: no extra padding before the text.
+    &.mat-mdc-form-field-has-icon-prefix {
+      .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-text-field__input,
+      .mat-mdc-select-trigger { padding-left: 0 !important; }
+    }
   }
 }
 
