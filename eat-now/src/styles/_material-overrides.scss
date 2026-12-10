@@ -339,6 +339,18 @@
   &.mat-compact-select--wide {
     min-width: 150px;
   }
+
+  // Same height as the toolbar search box (.search-input-wrapper, 44px) when they sit in one row.
+  &.mat-compact-select--search-height {
+    --mat-form-field-container-height: 44px;
+    --mat-form-field-container-vertical-padding: 12px;
+
+    .mat-mdc-form-field-infix {
+      min-height: 44px;
+      padding-top: 12px !important;
+      padding-bottom: 12px !important;
+    }
+  }
 }
 
 .mat-compact-select-panel .mat-mdc-option {

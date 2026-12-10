@@ -36,6 +36,7 @@
           <div class="report-filter-group">
             <label class="report-field-label">From date</label>
             <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+              <mat-icon matPrefix>calendar_today</mat-icon>
               <input matInput [matDatepicker]="fromPicker" [(ngModel)]="fromDate" [max]="toDate || undefined" placeholder="Select date">
               <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
               <mat-datepicker #fromPicker></mat-datepicker>
@@ -45,6 +46,7 @@
           <div class="report-filter-group">
             <label class="report-field-label">To date</label>
             <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+              <mat-icon matPrefix>calendar_today</mat-icon>
               <input matInput [matDatepicker]="toPicker" [(ngModel)]="toDate" [min]="fromDate || undefined" placeholder="Select date">
               <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>
               <mat-datepicker #toPicker></mat-datepicker>
@@ -56,6 +58,7 @@
           <div class="report-filter-group">
             <label class="report-field-label">From date (optional)</label>
             <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+              <mat-icon matPrefix>calendar_today</mat-icon>
               <input matInput [matDatepicker]="fromOptPicker" [(ngModel)]="fromDate" [max]="toDate || undefined" placeholder="Select date">
               <mat-datepicker-toggle matIconSuffix [for]="fromOptPicker"></mat-datepicker-toggle>
               <mat-datepicker #fromOptPicker></mat-datepicker>
@@ -65,6 +68,7 @@
           <div class="report-filter-group">
             <label class="report-field-label">To date (optional)</label>
             <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+              <mat-icon matPrefix>calendar_today</mat-icon>
               <input matInput [matDatepicker]="toOptPicker" [(ngModel)]="toDate" [min]="fromDate || undefined" placeholder="Select date">
               <mat-datepicker-toggle matIconSuffix [for]="toOptPicker"></mat-datepicker-toggle>
               <mat-datepicker #toOptPicker></mat-datepicker>
@@ -77,6 +81,7 @@
           <div class="report-filter-group">
             <label class="report-field-label">As of date (optional)</label>
             <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+              <mat-icon matPrefix>calendar_today</mat-icon>
               <input matInput [matDatepicker]="asOfPicker" [(ngModel)]="asOfDate" placeholder="Select date">
               <mat-datepicker-toggle matIconSuffix [for]="asOfPicker"></mat-datepicker-toggle>
               <mat-datepicker #asOfPicker></mat-datepicker>

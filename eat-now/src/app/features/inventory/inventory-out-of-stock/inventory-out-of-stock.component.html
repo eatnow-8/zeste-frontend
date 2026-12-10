@@ -144,6 +144,7 @@
                       </div>
                       <mat-form-field *ngIf="!a._isLoadingVendors && a._vendorOptions?.length"
                         appearance="outline" subscriptSizing="dynamic" class="oos-mat-select">
+                        <mat-icon matPrefix>local_shipping</mat-icon>
                         <mat-select placeholder="Select"
                           [ngModel]="a._selectedVendorId"
                           (ngModelChange)="a._selectedVendorId = $event; cdr.markForCheck()">
@@ -269,6 +270,7 @@
               <div class="mb-2">
                 <label class="field-label f-13-r">Map Vendor</label>
                 <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+                  <mat-icon matPrefix>local_shipping</mat-icon>
                   <mat-select placeholder="Select"
                     [ngModel]="a._selectedVendorId"
                     (ngModelChange)="a._selectedVendorId = $event; cdr.markForCheck()">

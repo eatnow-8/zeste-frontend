@@ -60,14 +60,14 @@
                                 <div class="col-md-6 field-item">
                                     <label class="form-label f-14-b">Full Name</label>
                                     <mat-form-field appearance="outline" class="w-100">
-                                        <i class="bi bi-person" matPrefix></i>
+                                        <mat-icon matPrefix>person</mat-icon>
                                         <input matInput formControlName="name" placeholder="Enter full name">
                                     </mat-form-field>
                                 </div>
                                 <div class="col-md-6 field-item">
                                     <label class="form-label f-14-b">Email Address</label>
                                     <mat-form-field appearance="outline" class="w-100">
-                                        <i class="bi bi-envelope" matPrefix></i>
+                                        <mat-icon matPrefix>mail</mat-icon>
                                         <input matInput formControlName="email" placeholder="Enter email address" [appMaskInput]="'email'">
                                     </mat-form-field>
                                 </div>
@@ -81,7 +81,7 @@
                                 <div class="col-md-6 field-item">
                                     <label class="form-label f-14-b">Role</label>
                                     <mat-form-field appearance="outline" class="w-100">
-                                        <i class="bi bi-shield-check" matPrefix></i>
+                                        <mat-icon matPrefix>verified_user</mat-icon>
                                         <input matInput formControlName="role" placeholder="Role" readonly>
                                     </mat-form-field>
                                 </div>
@@ -109,7 +109,7 @@
                                 <div class="field-item max-w-400">
                                     <label class="form-label f-14-b">Current Password</label>
                                     <mat-form-field appearance="outline" class="w-100">
-                                        <i class="bi bi-key" matPrefix></i>
+                                        <mat-icon matPrefix>lock</mat-icon>
                                         <input matInput [type]="hideCurrent ? 'password' : 'text'"
                                             formControlName="currentPassword" placeholder="Enter current password">
                                         <button mat-icon-button matSuffix (click)="togglePassword('current')"
@@ -121,7 +121,7 @@
                                 <div class="field-item max-w-400">
                                     <label class="form-label f-14-b">New Password</label>
                                     <mat-form-field appearance="outline" class="w-100">
-                                        <i class="bi bi-key" matPrefix></i>
+                                        <mat-icon matPrefix>lock</mat-icon>
                                         <input matInput [type]="hideNew ? 'password' : 'text'"
                                             formControlName="newPassword" placeholder="Enter new password">
                                         <button mat-icon-button matSuffix (click)="togglePassword('new')" type="button">
@@ -134,7 +134,7 @@
                                 <div class="field-item max-w-400">
                                     <label class="form-label f-14-b">Confirm New Password</label>
                                     <mat-form-field appearance="outline" class="w-100">
-                                        <i class="bi bi-key" matPrefix></i>
+                                        <mat-icon matPrefix>lock</mat-icon>
                                         <input matInput [type]="hideConfirm ? 'password' : 'text'"
                                             formControlName="confirmPassword" placeholder="Confirm new password">
                                         <button mat-icon-button matSuffix (click)="togglePassword('confirm')"

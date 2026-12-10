@@ -9,7 +9,9 @@ import { catchError, switchMap, tap } from 'rxjs/operators';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { ApiService } from '../../../common-library/services/api.service';
 import { WebhookService } from '../services/webhook.service';
-import { CommPage, WEBHOOK_DELIVERY_STATUSES, WebhookDelivery, WebhookEndpoint } from '../services/webhook.models';
+import {
+    CommPage, WEBHOOK_DELIVERY_STATUSES, WEBHOOK_DONE_STATUSES, WEBHOOK_FAILED_STATUSES, WebhookDelivery, WebhookEndpoint
+} from '../services/webhook.models';
 
 export interface WebhookDeliveriesSheetData {
     webhook: WebhookEndpoint;
@@ -108,8 +110,14 @@ export class WebhookDeliveriesSheetComponent implements OnInit {
         this.expandedId = this.expandedId === d.id ? null : d.id;
     }
 
+    isDone(d: WebhookDelivery): boolean {
+        return WEBHOOK_DONE_STATUSES.includes((d.status || '').toUpperCase());
+    }
+
+    /** Retry is offered only for deliveries that failed (not while pending, not once delivered). */
     canRedeliver(d: WebhookDelivery): boolean {
-        return d.status !== 'PENDING' && d.status !== 'DELIVERED';
+        const s = (d.status || '').toUpperCase();
+        return s !== 'PENDING' && !WEBHOOK_DONE_STATUSES.includes(s);
     }
 
     redeliver(d: WebhookDelivery): void {
@@ -133,13 +141,11 @@ export class WebhookDeliveriesSheetComponent implements OnInit {
     }
 
     statusClass(status: string): string {
-        switch (status) {
-            case 'DELIVERED': return 'status-success';
-            case 'PENDING': return 'status-pending';
-            case 'FAILED':
-            case 'DEAD': return 'status-failed';
-            default: return 'status-inactive';
-        }
+        const s = (status || '').toUpperCase();
+        if (WEBHOOK_DONE_STATUSES.includes(s)) return 'status-success';
+        if (s === 'PENDING') return 'status-pending';
+        if (WEBHOOK_FAILED_STATUSES.includes(s)) return 'status-failed';
+        return 'status-inactive';
     }
 
     responseClass(code: number | null | undefined): string {

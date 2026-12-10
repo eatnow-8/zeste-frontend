@@ -17,6 +17,7 @@
         <div class="col-12">
           <mat-label class="required">Description</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
+            <mat-icon matPrefix>notes</mat-icon>
             <textarea matInput rows="2" [(ngModel)]="expense.narration" name="narration" #narration="ngModel"
               required minlength="3" maxlength="500" placeholder="e.g. Electricity bill for March"></textarea>
             <mat-error *ngIf="narration.errors?.['required']">Description is required</mat-error>
@@ -28,6 +29,7 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Category</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
+            <mat-icon matPrefix>category</mat-icon>
             <mat-select [(ngModel)]="expense.category" name="category" #category="ngModel" placeholder="Select" required>
               <mat-option *ngFor="let cat of categories" [value]="cat">
                 {{ categoryLabels[cat] || cat }}
@@ -41,6 +43,7 @@
         <div class="col-12 col-md-6">
           <mat-label>Custom Category</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
+            <mat-icon matPrefix>category</mat-icon>
             <input matInput [(ngModel)]="expense.customCategory" name="customCategory"
               maxlength="100" placeholder="e.g. Pest control" />
           </mat-form-field>
@@ -62,6 +65,7 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Date</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
+            <mat-icon matPrefix>calendar_today</mat-icon>
             <input matInput [matDatepicker]="datePicker" [(ngModel)]="expense.date" name="date"
               [required]="!isEditMode" [disabled]="isEditMode" />
             <mat-datepicker-toggle matIconSuffix [for]="datePicker"></mat-datepicker-toggle>
@@ -73,6 +77,7 @@
         <div class="col-12 col-md-6">
           <mat-label class="required">Payment Method</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
+            <mat-icon matPrefix>payments</mat-icon>
             <mat-select [(ngModel)]="expense.paymentMode" name="paymentMode"
               #paymentMode="ngModel" placeholder="Select" required>
               <mat-option *ngFor="let pm of paymentMethods" [value]="pm">
@@ -87,6 +92,7 @@
         <div class="col-12 col-md-6">
           <mat-label>Party Type</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
+            <mat-icon matPrefix>person</mat-icon>
             <mat-select [(ngModel)]="expense.partyType" name="partyType" placeholder="Select" [disabled]="isEditMode">
               <mat-option value="">None</mat-option>
               <mat-option *ngFor="let pt of partyTypes" [value]="pt">
@@ -100,6 +106,7 @@
         <div class="col-12 col-md-6">
           <mat-label>Vendor / Party Name</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
+            <mat-icon matPrefix>person</mat-icon>
             <input matInput [(ngModel)]="expense.partyName" name="partyName"
               maxlength="100" placeholder="e.g. State Electricity Board" [disabled]="isEditMode" />
           </mat-form-field>
@@ -109,6 +116,7 @@
         <div class="col-12 col-md-6">
           <mat-label>Reference Number</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
+            <mat-icon matPrefix>tag</mat-icon>
             <input matInput [(ngModel)]="expense.referenceId" name="referenceId"
               maxlength="100" placeholder="e.g. INV-2024-001" [disabled]="isEditMode" />
           </mat-form-field>

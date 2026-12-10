@@ -32,6 +32,8 @@ export interface WebhookCreateRequest {
     name: string;
     url: string;
     events: string[];
+    /** Platform (CEO) only: the hostel the endpoint belongs to. Hostel users never send it. */
+    clientId?: string;
     active?: boolean;
     description?: string;
 }
@@ -57,6 +59,11 @@ export interface WebhookWithSecret {
 
 /** Statuses of one webhook delivery attempt chain. */
 export const WEBHOOK_DELIVERY_STATUSES = ['PENDING', 'DELIVERED', 'FAILED', 'DEAD'] as const;
+
+/** Status values that mean the receiver accepted the event (the v2 spec also uses SENT). */
+export const WEBHOOK_DONE_STATUSES = ['DELIVERED', 'SENT', 'SUCCESS'];
+/** Status values that mean delivery gave up or failed. */
+export const WEBHOOK_FAILED_STATUSES = ['FAILED', 'DEAD'];
 
 /** One outbound webhook delivery (POST /communication/webhooks/deliveries, /redeliver). */
 export interface WebhookDelivery {

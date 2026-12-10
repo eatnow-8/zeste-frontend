@@ -50,6 +50,7 @@
               <div class="form-item flex-2">
                 <label class="field-label">Application Name <span class="required">*</span></label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>apps</mat-icon>
                   <input matInput [(ngModel)]="identitySettings.appName" name="appName"
                     #appName="ngModel" required minlength="3" maxlength="50" placeholder="e.g. oneHostel">
                   <mat-error *ngIf="appName.errors?.['required']">App name is required</mat-error>
@@ -59,6 +60,7 @@
               <div class="form-item flex-1">
                 <label class="field-label">Version</label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>tag</mat-icon>
                   <input matInput [(ngModel)]="identitySettings.version" readonly>
                 </mat-form-field>
               </div>
@@ -67,12 +69,14 @@
               <div class="form-item flex-1">
                 <label class="field-label">Company Name</label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>apartment</mat-icon>
                   <input matInput [(ngModel)]="identitySettings.companyName">
                 </mat-form-field>
               </div>
               <div class="form-item flex-1">
                 <label class="field-label">Support Email</label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>mail</mat-icon>
                   <input matInput [(ngModel)]="identitySettings.supportEmail" name="supportEmail"
                     #supportEmail="ngModel" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$" type="email">
                   <mat-error *ngIf="supportEmail.errors?.['pattern']">Invalid email format</mat-error>
@@ -82,6 +86,7 @@
             <div class="form-item">
               <label class="field-label">About / Platform Description</label>
               <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>notes</mat-icon>
                 <textarea matInput rows="3" [(ngModel)]="identitySettings.aboutUs" name="aboutUs"
                   #aboutUs="ngModel" maxlength="500" placeholder="Company mission..."></textarea>
                 <mat-error *ngIf="aboutUs.errors?.['maxlength']">Max 500 characters allowed</mat-error>
@@ -98,12 +103,14 @@
               <div class="form-item flex-2">
                 <label class="field-label">Legal Business Name <span class="required">*</span></label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>apartment</mat-icon>
                   <input matInput [(ngModel)]="businessProfile.legalBusinessName" placeholder="e.g. oneHostel Ventures Pvt Ltd">
                 </mat-form-field>
               </div>
               <div class="form-item flex-1">
                 <label class="field-label">Business Type</label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>apartment</mat-icon>
                   <mat-select [(ngModel)]="businessProfile.businessType">
                     <mat-option *ngFor="let t of businessTypeOptions" [value]="t.value">{{ t.label }}</mat-option>
                   </mat-select>
@@ -114,12 +121,14 @@
               <div class="form-item flex-1">
                 <label class="field-label">GSTIN</label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>badge</mat-icon>
                   <input matInput [(ngModel)]="businessProfile.gstin" placeholder="22AAAAA0000A1Z5" maxlength="15">
                 </mat-form-field>
               </div>
               <div class="form-item flex-1">
                 <label class="field-label">PAN</label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>badge</mat-icon>
                   <input matInput [(ngModel)]="businessProfile.pan" placeholder="ABCDE1234F" maxlength="10">
                 </mat-form-field>
               </div>
@@ -127,6 +136,7 @@
             <div class="form-item">
               <label class="field-label">Registered Address</label>
               <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>location_on</mat-icon>
                 <textarea matInput rows="3" [(ngModel)]="businessProfile.registeredAddress" placeholder="Building, street, city, state, PIN"></textarea>
               </mat-form-field>
             </div>
@@ -141,6 +151,7 @@
               <div class="form-item flex-1">
                 <label class="field-label">Timezone</label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>schedule</mat-icon>
                   <mat-select [(ngModel)]="regionalSettings.timezone">
                     <mat-option *ngFor="let tz of timezoneOptions" [value]="tz">{{ tz }}</mat-option>
                   </mat-select>
@@ -149,6 +160,7 @@
               <div class="form-item flex-1">
                 <label class="field-label">Date Format</label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>event_note</mat-icon>
                   <mat-select [(ngModel)]="regionalSettings.dateFormat">
                     <mat-option *ngFor="let f of dateFormatOptions" [value]="f">{{ f }}</mat-option>
                   </mat-select>
@@ -157,6 +169,7 @@
               <div class="form-item flex-1">
                 <label class="field-label">Financial Year Starts</label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>calendar_month</mat-icon>
                   <mat-select [(ngModel)]="regionalSettings.financialYearStartMonth">
                     <mat-option *ngFor="let m of monthOptions" [value]="m.value">{{ m.label }}</mat-option>
                   </mat-select>
@@ -178,6 +191,7 @@
 
               <div *ngIf="showAddLangForm" class="add-lang-row mb-3">
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>translate</mat-icon>
                   <input matInput [(ngModel)]="newLangCode" placeholder="Language code, e.g. ta" maxlength="5">
                 </mat-form-field>
                 <button mat-flat-button color="primary" type="button" (click)="addLanguage()">Add</button>
@@ -195,6 +209,7 @@
               <div class="form-item mt-3">
                 <label class="field-label">Default Language</label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>translate</mat-icon>
                   <mat-select [(ngModel)]="languageSettings.defaultLanguage" (selectionChange)="onLanguageChange()">
                     <mat-option *ngFor="let lang of languageSettings.supportedLanguages" [value]="lang.code">{{ lang.name }}</mat-option>
                   </mat-select>

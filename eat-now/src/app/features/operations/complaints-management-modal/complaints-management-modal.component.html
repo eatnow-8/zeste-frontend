@@ -16,6 +16,7 @@
         <div class="col-12 col-md-6 mb-3" *ngIf="!data.issue">
           <label class="form-label required">Tenant Name</label>
           <mat-form-field appearance="outline" class="w-100">
+            <mat-icon matPrefix>person</mat-icon>
             <input matInput [(ngModel)]="issue.tenantName" name="tenantName" #tenantName="ngModel" required
               minlength="3" maxlength="50" pattern="^[a-zA-Z ]*$" placeholder="John Doe" />
             <mat-error *ngIf="tenantName.errors?.['required']">Tenant name is required</mat-error>
@@ -28,6 +29,7 @@
         <div class="col-12 col-md-6 mb-3" *ngIf="!data.issue">
           <label class="form-label required">Room Number</label>
           <mat-form-field appearance="outline" class="w-100">
+            <mat-icon matPrefix>meeting_room</mat-icon>
             <input matInput [(ngModel)]="issue.roomNumber" name="roomNumber" #roomNumber="ngModel" required
               minlength="1" maxlength="10" pattern="^[a-zA-Z0-9-]*$" placeholder="101" />
             <mat-error *ngIf="roomNumber.errors?.['required']">Room number is required</mat-error>
@@ -39,6 +41,7 @@
         <div class="col-12 col-md-6 mb-3">
           <label class="form-label required">Complaint Type</label>
           <mat-form-field appearance="outline" class="w-100">
+            <mat-icon matPrefix>category</mat-icon>
             <mat-select [(ngModel)]="issue.complaintTypeId" name="complaintTypeId" #complaintTypeId="ngModel" required [disabled]="!!data.issue">
               <mat-option *ngFor="let c of complaintTypes" [value]="c.id">
                 {{ c.name }}
@@ -52,6 +55,7 @@
         <div class="col-12 col-md-6 mb-3">
           <label class="form-label required">Priority</label>
           <mat-form-field appearance="outline" class="w-100">
+            <mat-icon matPrefix>priority_high</mat-icon>
             <mat-select [(ngModel)]="issue.priority" name="priority" #priority="ngModel" required [disabled]="!!data.issue">
               <mat-option *ngFor="let p of priorities" [value]="p">
                 {{ p }}
@@ -239,6 +243,7 @@
         <div class="col-12 col-md-6 mb-3" *ngIf="data.issue">
           <label class="form-label required">Update Status</label>
           <mat-form-field appearance="outline" class="w-100">
+            <mat-icon matPrefix>flag</mat-icon>
             <mat-select [(ngModel)]="issue.status" name="status" required>
               <mat-option *ngFor="let s of statuses" [value]="s">
                 {{ s.replace('_', ' ') }}
@@ -251,6 +256,7 @@
         <div class="col-12 mb-3" *ngIf="data.issue">
           <label class="form-label required">{{ isRejecting ? 'Reason for Rejection' : 'Action Taken' }}</label>
           <mat-form-field appearance="outline" class="w-100">
+            <mat-icon matPrefix>notes</mat-icon>
             <textarea matInput rows="4" [(ngModel)]="issue.actionTaken" name="actionTaken" required
               [placeholder]="isRejecting ? 'Explain why this complaint is being rejected...' : 'Record any actions taken or progress notes...'"></textarea>
           </mat-form-field>
@@ -259,6 +265,7 @@
         <div class="col-12 mb-3">
           <label class="form-label">Description (Optional)</label>
           <mat-form-field appearance="outline" class="w-100">
+            <mat-icon matPrefix>notes</mat-icon>
             <textarea matInput rows="6" [(ngModel)]="issue.description" name="description" #description="ngModel" [disabled]="!!data.issue"
               maxlength="500" placeholder="Describe the issue in detail..."></textarea>
           </mat-form-field>

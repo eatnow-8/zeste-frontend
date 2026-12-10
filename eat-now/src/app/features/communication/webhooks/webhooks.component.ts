@@ -15,7 +15,7 @@ import { ApiService } from '../../../common-library/services/api.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { ALL_EVENTS, WebhookService } from '../services/webhook.service';
-import { CommPage, WebhookEndpoint } from '../services/webhook.models';
+import { CommPage, WEBHOOK_DONE_STATUSES, WEBHOOK_FAILED_STATUSES, WebhookEndpoint } from '../services/webhook.models';
 import { WebhookFormSheetComponent, WebhookFormSheetData, WebhookFormSheetResult } from './webhook-form-sheet.component';
 import { WebhookDeliveriesSheetComponent, WebhookDeliveriesSheetData } from './webhook-deliveries-sheet.component';
 import { WebhookSecretDialogComponent, WebhookSecretDialogData } from './webhook-secret-dialog.component';
@@ -153,15 +153,11 @@ export class WebhooksComponent implements OnInit {
     }
 
     deliveryClass(status?: string): string {
-        switch ((status || '').toUpperCase()) {
-            case 'DELIVERED':
-            case 'SUCCESS':
-            case 'ACTIVE': return 'status-success';
-            case 'PENDING': return 'status-pending';
-            case 'FAILED':
-            case 'DEAD': return 'status-failed';
-            default: return 'status-inactive';
-        }
+        const s = (status || '').toUpperCase();
+        if (s === 'ACTIVE' || WEBHOOK_DONE_STATUSES.includes(s)) return 'status-success';
+        if (s === 'PENDING') return 'status-pending';
+        if (WEBHOOK_FAILED_STATUSES.includes(s)) return 'status-failed';
+        return 'status-inactive';
     }
 
     trackById(_: number, w: WebhookEndpoint): string {

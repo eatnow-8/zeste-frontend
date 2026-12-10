@@ -17,9 +17,32 @@
       </button>
     </div>
 
+    <!-- Menu search -->
+    <div class="menu-search" *ngIf="!isCollapsed || isMobile">
+      <i class="bi bi-search menu-search-icon" aria-hidden="true"></i>
+      <input #menuSearchInput type="text" class="menu-search-input" placeholder="Search menu..."
+        aria-label="Search menu" autocomplete="off" maxlength="50"
+        [ngModel]="searchTerm" (ngModelChange)="onMenuSearch($event)"
+        (keydown.enter)="openFirstMatch()" (keydown.escape)="$event.stopPropagation(); clearMenuSearch()">
+      <button *ngIf="searchTerm" type="button" class="menu-search-clear" (click)="clearMenuSearch()"
+        aria-label="Clear menu search">
+        <i class="bi bi-x-circle"></i>
+      </button>
+    </div>
+    <div class="menu-search-rail" *ngIf="isCollapsed && !isMobile">
+      <button type="button" class="menu-item menu-search-rail-btn" (click)="openMenuSearch()"
+        aria-label="Search menu" title="Search menu">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+
     <div class="menu-container">
+      <div class="menu-search-empty" *ngIf="searchTerm && !hasSearchResults">
+        No menu items match "{{ searchTerm }}"
+      </div>
+
       <!-- Dashboard (Standalone) -->
-      <div *ngIf="!hasRole('VENDOR')" class="menu-item dashboard-item" [class.active]="selectedMenu === 'dashboard'"
+      <div *ngIf="!hasRole('VENDOR') && dashboardMatchesSearch" class="menu-item dashboard-item" [class.active]="selectedMenu === 'dashboard'"
         (click)="navigateTo('/core/dashboard')" role="button" tabindex="0"
         (keydown.enter)="navigateTo('/core/dashboard')">
         <i class="bi bi-columns-gap"></i>
@@ -27,7 +50,7 @@
       </div>
 
       <!-- Sections -->
-      <div class="section" *ngFor="let section of visibleSections; trackBy: trackBySectionTitle">
+      <div class="section" *ngFor="let section of displaySections; trackBy: trackBySectionTitle">
         <span class="section-title" *ngIf="!isCollapsed || isMobile">
           {{ section.title }}
         </span>
@@ -43,16 +66,17 @@
               <i class="bi" [ngClass]="'bi-' + item.icon"></i>
               <span *ngIf="!isCollapsed || isMobile">{{ item.title | translate }}</span>
               <i *ngIf="!isCollapsed || isMobile" class="bi bi-chevron-down group-chevron"
-                [class.rotated]="expandedGroups.has(item.title)"></i>
+                [class.rotated]="!!searchTerm || expandedGroups.has(item.title)"></i>
             </div>
             <div class="menu-children"
-              *ngIf="(!isCollapsed || isMobile) && expandedGroups.has(item.title)">
+              *ngIf="(!isCollapsed || isMobile) && (!!searchTerm || expandedGroups.has(item.title))">
               <div *ngFor="let child of item.children" class="menu-item menu-child-item"
                 [class.active]="isRouteActive(child.route)"
                 (click)="navigateTo(child.route)" role="button" tabindex="0"
                 (keydown.enter)="navigateTo(child.route)">
                 <i class="bi" [ngClass]="'bi-' + child.icon" [class.icon-flip-x]="child.iconFlipX"></i>
                 <span>{{ child.title | translate }}</span>
+                <ng-container *ngTemplateOutlet="favStar; context: { $implicit: child.route, title: child.title }"></ng-container>
               </div>
             </div>
           </ng-container>
@@ -64,11 +88,24 @@
             (keydown.enter)="navigateTo(item.route)">
             <i class="bi" [ngClass]="'bi-' + item.icon" [class.icon-flip-x]="item.iconFlipX"></i>
             <span *ngIf="!isCollapsed || isMobile">{{ item.title | translate }}</span>
+            <ng-container *ngTemplateOutlet="favStar; context: { $implicit: item.route, title: item.title }"></ng-container>
           </div>
 
         </ng-container>
       </div>
     </div>
+
+    <!-- Hover star: add / remove a page from Favorites (hidden on the collapsed rail) -->
+    <ng-template #favStar let-route let-title="title">
+      <button *ngIf="!isCollapsed || isMobile" type="button" class="fav-btn"
+        [class.is-favorite]="isFavorite(route)"
+        [attr.aria-pressed]="isFavorite(route)"
+        [attr.aria-label]="(isFavorite(route) ? 'Remove from favorites: ' : 'Add to favorites: ') + (title | translate)"
+        [attr.title]="isFavorite(route) ? 'Remove from favorites' : 'Add to favorites'"
+        (click)="toggleFavorite(route, $event)" (keydown.enter)="$event.stopPropagation()">
+        <i class="bi" [class.bi-star-fill]="isFavorite(route)" [class.bi-star]="!isFavorite(route)"></i>
+      </button>
+    </ng-template>
 
     <!-- Starter Plan Card (Footer) -->
     <div class="sidenav-footer" *ngIf="(!isCollapsed || isMobile) && hasRole('SUPER_ADMIN')">

@@ -82,7 +82,8 @@ export class WhatsappConfigComponent implements OnInit {
     { id: 'meta', name: 'Meta Cloud API', description: 'Official Direct WhatsApp Business API by Meta', badge: 'Official' },
     { id: 'twilio', name: 'Twilio for WhatsApp', description: 'Enterprise Messaging API via Twilio API Gateway', badge: 'Popular' },
     { id: 'wati', name: 'WATI', description: 'WhatsApp Customer Engagement Platform', badge: 'SaaS' },
-    { id: 'interakt', name: 'Interakt', description: 'Official WhatsApp Business Solution Provider', badge: 'BSP' }
+    { id: 'interakt', name: 'Interakt', description: 'Official WhatsApp Business Solution Provider', badge: 'BSP' },
+    { id: 'gupshup', name: 'Gupshup', description: 'Conversational Messaging Platform & WhatsApp BSP', badge: 'BSP' }
   ];
 
   notificationRules: NotificationRule[] = [
@@ -188,6 +189,7 @@ export class WhatsappConfigComponent implements OnInit {
       case 'twilio': return 'TWILIO';
       case 'wati': return 'WATI';
       case 'interakt': return 'INTERAKT';
+      case 'gupshup': return 'GUPSHUP';
       default: return 'META_CLOUD_API';
     }
   }
@@ -199,6 +201,7 @@ export class WhatsappConfigComponent implements OnInit {
     if (upper.includes('TWILIO')) return 'twilio';
     if (upper.includes('WATI')) return 'wati';
     if (upper.includes('INTERAKT')) return 'interakt';
+    if (upper.includes('GUPSHUP')) return 'gupshup';
     return 'meta';
   }
 

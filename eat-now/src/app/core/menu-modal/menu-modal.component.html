@@ -16,6 +16,7 @@
                 <div class="col-12">
                     <mat-label class="required">Item Name (English)</mat-label>
                     <mat-form-field appearance="outline" class="w-100 mt-1">
+                        <mat-icon matPrefix>inventory_2</mat-icon>
                         <input matInput [(ngModel)]="menu.itemName" name="itemName" placeholder="e.g., Margherita Pizza"
                             required />
                         <mat-error *ngIf="menuForm.submitted && menuForm.controls['itemName']?.invalid">
@@ -28,6 +29,7 @@
                 <div class="col-12">
                     <mat-label>Item Description (English)</mat-label>
                     <mat-form-field appearance="outline" class="w-100 mt-1">
+                        <mat-icon matPrefix>notes</mat-icon>
                         <textarea matInput rows="3" [(ngModel)]="menu.description" name="description"
                             placeholder="e.g., A classic Italian pizza with fresh tomatoes and basil."></textarea>
                     </mat-form-field>
@@ -37,6 +39,7 @@
                 <div class="col-md-6">
                     <mat-label class="required">Meal Type</mat-label>
                     <mat-form-field appearance="outline" class="w-100 mt-1 final-meal-field">
+                        <mat-icon matPrefix>restaurant</mat-icon>
                         <mat-select [(ngModel)]="menu.mealTypeId" name="mealTypeId" placeholder="--" required
                             (openedChange)="onDropdownOpened($event)">
                             <mat-option *ngFor="let type of availableMealTypes" [value]="type.id">
@@ -75,6 +78,7 @@
                 <div class="col-md-6">
                     <mat-label class="required">Item Type</mat-label>
                     <mat-form-field appearance="outline" class="w-100 mt-1">
+                        <mat-icon matPrefix>category</mat-icon>
                         <mat-select [(ngModel)]="menu.itemType" name="itemType" placeholder="Select item type" required>
                             <mat-option *ngFor="let option of itemTypeOptions" [value]="option.value">
                                 <i class="bi me-2" [ngClass]="[option.icon, option.colorClass]"></i>
@@ -88,6 +92,7 @@
                 <div class="col-md-6 mt-3">
                     <mat-label class="required">Is Available</mat-label>
                     <mat-form-field appearance="outline" class="w-100 mt-1">
+                        <mat-icon matPrefix>flag</mat-icon>
                         <mat-select [(ngModel)]="menu.isAvailable" name="isAvailable" placeholder="Select availability"
                             required>
                             <mat-option [value]="true">Yes</mat-option>
@@ -157,6 +162,7 @@
             <div>
                 <mat-label class="required f-14-m d-block mb-1">Meal Type Name</mat-label>
                 <mat-form-field appearance="outline" class="w-100 mb-0 add-meal-field">
+                    <mat-icon matPrefix>restaurant</mat-icon>
                     <input matInput [(ngModel)]="newMealType" placeholder="e.g., Snacks, Brunch" autocomplete="off" />
                 </mat-form-field>
             </div>
@@ -170,6 +176,7 @@
                     </button>
                 </div>
                 <mat-form-field appearance="outline" class="w-100 mb-0">
+                    <mat-icon matPrefix>restaurant</mat-icon>
                     <input matInput [(ngModel)]="newMealDescription" placeholder="Description of the meal"
                         (keydown.enter)="addMealType($event)" />
                     <button matSuffix mat-icon-button type="button" class="add-btn" (click)="addMealType($event)"

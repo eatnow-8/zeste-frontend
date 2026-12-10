@@ -18,9 +18,25 @@
       <div class="form-section-title f-14-m mb-3">Endpoint</div>
 
       <div class="row g-3">
+        <div class="col-12" *ngIf="isPlatform && !isEditMode">
+          <label class="field-label" for="wh-client">Hostel</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>apartment</mat-icon>
+            <mat-select id="wh-client" formControlName="clientId"
+              [placeholder]="loadingHostels ? 'Loading hostels...' : 'Platform (no hostel)'">
+              <mat-option value="">Platform (no hostel)</mat-option>
+              <mat-option *ngFor="let h of hostels; trackBy: trackByClient" [value]="h.clientId">
+                {{ h.hostelName }}<span *ngIf="h.city" class="text-muted"> · {{ h.city }}</span>
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+          <div class="field-hint">Platform only: the hostel whose events this endpoint receives.</div>
+        </div>
+
         <div class="col-12">
           <label class="field-label required" for="wh-name">Name</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>label</mat-icon>
             <input matInput id="wh-name" formControlName="name" maxlength="100" placeholder="e.g. Accounting sync">
             <mat-error *ngIf="form.get('name')?.hasError('required')">Name is required.</mat-error>
           </mat-form-field>
@@ -29,6 +45,7 @@
         <div class="col-12">
           <label class="field-label required" for="wh-url">URL</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>link</mat-icon>
             <input matInput id="wh-url" type="url" formControlName="url" maxlength="500"
               placeholder="https://example.com/hooks/zeste" autocomplete="off" spellcheck="false">
             <mat-error *ngIf="form.get('url')?.invalid">{{ urlErrorText }}</mat-error>
@@ -39,6 +56,7 @@
         <div class="col-12">
           <label class="field-label required" for="wh-events">Events</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>notifications_active</mat-icon>
             <mat-select id="wh-events" formControlName="events" multiple
               [placeholder]="loadingEvents ? 'Loading event types...' : 'Choose events'"
               (selectionChange)="onEventsChange($event.value)">
@@ -65,6 +83,7 @@
         <div class="col-12">
           <label class="field-label" for="wh-desc">Description</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>notes</mat-icon>
             <textarea matInput id="wh-desc" rows="3" formControlName="description" maxlength="5000"
               placeholder="What this endpoint is used for"></textarea>
           </mat-form-field>

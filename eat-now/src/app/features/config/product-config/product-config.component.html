@@ -119,6 +119,7 @@
                             <div class="hs-field">
                                 <label class="hs-label">Hostel name</label>
                                 <mat-form-field appearance="outline" class="w-100 hs-mat-field">
+                                    <mat-icon matPrefix>apartment</mat-icon>
                                     <input matInput formControlName="hostelName" placeholder="Hostel name" />
                                 </mat-form-field>
                             </div>
@@ -126,6 +127,7 @@
                                 <div class="hs-field">
                                     <label class="hs-label">Type</label>
                                     <mat-form-field appearance="outline" class="w-100 hs-mat-field">
+                                        <mat-icon matPrefix>category</mat-icon>
                                         <mat-select formControlName="type">
                                             <mat-option *ngFor="let opt of hostelTypeOptions" [value]="opt.value">{{ opt.label }}</mat-option>
                                         </mat-select>
@@ -134,6 +136,7 @@
                                 <div class="hs-field">
                                     <label class="hs-label">Default capacity / room</label>
                                     <mat-form-field appearance="outline" class="w-100 hs-mat-field">
+                                        <mat-icon matPrefix>numbers</mat-icon>
                                         <input matInput type="number" formControlName="defaultCapacity" min="1" />
                                     </mat-form-field>
                                 </div>
@@ -141,6 +144,7 @@
                             <div class="hs-field">
                                 <label class="hs-label">Default rent cycle</label>
                                 <mat-form-field appearance="outline" class="w-100 hs-mat-field">
+                                    <mat-icon matPrefix>event_repeat</mat-icon>
                                     <mat-select formControlName="rentCycle">
                                         <mat-option *ngFor="let opt of rentCycleOptions" [value]="opt.value">{{ opt.label }}</mat-option>
                                     </mat-select>
@@ -631,6 +635,7 @@
                         <div>
                             <mat-label class="f-14-m d-block mb-1">Meal Type Name <span class="text-danger">*</span></mat-label>
                             <mat-form-field appearance="outline" class="w-100 mb-0 add-meal-field">
+                                <mat-icon matPrefix>restaurant</mat-icon>
                                 <input matInput [(ngModel)]="newMealTypeName" placeholder="e.g., Snacks, Brunch" autocomplete="off" />
                             </mat-form-field>
                         </div>
@@ -643,6 +648,7 @@
                                 </button>
                             </div>
                             <mat-form-field appearance="outline" class="w-100 mb-0">
+                                <mat-icon matPrefix>restaurant</mat-icon>
                                 <input matInput [(ngModel)]="newMealDescription" placeholder="Description of the meal"
                                     (keydown.enter)="addOrUpdateMealType($event)" />
                                 <button matSuffix mat-icon-button type="button" class="add-btn"
@@ -701,12 +707,14 @@
                                     <!-- Item Name -->
                                     <p class="f-14-m mb-2 text-dark">Item Name (English) <span class="text-danger">*</span></p>
                                     <mat-form-field appearance="outline" class="w-100 mb-3">
+                                        <mat-icon matPrefix>inventory_2</mat-icon>
                                         <input matInput formControlName="itemName" placeholder="e.g., Margherita Pizza" />
                                     </mat-form-field>
 
                                     <!-- Item Description -->
                                     <p class="f-14-m mb-2 text-dark">Item Description (English)</p>
                                     <mat-form-field appearance="outline" class="w-100 mb-3">
+                                        <mat-icon matPrefix>notes</mat-icon>
                                         <textarea matInput rows="3" formControlName="description"
                                             placeholder="e.g., A classic Italian pizza with fresh tomatoes and basil."></textarea>
                                     </mat-form-field>
@@ -714,6 +722,7 @@
                                     <!-- Meal Type -->
                                     <p class="f-14-m mb-2 text-dark">Meal Type <span class="text-danger">*</span></p>
                                     <mat-form-field appearance="outline" class="w-100 mb-3 final-meal-field">
+                                        <mat-icon matPrefix>restaurant</mat-icon>
                                         <mat-select formControlName="mealTypeId" placeholder="--"
                                             (openedChange)="onDropdownOpened($event)">
                                             <mat-option *ngFor="let type of availableMealTypes" [value]="type.id">
@@ -751,6 +760,7 @@
                                     <!-- Item Type -->
                                     <p class="f-14-m mb-2 text-dark">Item Type <span class="text-danger">*</span></p>
                                     <mat-form-field appearance="outline" class="w-100 mb-3">
+                                        <mat-icon matPrefix>category</mat-icon>
                                         <mat-select formControlName="itemType" placeholder="Select item type">
                                             <mat-option *ngFor="let opt of itemTypeOptions" [value]="opt.value">
                                                 <i class="bi me-2" [ngClass]="[opt.icon, opt.colorClass]"></i>
@@ -762,6 +772,7 @@
                                     <!-- Is Available -->
                                     <p class="f-14-m mb-2 text-dark">Is Available <span class="text-danger">*</span></p>
                                     <mat-form-field appearance="outline" class="w-100 mb-3">
+                                        <mat-icon matPrefix>flag</mat-icon>
                                         <mat-select formControlName="isAvailable" placeholder="Select availability">
                                             <mat-option [value]="true">Yes</mat-option>
                                             <mat-option [value]="false">No</mat-option>
@@ -800,12 +811,14 @@
                                 <ng-template #defaultGenericFields>
                                     <p class="f-14-m mb-2 text-dark">Name / Title <span class="text-danger">*</span></p>
                                     <mat-form-field appearance="outline" class="w-100 mb-3">
+                                        <mat-icon matPrefix>label</mat-icon>
                                         <input matInput formControlName="name"
                                             [placeholder]="'e.g. ' + currentSubItemLabel + ' name...'">
                                     </mat-form-field>
 
                                     <p class="f-14-m mb-2 text-dark">Description</p>
                                     <mat-form-field appearance="outline" class="w-100 mb-3">
+                                        <mat-icon matPrefix>notes</mat-icon>
                                         <textarea matInput formControlName="description" rows="3"
                                             placeholder="Enter brief details..."></textarea>
                                     </mat-form-field>
@@ -839,17 +852,20 @@
                                             <div class="row g-2 align-items-center px-1">
                                                 <div class="col-4">
                                                     <mat-form-field appearance="outline" class="w-100 no-label-field">
+                                                        <mat-icon matPrefix>layers</mat-icon>
                                                         <input matInput formControlName="zoneName"
                                                             placeholder="e.g. North Wing">
                                                     </mat-form-field>
                                                 </div>
                                                 <div class="col-4">
                                                     <mat-form-field appearance="outline" class="w-100 no-label-field">
+                                                        <mat-icon matPrefix>wifi</mat-icon>
                                                         <input matInput formControlName="ssid" placeholder="WiFi SSID">
                                                     </mat-form-field>
                                                 </div>
                                                 <div class="col-3">
                                                     <mat-form-field appearance="outline" class="w-100 no-label-field">
+                                                        <mat-icon matPrefix>lock</mat-icon>
                                                         <input matInput formControlName="password"
                                                             [type]="wifiZoneVisibility[i] ? 'text' : 'password'"
                                                             placeholder="********">
@@ -876,12 +892,14 @@
                                         <div class="col-6">
                                             <p class="f-14-m mb-2 text-dark">WiFi SSID</p>
                                             <mat-form-field appearance="outline" class="w-100 mb-3">
+                                                <mat-icon matPrefix>wifi</mat-icon>
                                                 <input matInput formControlName="wifiSSID" placeholder="Floor WiFi">
                                             </mat-form-field>
                                         </div>
                                         <div class="col-6">
                                             <p class="f-14-m mb-2 text-dark">WiFi Password</p>
                                             <mat-form-field appearance="outline" class="w-100 mb-3">
+                                                <mat-icon matPrefix>lock</mat-icon>
                                                 <input matInput formControlName="wifiPassword"
                                                     [type]="showWiFiPassword ? 'text' : 'password'"
                                                     placeholder="********">
@@ -899,6 +917,7 @@
                                 <div *ngIf="selectedSubItem === 'room-type-management'">
                                     <p class="f-14-m mb-2 text-dark">Number of Beds</p>
                                     <mat-form-field appearance="outline" class="w-100 mb-3">
+                                        <mat-icon matPrefix>bed</mat-icon>
                                         <input matInput type="number" formControlName="extra" placeholder="e.g. 2">
                                     </mat-form-field>
                                 </div>
@@ -911,11 +930,13 @@
                                 </p>
                                 <p class="f-14-m mb-2 text-dark">Room Number <span class="text-danger">*</span></p>
                                 <mat-form-field appearance="outline" class="w-100 mb-3">
+                                    <mat-icon matPrefix>meeting_room</mat-icon>
                                     <input matInput formControlName="roomNumber" placeholder="e.g. 101" required>
                                 </mat-form-field>
 
                                 <p class="f-14-m mb-2 text-dark">Floor <span class="text-danger">*</span></p>
                                 <mat-form-field appearance="outline" class="w-100 mb-3">
+                                    <mat-icon matPrefix>layers</mat-icon>
                                     <mat-select formControlName="floor" placeholder="Select floor" required>
                                         <mat-option *ngFor="let f of floorsList; trackBy: trackRow"
                                             [value]="f.id">{{f.floorName}}</mat-option>
@@ -924,6 +945,7 @@
 
                                 <p class="f-14-m mb-2 text-dark">Room Type <span class="text-danger">*</span></p>
                                 <mat-form-field appearance="outline" class="w-100 mb-3">
+                                    <mat-icon matPrefix>category</mat-icon>
                                     <mat-select formControlName="type"
                                         (selectionChange)="onRoomTypeChange($event.value)" placeholder="Select type"
                                         required>
@@ -935,6 +957,7 @@
 
                                 <p class="f-14-m mb-2 text-dark">Beds</p>
                                 <mat-form-field appearance="outline" class="w-100 mb-3">
+                                    <mat-icon matPrefix>bed</mat-icon>
                                     <input matInput type="number" formControlName="beds" readonly>
                                 </mat-form-field>
 
@@ -942,6 +965,7 @@
                                     <div class="col-6">
                                         <p class="f-14-m mb-2 text-dark">Rent <span class="text-danger">*</span></p>
                                         <mat-form-field appearance="outline" class="w-100 mb-3">
+                                            <mat-icon matPrefix>currency_rupee</mat-icon>
                                             <input matInput type="number" formControlName="monthlyRent"
                                                 placeholder="8000" required>
                                         </mat-form-field>
@@ -949,6 +973,7 @@
                                     <div class="col-6">
                                         <p class="f-14-m mb-2 text-dark">Deposit</p>
                                         <mat-form-field appearance="outline" class="w-100 mb-3">
+                                            <mat-icon matPrefix>currency_rupee</mat-icon>
                                             <input matInput type="number" formControlName="securityDeposit"
                                                 placeholder="16000">
                                         </mat-form-field>
@@ -958,6 +983,7 @@
                                 <!-- New rooms always start AVAILABLE (backend); status can only be changed on edit -->
                                 <p class="f-14-m mb-2 text-dark" *ngIf="isEditMode">Status <span class="text-danger">*</span></p>
                                 <mat-form-field appearance="outline" class="w-100 mb-3" *ngIf="isEditMode">
+                                    <mat-icon matPrefix>flag</mat-icon>
                                     <mat-select formControlName="status" required>
                                         <mat-option *ngFor="let s of statusOptions" [value]="s">{{s}}</mat-option>
                                     </mat-select>
@@ -976,6 +1002,7 @@
 
                                 <p class="f-14-m mb-2 text-dark">Description</p>
                                 <mat-form-field appearance="outline" class="w-100 mb-3">
+                                    <mat-icon matPrefix>notes</mat-icon>
                                     <textarea matInput formControlName="description" rows="3"
                                         placeholder="Spacious room..."></textarea>
                                 </mat-form-field>
@@ -987,12 +1014,14 @@
                                     <div class="col-6">
                                         <p class="f-14-m mb-2 text-dark">WiFi SSID</p>
                                         <mat-form-field appearance="outline" class="w-100 mb-3">
+                                            <mat-icon matPrefix>wifi</mat-icon>
                                             <input matInput formControlName="wifiSSID" placeholder="Room WiFi">
                                         </mat-form-field>
                                     </div>
                                     <div class="col-6">
                                         <p class="f-14-m mb-2 text-dark">WiFi Password</p>
                                         <mat-form-field appearance="outline" class="w-100 mb-3">
+                                            <mat-icon matPrefix>lock</mat-icon>
                                             <input matInput formControlName="wifiPassword"
                                                 [type]="showRoomWiFiPassword ? 'text' : 'password'"
                                                 placeholder="********">

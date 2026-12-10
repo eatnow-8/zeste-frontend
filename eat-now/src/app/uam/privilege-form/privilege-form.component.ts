@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatIconModule } from '@angular/material/icon';
 import { finalize } from 'rxjs/operators';
 import { UamService } from '../services/uam.service';
 import { ApiService } from '../../common-library/services/api.service';
@@ -24,7 +25,7 @@ export interface PrivilegeFormData {
 @Component({
   selector: 'app-privilege-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [MatIconModule, CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   templateUrl: './privilege-form.component.html',
   styleUrls: ['./privilege-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

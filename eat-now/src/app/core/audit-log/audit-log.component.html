@@ -45,30 +45,35 @@
           <div class="col-12 col-md-6 col-lg-3">
             <label class="field-label">Actor</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>person</mat-icon>
               <input matInput formControlName="actor" placeholder="e.g. owner1@demo.local" maxlength="100">
             </mat-form-field>
           </div>
           <div class="col-6 col-md-3 col-lg-2">
             <label class="field-label">Action</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>category</mat-icon>
               <input matInput formControlName="action" placeholder="e.g. CREATE" maxlength="100">
             </mat-form-field>
           </div>
           <div class="col-6 col-md-3 col-lg-2">
             <label class="field-label">Entity type</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>category</mat-icon>
               <input matInput formControlName="entity" placeholder="e.g. Tenant" maxlength="100">
             </mat-form-field>
           </div>
           <div class="col-6 col-md-3 col-lg-3">
             <label class="field-label">Entity ID</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>tag</mat-icon>
               <input matInput formControlName="entityId" placeholder="Record id" maxlength="100">
             </mat-form-field>
           </div>
           <div class="col-6 col-md-3 col-lg-2">
             <label class="field-label">Outcome</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>flag</mat-icon>
               <mat-select formControlName="outcome">
                 <mat-option value="">All</mat-option>
                 <mat-option *ngFor="let o of outcomes" [value]="o">{{ o === 'SUCCESS' ? 'Success' : 'Failure' }}</mat-option>
@@ -78,6 +83,7 @@
           <div class="col-6 col-md-4 col-lg-3">
             <label class="field-label">From</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>calendar_today</mat-icon>
               <input matInput [matDatepicker]="fromPicker" formControlName="from" [max]="filterForm.controls.to.value"
                 placeholder="Start date" (focus)="fromPicker.open()">
               <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
@@ -87,6 +93,7 @@
           <div class="col-6 col-md-4 col-lg-3">
             <label class="field-label">To</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>calendar_today</mat-icon>
               <input matInput [matDatepicker]="toPicker" formControlName="to" [min]="filterForm.controls.from.value"
                 placeholder="End date" (focus)="toPicker.open()">
               <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>

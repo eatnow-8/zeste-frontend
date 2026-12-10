@@ -106,6 +106,7 @@
         <div class="col-12 col-md-6">
           <label class="field-label">GST Number (Optional)</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>badge</mat-icon>
             <input matInput [(ngModel)]="vendor.gst" name="gst" #gst="ngModel"
               [pattern]="validationPatterns.IDENTITY.GSTIN" placeholder="22AAAAA0000A1Z5" />
             <mat-error *ngIf="gst.errors?.['pattern']">
@@ -151,6 +152,7 @@
               <div class="col-12 col-md-5">
                 <label class="field-label required">Available Item</label>
                 <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                  <mat-icon matPrefix>inventory_2</mat-icon>
                   <mat-select [(ngModel)]="mapping.itemId" name="itemId_{{idx}}" required placeholder="Select Item">
                     <mat-option *ngFor="let item of items; trackBy: trackRow" [value]="item.id">
                       {{ item.label }}
@@ -163,6 +165,7 @@
               <div class="col-12 col-md-6">
                 <label class="field-label required">Dispatch Warehouse</label>
                 <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                  <mat-icon matPrefix>warehouse</mat-icon>
                   <mat-select [(ngModel)]="mapping.warehouseId" name="warehouseId_{{idx}}" required placeholder="Select Warehouse">
                     <mat-option *ngFor="let w of warehouses" [value]="w.id">
                       {{ w.label }}

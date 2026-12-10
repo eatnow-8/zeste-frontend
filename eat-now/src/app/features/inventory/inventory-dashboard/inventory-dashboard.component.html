@@ -128,6 +128,7 @@
         </div>
 
         <mat-form-field appearance="outline" class="inv-date-field" subscriptSizing="dynamic">
+          <mat-icon matPrefix>calendar_today</mat-icon>
           <input matInput [matDatepicker]="picker" [(ngModel)]="selectedDate" (dateChange)="onDateChange($event.value)" readonly>
           <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
           <mat-datepicker #picker

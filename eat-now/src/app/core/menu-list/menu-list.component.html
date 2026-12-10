@@ -165,6 +165,7 @@
                     <div class="filter-field">
                         <label class="field-label">Menu Date <span class="required-mark">*</span></label>
                         <mat-form-field appearance="outline" class="w-100">
+                            <mat-icon matPrefix>calendar_today</mat-icon>
                             <input matInput [matDatepicker]="datePicker" formControlName="date" />
                             <mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
                             <mat-datepicker #datePicker></mat-datepicker>
@@ -174,6 +175,7 @@
                     <div class="filter-field">
                         <label class="field-label">Repeat <span class="required-mark">*</span></label>
                         <mat-form-field appearance="outline" class="w-100">
+                            <mat-icon matPrefix>event_repeat</mat-icon>
                             <mat-select formControlName="recurrence" placeholder="Select">
                                 <mat-option *ngFor="let opt of recurrenceOptions" [value]="opt.value">{{ opt.label
                                     }}</mat-option>
@@ -184,6 +186,7 @@
                     <div class="filter-field" *ngIf="menuForm.get('recurrence')?.value !== 'ONE_TIME'">
                         <label class="field-label">Valid Till</label>
                         <mat-form-field appearance="outline" class="w-100">
+                            <mat-icon matPrefix>calendar_today</mat-icon>
                             <input matInput [matDatepicker]="validTillPicker" formControlName="validTill" />
                             <mat-datepicker-toggle matSuffix [for]="validTillPicker"></mat-datepicker-toggle>
                             <mat-datepicker #validTillPicker></mat-datepicker>
@@ -196,6 +199,7 @@
                     <div class="filter-field">
                         <label class="field-label">Select Day <span class="required-mark">*</span></label>
                         <mat-form-field appearance="outline" class="w-100">
+                            <mat-icon matPrefix>today</mat-icon>
                             <mat-select formControlName="dayOfWeek" placeholder="Select">
                                 <mat-option *ngFor="let day of daysOfWeek; trackBy: trackByDay" [value]="day.value">
                                     <div class="d-flex justify-content-between w-100">
@@ -219,6 +223,7 @@
                 <div class="filter-field">
                     <label class="field-label">Meal Type <span class="required-mark">*</span></label>
                     <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>restaurant</mat-icon>
                         <mat-select formControlName="mealTypeId" placeholder="Select" (openedChange)="onMealTypeDropdownOpened($event)">
                             <mat-option *ngFor="let type of availableMealTypesData" [value]="type.id">{{ type.name
                                 }}</mat-option>
@@ -233,6 +238,7 @@
                     <div class="filter-field">
                         <label class="field-label">From <span class="required-mark">*</span></label>
                         <mat-form-field appearance="outline" class="w-100">
+                            <mat-icon matPrefix>schedule</mat-icon>
                             <input matInput [ngxTimepicker]="fromPicker" formControlName="serveFrom" readonly
                                 placeholder="Select" />
                             <mat-icon matSuffix (click)="fromPicker.open()">schedule</mat-icon>
@@ -243,6 +249,7 @@
                     <div class="filter-field">
                         <label class="field-label">Till <span class="required-mark">*</span></label>
                         <mat-form-field appearance="outline" class="w-100">
+                            <mat-icon matPrefix>schedule</mat-icon>
                             <input matInput [ngxTimepicker]="toPicker" formControlName="serveTo" readonly
                                 placeholder="Select" />
                             <mat-icon matSuffix (click)="toPicker.open()">schedule</mat-icon>

@@ -74,6 +74,7 @@
 
                   <div class="form-grid">
                     <mat-form-field appearance="outline" class="form-field">
+                      <mat-icon matPrefix>numbers</mat-icon>
                       <mat-label>Default Low Stock Threshold</mat-label>
                       <input matInput type="number" formControlName="defaultLowStockThreshold" />
                       <mat-icon matSuffix>trending_down</mat-icon>
@@ -97,6 +98,7 @@
                     </mat-form-field>
 
                     <mat-form-field appearance="outline" class="form-field">
+                      <mat-icon matPrefix>numbers</mat-icon>
                       <mat-label>Default Reorder Quantity</mat-label>
                       <input matInput type="number" formControlName="defaultReorderQuantity" />
                       <mat-icon matSuffix>add_shopping_cart</mat-icon>
@@ -104,6 +106,7 @@
                     </mat-form-field>
 
                     <mat-form-field appearance="outline" class="form-field">
+                      <mat-icon matPrefix>event_repeat</mat-icon>
                       <mat-label>Stock Count Frequency</mat-label>
                       <mat-select formControlName="stockCountFrequency">
                         <mat-option value="daily">Daily</mat-option>
@@ -115,6 +118,7 @@
                     </mat-form-field>
 
                     <mat-form-field appearance="outline" class="form-field">
+                      <mat-icon matPrefix>warehouse</mat-icon>
                       <mat-label>Default Warehouse/Location</mat-label>
                       <mat-select formControlName="defaultWarehouse">
                         <mat-option value="main">Main Warehouse</mat-option>
@@ -153,6 +157,7 @@
                   <mat-form-field appearance="outline" class="form-field expiry-field" *ngIf="
                       generalSettingsForm.get('enableExpiryTracking')?.value
                     ">
+                    <mat-icon matPrefix>numbers</mat-icon>
                     <mat-label>Expiry Alert Days</mat-label>
                     <input matInput type="number" formControlName="expiryAlertDays" />
                     <mat-icon matSuffix>event</mat-icon>
@@ -222,6 +227,7 @@
 
                   <div class="form-grid">
                     <mat-form-field appearance="outline" class="form-field">
+                      <mat-icon matPrefix>currency_rupee</mat-icon>
                       <mat-label>Currency Symbol</mat-label>
                       <mat-select formControlName="currencySymbol">
                         <mat-option value="₹">₹ (INR)</mat-option>
@@ -232,6 +238,7 @@
                     </mat-form-field>
 
                     <mat-form-field appearance="outline" class="form-field">
+                      <mat-icon matPrefix>event_note</mat-icon>
                       <mat-label>Date Format</mat-label>
                       <mat-select formControlName="dateFormat">
                         <mat-option value="dd/MM/yyyy">
@@ -441,6 +448,7 @@
 
                 <div class="add-recipient">
                   <mat-form-field appearance="outline" class="email-field">
+                    <mat-icon matPrefix>mail</mat-icon>
                     <mat-label>Add Email Recipient</mat-label>
                     <input matInput type="email" [(ngModel)]="newEmail" placeholder="email@example.com"
                       (keyup.enter)="addEmailRecipient()" />
@@ -570,6 +578,7 @@
 
         <form [formGroup]="autoPurchaseForm" class="dialog-form">
           <mat-form-field appearance="outline" class="full-width">
+            <mat-icon matPrefix>category</mat-icon>
             <mat-label>Category</mat-label>
             <mat-select formControlName="categoryId">
               <mat-option *ngFor="let category of categories" [value]="category.id">
@@ -580,6 +589,7 @@
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="full-width">
+            <mat-icon matPrefix>local_shipping</mat-icon>
             <mat-label>Default Supplier</mat-label>
             <mat-select formControlName="supplierId">
               <mat-option *ngFor="let supplier of suppliers; trackBy: trackRow" [value]="supplier.id">
@@ -591,6 +601,7 @@
 
           <div class="form-row">
             <mat-form-field appearance="outline">
+              <mat-icon matPrefix>numbers</mat-icon>
               <mat-label>Trigger Threshold</mat-label>
               <input matInput type="number" formControlName="triggerThreshold" />
               <mat-hint>Stock level to trigger order</mat-hint>
@@ -598,6 +609,7 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline">
+              <mat-icon matPrefix>numbers</mat-icon>
               <mat-label>Order Quantity</mat-label>
               <input matInput type="number" formControlName="orderQuantity" />
               <mat-hint>Quantity to order</mat-hint>

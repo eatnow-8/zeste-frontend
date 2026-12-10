@@ -28,6 +28,7 @@
           <div class="col-md-4">
             <label class="field-label">Item</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>inventory_2</mat-icon>
               <mat-select [(ngModel)]="createForm.selectedItemId" placeholder="Select item">
                 <mat-option *ngFor="let item of items; trackBy: trackRow" [value]="item.id">{{ item.label }}</mat-option>
               </mat-select>
@@ -36,6 +37,7 @@
           <div class="col-md-4">
             <label class="field-label">Warehouse</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>warehouse</mat-icon>
               <mat-select [(ngModel)]="createForm.selectedWarehouseId" placeholder="Select warehouse">
                 <mat-option *ngFor="let w of warehouses" [value]="w.id">{{ w.label }}</mat-option>
               </mat-select>
@@ -44,6 +46,7 @@
           <div class="col-md-2">
             <label class="field-label">Qty</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>numbers</mat-icon>
               <input matInput type="number" [(ngModel)]="createForm.ordQty" min="1" />
             </mat-form-field>
           </div>
@@ -82,12 +85,14 @@
           <div class="col-md-6">
             <label class="field-label">Estimated Amount</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>currency_rupee</mat-icon>
               <input matInput type="number" [(ngModel)]="createForm.amount" name="amount" placeholder="Optional - bill is confirmed at receipt" min="0" />
             </mat-form-field>
           </div>
           <div class="col-md-6">
             <label class="field-label required">Narration</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>notes</mat-icon>
               <input matInput [(ngModel)]="createForm.narration" name="narration" placeholder="e.g. Monthly grocery purchase" required />
             </mat-form-field>
           </div>
@@ -100,6 +105,7 @@
       <div class="col-12">
         <label class="field-label required">Status</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>flag</mat-icon>
           <mat-select [(ngModel)]="updateForm.status" name="status">
             <mat-option *ngFor="let s of statusOptions" [value]="s">{{ s }}</mat-option>
           </mat-select>
@@ -111,6 +117,7 @@
         <div class="col-md-6">
           <label class="field-label required">Bill Amount</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>currency_rupee</mat-icon>
             <input matInput type="number" [(ngModel)]="updateForm.billAmount" name="billAmount" min="0" placeholder="e.g. 25000" />
             <mat-hint *ngIf="data.order?.vendorQuotedAmount">Vendor quote: {{ data.order?.vendorQuotedAmount }}</mat-hint>
           </mat-form-field>
@@ -118,6 +125,7 @@
         <div class="col-md-6">
           <label class="field-label">Narration</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>notes</mat-icon>
             <input matInput [(ngModel)]="updateForm.narration" name="receiptNarration" placeholder="e.g. Invoice #123" maxlength="300" />
           </mat-form-field>
         </div>
@@ -130,6 +138,7 @@
             </div>
             <div class="col-5">
               <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                <mat-icon matPrefix>numbers</mat-icon>
                 <input matInput type="number" [(ngModel)]="item.receivedQty" [name]="'receivedQty' + idx"
                   [max]="item.orderedQty" min="0" placeholder="Qty received" />
                 <mat-hint>Max: {{ item.orderedQty }}</mat-hint>
@@ -141,6 +150,7 @@
       <div class="col-12">
         <label class="field-label">Remarks</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>notes</mat-icon>
           <textarea matInput rows="3" [(ngModel)]="updateForm.remarks" name="remarks"
             placeholder="Add notes about this update..." maxlength="500"></textarea>
         </mat-form-field>
@@ -152,6 +162,7 @@
       <div class="mb-3">
         <label class="field-label">Remarks</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>notes</mat-icon>
           <input matInput [(ngModel)]="partialForm.remarks" placeholder="e.g. Fulfilling partially due to stock shortage" maxlength="300" />
         </mat-form-field>
       </div>
@@ -164,6 +175,7 @@
         </div>
         <div class="col-5">
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>numbers</mat-icon>
             <input matInput type="number" [(ngModel)]="item.receivedQty"
               [max]="item.orderedQty ?? null" min="0" placeholder="Qty to receive" />
             <mat-hint>Max: {{ item.orderedQty }}</mat-hint>

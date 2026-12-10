@@ -13,6 +13,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
 import { SearchService, SearchUnavailableError } from '../../shared/services/search.service';
 import { AUDIT_MAX_PAGE_SIZE, AuditOutcome, AuditRecord, AuditSearchFilters } from '../../shared/services/search.models';
 import { ApiService } from '../../common-library/services/api.service';
@@ -46,7 +47,7 @@ const KNOWN_FIELDS = new Set([
 @Component({
   selector: 'app-audit-log',
   standalone: true,
-  imports: [PageSizeSelectComponent, 
+  imports: [MatIconModule, PageSizeSelectComponent, 
     CommonModule,
     FormsModule,
     ReactiveFormsModule,

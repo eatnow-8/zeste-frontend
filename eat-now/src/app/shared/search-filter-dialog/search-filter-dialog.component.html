@@ -33,6 +33,7 @@
         <!-- Select field -->
         <div class="input-wrapper" *ngIf="field.type === 'select'">
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>filter_list</mat-icon>
             <mat-select [id]="field.key" [formControlName]="field.key" placeholder="All">
               <mat-option value="">All</mat-option>
               <mat-option *ngFor="let opt of field.options" [value]="opt.value">{{ opt.label }}</mat-option>

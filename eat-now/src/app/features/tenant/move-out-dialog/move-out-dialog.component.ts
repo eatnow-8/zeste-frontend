@@ -9,6 +9,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
+import { MatIconModule } from '@angular/material/icon';
 import { DepositService } from '../../../shared/services/deposit.service';
 import { DepositDeduction, DepositInfo, DepositSettleRequest } from '../../../shared/services/deposit.models';
 import { TenantService } from '../../../shared/services/tenant.service';
@@ -37,7 +38,7 @@ type MoveOutStage = 'SETTLE' | 'CHECKOUT' | 'BED' | 'DONE';
 @Component({
   selector: 'app-move-out-dialog',
   standalone: true,
-  imports: [
+  imports: [MatIconModule, 
     CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
     MatDatepickerModule, MatNativeDateModule, InrPipe
   ],

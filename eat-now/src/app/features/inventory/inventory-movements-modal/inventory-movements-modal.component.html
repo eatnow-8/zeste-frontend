@@ -124,6 +124,7 @@
         <div class="col-md-4">
           <label class="field-label required">Movement Type</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>category</mat-icon>
             <mat-select [ngModel]="form.type" (ngModelChange)="onTypeChange($event)" name="type">
               <mat-option value="IN">IN — Receiving stock</mat-option>
               <mat-option value="OUT">OUT — Dispatching stock</mat-option>
@@ -137,6 +138,7 @@
         <div class="col-md-4">
           <label class="field-label">Reference ID</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>tag</mat-icon>
             <input matInput [(ngModel)]="form.referenceId" name="referenceId"
               placeholder="e.g. REF12345" maxlength="100" />
           </mat-form-field>
@@ -144,6 +146,7 @@
         <div class="col-md-4">
           <label class="field-label" [class.required]="reasonRequired">{{ reasonRequired ? 'Reason' : 'Remarks' }}</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>notes</mat-icon>
             <input matInput [(ngModel)]="form.remarks" name="remarks"
               [placeholder]="reasonRequired ? 'Reason for this ' + form.type : 'e.g. Order dispatch, Goods received'" maxlength="200" />
           </mat-form-field>
@@ -155,6 +158,7 @@
         <div class="col-md-4">
           <label class="field-label">Purpose</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>category</mat-icon>
             <mat-select [(ngModel)]="form.purpose" name="purpose" placeholder="Select purpose">
               <mat-option value="">None</mat-option>
               <mat-option *ngFor="let p of purposes" [value]="p">{{ p }}</mat-option>
@@ -172,12 +176,14 @@
         <div class="col-md-6">
           <label class="field-label required">Total Amount</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>currency_rupee</mat-icon>
             <input matInput type="number" [(ngModel)]="form.amount" name="amount" placeholder="e.g. 5000" min="0" required />
           </mat-form-field>
         </div>
         <div class="col-md-6">
           <label class="field-label required">Narration</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>notes</mat-icon>
             <input matInput [(ngModel)]="form.narration" name="narration" placeholder="e.g. Rice stock purchased from local market" required />
           </mat-form-field>
         </div>
@@ -188,6 +194,7 @@
         <div class="col-12">
           <label class="field-label required">Destination Warehouse (To Warehouse)</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>warehouse</mat-icon>
             <mat-select [(ngModel)]="form.selectedToWarehouseId" name="selectedToWarehouseId" placeholder="Select destination warehouse">
               <mat-option *ngFor="let w of warehouses" [value]="w.id">{{ w.label }}</mat-option>
             </mat-select>
@@ -202,6 +209,7 @@
         <div class="col-md-5">
           <label class="field-label required">Item</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>inventory_2</mat-icon>
             <mat-select [ngModel]="itemForm.selectedItemId" (ngModelChange)="onItemSelected($event)" name="selectedItemId" placeholder="Select item">
               <mat-option *ngFor="let item of items; trackBy: trackRow" [value]="item.id">{{ item.label }}</mat-option>
             </mat-select>
@@ -212,6 +220,7 @@
         <div class="col-md-4">
           <label class="field-label required">Source Warehouse</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>warehouse</mat-icon>
             <mat-select [(ngModel)]="itemForm.selectedWarehouseId" name="selectedWarehouseId" placeholder="Select warehouse">
               <mat-option *ngFor="let w of warehouses" [value]="w.id">{{ w.label }}</mat-option>
             </mat-select>
@@ -222,6 +231,7 @@
         <div class="col-md-2">
           <label class="field-label required">{{ form.type === 'ADJUST' ? 'Counted Qty' : 'Qty' }}</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>numbers</mat-icon>
             <input matInput type="number" [(ngModel)]="itemForm.selectedQty" name="qty" [min]="minQty" [disabled]="tempBatches.length > 0" />
           </mat-form-field>
         </div>

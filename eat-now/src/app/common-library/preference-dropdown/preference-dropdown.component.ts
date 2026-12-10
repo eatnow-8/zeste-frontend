@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
 import { PreferenceService, PreferenceType } from '../services/preference.service';
 
 /**
@@ -16,7 +17,7 @@ import { PreferenceService, PreferenceType } from '../services/preference.servic
     styleUrls: ['./preference-dropdown.component.scss'],
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [
+    imports: [MatIconModule, 
         CommonModule,
         FormsModule,
         MatFormFieldModule,

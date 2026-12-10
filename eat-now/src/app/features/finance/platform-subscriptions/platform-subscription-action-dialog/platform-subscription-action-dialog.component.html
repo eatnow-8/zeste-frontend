@@ -17,6 +17,7 @@
       <div class="col-12">
         <label class="field-label required">Hostel</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>apartment</mat-icon>
           <mat-select formControlName="clientId" placeholder="Select hostel">
             <mat-option *ngIf="data.subscription" [value]="data.subscription.clientId">
               {{ data.hostelName || data.subscription.clientId }}
@@ -34,6 +35,7 @@
       <div class="col-12">
         <label class="field-label required">Plan</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>workspace_premium</mat-icon>
           <mat-select formControlName="packageId" placeholder="Select plan">
             <mat-option *ngFor="let p of data.plans; trackBy: trackByPlan" [value]="p.id">{{ p.name }}</mat-option>
           </mat-select>
@@ -44,6 +46,7 @@
       <div class="col-md-6">
         <label class="field-label required">Billing cycle</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>event_repeat</mat-icon>
           <mat-select formControlName="billingCycle">
             <mat-option *ngFor="let c of billingCycles; trackBy: trackByValue" [value]="c.value">{{ c.label }}</mat-option>
           </mat-select>
@@ -53,6 +56,7 @@
       <div class="col-md-6">
         <label class="field-label">Start date</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>calendar_today</mat-icon>
           <input matInput [matDatepicker]="startPicker" formControlName="billingStartDate" placeholder="Today">
           <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
           <mat-datepicker #startPicker></mat-datepicker>
@@ -80,6 +84,7 @@
       <div class="col-md-6" *ngIf="extendForm.controls.by.value === 'days'">
         <label class="field-label required">Days</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>numbers</mat-icon>
           <input matInput type="number" min="1" max="3650" step="1" formControlName="days">
           <mat-error *ngIf="extendForm.controls.days.invalid">Enter 1 to 3650 days.</mat-error>
         </mat-form-field>
@@ -88,6 +93,7 @@
       <div class="col-md-6" *ngIf="extendForm.controls.by.value === 'endDate'">
         <label class="field-label required">New end date</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>calendar_today</mat-icon>
           <input matInput [matDatepicker]="endPicker" [min]="today" formControlName="endDate">
           <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
           <mat-datepicker #endPicker></mat-datepicker>
@@ -97,6 +103,7 @@
       <div class="col-12">
         <label class="field-label required">Reason</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>notes</mat-icon>
           <textarea matInput rows="3" maxlength="500" formControlName="reason"
             placeholder="e.g. Goodwill extension, payment delayed by bank"></textarea>
           <mat-hint align="end">{{ extendForm.controls.reason.value.length }}/500</mat-hint>
@@ -122,6 +129,7 @@
       <div class="col-12">
         <label class="field-label required">Reason</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>notes</mat-icon>
           <textarea matInput rows="3" maxlength="500" formControlName="reason"
             placeholder="e.g. Owner requested cancellation"></textarea>
           <mat-hint align="end">{{ cancelForm.controls.reason.value.length }}/500</mat-hint>

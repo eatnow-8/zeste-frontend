@@ -33,6 +33,7 @@
                 <div class="report-filter-group">
                     <label class="report-field-label">Date From</label>
                     <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+                        <mat-icon matPrefix>calendar_today</mat-icon>
                         <input matInput [matDatepicker]="dateFromPicker" formControlName="dateFrom" placeholder="Select date" />
                         <mat-datepicker-toggle matSuffix [for]="dateFromPicker"></mat-datepicker-toggle>
                         <mat-datepicker #dateFromPicker></mat-datepicker>
@@ -42,6 +43,7 @@
                 <div class="report-filter-group">
                     <label class="report-field-label">Date To</label>
                     <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+                        <mat-icon matPrefix>calendar_today</mat-icon>
                         <input matInput [matDatepicker]="dateToPicker" formControlName="dateTo" placeholder="Select date" />
                         <mat-datepicker-toggle matSuffix [for]="dateToPicker"></mat-datepicker-toggle>
                         <mat-datepicker #dateToPicker></mat-datepicker>
@@ -51,6 +53,7 @@
                 <div class="report-filter-group" *ngIf="selectedReportType === 'stock'">
                     <label class="report-field-label">Warehouse</label>
                     <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+                        <mat-icon matPrefix>warehouse</mat-icon>
                         <mat-select formControlName="warehouseId" placeholder="Select Warehouse">
                             <mat-option [value]="null">All Warehouses</mat-option>
                             <mat-option *ngFor="let warehouse of reportWarehouses" [value]="warehouse.id">
@@ -63,6 +66,7 @@
                 <div class="report-filter-group">
                     <label class="report-field-label">Item Type</label>
                     <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+                        <mat-icon matPrefix>category</mat-icon>
                         <mat-select formControlName="categoryId" placeholder="Select Item Type">
                             <mat-option [value]="null">All Item Types</mat-option>
                             <mat-option *ngFor="let type of reportItemTypes" [value]="type.id">

@@ -17,6 +17,7 @@
       <div class="col-12 mb-3">
         <label class="field-label required">Item Name</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>inventory_2</mat-icon>
           <input matInput [(ngModel)]="form.itemName" name="itemName"
             placeholder="e.g. Laptop, Rice, Hand Soap" maxlength="200" />
         </mat-form-field>
@@ -26,6 +27,7 @@
       <div class="col-12 mb-3">
         <label class="field-label required">Item Type</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>category</mat-icon>
           <mat-select [(ngModel)]="form.itemTypeId" name="itemTypeId"
             [disabled]="isLoadingTypes" placeholder="Select item type">
             <mat-option *ngIf="isLoadingTypes" disabled>Loading types...</mat-option>
@@ -40,6 +42,7 @@
       <div class="col-12 mb-3">
         <label class="field-label required">Unit</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>straighten</mat-icon>
           <mat-select [(ngModel)]="form.uom" name="uom" placeholder="Select unit">
             <mat-option *ngFor="let u of uomOptions" [value]="u.code">{{ u.code }} - {{ u.name }}</mat-option>
           </mat-select>
@@ -53,6 +56,7 @@
       <div class="col-md-6 mb-3" *ngIf="form.trackExpiry">
         <label class="field-label required">Shelf Life (days)</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>numbers</mat-icon>
           <input matInput type="number" [(ngModel)]="form.shelfLifeDays" name="shelfLifeDays" min="1" placeholder="e.g. 30" />
         </mat-form-field>
       </div>

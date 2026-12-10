@@ -115,6 +115,7 @@
                             <div class="col-12" *ngIf="referenceRequired">
                                 <mat-label class="required f-14-m d-block mb-2">Transaction ID / Reference (UTR)</mat-label>
                                 <mat-form-field appearance="outline" class="w-100">
+                                    <mat-icon matPrefix>tag</mat-icon>
                                     <input matInput formControlName="transactionId" maxlength="100"
                                         placeholder="Enter ID e.g. T2304..." />
                                     <mat-error *ngIf="paymentForm.get('transactionId')?.invalid">

@@ -18,6 +18,7 @@
         <div class="form-field-wrapper">
           <label class="field-label f-14-m">Role Name <span class="required">*</span></label>
           <mat-form-field appearance="outline" class="w-100 mt-2">
+            <mat-icon matPrefix>admin_panel_settings</mat-icon>
             <input matInput formControlName="roleName" [maxlength]="nameMax" placeholder="System Admin" />
             <mat-error *ngIf="submitted && f['roleName'].errors?.['required']">
               Role name is required
@@ -31,6 +32,7 @@
         <div class="form-field-wrapper">
           <label class="field-label f-14-m">Description</label>
           <mat-form-field appearance="outline" class="w-100 mt-2">
+            <mat-icon matPrefix>notes</mat-icon>
             <textarea matInput rows="3" formControlName="description" [maxlength]="descriptionMax"
               placeholder="Manages entire platform, IAM..."></textarea>
             <mat-hint align="end">

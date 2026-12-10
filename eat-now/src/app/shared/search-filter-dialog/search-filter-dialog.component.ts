@@ -4,6 +4,7 @@ import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
 
 export interface FilterField {
   key: string;
@@ -26,7 +27,7 @@ export interface SearchFilterDialogData {
   standalone: true,
   templateUrl: './search-filter-dialog.component.html',
   styleUrls: ['./search-filter-dialog.component.scss'],
-  imports: [
+  imports: [MatIconModule, 
     CommonModule,
     ReactiveFormsModule,
     MatDialogModule,

@@ -11,6 +11,14 @@
 
   <!-- Right: icons + user -->
   <div class="header-actions">
+    <!-- Favorites: pages starred from the sidenav -->
+    <button type="button" class="favorites-btn" [matMenuTriggerFor]="favoritesMenu" #favTrigger="matMenuTrigger"
+      (menuOpened)="onFavoritesOpened()" aria-label="Favorites" [class.has-favorites]="favorites.length > 0">
+      <i class="bi" [class.bi-star-fill]="favorites.length > 0" [class.bi-star]="!favorites.length"></i>
+      <span class="favorites-label">Favorites</span>
+      <span class="favorites-count" *ngIf="favorites.length">{{ favorites.length }}</span>
+    </button>
+
     <div class="icon-group">
 
 
@@ -39,6 +47,56 @@
     </div>
   </div>
 </mat-toolbar>
+
+<!-- ================= FAVORITES MENU ================= -->
+<mat-menu #favoritesMenu="matMenu" xPosition="before" class="favorites-menu">
+  <div class="favorites-card" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+    <div class="menu-header">
+      <span class="menu-title">
+        <i class="bi bi-star me-2"></i>
+        Favorites
+      </span>
+    </div>
+    <mat-divider></mat-divider>
+
+    <div class="favorites-filter" *ngIf="favorites.length">
+      <i class="bi bi-funnel favorites-filter-icon" aria-hidden="true"></i>
+      <input #favFilterInput type="text" class="favorites-filter-input" placeholder="Filter"
+        aria-label="Filter favorites" autocomplete="off" maxlength="50"
+        [value]="favoritesFilter" (input)="onFavoritesFilter(favFilterInput.value)"
+        (keydown.enter)="openFirstFavorite(favTrigger)" (keydown.escape)="favTrigger.closeMenu()">
+      <button *ngIf="favoritesFilter" type="button" class="favorites-filter-clear"
+        (click)="onFavoritesFilter(''); favFilterInput.focus()" aria-label="Clear filter">
+        <i class="bi bi-x-circle"></i>
+      </button>
+    </div>
+
+    <div class="favorites-list">
+      <div *ngIf="!favorites.length" class="empty-state favorites-empty">
+        <i class="bi bi-star"></i>
+        <p>No favorites yet</p>
+        <span class="favorites-hint">Hover a page in the sidebar and click the star to add it here.</span>
+      </div>
+
+      <div *ngIf="favorites.length && !filteredFavorites.length" class="favorites-no-match">
+        No favorites match "{{ favoritesFilter }}"
+      </div>
+
+      <div *ngFor="let fav of filteredFavorites; trackBy: trackByFavorite" class="favorite-item"
+        [class.active]="isFavoriteActive(fav.route)"
+        role="button" tabindex="0"
+        (click)="openFavorite(fav.route, favTrigger)" (keydown.enter)="openFavorite(fav.route, favTrigger)">
+        <i class="bi favorite-icon" [ngClass]="'bi-' + fav.icon" [class.icon-flip-x]="fav.iconFlipX"></i>
+        <span class="favorite-title">{{ fav.title | translate }}</span>
+        <button type="button" class="favorite-remove" (click)="removeFavorite(fav.route, $event)"
+          (keydown.enter)="$event.stopPropagation()"
+          [attr.aria-label]="'Remove from favorites: ' + (fav.title | translate)" title="Remove from favorites">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</mat-menu>
 
 <!-- ================= NOTIFICATION MENU ================= -->
 <mat-menu #notificationMenu="matMenu" xPosition="before" class="notification-menu">

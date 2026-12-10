@@ -10,6 +10,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatRadioModule } from '@angular/material/radio';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatIconModule } from '@angular/material/icon';
 import { EMPTY, Observable, catchError, filter, finalize, switchMap, tap } from 'rxjs';
 import { ApiService } from '../../../../common-library/services/api.service';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
@@ -41,7 +42,7 @@ const BILLING_CYCLES: ReadonlyArray<{ value: ApiBillingCycle; label: string }> =
 @Component({
   selector: 'app-platform-subscription-action-dialog',
   standalone: true,
-  imports: [
+  imports: [MatIconModule, 
     CommonModule,
     ReactiveFormsModule,
     MatDialogModule,

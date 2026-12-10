@@ -68,6 +68,7 @@
           <div class="form-group mb-3">
             <label class="field-label">Phone Number ID <span class="required">*</span></label>
             <mat-form-field appearance="outline" class="w-100">
+              <mat-icon matPrefix>phone</mat-icon>
               <input matInput [(ngModel)]="config.phoneNumberId" placeholder="e.g. 109847291048291">
             </mat-form-field>
           </div>
@@ -75,6 +76,7 @@
           <div class="form-group mb-3" *ngIf="selectedProvider === 'meta'">
             <label class="field-label">WhatsApp Business Account ID</label>
             <mat-form-field appearance="outline" class="w-100">
+              <mat-icon matPrefix>tag</mat-icon>
               <input matInput [(ngModel)]="config.businessAccountId" placeholder="e.g. 298371049281049">
             </mat-form-field>
           </div>
@@ -82,6 +84,7 @@
           <div class="form-group mb-3">
             <label class="field-label">Permanent Access Token / API Key <span class="required">*</span></label>
             <mat-form-field appearance="outline" class="w-100">
+              <mat-icon matPrefix>key</mat-icon>
               <input matInput [(ngModel)]="config.apiKey" [type]="showApiKey ? 'text' : 'password'" [placeholder]="maskedApiKey ? ('Saved (' + maskedApiKey + '), leave blank to keep') : 'Enter API token key'">
               <button mat-icon-button matSuffix type="button" (click)="toggleApiKeyVisibility()">
                 <i class="bi" [ngClass]="showApiKey ? 'bi-eye' : 'bi-eye-slash'"></i>
@@ -92,6 +95,7 @@
           <div class="form-group mb-3">
             <label class="field-label">Sender Phone Number</label>
             <mat-form-field appearance="outline" class="w-100">
+              <mat-icon matPrefix>phone</mat-icon>
               <input matInput [(ngModel)]="config.senderPhoneNumber" placeholder="e.g. +91 98765 43210">
             </mat-form-field>
           </div>
@@ -99,6 +103,7 @@
           <div class="form-group mb-3">
             <label class="field-label">Webhook Verify Token</label>
             <mat-form-field appearance="outline" class="w-100">
+              <mat-icon matPrefix>key</mat-icon>
               <input matInput [(ngModel)]="config.webhookVerifyToken" [placeholder]="maskedWebhookVerifyToken ? ('Saved (' + maskedWebhookVerifyToken + '), leave blank to keep') : 'Verify token string'">
             </mat-form-field>
           </div>
@@ -142,6 +147,7 @@
             <div *ngIf="rule.enabled" class="template-editor-box mt-3">
               <label class="field-label small mb-1">Message Template</label>
               <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+                <mat-icon matPrefix>notes</mat-icon>
                 <textarea matInput class="template-textarea" rows="2" [(ngModel)]="rule.template"
                   aria-label="Message template"></textarea>
               </mat-form-field>

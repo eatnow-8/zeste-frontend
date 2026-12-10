@@ -7,8 +7,12 @@ import {
   Output,
   EventEmitter,
   HostListener,
-  ChangeDetectorRef
+  ChangeDetectorRef,
+  ElementRef,
+  ViewChild
 } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import { FavoritePage, FavoritesService } from '../services/favorites.service';
 import { Router, NavigationEnd, Event as RouterEvent } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -176,6 +180,14 @@ export class SidenavComponent implements OnInit, OnDestroy {
 
   public visibleSections: MenuSection[] = [];
 
+  /** Menu search: text typed in the sidenav search box, and the sections that match it. */
+  searchTerm = '';
+  displaySections: MenuSection[] = [];
+  @ViewChild('menuSearchInput') menuSearchInput?: ElementRef<HTMLInputElement>;
+
+  /** Starred page routes, in the order they were starred; saved per user in localStorage. */
+  private favoriteSet = new Set<string>();
+
   get logoSrc(): string {
     return 'assets/Images/onehostel-logo.svg';
   }
@@ -188,7 +200,9 @@ export class SidenavComponent implements OnInit, OnDestroy {
     private loginService: LoginService,
     private preferenceService: PreferenceService,
     private onboardingService: ClientOnboardingService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private translate: TranslateService,
+    private favoritesService: FavoritesService
   ) { }
 
   ngOnInit(): void {
@@ -196,6 +210,10 @@ export class SidenavComponent implements OnInit, OnDestroy {
     this.fetchBranchPermissionAndCalculateMenu();
     this.updateActiveMenu(this.router.url);
     this.subscribeToRouterEvents();
+
+    this.favoritesService.favorites$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(favorites => this.onFavoritesChanged(favorites));
 
     this.loginService.authState$
       .pipe(takeUntil(this.destroy$))
@@ -227,6 +245,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
   }
 
   private calculateVisibleMenu(hasBranchesOverride?: boolean): void {
+    this.favoritesService.reload(); // the logged-in user may have changed
     const userRoles = this.loginService.getUserRoles().map(r => r.replace('ROLE_', '').toUpperCase());
     const storedVal = sessionStorage.getItem('zeste_do_you_have_branch');
     const hasBranches = hasBranchesOverride !== undefined 
@@ -252,6 +271,125 @@ export class SidenavComponent implements OnInit, OnDestroy {
         items: filteredItems
       };
     }).filter(section => section.items.length > 0);
+    this.favoritesService.refreshDetails(this.menuPages());
+    this.applyMenuSearch();
+  }
+
+  // ===== Menu search =====
+
+  /** Shows the dashboard link while searching only if it matches. */
+  get dashboardMatchesSearch(): boolean {
+    return !this.searchTerm || this.matches(this.translate.instant('NAV.DASHBOARD'));
+  }
+
+  get hasSearchResults(): boolean {
+    return this.displaySections.length > 0 || (!this.hasRole('VENDOR') && !!this.searchTerm && this.dashboardMatchesSearch);
+  }
+
+  onMenuSearch(term: string): void {
+    this.searchTerm = term;
+    this.applyMenuSearch();
+    this.cdr.markForCheck();
+  }
+
+  clearMenuSearch(): void {
+    this.onMenuSearch('');
+    this.menuSearchInput?.nativeElement.focus();
+  }
+
+  /** Collapsed rail: open the sidenav and put the cursor in the search box. */
+  openMenuSearch(): void {
+    if (this.isCollapsed) {
+      this.toggleSidenav();
+    }
+    setTimeout(() => this.menuSearchInput?.nativeElement.focus());
+  }
+
+  /** Enter in the search box opens the first matching page. */
+  openFirstMatch(): void {
+    if (!this.searchTerm) {
+      return;
+    }
+    if (!this.hasRole('VENDOR') && this.dashboardMatchesSearch) {
+      this.navigateTo('/core/dashboard');
+    } else {
+      const first = this.displaySections[0]?.items[0];
+      const route = first?.children?.length ? first.children[0].route : first?.route;
+      if (!route) {
+        return;
+      }
+      this.navigateTo(route);
+    }
+    this.onMenuSearch('');
+  }
+
+  /** A section title match keeps the whole section; otherwise only matching items (and matching children). */
+  private applyMenuSearch(): void {
+    const term = this.searchTerm.trim();
+    if (!term) {
+      this.displaySections = this.visibleSections;
+      return;
+    }
+    this.displaySections = this.visibleSections
+      .map(section => {
+        if (this.matches(section.title)) {
+          return section;
+        }
+        const items = section.items
+          .map(item => {
+            if (this.matches(this.translate.instant(item.title))) {
+              return item;
+            }
+            const children = (item.children || []).filter(c => this.matches(this.translate.instant(c.title)));
+            return children.length ? { ...item, children } : null;
+          })
+          .filter((item): item is MenuItem => item !== null);
+        return { ...section, items };
+      })
+      .filter(section => section.items.length > 0);
+  }
+
+  // ===== Favorites (shared with the header "Favorites" card through FavoritesService) =====
+
+  isFavorite(route: string): boolean {
+    return this.favoriteSet.has(route);
+  }
+
+  /** Star / unstar a page. Stops the click so the row does not also navigate. */
+  toggleFavorite(route: string, event?: Event): void {
+    event?.stopPropagation();
+    event?.preventDefault();
+    const page = this.menuPages().get(route);
+    if (page) {
+      this.favoritesService.toggle(page);
+    } else {
+      this.favoritesService.remove(route);
+    }
+  }
+
+  /** Called whenever the shared favorites list changes (here or in the header card). */
+  private onFavoritesChanged(favorites: FavoritePage[]): void {
+    this.favoriteSet = new Set(favorites.map(f => f.route));
+    this.cdr.markForCheck();
+  }
+
+  /** Every page link the user can see (top-level items and group children), keyed by route. */
+  private menuPages(): Map<string, MenuChildItem> {
+    const pages = new Map<string, MenuChildItem>();
+    for (const section of this.visibleSections) {
+      for (const item of section.items) {
+        if (item.children?.length) {
+          item.children.forEach(child => pages.set(child.route, child));
+        } else {
+          pages.set(item.route, { title: item.title, route: item.route, icon: item.icon, iconFlipX: item.iconFlipX });
+        }
+      }
+    }
+    return pages;
+  }
+
+  private matches(text: string): boolean {
+    return (text || '').toLowerCase().includes(this.searchTerm.trim().toLowerCase());
   }
 
   hasRole(role: string): boolean {

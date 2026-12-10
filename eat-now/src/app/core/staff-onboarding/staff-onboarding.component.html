@@ -80,6 +80,7 @@
               <div class="form-item flex-1">
                 <label class="field-label">Date of Birth <span class="required">*</span></label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>calendar_today</mat-icon>
                   <input matInput [matDatepicker]="dbPicker" formControlName="dateOfBirth" placeholder="Select DOB">
                   <mat-datepicker-toggle matSuffix [for]="dbPicker"></mat-datepicker-toggle>
                   <mat-datepicker #dbPicker></mat-datepicker>
@@ -171,6 +172,7 @@
                 <div class="form-item flex-1">
                   <label class="field-label">Relative Name <span class="required">*</span></label>
                   <mat-form-field appearance="outline" class="full-width">
+                    <mat-icon matPrefix>person</mat-icon>
                     <input matInput formControlName="emergencyContactName" placeholder="Full name" maxlength="100">
                     <mat-error *ngIf="staffForm.get('emergencyContactName')?.invalid">{{ getErrorMessage('emergencyContactName') }}</mat-error>
                   </mat-form-field>
@@ -194,6 +196,7 @@
               <div class="form-item flex-1">
                 <label class="field-label">Hostel Role <span class="required">*</span></label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>admin_panel_settings</mat-icon>
                   <mat-select formControlName="role" placeholder="Select role">
                     <mat-option *ngFor="let role of hostelRoles" [value]="role">{{role}}</mat-option>
                   </mat-select>
@@ -202,6 +205,7 @@
               <div class="form-item flex-1">
                 <label class="field-label">Shift Type <span class="required">*</span></label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>schedule</mat-icon>
                   <mat-select formControlName="assignedShift" placeholder="Select shift">
                     <mat-option *ngFor="let shift of shifts" [value]="shift.id">{{shift.name}} ({{shift.time}})</mat-option>
                   </mat-select>
@@ -243,6 +247,7 @@
                 <div class="form-item flex-2">
                   <label class="field-label">Account Number</label>
                   <mat-form-field appearance="outline" class="full-width">
+                    <mat-icon matPrefix>account_balance</mat-icon>
                     <input matInput formControlName="accountNumber" placeholder="Enter bank account no" maxlength="18">
                     <mat-error *ngIf="staffForm.get('accountNumber')?.invalid">{{ getErrorMessage('accountNumber') }}</mat-error>
                   </mat-form-field>
@@ -250,6 +255,7 @@
                 <div class="form-item flex-1">
                   <label class="field-label">IFSC Code</label>
                   <mat-form-field appearance="outline" class="full-width">
+                    <mat-icon matPrefix>account_balance</mat-icon>
                     <input matInput formControlName="ifscCode" placeholder="IFSC0001234"
                       style="text-transform: uppercase;" maxlength="11">
                     <mat-error *ngIf="staffForm.get('ifscCode')?.invalid">{{ getErrorMessage('ifscCode') }}</mat-error>
@@ -267,6 +273,7 @@
               <div class="form-item">
                 <label class="field-label">Street Address <span class="required">*</span></label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>location_on</mat-icon>
                   <input matInput formControlName="street" placeholder="House No, Street, Landmark" maxlength="200">
                   <mat-error *ngIf="staffForm.get('currentAddress.street')?.invalid">{{ getErrorMessage('street', 'currentAddress') }}</mat-error>
                 </mat-form-field>
@@ -275,12 +282,14 @@
                 <div class="form-item flex-1">
                   <label class="field-label">City <span class="required">*</span></label>
                   <mat-form-field appearance="outline" class="full-width">
+                    <mat-icon matPrefix>location_city</mat-icon>
                     <input matInput formControlName="city" placeholder="City">
                   </mat-form-field>
                 </div>
                 <div class="form-item flex-1">
                   <label class="field-label">Pincode <span class="required">*</span></label>
                   <mat-form-field appearance="outline" class="full-width">
+                    <mat-icon matPrefix>pin_drop</mat-icon>
                     <input matInput formControlName="pincode" placeholder="6-digit ZIP" maxlength="6">
                     <mat-error *ngIf="staffForm.get('currentAddress.pincode')?.invalid">{{ getErrorMessage('pincode', 'currentAddress') }}</mat-error>
                   </mat-form-field>
@@ -299,6 +308,7 @@
                 <div class="form-item">
                   <label class="field-label">Street Address <span class="required">*</span></label>
                   <mat-form-field appearance="outline" class="full-width">
+                    <mat-icon matPrefix>location_on</mat-icon>
                     <input matInput formControlName="street" placeholder="House No, Street, Landmark" maxlength="200">
                     <mat-error *ngIf="staffForm.get('permanentAddress.street')?.invalid">{{ getErrorMessage('street', 'permanentAddress') }}</mat-error>
                   </mat-form-field>
@@ -307,6 +317,7 @@
                   <div class="form-item flex-1">
                     <label class="field-label">City <span class="required">*</span></label>
                     <mat-form-field appearance="outline" class="full-width">
+                      <mat-icon matPrefix>location_city</mat-icon>
                       <input matInput formControlName="city" placeholder="City" maxlength="50">
                       <mat-error *ngIf="staffForm.get('permanentAddress.city')?.invalid">{{ getErrorMessage('city', 'permanentAddress') }}</mat-error>
                     </mat-form-field>
@@ -314,6 +325,7 @@
                   <div class="form-item flex-1">
                     <label class="field-label">Pincode <span class="required">*</span></label>
                     <mat-form-field appearance="outline" class="full-width">
+                      <mat-icon matPrefix>pin_drop</mat-icon>
                       <input matInput formControlName="pincode" placeholder="6-digit ZIP" maxlength="6">
                       <mat-error *ngIf="staffForm.get('permanentAddress.pincode')?.invalid">{{ getErrorMessage('pincode', 'permanentAddress') }}</mat-error>
                     </mat-form-field>

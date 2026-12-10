@@ -159,6 +159,7 @@
               <div class="form-item flex-1">
                 <label class="field-label">Hostel Type <span class="required">*</span></label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>apartment</mat-icon>
                   <mat-select formControlName="hostelType" placeholder="Select type">
                     <mat-option value="BOYS">Boys Hostel</mat-option>
                     <mat-option value="GIRLS">Girls Hostel</mat-option>
@@ -183,6 +184,7 @@
               <div class="form-item flex-1">
                 <label class="field-label">City <span class="required">*</span></label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>location_city</mat-icon>
                   <input matInput formControlName="city" placeholder="Enter city" maxlength="50">
                   <mat-error *ngIf="hostelForm.get('city')?.hasError('required')">{{ errorMessages.BUSINESS.CITY }}</mat-error>
                   <mat-error *ngIf="hostelForm.get('city')?.hasError('pattern')">Invalid city name. Use only letters.</mat-error>
@@ -191,6 +193,7 @@
               <div class="form-item flex-1">
                 <label class="field-label">State <span class="required">*</span></label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>map</mat-icon>
                   <mat-select formControlName="state" placeholder="Select state"
                     (openedChange)="onSearchOpened($event, stateSearchInput)">
                     <mat-select-trigger>{{ hostelForm.get('state')?.value }}</mat-select-trigger>
@@ -218,6 +221,7 @@
               <div class="form-item flex-1">
                 <label class="field-label">Pincode <span class="required">*</span></label>
                 <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>pin_drop</mat-icon>
                   <input matInput formControlName="pincode" placeholder="XXXXXX" maxlength="6">
                   <mat-error *ngIf="hostelForm.get('pincode')?.hasError('required')">{{ errorMessages.BUSINESS.PINCODE }}</mat-error>
                   <mat-error *ngIf="hostelForm.get('pincode')?.hasError('pattern')">{{ errorMessages.FORMAT.PINCODE }}</mat-error>
@@ -266,6 +270,7 @@
             <div class="form-item">
               <label class="field-label">Property Ownership <span class="required">*</span></label>
               <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>apartment</mat-icon>
                 <mat-select formControlName="propertyType" placeholder="Select ownership type">
                   <mat-option value="OWNED">Owned</mat-option>
                   <mat-option value="RENTED">Rented</mat-option>
@@ -288,6 +293,7 @@
                   <div class="form-item flex-1">
                     <label class="field-label">FSSAI Number</label>
                     <mat-form-field appearance="outline" class="full-width">
+                      <mat-icon matPrefix>badge</mat-icon>
                       <input matInput formControlName="fssaiNumber" placeholder="14-digit number" maxlength="14">
                       <mat-error *ngIf="licenseForm.get('fssaiNumber')?.hasError('required')">{{ errorMessages.FORMAT.FSSAI }}</mat-error>
                       <mat-error *ngIf="licenseForm.get('fssaiNumber')?.hasError('pattern') || licenseForm.get('fssaiNumber')?.hasError('minlength')">{{ errorMessages.FORMAT.FSSAI }}</mat-error>

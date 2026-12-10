@@ -8,6 +8,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
 import { ApiService } from '../../../common-library/services/api.service';
 import { RevenueTargetService } from '../revenue-target.service';
 import { RevenueTarget } from '../revenue-target.models';
@@ -33,7 +34,7 @@ export interface SetTargetDialogData {
 @Component({
   selector: 'app-set-target-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatDatepickerModule],
+  imports: [MatIconModule, CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatDatepickerModule],
   // The month picker shows "March 2026" instead of a full date.
   providers: [{ provide: MAT_DATE_FORMATS, useValue: MONTH_PICKER_FORMATS }],
   templateUrl: './set-target-dialog.component.html',

@@ -1296,3 +1296,240 @@ $border-color: var(--card-border);
     }
   }
 }
+// ======================================================
+// FAVORITES (header button + card)
+// ======================================================
+.favorites-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid $border-color;
+  border-radius: 19px;
+  background: var(--card-background);
+  color: $text-primary;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease;
+
+  i {
+    font-size: 15px;
+    color: $text-muted;
+  }
+
+  &.has-favorites i {
+    color: #f59e0b;
+  }
+
+  &:hover {
+    background: $hover-bg;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary-color;
+    outline-offset: 2px;
+  }
+
+  .favorites-count {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: $hover-bg;
+    color: $text-secondary;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+  }
+
+  // Phones: star only.
+  @include mobile {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+
+    .favorites-label,
+    .favorites-count {
+      display: none;
+    }
+  }
+}
+
+::ng-deep .favorites-menu {
+  min-width: 300px !important;
+  max-width: 360px !important;
+  background: var(--card-background) !important;
+  border: 1px solid var(--card-border) !important;
+
+  .mat-mdc-menu-content {
+    background: var(--card-background) !important;
+  }
+
+  @include mobile {
+    min-width: 260px !important;
+    max-width: 300px !important;
+  }
+}
+
+.favorites-filter {
+  position: relative;
+  margin: 12px 16px 4px;
+
+  .favorites-filter-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: $text-muted;
+    pointer-events: none;
+  }
+
+  .favorites-filter-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 32px 0 34px;
+    border: 1px solid $border-color;
+    border-radius: 8px;
+    background: var(--card-background);
+    color: $text-primary;
+    font-size: 13px;
+    outline: none;
+
+    &::placeholder {
+      color: $text-muted;
+    }
+
+    &:focus {
+      border-color: $primary-color;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+  }
+
+  .favorites-filter-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 2px;
+    border: none;
+    background: transparent;
+    color: $text-muted;
+    line-height: 1;
+    cursor: pointer;
+  }
+}
+
+.favorites-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.favorite-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 8px 0 12px;
+  border-radius: 8px;
+  color: $text-primary;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  .favorite-icon {
+    font-size: 16px;
+    color: $text-muted;
+  }
+
+  .favorite-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+
+  .favorite-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease, background 0.15s ease;
+
+    i {
+      font-size: 12px;
+    }
+
+    &:hover {
+      background: $hover-bg;
+      color: $text-primary;
+    }
+
+    &:focus-visible {
+      opacity: 1;
+      outline: 2px solid $primary-color;
+    }
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: $hover-bg;
+    outline: none;
+
+    .favorite-remove {
+      opacity: 1;
+    }
+  }
+
+  &.active {
+    color: $primary-color;
+    font-weight: 600;
+
+    .favorite-icon {
+      color: $primary-color;
+    }
+  }
+
+  @media (hover: none) {
+    .favorite-remove {
+      opacity: 1;
+    }
+  }
+}
+
+.favorites-empty {
+  padding: 28px 16px;
+
+  p {
+    margin-bottom: 4px;
+  }
+
+  .favorites-hint {
+    font-size: 12px;
+  }
+}
+
+.favorites-no-match {
+  padding: 12px;
+  font-size: 13px;
+  color: $text-muted;
+}
+
+.icon-flip-x {
+  display: inline-block;
+  transform: scaleX(-1);
+}

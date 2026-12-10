@@ -8,6 +8,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
 import { of, switchMap } from 'rxjs';
 import { ApiService } from '../../../common-library/services/api.service';
 import { RoomService } from '../../../shared/services/room.service';
@@ -28,7 +29,7 @@ export interface RoomAssetFormDialogData {
 @Component({
   selector: 'app-room-asset-form-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatDatepickerModule],
+  imports: [MatIconModule, CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatDatepickerModule],
   templateUrl: './room-asset-form-dialog.component.html',
   styleUrls: ['./room-asset-dialog.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

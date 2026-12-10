@@ -18,6 +18,7 @@
       <div class="col-12">
         <label class="field-label required">Warehouse Name</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>warehouse</mat-icon>
           <input matInput type="text" placeholder="e.g. South Hub Logistics"
             [(ngModel)]="form.warehouseName" maxlength="100">
         </mat-form-field>
@@ -26,12 +27,14 @@
       <div class="col-md-6">
         <label class="field-label required">City</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>location_city</mat-icon>
           <input matInput type="text" placeholder="e.g. Hyderabad" [(ngModel)]="form.city" maxlength="100">
         </mat-form-field>
       </div>
       <div class="col-md-6">
         <label class="field-label">State</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>map</mat-icon>
           <input matInput type="text" placeholder="e.g. Telangana" [(ngModel)]="form.state" maxlength="100">
         </mat-form-field>
       </div>
@@ -39,12 +42,14 @@
       <div class="col-md-6">
         <label class="field-label">Country</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>public</mat-icon>
           <input matInput type="text" placeholder="e.g. India" [(ngModel)]="form.country" maxlength="100">
         </mat-form-field>
       </div>
       <div class="col-md-6">
         <label class="field-label">Pin Code</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>pin_drop</mat-icon>
           <input matInput type="text" placeholder="e.g. 500081" [(ngModel)]="form.pinCode" maxlength="10">
         </mat-form-field>
       </div>
@@ -52,6 +57,7 @@
       <div class="col-12">
         <label class="field-label">Address</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>location_on</mat-icon>
           <textarea matInput rows="2" placeholder="Street address, area..."
             [(ngModel)]="form.address" maxlength="300"></textarea>
         </mat-form-field>
@@ -64,6 +70,7 @@
       <div class="col-12">
         <label class="field-label">Contact Name</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>person</mat-icon>
           <input matInput type="text" placeholder="e.g. Gowtham Shankar"
             [(ngModel)]="form.contactName" maxlength="100">
         </mat-form-field>
@@ -72,6 +79,7 @@
       <div class="col-md-6">
         <label class="field-label">Mobile</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>phone</mat-icon>
           <input matInput type="tel" placeholder="e.g. 9502082354"
             [(ngModel)]="form.phone" name="phone" #mobileField="ngModel"
             [pattern]="phonePattern" maxlength="10" (keypress)="onlyNumbers($event)">
@@ -83,6 +91,7 @@
       <div class="col-md-6">
         <label class="field-label">Email</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>mail</mat-icon>
           <input matInput type="email" placeholder="e.g. manager@example.com"
             [(ngModel)]="form.email" name="email" #emailField="ngModel"
             [pattern]="emailPattern" maxlength="150">

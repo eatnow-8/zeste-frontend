@@ -1248,3 +1248,14 @@ mat-label, .field-label {
   &__icon  { font-size: 3rem; opacity: .35; }
   &__title { font-size: 1rem; font-weight: 600; color: var(--color-text-primary, #1a1a2e); margin: 0; }
 }
+
+// ── Loading spinners: always the brand primary (Bootstrap's .text-primary is its default blue) ──
+.spinner-border.text-primary,
+.spinner-grow.text-primary {
+  color: var(--brand-primary) !important;
+}
+
+.mat-mdc-progress-spinner:not(.spinner-white) {
+  --mdc-circular-progress-active-indicator-color: var(--brand-primary);
+  --mat-progress-spinner-active-indicator-color: var(--brand-primary);
+}

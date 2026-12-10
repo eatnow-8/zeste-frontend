@@ -36,6 +36,12 @@
   }
 }
 
+// Multi-line fields: keep the prefix icon on the first line instead of centred in a tall box.
+.mat-mdc-form-field:has(textarea) .mat-mdc-form-field-icon-prefix {
+  align-self: flex-start;
+  padding-top: 16px;
+}
+
 .btn-primary, .btn-secondary {
   & > * { color: inherit; }
 }

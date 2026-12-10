@@ -6,6 +6,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
+import { MatIconModule } from '@angular/material/icon';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { InrPipe } from '../../../shared/pipes/inr.pipe';
@@ -24,7 +25,7 @@ type RefundMode = 'FULL' | 'PARTIAL';
 @Component({
   selector: 'app-refund-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatRadioModule, InrPipe],
+  imports: [MatIconModule, CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatRadioModule, InrPipe],
   templateUrl: './refund-dialog.component.html',
   styleUrls: ['./refund-dialog.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -20,6 +20,7 @@
                         Username <span class="required">*</span>
                     </label>
                     <mat-form-field appearance="outline" class="form-field">
+                        <mat-icon matPrefix>person</mat-icon>
                         <input matInput formControlName="username" placeholder="Enter username" [maxlength]="nameMax" />
                         <mat-error *ngIf="submitted && userForm.get('username')?.hasError('required')">
                             Username is required
@@ -36,6 +37,7 @@
                         Email ID <span class="required">*</span>
                     </label>
                     <mat-form-field appearance="outline" class="form-field">
+                        <mat-icon matPrefix>mail</mat-icon>
                         <input matInput type="email" formControlName="email" placeholder="Enter email address" [maxlength]="emailMax" />
                         <mat-icon matSuffix>email</mat-icon>
                         <mat-error *ngIf="submitted && userForm.get('email')?.hasError('required')">
@@ -56,6 +58,7 @@
                         Client ID
                     </label>
                     <mat-form-field appearance="outline" class="form-field">
+                        <mat-icon matPrefix>tag</mat-icon>
                         <input matInput formControlName="clientId" placeholder="Platform users only (optional)" maxlength="100" />
                     </mat-form-field>
                 </div>

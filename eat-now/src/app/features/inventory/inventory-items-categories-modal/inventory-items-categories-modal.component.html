@@ -32,6 +32,7 @@
       <div class="col-12">
         <label class="field-label required">Item Type Name</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>category</mat-icon>
           <input matInput [(ngModel)]="form.itemTypeName" name="itemTypeName"
             placeholder="e.g. Electronics, Food & Groceries" maxlength="100" />
         </mat-form-field>
@@ -41,6 +42,7 @@
       <div class="col-12 mt-3">
         <label class="field-label">Description</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>notes</mat-icon>
           <textarea matInput rows="3" [(ngModel)]="form.description" name="description" maxlength="500"
             placeholder="Describe the types of items that belong here..."></textarea>
         </mat-form-field>

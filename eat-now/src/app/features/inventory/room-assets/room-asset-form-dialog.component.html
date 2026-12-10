@@ -24,6 +24,7 @@
       <div class="col-md-6">
         <label class="field-label required">Asset Name</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>chair</mat-icon>
           <input matInput type="text" placeholder="e.g. Study table" formControlName="name" maxlength="100">
           <mat-error *ngIf="form.controls.name.hasError('required')">Name is required.</mat-error>
         </mat-form-field>
@@ -31,6 +32,7 @@
       <div class="col-md-6">
         <label class="field-label required">Category</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>category</mat-icon>
           <input matInput type="text" placeholder="e.g. Furniture" formControlName="category" maxlength="100">
           <mat-error *ngIf="form.controls.category.hasError('required')">Category is required.</mat-error>
         </mat-form-field>
@@ -39,12 +41,14 @@
       <div class="col-md-6">
         <label class="field-label">Asset Tag</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>tag</mat-icon>
           <input matInput type="text" placeholder="Auto-generated if blank" formControlName="assetTag" maxlength="50">
         </mat-form-field>
       </div>
       <div class="col-md-6">
         <label class="field-label">Serial Number</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>tag</mat-icon>
           <input matInput type="text" placeholder="e.g. SN-12345" formControlName="serialNumber" maxlength="100">
         </mat-form-field>
       </div>
@@ -52,6 +56,7 @@
       <div class="col-md-6">
         <label class="field-label">Condition</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>flag</mat-icon>
           <mat-select formControlName="condition">
             <mat-option *ngFor="let c of conditionOptions; trackBy: trackByValue" [value]="c.value">{{ c.label }}</mat-option>
           </mat-select>
@@ -60,6 +65,7 @@
       <div class="col-md-6">
         <label class="field-label">Location</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>location_on</mat-icon>
           <input matInput type="text" placeholder="e.g. Ground floor lobby" formControlName="location" maxlength="200">
         </mat-form-field>
       </div>
@@ -71,6 +77,7 @@
         <div class="col-md-6">
           <label class="field-label">Room</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>meeting_room</mat-icon>
             <mat-select formControlName="roomId" placeholder="In store">
               <mat-option value="">In store (no room)</mat-option>
               <mat-option *ngFor="let r of rooms; trackBy: trackById" [value]="r.id">
@@ -82,6 +89,7 @@
         <div class="col-md-6">
           <label class="field-label">Bed</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>bed</mat-icon>
             <mat-select formControlName="bedId" placeholder="Whole room">
               <mat-option value="">Whole room</mat-option>
               <mat-option *ngFor="let b of beds; trackBy: trackById" [value]="b.id">{{ b.bedNumber }}</mat-option>
@@ -104,6 +112,7 @@
       <div class="col-md-4">
         <label class="field-label">Purchase Date</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>calendar_today</mat-icon>
           <input matInput [matDatepicker]="purchasePicker" formControlName="purchaseDate" placeholder="Select date">
           <mat-datepicker-toggle matIconSuffix [for]="purchasePicker"></mat-datepicker-toggle>
           <mat-datepicker #purchasePicker></mat-datepicker>
@@ -112,6 +121,7 @@
       <div class="col-md-4">
         <label class="field-label">Purchase Cost (&#8377;)</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>currency_rupee</mat-icon>
           <input matInput type="number" min="0" step="0.01" placeholder="0.00" formControlName="purchaseCost">
           <mat-error *ngIf="form.controls.purchaseCost.hasError('min')">Cost cannot be negative.</mat-error>
         </mat-form-field>
@@ -119,6 +129,7 @@
       <div class="col-md-4">
         <label class="field-label">Warranty Until</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>calendar_today</mat-icon>
           <input matInput [matDatepicker]="warrantyPicker" formControlName="warrantyUntil" placeholder="Select date"
             [min]="form.controls.purchaseDate.value">
           <mat-datepicker-toggle matIconSuffix [for]="warrantyPicker"></mat-datepicker-toggle>
@@ -128,6 +139,7 @@
       <div class="col-12">
         <label class="field-label">Notes</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>notes</mat-icon>
           <textarea matInput rows="3" placeholder="Any notes about this asset" formControlName="notes" maxlength="5000"></textarea>
         </mat-form-field>
       </div>

@@ -79,6 +79,7 @@
         <div class="col-12">
           <label class="field-label required">Reason</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>notes</mat-icon>
             <textarea matInput formControlName="reason" rows="3" maxlength="5000"
               placeholder="e.g. Booked wrong room"></textarea>
             <mat-error *ngIf="form.controls.reason.invalid">Enter a reason for the refund</mat-error>

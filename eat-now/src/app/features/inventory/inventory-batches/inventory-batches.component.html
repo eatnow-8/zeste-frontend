@@ -26,7 +26,7 @@
     <!-- Toolbar -->
     <div class="page-header d-flex align-items-center flex-wrap gap-3">
       <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select mat-compact-select--wide">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select mat-compact-select--wide mat-compact-select--search-height">
           <mat-select [value]="searchField" (selectionChange)="onSearchFieldChange($event.value)"
             aria-label="Search by" panelClass="mat-compact-select-panel">
             <mat-option *ngFor="let f of searchFields" [value]="f.value">{{ f.label }}</mat-option>
@@ -43,7 +43,7 @@
           </button>
         </div>
 
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select mat-compact-select--wide">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select mat-compact-select--wide mat-compact-select--search-height">
           <mat-select [value]="sortMode" (selectionChange)="onSortChange($event.value)"
             aria-label="Sort" panelClass="mat-compact-select-panel">
             <mat-option value="newest">Newest first</mat-option>

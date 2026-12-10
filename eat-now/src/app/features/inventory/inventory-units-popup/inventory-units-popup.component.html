@@ -42,6 +42,7 @@
         <div class="col-12 col-md-6">
           <label class="field-label required">Full Name</label>
           <mat-form-field appearance="outline" class="w-100 mt-1" subscriptSizing="dynamic">
+            <mat-icon matPrefix>straighten</mat-icon>
             <input matInput [(ngModel)]="unit.name" name="name" required placeholder="e.g. Kilograms" />
           </mat-form-field>
         </div>
@@ -50,6 +51,7 @@
         <div class="col-12 col-md-6">
           <label class="field-label required">Short Name</label>
           <mat-form-field appearance="outline" class="w-100 mt-1" subscriptSizing="dynamic">
+            <mat-icon matPrefix>straighten</mat-icon>
             <input matInput [(ngModel)]="unit.shortName" name="shortName" required maxlength="10"
               placeholder="e.g. kg" />
           </mat-form-field>
@@ -59,6 +61,7 @@
         <div class="col-12">
           <label class="field-label">Description (Optional)</label>
           <mat-form-field appearance="outline" class="w-100 mt-1" subscriptSizing="dynamic">
+            <mat-icon matPrefix>notes</mat-icon>
             <textarea matInput rows="3" [(ngModel)]="unit.description" name="description"
               placeholder="When to use this unit..."></textarea>
           </mat-form-field>

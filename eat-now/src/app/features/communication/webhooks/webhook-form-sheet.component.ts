@@ -7,10 +7,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatIconModule } from '@angular/material/icon';
 import { ApiService } from '../../../common-library/services/api.service';
 import { ALL_EVENTS, WebhookService } from '../services/webhook.service';
 import { WebhookEndpoint, WebhookEventType, WebhookUpdateRequest } from '../services/webhook.models';
 import { publicHttpsUrlValidator } from './webhook-url.validator';
+import { LoginService } from '../../../auth/login.service';
+import { SubscriptionService } from '../../finance/services/subscription.service';
+import { HostelRef } from '../../finance/services/subscription.models';
 
 export interface WebhookFormSheetData {
     webhook: WebhookEndpoint | null;
@@ -27,7 +31,7 @@ export interface WebhookFormSheetResult {
 @Component({
     selector: 'app-webhook-form-sheet',
     standalone: true,
-    imports: [
+    imports: [MatIconModule, 
         CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
         MatSelectModule, MatSlideToggleModule
     ],
@@ -45,6 +49,10 @@ export class WebhookFormSheetComponent implements OnInit {
     loadingEvents = true;
     eventsError = false;
     eventTypes: WebhookEventType[] = [];
+    /** Platform (CEO) users choose the hostel a new endpoint belongs to (spec: create.clientId, platform only). */
+    readonly isPlatform: boolean;
+    hostels: HostelRef[] = [];
+    loadingHostels = false;
     /** Selection before the latest change (the control already holds the new value on selectionChange). */
     private lastEvents: string[];
 
@@ -54,14 +62,18 @@ export class WebhookFormSheetComponent implements OnInit {
         private api: ApiService,
         private cdr: ChangeDetectorRef,
         private dialogRef: MatDialogRef<WebhookFormSheetComponent, WebhookFormSheetResult>,
+        private loginService: LoginService,
+        private subscriptionService: SubscriptionService,
         @Inject(MAT_DIALOG_DATA) public data: WebhookFormSheetData
     ) {
         const w = data?.webhook;
         this.isEditMode = !!w?.id;
+        this.isPlatform = this.loginService.hasAnyRole(['CEO']);
         this.form = this.fb.group({
             name: [w?.name ?? '', [Validators.required, Validators.maxLength(100)]],
             url: [w?.url ?? '', [Validators.required, Validators.maxLength(500), publicHttpsUrlValidator()]],
             events: [w?.events?.length ? [...w.events] : [], [Validators.required]],
+            clientId: [''],
             active: [w?.active ?? true],
             description: [w?.description ?? '', [Validators.maxLength(5000)]]
         });
@@ -70,6 +82,25 @@ export class WebhookFormSheetComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadEventTypes();
+        if (this.isPlatform && !this.isEditMode) this.loadHostels();
+    }
+
+    private loadHostels(): void {
+        this.loadingHostels = true;
+        this.cdr.markForCheck();
+        this.subscriptionService.getHostelRefs().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(list => {
+            // One entry per clientId (the endpoint belongs to the hostel account, not a branch).
+            const seen = new Set<string>();
+            this.hostels = list
+                .filter(h => h.clientId && !seen.has(h.clientId) && seen.add(h.clientId))
+                .sort((a, b) => (a.hostelName || '').localeCompare(b.hostelName || ''));
+            this.loadingHostels = false;
+            this.cdr.markForCheck();
+        });
+    }
+
+    trackByClient(_: number, h: HostelRef): string {
+        return h.clientId;
     }
 
     loadEventTypes(): void {
@@ -132,7 +163,9 @@ export class WebhookFormSheetComponent implements OnInit {
             this.form.markAllAsTouched();
             return;
         }
-        const v = this.form.getRawValue() as { name: string; url: string; events: string[]; active: boolean; description: string };
+        const v = this.form.getRawValue() as {
+            name: string; url: string; events: string[]; clientId: string; active: boolean; description: string;
+        };
         const name = v.name.trim();
         const url = v.url.trim();
         const description = v.description?.trim() || undefined;
@@ -165,7 +198,8 @@ export class WebhookFormSheetComponent implements OnInit {
             return;
         }
 
-        this.webhookService.create({ name, url, events: v.events, active: v.active, description })
+        const clientId = this.isPlatform && v.clientId ? v.clientId : undefined;
+        this.webhookService.create({ name, url, events: v.events, clientId, active: v.active, description })
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: res => {

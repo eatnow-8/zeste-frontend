@@ -74,6 +74,7 @@
                                 <div class="form-group mb-4">
                                     <label class="field-label-outside">Message Count <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="w-100">
+                                        <mat-icon matPrefix>numbers</mat-icon>
                                         <input matInput type="number" min="1" formControlName="addOnMessageCount" placeholder="1000" />
                                         <span matSuffix class="me-2 text-muted">Msgs</span>
                                         <mat-error *ngIf="form.get('addOnMessageCount')?.hasError('min')">
@@ -98,6 +99,7 @@
                                 <div class="form-group mb-4">
                                     <label class="field-label-outside">Validity</label>
                                     <mat-form-field appearance="outline" class="w-100">
+                                        <mat-icon matPrefix>numbers</mat-icon>
                                         <input matInput type="number" min="1" formControlName="addOnValidityMonths" placeholder="12" />
                                         <span matSuffix class="me-2 text-muted">months</span>
                                         <mat-hint>Empty = backend default (12)</mat-hint>
@@ -119,6 +121,7 @@
                         <div class="form-group mb-4">
                             <label class="field-label-outside">Package Name <span class="required">*</span></label>
                             <mat-form-field appearance="outline" class="w-100">
+                                <mat-icon matPrefix>workspace_premium</mat-icon>
                                 <input matInput formControlName="name" placeholder="Enter package name" />
                                 <mat-error *ngIf="form.get('name')?.hasError('required')">
                                     Package name is required
@@ -135,6 +138,7 @@
                                     <label class="field-label-outside">Package Type <span
                                             class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="w-100">
+                                        <mat-icon matPrefix>workspace_premium</mat-icon>
                                         <mat-select formControlName="packageType">
                                             <mat-option value="standard">Standard</mat-option>
                                             <mat-option value="trial">Trial</mat-option>
@@ -150,6 +154,7 @@
                                 <div class="form-group mb-4">
                                     <label class="field-label-outside">Currency <span class="required">*</span></label>
                                     <mat-form-field appearance="outline" class="w-100">
+                                        <mat-icon matPrefix>currency_rupee</mat-icon>
                                         <mat-select formControlName="currency">
                                             <mat-option value="INR">₹ (INR)</mat-option>
                                         </mat-select>
@@ -161,6 +166,7 @@
                         <div class="form-group mb-0">
                             <label class="field-label-outside">Description</label>
                             <mat-form-field appearance="outline" class="w-100">
+                                <mat-icon matPrefix>notes</mat-icon>
                                 <textarea matInput formControlName="description" rows="3"
                                     placeholder="Describe this package..."></textarea>
                                 <mat-error *ngIf="form.get('description')?.hasError('maxlength')">
@@ -185,6 +191,7 @@
                                 <div class="form-group mb-4">
                                     <label class="field-label-outside">Max Beds</label>
                                     <mat-form-field appearance="outline" class="w-100">
+                                        <mat-icon matPrefix>bed</mat-icon>
                                         <input matInput type="number" min="1" formControlName="maxBeds" placeholder="Unlimited" />
                                         <span matSuffix class="me-2 text-muted">Beds</span>
                                     </mat-form-field>
@@ -194,6 +201,7 @@
                                 <div class="form-group mb-4">
                                     <label class="field-label-outside">Max Branches</label>
                                     <mat-form-field appearance="outline" class="w-100">
+                                        <mat-icon matPrefix>numbers</mat-icon>
                                         <input matInput type="number" min="1" formControlName="maxBranches" placeholder="Unlimited" />
                                         <span matSuffix class="me-2 text-muted">Branches</span>
                                     </mat-form-field>
@@ -203,6 +211,7 @@
                                 <div class="form-group mb-4">
                                     <label class="field-label-outside">Storage Limit</label>
                                     <mat-form-field appearance="outline" class="w-100">
+                                        <mat-icon matPrefix>numbers</mat-icon>
                                         <input matInput type="number" min="0" formControlName="storageLimitMb" placeholder="Unlimited" />
                                         <span matSuffix class="me-2 text-muted">MB</span>
                                     </mat-form-field>
@@ -212,6 +221,7 @@
                                 <div class="form-group mb-4">
                                     <label class="field-label-outside">Emails Per Month</label>
                                     <mat-form-field appearance="outline" class="w-100">
+                                        <mat-icon matPrefix>mail</mat-icon>
                                         <input matInput type="number" min="0" formControlName="emailsPerMonth" placeholder="Unlimited" />
                                         <span matSuffix class="me-2 text-muted">/mo</span>
                                     </mat-form-field>
@@ -221,6 +231,7 @@
                                 <div class="form-group mb-4">
                                     <label class="field-label-outside">SMS Per Bed</label>
                                     <mat-form-field appearance="outline" class="w-100">
+                                        <mat-icon matPrefix>numbers</mat-icon>
                                         <input matInput type="number" min="0" formControlName="smsPerBedPerMonth" placeholder="Unlimited" />
                                         <span matSuffix class="me-2 text-muted">msgs/mo</span>
                                     </mat-form-field>
@@ -230,6 +241,7 @@
                                 <div class="form-group mb-4">
                                     <label class="field-label-outside">WhatsApp Msgs Per Bed</label>
                                     <mat-form-field appearance="outline" class="w-100">
+                                        <mat-icon matPrefix>numbers</mat-icon>
                                         <input matInput type="number" min="0" formControlName="whatsappQuotaPerBed" placeholder="0 = WhatsApp off" />
                                         <span matSuffix class="me-2 text-muted">msgs/mo</span>
                                     </mat-form-field>

@@ -16,6 +16,7 @@
                         <div class="form-item flex-2">
                             <label class="field-label">Template Name <span class="required">*</span></label>
                             <mat-form-field appearance="outline" class="full-width">
+                                <mat-icon matPrefix>tag</mat-icon>
                                 <input matInput formControlName="templateCode"
                                     placeholder="e.g. RENT_REMINDER_7_DAYS">
                                 <mat-error *ngIf="templateForm.get('templateCode')?.invalid">
@@ -36,6 +37,7 @@
                         <div class="form-item flex-1">
                             <label class="field-label">Type</label>
                             <mat-form-field appearance="outline" class="full-width">
+                                <mat-icon matPrefix>forum</mat-icon>
                                 <mat-select formControlName="channel">
                                     <mat-option *ngFor="let ct of channelTypes" [value]="ct.id">
                                         {{ ct.label }}
@@ -49,6 +51,7 @@
                     <div class="form-item">
                         <label class="field-label">Subject <span class="required" *ngIf="templateForm.get('channel')?.value === 'EMAIL'">*</span></label>
                         <mat-form-field appearance="outline" class="full-width">
+                            <mat-icon matPrefix>title</mat-icon>
                             <input matInput formControlName="subject"
                                 [placeholder]="'Hi {{tenant_name}}, rent of ₹{{amount}} due on {{due_date}}'">
                             <mat-error *ngIf="templateForm.get('subject')?.invalid">
@@ -62,6 +65,7 @@
                         <label class="field-label">Message body <span class="required">*</span></label>
                         <div class="body-field-wrapper">
                             <mat-form-field appearance="outline" class="full-width">
+                                <mat-icon matPrefix>notes</mat-icon>
                                 <textarea matInput cdkTextareaAutosize
                                     cdkAutosizeMinRows="9"
                                     cdkAutosizeMaxRows="30"

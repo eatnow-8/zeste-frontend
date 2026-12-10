@@ -32,6 +32,7 @@
         <div class="col-md-6">
           <label class="field-label required">Room</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>meeting_room</mat-icon>
             <mat-select formControlName="roomId" placeholder="Select room">
               <mat-option *ngFor="let r of rooms; trackBy: trackById" [value]="r.id">
                 {{ r.roomNumber }}<span *ngIf="r.floorName"> - {{ r.floorName }}</span>
@@ -43,6 +44,7 @@
         <div class="col-md-6">
           <label class="field-label">Bed</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>bed</mat-icon>
             <mat-select formControlName="bedId" placeholder="Whole room">
               <mat-option value="">Whole room</mat-option>
               <mat-option *ngFor="let b of beds; trackBy: trackById" [value]="b.id">{{ b.bedNumber }}</mat-option>
@@ -52,6 +54,7 @@
         <div class="col-12">
           <label class="field-label">Location note</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>location_on</mat-icon>
             <input matInput type="text" placeholder="e.g. Near window" formControlName="location" maxlength="200">
           </mat-form-field>
         </div>
@@ -65,6 +68,7 @@
         <div class="col-md-6">
           <label class="field-label required">Event</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>category</mat-icon>
             <mat-select formControlName="action">
               <mat-option *ngFor="let a of maintenanceActions; trackBy: trackByValue" [value]="a.value">{{ a.label }}</mat-option>
             </mat-select>
@@ -73,6 +77,7 @@
         <div class="col-md-6">
           <label class="field-label" [class.required]="maintenanceForm.controls.action.value === 'CONDITION_CHANGED'">Condition</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>flag</mat-icon>
             <mat-select formControlName="condition" placeholder="Unchanged">
               <mat-option value="">Unchanged</mat-option>
               <mat-option *ngFor="let c of conditionOptions; trackBy: trackByValue" [value]="c.value">{{ c.label }}</mat-option>
@@ -83,6 +88,7 @@
         <div class="col-md-6">
           <label class="field-label">Cost (&#8377;)</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>currency_rupee</mat-icon>
             <input matInput type="number" min="0" step="0.01" placeholder="0.00" formControlName="cost">
             <mat-error *ngIf="maintenanceForm.controls.cost.hasError('min')">Cost cannot be negative.</mat-error>
           </mat-form-field>
@@ -90,12 +96,14 @@
         <div class="col-md-6">
           <label class="field-label">Complaint ID</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>tag</mat-icon>
             <input matInput type="text" placeholder="Optional linked complaint" formControlName="complaintId" maxlength="100">
           </mat-form-field>
         </div>
         <div class="col-12">
           <label class="field-label">Note</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>notes</mat-icon>
             <textarea matInput rows="3" placeholder="What was done / what is wrong" formControlName="note" maxlength="5000"></textarea>
           </mat-form-field>
         </div>
@@ -109,6 +117,7 @@
         <div class="col-12">
           <label class="field-label required">Reason</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>notes</mat-icon>
             <textarea matInput rows="4" placeholder="e.g. Broken beyond repair, sold to scrap dealer" formControlName="reason" maxlength="5000"></textarea>
             <mat-error *ngIf="disposeForm.controls.reason.hasError('required')">A reason is required.</mat-error>
           </mat-form-field>

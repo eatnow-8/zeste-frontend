@@ -25,6 +25,8 @@ import { BranchService } from '../../common-library/services/branch.service';
 import { FileService } from '../services/file.service';
 import { ConfirmService } from '../services/confirm.service';
 import { NavigationEnd } from '@angular/router';
+import { MatMenuTrigger } from '@angular/material/menu';
+import { FavoritePage, FavoritesService } from '../services/favorites.service';
 
 
 @Component({
@@ -50,6 +52,11 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   loggedInUser = '';
 
   notifications: AppNotification[] = [];
+
+  /** Pages starred from the sidenav, shown in the header "Favorites" card. */
+  favorites: FavoritePage[] = [];
+  filteredFavorites: FavoritePage[] = [];
+  favoritesFilter = '';
   notificationCount = 0;
 
   preferenceConfig: PreferenceConfig = {
@@ -75,7 +82,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     private branchService: BranchService,
     private fileService: FileService,
     private confirmService: ConfirmService,
-    private readonly cdr: ChangeDetectorRef
+    private readonly cdr: ChangeDetectorRef,
+    private favoritesService: FavoritesService
   ) {
     this.currentLang = this.translate.currentLang || this.translate.defaultLang || 'en';
   }
@@ -97,6 +105,14 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToLayoutChanges();
     this.initializePreference();
     this.loadBranchDetails();
+
+    this.favoritesService.favorites$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(favorites => {
+        this.favorites = favorites;
+        this.applyFavoritesFilter();
+        this.cdr.markForCheck();
+      });
 
     this.router.events
       .pipe(
@@ -404,5 +420,52 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
       next: () => this.loginService.logout(),
       error: () => this.loginService.logout()
     });
+  }
+
+  // ===== Favorites card =====
+
+  onFavoritesOpened(): void {
+    this.onFavoritesFilter('');
+  }
+
+  onFavoritesFilter(term: string): void {
+    this.favoritesFilter = term;
+    this.applyFavoritesFilter();
+    this.cdr.markForCheck();
+  }
+
+  openFavorite(route: string, trigger?: MatMenuTrigger): void {
+    const { path, queryParams } = FavoritesService.toNavigation(route);
+    this.router.navigate([path], { queryParams });
+    trigger?.closeMenu();
+  }
+
+  /** Enter in the filter box opens the first match. */
+  openFirstFavorite(trigger?: MatMenuTrigger): void {
+    const first = this.filteredFavorites[0];
+    if (first) {
+      this.openFavorite(first.route, trigger);
+    }
+  }
+
+  removeFavorite(route: string, event?: Event): void {
+    event?.stopPropagation();
+    this.favoritesService.remove(route);
+  }
+
+  isFavoriteActive(route: string): boolean {
+    const { path } = FavoritesService.toNavigation(route);
+    return this.router.isActive(path, { paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' });
+  }
+
+  trackByFavorite(_index: number, fav: FavoritePage): string {
+    return fav.route;
+  }
+
+  private applyFavoritesFilter(): void {
+    const term = this.favoritesFilter.trim().toLowerCase();
+    this.filteredFavorites = term
+      ? this.favorites.filter(f => String(this.translate.instant(f.title) || '').toLowerCase().includes(term))
+      : this.favorites;
   }
 }
