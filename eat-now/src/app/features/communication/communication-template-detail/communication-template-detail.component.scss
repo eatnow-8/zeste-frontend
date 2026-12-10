@@ -97,7 +97,7 @@
 .var-chip {
     display: inline-flex;
     align-items: center;
-    background: #f0fdfa;
+    background: var(--brand-primary-light);
     color: #0f766e;
     border: 1px solid #99f6e4;
     border-radius: 100px;
@@ -176,7 +176,7 @@
     height: 38px;
     padding: 0 20px;
     background: var(--brand-primary);
-    color: #fff;
+    color: var(--on-brand);
     border: none;
     border-radius: var(--oh-radius-lg, 8px);
     font-size: 14px;
@@ -258,7 +258,7 @@
     min-height: 360px;
     border: 0;
     border-radius: 6px;
-    background: #ffffff;
+    background: var(--card-background);
 }
 
 .code-exists-hint {
@@ -315,7 +315,7 @@
     .preview-card { position: static; }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
     .detail-page { padding: 16px; }
     .form-body { padding: 20px 16px 16px; }
     .form-section-title {

@@ -130,7 +130,7 @@
     </div>
   </nav>
 
-  <!-- Overlay - ONLY for mobile -->
-  <div class="overlay" *ngIf="isMobile && !isCollapsed" (click)="toggleSidenav()" role="button" aria-label="Close menu">
+  <!-- Overlay - mobile and tablet (the expanded sidenav floats over the page) -->
+  <div class="overlay" *ngIf="(isMobile || isTablet) && !isCollapsed" (click)="toggleSidenav()" role="button" aria-label="Close menu">
   </div>
 </div>

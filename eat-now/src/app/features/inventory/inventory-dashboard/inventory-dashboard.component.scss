@@ -73,7 +73,7 @@
   border-radius: 8px;
   border: none;
   background: var(--brand-primary, #0d9488);
-  color: #fff;
+  color: var(--on-brand);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
@@ -224,7 +224,7 @@
 
     &.active {
       background: var(--brand-primary, #0d9488);
-      color: #fff;
+      color: var(--on-brand);
     }
   }
 }
@@ -321,7 +321,7 @@
 
   &:hover {
     background: var(--brand-primary, #0d9488);
-    color: #fff;
+    color: var(--on-brand);
   }
 }
 

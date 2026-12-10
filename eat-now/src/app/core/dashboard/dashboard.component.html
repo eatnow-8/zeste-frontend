@@ -19,7 +19,7 @@
         </div>
         <div class="welcome-illustration">
           <img
-            [src]="isCeoRole ? 'https://illustrations.popsy.co/blue/business-analytics.svg' : 'https://illustrations.popsy.co/blue/presentation.svg'"
+            src="assets/Images/hostel-illustration.svg"
             alt="Illustration"
             class="illustration-img">
         </div>
@@ -316,7 +316,7 @@
     <mat-card-header class="header-with-action">
       <div class="header-text">
         <h3>Revenue targets</h3>
-        <span class="card-subtitle">Target vs collected · last {{ targetRows.length }} months</span>
+        <span class="card-subtitle">Target vs collected<ng-container *ngIf="targetRows.length"> · last {{ targetRows.length }} {{ targetRows.length === 1 ? 'month' : 'months' }}</ng-container></span>
       </div>
       <button *ngIf="canSetTarget" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
         (click)="openSetTarget()">

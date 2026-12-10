@@ -107,12 +107,23 @@ export class ThemeService {
     root.setAttribute('data-theme', mode);
     root.setAttribute('data-brand-color', color);
 
-    // Dynamic brand colors (SCSS theme owns the rest of the palette)
-    root.style.setProperty('--brand-primary', color);
-    root.style.setProperty('--brand-primary-700', this.shade(color, -12));
-    root.style.setProperty('--brand-primary-200', this.shade(color, 28));
-    root.style.setProperty('--brand-primary-light', mode === 'dark' ? 'rgba(45, 212, 191, 0.1)' : this.shade(color, 92));
-    root.style.setProperty('--brand-primary-dark', this.shade(color, -24));
+    // Dynamic brand colors (SCSS theme owns the rest of the palette).
+    // These inline values override the stylesheet, so in dark mode they must be the
+    // bright variant: the light-mode brand shade is unreadable on dark surfaces.
+    if (mode === 'dark') {
+      const bright = this.darkModeBrand(color);
+      root.style.setProperty('--brand-primary', bright);
+      root.style.setProperty('--brand-primary-700', this.shade(bright, -8));
+      root.style.setProperty('--brand-primary-200', this.shade(bright, 16));
+      root.style.setProperty('--brand-primary-light', this.alpha(bright, 0.1));
+      root.style.setProperty('--brand-primary-dark', color);
+    } else {
+      root.style.setProperty('--brand-primary', color);
+      root.style.setProperty('--brand-primary-700', this.shade(color, -12));
+      root.style.setProperty('--brand-primary-200', this.shade(color, 28));
+      root.style.setProperty('--brand-primary-light', this.shade(color, 92));
+      root.style.setProperty('--brand-primary-dark', this.shade(color, -24));
+    }
 
     // Dynamic font
     root.style.setProperty('--font-family', fontFamily + ', sans-serif');
@@ -125,6 +136,34 @@ export class ThemeService {
 
   private persist(): void {
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state));
+  }
+
+  /**
+   * Brand colour for dark mode: the default teal maps to the theme's designed #2DD4BF;
+   * any other colour is lightened until it reads clearly on the dark card (#0F172A).
+   */
+  private darkModeBrand(hex: string): string {
+    if (hex.toUpperCase() === '#0F766E') return '#2DD4BF';
+    const card = this.luminance('#0F172A');
+    let c = hex;
+    for (let i = 0; i < 20 && (this.luminance(c) + 0.05) / (card + 0.05) < 5; i++) {
+      c = this.shade(c, 5);
+    }
+    return c;
+  }
+
+  private luminance(hex: string): number {
+    const n = parseInt(hex.replace('#', ''), 16);
+    const ch = (v: number) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * ch((n >> 16) & 0xff) + 0.7152 * ch((n >> 8) & 0xff) + 0.0722 * ch(n & 0xff);
+  }
+
+  private alpha(hex: string, a: number): string {
+    const n = parseInt(hex.replace('#', ''), 16);
+    return `rgba(${(n >> 16) & 0xff}, ${(n >> 8) & 0xff}, ${n & 0xff}, ${a})`;
   }
 
   // Simple hex lighten/darken

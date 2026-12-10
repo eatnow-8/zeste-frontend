@@ -37,7 +37,7 @@
 
 .btn-primary {
   background: var(--brand-primary) !important;
-  color: var(--pure-white) !important;
+  color: var(--on-brand) !important;
   border: none !important;
   box-shadow: 0 1px 2px var(--black-alpha-05);
 
@@ -227,7 +227,7 @@
 /* ---------------------------------------------------------------
    MOBILE BUTTON IMPROVEMENTS
 --------------------------------------------------------------- */
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
   .btn {
     height: 44px !important;
     font-size: 13px !important;
@@ -300,14 +300,14 @@
 .mat-mdc-flat-button {
   &.mat-primary {
     background-color: var(--brand-primary) !important;
-    color: var(--pure-white) !important;
+    color: var(--on-brand) !important;
 
     span,
     mat-icon,
     i,
     .btn-text,
     .btn-text-primary {
-      color: var(--pure-white) !important;
+      color: var(--on-brand) !important;
     }
 
     &:hover {

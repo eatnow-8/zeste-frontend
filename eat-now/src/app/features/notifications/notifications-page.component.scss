@@ -59,7 +59,7 @@
     &.active {
       background: var(--brand-primary);
       border-color: var(--brand-primary);
-      color: #fff;
+      color: var(--on-brand);
 
       .tab-count { background: rgba(255,255,255,0.25); color: #fff; }
     }

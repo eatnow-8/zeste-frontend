@@ -8,7 +8,7 @@ $breadcrumb-height: 48px;
 $breadcrumb-height-mobile: 44px;
 // ===== Breakpoints =====
 $mobile-breakpoint: 768px;
-$tablet-breakpoint: 1024px;
+$tablet-breakpoint: 1200px; // sidenav overlays the page below this width
 $desktop-breakpoint: 1280px;
 $large-desktop-breakpoint: 1536px;
 
@@ -143,8 +143,9 @@ $large-desktop-breakpoint: 1536px;
   transition: margin-left 0.3s ease;
   position: relative;
 
+  // Tablet: the expanded sidenav overlays the page, so keep the icon-rail offset.
   @include tablet {
-    margin-left: $sidenav-width-tablet;
+    margin-left: $collapsed-width;
   }
 
   @include mobile {
@@ -262,7 +263,7 @@ $large-desktop-breakpoint: 1536px;
   --breadcrumb-height: #{$breadcrumb-height};
 
   @include tablet {
-    --sidenav-width: #{$sidenav-width-tablet};
+    --sidenav-width: #{$collapsed-width};
   }
 
   @include mobile {

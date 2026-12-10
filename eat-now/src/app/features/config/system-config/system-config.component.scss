@@ -137,7 +137,7 @@
     box-shadow: 0 2px 4px rgba(4, 120, 87, 0.08);
 
     .ob-step-circle {
-      background: #fff;
+      background: var(--card-background);
       color: var(--brand-primary);
       border: 2px solid var(--brand-primary);
       font-weight: 800;
@@ -155,7 +155,7 @@
 
     .ob-step-circle {
       background: var(--brand-primary);
-      color: #fff;
+      color: var(--on-brand);
       border-color: var(--brand-primary);
 
       mat-icon { display: flex; }
@@ -285,7 +285,7 @@
     height: 38px;
     padding: 0 20px;
     background: var(--brand-primary);
-    color: #fff;
+    color: var(--on-brand);
     border: none;
     border-radius: var(--oh-radius-lg);
     font-size: 14px;

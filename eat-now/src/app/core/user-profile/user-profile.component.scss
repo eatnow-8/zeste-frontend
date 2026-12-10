@@ -402,13 +402,48 @@
             gap: 16px;
         }
 
-        .col-md-8 {
-            margin-top: 16px;
+        .col-12:not(.profile-sidebar) {
+            margin-top: 0;
+        }
+
+        .profile-sidebar {
+            height: auto;
         }
     }
 }
 
-@media (max-width: 768px) {
+// iPad portrait (768–991px): profile card and the section menu stack above the form,
+// and the menu becomes a horizontal tab row.
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .profile-settings-page {
+        .user-info-card {
+            margin-bottom: 16px !important;
+        }
+
+        .navigation-card {
+            display: flex;
+            flex-direction: row;
+            gap: 8px;
+            padding: 8px;
+            overflow-x: auto;
+
+            .nav-item {
+                flex: 1 1 0;
+                justify-content: center;
+                white-space: nowrap;
+
+                &:hover { border-left: none; }
+                &.active { border-left: none; border-radius: 8px; }
+            }
+        }
+
+        .content-area {
+            margin-left: 0 !important;
+        }
+    }
+}
+
+@media (max-width: 767.98px) {
     .profile-settings-page {
         padding: 12px 0 80px;
 

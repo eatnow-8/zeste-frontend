@@ -87,6 +87,16 @@ $border-color: var(--card-border);
   }
 }
 
+// -------- TABLET / iPad (768–1199px) --------
+// The expanded sidenav overlays the page here, so the header always clears only the icon rail.
+@media (min-width: 768px) and (max-width: 1199px) {
+  .app-header,
+  .app-header.collapsed {
+    padding-left: calc(16px + #{$collapsed-width}) !important;
+    padding-right: 16px !important;
+  }
+}
+
 // -------- MOBILE (< 768px) --------
 @include mobile {
 
@@ -1245,14 +1255,7 @@ $border-color: var(--card-border);
   }
 }
 
-/* Tablet only: hide toggle (768px–1023px) */
-@media (min-width: $mobile-breakpoint) and (max-width: #{$tablet-breakpoint - 1px}) {
-  .app-header .menu-toggle {
-    display: none !important;
-  }
-}
-
-/* <=1023px: update size (still hidden on tablet by rule above) */
+/* <=1023px: smaller toggle (on tablets it opens the overlay sidenav) */
 @media (max-width: #{$tablet-breakpoint - 1px}) {
   .app-header .menu-toggle {
     width: $menu-toggle-size-tablet !important;

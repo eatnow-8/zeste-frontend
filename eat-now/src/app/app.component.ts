@@ -60,7 +60,8 @@ export class AppComponent implements OnInit, OnDestroy {
   isTablet = false;
 
   private readonly MOBILE_BREAKPOINT = 768;
-  private readonly TABLET_BREAKPOINT = 1024;
+  // Below this width the expanded sidenav overlays the page (iPad portrait and landscape).
+  private readonly TABLET_BREAKPOINT = 1200;
 
   private destroy$ = new Subject<void>();
 
@@ -229,8 +230,8 @@ export class AppComponent implements OnInit, OnDestroy {
   /**
    * Rules:
    * - MOBILE  (< 768):  sidenav collapsed (overlay)
-   * - TABLET  (768–1023): sidenav collapsed (icon rail)
-   * - DESKTOP (>= 1024): sidenav expanded
+   * - TABLET  (768–1199): sidenav collapsed (icon rail); expanding it overlays the page
+   * - DESKTOP (>= 1200): sidenav expanded
    */
   private checkScreenSize(): void {
     const width = window.innerWidth;
@@ -276,8 +277,8 @@ export class AppComponent implements OnInit, OnDestroy {
         this.updateLayoutFlags(event.urlAfterRedirects);
         this.cdr.detectChanges(); // Safe to update view here after navigation
 
-        // Auto-close only on mobile after navigation
-        if (this.isMobile && !this.sidebarCollapsed) {
+        // Auto-close the overlay sidenav (mobile and tablet) after navigation
+        if ((this.isMobile || this.isTablet) && !this.sidebarCollapsed) {
           this.sidebarCollapsed = true;
           this.layout.setCollapsed(true);
           this.updateLayoutClasses();

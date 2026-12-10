@@ -57,7 +57,7 @@
 
       &.active {
         background: var(--brand-primary);
-        color: #fff;
+        color: var(--on-brand);
         border-color: var(--brand-primary);
       }
     }

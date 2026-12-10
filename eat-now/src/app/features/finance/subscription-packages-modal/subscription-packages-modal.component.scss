@@ -136,6 +136,11 @@
     .btn-text {
       color: var(--button-text) !important;
     }
+
+    // On the grey disabled background the dark label would vanish (dark mode).
+    &:disabled, &:disabled .btn-text, &:disabled i {
+      color: var(--text-secondary) !important;
+    }
   }
 
   // .btn-cancel handled globally in styles.scss

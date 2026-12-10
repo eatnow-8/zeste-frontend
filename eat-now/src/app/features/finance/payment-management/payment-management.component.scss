@@ -48,7 +48,7 @@
   &.mode-cash    { background: #FEF3C7; color: #D97706; }
   &.mode-cheque  { background: #D1FAE5; color: #059669; }
   &.mode-online  { background: #CCFBF1; color: #0D9488; }
-  &.mode-default { background: #F1F5F9; color: #64748B; }
+  &.mode-default { background: var(--slate-100); color: #64748B; }
 }
 
 /* Payment Widget Stat Cards */

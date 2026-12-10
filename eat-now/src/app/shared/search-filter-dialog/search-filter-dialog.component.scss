@@ -50,7 +50,7 @@
 
   &:hover {
     background: var(--brand-primary, #1e3a5f);
-    color: #ffffff;
+    color: var(--on-brand);
     border-color: var(--brand-primary, #1e3a5f);
     transform: rotate(90deg);
   }
@@ -170,7 +170,7 @@
   gap: 6px;
 
   &:hover {
-    background: #ffffff;
+    background: var(--card-background);
     border-color: var(--status-error-color, #ef4444);
     color: var(--status-error-color, #ef4444);
   }
@@ -181,7 +181,7 @@
   border: 1px solid var(--brand-primary, #1e3a5f);
   padding: 10px 24px;
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--on-brand);
   cursor: pointer;
   transition: all 0.2s ease;
   font-weight: 600;

@@ -17,46 +17,57 @@
 }
 
 // ── Grids ────────────────────────────────────────────────────────
+// Columns use minmax(0, …) so wide content scrolls inside its card instead of stretching it.
+.vd-top-grid,
+.vd-middle-grid,
+.vd-bottom-grid {
+  > * { min-width: 0; }
+}
+
 .vd-top-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1.2fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.2fr);
   gap: 24px;
 
   @media (max-width: 1400px) {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     .overview-card { grid-column: span 2; }
   }
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-    gap: 12px;
+  // iPad portrait: one card per row
+  @media (max-width: 991.98px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
     .overview-card { grid-column: span 1; }
   }
+  @media (max-width: 767.98px) { gap: 12px; }
 }
 
 .vd-middle-grid {
   display: grid;
-  grid-template-columns: 1fr 1.5fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 24px;
   align-items: stretch;
 
   @media (max-width: 1400px) {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     .project-stats-card { grid-column: span 2; }
   }
-  @media (max-width: 992px) {
-    grid-template-columns: 1fr;
-    gap: 12px;
+  // iPad (portrait and landscape)
+  @media (max-width: 1199.98px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
     .project-stats-card { grid-column: span 1; }
   }
+  @media (max-width: 767.98px) { gap: 12px; }
 }
 
 .vd-bottom-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 
-  @media (max-width: 1200px) { grid-template-columns: 1fr; }
-  @media (max-width: 768px)  { gap: 12px; }
+  @media (max-width: 1200px) { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 767.98px)  { gap: 12px; }
 }
 
 // ── Welcome Card ─────────────────────────────────────────────────

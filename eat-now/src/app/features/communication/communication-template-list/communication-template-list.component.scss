@@ -163,7 +163,7 @@
     }
 
     &.theme-primary {
-        background-color: #f0fdfa !important;
+        background-color: var(--brand-primary-light) !important;
         i { color: #0f766e !important; }
     }
 
@@ -542,7 +542,7 @@
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
     .page-container {
         padding: 16px;
     }
@@ -611,4 +611,9 @@
     .channel-cards-grid {
         grid-template-columns: 1fr;
     }
+}
+
+// Dark mode: dim the "upcoming" cards with a dark wash instead of a white one.
+:host-context([data-theme='dark']) .upcoming-overlay {
+    background: rgba(3, 7, 18, 0.35);
 }

@@ -15,7 +15,7 @@
 }
 
 /* Full screen on mobile */
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
   .modal-slide-in {
     width: 100vw;
     height: 100vh;
@@ -174,7 +174,7 @@ mat-label.required::after {
   border-radius: 50% !important;
   width: 36px;
   height: 36px;
-  background: #fef2f2 !important;
+  background: var(--status-error-bg) !important;
 }
 
 .btn-add-mapping.btn-outline-primary {
@@ -182,4 +182,4 @@ mat-label.required::after {
   font-size: 13px !important;
   padding: 0 12px !important;
   border-radius: var(--oh-radius-lg) !important;
-}
+}

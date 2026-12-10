@@ -1,6 +1,6 @@
 // ===== Variables =====
 $sidenav-width: 260px;
-$collapsed-width: 80px;
+$collapsed-width: 72px; // matches the page offset in app, header and breadcrumb
 $mobile-sidenav-width: 280px;
 $primary-teal: #0F766E;
 $active-bg: rgba(15, 118, 110, 0.05);
@@ -25,7 +25,7 @@ $transition-speed: 0.3s;
   top: 0;
   height: 100vh;
   width: $sidenav-width;
-  background: #ffffff;
+  background: var(--card-background);
   border-right: 1px solid #f1f5f9;
   transition: width $transition-speed ease, transform $transition-speed ease;
   z-index: 1000;
@@ -37,6 +37,13 @@ $transition-speed: 0.3s;
     width: $collapsed-width;
     @include mobile {
       width: $mobile-sidenav-width;
+    }
+  }
+
+  // iPad: expanded sidenav floats over the page
+  @media (min-width: 768px) and (max-width: 1199px) {
+    &:not(.collapsed) {
+      box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.35);
     }
   }
 
@@ -83,7 +90,7 @@ $transition-speed: 0.3s;
     .logo-text {
       font-size: 20px;
       font-weight: 700;
-      color: #1e293b;
+      color: var(--text-color);
       letter-spacing: -0.5px;
       
       .hostel {
@@ -134,8 +141,8 @@ $transition-speed: 0.3s;
     padding: 0 32px 0 34px;
     border: 1px solid #e2e8f0;
     border-radius: 8px;
-    background: #f8fafc;
-    color: #0f172a;
+    background: var(--slate-50);
+    color: var(--text-color);
     font-size: 13px;
     outline: none;
     transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
@@ -146,7 +153,7 @@ $transition-speed: 0.3s;
 
     &:focus {
       border-color: $primary-teal;
-      background: #fff;
+      background: var(--card-background);
       box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
     }
   }
@@ -177,6 +184,15 @@ $transition-speed: 0.3s;
     border: none;
     background: transparent;
   }
+}
+
+// Long labels ("Platform Subscriptions") truncate instead of pushing the star out of line.
+.menu-item > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 // ===== Favorite star (shown on hover / keyboard focus; always shown once starred) =====
@@ -276,8 +292,8 @@ $transition-speed: 0.3s;
   }
 
   &:hover {
-    background: #f8fafc;
-    color: #1e293b;
+    background: var(--slate-50);
+    color: var(--text-color);
   }
 
   &.active {
@@ -331,7 +347,7 @@ $transition-speed: 0.3s;
   border-top: 1px solid #f1f5f9;
 
   .plan-card {
-    background: #f0fdfa;
+    background: var(--brand-primary-light);
     border: 1px solid #ccfbf1;
     border-radius: 12px;
     padding: 16px;
@@ -358,7 +374,7 @@ $transition-speed: 0.3s;
 
     .progress-bar {
       height: 6px;
-      background: #e2e8f0;
+      background: var(--slate-200);
       border-radius: 3px;
       overflow: hidden;
 
@@ -434,3 +450,71 @@ $transition-speed: 0.3s;
   z-index: 999;
 }
 .icon-flip-x { display: inline-block; transform: scaleX(-1); }
+
+// ===== Dark mode =====
+// The rules above use the light palette directly; map them to the theme variables in dark mode.
+:host-context([data-theme='dark']) {
+  .sidenav {
+    background: var(--sidenav-bg);
+    border-right-color: var(--card-border);
+  }
+
+  .logo-section .logo-container .logo-text {
+    color: var(--text-color);
+
+    .hostel { color: var(--brand-primary); }
+  }
+
+  .menu-search .menu-search-input {
+    background: var(--input-background);
+    border-color: var(--input-border);
+    color: var(--text-color);
+
+    &:focus {
+      background: var(--input-background);
+      border-color: var(--brand-primary);
+    }
+  }
+
+  .section-title { color: var(--text-muted); }
+
+  .menu-item {
+    color: var(--text-secondary);
+
+    &:hover {
+      background: var(--surface-hover);
+      color: var(--text-color);
+    }
+
+    &.active {
+      background: var(--brand-primary-soft);
+      color: var(--brand-primary);
+    }
+  }
+
+  .menu-children { border-left-color: var(--card-border); }
+
+  .sidenav-footer {
+    border-top-color: var(--card-border);
+
+    .plan-card {
+      background: var(--brand-primary-light);
+      border-color: var(--card-border);
+
+      .plan-info .plan-name { color: var(--brand-primary); }
+      .plan-info .plan-usage { color: var(--text-secondary); }
+      .progress-bar { background: var(--slate-200); }
+      .progress-bar .progress-fill { background: var(--brand-primary); }
+      .upgrade-btn { background: var(--button-background); color: var(--button-text); }
+    }
+  }
+
+  .collapse-toggle {
+    border-top-color: var(--card-border);
+    color: var(--text-muted);
+
+    &:hover { color: var(--brand-primary); }
+  }
+
+  .group-chevron { color: var(--text-muted); }
+}

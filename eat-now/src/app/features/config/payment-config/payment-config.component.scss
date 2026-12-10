@@ -164,7 +164,7 @@
 
     &.gateway-action-btn--primary {
         background: var(--brand-primary);
-        color: var(--pure-white);
+        color: var(--on-brand);
         border-color: var(--brand-primary);
 
         &:hover {
@@ -413,7 +413,7 @@ mat-form-field {
 .action-btn-save {
     background: var(--brand-primary);
     border: none;
-    color: var(--pure-white);
+    color: var(--on-brand);
     font-weight: 600;
 
     &:hover:not(:disabled) {

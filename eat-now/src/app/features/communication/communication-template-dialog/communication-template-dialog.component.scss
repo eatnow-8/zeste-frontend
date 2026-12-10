@@ -104,7 +104,7 @@
 .var-chip {
     display: inline-flex;
     align-items: center;
-    background: #f0fdfa;
+    background: var(--brand-primary-light);
     color: #0f766e;
     border: 1px solid #99f6e4;
     border-radius: 100px;
@@ -198,7 +198,7 @@
     min-height: 320px;
     border: 0;
     border-radius: 6px;
-    background: #ffffff;
+    background: var(--card-background);
 }
 
 /* ── Footer ── */

@@ -549,3 +549,57 @@
 
     --dialog-header-gradient: linear-gradient(135deg, #1e293b 0%, #334155 100%);
 }
+/* ---------------------------------------------------------------
+   ALIASES used by component styles (they were never defined, so their
+   light-only fallbacks applied in dark mode too). Each maps onto a real
+   theme variable, so it follows light/dark automatically. Defined on the
+   root element, where data-theme is set.
+--------------------------------------------------------------- */
+:root {
+  --text-dark: var(--text-color);
+  --text-primary: var(--text-color);
+  --text-main: var(--text-color);
+  --text-high-contrast: var(--text-color);
+  --color-text-primary: var(--text-color);
+  --primary-color: var(--brand-primary);
+  --border-color: var(--card-border);
+  --border-light: var(--card-border);
+  --card-bg: var(--card-background);
+  --bg-card: var(--card-background);
+  --surface-light: var(--card-background);
+  --surface-color: var(--slate-50);
+  --bg-muted: var(--slate-100);
+  --bg-hover: var(--slate-100);
+  --hover-background: var(--surface-hover);
+  --unread-bg: var(--brand-primary-light);
+  --brand-teal-light: var(--brand-primary-light);
+  --status-error-text: var(--status-error-color);
+  --danger: var(--status-error-color);
+  --brand-primary-rgb: 15, 118, 110;
+  /* Text/icons drawn on a brand-primary fill. */
+  --on-brand: #ffffff;
+}
+
+[data-theme='dark'] {
+  --brand-primary-rgb: 45, 212, 191;
+  /* The brand fill is bright in dark mode: text on it must be dark. */
+  --on-brand: var(--button-text);
+}
+
+/* Dark mode: the base palette's pale tints and grays are used directly as
+   surfaces by many components; give them dark equivalents. */
+[data-theme='dark'] {
+  --oh-primary-50: rgba(45, 212, 191, 0.10);
+  --oh-primary-100: rgba(45, 212, 191, 0.16);
+  --oh-gray-50: #0f172a;
+  --oh-gray-100: #1e293b;
+  --oh-gray-200: #334155;
+  --oh-success-50: rgba(52, 211, 153, 0.12);
+  --oh-success-100: rgba(52, 211, 153, 0.18);
+  --oh-success-800: #6ee7b7;
+  --oh-warning-50: rgba(251, 191, 36, 0.12);
+  --oh-info-50: rgba(96, 165, 250, 0.12);
+  --oh-info-100: rgba(96, 165, 250, 0.18);
+  --oh-error-50: rgba(248, 113, 113, 0.12);
+  --oh-error-800: #fca5a5;
+}

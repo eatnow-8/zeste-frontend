@@ -1,5 +1,5 @@
 /* Mobile responsive adjustments */
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
   .page-header {
     flex-direction: column !important;
     align-items: flex-start !important;
@@ -182,7 +182,7 @@
 
 .filter-badge {
     background: var(--brand-primary);
-    color: var(--pure-white);
+    color: var(--on-brand);
     border-radius: var(--oh-radius-full);
     width: 20px;
     height: 20px;

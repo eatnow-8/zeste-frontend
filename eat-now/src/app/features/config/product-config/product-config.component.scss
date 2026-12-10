@@ -421,7 +421,7 @@
             }
             
             .mat-mdc-text-field-wrapper {
-                background-color: var(--pure-white) !important;
+                background-color: var(--card-background) !important;
                 border-radius: 6px !important;
                 height: 44px !important;
                 padding: 0 12px !important;
@@ -583,7 +583,7 @@
 }
 
 // Mobile Adjustments
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
     .product-config-container {
         /* Zero out inner padding — content-container provides 16px side padding */
         padding: 0 0 3rem 0;
@@ -962,7 +962,7 @@
 
         &.active {
             background-color: var(--brand-primary);
-            color: var(--pure-white);
+            color: var(--on-brand);
             border-color: var(--brand-primary);
         }
     }
@@ -1100,7 +1100,7 @@
 
             &.active {
                 background-color: var(--brand-primary);
-                color: var(--pure-white);
+                color: var(--on-brand);
                 border-color: var(--brand-primary);
             }
         }
@@ -1175,7 +1175,7 @@
     }
 
     &.active {
-      background-color: var(--pure-white) !important;
+      background-color: var(--card-background) !important;
       color: var(--slate-900) !important;
       font-weight: 600 !important;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
@@ -1733,7 +1733,7 @@
     border-radius: 8px;
     font-size: 13px;
     font-weight: 600;
-    color: #fff;
+    color: var(--on-brand);
     cursor: pointer;
     transition: all 0.2s;
 
@@ -1783,7 +1783,7 @@
     box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
     .modal-slide-in {
         width: 100vw;
         border-left: none;

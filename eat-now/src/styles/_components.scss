@@ -66,7 +66,7 @@
 .btn-save {
   background: var(--brand-primary);
   border: none;
-  color: var(--pure-white);
+  color: var(--on-brand);
   font-weight: 600;
 
   &:hover:not(:disabled) { background: var(--brand-primary-700); }
@@ -377,7 +377,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
   .heading-card {
     margin-bottom: 12px;
     border-radius: 12px !important;
@@ -522,6 +522,12 @@
   max-width: 100%;
 }
 
+/* Tabs keep their full label and the strip scrolls, instead of squeezing each tab. */
+.config-tabs-wrapper .tab-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 /* Shared table wrapper: let flex/grid children shrink instead of pushing the page wider. */
 app-en-common-table {
   display: block;
@@ -599,7 +605,7 @@ app-en-common-table {
   display: flex;
   flex: 1.2;
   align-items: center;
-  color: #ffffff;
+  color: var(--on-brand);
 
   .left-content {
     max-width: 520px;
@@ -833,7 +839,7 @@ app-en-common-table {
   .mdc-snackbar__label { padding: 0 !important; }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
   .zeste-toast-panel.mat-mdc-snack-bar-container {
     max-width: calc(100vw - 24px) !important;
     min-width: calc(100vw - 24px) !important;
@@ -934,7 +940,7 @@ app-en-common-table {
    MOBILE DIALOG & MODAL OVERRIDES
    Full-screen style on mobile (like a native app screen)
 --------------------------------------------------------------- */
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
 
   /* Feature create/edit dialogs – full screen on mobile.
      NOTE: panelClass 'custom-dialog-container' is applied directly to
@@ -1028,7 +1034,7 @@ app-en-common-table {
   min-width: 200px;
   margin: 0 !important;
 
-  @media (max-width: 768px) {
+  @media (max-width: 767.98px) {
     min-width: unset !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -1168,7 +1174,7 @@ app-en-common-table {
     transform: translateY(-50%) !important;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767.98px) {
     width: 100% !important;
     flex: 1 1 100% !important;
 

@@ -51,7 +51,10 @@
 
         <!-- Desktop Table -->
         <div class="desktop-view">
-            <div class="table-container mat-elevation-z0">
+            <div class="table-container mat-elevation-z0 position-relative">
+                <div *ngIf="isLoading && ledgers.length > 0" class="table-refresh-overlay">
+                    <mat-spinner diameter="36"></mat-spinner>
+                </div>
                 <table mat-table [dataSource]="dataSource" class="mat-mdc-table">
 
                     <ng-container matColumnDef="dueDate">
@@ -106,6 +109,10 @@
 
                     <tr class="mat-row" *matNoDataRow>
                         <td class="mat-cell text-center py-5" colspan="6">
+                            <div *ngIf="isLoading && ledgers.length === 0" class="table-loader">
+                                <mat-spinner diameter="36"></mat-spinner>
+                                <span class="table-loader-text">Loading fee ledger...</span>
+                            </div>
                             <div *ngIf="!isLoading" class="no-records-container">
                                 <div class="no-records-icon-shell"><i class="bi bi-inbox"></i></div>
                                 <p class="no-records-title">{{ searchText ? 'No results found.' : 'No ledger records found.' }}</p>
@@ -156,6 +163,11 @@
                         <span>Pay Now</span>
                     </button>
                 </div>
+            </div>
+
+            <div *ngIf="isLoading && ledgers.length === 0" class="table-loader">
+                <mat-spinner diameter="36"></mat-spinner>
+                <span class="table-loader-text">Loading fee ledger...</span>
             </div>
 
             <div *ngIf="ledgers.length === 0 && !isLoading" class="no-records-container text-center">
@@ -328,6 +340,14 @@
                                 {{ entry.balance | inr }}
                             </td>
                         </tr>
+                        <tr *ngIf="isLoading">
+                            <td colspan="5" class="py-4">
+                                <div class="table-loader">
+                                    <mat-spinner diameter="36"></mat-spinner>
+                                    <span class="table-loader-text">Loading statement...</span>
+                                </div>
+                            </td>
+                        </tr>
                         <tr *ngIf="getStatementEntries().length === 0 && !isLoading">
                             <td colspan="5" class="text-center py-4">
                                 <div class="no-records-container">
@@ -401,6 +421,14 @@
                                 </button>
                             </td>
                         </tr>
+                        <tr *ngIf="isLoading">
+                            <td colspan="6" class="py-4">
+                                <div class="table-loader">
+                                    <mat-spinner diameter="36"></mat-spinner>
+                                    <span class="table-loader-text">Loading payments...</span>
+                                </div>
+                            </td>
+                        </tr>
                         <tr *ngIf="tenantPayments.length === 0 && !isLoading">
                             <td colspan="6" class="text-center py-4">
                                 <div class="no-records-container">
@@ -425,6 +453,3 @@
     </section>
 </div>
 
-<div class="loading-overlay" *ngIf="isLoading">
-    <mat-spinner diameter="40"></mat-spinner>
-</div>

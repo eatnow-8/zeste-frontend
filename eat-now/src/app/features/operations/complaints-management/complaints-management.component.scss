@@ -88,7 +88,7 @@ mat-card.stat-card-modern {
 
   &:hover {
     color: var(--text-color);
-    background: rgba(255, 255, 255, 0.6);
+    background: var(--surface-hover);
   }
 
   &.active {
@@ -287,7 +287,7 @@ mat-card.stat-card-modern {
     }
     
     .mat-mdc-text-field-wrapper {
-      background-color: var(--pure-white) !important;
+      background-color: var(--input-background) !important;
       border-radius: 4px !important;
       height: 40px !important;
       padding: 0 12px !important;

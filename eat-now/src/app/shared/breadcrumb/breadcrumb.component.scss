@@ -21,8 +21,9 @@ $breadcrumb-height-mobile: 44px;
   transition: all 0.3s ease;
   margin: 0;
 
-  @media (max-width: 1023px) {
-    left: 240px;
+  // iPad (768–1199px): the expanded sidenav overlays the page; clear only the icon rail.
+  @media (max-width: 1199px) {
+    left: 72px;
     padding: 0 16px;
   }
 

@@ -82,7 +82,7 @@
 
     &:active .action-icon {
       background: var(--brand-primary);
-      color: var(--pure-white);
+      color: var(--on-brand);
     }
   }
 }
@@ -90,71 +90,93 @@
 // ==========================================
 // GRIDS - Perfected for all screen sizes
 // ==========================================
+// Columns use minmax(0, …) so wide content (charts, tables) scrolls inside its card
+// instead of stretching the card past the screen edge.
+.dashboard-top-grid,
+.dashboard-middle-grid,
+.dashboard-bottom-grid {
+  > * {
+    min-width: 0;
+  }
+}
+
 .dashboard-top-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1.2fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.2fr);
   gap: 24px;
 
   @media (max-width: 1600px) {
-    grid-template-columns: 1.5fr 1fr 1fr;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
   }
 
+  // Laptops and iPad landscape: welcome + revenue side by side, branch donut full width
   @media (max-width: 1400px) {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 
     .overview-card {
       grid-column: span 2;
     }
   }
 
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-    gap: 12px;
+  // iPad portrait: one card per row
+  @media (max-width: 991.98px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
 
     .overview-card {
       grid-column: span 1;
     }
+  }
+
+  @media (max-width: 767.98px) {
+    gap: 12px;
   }
 }
 
 .dashboard-middle-grid {
   display: grid;
-  grid-template-columns: 1fr 1.5fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 24px;
   align-items: stretch;
 
   @media (max-width: 1600px) {
-    grid-template-columns: 1.2fr 1.8fr 1.2fr;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.8fr) minmax(0, 1.2fr);
   }
 
   @media (max-width: 1400px) {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 
     .project-stats-card {
       grid-column: span 2;
     }
   }
 
-  @media (max-width: 992px) {
-    grid-template-columns: 1fr;
-    gap: 12px;
+  // iPad (portrait and landscape): the KPI tiles and hostel table each need the full width
+  @media (max-width: 1199.98px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
 
     .project-stats-card {
       grid-column: span 1;
     }
   }
+
+  @media (max-width: 767.98px) {
+    gap: 12px;
+  }
 }
 
 .dashboard-bottom-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 
   @media (max-width: 1200px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767.98px) {
     gap: 12px;
   }
 }
@@ -1007,18 +1029,36 @@
 // ==========================================
 // REVENUE TARGETS CARD
 // ==========================================
-.targets-card {
-  .mat-mdc-card-header.header-with-action {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
+.transactions-card.targets-card {
+  // Title on the left, "Set target" on the right. Overrides the block header of .transactions-card.
+  mat-card-header.mat-mdc-card-header.header-with-action {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
     gap: 12px;
+    padding-bottom: 12px !important;
+
+    // Material's empty title wrapper would otherwise take up space.
+    .mat-mdc-card-header-text:empty {
+      display: none;
+    }
 
     .header-text {
       display: flex;
       flex-direction: column;
+      flex: 1 1 auto;
+      min-width: 0;
+
+      h3 {
+        margin-bottom: 4px;
+      }
+    }
+
+    > .btn {
+      flex-shrink: 0;
+      white-space: nowrap;
     }
   }
 
@@ -1054,5 +1094,19 @@
     &.met {
       color: var(--status-success-color);
     }
+  }
+}
+
+// Chart.js sizes its canvas from the container: keep the containers relative and shrinkable
+// so charts follow the card width when the layout changes (iPad rotation, sidenav toggle).
+.sparkline-container,
+.line-chart-container,
+.bar-chart-container {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+
+  canvas {
+    max-width: 100% !important;
   }
 }

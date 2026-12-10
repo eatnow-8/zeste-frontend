@@ -149,7 +149,7 @@
   }
 
   .bg-info-light {
-    background-color: #F0F9FF !important;
+    background-color: var(--status-info-bg) !important;
 
     i {
       color: #0BA5EC !important;
@@ -402,7 +402,7 @@
   }
 
   /* Mobile-specific improvements */
-  @media (max-width: 768px) {
+  @media (max-width: 767.98px) {
     .desktop-view {
       display: none;
     }
@@ -477,7 +477,7 @@
     }
     
     .mat-mdc-text-field-wrapper {
-      background-color: #ffffff !important;
+      background-color: var(--card-background) !important;
       border-radius: 4px !important;
       height: 40px !important;
       padding: 0 12px !important;
@@ -653,7 +653,7 @@
   font-weight: 600;
 
   &.ch-push     { background: #EDE9FE; color: #7C3AED; }
-  &.ch-email    { background: #F1F5F9; color: #475569; }
+  &.ch-email    { background: var(--slate-100); color: var(--text-secondary); }
   &.ch-sms      { background: #D1FAE5; color: #059669; }
   &.ch-whatsapp { background: #DCFCE7; color: #16A34A; }
   &.ch-urgent   { background: #FEE2E2; color: #DC2626; }
@@ -873,4 +873,4 @@
       background: color-mix(in srgb, var(--brand-primary), transparent 94%);
     }
   }
-}
+}

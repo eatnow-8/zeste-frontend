@@ -107,6 +107,9 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
             },
             error: (err) => {
                 this.isLoading = false;
+                this.ledgers = [];
+                this.dataSource = new MatTableDataSource<TenantFeeLedger>([]);
+                this.cdr.markForCheck();
                 this.snackBar.open('Failed to load fee ledger', 'Close', { duration: 3000 });
             }
         });

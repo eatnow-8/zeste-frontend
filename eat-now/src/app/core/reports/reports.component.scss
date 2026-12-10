@@ -26,7 +26,7 @@
 
     .report-type-icon {
       background: var(--brand-primary);
-      color: #ffffff;
+      color: var(--on-brand);
       border-color: var(--brand-primary);
     }
   }
@@ -38,7 +38,7 @@
 
     .report-type-icon {
       background: var(--brand-primary);
-      color: #ffffff;
+      color: var(--on-brand);
       border-color: var(--brand-primary);
       box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
     }
@@ -108,7 +108,7 @@ mat-card.case-card {
   padding: 20px 24px 24px 24px !important;
   border-top: 1px solid var(--card-border, #e2e8f0);
 
-  @media (max-width: 768px) {
+  @media (max-width: 767.98px) {
     margin: 16px -12px -12px -12px !important;
     padding: 16px 12px 12px 12px !important;
   }
@@ -221,14 +221,14 @@ mat-card.case-card {
     .bi-file-earmark-pdf,
     .bi,
     i {
-      color: #ffffff !important;
+      color: var(--on-brand) !important;
     }
 
     .mat-pseudo-checkbox,
     .mat-pseudo-checkbox-minimal,
     .mat-pseudo-checkbox-checked,
     .mat-pseudo-checkbox-full {
-      color: #ffffff !important;
+      color: var(--on-brand) !important;
 
       &::after {
         border-color: #ffffff !important;

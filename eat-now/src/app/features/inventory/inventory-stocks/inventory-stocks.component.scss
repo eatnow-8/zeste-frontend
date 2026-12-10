@@ -3,7 +3,7 @@
   padding-block: 24px 32px;
   box-sizing: border-box;
 
-  @media (max-width: 768px) {
+  @media (max-width: 767.98px) {
     padding-block: 16px 24px;
   }
 }
@@ -354,7 +354,7 @@
 
 /* RESPONSIVE */
 
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
   .inventory-stocks-page {
     padding-inline: 16px;
   }

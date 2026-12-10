@@ -410,3 +410,129 @@ body[data-theme='dark'], body.dark-theme, [data-theme='dark'] body {
     --mdc-switch-selected-pressed-handle-color: var(--button-background) !important;
   }
 }
+
+/* ---------------------------------------------------------------
+   DARK MODE: app-wide safety net
+   Components that hard-code the light palette (or Bootstrap's light
+   utilities) are mapped back onto the theme variables here.
+--------------------------------------------------------------- */
+[data-theme='dark'] {
+
+  /* Primary buttons are bright teal in dark mode: their text and icons must be dark. */
+  .btn-primary:not(:disabled):not(.disabled),
+  .btn-save:not(:disabled):not(.disabled) {
+    color: var(--button-text) !important;
+
+    .text-white, i, .bi, .mat-icon, span:not(.spinner-border):not(.badge) {
+      color: var(--button-text) !important;
+    }
+  }
+
+  /* Bootstrap's dark text / light surface utilities. */
+  .text-dark, .text-black { color: var(--text-color) !important; }
+  .text-body { color: var(--text-secondary) !important; }
+  .bg-white, .bg-light { background-color: var(--card-background) !important; }
+  .border, .border-top, .border-bottom, .border-start, .border-end { border-color: var(--card-border) !important; }
+
+  /* Outline / secondary buttons: readable label on the dark card. */
+  .btn-outline-secondary, .btn-light {
+    color: var(--text-color) !important;
+    background-color: var(--card-background) !important;
+    border-color: var(--input-border) !important;
+
+    .btn-text, .btn-text-primary, span:not(.spinner-border):not(.badge), i, .bi { color: inherit !important; }
+
+    &:hover:not(:disabled) { background-color: var(--surface-hover) !important; }
+  }
+
+  /* Bootstrap alerts default to pastel backgrounds. */
+  .alert-info    { background: var(--status-info-bg) !important;    color: var(--status-info-color) !important;    border-color: transparent !important; }
+  .alert-success { background: var(--status-success-bg) !important; color: var(--status-success-color) !important; border-color: transparent !important; }
+  .alert-warning { background: var(--status-warning-bg) !important; color: var(--status-warning-color) !important; border-color: transparent !important; }
+  .alert-danger  { background: var(--status-error-bg) !important;   color: var(--status-error-color) !important;   border-color: transparent !important; }
+
+  /* Native form controls not wrapped in mat-form-field. */
+  .form-control, .form-select {
+    background-color: var(--input-background) !important;
+    color: var(--input-text) !important;
+    border-color: var(--input-border) !important;
+
+    &::placeholder { color: var(--text-muted) !important; }
+  }
+
+  .table { --bs-table-bg: transparent; --bs-table-color: var(--table-text); color: var(--table-text); }
+  .dropdown-menu { background: var(--card-background); border-color: var(--card-border); color: var(--text-color); }
+  .dropdown-item { color: var(--text-color); &:hover { background: var(--surface-hover); color: var(--text-color); } }
+  .modal-content { background: var(--card-background); color: var(--text-color); }
+  hr { border-color: var(--card-border); opacity: 1; }
+}
+
+[data-theme='dark'] {
+  /* Secondary / outline-primary buttons: the label follows the button colour. */
+  .btn-secondary, .btn-outline-primary {
+    .btn-text, .btn-text-primary, span:not(.spinner-border):not(.badge):not(.filter-badge), i, .bi { color: inherit !important; }
+  }
+
+  .btn-outline-primary {
+    color: var(--brand-primary) !important;
+    border-color: var(--brand-primary) !important;
+    background-color: transparent !important;
+
+    &:hover:not(:disabled) { background-color: var(--brand-primary-soft) !important; }
+  }
+
+  /* Disabled buttons: still clearly disabled, but legible. */
+  .btn:disabled, .btn.disabled, .btn-primary:disabled, .btn-save:disabled {
+    background-color: var(--slate-100) !important;
+    border-color: var(--slate-200) !important;
+    color: var(--slate-500) !important;
+    opacity: 1 !important;
+
+    .text-white, .btn-text, .btn-text-primary, span:not(.spinner-border), i, .bi { color: var(--slate-500) !important; }
+  }
+}
+
+[data-theme='dark'] {
+  /* --brand-primary-700 is redefined by the brand colour presets to a dark shade,
+     which is unreadable on dark cards; secondary buttons use the bright primary. */
+  .btn-secondary:not(:disabled) {
+    color: var(--brand-primary) !important;
+
+    &:hover { color: var(--brand-primary) !important; }
+  }
+  .btn-text-primary { color: var(--brand-primary) !important; }
+}
+
+/* Material's dark theme paints its own grey surfaces (#424242 / #303030).
+   Use the app's dark palette for every Material surface instead. */
+html[data-theme='dark'] {
+  --mdc-dialog-container-color: var(--card-background);
+  --mat-dialog-container-color: var(--card-background);
+  --mdc-dialog-subhead-color: var(--text-color);
+  --mdc-dialog-supporting-text-color: var(--text-secondary);
+
+  --mat-select-panel-background-color: var(--card-background);
+  --mat-autocomplete-background-color: var(--card-background);
+  --mat-menu-container-color: var(--card-background);
+  --mat-option-selected-state-layer-color: var(--brand-primary-soft);
+  --mat-option-hover-state-layer-color: var(--surface-hover);
+
+  --mat-datepicker-calendar-container-background-color: var(--card-background);
+  --mat-datepicker-toggle-icon-color: var(--text-muted);
+
+  --mdc-elevated-card-container-color: var(--card-background);
+  --mdc-outlined-card-container-color: var(--card-background);
+  --mat-expansion-container-background-color: var(--card-background);
+  --mat-table-background-color: transparent;
+  --mat-paginator-container-background-color: transparent;
+  --mat-bottom-sheet-container-background-color: var(--card-background);
+  --mat-sidenav-container-background-color: var(--sidenav-bg);
+  --mat-sidenav-content-background-color: var(--bg-page);
+  --mat-standard-button-toggle-background-color: var(--card-background);
+  --mat-standard-button-toggle-divider-color: var(--card-border);
+  --mat-tab-header-divider-color: var(--card-border);
+  --mdc-outlined-text-field-outline-color: var(--input-border);
+  --mat-divider-color: var(--card-border);
+
+  .mat-mdc-dialog-surface, .mdc-dialog__surface { background-color: var(--card-background); }
+}

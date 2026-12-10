@@ -57,6 +57,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
   @Output() toggle = new EventEmitter<void>();
 
   isMobile = false;
+  /** 768–1199px (iPad): the expanded sidenav overlays the page with a backdrop. */
+  isTablet = false;
   selectedMenu = 'dashboard';
   expandedGroups = new Set<string>();
 
@@ -433,7 +435,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
-    if (this.isMobile && !this.isCollapsed) {
+    if ((this.isMobile || this.isTablet) && !this.isCollapsed) {
       this.toggleSidenav();
     }
   }
@@ -441,6 +443,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
   private checkScreenSize(): void {
     const width = window.innerWidth;
     this.isMobile = width < this.MOBILE_BREAKPOINT;
+    this.isTablet = width >= this.MOBILE_BREAKPOINT && width < 1200;
     if (this.isMobile) {
       this.isCollapsed = true;
     }
