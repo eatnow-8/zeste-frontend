@@ -21,8 +21,8 @@ FROM nginx:1.28-alpine
 # Backend gateway (host:port) for REST, and the communication service (host:port) for /ws.
 # Override per environment, e.g. -e API_UPSTREAM=zeste-gateway.zeste.svc.cluster.local:80
 # or the internal ALB DNS name. These defaults keep the current single-server setup working.
-ENV API_UPSTREAM=172.31.44.200:5000 \
-    WS_UPSTREAM=172.31.44.200:5003 \
+ENV API_UPSTREAM=35.154.44.194:5000 \
+    WS_UPSTREAM=35.154.44.194:5003 \
     API_UPSTREAM_SCHEME=http \
     TRUSTED_PROXY_CIDR=10.0.0.0/8 \
     CSP_CONNECT_EXTRA="" \
