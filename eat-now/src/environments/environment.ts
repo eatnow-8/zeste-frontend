@@ -1,25 +1,20 @@
 import { AppEnvironment } from './environment.model';
 
 /**
- * Development Environment Configuration
- * Directly targets the backend server at http://3.216.48.104:5000
+ * Development Environment Configuration (ng serve / npm start)
  *
- * NOTE: The Angular CLI proxy (proxy.conf.json) is no longer needed for
- * API routing. The service worker is disabled in dev mode so there are
- * no SSL or interception issues.
+ * The app calls its own origin (http://localhost:4200). The dev server forwards /uam, /zestecore,
+ * /subscriptioncore, /communication, /api/v1/inv and /ws to the backend at 35.154.44.194
+ * (see proxy.conf.js), so the backend's CORS allow-list does not block local testing.
  *
- * To change the backend, update API_HOST below.
+ * To change the backend for local testing, update API_TARGET / WS_TARGET in proxy.conf.js.
  */
-
-const API_HOST = 'http://13.206.58.74:5000';
-const COMMN_HOST = 'http://13.206.58.74:5003';
-
 export const environment: AppEnvironment = {
     production: false,
     envName: 'DEV',
-    apiBaseUrl: API_HOST,
-    uamApiBaseUrl: `${API_HOST}/uam`,
-    zesteApiBaseUrl: `${API_HOST}`,
-    wsBaseUrl: `${COMMN_HOST}/ws`,
+    apiBaseUrl: '',
+    uamApiBaseUrl: '/uam',
+    zesteApiBaseUrl: '',
+    wsBaseUrl: '/ws',
     sentryDsn: ''
 };
