@@ -1,0 +1,51 @@
+# Repository-wide ignore rules.
+# The Angular app lives in eat-now/ and has its own eat-now/.gitignore for build output.
+
+# ── Documentation / notes ───────────────────────────────────────────
+# Markdown notes, plans and reports stay local; only READMEs are versioned.
+*.md
+!README.md
+
+# ── AI assistant / agent tooling ────────────────────────────────────
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.agent/
+.cursor/
+.cursorrules
+.windsurf/
+.aider*
+.github/copilot-instructions.md
+
+# ── Dependencies (install with `npm ci` inside eat-now/) ────────────
+node_modules/
+
+# Stray root package files: the only npm project is eat-now/
+/package.json
+/package-lock.json
+
+# ── Scratch, examples and logs ─────────────────────────────────────
+tmp/
+/EXAMPLE_REFERENCE_*
+*.log
+eat-now/test_output*.txt
+eat-now/eslint_out.txt
+
+# ── Build / test output ─────────────────────────────────────────────
+dist/
+coverage/
+.angular/
+out-tsc/
+playwright-report/
+test-results/
+
+# ── Environment & secrets ──────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── OS / editor ─────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
