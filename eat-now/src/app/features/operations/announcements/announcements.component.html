@@ -177,7 +177,7 @@
 
       <!-- Empty state -->
       <div *ngIf="paginatedAnnouncements.length === 0 && !isLoading" class="no-records-container text-center py-5">
-        <div class="no-records-icon-shell"><i class="bi bi-inbox"></i></div>
+        <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
         <p class="no-records-title">{{ (searchTerm || hasActiveFilters) ? 'No results found.' : 'No announcements found.' }}</p>
         <p class="no-records-subtitle" *ngIf="!searchTerm && !hasActiveFilters">Create your first announcement to broadcast to tenants.</p>
         <button *ngIf="searchTerm || hasActiveFilters" type="button" class="btn btn-secondary btn-sm mt-2" (click)="onReset()">

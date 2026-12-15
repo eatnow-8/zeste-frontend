@@ -128,7 +128,7 @@
           <tr class="mat-row" *matNoDataRow>
             <td class="mat-cell text-center py-5" colspan="8">
               <div class="no-records-container">
-                <div class="no-records-icon-shell"><i class="bi bi-arrow-left-right"></i></div>
+                <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
                 <p class="no-records-title">No stock movements found.</p>
                 <button *ngIf="selectedTypeFilter !== 'All' || searchText" type="button"
                   class="btn btn-secondary btn-sm px-4" (click)="onReset()">Clear Filters</button>

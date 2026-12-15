@@ -100,8 +100,7 @@
             <td class="mat-cell text-center py-5" colspan="4">
               <div class="no-records-container">
                 <div class="no-records-icon-shell">
-                  <i class="bi" [class.bi-search]="hasActiveFilters || searchText"
-                    [class.bi-archive]="!(hasActiveFilters || searchText)"></i>
+                  <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>
                 <p class="no-records-title">
                   {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No inventory items found.' }}
@@ -147,7 +146,7 @@
       </div>
 
       <div *ngIf="items.length === 0 && !isLoading" class="no-records-container text-center py-5">
-        <div class="no-records-icon-shell"><i class="bi bi-archive"></i></div>
+        <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
         <p class="no-records-title">No inventory items found.</p>
       </div>
     </div>

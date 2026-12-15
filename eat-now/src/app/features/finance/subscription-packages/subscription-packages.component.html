@@ -222,7 +222,7 @@
                         class="tenant-data-row"></tr>
                 </table>
                 <div *ngIf="paginatedPackages.length === 0" class="text-center py-4 text-muted border-top">
-                    <i class="bi bi-box-seam fs-3 d-block mb-1"></i>
+                    <img src="assets/icons/nodata.png" alt="" class="no-data-img no-data-img--sm" />
                     No subscription packages found. Click <strong>Add Package</strong> to create one.
                 </div>
             </div>
@@ -302,7 +302,7 @@
                         </tr>
                         <tr *ngIf="paginatedSubscriptions.length === 0">
                             <td colspan="8" class="text-center py-4 text-muted">
-                                <i class="bi bi-inbox fs-3 d-block mb-1"></i>
+                                <img src="assets/icons/nodata.png" alt="" class="no-data-img no-data-img--sm" />
                                 No subscriptions found.
                             </td>
                         </tr>

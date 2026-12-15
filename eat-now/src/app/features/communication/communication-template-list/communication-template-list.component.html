@@ -182,8 +182,7 @@
                             <td class="mat-cell text-center py-5 text-muted" colspan="4">
                                 <div class="no-records-container">
                                     <div class="no-records-icon-shell">
-                                        <i class="bi" [class.bi-search]="searchText" 
-                                           [class.bi-inbox]="!searchText"></i>
+                                        <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                                     </div>
                                     <p class="no-records-title">
                                         {{ searchText ? 'No results found.' : 'No templates found.' }}
@@ -224,8 +223,7 @@
                 </div>
                 <div *ngIf="pagedTemplates.length === 0 && !loading" class="no-records-container">
                     <div class="no-records-icon-shell">
-                        <i class="bi" [class.bi-search]="searchText" 
-                           [class.bi-inbox]="!searchText"></i>
+                        <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                     </div>
                     <p class="no-records-title">
                         {{ searchText ? 'No results found.' : 'No templates found.' }}

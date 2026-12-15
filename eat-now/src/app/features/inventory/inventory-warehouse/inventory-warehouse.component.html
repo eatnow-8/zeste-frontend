@@ -127,8 +127,7 @@
             <td class="mat-cell text-center py-5" colspan="9">
               <div class="no-records-container">
                 <div class="no-records-icon-shell">
-                  <i class="bi" [class.bi-search]="selectedStatusFilter !== 'All' || searchText"
-                    [class.bi-building]="!(selectedStatusFilter !== 'All' || searchText)"></i>
+                  <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>
                 <p class="no-records-title">
                   {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No warehouses found.' }}
@@ -184,7 +183,7 @@
 
       <div *ngIf="warehouses.length === 0 && !isLoading" class="no-records-container text-center py-5">
         <div class="no-records-icon-shell">
-          <i class="bi bi-building"></i>
+          <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
         </div>
         <p class="no-records-title">No warehouses found.</p>
         <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button"

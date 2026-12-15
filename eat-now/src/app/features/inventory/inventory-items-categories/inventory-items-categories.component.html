@@ -123,7 +123,7 @@
             <td class="mat-cell text-center py-5" colspan="5">
               <div class="no-records-container">
                 <div class="no-records-icon-shell">
-                  <i class="bi bi-inbox"></i>
+                  <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>
                 <p class="no-records-title">
                   {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No category records found.' }}
@@ -184,7 +184,7 @@
 
       <div *ngIf="pagedCategories.length === 0" class="no-records-container text-center py-5">
         <div class="no-records-icon-shell">
-            <i class="bi bi-inbox"></i>
+            <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
         </div>
         <p class="no-records-title">
           {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No categories found.' }}

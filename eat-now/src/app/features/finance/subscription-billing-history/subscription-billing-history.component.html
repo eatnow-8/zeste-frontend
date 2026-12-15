@@ -187,7 +187,7 @@
                         class="tenant-data-row"></tr>
                 </table>
                 <div *ngIf="!isLoading && paginatedRecords.length === 0" class="text-center py-4 text-muted border-top">
-                    <i class="bi bi-inbox fs-3 d-block mb-1"></i>
+                    <img src="assets/icons/nodata.png" alt="" class="no-data-img no-data-img--sm" />
                     No invoices yet.
                 </div>
             </div>
@@ -232,7 +232,7 @@
                 </div>
 
                 <div *ngIf="filteredRecords.length === 0" class="no-records-container text-center py-5 text-muted">
-                    <i class="bi bi-inbox d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
                     <p class="f-16-m mb-0 text-high-contrast">No records found.</p>
                 </div>
             </cdk-virtual-scroll-viewport>

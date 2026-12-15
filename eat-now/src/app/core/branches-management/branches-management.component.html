@@ -211,7 +211,7 @@
               </div>
               <div *ngIf="!loading" class="no-records-container">
                 <div class="no-records-icon-shell">
-                  <i class="bi bi-inbox"></i>
+                  <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>
                 <p class="no-records-title">
                   {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No branches found.' }}
@@ -270,7 +270,7 @@
 
       <div *ngIf="filteredBranches.length === 0 && !loading" class="no-records-container text-center">
         <div class="no-records-icon-shell">
-          <i class="bi bi-inbox"></i>
+          <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
         </div>
         <p class="no-records-title">
           {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No branches found.' }}
@@ -285,7 +285,7 @@
 
     <!-- Empty State (Grid mode only) -->
     <div *ngIf="filteredBranches.length === 0 && !loading && viewMode === 'grid'" class="empty-state animate__animated animate__fadeIn">
-      <i class="bi bi-inbox"></i>
+      <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
       <h3>No branches found</h3>
       <p>Try adjusting your search or filters.</p>
     </div>

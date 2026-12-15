@@ -41,7 +41,7 @@
     </div>
 
     <div *ngIf="!isLoading && !loadError && deliveries.length === 0" class="no-records-container text-center py-5">
-      <div class="no-records-icon-shell"><i class="bi bi-send"></i></div>
+      <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
       <p class="no-records-title">No deliveries yet.</p>
       <p class="no-records-subtitle">Use "Send test" on the webhook list to try the endpoint.</p>
     </div>

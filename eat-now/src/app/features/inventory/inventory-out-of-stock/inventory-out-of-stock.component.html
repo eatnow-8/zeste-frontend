@@ -214,7 +214,7 @@
           <tr class="mat-row" *matNoDataRow>
             <td class="mat-cell text-center py-5" [attr.colspan]="displayedColumns.length">
               <div class="no-records-container">
-                <div class="no-records-icon-shell"><i class="bi bi-check-circle"></i></div>
+                <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
                 <p class="no-records-title">No out-of-stock alerts.</p>
                 <p class="no-records-subtitle">All items are above their minimum stock levels.</p>
                 <button *ngIf="selectedStatusFilter !== 'All' || searchText" type="button"

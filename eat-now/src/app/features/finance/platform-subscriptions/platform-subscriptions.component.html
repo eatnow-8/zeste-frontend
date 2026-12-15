@@ -228,7 +228,7 @@
             <td class="mat-cell text-center py-5" [attr.colspan]="displayedColumns.length">
               <div class="no-records-container">
                 <div class="no-records-icon-shell">
-                  <i class="bi" [class.bi-search]="activeFilterCount > 0 || searchText" [class.bi-stars]="!(activeFilterCount > 0 || searchText)"></i>
+                  <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>
                 <p class="no-records-title">
                   {{ (activeFilterCount > 0 || searchText) ? 'No results found.' : 'No subscriptions yet.' }}
@@ -289,7 +289,7 @@
 
       <div *ngIf="subscriptions.length === 0" class="no-records-container text-center py-5">
         <div class="no-records-icon-shell">
-          <i class="bi bi-stars"></i>
+          <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
         </div>
         <p class="no-records-title">{{ (activeFilterCount > 0 || searchText) ? 'No results found.' : 'No subscriptions yet.' }}</p>
         <button *ngIf="activeFilterCount > 0 || searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">

@@ -253,8 +253,7 @@
               </div>
               <div *ngIf="!loading" class="no-records-container">
                 <div class="no-records-icon-shell">
-                  <i class="bi" [class.bi-search]="hasActiveFilters || searchText"
-                    [class.bi-inbox]="!(hasActiveFilters || searchText)"></i>
+                  <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>
                 <p class="no-records-title">
                   {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No hostels found.' }}
@@ -276,7 +275,7 @@
 
     <!-- No Data State (Grid mode only) -->
     <div *ngIf="filteredOnboardings.length === 0 && !loading && viewMode === 'grid'" class="empty-state">
-      <i class="bi bi-search"></i>
+      <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
       <h3>No hostels found</h3>
       <p>Try adjusting your search or filters.</p>
     </div>

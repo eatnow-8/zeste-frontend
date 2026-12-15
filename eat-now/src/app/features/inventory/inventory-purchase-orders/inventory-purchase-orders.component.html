@@ -120,8 +120,7 @@
             <td class="mat-cell text-center py-5" colspan="7">
               <div class="no-records-container">
                 <div class="no-records-icon-shell">
-                  <i class="bi" [class.bi-search]="selectedStatusFilter !== 'All' || searchText"
-                    [class.bi-cart-check]="!(selectedStatusFilter !== 'All' || searchText)"></i>
+                  <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>
                 <p class="no-records-title">
                   {{ (selectedStatusFilter !== 'All' || searchText) ? 'No results found.' : 'No purchase orders found.' }}

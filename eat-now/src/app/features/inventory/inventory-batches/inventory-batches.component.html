@@ -160,7 +160,7 @@
             <td class="mat-cell text-center py-5" colspan="7">
               <div class="no-records-container">
                 <div class="no-records-icon-shell">
-                  <i class="bi" [class.bi-search]="searchText" [class.bi-calendar2-week]="!searchText"></i>
+                  <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>
                 <p class="no-records-title">{{ searchText ? 'No results found.' : 'No batches yet.' }}</p>
                 <p class="no-records-subtitle">
@@ -212,7 +212,7 @@
       </div>
 
       <div *ngIf="rows.length === 0" class="no-records-container text-center py-5">
-        <div class="no-records-icon-shell"><i class="bi bi-calendar2-week"></i></div>
+        <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
         <p class="no-records-title">{{ searchText ? 'No results found.' : 'No batches yet.' }}</p>
         <button *ngIf="searchText" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">Clear Search</button>
       </div>

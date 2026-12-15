@@ -144,9 +144,7 @@
             <td class="mat-cell text-center py-5" colspan="7">
               <div class="no-records-container">
                 <div class="no-records-icon-shell">
-                  <i class="bi"
-                    [class.bi-search]="selectedCategoryFilter !== 'All' || searchText"
-                    [class.bi-cash-coin]="selectedCategoryFilter === 'All' && !searchText"></i>
+                  <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>
                 <p class="no-records-title">
                   {{ (selectedCategoryFilter !== 'All' || searchText) ? 'No results found.' : 'No expense records found.' }}
@@ -203,9 +201,7 @@
 
       <div *ngIf="expenses.length === 0 && !loading" class="no-records-container text-center">
         <div class="no-records-icon-shell">
-          <i class="bi"
-            [class.bi-search]="selectedCategoryFilter !== 'All' || searchText"
-            [class.bi-cash-coin]="selectedCategoryFilter === 'All' && !searchText"></i>
+          <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
         </div>
         <p class="no-records-title">
           {{ (selectedCategoryFilter !== 'All' || searchText) ? 'No results found.' : 'No expenses found.' }}

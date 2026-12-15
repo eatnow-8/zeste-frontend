@@ -143,8 +143,7 @@
               </div>
               <div *ngIf="!loading" class="no-records-container">
                 <div class="no-records-icon-shell">
-                  <i class="bi" [class.bi-search]="hasActiveFilters || searchText" 
-                     [class.bi-arrow-counterclockwise]="!(hasActiveFilters || searchText)"></i>
+                  <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>
                 <p class="no-records-title">
                   {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No branches found.' }}
@@ -203,8 +202,7 @@
 
       <div *ngIf="filteredBranches.length === 0 && !loading"
         class="no-records-container text-center py-5">
-        <i class="bi mb-3 d-block" [class.bi-search]="hasActiveFilters || searchText" 
-           [class.bi-diagram-3]="!(hasActiveFilters || searchText)" style="font-size: 2.5rem; opacity: 0.3;"></i>
+        <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
         <p class="f-16-m mb-1 text-high-contrast">
           {{ (hasActiveFilters || searchText) ? 'No results found.' : 'No branches found.' }}
         </p>

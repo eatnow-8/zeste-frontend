@@ -142,7 +142,7 @@
                   <td>{{ (o.createdAt || o.orderDate) | date:'dd MMM yy' }}</td>
                 </tr>
                 <tr *ngIf="recentOrders.length === 0">
-                  <td colspan="5" class="text-center py-4 text-muted f-13-r">No orders found.</td>
+                  <td colspan="5" class="text-center py-4 text-muted f-13-r"><img src="assets/icons/nodata.png" alt="" class="no-data-img no-data-img--sm" />No orders found.</td>
                 </tr>
               </tbody>
             </table>
@@ -220,7 +220,7 @@
                   </td>
                 </tr>
                 <tr *ngIf="partialOrders.length === 0">
-                  <td colspan="5" class="text-center py-4 text-muted f-13-r">No partial orders found.</td>
+                  <td colspan="5" class="text-center py-4 text-muted f-13-r"><img src="assets/icons/nodata.png" alt="" class="no-data-img no-data-img--sm" />No partial orders found.</td>
                 </tr>
               </tbody>
             </table>

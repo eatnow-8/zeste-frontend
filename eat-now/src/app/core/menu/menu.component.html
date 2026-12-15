@@ -138,7 +138,7 @@
                             </div>
                             <div *ngIf="!isLoading" class="no-records-container">
                                 <div class="no-records-icon-shell">
-                                  <i class="bi bi-inbox"></i>
+                                  <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                                 </div>
                                 <p class="no-records-title">
                                     {{ (searchText || selectedMealTypeFilter !== 'All') ? 'No results found.' : 'No menu items found.' }}
@@ -215,7 +215,7 @@
 
             <div *ngIf="filteredMenuItems.length === 0 && !isLoading" class="no-records-container text-center">
                 <div class="no-records-icon-shell">
-                  <i class="bi bi-inbox"></i>
+                  <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>
                 <p class="no-records-title">
                     {{ (searchText || selectedMealTypeFilter !== 'All') ? 'No results found.' : 'No menu items found.' }}

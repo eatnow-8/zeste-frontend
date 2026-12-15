@@ -114,7 +114,7 @@
                                 <span class="table-loader-text">Loading fee ledger...</span>
                             </div>
                             <div *ngIf="!isLoading" class="no-records-container">
-                                <div class="no-records-icon-shell"><i class="bi bi-inbox"></i></div>
+                                <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
                                 <p class="no-records-title">{{ searchText ? 'No results found.' : 'No ledger records found.' }}</p>
                                 <p class="no-records-subtitle">{{ searchText ? 'Try adjusting your search criteria.' : 'Begin by selecting a tenant to view their fee ledger.' }}</p>
                             </div>
@@ -171,7 +171,7 @@
             </div>
 
             <div *ngIf="ledgers.length === 0 && !isLoading" class="no-records-container text-center">
-                <div class="no-records-icon-shell"><i class="bi bi-inbox"></i></div>
+                <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
                 <p class="no-records-title">{{ searchText ? 'No results found.' : 'No ledger records found.' }}</p>
             </div>
         </div>
@@ -351,7 +351,7 @@
                         <tr *ngIf="getStatementEntries().length === 0 && !isLoading">
                             <td colspan="5" class="text-center py-4">
                                 <div class="no-records-container">
-                                    <div class="no-records-icon-shell"><i class="bi bi-inbox"></i></div>
+                                    <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
                                     <p class="no-records-title">No entries found.</p>
                                 </div>
                             </td>
@@ -432,7 +432,7 @@
                         <tr *ngIf="tenantPayments.length === 0 && !isLoading">
                             <td colspan="6" class="text-center py-4">
                                 <div class="no-records-container">
-                                    <div class="no-records-icon-shell"><i class="bi bi-inbox"></i></div>
+                                    <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
                                     <p class="no-records-title">No payments found.</p>
                                 </div>
                             </td>
@@ -445,7 +445,7 @@
         <!-- Other tabs: empty state -->
         <ng-container *ngIf="activeTab !== 'ledger' && activeTab !== 'receipts'">
             <div class="no-records-container text-center py-5">
-                <div class="no-records-icon-shell"><i class="bi bi-inbox"></i></div>
+                <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
                 <p class="no-records-title">No records found.</p>
                 <p class="no-records-subtitle">This section will show {{ activeTab }} records once available.</p>
             </div>

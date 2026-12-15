@@ -586,6 +586,36 @@ app-en-common-table {
     }
 }
 
+/* Shared "no data" illustration (assets/icons/nodata.png) used by every table's empty state. */
+.no-data-img {
+    display: block;
+    width: 120px;
+    height: 104px;
+    max-width: 100%;
+    margin: 0 auto;
+    object-fit: contain;
+    user-select: none;
+    pointer-events: none;
+}
+
+.no-data-img--sm {
+    width: 72px;
+    height: 62px;
+    margin-bottom: 8px;
+}
+
+@media (max-width: 767.98px) {
+    .no-data-img {
+        width: 96px;
+        height: 84px;
+    }
+
+    .no-data-img--sm {
+        width: 60px;
+        height: 52px;
+    }
+}
+
 /* ---------------------------------------------------------------
    LOGIN SCREEN
 --------------------------------------------------------------- */

@@ -75,6 +75,7 @@
       </div>
 
       <div *ngIf="!privilegesError && !privilegesLoading && groupedPrivileges.length === 0" class="text-center py-4">
+        <img src="assets/icons/nodata.png" alt="" class="no-data-img no-data-img--sm" />
         <p class="f-14-r text-muted mb-0">
           {{ privilegeFilter ? 'No permissions match your search.' : 'No permissions found.' }}
         </p>

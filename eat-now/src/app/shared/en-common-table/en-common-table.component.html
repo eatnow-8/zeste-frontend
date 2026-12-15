@@ -117,7 +117,7 @@
         <td class="mat-cell text-center py-5" [attr.colspan]="colspanCount">
           <div *ngIf="!loading" class="no-records-container">
             <div class="no-records-icon-shell">
-              <i class="bi bi-inbox"></i>
+              <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
             </div>
             <p class="no-records-title">{{ isFiltered ? noDataFilteredTitle : noDataTitle }}</p>
             <p class="no-records-subtitle" *ngIf="(isFiltered ? noDataFilteredSubtitle : noDataSubtitle)">
@@ -201,7 +201,7 @@
   <!-- Mobile empty state -->
   <div *ngIf="effectiveMobileData.length === 0 && !loading" class="no-records-container text-center">
     <div class="no-records-icon-shell">
-      <i class="bi bi-inbox"></i>
+      <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
     </div>
     <p class="no-records-title">{{ isFiltered ? noDataFilteredTitle : noDataTitle }}</p>
     <p class="no-records-subtitle" *ngIf="isFiltered">{{ noDataFilteredSubtitle }}</p>

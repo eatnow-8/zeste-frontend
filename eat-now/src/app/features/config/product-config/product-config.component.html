@@ -326,7 +326,7 @@
 
                                 <!-- Empty State -->
                                 <div *ngIf="pagedData.length === 0" class="no-records-container text-center py-5 text-muted">
-                                    <i class="bi bi-inbox d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                                    <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
                                     <p class="f-16-m mb-0 text-high-contrast">No room types found</p>
                                 </div>
                             </div>
@@ -440,8 +440,7 @@
                                 <tr class="mat-row" *matNoDataRow>
                                     <td class="mat-cell text-center py-5" [attr.colspan]="displayedColumns.length">
                                         <div class="no-records-container py-4">
-                                            <i class="bi bi-inbox d-block mb-2"
-                                                style="font-size: 2.5rem; opacity: 0.15;"></i>
+                                            <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
                                             <p class="f-16-m mb-1 text-high-contrast">{{ noDataMessage }}</p>
                                             <p class="f-12-r text-muted">Awaiting your first {{currentSubItemLabel}}
                                                 entry.</p>
@@ -518,7 +517,7 @@
                                 </div>
                             </div>
                             <div *ngIf="pagedData.length === 0" class="no-records-container text-center py-5 text-muted">
-                                <i class="bi bi-inbox d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                                <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
                                 <p class="f-16-m mb-0 text-high-contrast">No records found</p>
                             </div>
                         </div>
@@ -582,7 +581,7 @@
 
                             <!-- Empty state if no layout -->
                             <div *ngIf="!currentFloorLayout || currentFloorLayout.rooms.length === 0" class="no-records-container text-center py-5 text-muted">
-                                <i class="bi bi-building d-block mb-3" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                                <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
                                 <p class="f-16-m mb-0 text-high-contrast">No layouts configured or matching rooms found</p>
                             </div>
                         </div>

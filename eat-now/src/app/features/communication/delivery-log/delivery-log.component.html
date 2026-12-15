@@ -96,7 +96,7 @@
     <!-- Empty -->
     <div *ngIf="!isLoading && !loadError && deliveries.length === 0" class="no-records-container text-center py-5">
       <div class="no-records-icon-shell">
-        <i class="bi" [class.bi-search]="hasAnyFilter" [class.bi-envelope]="!hasAnyFilter"></i>
+        <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
       </div>
       <p class="no-records-title">{{ hasAnyFilter ? 'No results found.' : 'No messages sent yet.' }}</p>
       <p class="no-records-subtitle">
