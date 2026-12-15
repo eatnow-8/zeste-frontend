@@ -852,10 +852,12 @@ app-en-common-table {
   padding: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-  border-radius: 14px !important;
-  max-width: 360px !important;
-  min-width: 300px !important;
-  margin: 0 20px 20px 0 !important;
+  border-radius: 0 !important;
+  // Wide flash bar, centred at the bottom (the card itself draws the surface).
+  width: 448px !important;
+  min-width: 0 !important;
+  max-width: calc(100vw - 32px) !important;
+  margin: 0 16px 24px !important;
 
   .mdc-snackbar__surface {
     background: transparent !important;
@@ -863,7 +865,15 @@ app-en-common-table {
     padding: 0 !important;
     min-width: unset !important;
     max-width: unset !important;
-    border-radius: 14px !important;
+    border-radius: 0 !important;
+  }
+
+  // Material's inner wrappers shrink to their content; stretch them so the card fills the panel.
+  .mdc-snackbar__surface,
+  .mat-mdc-snack-bar-label,
+  .mdc-snackbar__label {
+    width: 100% !important;
+    flex: 1 1 auto;
   }
 
   .mdc-snackbar__label { padding: 0 !important; }
@@ -872,10 +882,8 @@ app-en-common-table {
 @media (max-width: 767.98px) {
   .zeste-toast-panel.mat-mdc-snack-bar-container {
     max-width: calc(100vw - 24px) !important;
-    min-width: calc(100vw - 24px) !important;
+    width: calc(100vw - 24px) !important;
     margin: 0 12px 16px !important;
-    border-radius: 14px !important;
-    .mdc-snackbar__surface { border-radius: 14px !important; }
   }
 }
 

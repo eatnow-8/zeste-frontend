@@ -234,7 +234,7 @@ export class RoomAssetActionDialogComponent implements OnInit {
           this.apiService.openSnackBar(successMsg, 'SUCCESS');
           this.dialogRef.close(true);
         } else if (res?.statusCode === 409) {
-          this.apiService.openSnackBar(res.message || 'This asset was changed by someone else. Reload and try again.', 'WARN', 4000);
+          this.apiService.openSnackBar(res.message || 'This asset was changed by someone else. Reload and try again.', 'WARN');
           this.dialogRef.close(true);
         } else if (res) {
           this.apiService.openSnackBar(res.message || 'The action could not be completed.', 'ERROR');

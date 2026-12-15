@@ -247,7 +247,7 @@ export class RoomAssetsComponent implements OnInit {
           { header: 'Last Maintenance', key: 'lastMaintenanceAt' },
         ], `room-asset-register-${new Date().toISOString().substring(0, 10)}`);
         if ((res.totalCount ?? 0) > rows.length) {
-          this.apiService.openSnackBar(`Exported the first ${rows.length} of ${res.totalCount} assets. Narrow the filters to export the rest.`, 'WARN', 4000);
+          this.apiService.openSnackBar(`Exported the first ${rows.length} of ${res.totalCount} assets. Narrow the filters to export the rest.`, 'WARN');
         }
       },
     });

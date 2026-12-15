@@ -358,7 +358,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
     this.loadCurrentPlan();
     this.loadUsage();
     this.fetchQuotePreview();
-    this.apiService.openSnackBar(message, 'SUCCESS', 5000);
+    this.apiService.openSnackBar(message, 'SUCCESS');
   }
 
   /**
@@ -424,8 +424,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
               this.paymentPending = true;
               this.apiService.openSnackBar(
                 'Payment received and awaiting confirmation from the bank. Your plan will update shortly.',
-                'INFO',
-                6000
+                'INFO'
               );
             } else if (verifyRes && verifyRes.success) {
               this.onPlanApplied(downgrade
@@ -494,16 +493,14 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
             if (verifyRes && verifyRes.success && status === 'PENDING') {
               this.apiService.openSnackBar(
                 'Payment received and awaiting confirmation. The messages will be added shortly.',
-                'INFO',
-                6000
+                'INFO'
               );
             } else if (verifyRes && verifyRes.success) {
               this.loadCurrentPlan();
               this.loadUsage();
               this.apiService.openSnackBar(
                 `Purchased ${pack.name} (+${pack.messages.toLocaleString()} messages) successfully!`,
-                'SUCCESS',
-                4000
+                'SUCCESS'
               );
             } else {
               this.apiService.openSnackBar(verifyRes?.message || 'Add-on payment verification failed.', 'ERROR');

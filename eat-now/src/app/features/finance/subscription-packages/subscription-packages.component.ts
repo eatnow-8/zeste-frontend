@@ -238,7 +238,7 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
     if (!clientId) return;
     if (this.clipboard.copy(clientId)) {
       this.copiedClientId = clientId;
-      this.api.openSnackBar('Client ID copied to clipboard.', 'SUCCESS', 2000);
+      this.api.openSnackBar('Client ID copied to clipboard.', 'SUCCESS');
       clearTimeout(this.copiedTimer);
       this.copiedTimer = setTimeout(() => {
         this.copiedClientId = null;

@@ -142,7 +142,7 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
         if (!latest || latest.status === this.data.order?.status) return;
         const status = latest.status as PurchaseOrderStatus;
         if (PO_TERMINAL_STATUSES.includes(status)) {
-          this.apiService.openSnackBar(`This order is already ${status.toLowerCase().replace(/_/g, ' ')} and can no longer be changed.`, 'WARN', 4000);
+          this.apiService.openSnackBar(`This order is already ${status.toLowerCase().replace(/_/g, ' ')} and can no longer be changed.`, 'WARN');
           this.dialogRef.close(true);
           return;
         }
@@ -170,7 +170,7 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
             latest.status === 'RECEIVED'
               ? `This order was already received${when}${who}. Stock was not added again; the list has been refreshed.`
               : `This order is now ${latest.status.toLowerCase().replace(/_/g, ' ')} and can no longer be received. The list has been refreshed.`,
-            'WARN', 5000);
+            'WARN');
           this.dialogRef.close(true);
           return;
         }
@@ -185,9 +185,9 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
     if (/capacity|exceed|max(imum)?\s*(stock|qty|quantity)/i.test(text)) {
       this.apiService.openSnackBar(
         `${text} Receive a smaller quantity, or raise the store's maximum capacity in Stock Level and try again.`,
-        'ERROR', 6000);
+        'ERROR');
     } else {
-      this.apiService.openSnackBar(text, 'ERROR', 4000);
+      this.apiService.openSnackBar(text, 'ERROR');
     }
     this.isSaving = false;
     this.cdr.markForCheck();

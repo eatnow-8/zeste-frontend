@@ -379,7 +379,8 @@
           <div class="pack-card p-3 border rounded-3 text-center">
             <div class="pack-name font-weight-bold f-16-b text-primary mb-1">{{ pack.name }}</div>
             <div class="pack-messages f-24-b text-dark mb-1">{{ pack.messages | number }}</div>
-            <div class="text-secondary f-12-r mb-3">WhatsApp Messages</div>
+            <!-- shortcut: the pack API sends no channel field, so SMS is inferred from the name; use a real field when the backend adds one -->
+            <div class="text-secondary f-12-r mb-3">{{ ((pack.name || '') | lowercase | slice:0:3) === 'sms' ? 'SMS' : 'WhatsApp' }} Messages</div>
 
             <div class="pack-price f-18-b text-success mb-3">
               ₹{{ pack.price | number }}

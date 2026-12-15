@@ -123,7 +123,7 @@
                 <!-- Monthly/Daily Rent -->
                 <div class="col-12 col-md-6">
                     <mat-label class="required">
-                        {{ tenant.stayType === 'MONTHLY' ? 'Monthly Rent' : 'Daily Rent' }}
+                        {{ tenant.stayType === 'MONTHLY' ? 'Monthly Rent' : tenant.stayType === 'DAILY' ? 'Daily Rent' : 'Rent' }}
                     </mat-label>
                     <mat-form-field appearance="outline" class="w-100">
                         <span matTextPrefix>₹&nbsp;</span>

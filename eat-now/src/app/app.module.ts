@@ -19,6 +19,8 @@ import { ServiceWorkerModule } from '@angular/service-worker';
 import * as Sentry from '@sentry/angular';
 import { environment } from '../environments/environment';
 import { provideNativeDateAdapter } from '@angular/material/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { AppSnackBar } from './shared/toast/app-snack-bar.service';
 
 // i18n
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
@@ -84,6 +86,8 @@ import { NotificationEffects } from './store/notification/notification.effects';
     }),
     // Date adapter for every mat-datepicker in the app (lazy modules and standalone screens).
     provideNativeDateAdapter(),
+    // Every snackBar.open() in the app renders the shared flash-bar toast (success green, error red).
+    { provide: MatSnackBar, useClass: AppSnackBar },
     // ─── HTTP Interceptors (order matters: rate-limit → auth → cache/de-dup → resilience) ──
     // Resilience sits closest to the network so its retries are invisible to the layers above
     // (one logical request = one rate-limit slot, one cache entry, one error toast).

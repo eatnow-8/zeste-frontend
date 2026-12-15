@@ -1,7 +1,8 @@
 import { HttpContextToken } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
-import { ToastComponent, ToastData } from '../../shared/toast/toast.component';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ToastComponent } from '../../shared/toast/toast.component';
+import { toastConfig } from '../../shared/toast/toast-config';
 
 /**
  * Mark a request as background/optional: its failures are not announced to the user.
@@ -28,30 +29,19 @@ export class ServerNoticeService {
     constructor(private snackBar: MatSnackBar) { }
 
     /** Show a backend-provided error message. */
-    error(message: string, duration = 5000): void {
+    error(message: string): void {
         this.lastServerErrorAt = Date.now();
-        this.open({ message, type: 'ERROR', duration });
+        this.snackBar.openFromComponent(ToastComponent, toastConfig(message, 'ERROR'));
     }
 
     /** Show a backend-provided warning (plan limits, rate limits). */
-    warn(message: string, duration = 6000): void {
+    warn(message: string): void {
         this.lastServerErrorAt = Date.now();
-        this.open({ message, type: 'WARN', duration });
+        this.snackBar.openFromComponent(ToastComponent, toastConfig(message, 'WARN'));
     }
 
     /** True when a server message was just shown and a generic error toast should not replace it. */
     shouldSuppressGeneric(): boolean {
         return Date.now() - this.lastServerErrorAt < GENERIC_SUPPRESS_MS;
-    }
-
-    private open(data: ToastData): void {
-        const config = new MatSnackBarConfig<ToastData>();
-        config.politeness = 'assertive';
-        config.duration = data.duration;
-        config.horizontalPosition = 'right';
-        config.verticalPosition = 'bottom';
-        config.panelClass = ['zeste-toast-panel'];
-        config.data = data;
-        this.snackBar.openFromComponent(ToastComponent, config);
     }
 }

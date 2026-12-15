@@ -1,12 +1,8 @@
 import { HttpClient, HttpContext, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable, NgZone } from '@angular/core';
-import {
-  MatSnackBar,
-  MatSnackBarConfig,
-  MatSnackBarHorizontalPosition,
-  MatSnackBarVerticalPosition,
-} from '@angular/material/snack-bar';
-import { ToastComponent } from '../../shared/toast/toast.component';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ToastComponent, ToastData } from '../../shared/toast/toast.component';
+import { toastConfig } from '../../shared/toast/toast-config';
 import { catchError, Observable, of, throwError } from 'rxjs';
 import { APIPath } from '../api-enum';
 import { environment } from '../../../environments/environment';
@@ -120,7 +116,7 @@ export class ApiService {
    */
   public doPost<T = unknown>(endPath: APIPath, obj: unknown, silent = false): Observable<T> {
     if (!this.isOnline()) {
-      this.openSnackBar('You are offline. Please check your internet connection.', 'WARN', 3000);
+      this.openSnackBar('You are offline. Please check your internet connection.', 'WARN');
       return of({ error: 'You are offline. Please check your internet connection.' } as T);
     }
 
@@ -176,26 +172,13 @@ export class ApiService {
     return throwError(() => new ApiError(httpErrorResponse));
   }
 
-  /** Displays a styled toast notification via the Material snack bar. */
-  public openSnackBar(
-    message: string,
-    type: string,
-    duration: number = 2500,
-    vPosition: MatSnackBarVerticalPosition = 'bottom',
-    hPosition: MatSnackBarHorizontalPosition = 'right',
-  ) {
+  /** Shows the shared toast (bottom centre, 5 s; see shared/toast/toast-config). */
+  public openSnackBar(message: string, type: string) {
     // Keep the backend's specific reason on screen instead of a generic follow-up error.
     if (type === 'ERROR' && this.serverNotice.shouldSuppressGeneric()) {
       return;
     }
-    const config = new MatSnackBarConfig();
-    config.politeness = 'assertive';
-    config.duration = duration;
-    config.horizontalPosition = hPosition;
-    config.verticalPosition = vPosition;
-    config.panelClass = ['zeste-toast-panel'];
-    config.data = { message, type, duration };
-    this.snackBar.openFromComponent(ToastComponent, config);
+    this.snackBar.openFromComponent(ToastComponent, toastConfig(message, type as ToastData['type']));
   }
 
   /** Programmatically dismisses the currently visible snack bar notification. */

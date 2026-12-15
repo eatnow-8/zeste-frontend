@@ -186,7 +186,7 @@ export class RoomAssetFormDialogComponent implements OnInit {
           this.apiService.openSnackBar(this.isEditMode ? 'Asset updated.' : 'Asset added.', 'SUCCESS');
           this.dialogRef.close(true);
         } else if (res?.statusCode === 409 && this.isEditMode) {
-          this.apiService.openSnackBar('This asset was changed by someone else. The latest values have been reloaded.', 'WARN', 4000);
+          this.apiService.openSnackBar('This asset was changed by someone else. The latest values have been reloaded.', 'WARN');
           this.loadDetails();
         } else if (res) {
           this.apiService.openSnackBar(res.message || 'Could not save the asset.', 'ERROR');

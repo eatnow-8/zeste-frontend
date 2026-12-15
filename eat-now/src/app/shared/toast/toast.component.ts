@@ -22,14 +22,6 @@ export class ToastComponent {
     public snackBarRef: MatSnackBarRef<ToastComponent>
   ) {}
 
-  /**
-   * Length of the progress-bar countdown in ms, or null for a sticky toast (bar stays full).
-   * The bar is animated in CSS: a JS interval here re-ran app-wide change detection every 30 ms.
-   */
-  get countdownMs(): number | null {
-    return this.data.duration > 0 ? this.data.duration : null;
-  }
-
   /** Returns the human-readable label for the current toast type. */
   get typeLabel(): string {
     switch (this.data.type) {

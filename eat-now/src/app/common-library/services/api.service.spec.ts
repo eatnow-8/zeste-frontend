@@ -264,15 +264,17 @@ describe('ApiService', () => {
   // ─── openSnackBar ────────────────────────────────────────────────────────────
 
   it('openSnackBar should call snackBar.openFromComponent with correct config data', () => {
-    service.openSnackBar('Test message', 'SUCCESS', 3000);
+    service.openSnackBar('Test message', 'SUCCESS');
 
     expect(snackBarSpy.openFromComponent).toHaveBeenCalledTimes(1);
     const config = lastSnackConfig(snackBarSpy);
     const data = lastToastData(snackBarSpy);
     expect(data.message).toBe('Test message');
     expect(data.type).toBe('SUCCESS');
-    expect(data.duration).toBe(3000);
-    expect(config.duration).toBe(3000);
+    expect(data.duration).toBe(5000);
+    expect(config.duration).toBe(5000);
+    expect(config.horizontalPosition).toBe('center');
+    expect(config.verticalPosition).toBe('bottom');
     expect(config.panelClass).toContain('zeste-toast-panel');
   });
 

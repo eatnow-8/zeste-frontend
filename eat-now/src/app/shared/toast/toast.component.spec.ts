@@ -34,11 +34,6 @@ describe('ToastComponent', () => {
 
   // ── Initial state ─────────────────────────────────────────────────────────
 
-  it('should have no countdown for a sticky toast (duration 0)', () => {
-    createComponent({ message: 'Test', type: 'SUCCESS', duration: 0 });
-    expect(component.countdownMs).toBeNull();
-  });
-
   it('should expose injected data via data property', () => {
     const data: ToastData = { message: 'Hello', type: 'INFO', duration: 3000 };
     createComponent(data);
@@ -132,22 +127,17 @@ describe('ToastComponent', () => {
     expect(snackBarRefSpy.dismiss).toHaveBeenCalledTimes(2);
   });
 
-  // ── Progress bar (CSS animation) ───────────────────────────────────────────
+  // ── Layout ─────────────────────────────────────────────────────────────────
 
-  function progressBar(): HTMLElement {
-    return fixture.nativeElement.querySelector('.toast-progress');
-  }
-
-  it('should not animate the progress bar when duration is 0', () => {
-    createComponent({ message: 'Test', type: 'INFO', duration: 0 });
-    expect(progressBar().classList).not.toContain('counting');
-    expect(progressBar().style.animationDuration).toBe('');
+  it('should not render a running countdown bar', () => {
+    createComponent({ message: 'Test', type: 'SUCCESS', duration: 5000 });
+    expect(fixture.nativeElement.querySelector('.toast-progress')).toBeNull();
   });
 
-  it('should animate the progress bar over the toast duration', () => {
-    createComponent({ message: 'Test', type: 'SUCCESS', duration: 3000 });
-    expect(component.countdownMs).toBe(3000);
-    expect(progressBar().classList).toContain('counting');
-    expect(progressBar().style.animationDuration).toBe('3000ms');
+  it('should show the message with the type colour class', () => {
+    createComponent({ message: 'Saved', type: 'ERROR', duration: 5000 });
+    const card: HTMLElement = fixture.nativeElement.querySelector('.toast-card');
+    expect(card.classList).toContain('toast-error');
+    expect(card.textContent).toContain('Saved');
   });
 });

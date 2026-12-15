@@ -8,7 +8,7 @@ import { ApiService } from '../../../common-library/services/api.service';
 import { ClientOnboardingService } from '../../../core/outlet-onboarding/services/client-onboarding.service';
 import { OtpDialogComponent } from '../../../core/outlet-onboarding/otp-dialog/otp-dialog.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { firstValueFrom } from 'rxjs';
 
 import { CommonModule } from '@angular/common';
@@ -43,8 +43,7 @@ import { trackRow } from '../../../common-library/utils/track-by';
     MatInputModule,
     MatSelectModule,
     MatCheckboxModule,
-    MatProgressSpinnerModule,
-    MatSnackBarModule
+    MatProgressSpinnerModule
   ]
 })
 export class TenantManagementModalComponent implements OnInit {

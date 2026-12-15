@@ -26,7 +26,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSliderModule } from '@angular/material/slider';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -45,7 +44,7 @@ import {ClipboardModule} from '@angular/cdk/clipboard';
     MatMenuModule, MatIconModule, MatProgressSpinnerModule, MatFormFieldModule, 
     MatTabsModule, MatSidenavModule, MatNativeDateModule, MatListModule, MatTooltipModule, MatGridListModule,
     MatCheckboxModule, MatSelectModule, MatOptionModule, MatRadioModule, MatStepperModule, MatExpansionModule,
-    MatChipsModule, MatSnackBarModule, MatPaginatorModule, MatSlideToggleModule, MatButtonToggleModule,
+    MatChipsModule, MatPaginatorModule, MatSlideToggleModule, MatButtonToggleModule,
     MatSliderModule, MatBottomSheetModule, MatAutocompleteModule, MatSortModule, MatProgressBarModule,
     MatDividerModule, MatDatepickerModule, MatBadgeModule, ClipboardModule
   ],  
@@ -53,7 +52,7 @@ import {ClipboardModule} from '@angular/cdk/clipboard';
     MatToolbarModule, MatButtonModule, MatCardModule, MatInputModule, MatDialogModule, MatTableModule,
     MatMenuModule, MatIconModule, MatProgressSpinnerModule, MatFormFieldModule,  MatTabsModule,
     MatSidenavModule, MatNativeDateModule, MatListModule, MatTooltipModule, MatGridListModule, MatStepperModule,
-    MatCheckboxModule, MatSelectModule, MatOptionModule, MatRadioModule, MatChipsModule, MatSnackBarModule,
+    MatCheckboxModule, MatSelectModule, MatOptionModule, MatRadioModule, MatChipsModule,
     MatPaginatorModule, MatExpansionModule, MatSlideToggleModule, MatButtonToggleModule, MatSliderModule,
     MatBottomSheetModule, MatAutocompleteModule, MatSortModule, MatProgressBarModule,
     MatDividerModule, MatDatepickerModule, MatRippleModule, MatBadgeModule, ClipboardModule

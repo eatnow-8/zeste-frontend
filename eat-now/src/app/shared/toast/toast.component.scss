@@ -3,128 +3,72 @@
   width: 100%;
 }
 
-/* ── Base card – uses app theme variables ── */
+/* Compact flash bar: tinted surface, solid coloured left edge, icon + one-line message + close.
+   Each type sets --toast-accent; the tint is mixed from it over the card colour, so dark mode follows. */
 .toast-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 13px 18px;
-  border-radius: 14px;
+  --toast-accent: var(--brand-primary);
+
   position: relative;
   overflow: hidden;
-
-  /* Theme-aware surface */
-  background: var(--card-background);
-  border: 1px solid var(--card-border);
-  box-shadow: var(--shadow-lg),
-              0 2px 6px var(--black-alpha-08);
-}
-
-/* ── Left accent stripe per type ── */
-.toast-success { border-left: 3px solid var(--status-success-color); }
-.toast-error   { border-left: 3px solid var(--status-error-color);   }
-.toast-warn    { border-left: 3px solid var(--status-warning-color);  }
-.toast-info    { border-left: 3px solid var(--status-info-color);     }
-.toast-notification { border-left: 3px solid var(--brand-primary);   }
-
-/* ── Icon bubble ── */
-.toast-icon-bubble {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 17px;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 10px 10px 14px;
+  border-radius: 0;
+  border: 1px solid color-mix(in srgb, var(--toast-accent) 22%, transparent);
+  border-left: 4px solid var(--toast-accent);
+  background: color-mix(in srgb, var(--toast-accent) 10%, var(--card-background));
+  box-shadow: 0 6px 20px var(--black-alpha-08), 0 1px 3px var(--black-alpha-08);
+}
+
+.toast-success      { --toast-accent: var(--status-success-color); }
+.toast-error        { --toast-accent: var(--status-error-color); }
+.toast-warn         { --toast-accent: var(--status-warning-color); }
+.toast-info         { --toast-accent: var(--status-info-color); }
+.toast-notification { --toast-accent: var(--brand-primary); }
+
+.toast-icon {
   flex-shrink: 0;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--toast-accent);
 }
-
-.toast-success      .toast-icon-bubble { background: var(--status-success-bg);  color: var(--status-success-color);  }
-.toast-error        .toast-icon-bubble { background: var(--status-error-bg);    color: var(--status-error-color);    }
-.toast-warn         .toast-icon-bubble { background: var(--status-warning-bg);  color: var(--status-warning-color);  }
-.toast-info         .toast-icon-bubble { background: var(--status-info-bg);     color: var(--status-info-color);     }
-.toast-notification .toast-icon-bubble { background: var(--brand-primary-light); color: var(--brand-primary);         }
-
-/* ── Content ── */
-.toast-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.toast-label {
-  display: block;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  margin-bottom: 2px;
-}
-
-.toast-success      .toast-label { color: var(--status-success-color);  }
-.toast-error        .toast-label { color: var(--status-error-color);    }
-.toast-warn         .toast-label { color: var(--status-warning-color);  }
-.toast-info         .toast-label { color: var(--status-info-color);     }
-.toast-notification .toast-label { color: var(--brand-primary);         }
 
 .toast-message {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-color);
   line-height: 1.45;
+  color: var(--text-color);
   word-break: break-word;
 }
 
-/* ── Close button ── */
 .toast-close {
-  background: none;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   border: none;
-  color: var(--text-muted);
+  border-radius: 6px;
+  background: none;
+  color: var(--text-secondary);
   font-size: 14px;
   cursor: pointer;
-  padding: 4px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  border-radius: 6px;
-  align-self: flex-start;
   transition: color 0.15s, background 0.15s;
 
   &:hover {
     color: var(--text-color);
-    background: var(--surface-hover);
+    background: color-mix(in srgb, var(--toast-accent) 14%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--toast-accent);
+    outline-offset: 1px;
   }
 }
-
-/* ── Progress bar ── */
-.toast-progress {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 3px;
-  width: 100%;
-  border-radius: 0 2px 0 0;
-  transform-origin: left center;
-
-  // Duration is bound from the component; transform runs on the compositor (no layout per frame).
-  &.counting {
-    animation-name: toast-countdown;
-    animation-timing-function: linear;
-    animation-fill-mode: forwards;
-  }
-}
-
-@keyframes toast-countdown {
-  from { transform: scaleX(1); }
-  to   { transform: scaleX(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .toast-progress.counting { animation: none; }
-}
-
-.toast-success      .toast-progress { background: var(--status-success-color);  }
-.toast-error        .toast-progress { background: var(--status-error-color);    }
-.toast-warn         .toast-progress { background: var(--status-warning-color);  }
-.toast-info         .toast-progress { background: var(--status-info-color);     }
-.toast-notification .toast-progress { background: var(--brand-primary);         }

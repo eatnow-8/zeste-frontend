@@ -24,6 +24,22 @@ pipeline {
             }
         }
 
+        // Reports lint errors without blocking the deploy: the code base still has ~1,000 lint errors (mostly no-explicit-any).
+        // shortcut: non-blocking while those exist; delete catchError to make lint a hard gate once it is clean.
+        // Tests are not run here: the node image has no Chrome for Karma (needs a headless-Chrome image).
+        stage('Lint') {
+            steps {
+                catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+                    dir("eat-now") {
+                        sh """
+                            docker build --target build-step -t ${IMAGE_NAME}:lint .
+                            docker run --rm ${IMAGE_NAME}:lint npm run lint
+                        """
+                    }
+                }
+            }
+        }
+
         stage('Build and Push Image') {
             steps {
                 script {
