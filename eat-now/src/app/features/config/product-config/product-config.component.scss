@@ -23,7 +23,7 @@
 
     // Premium Header Card
     .header-card {
-        border-radius: 12px !important;
+        border-radius: var(--oh-card-radius) !important;
 
         mat-card-content {
             padding: 2rem 2.5rem !important;
@@ -92,7 +92,7 @@
     .hint-card {
         background: var(--status-success-bg);
         border: 1px solid var(--status-success-color);
-        border-radius: 12px;
+        border-radius: var(--oh-card-radius);
         max-width: 440px;
 
         .hint-icon-wrapper {
@@ -137,7 +137,7 @@
         align-items: center;
         gap: 8px;
         padding: 12px 24px;
-        border-radius: 10px;
+        border-radius: var(--oh-control-radius);
         border: 1px solid transparent;
         background: var(--card-background);
         color: var(--text-secondary);
@@ -192,7 +192,7 @@
         transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         border: 1px solid var(--card-border);
         background: var(--card-background);
-        border-radius: 12px !important;
+        border-radius: var(--oh-card-radius) !important;
 
         mat-card-content {
             padding: 1.15rem !important; // Further reduced for compact look
@@ -219,15 +219,22 @@
             }
         }
 
+        /* Same icon box as the other widget cards (Tenant Management look). */
         .sub-icon-box {
-            width: 44px; // Reduced from 52px
-            height: 44px;
-            border-radius: 12px;
+            width: var(--oh-widget-icon-size);
+            height: var(--oh-widget-icon-size);
+            border-radius: var(--oh-widget-icon-radius);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2rem; // Reduced from 1.4rem
+            flex-shrink: 0;
+            font-size: var(--oh-widget-icon-font-size);
             transition: all 0.3s ease;
+
+            &.theme-primary {
+                background: var(--sharing-single-bg) !important;
+                color: var(--brand-primary) !important;
+            }
         }
 
         h3 {
@@ -277,7 +284,7 @@
 
     // Management View Components
     .summary-card {
-        border-radius: var(--oh-radius-lg) !important;
+        border-radius: var(--oh-card-radius) !important;
         border: 1px solid var(--card-border) !important;
         box-shadow: none !important;
 
@@ -306,7 +313,7 @@
     }
 
     .info-card {
-        border-radius: var(--oh-radius-lg) !important;
+        border-radius: var(--oh-card-radius) !important;
         background: var(--status-warning-bg);
         border: 1px solid var(--status-warning-color) !important;
         box-shadow: inset 0 0 40px color-mix(in srgb, var(--status-warning-color), transparent 90%) !important;
@@ -627,12 +634,6 @@
                 padding: 0.9rem !important;
             }
 
-            .sub-icon-box {
-                width: 36px;
-                height: 36px;
-                font-size: 1rem;
-                border-radius: 10px;
-            }
 
             h3 { font-size: 0.875rem; }
             p  { font-size: 0.7rem; }
@@ -847,7 +848,7 @@
 }
 
 .table-container {
-    border-radius: 6px !important;
+    border-radius: var(--oh-card-radius) !important;
     overflow: hidden !important;
     border: 1px solid var(--card-border) !important;
     transform: translateZ(0);
@@ -893,7 +894,7 @@
 /* Heading Card and Icon Wrapper Styling */
 .heading-card.custom-header {
     border: 1px solid var(--card-border);
-    border-radius: var(--oh-radius-lg) !important;
+    border-radius: var(--oh-card-radius) !important;
     box-shadow: none;
     background: var(--card-background);
 }
@@ -1004,7 +1005,7 @@
 
     .room-layout-card {
         padding: 0.5rem 0.65rem;
-        border-radius: 12px;
+        border-radius: var(--oh-card-radius);
         transition: all 0.2s ease;
         border: 1px solid transparent;
         cursor: pointer;
@@ -1196,7 +1197,7 @@
 .room-type-grid-card {
     background-color: var(--card-background);
     border: 1px solid var(--card-border);
-    border-radius: 12px;
+    border-radius: var(--oh-card-radius);
     padding: 1.25rem 1.5rem;
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1531,7 +1532,7 @@
 }
 
 .hs-card {
-    border-radius: 12px !important;
+    border-radius: var(--oh-card-radius) !important;
     border: 1px solid var(--card-border) !important;
     box-shadow: var(--shadow-sm) !important;
     background: var(--card-background) !important;
@@ -1843,7 +1844,7 @@
         align-items: flex-start;
         gap: 12px;
         padding: 14px 16px;
-        border-radius: 10px;
+        border-radius: var(--oh-card-radius);
         background-color: var(--heading-icon-bg);
         border: 1px solid transparent;
         transition: border-color 0.2s ease;

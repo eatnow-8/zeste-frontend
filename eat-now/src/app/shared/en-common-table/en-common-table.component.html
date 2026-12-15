@@ -6,7 +6,11 @@
 
 <!-- Desktop Table -->
 <div class="desktop-view">
-  <div class="table-container mat-elevation-z0">
+  <div class="table-container mat-elevation-z0 position-relative">
+    <!-- Refresh with rows already shown: dim the rows, keep them in place -->
+    <div *ngIf="loading" class="table-refresh-overlay">
+      <mat-spinner diameter="36"></mat-spinner>
+    </div>
     <table mat-table [dataSource]="data" class="mat-mdc-table" role="table" [attr.aria-label]="ariaLabel">
 
       <ng-container *ngFor="let col of columns" [matColumnDef]="col.key">
@@ -115,6 +119,11 @@
       <!-- No Data Row -->
       <tr class="mat-row" *matNoDataRow>
         <td class="mat-cell text-center py-5" [attr.colspan]="colspanCount">
+          <!-- First load: spinner in the table body, under the header row -->
+          <div *ngIf="loading" class="table-loader">
+            <mat-spinner diameter="36"></mat-spinner>
+            <span class="table-loader-text">{{ loadingText }}</span>
+          </div>
           <div *ngIf="!loading" class="no-records-container">
             <div class="no-records-icon-shell">
               <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
@@ -197,6 +206,12 @@
       </div>
     </ng-template>
   </ng-container>
+
+  <!-- Mobile loading -->
+  <div *ngIf="loading && effectiveMobileData.length === 0" class="table-loader mobile-loader">
+    <mat-spinner diameter="36"></mat-spinner>
+    <span class="table-loader-text">{{ loadingText }}</span>
+  </div>
 
   <!-- Mobile empty state -->
   <div *ngIf="effectiveMobileData.length === 0 && !loading" class="no-records-container text-center">

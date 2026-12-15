@@ -1,3 +1,4 @@
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { PageSizeSelectComponent } from '../../shared/page-size-select/page-size-select.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
@@ -47,7 +48,7 @@ const KNOWN_FIELDS = new Set([
 @Component({
   selector: 'app-audit-log',
   standalone: true,
-  imports: [MatIconModule, PageSizeSelectComponent, 
+  imports: [MatProgressSpinnerModule, MatIconModule, PageSizeSelectComponent, 
     CommonModule,
     FormsModule,
     ReactiveFormsModule,

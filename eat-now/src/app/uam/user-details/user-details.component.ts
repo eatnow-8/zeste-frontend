@@ -21,6 +21,7 @@ import { UserRole } from '../../common-library/constants/user-role.enum';
 export class UserDetailsComponent implements OnInit {
   userForm!: FormGroup;
   loading = false;
+  rolesLoading = false;
   submitted = false;
   isEditMode = false;
   currentUsername: string | null = null;
@@ -131,7 +132,10 @@ export class UserDetailsComponent implements OnInit {
   }
 
   private loadRoles(): void {
-    this.uamService.getAllRoles(0, 100).subscribe({
+    this.rolesLoading = true;
+    this.uamService.getAllRoles(0, 100).pipe(
+      finalize(() => { this.rolesLoading = false; this.cdr.markForCheck(); })
+    ).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.apiRoles = res.data.content || [];

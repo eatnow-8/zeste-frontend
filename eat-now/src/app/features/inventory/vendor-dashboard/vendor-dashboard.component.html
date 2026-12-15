@@ -111,10 +111,6 @@
         <h3>Recent Orders</h3>
       </mat-card-header>
       <mat-card-content>
-        <div *ngIf="isLoading" class="text-center py-3">
-          <div class="spinner-border spinner-border-sm text-primary"></div>
-        </div>
-        <ng-container *ngIf="!isLoading">
           <div class="table-responsive">
             <table class="products-table">
               <thead>
@@ -141,13 +137,20 @@
                   </td>
                   <td>{{ (o.createdAt || o.orderDate) | date:'dd MMM yy' }}</td>
                 </tr>
-                <tr *ngIf="recentOrders.length === 0">
+                <tr *ngIf="isLoading && recentOrders.length === 0">
+                  <td colspan="5">
+                    <div class="table-loader">
+                      <mat-spinner diameter="32"></mat-spinner>
+                      <span class="table-loader-text">Loading orders...</span>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="!isLoading && recentOrders.length === 0">
                   <td colspan="5" class="text-center py-4 text-muted f-13-r"><img src="assets/icons/nodata.png" alt="" class="no-data-img no-data-img--sm" />No orders found.</td>
                 </tr>
               </tbody>
             </table>
           </div>
-        </ng-container>
       </mat-card-content>
     </mat-card>
 
@@ -189,10 +192,6 @@
         <h3>Partial Orders</h3>
       </mat-card-header>
       <mat-card-content>
-        <div *ngIf="isLoading" class="text-center py-3">
-          <div class="spinner-border spinner-border-sm text-primary"></div>
-        </div>
-        <ng-container *ngIf="!isLoading">
           <div class="table-responsive">
             <table class="products-table">
               <thead>
@@ -219,13 +218,20 @@
                     </span>
                   </td>
                 </tr>
-                <tr *ngIf="partialOrders.length === 0">
+                <tr *ngIf="isLoading && partialOrders.length === 0">
+                  <td colspan="5">
+                    <div class="table-loader">
+                      <mat-spinner diameter="32"></mat-spinner>
+                      <span class="table-loader-text">Loading partial orders...</span>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="!isLoading && partialOrders.length === 0">
                   <td colspan="5" class="text-center py-4 text-muted f-13-r"><img src="assets/icons/nodata.png" alt="" class="no-data-img no-data-img--sm" />No partial orders found.</td>
                 </tr>
               </tbody>
             </table>
           </div>
-        </ng-container>
       </mat-card-content>
     </mat-card>
 
@@ -235,10 +241,6 @@
         <h3>Item Mappings</h3>
       </mat-card-header>
       <mat-card-content>
-        <div *ngIf="isLoading" class="text-center py-3">
-          <div class="spinner-border spinner-border-sm text-primary"></div>
-        </div>
-        <ng-container *ngIf="!isLoading">
           <div class="table-responsive">
             <table class="products-table">
               <thead>
@@ -254,13 +256,20 @@
                   <td>{{ m.itemTypeName || '-' }}</td>
                   <td>{{ m.warehouseName || '-' }}</td>
                 </tr>
-                <tr *ngIf="itemMappings.length === 0">
-                  <td colspan="3" class="text-center py-4 text-muted f-13-r">No item mappings configured.</td>
+                <tr *ngIf="isLoading && itemMappings.length === 0">
+                  <td colspan="3">
+                    <div class="table-loader">
+                      <mat-spinner diameter="32"></mat-spinner>
+                      <span class="table-loader-text">Loading item mappings...</span>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="!isLoading && itemMappings.length === 0">
+                  <td colspan="3" class="text-center py-4 text-muted f-13-r"><img src="assets/icons/nodata.png" alt="" class="no-data-img no-data-img--sm" />No item mappings configured.</td>
                 </tr>
               </tbody>
             </table>
           </div>
-        </ng-container>
       </mat-card-content>
     </mat-card>
 

@@ -25,7 +25,7 @@
   // Card Styling
   .case-card {
     border: 1px solid var(--card-border);
-    border-radius: 12px;
+    border-radius: var(--oh-card-radius);
     background: var(--card-background);
     transition: all 0.3s ease;
     overflow: hidden;
@@ -41,7 +41,7 @@
   }
 
   .top-card {
-    border-radius: 12px;
+    border-radius: var(--oh-card-radius);
     background: var(--card-background);
     border: 1px solid var(--card-border);
 
@@ -205,7 +205,7 @@
   // Module Selection
   .module-selection-card {
     border: 1px solid var(--card-border);
-    border-radius: 10px;
+    border-radius: var(--oh-card-radius);
     background: var(--card-background);
     padding: 12px 16px;
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);

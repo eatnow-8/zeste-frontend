@@ -111,9 +111,10 @@
         <div class="toolbar-divider"></div>
 
         <div class="desktop-view">
-            <div class="table-container mat-elevation-z0">
-                <div *ngIf="isLoading" class="text-center py-4 text-muted">
-                    <span class="spinner-border spinner-border-sm me-2"></span> Loading invoices…
+            <div class="table-container mat-elevation-z0 position-relative">
+                <!-- Refresh with invoices already shown: dim the table, keep the rows -->
+                <div *ngIf="isLoading && paginatedRecords.length > 0" class="table-refresh-overlay">
+                    <mat-spinner diameter="36"></mat-spinner>
                 </div>
                 <table mat-table [dataSource]="paginatedRecords" matSort class="mat-mdc-table">
                     <!-- Date Column -->
@@ -185,11 +186,25 @@
                     <tr mat-row
                         *matRowDef="let row; columns: ['date', 'invoice', 'plan', 'amount', 'status', 'method', 'actions']"
                         class="tenant-data-row"></tr>
+
+                    <!-- First load and empty state sit in the table body, under the header row -->
+                    <tr class="mat-row" *matNoDataRow>
+                        <td class="mat-cell text-center py-5" colspan="7">
+                            <div *ngIf="isLoading" class="table-loader">
+                                <mat-spinner diameter="36"></mat-spinner>
+                                <span class="table-loader-text">Loading invoices...</span>
+                            </div>
+                            <!-- Same empty state as the shared tables (e.g. Tenants) -->
+                            <div *ngIf="!isLoading" class="no-records-container">
+                                <div class="no-records-icon-shell">
+                                    <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
+                                </div>
+                                <p class="no-records-title">{{ searchTerm ? 'No results found.' : 'No invoices found.' }}</p>
+                                <p class="no-records-subtitle">{{ searchTerm ? 'Try adjusting your search criteria.' : 'Your subscription invoices will appear here after your first payment.' }}</p>
+                            </div>
+                        </td>
+                    </tr>
                 </table>
-                <div *ngIf="!isLoading && paginatedRecords.length === 0" class="text-center py-4 text-muted border-top">
-                    <img src="assets/icons/nodata.png" alt="" class="no-data-img no-data-img--sm" />
-                    No invoices yet.
-                </div>
             </div>
         </div>
 
@@ -231,9 +246,15 @@
                     </div>
                 </div>
 
-                <div *ngIf="filteredRecords.length === 0" class="no-records-container text-center py-5 text-muted">
-                    <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
-                    <p class="f-16-m mb-0 text-high-contrast">No records found.</p>
+                <div *ngIf="isLoading && filteredRecords.length === 0" class="table-loader">
+                    <mat-spinner diameter="36"></mat-spinner>
+                    <span class="table-loader-text">Loading invoices...</span>
+                </div>
+                <div *ngIf="!isLoading && filteredRecords.length === 0" class="no-records-container text-center">
+                    <div class="no-records-icon-shell">
+                        <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
+                    </div>
+                    <p class="no-records-title">{{ searchTerm ? 'No results found.' : 'No invoices found.' }}</p>
                 </div>
             </cdk-virtual-scroll-viewport>
         </div>

@@ -1,3 +1,4 @@
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { NgxMaterialTimepickerTheme } from 'ngx-material-timepicker';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -61,7 +62,7 @@ import { trackRow } from '../../common-library/utils/track-by';
   styleUrls: ['./menu-list.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MatProgressSpinnerModule, 
     CommonModule,
     ReactiveFormsModule,
     FormsModule,

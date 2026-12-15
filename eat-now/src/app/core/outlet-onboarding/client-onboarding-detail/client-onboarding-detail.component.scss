@@ -93,7 +93,7 @@
 
 /* Cards */
 .detail-card {
-    border-radius: 20px !important;
+    border-radius: var(--oh-card-radius) !important;
     border: 1px solid var(--card-border) !important;
     box-shadow: var(--shadow-sm) !important;
     margin-bottom: 24px;

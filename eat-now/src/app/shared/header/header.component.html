@@ -173,6 +173,11 @@
     <span>Profile Details</span>
   </button>
 
+  <button mat-menu-item class="profile-item" *ngIf="canViewMySubscription" (click)="goToMySubscription()" type="button">
+    <i class="bi bi-stars"></i>
+    <span>{{ 'NAV.MY_SUBSCRIPTION' | translate }}</span>
+  </button>
+
   <button mat-menu-item class="profile-item" (click)="psdChange()" type="button">
     <i class="bi bi-arrow-clockwise"></i>
     <span>Change Password</span>

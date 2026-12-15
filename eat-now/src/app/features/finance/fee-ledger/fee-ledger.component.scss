@@ -219,33 +219,6 @@
     background-color: var(--surface-hover);
 }
 
-/* Loader shown inside the table body while data loads */
-.table-loader {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    min-height: 200px;
-    width: 100%;
-}
-
-.table-loader-text {
-    font-size: 13px;
-    color: var(--text-secondary);
-}
-
-/* Refresh with rows already shown: dim only the table */
-.table-refresh-overlay {
-    position: absolute;
-    inset: 0;
-    background: var(--loading-overlay-bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2;
-}
-
 /* Mobile Ledger Card – Amount Grid */
 .ledger-amounts-grid {
     display: grid;
@@ -354,7 +327,7 @@
 .ledger-stat-card {
     background: var(--card-background);
     border: 1px solid var(--card-border);
-    border-radius: 12px;
+    border-radius: var(--oh-card-radius);
     padding: 16px 20px;
 
     .ledger-stat-label {

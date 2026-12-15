@@ -2,7 +2,7 @@
 .mobile-card {
   background: var(--card-background);
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: var(--oh-card-radius);
   padding: 16px;
   margin-bottom: 16px;
   width: 100%;
@@ -32,14 +32,25 @@
   gap: 10px;
   align-items: flex-start;
   padding: 12px 16px;
-  border-radius: 10px;
+  border-radius: var(--oh-card-radius);
   border: 1px solid var(--card-border);
   background: var(--status-occupied-bg, var(--card-background));
   color: var(--text-color);
   font-size: 13px;
   line-height: 1.5;
 
-  .bi { color: var(--brand-primary); font-size: 16px; }
+  .bi { color: var(--status-occupied-color); font-size: 16px; }
+}
+
+.date-range {
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+// "to" between the From / To fields, with breathing room on both sides.
+.date-range-sep {
+  padding: 0 12px;
+  white-space: nowrap;
 }
 
 .date-range input[type='date'] {

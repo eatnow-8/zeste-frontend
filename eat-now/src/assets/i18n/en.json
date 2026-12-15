@@ -15,6 +15,7 @@
     },
     "NAV": {
         "DASHBOARD": "Dashboard",
+        "HOME": "Home",
         "ONBOARDING": "Onboarding",
         "CLIENTS": "Hostels",
         "STAFF": "Staff",
@@ -28,7 +29,7 @@
         "BEDS": "Beds",
         "AMENITIES": "Amenities",
         "TENANTS": "Tenants",
-        "PAYMENTS": "Payments",
+        "PAYMENTS": "Transactions",
         "FEE_LEDGER": "Fee Ledger",
         "MAINTENANCE": "Complaints",
         "MAINTENANCE_REQUESTS": "Complaints List",

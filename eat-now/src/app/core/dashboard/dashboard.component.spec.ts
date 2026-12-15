@@ -48,7 +48,7 @@ describe('DashboardComponent', () => {
     loginServiceSpy = jasmine.createSpyObj('LoginService', ['getUserSession', 'getUserRoles', 'hasAnyRole', 'hasPermission']);
     themeServiceSpy = jasmine.createSpyObj('ThemeService', ['getState']);
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-    dashboardServiceSpy = jasmine.createSpyObj('DashboardService', ['getSummary', 'getRecentPayments']);
+    dashboardServiceSpy = jasmine.createSpyObj('DashboardService', ['getSummary', 'getRecentPayments', 'getExecutiveSummary', 'getExecutiveTransactions']);
 
     loginServiceSpy.getUserSession.and.returnValue({ username: 'lokesh@zeste.com' } as any);
     loginServiceSpy.getUserRoles.and.returnValue(['ROLE_ADMIN']);
@@ -139,5 +139,63 @@ describe('DashboardComponent', () => {
     spyOn(window, 'clearInterval');
     component.ngOnDestroy();
     expect(clearInterval).toHaveBeenCalled();
+  });
+  describe('CEO executive dashboard', () => {
+    const executive = {
+      revenue: { amount: 1250000, currency: 'INR' },
+      revenueYtd: { amount: 24000000, currency: 'INR' },
+      occupancyRate: { percentage: 87.456 },
+      activeBranches: { count: 3 },
+      netProfitMargin: { percentage: 21 },
+      revenueByBranch: [
+        { branchName: 'North', location: 'Pune', revenue: 600000, percentageContribution: 60 },
+        { branchName: 'South', revenue: 400000 }
+      ],
+      topPerformingHostels: [
+        { hostelName: 'Sunrise', location: 'Pune', occupancyRate: 92, revenue: 600000, growthPercentage: -1.5, performanceStatus: 'WATCH' }
+      ],
+      revenueVsTarget: [
+        { period: 'Oct', revenue: 300000, target: 250000 },
+        { period: 'Nov', revenue: 200000, target: 300000 }
+      ],
+      ytdRevenueVsTarget: [{ period: 'Jan', revenue: 100000, target: 120000 }]
+    };
+
+    const loadAsCeo = (data: any, items: any[] = []) => {
+      loginServiceSpy.hasAnyRole.and.returnValue(true);
+      dashboardServiceSpy.getExecutiveSummary.and.returnValue(of({ success: true, message: null, data, status: 200 }) as any);
+      dashboardServiceSpy.getExecutiveTransactions.and.returnValue(of({ success: true, message: null, data: { items, totalCount: items.length, page: 0, size: 10 }, status: 200 }) as any);
+      fixture = TestBed.createComponent(DashboardComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    };
+
+    it('derives KPIs, tables and charts from the executive summary', () => {
+      loadAsCeo(executive, [{ branchName: 'North', type: 'Rent', scheme: 'UPI', status: 'SUCCESS', amount: 8500 }]);
+      expect(component.ceoApplicationStatus.map(k => k.value)).toEqual(['₹2.4Cr', '87.5%', '3 Hostels', '21%']);
+      expect(component.ceoPeriodRevenueLabel).toBe('₹12.5L');
+      expect(component.ceoBranchRevenueTotalLabel).toBe('₹10L');
+      expect(component.ceoHostelData.map(h => [h.name, h.percent])).toEqual([['Pune', 60], ['South', 40]]);
+      expect(component.ceoTopHostels[0]).toEqual(jasmine.objectContaining({ name: 'Sunrise — Pune', growth: '-1.5%', status: 'Watch', statusKey: 'watch' }));
+      expect(component.ceoRevenueFooter).toEqual({ total: '₹5,00,000', best: 'Oct - ₹3,00,000', variance: '₹50,000 behind', ahead: false });
+      expect(component.ceoBarChartData.datasets[0].data).toEqual([300000, 200000]);
+      expect(component.ceoTransactions[0]).toEqual({ name: 'North', type: 'Rent', scheme: 'UPI', status: 'Success', amount: '₹8,500' });
+    });
+
+    it('shows empty values instead of sample data when the API returns nothing', () => {
+      loadAsCeo(null);
+      expect(component.ceoApplicationStatus.every(k => k.value === '—')).toBeTrue();
+      expect(component.ceoTopHostels).toEqual([]);
+      expect(component.ceoHostelData).toEqual([]);
+      expect(component.ceoTransactions).toEqual([]);
+      expect(component.ceoBarChartData.labels).toEqual([]);
+      expect(component.ceoRevenueFooter.total).toBe('—');
+    });
+
+    it('reloads the executive data for the chosen period', () => {
+      loadAsCeo(executive);
+      component.selectPeriod('YEAR');
+      expect(dashboardServiceSpy.getExecutiveSummary).toHaveBeenCalledWith('YEAR', null, 5, new Date().getFullYear());
+    });
   });
 });

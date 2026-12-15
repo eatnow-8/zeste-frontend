@@ -35,16 +35,16 @@
           </button>
         </div>
 
-        <div class="date-range d-inline-flex align-items-center gap-1">
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select date-picker-field">
+        <div class="date-range d-inline-flex align-items-center">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select mat-compact-select--search-height date-picker-field">
             <input matInput [matDatepicker]="fromPicker" aria-label="From date" placeholder="From"
               [ngModel]="fromDate | isoDate" (ngModelChange)="fromDate = toIsoDateString($event); onDateChange()"
               [max]="toDate | isoDate">
             <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
             <mat-datepicker #fromPicker></mat-datepicker>
           </mat-form-field>
-          <span class="f-12-r text-muted">to</span>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select date-picker-field">
+          <span class="date-range-sep f-12-r text-muted">to</span>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select mat-compact-select--search-height date-picker-field">
             <input matInput [matDatepicker]="toPicker" aria-label="To date" placeholder="To"
               [ngModel]="toDate | isoDate" (ngModelChange)="toDate = toIsoDateString($event); onDateChange()"
               [min]="fromDate | isoDate">
@@ -80,10 +80,10 @@
 
     <div class="toolbar-divider d-none d-md-block"></div>
 
-    <!-- Loading -->
-    <div *ngIf="isLoading" class="text-center py-4">
-      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-      <span class="ms-2 f-14-r text-muted">Loading...</span>
+    <!-- Card view (≤1024px): loader while the list loads -->
+    <div *ngIf="isLoading" class="table-loader mobile-loader">
+      <mat-spinner diameter="36"></mat-spinner>
+      <span class="table-loader-text">Loading deliveries...</span>
     </div>
 
     <!-- Error -->
@@ -107,10 +107,15 @@
       </button>
     </div>
 
-    <ng-container *ngIf="!isLoading && !loadError && deliveries.length > 0">
+    <!-- Table: shown with its header while the first page loads -->
+    <ng-container *ngIf="!loadError && (deliveries.length > 0 || isLoading)">
       <!-- Desktop -->
       <div class="desktop-view">
-        <div class="table-container mat-elevation-z0">
+        <div class="table-container mat-elevation-z0 position-relative">
+          <!-- Refresh with rows already shown: dim the rows, keep them in place -->
+          <div *ngIf="isLoading && deliveries.length > 0" class="table-refresh-overlay">
+            <mat-spinner diameter="36"></mat-spinner>
+          </div>
           <table class="table delivery-table mb-0" aria-label="Message deliveries">
             <thead>
               <tr>
@@ -124,6 +129,15 @@
               </tr>
             </thead>
             <tbody>
+              <!-- First load: spinner in the table body, under the header row -->
+              <tr *ngIf="isLoading && deliveries.length === 0">
+                <td colspan="7" class="text-center py-5">
+                  <div class="table-loader">
+                    <mat-spinner diameter="36"></mat-spinner>
+                    <span class="table-loader-text">Loading deliveries...</span>
+                  </div>
+                </td>
+              </tr>
               <ng-container *ngFor="let d of deliveries; trackBy: trackById">
                 <tr class="table-row-hover">
                   <td class="f-12-r text-nowrap">{{ d.createdAt | date:'dd MMM yyyy, HH:mm' }}</td>

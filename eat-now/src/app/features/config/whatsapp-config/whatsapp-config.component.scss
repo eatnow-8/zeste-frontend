@@ -33,7 +33,7 @@
 
 .provider-item {
   border: 1px solid var(--card-border, #e2e8f0);
-  border-radius: 10px;
+  border-radius: var(--oh-card-radius);
   padding: 12px 14px;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
@@ -91,7 +91,7 @@
 
 .rule-card {
   border: 1px solid var(--card-border, #e2e8f0);
-  border-radius: 10px;
+  border-radius: var(--oh-card-radius);
   padding: 14px;
   background: var(--card-background, #fff);
   transition: border-color 0.15s ease;
@@ -133,7 +133,7 @@
   .template-editor-box {
     background: var(--surface-hover, #f8fafc);
     border: 1px dashed var(--card-border, #cbd5e1);
-    border-radius: 8px;
+    border-radius: var(--oh-card-radius);
     padding: 10px 12px;
 
     .template-textarea {
@@ -167,7 +167,7 @@
 .wa-action-footer {
   background: var(--card-background, #fff);
   border: 1px solid var(--card-border, #e2e8f0);
-  border-radius: 12px;
+  border-radius: var(--oh-card-radius);
   padding: 14px 20px;
   display: flex;
   align-items: center;

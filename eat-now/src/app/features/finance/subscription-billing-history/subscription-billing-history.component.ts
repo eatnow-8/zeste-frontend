@@ -191,7 +191,7 @@ export class SubscriptionBillingHistoryComponent implements OnInit {
 
   getPageNumbers(): number[] {
     const total = this.filteredRecords.length;
-    const pages = Math.ceil(total / this.pageSize);
+    const pages = Math.max(1, Math.ceil(total / this.pageSize));
     return Array.from({ length: pages }, (_, i) => i);
   }
 
@@ -200,7 +200,7 @@ export class SubscriptionBillingHistoryComponent implements OnInit {
   }
 
   get startIndex(): number {
-    return this.pageIndex * this.pageSize + 1;
+    return this.totalRecords === 0 ? 0 : this.pageIndex * this.pageSize + 1;
   }
 
   get endIndex(): number {

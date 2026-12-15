@@ -76,7 +76,7 @@
                             <mat-card class="sub-item-card h-100 d-flex flex-column align-items-start"
                                 (click)="selectSubItem(item.id)" appearance="outlined">
                                 <mat-card-content class="w-100 p-0">
-                                    <div class="sub-icon-box mb-2" [ngClass]="item.id === 'floors-management' ? 'light-green-bg' : 'theme-' + item.theme">
+                                    <div class="sub-icon-box mb-2" [ngClass]="'theme-' + item.theme">
                                         <mat-icon *ngIf="!item.icon.startsWith('bi-')">{{item.icon}}</mat-icon>
                                         <i *ngIf="item.icon.startsWith('bi-')" class="bi" [ngClass]="item.icon"></i>
                                     </div>
@@ -272,12 +272,11 @@
 
                     <div class="table-container-wrapper position-relative">
                         <!-- Loading Overlay -->
-                        <div *ngIf="isLoading"
-                            class="table-loading-overlay d-flex flex-column align-items-center justify-content-center">
-                            <div class="spinner-border text-primary mb-2" role="status">
-                                <span class="visually-hidden">Loading...</span>
+                        <div *ngIf="isLoading" class="table-loading-overlay">
+                            <div class="table-loader">
+                                <mat-spinner diameter="36"></mat-spinner>
+                                <span class="table-loader-text">Loading {{ currentSubItemLabel }}...</span>
                             </div>
-                            <span class="f-12-m text-primary">Fetching latest data...</span>
                         </div>
 
                         <ng-container *ngIf="selectedSubItem !== 'beds-management'">
@@ -439,7 +438,7 @@
                                 <!-- No Records Row -->
                                 <tr class="mat-row" *matNoDataRow>
                                     <td class="mat-cell text-center py-5" [attr.colspan]="displayedColumns.length">
-                                        <div class="no-records-container py-4">
+                                        <div *ngIf="!isLoading" class="no-records-container py-4">
                                             <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
                                             <p class="f-16-m mb-1 text-high-contrast">{{ noDataMessage }}</p>
                                             <p class="f-12-r text-muted">Awaiting your first {{currentSubItemLabel}}

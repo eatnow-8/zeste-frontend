@@ -116,7 +116,7 @@
     --mdc-outlined-text-field-focus-label-text-color: var(--brand-primary-700);
     --mdc-outlined-text-field-input-text-color: var(--text-color);
     --mdc-outlined-text-field-caret-color: var(--brand-primary-700);
-    --mdc-outlined-text-field-container-shape: 4px;
+    --mdc-outlined-text-field-container-shape: var(--oh-control-radius, 4px);
     --mat-form-field-enabled-select-arrow-color: var(--text-muted);
     --mdc-outlined-text-field-disabled-outline-color: var(--slate-200);
     --mdc-outlined-text-field-disabled-label-text-color: var(--text-muted);

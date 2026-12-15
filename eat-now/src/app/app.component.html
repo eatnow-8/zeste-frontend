@@ -17,12 +17,13 @@
 <div [class.app-layout]="showMainLayout" [class.sidenav-collapsed]="sidebarCollapsed && showMainLayout"
   [class.tenant-mode]="isTenantView && showMainLayout">
 
-  <!-- Admin Sidenav (slide-in overlay on mobile, fixed rail on desktop) -->
-  <app-sidenav *ngIf="showMainLayout && !isTenantView" [isCollapsed]="sidebarCollapsed" (toggle)="onSidebarToggle()">
+  <!-- Sidenav: menu items follow the user's role (CEO / owner / tenant). On phones the
+       tenant pages use the bottom nav instead, so the sidenav is left out there. -->
+  <app-sidenav *ngIf="showMainLayout && (!isTenantView || !isMobile)" [isCollapsed]="sidebarCollapsed" (toggle)="onSidebarToggle()">
   </app-sidenav>
 
   <!-- Main Content Area -->
-  <div [class.main-area]="showMainLayout" [class.full-screen]="!showMainLayout || isTenantView">
+  <div [class.main-area]="showMainLayout" [class.full-screen]="!showMainLayout || (isTenantView && isMobile)">
     <!-- Header -->
     <app-header *ngIf="showMainLayout && !isTenantView" 
       [sidebarCollapsed]="sidebarCollapsed"

@@ -141,7 +141,7 @@
   .mat-expansion-panel {
     box-shadow: none !important;
     border: 1px solid var(--card-border);
-    border-radius: 8px !important;
+    border-radius: var(--oh-card-radius) !important;
     margin-bottom: 16px;
     background: var(--card-background);
 
@@ -155,7 +155,7 @@
     border-bottom: 1px solid transparent;
     height: 54px !important;
     padding: 0 24px;
-    border-radius: 8px !important;
+    border-radius: var(--oh-card-radius) !important;
 
     &.mat-expanded {
       border-bottom-color: var(--card-border); // Show border when expanded

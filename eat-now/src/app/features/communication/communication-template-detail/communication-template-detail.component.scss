@@ -17,7 +17,7 @@
 .form-card {
     background: var(--card-background);
     border: 1px solid var(--card-border);
-    border-radius: 12px;
+    border-radius: var(--oh-card-radius);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -193,7 +193,7 @@
 .preview-card {
     background: var(--card-background);
     border: 1px solid var(--card-border);
-    border-radius: 12px;
+    border-radius: var(--oh-card-radius);
     padding: 20px;
     display: flex;
     flex-direction: column;

@@ -23,6 +23,12 @@ const routes: Routes = [
     loadComponent: () => import('./hostel-details/hostel-details.component').then(m => m.HostelDetailsComponent),
     data: { breadcrumb: 'Hostel Details' }
   },
+  {
+    path: 'rooms',
+    loadComponent: () => import('./rooms/rooms.component').then(m => m.RoomsComponent),
+    canActivate: [roleGuard],
+    data: { roles: ['SUPER_ADMIN'], permissions: ['PROPERTY'], breadcrumb: 'Rooms' }
+  },
   { path: 'outlet-onboarding/:id', loadComponent: () => import('./outlet-onboarding/client-onboarding-detail/client-onboarding-detail.component').then(m => m.ClientOnboardingDetailComponent), data: { breadcrumb: 'Onboarding Detail' } },
   { path: 'staff-onboarding', component: StaffOnboardingComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['STAFF:CREATE', 'STAFF:EDIT'], breadcrumb: 'Staff Onboarding' } },
   { path: 'staff-onboarding-getAll', component: StaffOnboardingGetAllComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['STAFF'], breadcrumb: 'Staff List' } },

@@ -102,11 +102,13 @@ describe('HeaderComponent', () => {
       'getUserSession',
       'getUserRoles',
       'logout',
-      'getUsername'
+      'getUsername',
+      'hasAnyRole'
     ]);
     loginServiceSpy.getUserSession.and.returnValue(baseSession());
     loginServiceSpy.getUserRoles.and.returnValue(['ROLE_ADMIN']);
     loginServiceSpy.getUsername.and.returnValue('john.doe@example.com');
+    loginServiceSpy.hasAnyRole.and.callFake((roles: string[]) => roles.includes('ADMIN'));
 
     uamServiceSpy = jasmine.createSpyObj('UamService', ['logout', 'inquiryUser']);
     uamServiceSpy.logout.and.returnValue(of({ success: true, message: 'Logged out' } as any));
@@ -580,5 +582,20 @@ describe('HeaderComponent', () => {
 
   it('should not throw on ngOnDestroy()', () => {
     expect(() => component.ngOnDestroy()).not.toThrow();
+  });
+  describe('My Subscription in the profile menu', () => {
+    it('is offered to hostel owners (SUPER_ADMIN)', () => {
+      loginServiceSpy.hasAnyRole.and.callFake((roles: string[]) => roles.includes('SUPER_ADMIN'));
+      expect(component.canViewMySubscription).toBeTrue();
+    });
+
+    it('is hidden for other roles', () => {
+      expect(component.canViewMySubscription).toBeFalse();
+    });
+
+    it('opens the subscription page', () => {
+      component.goToMySubscription();
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/finance/subscription-upgrade']);
+    });
   });
 });

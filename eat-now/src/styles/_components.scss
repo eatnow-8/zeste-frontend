@@ -312,7 +312,7 @@
    --------------------------------------------------------------- */
 .heading-card {
   margin-bottom: 24px;
-  border-radius: 12px !important;
+  border-radius: var(--oh-card-radius) !important;
   border: 1px solid var(--card-border) !important;
   background: var(--card-background) !important;
   box-shadow: var(--shadow-sm) !important;
@@ -372,7 +372,7 @@
       padding: 0 24px !important;
       font-size: 14px !important;
       font-weight: 600 !important;
-      border-radius: 6px !important;
+      border-radius: var(--oh-control-radius) !important;
     }
   }
 }
@@ -380,7 +380,7 @@
 @media (max-width: 767.98px) {
   .heading-card {
     margin-bottom: 12px;
-    border-radius: 12px !important;
+    border-radius: var(--oh-card-radius) !important;
 
     .mat-mdc-card-content {
       padding: 14px 16px !important;
@@ -701,7 +701,7 @@ app-en-common-table {
   max-width: 440px;
   background: #ffffff;
   padding: 40px;
-  border-radius: 12px;
+  border-radius: var(--oh-card-radius);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
   
   .card-header {
@@ -791,7 +791,7 @@ app-en-common-table {
 
   .mdc-list-item,
   .mat-accordion .mat-expansion-panel:not(.mat-expanded) {
-    border-radius: 5px;
+    border-radius: var(--oh-card-radius);
   }
 
   .mdc-list-item .mat-expansion-indicator::after {
@@ -828,7 +828,7 @@ app-en-common-table {
 --------------------------------------------------------------- */
 .feature-accordion .mat-expansion-panel {
   border: 1px solid var(--card-border);
-  border-radius: 8px !important;
+  border-radius: var(--oh-card-radius) !important;
   margin-bottom: 12px;
   background: var(--card-background);
 }
@@ -1217,7 +1217,7 @@ app-en-common-table {
 
 .search-execute-btn {
   height: 44px !important;
-  border-radius: 6px !important;
+  border-radius: var(--oh-control-radius) !important;
   font-weight: 600 !important;
   padding: 0 24px !important;
 }
@@ -1290,7 +1290,7 @@ mat-label, .field-label {
 .permission-card {
   background: var(--card-background);
   border: 1px solid var(--card-border);
-  border-radius: 6px;
+  border-radius: var(--oh-card-radius);
   padding: 16px;
   .resource-title { font-size: 14px; font-weight: 600; color: var(--text-color); margin-bottom: 12px; }
 }
@@ -1335,7 +1335,7 @@ mat-label, .field-label {
 .card-block {
   background: var(--bg-card, #fff);
   border: 1px solid var(--border-light, #e5e7eb);
-  border-radius: 8px; padding: 1.5rem;
+  border-radius: var(--oh-card-radius); padding: 1.5rem;
   &--flat    { box-shadow: none; }
   &--raised  { box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 }
@@ -1414,4 +1414,49 @@ mat-label, .field-label {
       word-break: normal;
     }
   }
+}
+
+/* Cards: Angular Material and Bootstrap cards use the same corner radius as buttons and form fields. */
+html {
+  --mdc-elevated-card-container-shape: var(--oh-card-radius);
+  --mdc-outlined-card-container-shape: var(--oh-card-radius);
+  --bs-card-border-radius: var(--oh-card-radius);
+  --bs-card-inner-border-radius: var(--oh-card-radius);
+}
+.mat-mdc-card,
+.card {
+  border-radius: var(--oh-card-radius);
+}
+
+/* Widget-card icon box: tinted square used on stat / KPI cards across the app.
+   Usage: <div class="oh-widget-icon oh-widget-icon--success"><i class="bi bi-check-circle"></i></div> */
+.oh-widget-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--oh-widget-icon-size);
+  height: var(--oh-widget-icon-size);
+  border-radius: var(--oh-widget-icon-radius);
+  font-size: var(--oh-widget-icon-font-size);
+  line-height: 1;
+
+  mat-icon,
+  .mat-icon {
+    width: var(--oh-widget-icon-mat-size);
+    height: var(--oh-widget-icon-mat-size);
+    font-size: var(--oh-widget-icon-mat-size);
+    line-height: var(--oh-widget-icon-mat-size);
+  }
+}
+
+.oh-widget-icon--brand { background: var(--sharing-single-bg); color: var(--brand-primary); }
+.oh-widget-icon--success { background: var(--status-success-bg); color: var(--status-success-color); }
+.oh-widget-icon--info { background: var(--status-info-bg); color: var(--status-info-color); }
+.oh-widget-icon--warning { background: var(--status-warning-bg); color: var(--status-warning-color); }
+.oh-widget-icon--error { background: var(--status-error-bg); color: var(--status-error-color); }
+.oh-widget-icon--neutral { background: var(--slate-100); color: var(--text-secondary); }
+.oh-widget-icon--purple {
+  background: color-mix(in srgb, var(--badge-coed-color) 14%, transparent);
+  color: var(--badge-coed-color);
 }

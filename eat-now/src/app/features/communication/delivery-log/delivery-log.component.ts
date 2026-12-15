@@ -1,3 +1,4 @@
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { toIsoDateString } from '../../../common-library/utils/date-input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -36,7 +37,7 @@ const CHANNEL_ICONS: Record<string, string> = {
 @Component({
     selector: 'app-delivery-log',
     standalone: true,
-    imports: [PageSizeSelectComponent, CommonModule, FormsModule, MatCardModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, IsoDatePipe],
+    imports: [MatProgressSpinnerModule, PageSizeSelectComponent, CommonModule, FormsModule, MatCardModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, IsoDatePipe],
     templateUrl: './delivery-log.component.html',
     styleUrl: './delivery-log.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush

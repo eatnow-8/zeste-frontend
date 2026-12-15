@@ -58,7 +58,7 @@
   .info-card {
     background: var(--card-background);
     border: 1px solid var(--card-border);
-    border-radius: 18px;
+    border-radius: var(--oh-card-radius);
     padding: 6px 16px;
     margin-bottom: 24px;
 
@@ -111,7 +111,7 @@
   .action-list {
     background: var(--card-background);
     border: 1px solid var(--card-border);
-    border-radius: 18px;
+    border-radius: var(--oh-card-radius);
     padding: 4px 16px;
     margin-bottom: 24px;
 

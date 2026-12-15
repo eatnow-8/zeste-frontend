@@ -85,32 +85,32 @@ export class VendorDashboardComponent implements OnInit {
         label: 'Total Orders',
         value: this.summary?.totalOrders ?? this.recentOrders.length,
         icon: 'bi-cart-check',
-        iconBg: 'var(--oh-accent)',
-        iconColor: 'var(--pure-white)',
+        iconBg: 'var(--status-success-bg)',
+        iconColor: 'var(--status-success-color)',
         bgColor: 'var(--status-success-bg)'
       },
       {
         label: 'Pending Orders',
         value: this.summary?.pendingOrders ?? this.recentOrders.filter((o: any) => this.isPendingStatus(o.status)).length,
         icon: 'bi-hourglass-split',
-        iconBg: 'var(--oh-primary-400)',
-        iconColor: 'var(--pure-white)',
+        iconBg: 'var(--status-info-bg)',
+        iconColor: 'var(--status-info-color)',
         bgColor: 'var(--status-info-bg)'
       },
       {
         label: 'Completed',
         value: this.summary?.completedOrders ?? this.summary?.deliveredOrders ?? this.recentOrders.filter((o: any) => this.isSuccessStatus(o.status)).length,
         icon: 'bi-check-circle',
-        iconBg: 'var(--status-error-color)',
-        iconColor: 'var(--pure-white)',
+        iconBg: 'var(--status-error-bg)',
+        iconColor: 'var(--status-error-color)',
         bgColor: 'var(--status-error-bg)'
       },
       {
         label: 'Items Mapped',
         value: this.summary?.totalItemsMapped ?? this.itemMappings.length,
         icon: 'bi-diagram-3',
-        iconBg: 'var(--oh-primary-600)',
-        iconColor: 'var(--pure-white)',
+        iconBg: 'var(--sharing-single-bg)',
+        iconColor: 'var(--brand-primary)',
         bgColor: 'var(--oh-primary-50)',
         isHighlight: true
       }

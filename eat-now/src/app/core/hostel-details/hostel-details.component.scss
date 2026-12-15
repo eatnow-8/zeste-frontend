@@ -15,7 +15,7 @@
   justify-content: space-between;
   background: var(--card-background);
   border: 1px solid var(--card-border);
-  border-radius: var(--oh-radius-lg);
+  border-radius: var(--oh-card-radius);
   padding: 16px 24px;
   margin-bottom: 20px;
   flex-wrap: wrap;
@@ -88,7 +88,7 @@
 .hd-card {
   background: var(--card-background);
   border: 1px solid var(--card-border);
-  border-radius: var(--oh-radius-lg);
+  border-radius: var(--oh-card-radius);
   overflow: hidden;
 
   &--full {

@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: var(--oh-radius-lg); /* Match staff onboarding button border radius */
+  border-radius: var(--oh-control-radius); /* Same corner radius as form fields */
   border: 1px solid transparent;
   padding: 0 1.5rem;
   height: 48px !important; /* Increased to 48px for better prominence in all screens */
@@ -25,7 +25,7 @@
   height: 44px !important; /* Unified height with search field as per Image 2 */
   padding: 0 16px !important;
   font-size: 14px !important;
-  border-radius: var(--oh-radius-lg) !important;
+  border-radius: var(--oh-control-radius) !important;
 }
 
 .btn:disabled,
@@ -106,7 +106,7 @@
   align-items: center;
   justify-content: center;
   padding: 0 20px !important;
-  border-radius: var(--oh-radius-lg) !important;
+  border-radius: var(--oh-control-radius) !important;
   font-weight: 600 !important;
 
   i, .bi { color: var(--brand-secondary); }
@@ -131,7 +131,7 @@
 .btn-cancel {
   height: 36px !important;
   padding: 0 18px !important;
-  border-radius: var(--oh-radius-lg) !important;
+  border-radius: var(--oh-control-radius) !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -163,7 +163,7 @@
 .btn.btn-primary.btn-create {
   height: 48px !important;
   min-width: 130px !important;
-  border-radius: var(--oh-radius-lg) !important;
+  border-radius: var(--oh-control-radius) !important;
   padding: 0 16px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -232,7 +232,7 @@
     height: 44px !important;
     font-size: 13px !important;
     padding: 0 14px !important;
-    border-radius: var(--oh-radius-lg) !important;
+    border-radius: var(--oh-control-radius) !important;
     -webkit-tap-highlight-color: transparent;
 
     &:active:not(:disabled) {
@@ -244,13 +244,13 @@
     height: 44px !important;
     padding: 0 12px !important;
     font-size: 13px !important;
-    border-radius: var(--oh-radius-lg) !important;
+    border-radius: var(--oh-control-radius) !important;
   }
 
   .btn-cancel {
     height: 44px !important;
     min-width: 100px !important;
-    border-radius: var(--oh-radius-lg) !important;
+    border-radius: var(--oh-control-radius) !important;
   }
 }
 
@@ -265,7 +265,7 @@
     width: 38px !important;
     height: 38px !important;
     padding: 0 !important;
-    border-radius: var(--oh-radius-lg) !important;
+    border-radius: var(--oh-control-radius) !important;
     min-width: unset !important;
     flex-shrink: 0 !important;
 
@@ -282,7 +282,7 @@
 .mat-mdc-raised-button,
 .mat-mdc-unelevated-button,
 .mat-mdc-outlined-button {
-  border-radius: var(--oh-radius-lg) !important;
+  border-radius: var(--oh-control-radius) !important;
   /* Slightly more rounded like in image */
   font-family: var(--font-family) !important;
   padding: 0 16px !important;
@@ -356,4 +356,12 @@
   &:hover {
     background-color: var(--brand-primary-light) !important;
   }
+}
+
+/* Angular Material buttons (mat-flat/raised/stroked/text) use the same corner radius as form fields. */
+html {
+  --mdc-filled-button-container-shape: var(--oh-control-radius);
+  --mdc-protected-button-container-shape: var(--oh-control-radius);
+  --mdc-outlined-button-container-shape: var(--oh-control-radius);
+  --mdc-text-button-container-shape: var(--oh-control-radius);
 }

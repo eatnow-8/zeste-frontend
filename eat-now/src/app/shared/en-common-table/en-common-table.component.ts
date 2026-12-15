@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
@@ -38,7 +39,7 @@ export interface TableColumn {
 @Component({
   selector: 'app-en-common-table',
   standalone: true,
-  imports: [PageSizeSelectComponent, CommonModule, FormsModule, MatTableModule, MatSlideToggleModule],
+  imports: [PageSizeSelectComponent, CommonModule, FormsModule, MatTableModule, MatSlideToggleModule, MatProgressSpinnerModule],
   templateUrl: './en-common-table.component.html',
   styleUrl: './en-common-table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -52,6 +53,8 @@ export class EnCommonTableComponent {
   @Input() pageSizeOptions: number[] = [5, 10, 25];
   @Input() currentPage = 1;
   @Input() loading = false;
+  /** Text under the spinner while the first page loads. */
+  @Input() loadingText = 'Loading...';
   @Input() hasActiveFilters = false;
   @Input() searchText = '';
   @Input() noDataTitle = 'No records found.';

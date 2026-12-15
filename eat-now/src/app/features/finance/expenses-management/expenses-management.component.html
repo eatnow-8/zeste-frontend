@@ -64,15 +64,19 @@
     <div class="toolbar-divider d-none d-md-block"></div>
 
     <!-- Loading Spinner -->
-    <div *ngIf="loading" class="text-center py-5">
-      <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Loading...</span>
-      </div>
+    <!-- Card view (≤1024px): loader while the list loads -->
+    <div *ngIf="loading" class="table-loader mobile-loader">
+      <mat-spinner diameter="36"></mat-spinner>
+      <span class="table-loader-text">Loading...</span>
     </div>
 
     <!-- Desktop/Tablet: Table View -->
-    <div class="desktop-view" *ngIf="!loading">
-      <div class="table-container mat-elevation-z0">
+    <div class="desktop-view">
+      <div class="table-container mat-elevation-z0 position-relative">
+        <!-- Refresh with rows already shown: dim the rows, keep them in place -->
+        <div *ngIf="loading" class="table-refresh-overlay">
+          <mat-spinner diameter="36"></mat-spinner>
+        </div>
         <table mat-table [dataSource]="expenses" class="mat-mdc-table" role="table" aria-label="Expenses">
 
           <!-- Title Column -->
@@ -142,7 +146,12 @@
           <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
             <td class="mat-cell text-center py-5" colspan="7">
-              <div class="no-records-container">
+              <!-- First load: spinner in the table body, under the header row -->
+              <div *ngIf="loading" class="table-loader">
+                <mat-spinner diameter="36"></mat-spinner>
+                <span class="table-loader-text">Loading...</span>
+              </div>
+              <div *ngIf="!loading" class="no-records-container">
                 <div class="no-records-icon-shell">
                   <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>

@@ -48,7 +48,7 @@
     &::-webkit-scrollbar { width: 6px; }
     &::-webkit-scrollbar-thumb {
         background-color: var(--scrollbar-thumb);
-        border-radius: 10px;
+        border-radius: var(--oh-card-radius);
     }
 }
 
@@ -135,7 +135,7 @@
     &::-webkit-scrollbar { width: 6px; }
     &::-webkit-scrollbar-thumb {
         background-color: var(--scrollbar-thumb);
-        border-radius: 10px;
+        border-radius: var(--oh-card-radius);
     }
 }
 
@@ -148,7 +148,7 @@
 
 .preview-email-card {
     background: var(--card-background);
-    border-radius: 8px;
+    border-radius: var(--oh-card-radius);
     padding: 16px;
     border: 1px solid var(--card-border);
     flex: 1;

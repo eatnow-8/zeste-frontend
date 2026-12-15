@@ -72,7 +72,7 @@
 
 // ── Welcome Card ─────────────────────────────────────────────────
 .welcome-card {
-  border-radius: 8px !important;
+  border-radius: var(--oh-card-radius) !important;
   overflow: hidden;
   box-shadow: var(--shadow-sm) !important;
   border: 1px solid var(--card-border) !important;
@@ -134,7 +134,7 @@
       background: var(--card-background);
       border: 1px solid var(--card-border);
       padding: 9px 18px;
-      border-radius: 6px;
+      border-radius: var(--oh-control-radius);
       font-size: 13px;
       font-weight: 600;
       color: var(--text-color);
@@ -168,7 +168,7 @@
 
 // ── Chart Cards ──────────────────────────────────────────────────
 .chart-card {
-  border-radius: 8px !important;
+  border-radius: var(--oh-card-radius) !important;
   box-shadow: var(--shadow-sm) !important;
   border: 1px solid var(--card-border) !important;
   background: var(--card-background) !important;
@@ -332,7 +332,7 @@
 
 // ── KPI Status Section ────────────────────────────────────────────
 .status-section {
-  border-radius: 8px !important;
+  border-radius: var(--oh-card-radius) !important;
   box-shadow: var(--shadow-sm) !important;
   border: 1px solid var(--card-border) !important;
   background: var(--card-background) !important;
@@ -361,10 +361,11 @@
   }
 
   .status-box {
-    border-radius: 8px !important;
+    border-radius: var(--oh-card-radius) !important;
     border: 1px solid var(--card-border) !important;
     box-shadow: none !important;
-    background-color: var(--card-bg) !important;
+    /* White card like the other widget cards, so the tinted icon box stands out. */
+    background-color: var(--card-background) !important;
     transition: all 0.2s ease;
 
     mat-card-content {
@@ -382,16 +383,16 @@
       box-shadow: var(--shadow-md) !important;
     }
 
+    /* Same icon box as the other widget cards (Tenant Management look). */
     .status-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
+      width: var(--oh-widget-icon-size);
+      height: var(--oh-widget-icon-size);
+      border-radius: var(--oh-widget-icon-radius);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.12);
-      margin-bottom: 4px;
+      flex-shrink: 0;
+      font-size: var(--oh-widget-icon-font-size);
     }
 
     .status-info {
@@ -418,7 +419,7 @@
 // ── Products / Transactions Cards ─────────────────────────────────
 .products-card,
 .transactions-card {
-  border-radius: 8px !important;
+  border-radius: var(--oh-card-radius) !important;
   box-shadow: var(--shadow-sm) !important;
   border: 1px solid var(--card-border) !important;
   background: var(--card-background) !important;
@@ -519,7 +520,7 @@
   .status-section,
   .products-card,
   .transactions-card {
-    border-radius: 12px !important;
+    border-radius: var(--oh-card-radius) !important;
 
     mat-card-header {
       padding: 14px 16px 0 !important;
@@ -536,7 +537,6 @@
 
   .status-grid { gap: 8px !important; }
   .status-box mat-card-content { padding: 12px 8px !important; }
-  .status-icon { width: 38px !important; height: 38px !important; font-size: 15px !important; }
   .status-info {
     .status-title { font-size: 10px !important; }
     .status-value { font-size: 13px !important; }

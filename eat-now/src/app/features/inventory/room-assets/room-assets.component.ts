@@ -1,3 +1,4 @@
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { PageSizeSelectComponent } from '../../../shared/page-size-select/page-size-select.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -42,7 +43,7 @@ const QR_MAX_BYTES = 2 * 1024 * 1024;
 @Component({
   selector: 'app-room-assets',
   standalone: true,
-  imports: [PageSizeSelectComponent, CommonModule, FormsModule, MatCardModule, MatDialogModule, MatMenuModule, MatTableModule, MatTooltipModule],
+  imports: [MatProgressSpinnerModule, PageSizeSelectComponent, CommonModule, FormsModule, MatCardModule, MatDialogModule, MatMenuModule, MatTableModule, MatTooltipModule],
   templateUrl: './room-assets.component.html',
   styleUrl: './room-assets.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

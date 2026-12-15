@@ -17,7 +17,7 @@ mat-card.stat-card-modern {
   background: var(--card-background);
   border: 1px solid var(--card-border);
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-  border-radius: 12px !important;
+  border-radius: var(--oh-card-radius) !important;
   height: 100%;
   transition: box-shadow 0.2s;
 
@@ -78,7 +78,7 @@ mat-card.stat-card-modern {
   padding: 6px 14px;
   background: transparent;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--oh-control-radius);
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--text-muted, #667085);
@@ -215,7 +215,7 @@ mat-card.stat-card-modern {
 .mobile-card {
   background: var(--card-background);
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: var(--oh-card-radius);
   padding: 16px;
   margin-bottom: 16px;
   width: 100%;
@@ -371,6 +371,11 @@ mat-card.stat-card-modern {
     height: 40px !important;
     display: flex !important;
     align-items: center !important;
+  }
+
+  // Buttons match the 44px search field beside them.
+  .btn {
+    height: 44px !important;
   }
   
   ::ng-deep .mat-mdc-form-field-wrapper {

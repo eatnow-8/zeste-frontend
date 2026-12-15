@@ -73,6 +73,15 @@
     --oh-radius-xl: 12px;
     --oh-radius-2xl: 16px;
     --oh-radius-full: 9999px;
+    /* Form controls: inputs, selects and buttons share one corner radius so they line up side by side. */
+    --oh-control-radius: var(--oh-radius-sm);
+    /* Cards and panels use the same corner radius as buttons and form fields. */
+    --oh-card-radius: var(--oh-control-radius);
+    /* Widget-card icon boxes (stat / KPI cards): one size and shape everywhere (Tenant Management look). */
+    --oh-widget-icon-size: 40px;
+    --oh-widget-icon-radius: 10px;
+    --oh-widget-icon-font-size: 1.1rem;
+    --oh-widget-icon-mat-size: 20px;
 
     /* ── Spacing scale (8px base) ────────────────────────────── */
     --oh-1: 4px;

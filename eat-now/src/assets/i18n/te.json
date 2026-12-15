@@ -15,6 +15,7 @@
     },
     "NAV": {
         "DASHBOARD": "డాష్‌బోర్డ్",
+        "HOME": "హోమ్",
         "ONBOARDING": "ఆన్‌బోర్డింగ్",
         "CLIENTS": "హాస్టల్స్",
         "STAFF": "సిబ్బంది",
@@ -28,7 +29,7 @@
         "BEDS": "మంచాలు",
         "AMENITIES": "సదుపాయాలు",
         "TENANTS": "టెనెంట్లు",
-        "PAYMENTS": "చెల్లింపులు",
+        "PAYMENTS": "లావాదేవీలు",
         "MAINTENANCE": "మెయింటెనెన్స్",
         "MAINTENANCE_REQUESTS": "మెయింటెనెన్స్ అభ్యర్థనలు",
         "CATEGORIES": "వర్గాలు",

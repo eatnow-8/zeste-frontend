@@ -17,7 +17,7 @@
   justify-content: space-between;
   background: var(--card-background);
   border: 1px solid var(--card-border);
-  border-radius: var(--oh-radius-lg);
+  border-radius: var(--oh-card-radius);
   padding: 14px 24px;
   flex-shrink: 0;
   margin-bottom: 20px;
@@ -78,7 +78,7 @@
     padding: 0 18px;
     border: 1px solid var(--card-border);
     background: transparent;
-    border-radius: var(--oh-radius-lg);
+    border-radius: var(--oh-control-radius);
     font-size: 13px;
     font-weight: 500;
     color: var(--text-secondary);
@@ -95,7 +95,7 @@
     padding: 0 18px;
     border: 1px solid var(--card-border);
     background: var(--card-background);
-    border-radius: var(--oh-radius-lg);
+    border-radius: var(--oh-control-radius);
     font-size: 13px;
     font-weight: 600;
     color: var(--text-color);
@@ -139,7 +139,7 @@
   padding: 16px 20px;
   background: var(--card-background);
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: var(--oh-card-radius);
   cursor: pointer;
   transition: all 0.2s ease-in-out;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -298,7 +298,7 @@
   flex-direction: column;
   background: var(--card-background);
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: var(--oh-card-radius);
   overflow: hidden;
   box-shadow: none;
 }
@@ -341,7 +341,7 @@
     padding: 0 16px;
     border: 1px solid var(--card-border);
     background: transparent;
-    border-radius: var(--oh-radius-lg);
+    border-radius: var(--oh-control-radius);
     font-size: 14px;
     font-weight: 500;
     color: var(--text-secondary);
@@ -363,7 +363,7 @@
     background: var(--brand-primary);
     color: var(--on-brand);
     border: none;
-    border-radius: var(--oh-radius-lg);
+    border-radius: var(--oh-control-radius);
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
@@ -411,8 +411,14 @@
       align-items: flex-start;
 
       .btn-verify {
-        height: 52px;
-        border-radius: var(--oh-radius-lg);
+        /* Match the outlined form field beside it: same 44px height and 4px corner radius. */
+        height: 44px !important;
+        min-height: 44px !important;
+        line-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--oh-control-radius) !important;
         font-weight: 600;
         min-width: 110px;
         padding: 0 16px;
@@ -440,7 +446,7 @@
   .photo-upload-section {
     .upload-area {
       border: 2px dashed var(--slate-300);
-      border-radius: var(--oh-radius-lg);
+      border-radius: var(--oh-card-radius);
       padding: 28px;
       text-align: center;
       cursor: pointer;
@@ -609,7 +615,7 @@
     text-align: center;
     padding: 10px 8px;
     border: 1px solid var(--card-border);
-    border-radius: 8px;
+    border-radius: var(--oh-card-radius);
     box-shadow: none;
 
     &.ob-step--active {

@@ -28,7 +28,7 @@
       <form class="d-flex align-items-end flex-wrap gap-2" (ngSubmit)="loadRevenue()">
         <label class="date-field">
           <span class="f-12-m text-muted">From</span>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select date-picker-field">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select mat-compact-select--search-height date-picker-field">
             <input matInput [matDatepicker]="revStartPicker" name="revenueStart" required aria-label="From date"
               [ngModel]="revenueStart | isoDate" (ngModelChange)="revenueStart = toIsoDateString($event)" [max]="revenueEnd | isoDate">
             <mat-datepicker-toggle matIconSuffix [for]="revStartPicker"></mat-datepicker-toggle>
@@ -37,14 +37,14 @@
         </label>
         <label class="date-field">
           <span class="f-12-m text-muted">To</span>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select date-picker-field">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select mat-compact-select--search-height date-picker-field">
             <input matInput [matDatepicker]="revEndPicker" name="revenueEnd" required aria-label="To date"
               [ngModel]="revenueEnd | isoDate" (ngModelChange)="revenueEnd = toIsoDateString($event)" [min]="revenueStart | isoDate">
             <mat-datepicker-toggle matIconSuffix [for]="revEndPicker"></mat-datepicker-toggle>
             <mat-datepicker #revEndPicker></mat-datepicker>
           </mat-form-field>
         </label>
-        <button type="submit" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1" [disabled]="revenueLoading">
+        <button type="submit" class="btn btn-outline-secondary btn-sm revenue-apply-btn d-inline-flex align-items-center gap-1" [disabled]="revenueLoading">
           <i class="bi bi-arrow-repeat"></i>
           <span class="f-13-m">Apply</span>
         </button>
@@ -64,28 +64,28 @@
 
     <div class="revenue-grid" *ngIf="!revenueLoading && !revenueError">
       <div class="revenue-card">
-        <span class="rev-icon"><i class="bi bi-cash-stack"></i></span>
+        <span class="oh-widget-icon oh-widget-icon--brand"><i class="bi bi-cash-stack"></i></span>
         <div>
           <div class="rev-label f-12-m">Total revenue</div>
           <div class="rev-value">{{ (revenue?.amount || 0) | currency: currency : 'symbol' : '1.0-2' }}</div>
         </div>
       </div>
       <div class="revenue-card">
-        <span class="rev-icon"><i class="bi bi-box-seam"></i></span>
+        <span class="oh-widget-icon oh-widget-icon--info"><i class="bi bi-box-seam"></i></span>
         <div>
           <div class="rev-label f-12-m">Plans</div>
           <div class="rev-value">{{ (revenue?.subscriptionAmount || 0) | currency: currency : 'symbol' : '1.0-2' }}</div>
         </div>
       </div>
       <div class="revenue-card">
-        <span class="rev-icon"><i class="bi bi-chat-dots"></i></span>
+        <span class="oh-widget-icon oh-widget-icon--purple"><i class="bi bi-chat-dots"></i></span>
         <div>
           <div class="rev-label f-12-m">Message packs</div>
           <div class="rev-value">{{ (revenue?.addOnAmount || 0) | currency: currency : 'symbol' : '1.0-2' }}</div>
         </div>
       </div>
       <div class="revenue-card">
-        <span class="rev-icon"><i class="bi bi-receipt"></i></span>
+        <span class="oh-widget-icon oh-widget-icon--warning"><i class="bi bi-receipt"></i></span>
         <div>
           <div class="rev-label f-12-m">Transactions</div>
           <div class="rev-value">{{ (revenue?.transactionCount || 0) | number }}</div>
@@ -132,9 +132,10 @@
     <div class="toolbar-divider d-none d-md-block"></div>
 
     <!-- Loading indicator -->
-    <div *ngIf="isLoading" class="text-center py-4">
-      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-      <span class="ms-2 f-14-r text-muted">Loading...</span>
+    <!-- Card view (≤1024px): loader while the list loads -->
+    <div *ngIf="isLoading" class="table-loader mobile-loader">
+      <mat-spinner diameter="36"></mat-spinner>
+      <span class="table-loader-text">Loading...</span>
     </div>
 
     <!-- Error state -->
@@ -145,8 +146,12 @@
     </div>
 
     <!-- Desktop Table View -->
-    <div class="desktop-view" *ngIf="!isLoading && !loadError">
-      <div class="table-container mat-elevation-z0">
+    <div class="desktop-view" *ngIf="!loadError">
+      <div class="table-container mat-elevation-z0 position-relative">
+        <!-- Refresh with rows already shown: dim the rows, keep them in place -->
+        <div *ngIf="isLoading" class="table-refresh-overlay">
+          <mat-spinner diameter="36"></mat-spinner>
+        </div>
         <table mat-table [dataSource]="subscriptions" [trackBy]="trackBySubscription" class="mat-mdc-table" aria-label="Hostel subscriptions">
 
           <ng-container matColumnDef="hostel">
@@ -226,7 +231,12 @@
 
           <tr class="mat-row" *matNoDataRow>
             <td class="mat-cell text-center py-5" [attr.colspan]="displayedColumns.length">
-              <div class="no-records-container">
+              <!-- First load: spinner in the table body, under the header row -->
+              <div *ngIf="isLoading" class="table-loader">
+                <mat-spinner diameter="36"></mat-spinner>
+                <span class="table-loader-text">Loading...</span>
+              </div>
+              <div *ngIf="!isLoading" class="no-records-container">
                 <div class="no-records-icon-shell">
                   <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>

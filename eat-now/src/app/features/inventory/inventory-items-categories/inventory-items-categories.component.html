@@ -54,7 +54,11 @@
 
     <!-- Desktop/Tablet: Table View -->
     <div class="desktop-view">
-      <div class="table-container mat-elevation-z0">
+      <div class="table-container mat-elevation-z0 position-relative">
+        <!-- Refresh with rows already shown: dim the rows, keep them in place -->
+        <div *ngIf="isLoading" class="table-refresh-overlay">
+          <mat-spinner diameter="36"></mat-spinner>
+        </div>
         <table mat-table [dataSource]="pagedCategories" class="mat-mdc-table" role="table" aria-label="Item Categories">
           <!-- Category Name Column -->
           <ng-container matColumnDef="name">
@@ -121,7 +125,12 @@
           <!-- No Data Row -->
           <tr class="mat-row" *matNoDataRow>
             <td class="mat-cell text-center py-5" colspan="5">
-              <div class="no-records-container">
+              <!-- First load: spinner in the table body, under the header row -->
+              <div *ngIf="isLoading" class="table-loader">
+                <mat-spinner diameter="36"></mat-spinner>
+                <span class="table-loader-text">Loading item types...</span>
+              </div>
+              <div *ngIf="!isLoading" class="no-records-container">
                 <div class="no-records-icon-shell">
                   <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>
@@ -182,7 +191,11 @@
         </div>
       </div>
 
-      <div *ngIf="pagedCategories.length === 0" class="no-records-container text-center py-5">
+      <div *ngIf="isLoading" class="table-loader mobile-loader">
+        <mat-spinner diameter="36"></mat-spinner>
+        <span class="table-loader-text">Loading item types...</span>
+      </div>
+      <div *ngIf="!isLoading && pagedCategories.length === 0" class="no-records-container text-center py-5">
         <div class="no-records-icon-shell">
             <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
         </div>

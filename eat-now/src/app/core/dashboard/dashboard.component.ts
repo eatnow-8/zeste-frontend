@@ -66,29 +66,29 @@ export class DashboardComponent implements OnInit, OnDestroy {
     {
       title: 'Active Residents',
       icon: 'bi-people',
-      color: 'var(--pure-white)',
-      iconBg: 'var(--oh-accent)',
+      color: 'var(--status-success-color)',
+      iconBg: 'var(--status-success-bg)',
       bgColor: 'var(--status-success-bg)'
     },
     {
       title: 'Pending Check-In',
       icon: 'bi-box-arrow-in-right',
-      color: 'var(--pure-white)',
-      iconBg: 'var(--oh-primary-400)',
+      color: 'var(--status-info-color)',
+      iconBg: 'var(--status-info-bg)',
       bgColor: 'var(--status-info-bg)'
     },
     {
       title: 'Overdue Rent',
       icon: 'bi-exclamation-triangle',
-      color: 'var(--pure-white)',
-      iconBg: 'var(--status-error-color)',
+      color: 'var(--status-error-color)',
+      iconBg: 'var(--status-error-bg)',
       bgColor: 'var(--status-error-bg)'
     },
     {
       title: 'Total Capacity',
       icon: 'bi-door-closed',
-      color: 'var(--pure-white)',
-      iconBg: 'var(--oh-primary-600)',
+      color: 'var(--brand-primary)',
+      iconBg: 'var(--sharing-single-bg)',
       bgColor: 'var(--oh-primary-50)',
       isHighlight: true
     }
@@ -118,8 +118,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // ────────────────────────────────────────────────────────────────
 
   // Admin's resident-population card has no real trend endpoint to back a
-  // sparkline, so it shows the live total only (see template). CEO's revenue
-  // sparkline still uses these shared type/options with its own mock data.
+  // sparkline, so it shows the live total only (see template). The CEO revenue
+  // sparkline shares this type/options and is fed by the executive summary.
   issuedCardsChartType = 'line' as const;
 
   issuedCardsChartOptions: ChartConfiguration<'line'>['options'] = {
@@ -133,7 +133,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   overviewChartData: ChartData<'doughnut'> = {
     labels: ['Occupied', 'Reserved', 'Vacant'],
     datasets: [{
-      data: [186, 6, 6],
+      data: [0, 0, 0],
       backgroundColor: ['', '', ''],
       borderWidth: 0,
       hoverOffset: 4
@@ -183,11 +183,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   projectStatsChartType = 'bar' as const;
   projectStatsChartData: ChartData<'bar'> = {
-    labels: ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'],
+    labels: [],
     datasets: [{
       label: 'Revenue',
-      data: [380, 420, 390, 450, 480, 500],
-      backgroundColor: ['', '', '', '', '', ''],
+      data: [],
+      backgroundColor: [],
       borderRadius: 4,
       barThickness: 32
     }]
@@ -212,10 +212,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   reportsChartType = 'line' as const;
   reportsChartData: ChartData<'line'> = {
-    labels: ['1st', '5th', '10th', '15th', '20th', '25th', '30th'],
+    labels: [],
     datasets: [{
       label: 'Revenue',
-      data: [30, 45, 35, 60, 50, 80, 75],
+      data: [],
       borderColor: '',
       backgroundColor: '',
       fill: true,
@@ -259,119 +259,95 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return this.loginService.hasAnyRole(['CEO']);
   }
 
-  // ── CEO Status Cards (KPI) ──────────────────────────────────────
-  ceoApplicationStatus = [
-    {
-      title: 'Revenue (YTD)',
-      value: '₹2.4 Crore',
-      icon: 'bi-currency-rupee',
-      color: 'var(--pure-white)',
-      iconBg: 'var(--oh-accent)',
-      bgColor: 'var(--status-success-bg)'
-    },
-    {
-      title: 'Occupancy Rate',
-      value: '89.2%',
-      icon: 'bi-bar-chart',
-      color: 'var(--pure-white)',
-      iconBg: 'var(--oh-primary-400)',
-      bgColor: 'var(--status-info-bg)'
-    },
-    {
-      title: 'Active Branches',
-      value: '12 Hostels',
-      icon: 'bi-buildings',
-      color: 'var(--pure-white)',
-      iconBg: 'var(--oh-primary-600)',
-      bgColor: 'var(--oh-primary-50)',
-      isHighlight: true
-    },
-    {
-      title: 'Net Profit Margin',
-      value: '24.6%',
-      icon: 'bi-graph-up-arrow',
-      color: 'var(--pure-white)',
-      iconBg: 'var(--badge-coed-color)',
-      bgColor: 'var(--oh-pastel-purple)'
-    }
+  // ── CEO executive data (POST /dashboard/executive/summary + /transactions) ──
+  // Nothing here is hardcoded: every value is derived from the API response and
+  // falls back to an empty state ('—' / empty list) until it arrives.
+  executive: ExecutiveSummaryResponse | null = null;
+  isTransactionsLoading = false;
+
+  /** Theme tokens cycled through for per-branch colours (legend dot + doughnut slice). */
+  private readonly BRANCH_COLOR_VARS = ['--brand-primary', '--oh-accent', '--badge-coed-color', '--oh-error', '--status-info-color', '--oh-gray-400'];
+
+  private readonly ceoKpiMeta = [
+    { title: 'Revenue (YTD)', icon: 'bi-currency-rupee', color: 'var(--status-success-color)', iconBg: 'var(--status-success-bg)', bgColor: 'var(--status-success-bg)' },
+    { title: 'Occupancy Rate', icon: 'bi-bar-chart', color: 'var(--status-info-color)', iconBg: 'var(--status-info-bg)', bgColor: 'var(--status-info-bg)' },
+    { title: 'Active Branches', icon: 'bi-buildings', color: 'var(--brand-primary)', iconBg: 'var(--sharing-single-bg)', bgColor: 'var(--oh-primary-50)', isHighlight: true },
+    { title: 'Net Profit Margin', icon: 'bi-graph-up-arrow', color: 'var(--badge-coed-color)', iconBg: 'color-mix(in srgb, var(--badge-coed-color) 14%, transparent)', bgColor: 'var(--oh-pastel-purple)' }
   ];
 
-  // ── CEO Top Performing Hostels Table ───────────────────────────
-  ceoTopHostels = [
-    { name: 'Hostel Alpha — Pune',        occupancy: '94%', revenue: '₹38L', growth: '+8.2%',  status: 'Top'  },
-    { name: 'Hostel Delta — Bangalore',   occupancy: '91%', revenue: '₹35L', growth: '+12.4%', status: 'Top'  },
-    { name: 'Hostel Beta — Mumbai',       occupancy: '88%', revenue: '₹32L', growth: '+5.1%',  status: 'Good' },
-    { name: 'Hostel Epsilon — Hyderabad', occupancy: '82%', revenue: '₹28L', growth: '+3.0%',  status: 'Good' },
-    { name: 'Hostel Gamma — Delhi',       occupancy: '76%', revenue: '₹24L', growth: '-2.3%',  status: 'Watch'}
-  ];
+  get ceoApplicationStatus() {
+    const d = this.executive;
+    const branches = d?.activeBranches?.count;
+    const values = [
+      this.formatCompactCurrency(d?.revenueYtd?.amount),
+      this.formatPercent(d?.occupancyRate?.percentage),
+      branches != null ? `${branches.toLocaleString('en-IN')} ${branches === 1 ? 'Hostel' : 'Hostels'}` : '—',
+      this.formatPercent(d?.netProfitMargin?.percentage)
+    ];
+    return this.ceoKpiMeta.map((meta, i) => ({ ...meta, value: values[i] }));
+  }
 
-  // ── CEO Executive Transactions Table ───────────────────────────
-  ceoTransactions = [
-    { name: 'Hostel Alpha — Pune',      type: 'Q1 Revenue Consolidated', scheme: 'Bank Transfer', status: 'Success', amount: '₹38,50,000' },
-    { name: 'Hostel Delta — Bangalore', type: 'Q1 Revenue Consolidated', scheme: 'Bank Transfer', status: 'Success', amount: '₹35,75,000' },
-    { name: 'Hostel Beta — Mumbai',     type: 'Q1 Revenue Consolidated', scheme: 'Bank Transfer', status: 'Success', amount: '₹32,20,000' },
-    { name: 'Hostel Gamma — Delhi',     type: 'Maintenance Expense',     scheme: 'NEFT',          status: 'Pending', amount: '₹4,50,000'  }
-  ];
+  ceoTopHostels: { name: string; occupancy: string; revenue: string; growth: string; growthValue: number | null; status: string; statusKey: string }[] = [];
+  ceoTransactions: { name: string; type: string; scheme: string; status: string; amount: string }[] = [];
+  ceoHostelData: { name: string; revenue: string; color: string; percent: number }[] = [];
 
-  // ── CEO Hostel Revenue Data (Doughnut Legend) ───────────────────
-  // CSS var strings work here because these bind to [style.background-color]
-  ceoHostelData = [
-    { name: 'Pune',      revenue: 38, color: 'var(--brand-primary)',   percent: 24 },
-    { name: 'Bangalore', revenue: 35, color: 'var(--oh-accent)',        percent: 22 },
-    { name: 'Mumbai',    revenue: 32, color: 'var(--badge-coed-color)', percent: 21 },
-    { name: 'Hyderabad', revenue: 28, color: 'var(--oh-error)',         percent: 18 },
-    { name: 'Others',    revenue: 24, color: 'var(--oh-gray-200)',      percent: 15 }
-  ];
+  /** Label of the selected period, e.g. "6M", for card titles and subtitles. */
+  get ceoPeriodLabel(): string {
+    return this.periodOptions.find(o => o.value === this.selectedPeriod)?.label ?? '';
+  }
 
-  // ── CEO Charts (all initial colors empty, set by syncChartColors) ─
+  /** Revenue collected in the selected period. */
+  get ceoPeriodRevenueLabel(): string {
+    return this.formatCompactCurrency(this.executive?.revenue?.amount);
+  }
 
-  ceoRevenueSparklineData: ChartData<'line'> = {
-    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-    datasets: [{
-      data: [18, 22, 20, 25, 28, 30, 26, 32, 35, 38, 34, 40],
-      borderColor: '',
-      backgroundColor: '',
-      fill: true,
-      tension: 0.4,
-      pointRadius: 0,
-      borderWidth: 2
-    }]
-  };
+  /** Sum of revenue across the branches shown in the doughnut. */
+  get ceoBranchRevenueTotalLabel(): string {
+    const rows = this.executive?.revenueByBranch || [];
+    return rows.length ? this.formatCompactCurrency(rows.reduce((t, b) => t + (b.revenue || 0), 0)) : '—';
+  }
 
-  ceoOverviewChartData: ChartData<'doughnut'> = {
-    labels: ['Pune', 'Bangalore', 'Mumbai', 'Hyderabad', 'Others'],
-    datasets: [{
-      data: [38, 35, 32, 28, 24],
-      backgroundColor: ['', '', '', '', ''],
-      borderWidth: 0,
-      hoverOffset: 4
-    }]
-  };
+  get ceoBranchCount(): number {
+    return this.executive?.revenueByBranch?.length ?? 0;
+  }
 
-  ceoBarChartData: ChartData<'bar'> = {
-    labels: ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'],
-    datasets: [
-      {
-        label: 'Revenue',
-        data: [380, 420, 390, 450, 480, 500],
-        backgroundColor: '',
-        borderRadius: 4,
-        barThickness: 20
-      },
-      {
-        label: 'Target',
-        data: [400, 410, 420, 430, 450, 480],
-        backgroundColor: '',
-        borderRadius: 4,
-        barThickness: 20
-      }
-    ]
-  };
+  get hasCeoRevenueVsTarget(): boolean {
+    return !!this.executive?.revenueVsTarget?.length;
+  }
+
+  get hasCeoYtd(): boolean {
+    return !!this.executive?.ytdRevenueVsTarget?.length;
+  }
+
+  /** Footer stats under Revenue vs Target, all computed from revenueVsTarget. */
+  get ceoRevenueFooter() {
+    const rows = this.executive?.revenueVsTarget || [];
+    if (!rows.length) return { total: '—', best: '—', variance: '—', ahead: null as boolean | null };
+    const total = rows.reduce((t, r) => t + (r.revenue || 0), 0);
+    const target = rows.reduce((t, r) => t + (r.target || 0), 0);
+    const best = rows.reduce((a, r) => ((r.revenue || 0) > (a.revenue || 0) ? r : a), rows[0]);
+    const diff = total - target;
+    return {
+      total: this.formatCurrency(total),
+      best: `${best.period} - ${this.formatCurrency(best.revenue)}`,
+      variance: target ? `${this.formatCurrency(Math.abs(diff))} ${diff >= 0 ? 'ahead' : 'behind'}` : '—',
+      ahead: target ? diff >= 0 : null
+    };
+  }
+
+  // ── CEO Charts (colours resolved from theme tokens when data is applied) ─
+
+  ceoRevenueSparklineData: ChartData<'line'> = { labels: [], datasets: [] };
+  ceoOverviewChartData: ChartData<'doughnut'> = { labels: [], datasets: [] };
+  ceoBarChartData: ChartData<'bar'> = { labels: [], datasets: [] };
 
   ceoBarChartOptions: ChartConfiguration<'bar'>['options'] = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
+      tooltip: {
+        callbacks: { label: (ctx) => `${ctx.dataset.label}: ${this.formatCurrency(Number(ctx.parsed.y))}` }
+      },
       legend: {
         display: true,
         position: 'top',
@@ -393,42 +369,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
       y: {
         grid: { color: '' },
         beginAtZero: true,
-        ticks: { color: '', font: { size: 11 } }
+        ticks: { color: '', font: { size: 11 }, callback: (v) => this.formatCompactCurrency(Number(v)) }
       }
     }
   };
 
-  ceoReportsChartData: ChartData<'line'> = {
-    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-    datasets: [
-      {
-        label: 'Revenue (₹L)',
-        data: [18, 22, 20, 25, 28, 30, 26, 32, 35, 38, 34, 40],
-        borderColor: '',
-        backgroundColor: '',
-        fill: true,
-        tension: 0.4,
-        pointRadius: 3,
-        pointBackgroundColor: ''
-      },
-      {
-        label: 'Target (₹L)',
-        data: [20, 22, 24, 26, 28, 30, 30, 32, 34, 36, 38, 40],
-        borderColor: '',
-        backgroundColor: 'transparent',
-        fill: false,
-        tension: 0.4,
-        pointRadius: 2,
-        pointBackgroundColor: '',
-        borderDash: [5, 5]
-      }
-    ]
-  };
+  ceoReportsChartData: ChartData<'line'> = { labels: [], datasets: [] };
 
   ceoReportsChartOptions: ChartConfiguration<'line'>['options'] = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
+      tooltip: {
+        callbacks: { label: (ctx) => `${ctx.dataset.label}: ${this.formatCurrency(Number(ctx.parsed.y))}` }
+      },
       legend: {
         display: true,
         position: 'top',
@@ -450,7 +404,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       },
       y: {
         grid: { color: '' },
-        ticks: { color: '', font: { size: 11 } }
+        beginAtZero: true,
+        ticks: { color: '', font: { size: 11 }, callback: (v) => this.formatCompactCurrency(Number(v)) }
       }
     }
   };
@@ -518,180 +473,148 @@ export class DashboardComponent implements OnInit, OnDestroy {
    */
   private loadExecutiveDashboard(): void {
     this.isSummaryLoading = true;
+    this.isTransactionsLoading = true;
+    this.cdr.markForCheck();
     const currentYear = new Date().getFullYear();
     // Executive dashboard periods: TODAY, WEEK, MONTH, QUARTER, SIX_MONTHS, YEAR, CUSTOM (DashboardPeriodFilter).
     const periodParam = this.selectedPeriod === '6M' ? 'SIX_MONTHS' : this.selectedPeriod;
 
-    // 1. Single unified Executive Summary call: POST /zestecore/dashboard/executive/summary
-    this.dashboardService.getExecutiveSummary(periodParam, null, 5, currentYear).subscribe({
-      next: (res) => {
-        this.isSummaryLoading = false;
-        if (res && res.success && res.data) {
-          const d = res.data;
-
-          // A. CEO Status Cards (KPIs)
-          this.ceoApplicationStatus = [
-            {
-              title: 'Revenue (YTD)',
-              value: d.revenueYtd ? `₹${(d.revenueYtd.amount / 100000).toFixed(1)}L` : (d.revenue ? `₹${(d.revenue.amount / 100000).toFixed(1)}L` : '₹0'),
-              icon: 'bi-currency-rupee',
-              color: 'var(--pure-white)',
-              iconBg: 'var(--oh-accent)',
-              bgColor: 'var(--status-success-bg)'
-            },
-            {
-              title: 'Occupancy Rate',
-              value: d.occupancyRate ? `${d.occupancyRate.percentage}%` : '0%',
-              icon: 'bi-bar-chart',
-              color: 'var(--pure-white)',
-              iconBg: 'var(--oh-primary-400)',
-              bgColor: 'var(--status-info-bg)'
-            },
-            {
-              title: 'Active Branches',
-              value: d.activeBranches ? `${d.activeBranches.count} Hostels` : '0 Hostels',
-              icon: 'bi-buildings',
-              color: 'var(--pure-white)',
-              iconBg: 'var(--oh-primary-600)',
-              bgColor: 'var(--oh-primary-50)',
-              isHighlight: true
-            },
-            {
-              title: 'Net Profit Margin',
-              value: d.netProfitMargin ? `${d.netProfitMargin.percentage}%` : '0%',
-              icon: 'bi-graph-up-arrow',
-              color: 'var(--pure-white)',
-              iconBg: 'var(--badge-coed-color)',
-              bgColor: 'var(--oh-pastel-purple)'
-            }
-          ];
-
-          // B. Top Performing Hostels
-          if (d.topPerformingHostels && d.topPerformingHostels.length > 0) {
-            this.ceoTopHostels = d.topPerformingHostels.map(h => ({
-              name: `${h.hostelName}${h.location ? ' — ' + h.location : ''}`,
-              occupancy: `${h.occupancyRate}%`,
-              revenue: `₹${(h.revenue / 100000).toFixed(1)}L`,
-              growth: `${h.growthPercentage >= 0 ? '+' : ''}${h.growthPercentage}%`,
-              status: h.performanceStatus || (h.rank === 1 ? 'Top' : 'Good')
-            }));
-          }
-
-          // C. Revenue By Branch (Doughnut Chart & Legend)
-          if (d.revenueByBranch && d.revenueByBranch.length > 0) {
-            const legendColors = ['var(--brand-primary)', 'var(--oh-accent)', 'var(--badge-coed-color)', 'var(--oh-error)', 'var(--oh-gray-200)'];
-            this.ceoHostelData = d.revenueByBranch.map((b, idx) => ({
-              name: b.location || b.branchName,
-              revenue: Math.round(b.revenue / 100000),
-              color: legendColors[idx % legendColors.length],
-              percent: Math.round(b.percentageContribution || 0)
-            }));
-
-            const chartColors = [
-              this.getCssVar('--brand-primary') || '#0f766e',
-              this.getCssVar('--oh-accent') || '#f59e0b',
-              this.getCssVar('--badge-coed-color') || '#8b5cf6',
-              this.getCssVar('--oh-error') || '#ef4444',
-              this.getCssVar('--oh-gray-200') || '#e2e8f0'
-            ];
-
-            this.ceoOverviewChartData = {
-              labels: d.revenueByBranch.map(b => b.location || b.branchName),
-              datasets: [{
-                data: d.revenueByBranch.map(b => Math.round(b.revenue / 100000)),
-                backgroundColor: d.revenueByBranch.map((_, idx) => chartColors[idx % chartColors.length]),
-                borderWidth: 0,
-                hoverOffset: 4
-              }]
-            };
-          }
-
-          this.executiveRevenueVsTarget = d.revenueVsTarget || [];
-          this.buildTargetRows();
-
-          // D. Revenue Vs Target (Bar Chart)
-          if (d.revenueVsTarget && d.revenueVsTarget.length > 0) {
-            const brand = this.getCssVar('--brand-primary') || '#0f766e';
-            const accent = this.getCssVar('--oh-accent') || '#f59e0b';
-            this.ceoBarChartData = {
-              labels: d.revenueVsTarget.map(item => item.period),
-              datasets: [
-                {
-                  label: 'Revenue',
-                  data: d.revenueVsTarget.map(item => Math.round(item.revenue / 10000)),
-                  backgroundColor: brand,
-                  borderRadius: 4,
-                  barThickness: 20
-                },
-                {
-                  label: 'Target',
-                  data: d.revenueVsTarget.map(item => Math.round(item.target / 10000)),
-                  backgroundColor: this.hexToRgba(accent, 0.7),
-                  borderRadius: 4,
-                  barThickness: 20
-                }
-              ]
-            };
-          }
-
-          // E. YTD Revenue Vs Target (Area/Line Chart)
-          if (d.ytdRevenueVsTarget && d.ytdRevenueVsTarget.length > 0) {
-            const brand = this.getCssVar('--brand-primary') || '#0f766e';
-            const accent = this.getCssVar('--oh-accent') || '#f59e0b';
-            const brandRgb = this.hexToRgb(brand);
-
-            this.ceoReportsChartData = {
-              labels: d.ytdRevenueVsTarget.map(item => item.period),
-              datasets: [
-                {
-                  label: 'Revenue (₹L)',
-                  data: d.ytdRevenueVsTarget.map(item => Number((item.revenue / 100000).toFixed(1))),
-                  borderColor: brand,
-                  backgroundColor: `rgba(${brandRgb}, 0.1)`,
-                  fill: true,
-                  tension: 0.4,
-                  pointRadius: 3,
-                  pointBackgroundColor: brand
-                },
-                {
-                  label: 'Target (₹L)',
-                  data: d.ytdRevenueVsTarget.map(item => Number((item.target / 100000).toFixed(1))),
-                  borderColor: accent,
-                  backgroundColor: 'transparent',
-                  fill: false,
-                  tension: 0.4,
-                  pointRadius: 2,
-                  pointBackgroundColor: accent,
-                  borderDash: [5, 5]
-                }
-              ]
-            };
-          }
+    this.dashboardService.getExecutiveSummary(periodParam, null, 5, currentYear)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.isSummaryLoading = false;
+          this.applyExecutiveSummary(res?.success && res.data ? res.data : null);
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.isSummaryLoading = false;
+          this.applyExecutiveSummary(null);
+          this.cdr.markForCheck();
         }
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.isSummaryLoading = false;
-        this.cdr.markForCheck();
-      }
-    });
+      });
 
-    // 2. Executive Transactions API: POST /zestecore/dashboard/executive/transactions
-    this.dashboardService.getExecutiveTransactions(periodParam, null, 0, 10).subscribe({
-      next: (res) => {
-        if (res && res.success && res.data && Array.isArray(res.data.items)) {
-          this.ceoTransactions = res.data.items.map(t => ({
-            name: t.branchName || t.hostelName || t.name || 'Branch Consolidated',
-            type: t.type || 'Consolidated Revenue',
-            scheme: t.scheme || 'Bank Transfer',
-            status: this.titleCaseStatus(t.status || 'Success'),
-            amount: typeof t.amount === 'number' ? `₹${t.amount.toLocaleString('en-IN')}` : (t.amount || '₹0')
+    this.dashboardService.getExecutiveTransactions(periodParam, null, 0, 10)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.isTransactionsLoading = false;
+          const items = res?.success && Array.isArray(res.data?.items) ? res.data.items : [];
+          this.ceoTransactions = items.map(t => ({
+            name: t.branchName || t.hostelName || t.name || '—',
+            type: t.type || '—',
+            scheme: t.scheme || '—',
+            status: t.status ? this.titleCaseStatus(t.status) : '—',
+            amount: typeof t.amount === 'number' ? this.formatCurrency(t.amount) : (t.amount || '—')
           }));
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.isTransactionsLoading = false;
+          this.ceoTransactions = [];
+          this.cdr.markForCheck();
         }
-        this.cdr.markForCheck();
-      },
-      error: () => this.cdr.markForCheck()
+      });
+  }
+
+  /** Maps the executive summary onto the CEO tables and charts; null clears them. */
+  private applyExecutiveSummary(d: ExecutiveSummaryResponse | null): void {
+    this.executive = d;
+
+    this.ceoTopHostels = (d?.topPerformingHostels || []).map(h => {
+      const status = h.performanceStatus ? this.titleCaseStatus(h.performanceStatus) : (h.rank != null ? `#${h.rank}` : '—');
+      return {
+        name: h.location ? `${h.hostelName} — ${h.location}` : h.hostelName,
+        occupancy: this.formatPercent(h.occupancyRate),
+        revenue: this.formatCompactCurrency(h.revenue),
+        growth: h.growthPercentage != null ? `${h.growthPercentage >= 0 ? '+' : ''}${h.growthPercentage}%` : '—',
+        growthValue: h.growthPercentage ?? null,
+        status,
+        statusKey: status.toLowerCase()
+      };
     });
+
+    const branches = d?.revenueByBranch || [];
+    const total = branches.reduce((t, b) => t + (b.revenue || 0), 0);
+    this.ceoHostelData = branches.map((b, i) => ({
+      name: b.location || b.branchName,
+      revenue: this.formatCompactCurrency(b.revenue),
+      color: `var(${this.BRANCH_COLOR_VARS[i % this.BRANCH_COLOR_VARS.length]})`,
+      percent: Math.round(b.percentageContribution ?? (total ? (b.revenue / total) * 100 : 0))
+    }));
+
+    this.executiveRevenueVsTarget = d?.revenueVsTarget || [];
+    this.buildTargetRows();
+    this.applyExecutiveCharts();
+  }
+
+  /** Rebuilds the CEO charts from `executive` with the current theme colours. */
+  private applyExecutiveCharts(): void {
+    const d = this.executive;
+    const brand = this.getCssVar('--brand-primary') || this.themeService.getState().color;
+    const accent = this.getCssVar('--oh-accent');
+    const brandFill = this.hexToRgba(brand, 0.1);
+
+    const ytd = d?.ytdRevenueVsTarget || [];
+    this.ceoRevenueSparklineData = {
+      labels: ytd.map(p => p.period),
+      datasets: [{
+        data: ytd.map(p => p.revenue),
+        borderColor: brand,
+        backgroundColor: brandFill,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 0,
+        borderWidth: 2
+      }]
+    };
+
+    const branches = d?.revenueByBranch || [];
+    this.ceoOverviewChartData = {
+      labels: branches.map(b => b.location || b.branchName),
+      datasets: [{
+        data: branches.map(b => b.revenue),
+        backgroundColor: branches.map((_, i) => this.getCssVar(this.BRANCH_COLOR_VARS[i % this.BRANCH_COLOR_VARS.length])),
+        borderWidth: 0,
+        hoverOffset: 4
+      }]
+    };
+
+    const rvt = d?.revenueVsTarget || [];
+    this.ceoBarChartData = {
+      labels: rvt.map(r => r.period),
+      datasets: [
+        { label: 'Revenue', data: rvt.map(r => r.revenue), backgroundColor: brand, borderRadius: 4, barThickness: 20 },
+        { label: 'Target', data: rvt.map(r => r.target), backgroundColor: this.hexToRgba(accent, 0.7), borderRadius: 4, barThickness: 20 }
+      ]
+    };
+
+    this.ceoReportsChartData = {
+      labels: ytd.map(p => p.period),
+      datasets: [
+        {
+          label: 'Revenue',
+          data: ytd.map(p => p.revenue),
+          borderColor: brand,
+          backgroundColor: brandFill,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 3,
+          pointBackgroundColor: brand
+        },
+        {
+          label: 'Target',
+          data: ytd.map(p => p.target),
+          borderColor: accent,
+          backgroundColor: 'transparent',
+          fill: false,
+          tension: 0.4,
+          pointRadius: 2,
+          pointBackgroundColor: accent,
+          borderDash: [5, 5]
+        }
+      ]
+    };
   }
 
   private loadSummary(period: DashboardPeriod): void {
@@ -893,6 +816,23 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return '₹' + Math.round(amount).toLocaleString('en-IN');
   }
 
+  /** Short Indian-style amount for tiles and axes: ₹950, ₹12.5K, ₹4.2L, ₹1.25Cr. */
+  formatCompactCurrency(amount: number | null | undefined): string {
+    if (amount == null || isNaN(amount)) return '—';
+    const sign = amount < 0 ? '-' : '';
+    const abs = Math.abs(amount);
+    const trim = (n: number, digits: number) => n.toFixed(digits).replace(/\.?0+$/, '');
+    if (abs >= 1e7) return `${sign}₹${trim(abs / 1e7, 2)}Cr`;
+    if (abs >= 1e5) return `${sign}₹${trim(abs / 1e5, 1)}L`;
+    if (abs >= 1e3) return `${sign}₹${trim(abs / 1e3, 1)}K`;
+    return `${sign}₹${Math.round(abs).toLocaleString('en-IN')}`;
+  }
+
+  formatPercent(value: number | null | undefined): string {
+    if (value == null || isNaN(value)) return '—';
+    return `${Number(value.toFixed(1))}%`;
+  }
+
   /** OPEN complaints need attention (red); IN_PROGRESS are already being worked (blue). */
   serviceRequestBadgeClass(status: string): string {
     return status === 'IN_PROGRESS' ? 'badge-good' : 'pending';
@@ -945,11 +885,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private syncChartColors(): void {
     const brand   = this.getCssVar('--brand-primary') || this.themeService.getState().color;
     const accent  = this.getCssVar('--oh-accent');
-    const error   = this.getCssVar('--oh-error');
     const gray200 = this.getCssVar('--oh-gray-200');
     const gray400 = this.getCssVar('--oh-gray-400');
     const gray600 = this.getCssVar('--oh-gray-600');
-    const purple  = this.getCssVar('--badge-coed-color');
 
     if (!brand) return;
 
@@ -965,30 +903,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     // Admin: doughnut
     this.overviewChartData.datasets[0].backgroundColor = [brand, accent, gray200];
 
-    // Admin: bar
-    this.projectStatsChartData.datasets[0].backgroundColor = [
-      brand, brand, brand, brand, brand, accent
-    ];
-
-    // CEO: sparkline
-    this.ceoRevenueSparklineData.datasets[0].borderColor     = brand;
-    this.ceoRevenueSparklineData.datasets[0].backgroundColor = `rgba(${brandRgb}, 0.1)`;
-
-    // CEO: YTD area chart
-    this.ceoReportsChartData.datasets[0].borderColor          = brand;
-    this.ceoReportsChartData.datasets[0].backgroundColor      = `rgba(${brandRgb}, 0.1)`;
-    this.ceoReportsChartData.datasets[0].pointBackgroundColor = brand;
-    this.ceoReportsChartData.datasets[1].borderColor          = accent;
-    this.ceoReportsChartData.datasets[1].pointBackgroundColor = accent;
-
-    // CEO: Revenue vs Target bar
-    this.ceoBarChartData.datasets[0].backgroundColor = brand;
-    this.ceoBarChartData.datasets[1].backgroundColor = this.hexToRgba(accent, 0.7);
-
-    // CEO: hostel doughnut
-    this.ceoOverviewChartData.datasets[0].backgroundColor = [
-      brand, accent, purple, error, gray200
-    ];
+    // CEO charts take their colours in applyExecutiveCharts().
 
     // Legend text & axis tick/grid colors
     this.applyLegendColor(this.ceoBarChartOptions,     gray600);

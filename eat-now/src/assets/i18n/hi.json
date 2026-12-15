@@ -15,6 +15,7 @@
     },
     "NAV": {
         "DASHBOARD": "डैशबोर्ड",
+        "HOME": "होम",
         "ONBOARDING": "ऑनबोर्डिंग",
         "CLIENTS": "हॉस्टल्स",
         "STAFF": "स्टाफ",
@@ -28,7 +29,7 @@
         "BEDS": "बिस्तर",
         "AMENITIES": "सुविधाएं",
         "TENANTS": "किरायेदार",
-        "PAYMENTS": "भुगतान",
+        "PAYMENTS": "लेनदेन",
         "MAINTENANCE": "रखरखाव",
         "MAINTENANCE_REQUESTS": "रखरखाव अनुरोध",
         "CATEGORIES": "श्रेणियाँ",

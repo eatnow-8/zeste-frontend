@@ -188,7 +188,7 @@
 .roles-column {
   .role-table-container {
     border: 1px solid var(--card-border);
-    border-radius: 8px;
+    border-radius: var(--oh-card-radius);
     overflow: hidden;
     margin-bottom: 16px;
   }
@@ -268,7 +268,7 @@
 
   .permission-table-container {
     border: 1px solid var(--card-border);
-    border-radius: 8px;
+    border-radius: var(--oh-card-radius);
     overflow: hidden;
   }
 

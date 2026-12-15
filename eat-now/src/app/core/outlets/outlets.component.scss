@@ -93,14 +93,14 @@
 ::ng-deep .heading-card .heading-actions .add-staff-btn {
     height: 38px !important;
     padding: 0 18px !important;
-    border-radius: var(--oh-radius-md) !important;
+    border-radius: var(--oh-control-radius) !important;
     box-sizing: border-box;
 }
 
 ::ng-deep .heading-card .heading-actions .import-btn {
     height: 38px !important;
     padding: 0 16px !important;
-    border-radius: var(--oh-radius-md) !important;
+    border-radius: var(--oh-control-radius) !important;
     position: relative;
     border: 1px solid var(--card-border) !important;
     background-color: var(--card-background) !important;
@@ -168,7 +168,7 @@
 
 .hostel-card {
   background: var(--card-background);
-  border-radius: var(--oh-radius-xl);
+  border-radius: var(--oh-card-radius);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
   transition: transform 0.2s, box-shadow 0.2s;
@@ -290,14 +290,18 @@
           padding: 0;
           background: var(--card-background);
           border: 1px solid var(--card-border);
-          border-radius: var(--oh-radius-lg);
+          border-radius: var(--oh-control-radius);
           color: var(--slate-500);
           display: flex;
           align-items: center;
           justify-content: center;
           cursor: pointer;
 
+          /* Same icon size and muted color as the table's action icons. */
+          i { font-size: 17px; color: var(--text-muted); transition: color 0.15s ease; }
+
           &:hover { color: var(--brand-primary); border-color: var(--brand-primary); }
+          &:hover i { color: var(--brand-primary); }
         }
       }
     }
@@ -413,7 +417,7 @@
 }
 
 .table-container {
-    border-radius: var(--oh-radius-md) !important;
+    border-radius: var(--oh-card-radius) !important;
     overflow: hidden !important;
     border: 1px solid var(--card-border) !important;
     transform: translateZ(0);

@@ -52,6 +52,8 @@
     <app-en-common-table
       [columns]="tableColumns"
       [data]="pagedVendors"
+      [loading]="isLoading"
+      loadingText="Loading vendors..."
       [totalItems]="totalItems"
       [pageSize]="pageSize"
       [pageSizeOptions]="pageSizeOptions"

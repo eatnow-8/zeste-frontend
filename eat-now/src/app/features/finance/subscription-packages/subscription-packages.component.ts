@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { finalize, takeUntil } from 'rxjs/operators';
 import { ApiService } from '../../../common-library/services/api.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import {
@@ -18,6 +18,12 @@ import {
 } from '../services/subscription.service';
 
 import { trackRow } from '../../../common-library/utils/track-by';
+import { Clipboard } from '@angular/cdk/clipboard';
+import {
+  FilterField,
+  SearchFilterDialogComponent,
+  SearchFilterDialogData
+} from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 export type PlanType = 'paid' | 'free';
 
 export interface PackageModule {
@@ -77,6 +83,9 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
 
   activeTab: 'packages' | 'all-subscriptions' = 'packages';
   searchTerm = '';
+  /** Filter-panel selections, kept per tab (the two tabs filter different fields). */
+  packageFilters: Record<string, string> = {};
+  subscriptionFilters: Record<string, string> = {};
   pageIndex = 0;
   pageSize = 5;
   pageSizeOptions = [5, 10, 25, 50, 100];
@@ -85,6 +94,7 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
 
   // All Subscriptions Across Tenants (Platform Admin API)
   allSubscriptions: ApiAllSubscriptionItem[] = [];
+  isLoadingPackages = false;
   isLoadingSubscriptions = false;
 
   // Per-Bed Subscription Info (matches the official pricing model document)
@@ -107,7 +117,8 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService,
     private subscriptionService: SubscriptionService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private clipboard: Clipboard
   ) {}
 
   ngOnInit(): void {
@@ -127,11 +138,15 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
       });
 
     // CEO screen: /packages/all is platform-only (the service also guards on the CEO role).
-    this.subscriptionService.fetchPackagesFromApi().subscribe();
+    this.isLoadingPackages = true;
+    this.subscriptionService.fetchPackagesFromApi()
+      .pipe(finalize(() => { this.isLoadingPackages = false; this.cdr.markForCheck(); }))
+      .subscribe();
     this.loadAllSubscriptions();
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.copiedTimer);
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -160,19 +175,26 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
 
   get filteredPackages(): SubscriptionPackage[] {
     const term = this.searchTerm.trim().toLowerCase();
-    if (!term) return this.packages;
-    return this.packages.filter(
-      (p) => p.name.toLowerCase().includes(term) || String(p.id).includes(term)
+    const { status, planType, category } = this.packageFilters;
+    return this.packages.filter(p =>
+      (!term || p.name.toLowerCase().includes(term) || String(p.id).includes(term)) &&
+      (!status || (status === 'active') === p.isActive) &&
+      (!planType || p.planType === planType) &&
+      (!category || (p.packageCategory || 'SUBSCRIPTION_PLAN') === category)
     );
   }
 
   get filteredSubscriptions(): ApiAllSubscriptionItem[] {
     const term = this.searchTerm.trim().toLowerCase();
-    if (!term) return this.allSubscriptions;
-    return this.allSubscriptions.filter(
-      (s) => (s.clientId || '').toLowerCase().includes(term) ||
-             (s.packageId || '').toLowerCase().includes(term) ||
-             (s.status || '').toLowerCase().includes(term)
+    const { status, cycle, packageId } = this.subscriptionFilters;
+    return this.allSubscriptions.filter(s =>
+      (!term ||
+        (s.clientId || '').toLowerCase().includes(term) ||
+        (s.packageId || '').toLowerCase().includes(term) ||
+        (s.status || '').toLowerCase().includes(term)) &&
+      (!status || (s.status || '').toUpperCase() === status) &&
+      (!cycle || (s.billingCycle || '').toUpperCase() === cycle) &&
+      (!packageId || s.packageId === packageId)
     );
   }
 
@@ -186,6 +208,87 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
     return this.filteredSubscriptions.slice(start, start + this.pageSize);
   }
 
+  // ===== All client subscriptions tab =====
+
+  readonly subscriptionColumns = ['client', 'package', 'cycle', 'term', 'status', 'beds', 'amount', 'whatsapp'];
+
+  setTab(tab: 'packages' | 'all-subscriptions'): void {
+    this.activeTab = tab;
+    this.pageIndex = 0;
+  }
+
+  /** Package name for a subscription's package id (falls back to the short id). */
+  packageName(packageId: string): string {
+    const pkg = this.packages.find(p => p.apiId === packageId || String(p.id) === packageId);
+    return pkg?.name ?? 'Unknown package';
+  }
+
+  /** Long ids (UUIDs, Mongo ids) shortened for the table; the full id is in the tooltip. */
+  shortId(id: string | null | undefined): string {
+    if (!id) return '-';
+    return id.length > 14 ? `${id.slice(0, 8)}…${id.slice(-4)}` : id;
+  }
+
+  /** Client id whose copy button shows the "copied" tick for a moment. */
+  copiedClientId: string | null = null;
+  private copiedTimer?: ReturnType<typeof setTimeout>;
+
+  copyClientId(clientId: string, event?: Event): void {
+    event?.stopPropagation();
+    if (!clientId) return;
+    if (this.clipboard.copy(clientId)) {
+      this.copiedClientId = clientId;
+      this.api.openSnackBar('Client ID copied to clipboard.', 'SUCCESS', 2000);
+      clearTimeout(this.copiedTimer);
+      this.copiedTimer = setTimeout(() => {
+        this.copiedClientId = null;
+        this.cdr.markForCheck();
+      }, 2000);
+    } else {
+      this.api.openSnackBar('Could not copy the client ID.', 'WARN');
+    }
+    this.cdr.markForCheck();
+  }
+
+  cycleLabel(cycle: string | null | undefined): string {
+    const c = (cycle || 'DEFAULT').toLowerCase().replace(/_/g, ' ');
+    return c.charAt(0).toUpperCase() + c.slice(1);
+  }
+
+  cycleTone(cycle: string | null | undefined): string {
+    switch ((cycle || '').toUpperCase()) {
+      case 'MONTHLY': return 'info';
+      case 'QUARTERLY': return 'primary';
+      case 'HALF_YEARLY':
+      case 'YEARLY':
+      case 'ANNUAL': return 'purple';
+      default: return 'neutral';
+    }
+  }
+
+  statusLabel(status: string | null | undefined): string {
+    const s = (status || 'Unknown').toLowerCase().replace(/_/g, ' ');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  statusTone(status: string | null | undefined): string {
+    switch ((status || '').toUpperCase()) {
+      case 'ACTIVE': return 'success';
+      case 'TRIAL':
+      case 'TRIALING': return 'info';
+      case 'PENDING':
+      case 'GRACE':
+      case 'GRACE_PERIOD':
+      case 'PAST_DUE': return 'warning';
+      case 'EXPIRED':
+      case 'CANCELLED':
+      case 'CANCELED':
+      case 'SUSPENDED':
+      case 'FAILED': return 'error';
+      default: return 'neutral';
+    }
+  }
+
   onPageChange(index: number): void {
     this.pageIndex = index;
   }
@@ -195,19 +298,115 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
     this.pageIndex = 0;
   }
 
+  /** Filters of the tab on screen. */
+  get activeFilters(): Record<string, string> {
+    return this.activeTab === 'packages' ? this.packageFilters : this.subscriptionFilters;
+  }
+
+  get activeFilterCount(): number {
+    return Object.keys(this.activeFilters).length;
+  }
+
+  /** Opens the shared slide-in filter panel (same as Hostels) with the current tab's fields. */
   onFilter(): void {
-    console.log('Filter clicked');
+    const isPackages = this.activeTab === 'packages';
+    const data: SearchFilterDialogData = {
+      title: isPackages ? 'Filter packages' : 'Filter client subscriptions',
+      fields: isPackages ? this.packageFilterFields() : this.subscriptionFilterFields(),
+      currentFilters: { ...this.activeFilters }
+    };
+
+    this.dialog.open(SearchFilterDialogComponent, {
+      width: '420px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      hasBackdrop: true,
+      disableClose: false,
+      autoFocus: false,
+      data
+    }).afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((result: Record<string, string> | null | undefined) => {
+        if (!result) return;
+        if (isPackages) {
+          this.packageFilters = result;
+        } else {
+          this.subscriptionFilters = result;
+        }
+        this.pageIndex = 0;
+        this.cdr.markForCheck();
+      });
+  }
+
+  private packageFilterFields(): FilterField[] {
+    return [
+      {
+        key: 'status', label: 'Status', type: 'select', icon: 'bi-circle-half',
+        options: [
+          { value: 'active', label: 'Active' },
+          { value: 'inactive', label: 'Inactive' }
+        ]
+      },
+      {
+        key: 'planType', label: 'Plan type', type: 'select', icon: 'bi-tag',
+        options: [
+          { value: 'paid', label: 'Paid' },
+          { value: 'free', label: 'Free' }
+        ]
+      },
+      {
+        key: 'category', label: 'Category', type: 'select', icon: 'bi-box-seam',
+        options: [
+          { value: 'SUBSCRIPTION_PLAN', label: 'Subscription plan' },
+          { value: 'WHATSAPP_ADDON', label: 'WhatsApp add-on' },
+          { value: 'SMS_ADDON', label: 'SMS add-on' }
+        ]
+      }
+    ];
+  }
+
+  /** Status and cycle options come from the loaded subscriptions, so they match the data. */
+  private subscriptionFilterFields(): FilterField[] {
+    const distinct = (values: (string | null | undefined)[]) =>
+      [...new Set(values.filter((v): v is string => !!v).map(v => v.toUpperCase()))].sort();
+
+    return [
+      {
+        key: 'status', label: 'Status', type: 'select', icon: 'bi-circle-half',
+        options: distinct(this.allSubscriptions.map(s => s.status))
+          .map(v => ({ value: v, label: this.statusLabel(v) }))
+      },
+      {
+        key: 'cycle', label: 'Billing cycle', type: 'select', icon: 'bi-arrow-repeat',
+        options: distinct(this.allSubscriptions.map(s => s.billingCycle))
+          .map(v => ({ value: v, label: this.cycleLabel(v) }))
+      },
+      {
+        key: 'packageId', label: 'Package', type: 'select', icon: 'bi-box-seam',
+        options: [...new Set(this.allSubscriptions.map(s => s.packageId).filter(Boolean))]
+          .map(id => ({ value: id, label: this.packageName(id) }))
+          .sort((a, b) => a.label.localeCompare(b.label))
+      }
+    ];
   }
 
   onReset(): void {
     this.searchTerm = '';
+    if (this.activeTab === 'packages') {
+      this.packageFilters = {};
+    } else {
+      this.subscriptionFilters = {};
+    }
     this.pageIndex = 0;
     this.pageSize = 5;
   }
 
   getPageNumbers(): number[] {
     const total = this.activeTab === 'packages' ? this.filteredPackages.length : this.filteredSubscriptions.length;
-    const pages = Math.ceil(total / this.pageSize);
+    const pages = Math.max(1, Math.ceil(total / this.pageSize));
     return Array.from({ length: pages }, (_, i) => i);
   }
 
@@ -216,7 +415,7 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
   }
 
   get startIndex(): number {
-    return this.pageIndex * this.pageSize + 1;
+    return this.totalRecords === 0 ? 0 : this.pageIndex * this.pageSize + 1;
   }
 
   get endIndex(): number {

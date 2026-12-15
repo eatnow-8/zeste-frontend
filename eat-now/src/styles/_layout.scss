@@ -114,12 +114,12 @@ app-breadcrumb,
   background: var(--card-background) !important;
   border: 1px solid var(--card-border) !important;
   box-shadow: none !important;
-  border-radius: var(--oh-radius-xl) !important;
+  border-radius: var(--oh-card-radius) !important;
   padding: 24px !important;
 
   @media (max-width: 767.98px) {
     padding: 12px;
-    border-radius: 12px;
+    border-radius: var(--oh-card-radius);
   }
 
   /* Divider touches card edges by cancelling out card padding */
@@ -277,7 +277,7 @@ app-breadcrumb,
 /* Utility for card-based mobile UI */
 .mobile-card {
   background: var(--card-background);
-  border-radius: 12px;
+  border-radius: var(--oh-card-radius);
   padding: 16px;
   border: 1px solid var(--card-border);
   box-shadow: var(--shadow-sm);

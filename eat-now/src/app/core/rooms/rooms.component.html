@@ -1,0 +1,177 @@
+<div class="page-container rooms-page">
+  <!-- Heading Card -->
+  <mat-card class="heading-card custom-header mb-3">
+    <mat-card-content class="d-flex align-items-center justify-content-between p-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="heading-icon-wrapper light-green-bg">
+          <i class="bi bi-door-open text-brand-primary"></i>
+        </div>
+        <div class="heading-content m-0">
+          <h1 class="heading-title f-18-m text-dark m-0 fw-bold">Rooms</h1>
+          <p class="heading-subtitle f-12-r text-muted m-0 mt-1">
+            {{ rooms.length }} rooms · {{ totalBeds }} beds · {{ bedCounts.available }} available · {{ bedCounts.occupied }} occupied
+          </p>
+        </div>
+      </div>
+      <div class="heading-actions d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 import-btn"
+          (click)="load()" [disabled]="loading">
+          <i class="bi bi-arrow-clockwise"></i>
+          <span class="f-14-m">Refresh</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 add-staff-btn"
+          (click)="openPropertyConfig()">
+          <i class="bi bi-gear"></i>
+          <span class="f-14-m text-white">Manage rooms</span>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Bed summary -->
+  <div class="bed-summary mb-3">
+    <div class="summary-tile">
+      <div class="oh-widget-icon oh-widget-icon--brand"><mat-icon>bed</mat-icon></div>
+      <div>
+        <div class="summary-value">{{ totalBeds }}</div>
+        <div class="summary-label">Total beds</div>
+      </div>
+    </div>
+    <div *ngFor="let s of bedStates" class="summary-tile">
+      <div class="oh-widget-icon" [ngClass]="'oh-widget-icon--' + bedTone[s.key]"><mat-icon>bed</mat-icon></div>
+      <div>
+        <div class="summary-value">{{ bedCounts[s.key] }}</div>
+        <div class="summary-label">{{ s.label }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="page-header d-flex align-items-center flex-wrap gap-2 mb-2">
+    <div class="search-input-wrapper flex-grow-1">
+      <i class="bi bi-search search-icon text-muted"></i>
+      <input type="text" class="custom-search-input f-14-r" placeholder="Search by room number, type or floor..."
+        [(ngModel)]="searchText" (ngModelChange)="applyFilters()" aria-label="Search rooms">
+      <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText = ''; applyFilters()" aria-label="Clear search">
+        <i class="bi bi-x-circle"></i>
+      </button>
+    </div>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="rooms-filter-field">
+      <mat-select [(ngModel)]="selectedFloor" (selectionChange)="applyFilters()" aria-label="Floor">
+        <mat-option value="all">All floors</mat-option>
+        <mat-option *ngFor="let f of floors" [value]="f">{{ f }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="rooms-filter-field">
+      <mat-select [(ngModel)]="selectedType" (selectionChange)="applyFilters()" aria-label="Room type">
+        <mat-option value="all">All room types</mat-option>
+        <mat-option *ngFor="let t of roomTypes" [value]="t">{{ t }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button *ngIf="hasActiveFilters" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+      (click)="resetFilters()">
+      <i class="bi bi-arrow-counterclockwise"></i>
+      <span class="f-14-m">Reset</span>
+    </button>
+  </div>
+
+  <div class="room-state-tabs mb-3" role="tablist" aria-label="Room availability">
+    <button *ngFor="let f of roomFilters" type="button" role="tab" class="state-tab"
+      [class.active]="selectedRoomState === f.key" [attr.aria-selected]="selectedRoomState === f.key"
+      [ngClass]="'state-tab--' + f.key" (click)="setRoomState(f.key)">
+      <span class="state-dot" *ngIf="f.key !== 'all'"></span>
+      {{ f.label }}
+      <span class="state-count">{{ roomStateCount(f.key) }}</span>
+    </button>
+  </div>
+
+  <!-- Legend -->
+  <div class="bed-legend mb-3">
+    <span class="legend-title">Beds:</span>
+    <span *ngFor="let s of bedStates" class="legend-item" [ngClass]="'bed--' + s.key">
+      <mat-icon class="legend-icon">bed</mat-icon>
+      <span class="legend-label">{{ s.label }}</span>
+    </span>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="rooms-state">
+    <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+    <p class="f-14-r text-muted mt-2 mb-0">Loading rooms...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="!loading && error" class="rooms-state">
+    <div class="no-records-icon-shell mb-3"><i class="bi bi-exclamation-triangle"></i></div>
+    <p class="f-14-m text-dark mb-2">{{ error }}</p>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="load()">Try again</button>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!loading && !error && floorGroups.length === 0" class="rooms-state">
+    <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
+    <ng-container *ngIf="rooms.length === 0; else noMatch">
+      <p class="f-16-m text-dark mb-1">No rooms yet</p>
+      <p class="f-13-r text-muted mb-3">Add floors and rooms in Property Config to see them here.</p>
+      <button type="button" class="btn btn-primary btn-sm" (click)="openPropertyConfig()">Go to Property Config</button>
+    </ng-container>
+    <ng-template #noMatch>
+      <p class="f-16-m text-dark mb-1">No rooms match these filters</p>
+      <button type="button" class="btn btn-outline-secondary btn-sm mt-2" (click)="resetFilters()">Reset filters</button>
+    </ng-template>
+  </div>
+
+  <!-- Rooms by floor -->
+  <ng-container *ngIf="!loading && !error">
+    <section *ngFor="let group of floorGroups; trackBy: trackByFloor" class="floor-group">
+      <div class="floor-heading">
+        <i class="bi bi-layers"></i>
+        <h2 class="floor-title">{{ group.floorName }}</h2>
+        <span class="f-12-r text-muted">{{ group.rooms.length }} {{ group.rooms.length === 1 ? 'room' : 'rooms' }}</span>
+      </div>
+
+      <div class="rooms-grid">
+        <article *ngFor="let room of group.rooms; trackBy: trackByRoom" class="room-card" [ngClass]="'room--' + room.state">
+          <header class="room-card__header">
+            <div>
+              <div class="room-number">Room {{ room.roomNumber }}</div>
+              <div class="room-meta">{{ room.roomTypeName }}</div>
+            </div>
+            <span class="room-status" [ngClass]="'room-status--' + room.state">{{ roomStateLabel(room.state) }}</span>
+          </header>
+
+          <div class="room-beds" *ngIf="room.beds.length; else noBeds">
+            <div *ngFor="let bed of room.beds; trackBy: trackByBed" class="bed-tile" [ngClass]="'bed--' + bed.state"
+              [matTooltip]="bedTooltip(bed)" tabindex="0" [attr.aria-label]="bedTooltip(bed)">
+              <mat-icon>bed</mat-icon>
+              <span class="bed-number">{{ bed.bedNumber }}</span>
+            </div>
+          </div>
+          <ng-template #noBeds>
+            <p class="f-13-r text-muted my-3">No beds set up for this room.</p>
+          </ng-template>
+
+          <footer class="room-card__footer">
+            <div class="occupancy">
+              <div class="occupancy-text">
+                <span>{{ room.occupied }}/{{ room.beds.length }} occupied<ng-container *ngIf="room.reserved"> · {{ room.reserved }} reserved</ng-container></span>
+                <span class="text-muted">{{ room.available }} free</span>
+              </div>
+              <div class="occupancy-bar" role="progressbar" [attr.aria-valuenow]="occupancyPercent(room)" aria-valuemin="0" aria-valuemax="100">
+                <div class="occupancy-fill" [style.width.%]="occupancyPercent(room)"></div>
+              </div>
+            </div>
+            <div class="room-rent" *ngIf="room.monthlyRent">₹{{ room.monthlyRent | number }}<span>/month</span></div>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <p *ngIf="floorGroups.length && hasActiveFilters" class="f-12-r text-muted text-center mt-2">
+      Showing {{ shownRoomCount }} of {{ rooms.length }} rooms
+    </p>
+  </ng-container>
+</div>

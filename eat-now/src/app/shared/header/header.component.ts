@@ -387,6 +387,15 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.router.navigate(['/core/user-profile']);
   }
 
+  /** Hostel owners manage their own plan from the profile menu. */
+  get canViewMySubscription(): boolean {
+    return this.loginService.hasAnyRole(['SUPER_ADMIN']);
+  }
+
+  goToMySubscription(): void {
+    this.router.navigate(['/core/finance/subscription-upgrade']);
+  }
+
   goToSettings(): void {
     this.router.navigate(['/settings']);
   }

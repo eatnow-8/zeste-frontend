@@ -155,7 +155,7 @@
 /* Outer panel card for each tab */
 
 .settings-panel {
-  border-radius: 16px;
+  border-radius: var(--oh-card-radius);
   margin-bottom: 24px;
 }
 
@@ -419,7 +419,7 @@
   align-items: center;
   padding: 16px 18px;
   background: var(--input-background);
-  border-radius: 12px;
+  border-radius: var(--oh-card-radius);
   border: 1px solid var(--card-border);
   gap: 12px;
 

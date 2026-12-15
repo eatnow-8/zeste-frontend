@@ -119,7 +119,11 @@
                             [class.selected-row]="row.selected" [class.clickable-row]="!isSelf"></tr>
                     </table>
 
-                    <div class="no-data-msg p-5 text-center" *ngIf="roles.length === 0 && !loading">
+                    <div *ngIf="rolesLoading && roles.length === 0" class="table-loader">
+                        <mat-spinner diameter="36"></mat-spinner>
+                        <span class="table-loader-text">Loading roles...</span>
+                    </div>
+                    <div class="no-data-msg p-5 text-center" *ngIf="roles.length === 0 && !loading && !rolesLoading">
                         <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
                         <p class="text-muted mb-0 f-14-r">No roles available.</p>
                     </div>

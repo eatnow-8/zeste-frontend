@@ -1,3 +1,4 @@
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { PageSizeSelectComponent } from '../../../shared/page-size-select/page-size-select.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -24,7 +25,7 @@ import { WebhookSecretDialogComponent, WebhookSecretDialogData } from './webhook
 @Component({
     selector: 'app-webhooks',
     standalone: true,
-    imports: [PageSizeSelectComponent, 
+    imports: [MatProgressSpinnerModule, PageSizeSelectComponent, 
         CommonModule, FormsModule, RouterModule, MatCardModule, MatDialogModule, MatSlideToggleModule,
         MatTableModule, MatTooltipModule
     ],

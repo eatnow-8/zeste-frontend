@@ -7,7 +7,7 @@
   margin-bottom: 24px;
   background: var(--card-background);
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: var(--oh-card-radius);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 
   ::ng-deep .mat-mdc-card-content {
@@ -249,7 +249,7 @@
 .mobile-card {
   background: var(--card-background);
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: var(--oh-card-radius);
   padding: 16px;
   margin-bottom: 16px;
   width: 100%;

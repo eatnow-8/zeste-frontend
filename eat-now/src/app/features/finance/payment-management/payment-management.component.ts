@@ -111,7 +111,7 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Finance', url: '/core/finance' },
-      { label: 'Payments', url: '/core/finance/payments' }
+      { label: 'Transactions', url: '/core/finance/payments' }
     ]);
   }
 

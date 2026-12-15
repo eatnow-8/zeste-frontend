@@ -1,3 +1,4 @@
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { toIsoDateString } from '../../../common-library/utils/date-input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -51,7 +52,7 @@ interface ListQuery {
 @Component({
   selector: 'app-platform-subscriptions',
   standalone: true,
-  imports: [PageSizeSelectComponent, CommonModule, FormsModule, MatCardModule, MatTableModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, IsoDatePipe],
+  imports: [MatProgressSpinnerModule, PageSizeSelectComponent, CommonModule, FormsModule, MatCardModule, MatTableModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, IsoDatePipe],
   templateUrl: './platform-subscriptions.component.html',
   styleUrls: ['./platform-subscriptions.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

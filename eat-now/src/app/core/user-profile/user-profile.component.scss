@@ -32,7 +32,7 @@
 
     .user-info-card {
         background: var(--card-background);
-        border-radius: 12px; // Updated to match staff onboarding cards
+        border-radius: var(--oh-card-radius); // Updated to match staff onboarding cards
         padding: 32px 24px;
         margin-bottom: 30px !important; // Explicit margin for clear separation
         display: flex;
@@ -139,7 +139,7 @@
 
     .navigation-card {
         background: var(--card-background);
-        border-radius: 12px; // Updated to match staff onboarding cards
+        border-radius: var(--oh-card-radius); // Updated to match staff onboarding cards
         padding: 16px; // Increased padding
         border: 1px solid var(--card-border);
         display: flex;
@@ -183,7 +183,7 @@
 
     .content-area {
         background: var(--card-background);
-        border-radius: 12px; // Updated to match staff onboarding cards
+        border-radius: var(--oh-card-radius); // Updated to match staff onboarding cards
         padding: 40px; // More internal padding for premium feel
         border: 1px solid var(--card-border);
         box-shadow: var(--shadow-md);
@@ -301,7 +301,7 @@
             /* Security / 2FA */
             .two-fa-card {
                 background: var(--input-background);
-                border-radius: 12px;
+                border-radius: var(--oh-card-radius);
                 padding: 16px 24px; // Slightly more horizontal padding
                 display: flex;
                 align-items: center;
@@ -451,12 +451,12 @@
 
         .user-info-card {
             padding: 20px 16px;
-            border-radius: 12px;
+            border-radius: var(--oh-card-radius);
             margin-bottom: 12px !important;
         }
 
         .navigation-card {
-            border-radius: 12px;
+            border-radius: var(--oh-card-radius);
             display: flex;
             flex-direction: row;
             overflow-x: auto;
@@ -486,7 +486,7 @@
         }
 
         .content-area {
-            border-radius: 12px;
+            border-radius: var(--oh-card-radius);
             padding: 16px;
             margin-left: 0 !important;
 

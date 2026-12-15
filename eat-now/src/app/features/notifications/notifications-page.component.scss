@@ -108,7 +108,7 @@
   align-items: flex-start;
   gap: 14px;
   padding: 14px 16px;
-  border-radius: 10px;
+  border-radius: var(--oh-card-radius);
   background: var(--card-bg, #fff);
   border: 1px solid var(--border-color, #e8e8e8);
   cursor: pointer;

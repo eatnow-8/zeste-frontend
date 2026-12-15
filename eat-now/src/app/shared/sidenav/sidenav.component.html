@@ -43,10 +43,10 @@
 
       <!-- Dashboard (Standalone) -->
       <div *ngIf="!hasRole('VENDOR') && dashboardMatchesSearch" class="menu-item dashboard-item" [class.active]="selectedMenu === 'dashboard'"
-        (click)="navigateTo('/core/dashboard')" role="button" tabindex="0"
-        (keydown.enter)="navigateTo('/core/dashboard')">
-        <i class="bi bi-columns-gap"></i>
-        <span *ngIf="!isCollapsed || isMobile">{{ 'NAV.DASHBOARD' | translate }}</span>
+        (click)="navigateTo(homeRoute)" role="button" tabindex="0"
+        (keydown.enter)="navigateTo(homeRoute)">
+        <i class="bi" [ngClass]="hasRole('TENANT') ? 'bi-house' : 'bi-columns-gap'"></i>
+        <span *ngIf="!isCollapsed || isMobile">{{ homeLabel | translate }}</span>
       </div>
 
       <!-- Sections -->

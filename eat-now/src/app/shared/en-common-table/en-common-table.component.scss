@@ -43,7 +43,7 @@ img {
 }
 
 .breadcrum-card {
-    border-radius: 6px;
+    border-radius: var(--oh-card-radius);
     width: 100%;
     min-height: 140px;
 }

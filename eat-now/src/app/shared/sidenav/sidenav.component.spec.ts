@@ -264,4 +264,60 @@ describe('SidenavComponent', () => {
     routerEvents$.next(new NavigationEnd(1, '/core/dashboard', '/core/dashboard'));
     expect(component.selectedMenu).toBe('dashboard');
   });
+
+  describe('role-based menus', () => {
+    const routesFor = (roles: string[], hasAllPermissions: boolean): string[] => {
+      loginServiceSpy.getUserRoles.and.returnValue(roles);
+      loginServiceSpy.hasPermission.and.returnValue(hasAllPermissions);
+      (component as any).calculateVisibleMenu(true);
+      return component.visibleSections.flatMap(s => s.items.map(i => i.route));
+    };
+
+    it('CEO sees the platform menu only, even though every permission check passes', () => {
+      const routes = routesFor(['CEO'], true);
+      expect(routes).toContain('/core/outlet-getAll');
+      expect(routes).toContain('/core/finance/platform-subscriptions');
+      expect(routes).toContain('/features/config/system-config');
+      expect(routes).toContain('/uam/users');
+      expect(routes).not.toContain('/core/staff-onboarding-getAll');
+      expect(routes).not.toContain('/core/rooms');
+      expect(routes).not.toContain('/core/tenant/management');
+      expect(routes).not.toContain('/core/inventory/items');
+      expect(routes).not.toContain('/core/menu-list');
+      expect(routes).not.toContain('/core/finance/subscription-upgrade');
+      expect(routes).not.toContain('/core/tenant/pay-rent');
+    });
+
+    it('Owner (SUPER_ADMIN) sees hostel pages and billing history, not platform pages', () => {
+      const routes = routesFor(['SUPER_ADMIN'], true);
+      expect(routes).toContain('/core/tenant/management');
+      expect(routes).toContain('/core/inventory/items');
+      // My Subscription lives in the header profile menu, not the sidenav.
+      expect(routes).not.toContain('/core/finance/subscription-upgrade');
+      expect(routes).toContain('/core/finance/subscription-billing-history');
+      expect(routes).toContain('/core/rooms');
+      expect(routes).not.toContain('/core/outlet-getAll');
+      expect(routes).not.toContain('/core/finance/platform-subscriptions');
+      expect(routes).not.toContain('/features/config/system-config');
+      expect(routes).not.toContain('/communication/templates');
+      expect(routes).not.toContain('/core/tenant/pay-rent');
+    });
+
+    it('Tenant sees only the resident pages, whatever permissions they hold', () => {
+      const routes = routesFor(['TENANT'], true);
+      expect(routes.sort()).toEqual([
+        '/core/tenant/announcements',
+        '/core/tenant/complaints',
+        '/core/tenant/menu',
+        '/core/tenant/pay-rent'
+      ]);
+      expect(component.homeRoute).toBe('/core/tenant/home');
+    });
+
+    it('custom roles still get pages through their permissions', () => {
+      const routes = routesFor(['HOSTEL_WARDEN'], true);
+      expect(routes).toContain('/core/tenant/management');
+      expect(component.homeRoute).toBe('/core/dashboard');
+    });
+  });
 });

@@ -97,7 +97,7 @@
     .btn-back {
         padding: 0.8rem 2rem;
         font-weight: 600;
-        border-radius: 12px;
+        border-radius: var(--oh-control-radius);
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
         mat-icon {

@@ -55,7 +55,14 @@
     </div>
 
     <!-- Weekly Planner Grid -->
-    <div class="planner-grid-wrapper mat-elevation-z1">
+    <div class="planner-grid-wrapper mat-elevation-z1 position-relative">
+      <!-- Loading / saving: dim the planner with a centred spinner (the grid keeps its header) -->
+      <div *ngIf="isLoading" class="table-refresh-overlay">
+        <div class="table-loader">
+          <mat-spinner diameter="36"></mat-spinner>
+          <span class="table-loader-text">Loading menu...</span>
+        </div>
+      </div>
       <div class="planner-grid-table-container">
         <table class="planner-grid-table w-100">
           <thead>

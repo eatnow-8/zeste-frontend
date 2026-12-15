@@ -46,6 +46,17 @@ interface MenuSection {
   items: MenuItem[];
 }
 
+/**
+ * Roles whose menu is decided by each item's `roles` list alone.
+ * - CEO: platform admin. `hasPermission` always passes for CEO, so using permissions would
+ *   show every hostel page (tenants, inventory, menu...) instead of the platform menu.
+ * - SUPER_ADMIN: hostel owner. Gets the owner pages listed below.
+ * - TENANT: resident. Self-service permissions (complaints, food, billing) must not open the
+ *   staff pages that share those permission modules.
+ * Other users (managers, staff, custom roles made by the owner) also match on `permissions`.
+ */
+const ROLE_ONLY_MENU_ROLES = ['CEO', 'SUPER_ADMIN', 'TENANT'];
+
 @Component({
   selector: 'app-sidenav',
   templateUrl: './sidenav.component.html',
@@ -72,8 +83,9 @@ export class SidenavComponent implements OnInit, OnDestroy {
       items: [
         { title: 'NAV.CLIENTS', route: '/core/outlet-getAll', icon: 'buildings', roles: ['ADMIN', 'CEO'] },
         { title: 'NAV.BRANCHES', route: '/core/branches-management', icon: 'diagram-3', roles: ['SUPER_ADMIN'], permissions: ['BRANCHES'], requiresBranches: true },
-        { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll', icon: 'people', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['STAFF'] },
+        { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll', icon: 'people', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['STAFF'] },
         { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'person-vcard', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
+        { title: 'NAV.ROOMS', route: '/core/rooms', icon: 'door-open', roles: ['SUPER_ADMIN'], permissions: ['PROPERTY'] },
         { title: 'NAV.ANNOUNCEMENTS', route: '/core/operations/announcements', icon: 'megaphone', iconFlipX: true, roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['ANNOUNCEMENTS'] },
         { title: 'NAV.COMPLAINTS', route: '/core/operations/complaints', icon: 'chat-left', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['COMPLAINTS'] },
         { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'egg', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['FOOD'] },
@@ -88,8 +100,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.SUBSCRIPTION', route: '/core/finance/subscription-packages', icon: 'box', roles: ['CEO'] },
         { title: 'NAV.PLATFORM_SUBSCRIPTIONS', route: '/core/finance/platform-subscriptions', icon: 'building-check', roles: ['CEO'], permissions: ['SUBSCRIPTION:MANAGE'] },
         // Same permission lists as the routes in finance-routing.module.ts (v2 guide: menu must match the guard).
-        { title: 'NAV.MY_SUBSCRIPTION', route: '/core/finance/subscription-upgrade', icon: 'stars', permissions: ['SUBSCRIPTION:VIEW', 'SUBSCRIPTION:PAY'], hideForRoles: ['CEO', 'ADMIN'] },
-        { title: 'NAV.BILLING_HISTORY', route: '/core/finance/subscription-billing-history', icon: 'receipt', permissions: ['SUBSCRIPTION:VIEW', 'SUBSCRIPTION:PAY'], hideForRoles: ['CEO', 'ADMIN'] },
+        { title: 'NAV.BILLING_HISTORY', route: '/core/finance/subscription-billing-history', icon: 'receipt', roles: ['SUPER_ADMIN'], permissions: ['SUBSCRIPTION:VIEW', 'SUBSCRIPTION:PAY'], hideForRoles: ['CEO', 'ADMIN'] },
         { title: 'NAV.FEE_LEDGER', route: '/core/finance/fee-ledger', icon: 'file-earmark-text', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'], permissions: ['BILLING'] }
       ]
     },
@@ -254,15 +265,17 @@ export class SidenavComponent implements OnInit, OnDestroy {
       ? hasBranchesOverride 
       : (storedVal !== null ? storedVal === 'true' : this.preferenceService.isParentAccount());
 
+    const roleOnly = userRoles.some(role => ROLE_ONLY_MENU_ROLES.includes(role));
+
     this.visibleSections = this.menuSections.map(section => {
       const filteredItems = section.items.map(item => ({ ...item })).filter(item => {
         const restricted = !!item.roles || !!item.permissions;
         const hasRoleAccess = !restricted
           || (item.roles || []).some(role => userRoles.includes(role))
-          || (item.permissions || []).some(p => {
+          || (!roleOnly && (item.permissions || []).some(p => {
             const [module, action] = p.split(':');
             return this.loginService.hasPermission(module, action);
-          });
+          }));
         const hasBranchAccess = !item.requiresBranches || hasBranches;
         const hidden = (item.hideForRoles || []).some(role => userRoles.includes(role));
         return hasRoleAccess && hasBranchAccess && !hidden;
@@ -279,9 +292,18 @@ export class SidenavComponent implements OnInit, OnDestroy {
 
   // ===== Menu search =====
 
+  /** Residents land on their own home page; everyone else on the dashboard. */
+  get homeRoute(): string {
+    return this.hasRole('TENANT') ? '/core/tenant/home' : '/core/dashboard';
+  }
+
+  get homeLabel(): string {
+    return this.hasRole('TENANT') ? 'NAV.HOME' : 'NAV.DASHBOARD';
+  }
+
   /** Shows the dashboard link while searching only if it matches. */
   get dashboardMatchesSearch(): boolean {
-    return !this.searchTerm || this.matches(this.translate.instant('NAV.DASHBOARD'));
+    return !this.searchTerm || this.matches(this.translate.instant(this.homeLabel));
   }
 
   get hasSearchResults(): boolean {
@@ -313,7 +335,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       return;
     }
     if (!this.hasRole('VENDOR') && this.dashboardMatchesSearch) {
-      this.navigateTo('/core/dashboard');
+      this.navigateTo(this.homeRoute);
     } else {
       const first = this.displaySections[0]?.items[0];
       const route = first?.children?.length ? first.children[0].route : first?.route;
@@ -493,6 +515,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
   private isDashboardUrl(url: string): boolean {
     return (
       url.includes('/core/dashboard') ||
+      url.includes('/core/tenant/home') ||
       url === '/core' ||
       url === '/' ||
       url === '/dashboard'

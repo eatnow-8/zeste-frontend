@@ -4,7 +4,7 @@
   gap: 8px;
   padding: 10px 14px;
   margin-bottom: 16px;
-  border-radius: 8px;
+  border-radius: var(--oh-card-radius);
   background: var(--status-info-bg, #eff6ff);
   color: var(--text-color);
 
@@ -47,7 +47,7 @@
 .mobile-card {
   background: var(--card-background);
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: var(--oh-card-radius);
   padding: 16px;
   margin-bottom: 16px;
   width: 100%;

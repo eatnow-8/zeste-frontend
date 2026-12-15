@@ -36,10 +36,10 @@
 
     <div class="toolbar-divider d-none d-md-block"></div>
 
-    <!-- Loading -->
-    <div *ngIf="isLoading" class="text-center py-4">
-      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-      <span class="ms-2 f-14-r text-muted">Loading...</span>
+    <!-- Card view (≤1024px): loader while the list loads -->
+    <div *ngIf="isLoading" class="table-loader mobile-loader">
+      <mat-spinner diameter="36"></mat-spinner>
+      <span class="table-loader-text">Loading webhooks...</span>
     </div>
 
     <!-- Error (includes the paid-module case: 403 PLAN_UPGRADE_REQUIRED is announced globally) -->
@@ -63,10 +63,15 @@
       <button type="button" class="btn btn-primary btn-sm px-4" (click)="onAddNew()">Add Webhook</button>
     </div>
 
-    <ng-container *ngIf="!isLoading && !loadError && webhooks.length > 0">
+    <!-- Table: shown with its header while the first page loads -->
+    <ng-container *ngIf="!loadError && (webhooks.length > 0 || isLoading)">
       <!-- Desktop Table View -->
       <div class="desktop-view">
-        <div class="table-container mat-elevation-z0">
+        <div class="table-container mat-elevation-z0 position-relative">
+          <!-- Refresh with rows already shown: dim the rows, keep them in place -->
+          <div *ngIf="isLoading && webhooks.length > 0" class="table-refresh-overlay">
+            <mat-spinner diameter="36"></mat-spinner>
+          </div>
           <table mat-table [dataSource]="webhooks" [trackBy]="trackById" class="mat-mdc-table" aria-label="Webhooks">
 
             <ng-container matColumnDef="name">
@@ -141,6 +146,16 @@
 
             <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
             <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
+
+            <!-- First load: spinner in the table body, under the header row -->
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell text-center py-5" [attr.colspan]="displayedColumns.length">
+                <div class="table-loader">
+                  <mat-spinner diameter="36"></mat-spinner>
+                  <span class="table-loader-text">Loading webhooks...</span>
+                </div>
+              </td>
+            </tr>
           </table>
         </div>
       </div>
