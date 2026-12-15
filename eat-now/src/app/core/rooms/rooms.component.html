@@ -9,7 +9,7 @@
         <div class="heading-content m-0">
           <h1 class="heading-title f-18-m text-dark m-0 fw-bold">Rooms</h1>
           <p class="heading-subtitle f-12-r text-muted m-0 mt-1">
-            {{ rooms.length }} rooms · {{ totalBeds }} beds · {{ bedCounts.available }} available · {{ bedCounts.occupied }} occupied
+            {{ rooms.length }} {{ rooms.length === 1 ? 'room' : 'rooms' }} · {{ totalBeds }} {{ totalBeds === 1 ? 'bed' : 'beds' }} · {{ bedCounts.available }} available · {{ bedCounts.occupied }} occupied
           </p>
         </div>
       </div>
@@ -78,23 +78,25 @@
     </button>
   </div>
 
-  <div class="room-state-tabs mb-3" role="tablist" aria-label="Room availability">
-    <button *ngFor="let f of roomFilters" type="button" role="tab" class="state-tab"
-      [class.active]="selectedRoomState === f.key" [attr.aria-selected]="selectedRoomState === f.key"
-      [ngClass]="'state-tab--' + f.key" (click)="setRoomState(f.key)">
-      <span class="state-dot" *ngIf="f.key !== 'all'"></span>
-      {{ f.label }}
-      <span class="state-count">{{ roomStateCount(f.key) }}</span>
-    </button>
-  </div>
+  <!-- Room-state tabs (left) and bed colour key (right) on one row -->
+  <div class="rooms-subbar mb-3">
+    <div class="room-state-tabs" role="tablist" aria-label="Room availability">
+      <button *ngFor="let f of roomFilters" type="button" role="tab" class="state-tab"
+        [class.active]="selectedRoomState === f.key" [attr.aria-selected]="selectedRoomState === f.key"
+        [ngClass]="'state-tab--' + f.key" (click)="setRoomState(f.key)">
+        <span class="state-dot" *ngIf="f.key !== 'all'"></span>
+        {{ f.label }}
+        <span class="state-count">{{ roomStateCount(f.key) }}</span>
+      </button>
+    </div>
 
-  <!-- Legend -->
-  <div class="bed-legend mb-3">
-    <span class="legend-title">Beds:</span>
-    <span *ngFor="let s of bedStates" class="legend-item" [ngClass]="'bed--' + s.key">
-      <mat-icon class="legend-icon">bed</mat-icon>
-      <span class="legend-label">{{ s.label }}</span>
-    </span>
+    <div class="bed-legend" aria-label="Bed colours">
+      <span class="legend-title">Beds</span>
+      <span *ngFor="let s of bedStates" class="legend-item" [ngClass]="'bed--' + s.key">
+        <mat-icon class="legend-icon">bed</mat-icon>
+        <span class="legend-label">{{ s.label }}</span>
+      </span>
+    </div>
   </div>
 
   <!-- Loading -->
@@ -130,7 +132,8 @@
       <div class="floor-heading">
         <i class="bi bi-layers"></i>
         <h2 class="floor-title">{{ group.floorName }}</h2>
-        <span class="f-12-r text-muted">{{ group.rooms.length }} {{ group.rooms.length === 1 ? 'room' : 'rooms' }}</span>
+        <span class="floor-count">{{ group.rooms.length }} {{ group.rooms.length === 1 ? 'room' : 'rooms' }}</span>
+        <span class="floor-rule" aria-hidden="true"></span>
       </div>
 
       <div class="rooms-grid">
@@ -138,7 +141,7 @@
           <header class="room-card__header">
             <div>
               <div class="room-number">Room {{ room.roomNumber }}</div>
-              <div class="room-meta">{{ room.roomTypeName }}</div>
+              <div class="room-meta">{{ room.roomTypeName }} · {{ room.beds.length }} {{ room.beds.length === 1 ? 'bed' : 'beds' }}</div>
             </div>
             <span class="room-status" [ngClass]="'room-status--' + room.state">{{ roomStateLabel(room.state) }}</span>
           </header>
@@ -154,17 +157,21 @@
             <p class="f-13-r text-muted my-3">No beds set up for this room.</p>
           </ng-template>
 
+          <div class="room-amenities" *ngIf="room.amenities.length">
+            <span *ngFor="let a of room.amenities" class="amenity-tag">{{ a }}</span>
+          </div>
+
           <footer class="room-card__footer">
-            <div class="occupancy">
-              <div class="occupancy-text">
-                <span>{{ room.occupied }}/{{ room.beds.length }} occupied<ng-container *ngIf="room.reserved"> · {{ room.reserved }} reserved</ng-container></span>
-                <span class="text-muted">{{ room.available }} free</span>
-              </div>
-              <div class="occupancy-bar" role="progressbar" [attr.aria-valuenow]="occupancyPercent(room)" aria-valuemin="0" aria-valuemax="100">
-                <div class="occupancy-fill" [style.width.%]="occupancyPercent(room)"></div>
-              </div>
+            <div class="occupancy-row">
+              <span class="occupancy-text">
+                <strong>{{ room.occupied }}/{{ room.beds.length }}</strong> occupied<ng-container *ngIf="room.reserved"> · {{ room.reserved }} reserved</ng-container>
+                <span class="text-muted"> · {{ room.available }} free</span>
+              </span>
+              <span class="room-rent" *ngIf="room.monthlyRent">₹{{ room.monthlyRent | number }}<span>/month</span></span>
             </div>
-            <div class="room-rent" *ngIf="room.monthlyRent">₹{{ room.monthlyRent | number }}<span>/month</span></div>
+            <div class="occupancy-bar" role="progressbar" [attr.aria-valuenow]="occupancyPercent(room)" aria-valuemin="0" aria-valuemax="100">
+              <div class="occupancy-fill" [style.width.%]="occupancyPercent(room)"></div>
+            </div>
           </footer>
         </article>
       </div>

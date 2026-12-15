@@ -1898,3 +1898,86 @@
         border-radius: 4px !important;
     }
 }
+/* ── Room amenities picker ─────────────────────────────────────────
+   Selected: solid brand pill with a check. Unselected: neutral outline with a plus.
+   In edit mode the chips are read-only (the backend ignores amenity changes on update). */
+.amenity-chips ::ng-deep {
+  .mdc-evolution-chip-set__chips {
+    gap: 8px;
+    margin-left: 0;
+  }
+
+  .mat-mdc-chip-option.mat-mdc-chip {
+    margin: 0;
+    height: 34px;
+    padding: 0 !important;
+    border-radius: var(--oh-radius-full);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+    // Material's own checkmark, graphic slot and grey focus/hover overlay are replaced by our icon.
+    .mat-mdc-chip-graphic,
+    .mdc-evolution-chip__graphic,
+    .mat-mdc-chip-checkmark,
+    .mat-mdc-chip-focus-overlay {
+      display: none !important;
+    }
+
+    .mdc-evolution-chip__action--primary {
+      padding-left: 12px !important;
+      padding-right: 14px !important;
+    }
+
+    .mdc-evolution-chip__text-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .amenity-chip-icon {
+      font-size: 14px;
+      line-height: 1;
+    }
+  }
+
+  .mat-mdc-chip-option.mat-mdc-chip:not(.mat-mdc-chip-selected) {
+    background-color: var(--card-background) !important;
+    border: 1px solid var(--card-border) !important;
+    --mdc-chip-label-text-color: var(--text-secondary) !important;
+
+    .amenity-chip-icon { color: var(--text-muted); }
+
+    &:not(.mdc-evolution-chip--disabled):hover {
+      border-color: var(--brand-primary) !important;
+      --mdc-chip-label-text-color: var(--brand-primary) !important;
+
+      .amenity-chip-icon { color: var(--brand-primary); }
+    }
+  }
+
+  .mat-mdc-chip-option.mat-mdc-chip.mat-mdc-chip-selected {
+    background-color: var(--brand-primary) !important;
+    border: 1px solid var(--brand-primary) !important;
+    --mdc-chip-selected-container-color: var(--brand-primary) !important;
+    --mdc-chip-label-text-color: var(--on-brand) !important;
+    --mdc-chip-selected-label-text-color: var(--on-brand) !important;
+    --mdc-chip-disabled-label-text-color: var(--on-brand) !important;
+
+    .amenity-chip-icon { color: var(--on-brand); }
+
+    &:not(.mdc-evolution-chip--disabled):hover {
+      background-color: color-mix(in srgb, var(--brand-primary), black 8%) !important;
+    }
+  }
+
+  // Read-only (edit mode): keep the selected/unselected look, just quieter.
+  .mat-mdc-chip-option.mdc-evolution-chip--disabled {
+    opacity: 1;
+    cursor: not-allowed;
+
+    .mdc-evolution-chip__action { cursor: not-allowed; }
+
+    &:not(.mat-mdc-chip-selected) { opacity: 0.55; }
+  }
+}

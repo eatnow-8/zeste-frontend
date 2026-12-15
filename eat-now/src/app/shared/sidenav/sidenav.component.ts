@@ -542,9 +542,11 @@ export class SidenavComponent implements OnInit, OnDestroy {
           queryParams[p.substring(0, eqIdx)] = p.substring(eqIdx + 1);
         }
       });
-      this.router.navigate([path], { queryParams });
+      this.router.navigate([path], { queryParams, onSameUrlNavigation: 'reload' });
     } else {
-      this.router.navigate([route]);
+      // 'reload' still emits NavigationEnd when the page is already open, so a screen
+      // can refresh its data when its menu item is clicked again (e.g. Rooms).
+      this.router.navigate([route], { onSameUrlNavigation: 'reload' });
     }
     this.selectedMenu = route;
     if (this.isMobile) {

@@ -108,6 +108,15 @@ $room-states: (
   }
 }
 
+// ===== Tabs + legend row =====
+.rooms-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
 // ===== Legend =====
 .bed-legend {
   display: flex;
@@ -118,7 +127,10 @@ $room-states: (
 
   .legend-title {
     font-size: 12px;
+    font-weight: 600;
     color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
 
   .legend-item {
@@ -181,11 +193,28 @@ $room-states: (
     line-height: 1.4;
     color: var(--text-color);
   }
+
+  .floor-count {
+    padding: 1px 8px;
+    border-radius: var(--oh-radius-full);
+    background: var(--slate-100);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 18px;
+  }
+
+  // Thin line that runs to the right edge, separating one floor from the next.
+  .floor-rule {
+    flex: 1;
+    height: 1px;
+    background: var(--card-border);
+  }
 }
 
 .rooms-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 16px;
 }
 
@@ -197,7 +226,8 @@ $room-states: (
   border: 1px solid var(--card-border);
   border-top: 3px solid var(--card-border);
   border-radius: var(--oh-card-radius);
-  padding: 14px 16px;
+  padding: 16px;
+  gap: 14px;
   transition: box-shadow 0.15s ease;
 
   &:hover {
@@ -230,10 +260,10 @@ $room-states: (
 
 .room-status {
   flex-shrink: 0;
-  padding: 2px 8px;
+  padding: 3px 10px;
   font-size: 11px;
   font-weight: 600;
-  border-radius: var(--oh-control-radius);
+  border-radius: var(--oh-radius-full);
   white-space: nowrap;
 
   @each $name, $c in $room-states {
@@ -246,9 +276,8 @@ $room-states: (
 
 .room-beds {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  grid-template-columns: repeat(auto-fill, 56px);
   gap: 8px;
-  margin: 14px 0;
 }
 
 .bed-tile {
@@ -292,26 +321,46 @@ $room-states: (
   }
 }
 
-.room-card__footer {
+// Amenity names from the rooms API, between the beds and the footer.
+.room-amenities {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.amenity-tag {
+  padding: 2px 10px;
+  border-radius: var(--oh-radius-full);
+  background: var(--slate-100);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.room-card__footer {
   margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid var(--card-border);
 
-  .occupancy {
-    flex: 1;
-    min-width: 0;
+  // Occupancy text on the left, rent on the right, bar full width below.
+  .occupancy-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
   }
 
   .occupancy-text {
-    display: flex;
-    justify-content: space-between;
+    min-width: 0;
     font-size: 12px;
     color: var(--text-secondary);
-    margin-bottom: 6px;
+
+    strong {
+      font-weight: 600;
+      color: var(--text-color);
+    }
   }
 
   .occupancy-bar {
@@ -329,6 +378,7 @@ $room-states: (
   }
 
   .room-rent {
+    flex-shrink: 0;
     font-size: 14px;
     font-weight: 700;
     color: var(--text-color);

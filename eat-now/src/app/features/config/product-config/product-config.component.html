@@ -989,13 +989,15 @@
 
                                 <p class="f-14-m mb-2 text-dark">Amenities</p>
                                 <div class="mb-4">
-                                    <mat-chip-listbox multiple aria-label="Amenities">
+                                    <mat-chip-listbox multiple aria-label="Amenities" class="amenity-chips">
                                         <mat-chip-option *ngFor="let a of amenityOptions" [disabled]="isEditMode"
-                                            [selected]="quickAddForm.get('amenities')?.value?.includes(a.id)"
+                                            [selected]="isAmenitySelected(a.id)" disableRipple
                                             (selectionChange)="onAmenityToggle(a.id, $event.source.selected)">
+                                            <i class="bi amenity-chip-icon" [ngClass]="isAmenitySelected(a.id) ? 'bi-check2' : 'bi-plus'"></i>
                                             {{a.amenityName}}
                                         </mat-chip-option>
                                     </mat-chip-listbox>
+                                    <p *ngIf="isEditMode" class="f-12-r text-muted mt-2 mb-0">Amenities can't be changed after a room is created.</p>
                                 </div>
 
                                 <p class="f-14-m mb-2 text-dark">Description</p>

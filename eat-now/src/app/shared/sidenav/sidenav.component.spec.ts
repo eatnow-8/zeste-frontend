@@ -101,7 +101,7 @@ describe('SidenavComponent', () => {
 
   it('should navigate to the given route on navigateTo()', () => {
     component.navigateTo('/core/finance/payments');
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/finance/payments']);
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/finance/payments'], { onSameUrlNavigation: 'reload' });
     expect(component.selectedMenu).toBe('/core/finance/payments');
   });
 

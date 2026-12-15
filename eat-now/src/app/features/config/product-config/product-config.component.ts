@@ -826,6 +826,10 @@ export class ProductConfigComponent implements OnInit {
         return Object.keys(keys).length ? keys : undefined;
     }
 
+    isAmenitySelected(amenityId: string): boolean {
+        return (this.quickAddForm.get('amenities')?.value || []).includes(amenityId);
+    }
+
     onAmenityToggle(amenityId: string, selected: boolean): void {
         const cur = this.quickAddForm.get('amenities')?.value || [];
         this.quickAddForm.patchValue({ amenities: selected ? [...cur, amenityId] : cur.filter((a: string) => a !== amenityId) });

@@ -7,9 +7,9 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { EMPTY, Observable, Subject, forkJoin, of } from 'rxjs';
-import { catchError, expand, map, reduce, takeUntil } from 'rxjs/operators';
+import { catchError, expand, filter, map, reduce, takeUntil } from 'rxjs/operators';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -40,6 +40,7 @@ export interface RoomCard {
   floorName: string;
   roomTypeName: string;
   monthlyRent?: number;
+  amenities: string[];
   beds: RoomBed[];
   occupied: number;
   reserved: number;
@@ -123,6 +124,17 @@ export class RoomsComponent implements OnInit, OnDestroy {
       { label: 'Rooms', url: '/core/rooms' }
     ]);
     this.load();
+
+    // Clicking "Rooms" in the sidenav while already here re-fetches the rooms list.
+    this.router.events
+      .pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        filter(e => e.urlAfterRedirects.split('?')[0] === '/core/rooms'),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        if (!this.loading) this.load();
+      });
   }
 
   ngOnDestroy(): void {
@@ -276,7 +288,13 @@ export class RoomsComponent implements OnInit, OnDestroy {
 
     return rooms.map(room => {
       const roomBeds = (bedsByRoom.get(room.id ?? '') ?? bedsByRoom.get(`#${room.roomNumber}`) ?? [])
-        .map(b => ({ id: b.id, bedNumber: b.bedNumber, state: this.toBedState(b.status), monthlyRent: b.monthlyRent }))
+        // bedNumber arrives as a number from the beds API; beds carry no rent, so use the room's.
+        .map(b => ({
+          id: b.id,
+          bedNumber: String(b.bedNumber ?? ''),
+          state: this.toBedState(b.status),
+          monthlyRent: b.monthlyRent ?? room.monthlyRent
+        }))
         .sort((a, b) => a.bedNumber.localeCompare(b.bedNumber, undefined, { numeric: true }));
 
       // Rooms whose bed records have not been created yet still show their bed count.
@@ -289,10 +307,11 @@ export class RoomsComponent implements OnInit, OnDestroy {
       const available = roomBeds.filter(b => b.state === 'available').length;
       return {
         id: room.id,
-        roomNumber: room.roomNumber,
-        floorName: room.floorName || 'No floor',
-        roomTypeName: room.roomTypeName || `${room.beds || roomBeds.length} sharing`,
+        roomNumber: String(room.roomNumber ?? ''),
+        floorName: room.floorName?.trim() || 'No floor',
+        roomTypeName: room.roomTypeName?.trim() || `${room.beds || roomBeds.length} sharing`,
         monthlyRent: room.monthlyRent,
+        amenities: (room.amenityNames || []).map(a => a?.trim()).filter((a): a is string => !!a),
         beds: roomBeds,
         occupied,
         reserved,
