@@ -206,7 +206,7 @@
         font-weight: 600;
         color: var(--brand-primary);
         border-color: var(--brand-primary);
-        border-radius: 6px;
+        border-radius: 4px;
         padding: 4px 12px;
         width: 100%;
         transition: background 0.2s ease;
@@ -270,7 +270,7 @@
 ::ng-deep .heading-card .heading-actions .add-template-btn {
     height: 38px !important;
     padding: 0 18px !important;
-    border-radius: 6px !important;
+    border-radius: 4px !important;
     box-sizing: border-box;
     display: inline-flex !important;
     align-items: center !important;

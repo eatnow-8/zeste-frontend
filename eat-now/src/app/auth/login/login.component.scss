@@ -344,7 +344,7 @@
   background: var(--oh-primary);
   color: var(--pure-white);
   border: none;
-  border-radius: var(--oh-radius-lg);
+  border-radius: 4px;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -400,7 +400,7 @@
   background: var(--card-background);
   color: var(--text-secondary);
   border: 1.5px solid var(--input-border);
-  border-radius: var(--oh-radius-lg);
+  border-radius: 4px;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -506,6 +506,6 @@
   .btn-primary-full,
   .btn-otp-outline {
     height: 50px;
-    border-radius: var(--oh-radius-xl);
+    border-radius: 4px;
   }
 }

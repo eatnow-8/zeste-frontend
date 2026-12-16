@@ -8,6 +8,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { EMPTY, Observable, Subject, forkJoin, of } from 'rxjs';
 import { catchError, expand, filter, map, reduce, takeUntil } from 'rxjs/operators';
 import { MatCardModule } from '@angular/material/card';
@@ -19,6 +21,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Bed, Room } from '../../common-library/model';
 import { RoomService } from '../../shared/services/room.service';
 import { BedsService } from '../../shared/services/beds.service';
+import { TenantService } from '../../shared/services/tenant.service';
+import { LoginService } from '../../auth/login.service';
+import { TenantManagementModalComponent } from '../../features/tenant/tenant-management-modal/tenant-management-modal.component';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 
 /** Bed availability, normalised from the backend status. */
@@ -36,6 +41,7 @@ export interface RoomBed {
 
 export interface RoomCard {
   id?: string;
+  roomTypeId?: string;
   roomNumber: string;
   floorName: string;
   roomTypeName: string;
@@ -115,8 +121,45 @@ export class RoomsComponent implements OnInit, OnDestroy {
     private bedsService: BedsService,
     private breadcrumbService: BreadcrumbService,
     private router: Router,
+    private dialog: MatDialog,
+    private snackBar: MatSnackBar,
+    private tenantService: TenantService,
+    private loginService: LoginService,
     private cdr: ChangeDetectorRef
   ) {}
+
+  /** Only an empty bed can take a new resident, and only users who may create tenants. */
+  canOnboard(bed: RoomBed): boolean {
+    return bed.state === 'available' && this.loginService.hasPermission('RESIDENTS', 'CREATE');
+  }
+
+  /** Opens the tenant onboarding panel with this room and bed already chosen. */
+  onboardToBed(room: RoomCard, bed: RoomBed): void {
+    if (!this.canOnboard(bed)) return;
+    const ref = this.dialog.open(TenantManagementModalComponent, {
+      width: '720px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container',
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      autoFocus: false,
+      data: { tenant: { roomTypeId: room.roomTypeId, roomId: room.id, roomNumber: room.roomNumber, bedId: bed.id, bedNumber: bed.bedNumber } }
+    });
+    ref.afterClosed().pipe(takeUntil(this.destroy$)).subscribe(result => {
+      if (!result) return;
+      this.tenantService.createTenant(result).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (res: any) => {
+          if (res.success) {
+            this.snackBar.open('Tenant onboarded successfully', 'Close', { duration: 3000 });
+            this.load();
+          }
+        },
+        error: () => this.snackBar.open('Failed to onboard tenant', 'Close', { duration: 3000 })
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
@@ -307,6 +350,7 @@ export class RoomsComponent implements OnInit, OnDestroy {
       const available = roomBeds.filter(b => b.state === 'available').length;
       return {
         id: room.id,
+        roomTypeId: room.roomTypeId,
         roomNumber: String(room.roomNumber ?? ''),
         floorName: room.floorName?.trim() || 'No floor',
         roomTypeName: room.roomTypeName?.trim() || `${room.beds || roomBeds.length} sharing`,

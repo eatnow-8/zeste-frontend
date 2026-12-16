@@ -71,14 +71,14 @@
 ::ng-deep .search-btn {
     height: 44px !important;
     padding: 0 16px !important;
-    border-radius: 6px !important;
+    border-radius: 4px !important;
     box-sizing: border-box;
 }
 
 ::ng-deep .filter-btn {
     height: 44px !important;
     padding: 0 16px !important;
-    border-radius: var(--oh-radius-md) !important;
+    border-radius: 4px !important;
     position: relative;
     border: 1px solid var(--card-border) !important;
     background-color: var(--card-background) !important;
@@ -271,7 +271,7 @@
         height: 40px;
         background: var(--card-background);
         border: 1px solid var(--card-border);
-        border-radius: var(--oh-radius-lg);
+        border-radius: 4px;
         color: var(--slate-800);
         font-weight: 600;
         cursor: pointer;
@@ -437,7 +437,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: var(--oh-radius-lg);
+  border-radius: 4px;
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;

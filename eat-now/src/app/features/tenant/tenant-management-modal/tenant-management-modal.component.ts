@@ -106,7 +106,7 @@ export class TenantManagementModalComponent implements OnInit {
     private cdr: ChangeDetectorRef
   ) {
     if (data?.tenant) {
-      this.tenant = { ...data.tenant };
+      this.tenant = { ...this.tenant, ...data.tenant };
       if (this.tenant.id) {
         this.isEmailVerified = true;
       }

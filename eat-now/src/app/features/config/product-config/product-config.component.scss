@@ -484,7 +484,7 @@
         background-color: var(--brand-primary) !important;
         color: var(--button-text) !important;
         font-weight: 700 !important;
-        border-radius: 6px !important;
+        border-radius: 4px !important;
         padding: 0 24px !important;
         box-shadow: none !important;
         letter-spacing: 0.02em;
@@ -499,7 +499,7 @@
         border-color: var(--card-border) !important;
         color: var(--brand-primary) !important;
         font-weight: 600 !important;
-        border-radius: 6px !important;
+        border-radius: 4px !important;
 
         .mat-icon {
             font-size: 18px !important;
@@ -834,7 +834,7 @@
 .btn-primary.add-btn {
     height: 44px !important;
     padding: 0 18px !important;
-    border-radius: 6px !important;
+    border-radius: 4px !important;
     box-sizing: border-box;
     font-weight: 500;
 }
@@ -842,7 +842,7 @@
 .btn-outline-secondary.reset-btn {
     height: 44px !important;
     padding: 0 18px !important;
-    border-radius: 6px !important;
+    border-radius: 4px !important;
     box-sizing: border-box;
     font-weight: 500;
 }
@@ -922,7 +922,7 @@
 ::ng-deep .heading-card .heading-actions .add-staff-btn {
     height: 38px !important;
     padding: 0 18px !important;
-    border-radius: 6px !important;
+    border-radius: 4px !important;
     box-sizing: border-box;
     font-weight: 500;
 }
@@ -953,7 +953,7 @@
         color: var(--text-color);
         font-weight: 600;
         padding: 0.4rem 1rem;
-        border-radius: 8px;
+        border-radius: 4px;
         transition: all 0.2s ease;
         margin-right: 4px;
 
@@ -1165,7 +1165,7 @@
     font-weight: 500 !important;
     font-size: 14px !important;
     padding: 6px 16px !important;
-    border-radius: var(--oh-radius-md, 6px) !important;
+    border-radius: 4px !important;
     transition: all 0.2s ease;
     box-shadow: none !important;
     height: auto !important;
@@ -1486,7 +1486,8 @@
     padding-right: 4px;
 
     &::-webkit-scrollbar { width: 4px; }
-    &::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 4px; }
+    &::-webkit-scrollbar-thumb { background: var(--card-border);
+    border-radius: 4px; }
 }
 
 .add-meal-field {
@@ -1716,7 +1717,7 @@
     padding: 0 18px;
     border: 1px solid var(--card-border);
     background: transparent;
-    border-radius: 8px;
+    border-radius: 4px;
     font-size: 13px;
     font-weight: 500;
     color: var(--text-secondary);
@@ -1731,7 +1732,7 @@
     padding: 0 18px;
     border: none;
     background: var(--brand-primary);
-    border-radius: 8px;
+    border-radius: 4px;
     font-size: 13px;
     font-weight: 600;
     color: var(--on-brand);

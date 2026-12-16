@@ -96,7 +96,7 @@
 ::ng-deep .search-btn {
     height: 44px !important;
     padding: 0 16px !important;
-    border-radius: 6px !important;
+    border-radius: 4px !important;
     box-sizing: border-box;
 }
 
@@ -104,14 +104,14 @@
 ::ng-deep .heading-card .heading-actions .add-role-btn {
     height: 38px !important;
     padding: 0 18px !important;
-    border-radius: 6px !important;
+    border-radius: 4px !important;
     box-sizing: border-box;
 }
 
 ::ng-deep .filter-btn {
     height: 44px !important;
     padding: 0 16px !important;
-    border-radius: var(--oh-radius-md) !important;
+    border-radius: 4px !important;
     position: relative;
     border: 1px solid var(--card-border) !important;
     background-color: var(--card-background) !important;

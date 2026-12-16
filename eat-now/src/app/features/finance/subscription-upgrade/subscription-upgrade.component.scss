@@ -162,7 +162,7 @@
   border: 1px solid #cbd5e1;
   color: var(--text-secondary);
   padding: 8px 16px;
-  border-radius: 8px;
+  border-radius: 4px;
   font-weight: 600;
   font-size: 13.5px;
   cursor: pointer;
@@ -299,7 +299,7 @@
 .term-select-btn {
   width: 100%;
   padding: 10px;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 1.5px solid #cbd5e1;
   background: var(--card-background);
   color: var(--text-secondary);
@@ -352,7 +352,7 @@
     background: var(--brand-primary, #0f766e) !important;
     border-color: var(--brand-primary, #0f766e) !important;
     font-weight: 700 !important;
-    border-radius: 8px !important;
+    border-radius: 4px !important;
     box-shadow: 0 4px 14px rgba(15, 118, 110, 0.3) !important;
     transition: transform 0.2s ease !important;
 

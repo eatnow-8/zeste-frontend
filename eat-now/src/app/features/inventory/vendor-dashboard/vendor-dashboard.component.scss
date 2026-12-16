@@ -457,7 +457,8 @@
   -webkit-overflow-scrolling: touch;
 
   &::-webkit-scrollbar { height: 4px; }
-  &::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+  &::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb);
+  border-radius: 4px; }
 }
 
 .products-table {

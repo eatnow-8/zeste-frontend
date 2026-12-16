@@ -292,6 +292,16 @@ $room-states: (
   cursor: default;
   outline: none;
 
+  &.bed-tile--action {
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+
+    &:hover, &:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+  }
+
   mat-icon {
     width: 26px;
     height: 26px;

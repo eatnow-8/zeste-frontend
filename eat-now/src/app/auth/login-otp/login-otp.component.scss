@@ -334,7 +334,7 @@
   background: var(--oh-primary);
   color: var(--pure-white);
   border: none;
-  border-radius: var(--oh-radius-lg);
+  border-radius: 4px;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -422,7 +422,7 @@
   .field-input,
   .btn-primary-full {
     height: 48px;
-    border-radius: var(--oh-radius-xl);
+    border-radius: 4px;
     font-size: 16px;
   }
 }

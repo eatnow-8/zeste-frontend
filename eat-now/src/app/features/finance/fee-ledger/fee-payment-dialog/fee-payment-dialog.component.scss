@@ -45,10 +45,11 @@
 .amount-display-container {
     text-align: center;
     padding: 24px;
-    background: var(--brand-primary-soft);
-    border-radius: 12px;
+    background: var(--brand-primary-light);
+    border-radius: 8px;
     margin-bottom: 24px;
-    border: 1px dashed var(--brand-primary);
+    border: 1px solid var(--card-border);
+    border-left: 4px solid var(--brand-primary);
 
     .display-label {
         display: block;
@@ -118,7 +119,7 @@
 
     &.selected {
         border-color: var(--brand-primary);
-        background-color: var(--brand-primary-soft);
+        background-color: var(--brand-primary-light);
 
         .option-icon {
             color: var(--brand-primary-700);
@@ -172,7 +173,7 @@
 
     &.active {
         border-color: var(--brand-primary);
-        background-color: var(--brand-primary-soft);
+        background-color: var(--brand-primary-light);
 
         i,
         span {
@@ -221,7 +222,7 @@
 .btn-secondary.btn-sm {
     height: 42px; // Slightly taller buttons
     padding: 0 24px;
-    border-radius: 6px;
+    border-radius: 4px;
     font-size: 14px;
     font-weight: 600;
     display: flex;
