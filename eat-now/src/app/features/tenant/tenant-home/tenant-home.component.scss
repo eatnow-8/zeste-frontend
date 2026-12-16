@@ -279,24 +279,17 @@
           font-size: 0.75rem;
           color: var(--text-muted);
         }
+
+        .meal-items {
+          font-size: 0.8rem;
+          color: var(--text-muted);
+        }
       }
 
       .meal-done-icon {
         color: var(--status-success-color);
         font-size: 1.25rem;
         flex-shrink: 0;
-      }
-
-      .meal-rsvp-btn {
-        flex-shrink: 0;
-        background: var(--brand-primary);
-        color: var(--on-brand);
-        border: none;
-        border-radius: 10px;
-        padding: 7px 14px;
-        font-size: 0.75rem;
-        font-weight: 700;
-        cursor: pointer;
       }
     }
   }

@@ -57,6 +57,13 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
   // Filter
   selectedMealFilter: string = 'all';
   mealTypes = ['all', 'Breakfast', 'Lunch', 'Dinner', 'Snacks'];
+  selectedTypeFilter: 'all' | 'VEG' | 'NON_VEG' | 'EGG' = 'all';
+  typeFilters = [
+    { value: 'all', label: 'All' },
+    { value: 'VEG', label: 'Veg' },
+    { value: 'NON_VEG', label: 'Non-veg' },
+    { value: 'EGG', label: 'Egg' }
+  ] as const;
 
   // Days of week
   daysOfWeek = [
@@ -143,6 +150,22 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
           return m.dayOfWeek === this.currentDayOfWeek;
         });
 
+        // /menuitem/list is a catalogue with no date: show items for meal types with no schedule today.
+        const scheduled = new Set(records.filter((r: any) => this.todayMenus.some(m => m.id === r.id)).map((r: any) => r.mealTypeId));
+        const itemsRes: any = await firstValueFrom(this.menuItemService.listMenuItem(0, 500));
+        const byType = new Map<string, MenuItem[]>();
+        for (const i of itemsRes?.data?.records || []) {
+          if (!i.active || !i.available || scheduled.has(i.mealTypeId)) continue;
+          byType.set(i.mealTypeId, [...(byType.get(i.mealTypeId) || []), {
+            id: i.id, itemName: i.itemNameEn, description: i.descriptionEn, itemType: i.itemType, status: 'AVAILABLE'
+          }]);
+        }
+        byType.forEach((items, typeId) => this.todayMenus.push({
+          id: 'items-' + typeId,
+          mealType: allMealTypes.find((t: any) => t.id === typeId)?.name || 'Unknown',
+          status: 'AVAILABLE', items, menuMode: 'DAY_OF_WEEK', dayOfWeek: this.currentDayOfWeek
+        }));
+
         this.weeklyMenus = mappedMenus.filter(m => m.menuMode === 'DAY_OF_WEEK');
         this.isLoading = false;
         this.cdr.markForCheck();
@@ -222,11 +245,23 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
+  filterByType(type: 'all' | 'VEG' | 'NON_VEG' | 'EGG'): void {
+    this.selectedTypeFilter = type;
+    this.cdr.markForCheck();
+  }
+
   getFilteredMenus(menus: Menu[]): Menu[] {
-    if (this.selectedMealFilter === 'all') {
-      return menus;
+    let list = this.selectedMealFilter === 'all' ? menus : menus.filter(m => m.mealType === this.selectedMealFilter);
+    if (this.selectedTypeFilter !== 'all') {
+      list = list
+        .map(m => ({ ...m, items: m.items.filter(i => i.itemType === this.selectedTypeFilter) }))
+        .filter(m => m.items.length);
     }
-    return menus.filter(m => m.mealType === this.selectedMealFilter);
+    return list;
+  }
+
+  getItemTypeLabel(itemType: string): string {
+    return itemType === 'VEG' ? 'Veg' : itemType === 'NON_VEG' ? 'Non-veg' : 'Egg';
   }
 
   // Get menus for specific day of week

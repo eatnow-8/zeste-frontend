@@ -47,7 +47,7 @@
             </button>
             <button class="quick-action" (click)="navigateTo('/core/tenant/menu')">
                 <span class="quick-action-icon"><i class="bi bi-egg-fried"></i></span>
-                <span>Mess RSVP</span>
+                <span>Mess menu</span>
             </button>
             <button class="quick-action" (click)="navigateTo('/core/tenant/complaints')">
                 <span class="quick-action-icon"><i class="bi bi-chat-dots"></i></span>
@@ -80,9 +80,9 @@
                         <span class="meal-now-badge" *ngIf="meal.timingStatus === 'serving'">Now</span>
                     </div>
                     <span class="meal-time" *ngIf="meal.serveFrom && meal.serveTo">{{ meal.serveFrom }} - {{ meal.serveTo }}</span>
+                    <span class="meal-items" *ngIf="meal.items.length">{{ meal.items.join(', ') }}</span>
                 </div>
                 <i class="bi bi-check-circle meal-done-icon" *ngIf="meal.timingStatus === 'completed'"></i>
-                <button class="meal-rsvp-btn" *ngIf="meal.timingStatus !== 'completed'" (click)="onRsvp($event)">RSVP</button>
             </div>
         </div>
 

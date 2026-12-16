@@ -26,6 +26,14 @@
             </button>
         </div>
 
+        <!-- Veg / Non-veg / Egg filter -->
+        <div class="type-filters" *ngIf="viewMode === 'today'">
+            <button *ngFor="let t of typeFilters" class="type-chip" [class.active]="selectedTypeFilter === t.value"
+                (click)="filterByType(t.value)">
+                <span class="type-dot" *ngIf="t.value !== 'all'" [ngClass]="getItemTypeClass(t.value)"></span>{{ t.label }}
+            </button>
+        </div>
+
         <!-- Content -->
         <div class="center-content" *ngIf="isLoading">
             <div class="spinner"></div>
@@ -33,7 +41,7 @@
 
         <!-- Today's List -->
         <div class="today-menu-list" *ngIf="!isLoading && viewMode === 'today'">
-            <div *ngFor="let menu of getFilteredMenus(todayMenus)" class="mobile-menu-card"
+            <div *ngFor="let menu of getFilteredMenus(todayMenus); trackBy: trackByMenuId" class="mobile-menu-card"
                 [class.serving]="isMenuServing(menu)">
                 <div class="card-header">
                     <div class="meal-info">
@@ -42,7 +50,7 @@
                         </div>
                         <div class="text">
                             <h3>{{ menu.mealType }}</h3>
-                            <span class="time">{{ menu.serveFrom }} - {{ menu.serveTo }}</span>
+                            <span class="time" *ngIf="menu.serveFrom && menu.serveTo">{{ menu.serveFrom }} - {{ menu.serveTo }}</span>
                         </div>
                     </div>
                     <div class="serving-pill" *ngIf="isMenuServing(menu)">
@@ -50,13 +58,18 @@
                     </div>
                 </div>
 
-                <div class="items-horizontal">
-                    <div *ngFor="let item of menu.items" class="food-item-mobile">
-                        <div class="img-wrapper">
-                            <img [src]="item.imageUrl || 'assets/default-food.png'">
-                            <span class="veg-non-veg" [class]="item.itemType.toLowerCase()"></span>
+                <div class="items-list">
+                    <div *ngFor="let item of menu.items; trackBy: trackByItemId" class="food-item-row">
+                        <div class="item-text">
+                            <span class="item-name">{{ item.itemName }}</span>
+                            <span class="item-type" [ngClass]="getItemTypeClass(item.itemType)">
+                                <span class="type-dot" [ngClass]="getItemTypeClass(item.itemType)"></span>{{ getItemTypeLabel(item.itemType) }}
+                            </span>
                         </div>
-                        <span class="item-name">{{ item.itemName }}</span>
+                        <div class="img-wrapper">
+                            <img *ngIf="item.imageUrl; else noImg" [src]="item.imageUrl" [alt]="item.itemName">
+                            <ng-template #noImg><i class="bi bi-egg-fried"></i></ng-template>
+                        </div>
                     </div>
                 </div>
             </div>

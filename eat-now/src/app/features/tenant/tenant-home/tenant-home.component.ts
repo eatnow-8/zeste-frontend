@@ -7,6 +7,7 @@ import { TenantFeeLedger, isPayableRentLedger } from '../../../shared/models/led
 import { AnnouncementsService } from '../../../shared/services/announcements.service';
 import { HostelMenuService } from '../../../core/menu/services/hostel-menu.service';
 import { MealTypeService } from '../../../core/menu/services/meal-type.service';
+import { MenuItemService } from '../../../core/menu/services/menu-item.service';
 import { LoginService } from '../../../auth/login.service';
 import { BranchService } from '../../../common-library/services/branch.service';
 
@@ -16,6 +17,7 @@ interface TodayMeal {
   serveFrom?: string;
   serveTo?: string;
   timingStatus: 'upcoming' | 'serving' | 'completed';
+  items: string[];
 }
 
 interface HomeAnnouncement {
@@ -59,6 +61,7 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
     private announcementsService: AnnouncementsService,
     private hostelMenuService: HostelMenuService,
     private mealTypeService: MealTypeService,
+    private menuItemService: MenuItemService,
     private loginService: LoginService,
     private branchService: BranchService,
     private router: Router,
@@ -153,13 +156,20 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
   async loadTodayMeals(): Promise<void> {
     this.isLoadingMeals = true;
     try {
-      const [menuRes, mealTypeRes]: any = await Promise.all([
+      const [menuRes, mealTypeRes, itemRes]: any = await Promise.all([
         firstValueFrom(this.hostelMenuService.listMenu(0, 100, true)),
-        firstValueFrom(this.mealTypeService.listMealType(0, 100, true))
+        firstValueFrom(this.mealTypeService.listMealType(0, 100, true)),
+        firstValueFrom(this.menuItemService.listMenuItem(0, 500))
       ]);
 
       const records = menuRes?.data?.records || [];
       const allMealTypes = mealTypeRes?.data?.records || [];
+      // Menu items grouped by meal type id: /menuitem/list is the catalogue, not a dated schedule.
+      const itemsByType = new Map<string, string[]>();
+      for (const it of itemRes?.data?.records || []) {
+        if (!it.active || !it.available) continue;
+        itemsByType.set(it.mealTypeId, [...(itemsByType.get(it.mealTypeId) || []), it.itemNameEn]);
+      }
       const today = new Date();
       const todayStr = today.toDateString();
       const currentDayOfWeek = today.getDay();
@@ -192,10 +202,19 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
             mealType: allMealTypes.find((t: any) => t.id === rec.mealTypeId)?.name || 'Meal',
             serveFrom,
             serveTo,
-            timingStatus
+            timingStatus,
+            items: itemsByType.get(rec.mealTypeId) || []
           } as TodayMeal;
         })
         .sort((a: TodayMeal, b: TodayMeal) => (a.serveFrom || '').localeCompare(b.serveFrom || ''));
+
+      // Meal types with items but no schedule for today still show, so items are never hidden.
+      const scheduled = new Set(todays.map((r: any) => r.mealTypeId));
+      for (const [typeId, items] of itemsByType) {
+        if (scheduled.has(typeId)) continue;
+        const name = allMealTypes.find((t: any) => t.id === typeId)?.name || 'Meal';
+        this.todayMeals.push({ mealType: name, timingStatus: 'upcoming', items });
+      }
     } catch (e) {
       console.error('Failed to load today meals:', e);
     } finally {
@@ -248,11 +267,6 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
 
   navigateTo(path: string): void {
     this.router.navigate([path]);
-  }
-
-  onRsvp(event: Event): void {
-    event.stopPropagation();
-    this.router.navigate(['/core/tenant/menu']);
   }
 
   refresh(): void {
