@@ -5,10 +5,89 @@ import { catchError, map } from 'rxjs/operators';
 import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
 import { TokenService } from '../../common-library/services/token.service';
+import { ApiResponse } from '../../common-library/models/api-response.model';
 
 export interface GeneratedReport {
     blob: Blob;
     filename: string;
+}
+
+export type ReportCell = string | number | null;
+
+export interface ReportTable {
+    title: string;
+    subtitle: string;
+    columns: string[];
+    records: ReportCell[][];
+    totalCount: number;
+    page: number;
+    size: number;
+    summaryLines: string[];
+}
+
+export interface ReportChart {
+    title: string;
+    groupBy: string;
+    metric: string;
+    labels: string[];
+    values: number[];
+}
+
+export interface ReportCatalogItem {
+    reportType: string;
+    label: string;
+    description: string;
+    columns: string[];
+    needsDateRange: boolean;
+    financial: boolean;
+}
+
+export interface ReportTemplate {
+    id: string;
+    label: string;
+    description: string;
+    reportType: string;
+    columns: string[];
+    sortBy: string | null;
+    sortDesc: boolean;
+    chartGroupBy: string | null;
+    chartMetric: string | null;
+    chartValueColumn: string | null;
+}
+
+export interface SavedReport {
+    id?: string;
+    name: string;
+    folder?: string;
+    tags?: string[];
+    notes?: string;
+    shared?: boolean;
+    createdByUsername?: string;
+    config: Record<string, any>;
+}
+
+export interface ScheduledReport {
+    id?: string;
+    name: string;
+    config: Record<string, any>;
+    frequency: 'ONCE' | 'DAILY' | 'WEEKLY' | 'MONTHLY';
+    dayOfWeek?: number;
+    dayOfMonth?: number;
+    time: string;
+    recipients: string[];
+    sendMode: 'WHOLE' | 'NEW_ONLY';
+    active?: boolean;
+    nextRunAt?: string;
+    lastRunAt?: string;
+    lastStatus?: string;
+}
+
+/** Inventory endpoints answer with `responseObject` instead of `data`. */
+export interface InventoryReportResponse<T> {
+    success: boolean;
+    message: string;
+    responseObject: T;
+    statusCode: number;
 }
 
 /**
@@ -41,6 +120,66 @@ export class ReportService {
 
     generateInventoryReport(requestObject: Record<string, any>): Observable<GeneratedReport> {
         return this.postForReport(APIPath.INV_REPORTS_GENERATE, requestObject);
+    }
+
+    previewTable(requestObject: Record<string, any>): Observable<ApiResponse<ReportTable>> {
+        return this.apiService.doPost<ApiResponse<ReportTable>>(APIPath.ZESTE_REPORTS_GET_ALL, { requestObject });
+    }
+
+    previewChart(requestObject: Record<string, any>): Observable<ApiResponse<ReportChart>> {
+        return this.apiService.doPost<ApiResponse<ReportChart>>(APIPath.ZESTE_REPORTS_CHART, { requestObject });
+    }
+
+    getTemplates(): Observable<ApiResponse<ReportTemplate[]>> {
+        return this.apiService.doPost<ApiResponse<ReportTemplate[]>>(APIPath.ZESTE_REPORTS_TEMPLATES, {});
+    }
+
+    getCatalog(): Observable<ApiResponse<ReportCatalogItem[]>> {
+        return this.apiService.doPost<ApiResponse<ReportCatalogItem[]>>(APIPath.ZESTE_REPORTS_CATALOG, {});
+    }
+
+    listSavedReports(): Observable<ApiResponse<SavedReport[]>> {
+        return this.apiService.doPost<ApiResponse<SavedReport[]>>(APIPath.ZESTE_REPORTS_SAVED_LIST, {});
+    }
+
+    saveReport(requestObject: SavedReport): Observable<ApiResponse<SavedReport>> {
+        return this.apiService.doPost<ApiResponse<SavedReport>>(APIPath.ZESTE_REPORTS_SAVED_SAVE, { requestObject });
+    }
+
+    deleteSavedReport(id: string): Observable<ApiResponse<null>> {
+        return this.apiService.doPost<ApiResponse<null>>(APIPath.ZESTE_REPORTS_SAVED_DELETE, { requestObject: { id } });
+    }
+
+    listSchedules(): Observable<ApiResponse<ScheduledReport[]>> {
+        return this.apiService.doPost<ApiResponse<ScheduledReport[]>>(APIPath.ZESTE_REPORTS_SCHEDULE_LIST, {});
+    }
+
+    saveSchedule(requestObject: ScheduledReport): Observable<ApiResponse<ScheduledReport>> {
+        return this.apiService.doPost<ApiResponse<ScheduledReport>>(APIPath.ZESTE_REPORTS_SCHEDULE_SAVE, { requestObject });
+    }
+
+    deleteSchedule(id: string): Observable<ApiResponse<null>> {
+        return this.apiService.doPost<ApiResponse<null>>(APIPath.ZESTE_REPORTS_SCHEDULE_DELETE, { requestObject: { id } });
+    }
+
+    runScheduleNow(id: string): Observable<ApiResponse<ScheduledReport>> {
+        return this.apiService.doPost<ApiResponse<ScheduledReport>>(APIPath.ZESTE_REPORTS_SCHEDULE_RUN_NOW, { requestObject: { id } });
+    }
+
+    previewInventoryTable(requestObject: Record<string, any>): Observable<InventoryReportResponse<ReportTable>> {
+        return this.apiService.doPost<InventoryReportResponse<ReportTable>>(APIPath.INV_REPORTS_GET_ALL, { requestObject });
+    }
+
+    previewInventoryChart(requestObject: Record<string, any>): Observable<InventoryReportResponse<ReportChart>> {
+        return this.apiService.doPost<InventoryReportResponse<ReportChart>>(APIPath.INV_REPORTS_CHART, { requestObject });
+    }
+
+    getInventoryCatalog(): Observable<InventoryReportResponse<ReportCatalogItem[]>> {
+        return this.apiService.doPost<InventoryReportResponse<ReportCatalogItem[]>>(APIPath.INV_REPORTS_CATALOG, {});
+    }
+
+    getInventoryTemplates(): Observable<InventoryReportResponse<ReportTemplate[]>> {
+        return this.apiService.doPost<InventoryReportResponse<ReportTemplate[]>>(APIPath.INV_REPORTS_TEMPLATES, {});
     }
 
     /** Creates a temporary link and clicks it to save the blob to disk, then cleans up. */

@@ -5,7 +5,7 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { StockReport, MovementReport, PurchaseOrderReport, CategoryWiseReport, SupplierReport, ConsumptionReport } from '../../../common-library/model';
-import { ReportService } from '../../../shared/services/report.service';
+import { ReportService, ReportTable } from '../../../shared/services/report.service';
 import { InventoryManagementService } from '../services/inventory-management.service';
 
 
@@ -87,6 +87,8 @@ export class InventoryReportsComponent implements OnInit {
   };
 
   /** Only these two tabs have a real backend report behind them; the rest stay preview-only mock data. */
+  isPreviewing = false;
+  previewTable: ReportTable | null = null;
   isDownloadingReport = false;
 
   constructor(
@@ -701,29 +703,65 @@ export class InventoryReportsComponent implements OnInit {
    * backend report. The other tabs' data is still mock/local, so there's nothing
    * genuine to export for them yet — say so rather than faking an "Exporting..." toast.
    */
-  private downloadRealReport(format: 'XLSX' | 'PDF'): void {
-    if (this.isDownloadingReport) return;
-
-    let requestObject: Record<string, any>;
+  /** The server request for the tabs that have a real backend report, or null for the mock tabs. */
+  private buildRealRequest(): Record<string, any> | null {
     if (this.selectedReportType === 'stock') {
       const { warehouseId, categoryId } = this.filterForm.value;
-      requestObject = { reportType: 'INVENTORY', format };
+      const requestObject: Record<string, any> = { reportType: 'INVENTORY' };
       if (warehouseId) requestObject['warehouseId'] = warehouseId;
       if (categoryId) requestObject['itemTypeId'] = categoryId;
-    } else if (this.selectedReportType === 'purchase') {
+      return requestObject;
+    }
+    if (this.selectedReportType === 'purchase') {
       const { dateFrom, dateTo, supplierId, poStatus } = this.filterForm.value;
-      requestObject = {
+      const requestObject: Record<string, any> = {
         reportType: 'PURCHASE_ORDER',
-        format,
         fromDate: this.toIsoDate(dateFrom),
         toDate: this.toIsoDate(dateTo)
       };
       if (supplierId) requestObject['vendorId'] = supplierId;
       if (poStatus) requestObject['status'] = poStatus;
-    } else {
+      return requestObject;
+    }
+    return null;
+  }
+
+  /** Shows the real server data as a table before anything is downloaded. */
+  previewReport(): void {
+    const requestObject = this.buildRealRequest();
+    if (!requestObject) {
+      this.showNotification('Preview isn\'t available for this report type yet.');
+      return;
+    }
+    this.isPreviewing = true;
+    this.cdr.markForCheck();
+    this.reportService.previewInventoryTable({ ...requestObject, size: 200 }).subscribe({
+      next: res => {
+        this.isPreviewing = false;
+        this.previewTable = res?.success ? res.responseObject : null;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isPreviewing = false;
+        this.previewTable = null;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  cellText(cell: string | number | null): string {
+    return typeof cell === 'number' ? cell.toLocaleString('en-IN') : (cell ?? '-').toString();
+  }
+
+  private downloadRealReport(format: 'XLSX' | 'PDF'): void {
+    if (this.isDownloadingReport) return;
+
+    const base = this.buildRealRequest();
+    if (!base) {
       this.showNotification('Export isn\'t available for this report type yet.');
       return;
     }
+    const requestObject: Record<string, any> = { ...base, format };
 
     this.isDownloadingReport = true;
     this.cdr.markForCheck();

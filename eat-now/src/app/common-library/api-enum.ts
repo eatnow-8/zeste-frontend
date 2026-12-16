@@ -274,7 +274,22 @@ export enum APIPath {
 
     // REPORTS
     ZESTE_REPORTS_GENERATE = "/zestecore/reports/generate",
+    ZESTE_REPORTS_GET_ALL = "/zestecore/reports/all",
+    ZESTE_REPORTS_CHART = "/zestecore/reports/chart",
+    ZESTE_REPORTS_CATALOG = "/zestecore/reports/catalog",
+    ZESTE_REPORTS_TEMPLATES = "/zestecore/reports/templates",
+    ZESTE_REPORTS_SAVED_SAVE = "/zestecore/reports/saved/save",
+    ZESTE_REPORTS_SAVED_LIST = "/zestecore/reports/saved/list",
+    ZESTE_REPORTS_SAVED_DELETE = "/zestecore/reports/saved/delete",
+    ZESTE_REPORTS_SCHEDULE_SAVE = "/zestecore/reports/schedule/save",
+    ZESTE_REPORTS_SCHEDULE_LIST = "/zestecore/reports/schedule/list",
+    ZESTE_REPORTS_SCHEDULE_DELETE = "/zestecore/reports/schedule/delete",
+    ZESTE_REPORTS_SCHEDULE_RUN_NOW = "/zestecore/reports/schedule/run-now",
     INV_REPORTS_GENERATE = "/api/v1/inv/reports/generate",
+    INV_REPORTS_GET_ALL = "/api/v1/inv/reports/all",
+    INV_REPORTS_CHART = "/api/v1/inv/reports/chart",
+    INV_REPORTS_CATALOG = "/api/v1/inv/reports/catalog",
+    INV_REPORTS_TEMPLATES = "/api/v1/inv/reports/templates",
 
     // FINANCIAL TRANSACTIONS
     FINANCIAL_TX_CREATE = "/zestecore/financial-transactions/create",

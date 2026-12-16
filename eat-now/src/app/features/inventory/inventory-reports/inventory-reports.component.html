@@ -91,6 +91,12 @@
                 </div>
 
                 <div class="report-filter-group report-action-group">
+                    <button type="button" class="btn btn-outline-primary report-generate-btn me-2"
+                        [disabled]="isPreviewing" (click)="previewReport()">
+                        <span class="spinner-border spinner-border-sm" *ngIf="isPreviewing"></span>
+                        <i class="bi bi-table" *ngIf="!isPreviewing"></i>
+                        <span class="f-14-m">Preview</span>
+                    </button>
                     <button type="button" class="btn btn-primary report-generate-btn"
                         [disabled]="isDownloadingReport" (click)="exportReport()">
                         <span class="spinner-border spinner-border-sm" *ngIf="isDownloadingReport"></span>
@@ -99,6 +105,26 @@
                     </button>
                 </div>
             </form>
+        </mat-card-content>
+    </mat-card>
+
+    <mat-card class="mt-3" *ngIf="previewTable">
+        <mat-card-content>
+            <p class="f-14-m mb-1">{{ previewTable.title }} · {{ previewTable.subtitle }}</p>
+            <p class="f-12-r">Showing {{ previewTable.records.length }} of {{ previewTable.totalCount }} rows</p>
+            <div style="max-height: 420px; overflow: auto">
+                <table class="table table-sm">
+                    <thead>
+                        <tr><th *ngFor="let c of previewTable.columns">{{ c }}</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let row of previewTable.records">
+                            <td *ngFor="let cell of row">{{ cellText(cell) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="f-12-r mb-0" *ngFor="let line of previewTable.summaryLines">{{ line }}</p>
         </mat-card-content>
     </mat-card>
 
