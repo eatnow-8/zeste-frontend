@@ -85,3 +85,94 @@ mat-label.required::after {
   color: var(--text-color);
   word-break: break-word;
 }
+
+/* ---- Payment record: a quiet receipt layout ---- */
+.pm-summary { padding-bottom: 20px; margin-bottom: 4px; border-bottom: 1px solid var(--card-border); }
+.pm-summary-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pm-name { font-size: 14px; font-weight: 500; color: var(--text-color); }
+.pm-amount {
+  margin: 10px 0 4px; font-size: 34px; font-weight: 700; line-height: 1.15; letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums; color: var(--text-color);
+}
+.pm-sub { font-size: 13px; color: var(--text-muted, var(--slate-500)); }
+
+.pm-status {
+  padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  /* the status tokens are tuned for fills; darken them so small text passes 4.5:1 */
+  --tone: var(--status-success-color); --tone-bg: var(--status-success-bg);
+  &.tone-warning { --tone: var(--status-warning-color); --tone-bg: var(--status-warning-bg); }
+  &.tone-error { --tone: var(--status-error-color); --tone-bg: var(--status-error-bg); }
+  background: var(--tone-bg); color: color-mix(in srgb, var(--tone) 55%, #000);
+}
+.pm-note { margin: 8px 0 0; font-size: 13px; color: var(--text-muted, var(--slate-500)); }
+
+.pm-heading { margin: 24px 0 4px; font-size: 14px; font-weight: 600; color: var(--text-color); }
+.pm-rows { margin: 0; }
+.pm-row {
+  display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px;
+  padding: 12px 0; border-bottom: 1px solid var(--card-border);
+  dt { font-weight: 400; font-size: 13px; color: var(--text-muted, var(--slate-500)); }
+  dd { margin: 0; font-size: 14px; color: var(--text-color); word-break: break-word; font-variant-numeric: tabular-nums; }
+  &:last-child { border-bottom: 0; }
+}
+.pm-row.is-error dd { color: var(--status-error-color); }
+@media (max-width: 575.98px) { .pm-row { grid-template-columns: 1fr; gap: 2px; } }
+
+.pm-bar {
+  height: 6px; margin-top: 12px; border-radius: 999px; overflow: hidden; background: var(--card-border);
+  span { display: block; height: 100%; background: var(--brand-primary); border-radius: 999px; }
+}
+.pm-bar-note { margin-top: 6px; font-size: 12px; color: var(--text-muted, var(--slate-500)); }
+
+/* ---- Colourful redesign ---- */
+.modal-body { background: var(--bg-page, #F8FAFC); }
+
+.pm-summary {
+  --tone: var(--status-success-color); --tone-bg: var(--status-success-bg);
+  &.tone-warning { --tone: var(--status-warning-color); --tone-bg: var(--status-warning-bg); }
+  &.tone-error { --tone: var(--status-error-color); --tone-bg: var(--status-error-bg); }
+  padding: 18px 20px; margin-bottom: 16px; border: 1px solid var(--card-border);
+  border-left: 4px solid var(--tone); border-radius: 8px;
+  background: linear-gradient(135deg, var(--tone-bg) 0%, var(--card-background) 75%);
+}
+.pm-who { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.pm-avatar {
+  flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--tone); color: #fff; font-size: 14px; font-weight: 600;
+}
+.pm-name { font-weight: 600; }
+.pm-status {
+  display: inline-flex; align-items: center; gap: 6px; background: var(--card-background);
+  border: 1px solid var(--tone); color: color-mix(in srgb, var(--tone) 55%, #000);
+  i { color: var(--tone); }
+}
+.pm-amount { color: color-mix(in srgb, var(--tone) 35%, #0f172a); }
+.pm-sub, .pm-note { display: flex; align-items: center; gap: 6px; i { color: var(--tone); } }
+
+.pm-card {
+  background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px;
+  padding: 4px 20px 8px; margin-bottom: 16px;
+}
+.pm-heading { display: flex; align-items: center; gap: 10px; margin: 0; padding: 14px 0 8px; border-bottom: 1px solid var(--card-border); }
+.pm-hicon {
+  width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  background: var(--brand-primary-light); color: var(--brand-primary); font-size: 15px;
+}
+.pm-card--refund .pm-hicon { background: #EDE9FE; color: #7C3AED; }
+.pm-card--refund .pm-bar span { background: #7C3AED; }
+.pm-row dt { display: flex; align-items: center; gap: 8px; i { color: var(--brand-primary); font-size: 15px; } }
+.pm-row.is-error dt i { color: var(--status-error-color); }
+.pm-card .pm-bar { margin-top: 12px; }
+
+/* Simple hero: flat tinted card, status colour only on the pill */
+.pm-summary {
+  border: 0; border-radius: 8px; background: var(--tone-bg);
+  .pm-amount { color: var(--text-color); }
+  .pm-status { background: var(--tone); border: 0; color: #fff; i { color: #fff; } }
+}
+
+/* Dividers run edge to edge: the card has no side padding, content is padded instead */
+.pm-card { padding: 0 0 8px; overflow: hidden; }
+.pm-card .pm-heading, .pm-card .pm-row { padding-left: 20px; padding-right: 20px; }
+.pm-card .pm-bar { margin-left: 20px; margin-right: 20px; }
+.pm-card .pm-bar-note { padding: 0 20px; }

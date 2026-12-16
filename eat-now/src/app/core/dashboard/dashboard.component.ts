@@ -412,7 +412,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   quickActions = [
     { title: 'NAV.TENANTS',       icon: 'bi-people',          route: '/core/tenant/management',         roles: ['ADMIN', 'SUPER_ADMIN', 'CEO']         },
-    { title: 'NAV.PAYMENTS',      icon: 'bi-credit-card',     route: '/core/finance/payments',          roles: ['ADMIN', 'SUPER_ADMIN', 'CEO']         },
+    { title: 'NAV.PAYMENTS',      icon: 'bi-currency-rupee',     route: '/core/finance/payments',          roles: ['ADMIN', 'SUPER_ADMIN', 'CEO']         },
     { title: 'NAV.COMPLAINTS',    icon: 'bi-chat-square-dots', route: '/core/operations/complaints',    roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'STAFF'] },
     { title: 'NAV.MENU',          icon: 'bi-basket',           route: '/core/menu-list',                roles: ['ADMIN', 'SUPER_ADMIN', 'CEO']         },
     { title: 'NAV.ANNOUNCEMENTS', icon: 'bi-megaphone',        route: '/core/operations/announcements', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO']         },

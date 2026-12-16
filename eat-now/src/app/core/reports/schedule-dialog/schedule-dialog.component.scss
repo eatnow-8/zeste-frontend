@@ -154,3 +154,27 @@
 }
 
 .sd-pick { cursor: pointer; color: var(--text-muted); }
+
+.sd-mail-row { display: flex; gap: 8px; align-items: stretch; width: 100%; }
+.sd-mail-row .sd-mail-field { flex: 1 1 auto; width: 100%; min-width: 0; }
+.sd-chips { display: block; margin-top: 10px; }
+.sd-add {
+  flex: none; width: auto; white-space: nowrap;
+  height: 44px !important; /* matches the 44px form-field height */ display: inline-flex; align-items: center; gap: 2px; padding: 0 14px;
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+}
+.sd-mail-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; }
+.sd-clear { border: 0; background: none; color: var(--brand-primary); font-size: 12px; cursor: pointer; white-space: nowrap; }
+.sd-chip {
+  --mdc-chip-container-shape-radius: 4px;
+  --mdc-chip-elevated-container-color: var(--brand-primary-light);
+  --mdc-chip-label-text-color: var(--brand-primary);
+}
+.sd-chip-avatar {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 20px; height: 20px; margin-right: 6px; border-radius: 50%;
+  background: var(--brand-primary); color: #fff; font-size: 11px; font-weight: 600;
+}
+.sd-chip button mat-icon { font-size: 16px; width: 16px; height: 16px; }
+.sd-chip { max-width: 100%; }
+.sd-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

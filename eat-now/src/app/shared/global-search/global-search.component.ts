@@ -40,7 +40,7 @@ const TYPE_META: Record<SearchEntityType, TypeMeta> = {
   resident: { label: 'Residents', icon: 'bi-person', route: '/core/tenant/management' },
   room: { label: 'Rooms', icon: 'bi-door-open', route: '/core/hostel-details' },
   complaint: { label: 'Complaints', icon: 'bi-exclamation-circle', route: '/core/operations/complaints' },
-  payment: { label: 'Payments', icon: 'bi-credit-card', route: '/core/finance/payments' },
+  payment: { label: 'Payments', icon: 'bi-currency-rupee', route: '/core/finance/payments' },
 };
 
 const GROUP_ORDER: SearchEntityType[] = ['resident', 'room', 'complaint', 'payment'];

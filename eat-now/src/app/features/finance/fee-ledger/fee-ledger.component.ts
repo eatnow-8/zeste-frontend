@@ -11,6 +11,7 @@ import { MatTableDataSource } from '@angular/material/table';
 import { MatDialog } from '@angular/material/dialog';
 import { FeePaymentDialogComponent, PaymentDialogResult } from './fee-payment-dialog/fee-payment-dialog.component';
 
+import { SearchFilterDialogComponent, SearchFilterDialogData } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 import { trackRow } from '../../../common-library/utils/track-by';
 @Component({
     selector: 'app-fee-ledger',
@@ -337,7 +338,7 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
      * balance carried forward from the previous month (oldDueAmount), so only this month's rent
      * (totalAmount - oldDueAmount) is debited; the carried balance is already in the running total.
      */
-    getStatementEntries(): StatementEntry[] {
+    private buildStatementEntries(): StatementEntry[] {
         const entries: StatementEntry[] = [];
         let runningBalance = 0;
         const records = this.tenantLedgerHistory.length ? this.tenantLedgerHistory
@@ -365,6 +366,50 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
             }
         });
         return entries;
+    }
+
+    /** Statement rows after the Filter popup (type and month). Balances stay as computed over the full history. */
+    getStatementEntries(): StatementEntry[] {
+        const all = this.buildStatementEntries();
+        return all.filter(e =>
+            (!this.filters.type || (this.filters.type === 'charges' ? e.debit !== null : e.credit !== null)) &&
+            (!this.filters.month || this.monthKey(e.date) === this.filters.month));
+    }
+
+    filters: { type: string; month: string } = { type: '', month: '' };
+
+    get activeFilterCount(): number {
+        return (this.filters.type ? 1 : 0) + (this.filters.month ? 1 : 0);
+    }
+
+    private monthKey(d: string | Date): string {
+        const x = new Date(d);
+        return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    onFilter(): void {
+        const months = [...new Set(this.buildStatementEntries().map(e => this.monthKey(e.date)))].sort().reverse();
+        const data: SearchFilterDialogData = {
+            title: 'Filter ledger',
+            fields: [
+                { key: 'type', label: 'Entry type', type: 'select', icon: 'bi-arrow-left-right',
+                  options: [{ value: 'charges', label: 'Charges (debit)' }, { value: 'payments', label: 'Payments (credit)' }] },
+                { key: 'month', label: 'Month', type: 'select', icon: 'bi-calendar-event',
+                  options: months.map(m => ({ value: m, label: new Date(m + '-01').toLocaleString('default', { month: 'long', year: 'numeric' }) })) }
+            ],
+            currentFilters: { ...this.filters }
+        };
+        this.dialog.open(SearchFilterDialogComponent, {
+            width: '420px', maxWidth: '100vw', height: '100vh',
+            position: { right: '0', top: '0' },
+            panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+            backdropClass: 'cdk-overlay-dark-backdrop',
+            hasBackdrop: true, disableClose: false, autoFocus: false, data
+        }).afterClosed().subscribe((result: Record<string, string> | null | undefined) => {
+            if (!result) return;
+            this.filters = { type: result['type'] || '', month: result['month'] || '' };
+            this.cdr.markForCheck();
+        });
     }
 
     /** Sum of open dues. A CARRY_FORWARD ledger's due is already inside the next ledger's total. */

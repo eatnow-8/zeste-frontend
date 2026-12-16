@@ -1,8 +1,8 @@
 <div class="modal-slide-in">
   <div class="modal-header d-flex align-items-center justify-content-between">
     <div>
-      <p class="f-18-m mb-0">Payment details</p>
-      <small class="text-muted" *ngIf="payment.receiptNumber">{{ payment.receiptNumber }}</small>
+      <p class="f-18-m mb-0">Transaction details</p>
+      <small class="text-muted" *ngIf="payment.receiptNumber">Receipt {{ payment.receiptNumber }}</small>
     </div>
     <button type="button" class="dialog-close-btn" (click)="onClose()" aria-label="Close">
       <i class="bi bi-x-lg"></i>
@@ -10,58 +10,63 @@
   </div>
 
   <div class="modal-body">
-    <div class="form-section-title f-14-m mb-3">Transaction</div>
-    <div class="row g-3 detail-grid">
-      <div class="col-12 col-md-6">
-        <span class="detail-label f-12-r">Resident</span>
-        <span class="detail-value f-14-m">{{ payment.tenantName || 'Unknown' }}</span>
+    <section class="pm-summary" [ngClass]="'tone-' + statusTone">
+      <div class="pm-summary-top">
+        <span class="pm-name">{{ payment.tenantName || 'Unknown resident' }}</span>
+        <span class="pm-status"><i class="bi" [ngClass]="statusIcon"></i>{{ payment.status | titlecase }}</span>
       </div>
-      <div class="col-12 col-md-6">
-        <span class="detail-label f-12-r">Amount</span>
-        <span class="detail-value f-14-m">{{ payment.amount | inr }}</span>
-      </div>
-      <div class="col-12 col-md-6">
-        <span class="detail-label f-12-r">Status</span>
-        <span class="detail-value f-14-m">{{ payment.status }}</span>
-      </div>
-      <div class="col-12 col-md-6">
-        <span class="detail-label f-12-r">Type / purpose</span>
-        <span class="detail-value f-14-m">{{ payment.type || 'PAYMENT' }} · {{ payment.purpose || 'RENT' }}</span>
-      </div>
-      <div class="col-12 col-md-6">
-        <span class="detail-label f-12-r">Mode / channel</span>
-        <span class="detail-value f-14-m">{{ payment.paymentMode || '-' }} · {{ payment.paymentChannel || '-' }}</span>
-      </div>
-      <div class="col-12 col-md-6">
-        <span class="detail-label f-12-r">Reference</span>
-        <span class="detail-value f-14-m">{{ payment.referenceNumber || payment.gatewayPaymentId || '-' }}</span>
-      </div>
-      <div class="col-12 col-md-6">
-        <span class="detail-label f-12-r">Date</span>
-        <span class="detail-value f-14-m">{{ payment.createdAt | date: 'MMM d, y, h:mm a' }}</span>
-      </div>
-      <div class="col-12 col-md-6" *ngIf="payment.settledAt">
-        <span class="detail-label f-12-r">Confirmed on</span>
-        <span class="detail-value f-14-m">{{ payment.settledAt | date: 'MMM d, y, h:mm a' }}</span>
-      </div>
-      <div class="col-12" *ngIf="payment.failureReason">
-        <span class="detail-label f-12-r">Failure reason</span>
-        <span class="detail-value f-14-m text-danger">{{ payment.failureReason }}</span>
-      </div>
-    </div>
+      <div class="pm-amount">{{ payment.amount | inr }}</div>
+      <div class="pm-sub">{{ description }} on {{ payment.createdAt | date: 'MMM d, y, h:mm a' }}</div>
+      <p class="pm-note" *ngIf="statusTone === 'warning'">Started but not confirmed yet. It will show as paid once the payment goes through.</p>
+    </section>
 
-    <ng-container *ngIf="(payment.type || 'PAYMENT') === 'PAYMENT' && payment.status !== 'FAILED'">
-      <div class="form-section-title f-14-m mt-4 mb-3">Refunds</div>
-      <div class="row g-3 detail-grid">
-        <div class="col-6">
-          <span class="detail-label f-12-r">Refunded</span>
-          <span class="detail-value f-14-m">{{ refundedAmount | inr }}</span>
+    <section class="pm-card">
+      <h3 class="pm-heading"><span class="pm-hicon"><i class="bi bi-receipt"></i></span>Details</h3>
+      <dl class="pm-rows">
+        <div class="pm-row">
+          <dt><i class="bi" [ngClass]="modeIcon"></i>Payment mode</dt>
+          <dd>{{ payment.paymentMode ? (payment.paymentMode | titlecase) : '-' }}</dd>
         </div>
-        <div class="col-6">
-          <span class="detail-label f-12-r">Still refundable</span>
-          <span class="detail-value f-14-m">{{ refundableAmount | inr }}</span>
+        <div class="pm-row">
+          <dt><i class="bi bi-diagram-3"></i>Channel</dt>
+          <dd>{{ payment.paymentChannel ? (payment.paymentChannel | titlecase) : '-' }}</dd>
         </div>
-      </div>
+        <div class="pm-row">
+          <dt><i class="bi bi-hash"></i>Reference</dt>
+          <dd>{{ payment.referenceNumber || payment.gatewayPaymentId || '-' }}</dd>
+        </div>
+        <div class="pm-row" *ngIf="payment.settledAt">
+          <dt><i class="bi bi-check2-circle"></i>Confirmed on</dt>
+          <dd>{{ payment.settledAt | date: 'MMM d, y, h:mm a' }}</dd>
+        </div>
+        <div class="pm-row is-error" *ngIf="payment.failureReason">
+          <dt><i class="bi bi-exclamation-triangle"></i>Failure reason</dt>
+          <dd>{{ payment.failureReason }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <ng-container *ngIf="(payment.type || 'PAYMENT') === 'PAYMENT' && statusTone === 'success'">
+      <section class="pm-card pm-card--refund">
+        <h3 class="pm-heading"><span class="pm-hicon"><i class="bi bi-arrow-counterclockwise"></i></span>Refunds</h3>
+        <dl class="pm-rows">
+          <div class="pm-row">
+            <dt><i class="bi bi-arrow-return-left"></i>Refunded</dt>
+            <dd>{{ refundedAmount | inr }}</dd>
+          </div>
+          <div class="pm-row">
+            <dt><i class="bi bi-wallet2"></i>Still refundable</dt>
+            <dd>{{ refundableAmount | inr }}</dd>
+          </div>
+        </dl>
+        <ng-container *ngIf="refundedPercent > 0">
+          <div class="pm-bar" role="progressbar" [attr.aria-valuenow]="refundedPercent" aria-valuemin="0" aria-valuemax="100"
+            aria-label="Share of the payment refunded">
+            <span [style.width.%]="refundedPercent"></span>
+          </div>
+          <div class="pm-bar-note">{{ refundedPercent }}% of this payment refunded</div>
+        </ng-container>
+      </section>
     </ng-container>
   </div>
 

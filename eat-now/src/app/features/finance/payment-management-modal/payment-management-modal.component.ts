@@ -50,6 +50,43 @@ export class PaymentManagementModalComponent {
     return refundedRupees(this.payment);
   }
 
+  /** Colour of the hero card and status pill: green = done, amber = waiting, red = failed. */
+  get statusTone(): 'success' | 'warning' | 'error' {
+    const s = (this.payment.status || '').toUpperCase();
+    if (s === 'FAILED' || s === 'ERROR' || s === 'CANCELLED') return 'error';
+    if (s === 'INITIATED' || s === 'PENDING' || s === 'CREATED') return 'warning';
+    return 'success';
+  }
+
+  get statusIcon(): string {
+    return { success: 'bi-check-circle-fill', warning: 'bi-hourglass-split', error: 'bi-x-circle-fill' }[this.statusTone];
+  }
+
+  get modeIcon(): string {
+    const m = (this.payment.paymentMode || '').toLowerCase();
+    if (m === 'upi') return 'bi-qr-code';
+    if (m.includes('card')) return 'bi-credit-card';
+    if (m === 'cash') return 'bi-cash-stack';
+    if (m === 'cheque') return 'bi-journal-check';
+    if (m === 'neft' || m.includes('bank')) return 'bi-bank';
+    return 'bi-globe2';
+  }
+
+  get initial(): string {
+    return (this.payment.tenantName || '?').trim().charAt(0).toUpperCase();
+  }
+
+  /** "Rent payment", "Rent refund": plain words instead of the raw type / purpose codes. */
+  get description(): string {
+    const purpose = (this.payment.purpose || 'RENT').toLowerCase();
+    const type = (this.payment.type || 'PAYMENT').toLowerCase();
+    return `${purpose.charAt(0).toUpperCase()}${purpose.slice(1)} ${type}`;
+  }
+
+  get refundedPercent(): number {
+    return this.payment.amount > 0 ? Math.min(100, Math.round((this.refundedAmount / this.payment.amount) * 100)) : 0;
+  }
+
   get refundableAmount(): number {
     return refundablePaise(this.payment) / 100;
   }

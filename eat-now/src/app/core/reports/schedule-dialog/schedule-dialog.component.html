@@ -48,17 +48,26 @@
 
   <section class="sd-section">
     <h3 class="sd-label"><mat-icon>mail_outline</mat-icon> Send to</h3>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sd-field">
-      <mat-chip-grid #chipGrid aria-label="E-mail addresses">
-        <mat-chip-row *ngFor="let e of emails" (removed)="removeEmail(e)">
-          {{ e }}
-          <button matChipRemove [attr.aria-label]="'Remove ' + e"><mat-icon>cancel</mat-icon></button>
-        </mat-chip-row>
-        <input placeholder="E-mail addresses" [matChipInputFor]="chipGrid" [matChipInputSeparatorKeyCodes]="separatorKeys"
-          [matChipInputAddOnBlur]="true" (matChipInputTokenEnd)="addEmail($event)">
-      </mat-chip-grid>
-    </mat-form-field>
-    <span class="sd-hint">{{ emails.length }} of {{ maxRecipients }}. Press Enter or comma after each address.</span>
+    <div class="sd-mail-row">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sd-field sd-mail-field">
+        <input matInput #mailInput type="email" placeholder="name@example.com" aria-label="E-mail address"
+          (keydown.enter)="$event.preventDefault(); addPending(mailInput)" (blur)="addPending(mailInput, false)">
+      </mat-form-field>
+      <button type="button" class="btn-cancel sd-add" (click)="addPending(mailInput)">
+        <mat-icon>add</mat-icon> Add
+      </button>
+    </div>
+    <mat-chip-set class="sd-chips" aria-label="E-mail addresses" *ngIf="emails.length">
+      <mat-chip *ngFor="let e of emails" (removed)="removeEmail(e)" class="sd-chip">
+        <span class="sd-chip-avatar">{{ e.charAt(0) | uppercase }}</span>
+        <span class="sd-chip-text">{{ e }}</span>
+        <button matChipRemove [attr.aria-label]="'Remove ' + e"><mat-icon>close</mat-icon></button>
+      </mat-chip>
+    </mat-chip-set>
+    <div class="sd-mail-meta">
+      <span class="sd-hint">{{ emails.length }} of {{ maxRecipients }} added. Type an address and press Enter or Add. You can paste several, separated by commas.</span>
+      <button type="button" class="sd-clear" *ngIf="emails.length > 1" (click)="emails = []">Clear all</button>
+    </div>
   </section>
 
   <section class="sd-section">

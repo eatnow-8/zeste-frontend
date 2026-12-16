@@ -4,7 +4,7 @@
     <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3">
       <div class="d-flex align-items-center gap-3">
         <div class="heading-icon-wrapper">
-          <i class="bi bi-credit-card"></i>
+          <i class="bi bi-currency-rupee"></i>
         </div>
         <div class="heading-content">
           <h1 class="heading-title">Transactions</h1>
@@ -86,7 +86,7 @@
           </button>
         </div>
 
-        <button *ngIf="searchText() || selectedStatusFilter() !== 'All'" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+        <button *ngIf="hasActiveFilters()" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
           (click)="onReset()">
           <i class="bi bi-arrow-counterclockwise"></i>
           <span class="btn-text f-14-m">Reset all filters</span>
@@ -98,10 +98,11 @@
         </button>
 
         <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
-          [class.active]="hasActiveFilters() || selectedStatusFilter() !== 'All'"
+          [class.active]="activeFilterCount() > 0"
           (click)="onFilter()">
           <i class="bi bi-funnel"></i>
           <span class="btn-text f-14-m">Filter</span>
+          <span class="filter-badge" *ngIf="activeFilterCount() > 0">{{ activeFilterCount() }}</span>
         </button>
 
 
@@ -110,13 +111,13 @@
 
     <app-en-common-table
       [columns]="tableColumns()"
-      [data]="pagedPayments()"
+      [data]="visiblePayments()"
       [totalItems]="totalItems()"
       [pageSize]="pageSize()"
       [pageSizeOptions]="pageSizeOptions"
       [currentPage]="currentPage()"
       [loading]="isLoading()"
-      [hasActiveFilters]="hasActiveFilters() || selectedStatusFilter() !== 'All'"
+      [hasActiveFilters]="hasActiveFilters()"
       [searchText]="searchText()"
       mobileTitleKey="tenantName"
       mobileStatusKey="status"

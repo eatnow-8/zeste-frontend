@@ -122,6 +122,12 @@ export class ScheduleDialogComponent implements OnInit {
     event.chipInput.clear();
   }
 
+  /** The Add button: commit whatever is typed in the box. */
+  addPending(input: HTMLInputElement, refocus = true): void {
+    this.addEmail({ value: input.value, chipInput: { clear: () => (input.value = '') } } as unknown as MatChipInputEvent);
+    if (refocus) input.focus();
+  }
+
   removeEmail(email: string): void {
     this.emails = this.emails.filter(e => e !== email);
   }

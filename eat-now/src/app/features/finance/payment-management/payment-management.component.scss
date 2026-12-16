@@ -367,3 +367,16 @@
   color: var(--status-info-color);
   white-space: nowrap;
 }
+
+.filter-badge {
+  background: var(--brand-primary);
+  color: var(--on-brand);
+  border-radius: var(--oh-radius-full);
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+}

@@ -222,7 +222,7 @@
     <mat-card class="heading-card mb-3">
         <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3">
             <div class="d-flex align-items-center gap-3">
-                <button type="button" class="btn btn-outline-secondary btn-sm ledger-back-btn" (click)="onBackToList()" title="Back to list">
+                <button type="button" class="btn-back-circle" (click)="onBackToList()" title="Back to list">
                     <i class="bi bi-arrow-left"></i>
                 </button>
                 <div class="heading-icon-wrapper">
@@ -304,9 +304,11 @@
                         <mat-option value="FY 2023-24">FY 2023-24</mat-option>
                     </mat-select>
                 </mat-form-field>
-                <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
+                    [class.active]="activeFilterCount > 0" (click)="onFilter()">
                     <i class="bi bi-funnel"></i>
-                    <span class="f-14-m">Filter</span>
+                    <span class="btn-text f-14-m">Filter</span>
+                    <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
                 </button>
             </div>
         </div>

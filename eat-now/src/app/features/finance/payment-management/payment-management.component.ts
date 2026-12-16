@@ -13,6 +13,7 @@ import { ExportService, ExportColumn } from '../../../shared/services/export.ser
 import { PaymentItem, PaymentResponse, SinglePaymentResponse } from '../finance.model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { LoginService } from '../../../auth/login.service';
+import { SearchFilterDialogComponent, SearchFilterDialogData } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 import { RefundDialogComponent, RefundDialogData, RefundDialogResult } from '../refund-dialog/refund-dialog.component';
 import { canDownloadReceipt, canRefundPayment, refundedRupees } from '../refund-dialog/refund.utils';
 
@@ -44,10 +45,20 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
   public totalCount = signal<number>(0);
   public noDataMessage = signal<string>('No payments found.');
   public isLoading = signal<boolean>(false);
-  public hasActiveFilters = computed(() => this.selectedStatusFilter() !== 'All' || this.searchText() !== '');
+  public selectedModeFilter = signal<string>('');
+  public hasActiveFilters = computed(() => this.selectedStatusFilter() !== 'All' || this.selectedModeFilter() !== '' || this.searchText() !== '');
+  public activeFilterCount = computed(() => (this.selectedStatusFilter() !== 'All' ? 1 : 0) + (this.selectedModeFilter() ? 1 : 0));
 
   // Data
   public pagedPayments = signal<PaymentItem[]>([]);
+  /** The loaded page after the Filter popup (the list API only filters by search text). */
+  public visiblePayments = computed(() => {
+    const status = this.selectedStatusFilter();
+    const mode = this.selectedModeFilter();
+    return this.pagedPayments().filter(p =>
+      (status === 'All' || p.status === status) &&
+      (!mode || (p.paymentMode || '').toLowerCase() === mode));
+  });
   public displayedColumns: string[] = ['tenantName', 'amount', 'paymentChannel', 'paymentMode', 'createdAt', 'status', 'actions'];
 
   public tableColumns = signal<TableColumn[]>([
@@ -209,11 +220,40 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
   }
 
   onFilter(): void {
-    this.fetchPayments();
+    const data: SearchFilterDialogData = {
+      title: 'Filter transactions',
+      fields: [
+        { key: 'status', label: 'Status', type: 'select', icon: 'bi-check-circle',
+          options: [['PENDING', 'Pending'], ['SUCCESS', 'Success'], ['FAILED', 'Failed'], ['REFUNDED', 'Refunded']]
+            .map(([value, label]) => ({ value, label })) },
+        { key: 'mode', label: 'Payment mode', type: 'select', icon: 'bi-wallet2',
+          options: [['upi', 'UPI'], ['online', 'Online'], ['card', 'Card'], ['neft', 'NEFT'], ['cash', 'Cash'], ['cheque', 'Cheque']]
+            .map(([value, label]) => ({ value, label })) }
+      ],
+      currentFilters: {
+        status: this.selectedStatusFilter() === 'All' ? '' : this.selectedStatusFilter(),
+        mode: this.selectedModeFilter()
+      }
+    };
+    this.dialog.open(SearchFilterDialogComponent, {
+      width: '420px', maxWidth: '100vw', height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      hasBackdrop: true, disableClose: false, autoFocus: false, data
+    }).afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result: Record<string, string> | null | undefined) => {
+        if (!result) return;
+        this.selectedStatusFilter.set(result['status'] || 'All');
+        this.selectedModeFilter.set(result['mode'] || '');
+        this.currentPage.set(1);
+      });
   }
 
   onReset(): void {
     this.selectedStatusFilter.set('All');
+    this.selectedModeFilter.set('');
     this.pageSize.set(10);
     this.currentPage.set(1);
   }

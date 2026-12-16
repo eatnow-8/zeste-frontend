@@ -95,7 +95,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
     {
       title: 'FINANCE',
       items: [
-        { title: 'NAV.PAYMENTS', route: '/core/finance/payments', icon: 'credit-card', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'FINANCE_MANAGER'], permissions: ['BILLING'] },
+        { title: 'NAV.PAYMENTS', route: '/core/finance/payments', icon: 'currency-rupee', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'FINANCE_MANAGER'], permissions: ['BILLING'] },
         { title: 'NAV.EXPENSES', route: '/core/finance/expenses', icon: 'cash-coin', roles: ['SUPER_ADMIN'], permissions: ['BILLING'] },
         { title: 'NAV.SUBSCRIPTION', route: '/core/finance/subscription-packages', icon: 'box', roles: ['CEO'] },
         { title: 'NAV.PLATFORM_SUBSCRIPTIONS', route: '/core/finance/platform-subscriptions', icon: 'building-check', roles: ['CEO'], permissions: ['SUBSCRIPTION:MANAGE'] },
