@@ -9,7 +9,7 @@ export interface ConfirmDialogData {
   message: string;
   confirmText?: string;
   cancelText?: string;
-  type?: 'danger' | 'warning' | 'info';
+  type?: 'danger' | 'warning' | 'info' | 'success';
   icon?: string;
   iconType?: 'bi' | 'mat';
 }
@@ -37,6 +37,7 @@ export class ConfirmDialogComponent {
     switch (this.type) {
       case 'warning': return 'bi-exclamation-triangle';
       case 'info':    return 'bi-info-circle';
+      case 'success': return 'bi-check-circle';
       default:        return 'bi-trash3';
     }
   }

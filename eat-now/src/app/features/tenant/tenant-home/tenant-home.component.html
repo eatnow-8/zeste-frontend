@@ -5,8 +5,9 @@
             <span class="hostel-label">
                 {{ hostelLabel }}<ng-container *ngIf="roomNumber"> · Room {{ roomNumber }}</ng-container>
             </span>
-            <button class="bell-btn" (click)="navigateTo('/core/tenant/announcements')">
+            <button class="bell-btn" (click)="openNotifications()" aria-label="Notifications">
                 <i class="bi bi-bell"></i>
+                <span class="bell-badge" *ngIf="unreadCount > 0">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
             </button>
         </div>
         <h1 class="greeting">Hi {{ userName }} <span class="wave">👋</span></h1>

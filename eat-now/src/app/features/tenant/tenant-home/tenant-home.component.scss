@@ -28,9 +28,26 @@
         color: #fff;
         cursor: pointer;
         flex-shrink: 0;
+        position: relative;
 
         i {
           font-size: 1rem;
+        }
+
+        .bell-badge {
+          position: absolute;
+          top: -4px;
+          right: -4px;
+          min-width: 18px;
+          height: 18px;
+          padding: 0 5px;
+          border-radius: 9px;
+          background: var(--status-error-color);
+          color: #fff;
+          font-size: 0.6875rem;
+          font-weight: 700;
+          line-height: 18px;
+          text-align: center;
         }
       }
     }
@@ -113,7 +130,7 @@
         background: var(--brand-primary);
         color: var(--on-brand);
         border: none;
-        border-radius: 14px;
+        border-radius: 4px;
         padding: 13px;
         font-size: 0.9375rem;
         font-weight: 700;

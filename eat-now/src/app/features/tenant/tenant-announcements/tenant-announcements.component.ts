@@ -94,98 +94,21 @@ export class TenantAnnouncementsComponent implements OnInit, OnDestroy {
           }));
           this.announcements = apiAnnouncements;
         } else {
-          this.announcements = this.getMockAnnouncements();
+          this.announcements = []; // never show sample data to residents
         }
         this.applyFilters();
         this.calculateStats();
         this.cdr.markForCheck();
       },
       error: (err) => {
-        console.warn('Failed to load announcements from API, using fallback list:', err);
+        console.warn('Failed to load announcements:', err);
         this.isLoading = false;
-        this.announcements = this.getMockAnnouncements();
+        this.announcements = []; // never show sample data to residents
         this.applyFilters();
         this.calculateStats();
         this.cdr.markForCheck();
       }
     });
-  }
-
-  getMockAnnouncements(): Announcement[] {
-    return [
-      {
-        id: '1',
-        title: 'Water Supply Maintenance - Building A',
-        message: 'Dear Residents, We will be conducting routine water supply maintenance in Building A on Saturday, December 28th from 9:00 AM to 2:00 PM. Please ensure you have stored sufficient water for this period. We apologize for any inconvenience caused.',
-        priority: 'high',
-        targetAudience: 'all_tenants',
-        createdAt: new Date('2024-01-10'),
-        expiryDate: new Date('2024-01-28'),
-        isActive: true,
-        isRead: false,
-        author: 'Admin'
-      },
-      {
-        id: '2',
-        title: 'Community New Year Celebration',
-        message: 'Join us for a wonderful New Year celebration at the community hall! Date: December 31st, Time: 7:00 PM onwards. There will be music, food, and fun activities for all ages. Please RSVP by December 25th.',
-        priority: 'medium',
-        targetAudience: 'all_tenants',
-        createdAt: new Date('2024-01-08'),
-        expiryDate: new Date('2024-01-31'),
-        isActive: true,
-        isRead: true,
-        author: 'Community Manager'
-      },
-      {
-        id: '3',
-        title: 'Updated Parking Policy',
-        message: 'Please be informed that the parking policy has been updated. All vehicles must display valid parking permits from January 1st, 2024. Unauthorized vehicles will be subject to towing. Contact the office to obtain your permit.',
-        priority: 'urgent',
-        targetAudience: 'all_tenants',
-        createdAt: new Date('2024-01-05'),
-        expiryDate: new Date('2024-02-01'),
-        isActive: true,
-        isRead: false,
-        author: 'Management'
-      },
-      {
-        id: '4',
-        title: 'Elevator Inspection Scheduled',
-        message: 'Annual elevator inspection will be conducted on January 15th. The north elevator will be out of service from 10:00 AM to 4:00 PM. Please plan accordingly and use the south elevator.',
-        priority: 'medium',
-        targetAudience: 'all_tenants',
-        createdAt: new Date('2024-01-03'),
-        expiryDate: new Date('2024-01-15'),
-        isActive: true,
-        isRead: true,
-        author: 'Maintenance Team'
-      },
-      {
-        id: '5',
-        title: 'Gym Reopening After Renovation',
-        message: 'Great news! Our community gym has been fully renovated with new equipment. It will reopen on January 20th with extended hours (5:00 AM - 11:00 PM). New membership cards will be issued.',
-        priority: 'low',
-        targetAudience: 'all_tenants',
-        createdAt: new Date('2024-01-02'),
-        expiryDate: new Date('2024-01-25'),
-        isActive: true,
-        isRead: false,
-        author: 'Facilities Manager'
-      },
-      {
-        id: '6',
-        title: 'Fire Safety Drill - Mandatory Participation',
-        message: 'A fire safety drill will be conducted on January 22nd at 3:00 PM. This is mandatory for all residents. Please familiarize yourself with emergency exits and assembly points. Safety officers will be present to guide you.',
-        priority: 'urgent',
-        targetAudience: 'all_tenants',
-        createdAt: new Date('2024-01-01'),
-        expiryDate: new Date('2024-01-22'),
-        isActive: true,
-        isRead: false,
-        author: 'Safety Department'
-      }
-    ];
   }
 
   applyFilters(): void {

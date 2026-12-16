@@ -1,10 +1,54 @@
 .pay-rent-page {
+    .screen-content {
+        padding-bottom: 150px; // clears the fixed Proceed button and bottom nav
+    }
+
+    .section {
+        margin-bottom: 20px;
+    }
+
+    .section-title {
+        font-size: 0.8125rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin: 0 0 10px;
+    }
+
+    .bottom-footer {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: calc(var(--bottom-nav-height) + 32px);
+        z-index: 99;
+    }
+
+    .btn-primary-mobile {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 4px;
+        background: var(--brand-primary);
+        color: var(--button-text);
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 20px color-mix(in srgb, var(--brand-primary), transparent 65%);
+
+        &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+    }
+
     .summary-card {
         background: linear-gradient(135deg, var(--brand-primary), var(--brand-primary-dark));
         border-radius: var(--oh-card-radius);
-        padding: 32px 24px;
+        padding: 24px 20px;
         color: var(--button-text);
-        margin-bottom: 24px;
+        margin-bottom: 20px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -41,7 +85,7 @@
         }
 
         .amount-value {
-            font-size: 2.75rem;
+            font-size: 2.25rem;
             font-weight: 800;
             margin-bottom: 12px;
             line-height: 1.1;
@@ -87,14 +131,15 @@
     .bill-breakdown {
         background: var(--card-background);
         border: 1px solid var(--card-border);
-        border-radius: 20px;
-        padding: 18px 20px;
+        border-radius: 8px;
+        padding: 0;
+        overflow: hidden; // divider lines run edge to edge
 
         .bill-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px 0;
+            padding: 12px 16px;
             font-size: 0.875rem;
             color: var(--text-secondary);
             border-bottom: 1px solid var(--card-border);
@@ -109,9 +154,7 @@
 
             &.bill-row-total {
                 padding-top: 14px;
-                margin-top: 4px;
-                border-top: 1px dashed var(--card-border);
-                border-bottom: none;
+                border-bottom: none; // the row above already draws the divider
                 font-size: 1rem;
                 font-weight: 700;
                 color: var(--text-color);
@@ -126,11 +169,11 @@
     // Amount Input
     .amount-input-wrapper {
         background: var(--card-background);
-        border-radius: 20px;
-        padding: 24px;
+        border-radius: 8px;
+        padding: 14px 16px;
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         box-shadow: var(--shadow-sm);
         border: 1px solid var(--card-border);
 
@@ -144,9 +187,10 @@
             flex: 1;
             border: none;
             background: transparent;
-            font-size: 2rem;
-            font-weight: 800;
+            font-size: 1.5rem;
+            font-weight: 700;
             color: var(--text-color);
+            min-width: 0;
             width: 100%;
             outline: none;
 
@@ -157,8 +201,8 @@
         }
 
         .btn-clear {
-            padding: 8px 14px;
-            border-radius: 10px;
+            padding: 8px 12px;
+            border-radius: 4px;
             background: var(--brand-primary-light);
             color: var(--brand-primary);
             font-size: 0.75rem;
@@ -241,17 +285,39 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 16px;
-        background: var(--status-success-bg);
-        border: 1px solid var(--status-success-color);
-        border-radius: var(--oh-card-radius);
-        color: var(--status-success-color);
-        font-size: 0.8125rem;
-        font-weight: 500;
-        opacity: 0.9;
+        padding: 12px 14px;
+        background: var(--card-background);
+        border: 1px solid var(--card-border);
+        border-left: 3px solid var(--status-success-color);
+        border-radius: 4px;
 
-        i {
-            font-size: 1.25rem;
+        .info-icon {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: var(--status-success-bg);
+            color: var(--status-success-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+        }
+
+        .info-text {
+            display: flex;
+            flex-direction: column;
+
+            strong {
+                font-size: 0.875rem;
+                font-weight: 700;
+                color: var(--text-color);
+            }
+
+            span {
+                font-size: 0.75rem;
+                color: var(--text-secondary);
+            }
         }
     }
 

@@ -1,5 +1,6 @@
 <div class="mobile-screen menu-page">
     <header class="app-bar">
+        <button class="icon-btn" (click)="goBack()" aria-label="Back"><i class="bi bi-chevron-left"></i></button>
         <h1 class="app-title">Today's Menu</h1>
         <button class="icon-btn" (click)="refreshMenus()" [disabled]="isLoading">
             <i class="bi bi-arrow-clockwise" [class.spinning]="isLoading"></i>

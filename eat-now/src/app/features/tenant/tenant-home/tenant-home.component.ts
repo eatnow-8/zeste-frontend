@@ -8,6 +8,7 @@ import { AnnouncementsService } from '../../../shared/services/announcements.ser
 import { HostelMenuService } from '../../../core/menu/services/hostel-menu.service';
 import { MealTypeService } from '../../../core/menu/services/meal-type.service';
 import { MenuItemService } from '../../../core/menu/services/menu-item.service';
+import { NotificationService } from '../../../shared/services/notification.service';
 import { LoginService } from '../../../auth/login.service';
 import { BranchService } from '../../../common-library/services/branch.service';
 
@@ -52,6 +53,8 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
   todayMeals: TodayMeal[] = [];
   isLoadingMeals = false;
 
+  unreadCount = 0;
+
   announcements: HomeAnnouncement[] = [];
   isLoadingAnnouncements = false;
 
@@ -62,6 +65,7 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
     private hostelMenuService: HostelMenuService,
     private mealTypeService: MealTypeService,
     private menuItemService: MenuItemService,
+    private notificationService: NotificationService,
     private loginService: LoginService,
     private branchService: BranchService,
     private router: Router,
@@ -74,6 +78,11 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
     ]);
 
     this.initializeUser();
+    this.notificationService.unreadCount$.pipe(takeUntil(this.destroy$)).subscribe(n => {
+      this.unreadCount = n;
+      this.cdr.markForCheck();
+    });
+    this.notificationService.loadUnreadCount();
     this.loadLedger();
     this.loadTodayMeals();
     this.loadAnnouncements();
@@ -229,7 +238,7 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         this.isLoadingAnnouncements = false;
         if (res.success && res.data?.records) {
-          this.announcements = res.data.records.map((item: any) => ({
+          this.announcements = res.data.records.filter((item: any) => item.status !== 'CANCELLED').map((item: any) => ({
             id: item.id,
             title: item.title,
             message: item.message,
@@ -263,6 +272,12 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
 
   getAnnouncementIcon(priority: string): string {
     return priority === 'urgent' ? 'bi-exclamation-triangle' : 'bi-megaphone';
+  }
+
+  /** Tap on the bell is a user gesture: ask for OS notification permission here (browsers block it otherwise). */
+  openNotifications(): void {
+    this.notificationService.requestSystemPermission();
+    this.router.navigate(['/core/tenant/notifications']);
   }
 
   navigateTo(path: string): void {

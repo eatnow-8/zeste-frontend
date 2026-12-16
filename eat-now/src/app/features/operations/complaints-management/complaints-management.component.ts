@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef } from '@angular/core';
 import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
-import { Subject, forkJoin } from 'rxjs';
+import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { ComplaintsManagementModalComponent } from '../complaints-management-modal/complaints-management-modal.component';
@@ -178,17 +178,16 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   }
 
   loadStats(): void {
-    forkJoin({
-      total: this.complaintService.getComplaints(0, 1),
-      open: this.complaintService.searchComplaints({ status: 'OPEN', page: 0, size: 1 }),
-      inProgress: this.complaintService.searchComplaints({ status: 'IN_PROGRESS', page: 0, size: 1 }),
-      resolved: this.complaintService.searchComplaints({ status: 'RESOLVED', page: 0, size: 1 })
-    }).subscribe({
-      next: ({ total, open, inProgress, resolved }) => {
-        this.complaintStats.total = total.data?.totalCount ?? 0;
-        this.complaintStats.open = open.data?.totalCount ?? 0;
-        this.complaintStats.inProgress = inProgress.data?.totalCount ?? 0;
-        this.complaintStats.resolvedTotal = resolved.data?.totalCount ?? 0;
+    // One list call counted client-side: /complaints/search answers "not found" (shown as a toast) when a status has no rows.
+    // shortcut: counts cover the newest 500 complaints only, move to a server-side count endpoint if hostels exceed that.
+    this.complaintService.getComplaints(0, 500).subscribe({
+      next: (res: any) => {
+        const records: Complaint[] = res?.data?.records ?? [];
+        const count = (status: string) => records.filter(c => c.status === status).length;
+        this.complaintStats.total = res?.data?.totalCount ?? records.length;
+        this.complaintStats.open = count('OPEN');
+        this.complaintStats.inProgress = count('IN_PROGRESS');
+        this.complaintStats.resolvedTotal = count('RESOLVED');
         this.cdr.markForCheck();
       }
     });
@@ -441,7 +440,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
       return;
     }
     const label = this.statusLabel(next);
-    this.confirmService.confirm('Update Complaint', `Mark complaint ${issue.complaintNumber} as ${label}?`, { confirmText: `Mark ${label}`, type: 'warning' }).subscribe(confirmed => {
+    this.confirmService.confirm('Update Complaint', `Mark complaint ${issue.complaintNumber} as ${label}?`, { confirmText: `Mark ${label}`, type: next === 'RESOLVED' ? 'success' : 'warning' }).subscribe(confirmed => {
       if (confirmed) {
         this.complaintService.updateComplaint({ id: issue.id, status: next, actionTaken: `Marked ${label} by admin` }).subscribe({
           next: (res) => {

@@ -1,13 +1,10 @@
 <div class="mobile-screen complaints-page">
     <header class="app-bar">
-        <button class="icon-btn" *ngIf="activeView === 'create'" (click)="showComplaintsList()">
-            <i class="bi bi-arrow-left"></i>
+        <button class="icon-btn" (click)="onBack()" aria-label="Back">
+            <i class="bi bi-chevron-left"></i>
         </button>
         <h1 class="app-title">{{ activeView === 'list' ? 'Complaints' : 'New Complaint' }}</h1>
         <div class="header-actions">
-            <button class="btn btn-primary btn-sm px-3 rounded-pill" (click)="showCreateForm()" *ngIf="activeView === 'list'">
-                <i class="bi bi-plus-lg me-1"></i> Report
-            </button>
             <button class="icon-btn ms-2" (click)="refreshComplaints()" [disabled]="isLoading" *ngIf="activeView === 'list'">
                 <i class="bi bi-arrow-clockwise" [class.spinning]="isLoading"></i>
             </button>
@@ -18,7 +15,7 @@
         <!-- List View -->
         <ng-container *ngIf="activeView === 'list'">
             <!-- Status Summary Cards (Horizontal Scroll) -->
-            <div class="status-summary-row">
+            <div class="status-summary-row" *ngIf="stats.total > 0">
                 <div class="summary-item total">
                     <span class="val">{{ stats.total }}</span>
                     <span class="lab">Total</span>
@@ -32,6 +29,10 @@
                     <span class="lab">Resolved</span>
                 </div>
             </div>
+
+            <button class="raise-btn" *ngIf="stats.total > 0" (click)="showCreateForm()">
+                <i class="bi bi-plus-lg"></i> Raise New Complaint
+            </button>
 
             <!-- List -->
             <div class="complaints-list-mobile">
@@ -54,23 +55,16 @@
                 </div>
 
                 <!-- Empty State -->
-                <div class="empty-state py-5 text-center" *ngIf="!isLoading && filteredComplaints.length === 0">
+                <div class="empty-state text-center" *ngIf="!isLoading && filteredComplaints.length === 0">
                     <div class="empty-icon-wrapper mb-3">
                         <i class="bi bi-chat-square-text text-muted" style="font-size: 3rem; opacity: 0.3;"></i>
                     </div>
                     <p class="f-16-m mb-1">No complaints found</p>
                     <p class="f-12-r text-muted mb-4">Have an issue? We're here to help.</p>
-                    <button class="btn btn-primary btn-sm px-4 rounded-pill" (click)="showCreateForm()">
+                    <button class="raise-btn raise-btn-inline" (click)="showCreateForm()">
                         Raise Complaint
                     </button>
                 </div>
-            </div>
-
-            <!-- Bottom Sticky Action -->
-            <div class="bottom-sticky-action" *ngIf="activeView === 'list' && filteredComplaints.length > 0">
-                <button class="btn btn-primary w-100 py-3 rounded-pill shadow-lg" (click)="showCreateForm()">
-                    Raise New Complaint
-                </button>
             </div>
         </ng-container>
 
@@ -78,18 +72,16 @@
         <ng-container *ngIf="activeView === 'create'">
             <div class="mobile-form">
                 <div class="form-group">
-                    <label>Category</label>
-                    <div class="category-grid">
-                        <button *ngFor="let type of complaintTypes" type="button" class="category-btn"
-                            [class.selected]="newComplaint.complaintTypeId === type.id"
-                            (click)="newComplaint.complaintTypeId = type.id">
-                            <i class="bi {{ getCategoryIcon(type.name) }}"></i>
-                            <span>{{ type.name }}</span>
-                        </button>
-                    </div>
+                    <label class="required">Category</label>
+                    <mat-form-field appearance="outline" class="category-field" subscriptSizing="dynamic">
+                        <mat-select [(ngModel)]="newComplaint.complaintTypeId" name="complaintType"
+                            placeholder="Select category">
+                            <mat-option *ngFor="let type of complaintTypes; trackBy: trackRow" [value]="type.id">{{ type.name }}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
                 </div>
                 <div class="form-group">
-                    <label>Priority</label>
+                    <label class="required">Priority</label>
                     <div class="priority-selector">
                         <button *ngFor="let pr of priorities" class="pr-btn"
                             [class.active]="newComplaint.priority === pr" (click)="newComplaint.priority = pr">
@@ -98,7 +90,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Description</label>
+                    <label class="required">Description</label>
                     <textarea class="mobile-textarea" [(ngModel)]="newComplaint.description" rows="6"
                         placeholder="Detailed description of the issue"></textarea>
                 </div>

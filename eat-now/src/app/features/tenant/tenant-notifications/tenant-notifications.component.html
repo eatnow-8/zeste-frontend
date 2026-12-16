@@ -1,0 +1,31 @@
+<div class="mobile-screen notifications-mobile">
+    <header class="app-bar">
+        <button class="icon-btn" (click)="back()" aria-label="Back"><i class="bi bi-arrow-left"></i></button>
+        <h1 class="app-title">Notifications</h1>
+        <button class="mark-all" *ngIf="unreadCount > 0" (click)="markAllRead()">Mark all read</button>
+    </header>
+
+    <div class="screen-content">
+        <div class="center-content" *ngIf="isLoading && !notifications.length">
+            <div class="spinner"></div>
+        </div>
+
+        <div class="empty-inline" *ngIf="!isLoading && !notifications.length">
+            <i class="bi bi-bell-slash"></i>
+            <span>No notifications yet.</span>
+        </div>
+
+        <div class="notif-list" *ngIf="notifications.length">
+            <div *ngFor="let n of notifications; trackBy: trackRow" class="notif-card" [class.unread]="!n.isRead"
+                (click)="markRead(n)">
+                <i class="bi bi-bell notif-icon"></i>
+                <div class="notif-text">
+                    <span class="notif-title">{{ n.title }}</span>
+                    <span class="notif-msg">{{ n.message }}</span>
+                    <span class="notif-time">{{ n.createdAt | date: 'MMM d, h:mm a' }}</span>
+                </div>
+                <span class="unread-dot" *ngIf="!n.isRead"></span>
+            </div>
+        </div>
+    </div>
+</div>

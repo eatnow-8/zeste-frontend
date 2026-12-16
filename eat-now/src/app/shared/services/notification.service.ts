@@ -128,18 +128,42 @@ export class NotificationService implements OnDestroy {
     }
   }
 
-  private playNotificationSound(): void {
-    try {
-      const audioUrl = window.location.origin + '/assets/audio/notification.wav';
-      const audio = new Audio(audioUrl);
-      audio.volume = 1.0;
-      audio.load();
-      audio.play().catch(err => {
-        console.warn('[Notification] Audio playback failed:', err);
-      });
-    } catch (err) {
-      console.warn('[Notification] Audio creation failed:', err);
+  /** One shared element: browsers (esp. mobile) only allow play() on an element a user gesture has already played. */
+  private audio: HTMLAudioElement | null = null;
+
+  private getAudio(): HTMLAudioElement {
+    if (!this.audio) {
+      this.audio = new Audio(window.location.origin + '/assets/audio/notification.wav');
+      this.audio.preload = 'auto';
+      const unlock = () => {
+        const a = this.audio!;
+        a.muted = true;
+        a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; });
+      };
+      document.addEventListener('pointerdown', unlock, { once: true });
     }
+    return this.audio;
+  }
+
+  private playNotificationSound(): void {
+    const a = this.getAudio();
+    a.currentTime = 0;
+    a.play().catch(err => console.warn('[Notification] Audio playback blocked until the user taps the page:', err));
+  }
+
+  /** Call from a tap handler. */
+  public requestSystemPermission(): void {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+  }
+
+  /** OS-level notification when the app is open but in the background / screen on another tab. Not a push: nothing arrives once the app is closed. */
+  private showSystemNotification(title: string, body: string): void {
+    if (!('Notification' in window) || Notification.permission !== 'granted' || !document.hidden) return;
+    const opts = { body, icon: 'assets/icons/onehostel-icon.svg', tag: 'onehostel-notification' };
+    navigator.serviceWorker?.getRegistration().then(reg => reg ? reg.showNotification(title, opts) : void new Notification(title, opts))
+      .catch(() => undefined);
   }
 
   private handleIncomingNotification(data: any): void {
@@ -163,6 +187,7 @@ export class NotificationService implements OnDestroy {
       if (!mapped.isRead) {
         this.unreadCountSubject.next(this.unreadCountSubject.value + 1);
         this.playNotificationSound();
+        this.showSystemNotification(mapped.title, mapped.message);
       }
     }
     // Always forward so NgRx effects / toast can react

@@ -193,6 +193,74 @@
     }
   }
 
+  .bottom-footer {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(var(--bottom-nav-height) + 32px);
+    z-index: 99;
+
+    .btn-primary-mobile {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 4px;
+      background: var(--brand-primary);
+      color: var(--button-text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(var(--brand-primary-rgb), 0.35);
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+    }
+  }
+
+  .required::after {
+    content: ' *';
+    color: var(--status-error-color);
+  }
+
+  .mobile-form {
+    padding-bottom: 96px; // keeps the last field clear of the fixed Submit button
+  }
+
+  .raise-btn {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 16px;
+    border: none;
+    border-radius: 4px;
+    background: var(--brand-primary);
+    color: var(--button-text);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+
+    &.raise-btn-inline {
+      width: auto;
+      padding: 12px 28px;
+      margin-bottom: 0;
+    }
+  }
+
+  // No complaints yet: the single button sits in the middle of the screen.
+  .empty-state {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
   .bottom-sticky-action {
     position: fixed;
     bottom: 24px;
@@ -230,7 +298,7 @@
       .mobile-textarea {
         background: var(--card-background);
         border: 2px solid var(--card-border);
-        border-radius: 12px;
+        border-radius: 4px;
         padding: 12px 16px;
         font-size: 0.9375rem;
         font-family: inherit;
@@ -242,40 +310,10 @@
         }
       }
 
-      .category-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-
-        .category-btn {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 6px;
-          padding: 14px 6px;
-          border-radius: 14px;
-          border: 2px solid var(--card-border);
-          background: var(--card-background);
-          color: var(--text-secondary);
-          cursor: pointer;
-          transition: all 0.15s;
-
-          i {
-            font-size: 1.125rem;
-          }
-
-          span {
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-align: center;
-          }
-
-          &.selected {
-            border-color: var(--brand-primary);
-            background: var(--brand-primary-light);
-            color: var(--brand-primary);
-          }
-        }
+      .category-field {
+        width: 100%;
+        background: var(--card-background);
+        --mdc-outlined-text-field-container-shape: 4px;
       }
 
       .priority-selector {
@@ -285,7 +323,7 @@
         .pr-btn {
           flex: 1;
           padding: 10px;
-          border-radius: 10px;
+          border-radius: 4px;
           border: 1px solid var(--card-border);
           background: var(--card-background);
           font-size: 0.8125rem;
@@ -303,7 +341,7 @@
       .image-upload-mobile {
         height: 120px;
         border: 2px dashed var(--card-border);
-        border-radius: 16px;
+        border-radius: 4px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -324,7 +362,7 @@
 
       .image-preview-mobile {
         position: relative;
-        border-radius: 16px;
+        border-radius: 4px;
         overflow: hidden;
 
         img {
@@ -339,7 +377,7 @@
           right: 10px;
           width: 36px;
           height: 36px;
-          border-radius: 18px;
+          border-radius: 4px;
           background: rgba(255, 0, 0, 0.8);
           color: #fff;
           border: none;
@@ -349,27 +387,23 @@
     }
   }
 
+  /* Solid fill + white text so the status reads clearly on small screens. Classes match getStatusClass(). */
   .status-badge {
+    display: inline-block;
     padding: 4px 10px;
-    border-radius: 8px;
-    font-size: 0.6875rem;
-    font-weight: 800;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
     text-transform: uppercase;
+    white-space: nowrap;
+    color: #fff;
+    background: var(--text-secondary);
 
-    &.pending {
-      background: var(--status-warning-bg);
-      color: var(--status-warning-color);
-    }
-
-    &.in_progress {
-      background: var(--status-info-bg);
-      color: var(--status-info-color);
-    }
-
-    &.resolved {
-      background: var(--status-success-bg);
-      color: var(--status-success-color);
-    }
+    &.status-pending { background: var(--status-warning-color); }
+    &.status-progress { background: var(--status-info-color); }
+    &.status-resolved { background: var(--status-success-color); }
+    &.status-rejected { background: var(--status-error-color); }
   }
 
   /* Detail Sheet body extensions */

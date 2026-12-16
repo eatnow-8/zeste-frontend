@@ -33,11 +33,22 @@
                         </ng-container>
                     </span>
                 </div>
-                <p class="gateway-desc-text">{{gateway.description}}</p>
-                <p class="gateway-desc-text mb-2" *ngIf="connected">
-                    Key ID: <strong>{{ config?.keyId }}</strong>
-                    <ng-container *ngIf="config?.verifiedAt"> · verified {{ config?.verifiedAt | date:'d MMM y, h:mm a' }}</ng-container>
-                </p>
+                <div class="method-chips" aria-label="Accepted payment methods">
+                    <span><i class="bi bi-qr-code"></i>UPI</span>
+                    <span><i class="bi bi-credit-card"></i>Cards</span>
+                    <span><i class="bi bi-bank"></i>Netbanking</span>
+                    <span><i class="bi bi-wallet2"></i>Wallets</span>
+                </div>
+                <dl class="gateway-meta" *ngIf="connected">
+                    <div>
+                        <dt>Key ID</dt>
+                        <dd><code>{{ config?.keyId }}</code></dd>
+                    </div>
+                    <div *ngIf="config?.verifiedAt">
+                        <dt>Verified</dt>
+                        <dd>{{ config?.verifiedAt | date:'d MMM y, h:mm a' }}</dd>
+                    </div>
+                </dl>
                 <button type="button" class="gateway-action-btn"
                     [class.gateway-action-btn--primary]="!connected"
                     [class.gateway-action-btn--manage]="connected"
@@ -59,47 +70,54 @@
             <div>
                 <h2 class="config-title mb-0">Razorpay Webhook</h2>
                 <p class="config-subtitle mb-0">
-                    In Razorpay Dashboard → Settings → Webhooks, add this URL with the secret below and enable the
-                    payment.captured, payment.authorized, payment.failed, order.paid and refund.failed events.
+                    Optional, but recommended. It lets Razorpay tell oneHostel about payments that finish late, fail or are
+                    refunded, so a resident's rent stays correct even if they close the app mid-payment.
                 </p>
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-12 mb-3" *ngIf="config?.webhookUrl">
-                <label class="field-label">Webhook URL</label>
-                <mat-form-field appearance="outline" class="w-100">
-                    <mat-icon matPrefix>link</mat-icon>
-                    <input matInput [value]="config?.webhookUrl" readonly />
-                    <button mat-icon-button matSuffix type="button" title="Copy" (click)="copy(config?.webhookUrl, 'Webhook URL')">
-                        <i class="bi bi-clipboard"></i>
+        <ol class="webhook-steps">
+            <li>Copy the Webhook URL below.</li>
+            <li>Open your <strong>Razorpay Dashboard → Settings → Webhooks → Add New Webhook</strong>.</li>
+            <li>Paste the URL, and paste the Webhook Secret (shown once, when it is created or rotated).</li>
+            <li>Tick these events: <em>payment.captured, payment.authorized, payment.failed, order.paid, refund.failed</em>, then Save.</li>
+        </ol>
+
+        <div class="webhook-fields">
+            <div class="webhook-field" *ngIf="config?.webhookUrl">
+                <span class="field-label">Webhook URL</span>
+                <div class="copy-row">
+                    <i class="bi bi-link-45deg"></i>
+                    <code>{{ config?.webhookUrl }}</code>
+                    <button type="button" class="copy-btn" title="Copy" aria-label="Copy webhook URL"
+                        (click)="copy(config?.webhookUrl, 'Webhook URL')">
+                        <i class="bi bi-copy"></i>
                     </button>
-                </mat-form-field>
+                </div>
             </div>
 
-            <div class="col-12 mb-2" *ngIf="newWebhookSecret">
-                <label class="field-label">Webhook Secret</label>
-                <mat-form-field appearance="outline" class="w-100">
-                    <mat-icon matPrefix>lock</mat-icon>
-                    <input matInput [value]="newWebhookSecret" readonly />
-                    <button mat-icon-button matSuffix type="button" title="Copy" (click)="copy(newWebhookSecret, 'Webhook secret')">
-                        <i class="bi bi-clipboard"></i>
+            <div class="webhook-field" *ngIf="newWebhookSecret">
+                <span class="field-label">Webhook Secret</span>
+                <div class="copy-row">
+                    <i class="bi bi-lock"></i>
+                    <code>{{ newWebhookSecret }}</code>
+                    <button type="button" class="copy-btn" title="Copy" aria-label="Copy webhook secret"
+                        (click)="copy(newWebhookSecret, 'Webhook secret')">
+                        <i class="bi bi-copy"></i>
                     </button>
-                </mat-form-field>
-                <p class="text-danger f-12-m mb-2">
-                    <i class="bi bi-exclamation-triangle me-1"></i>
-                    This secret is shown only once. Copy it into Razorpay now; if you lose it, rotate the webhook secret
-                    and update Razorpay with the new one.
-                </p>
+                </div>
+                <div class="secret-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>This secret is shown only once. Copy it into Razorpay now; if you lose it, rotate the webhook
+                        secret and update Razorpay with the new one.</span>
+                </div>
                 <button type="button" class="action-btn-cancel" (click)="dismissWebhookSecret()">I have copied it</button>
             </div>
 
-            <div class="col-12" *ngIf="!newWebhookSecret">
-                <small class="verify-sub">
-                    The webhook secret is shown only when it is created or rotated.
-                    <ng-container *ngIf="config?.webhookSecretConfigured === false"> No webhook secret is set yet.</ng-container>
-                </small>
-            </div>
+            <small class="verify-sub" *ngIf="!newWebhookSecret">
+                The webhook secret is shown only when it is created or rotated.
+                <ng-container *ngIf="config?.webhookSecretConfigured === false"> No webhook secret is set yet.</ng-container>
+            </small>
         </div>
     </section>
 

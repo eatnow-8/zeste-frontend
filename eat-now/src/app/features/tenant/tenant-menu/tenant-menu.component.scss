@@ -3,18 +3,17 @@
     display: flex;
     background: var(--card-background);
     padding: 6px;
-    border-radius: 16px;
+    border-radius: 4px;
     margin-bottom: 16px;
     border: 1px solid var(--card-border);
 
     .tab-btn {
-      flex: 1 1 auto;
-      min-width: 90px;
-      max-width: 140px;
+      flex: 1 1 0;
+      min-width: 0;
       padding: 10px 12px;
       border: none;
       background: transparent;
-      border-radius: var(--oh-control-radius);
+      border-radius: 4px;
       color: var(--text-secondary);
       font-size: 0.875rem;
       font-weight: 600;
@@ -181,18 +180,24 @@
     }
 
     .items-list {
+      margin: 0 -14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-
       .food-item-row {
         display: flex;
         align-items: center;
         gap: 12px;
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--card-border);
+
+        &:last-child {
+          border-bottom: none;
+          padding-bottom: 0;
+        }
 
         .img-wrapper {
-          width: 96px;
-          height: 80px;
+          width: 72px;
+          height: 60px;
           flex-shrink: 0;
           border-radius: 12px;
           overflow: hidden;
@@ -201,7 +206,7 @@
           align-items: center;
           justify-content: center;
           color: var(--text-secondary);
-          font-size: 2rem;
+          font-size: 1.5rem;
 
           img {
             width: 100%;

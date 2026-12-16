@@ -8,6 +8,7 @@ import { TenantAnnouncementsComponent } from './tenant-announcements/tenant-anno
 import { TenantComplaintsComponent } from './tenant-complaints/tenant-complaints.component';
 import { TenantMenuComponent } from './tenant-menu/tenant-menu.component';
 import { TenantPayRentComponent } from './tenant-pay-rent/tenant-pay-rent.component';
+import { TenantNotificationsComponent } from './tenant-notifications/tenant-notifications.component';
 import { roleGuard } from '../../auth/role.guard';
 
 const routes: Routes = [
@@ -34,6 +35,12 @@ const routes: Routes = [
         component: TenantAnnouncementsComponent,
         canActivate: [roleGuard],
         data: { roles: ['TENANT', 'ADMIN', 'SUPER_ADMIN'], breadcrumb: 'Announcements' }
+    },
+    {
+        path: 'notifications',
+        component: TenantNotificationsComponent,
+        canActivate: [roleGuard],
+        data: { roles: ['TENANT', 'ADMIN', 'SUPER_ADMIN'], breadcrumb: 'Notifications' }
     },
     {
         path: 'complaints',

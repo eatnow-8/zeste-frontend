@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Router } from '@angular/router';
 import { Subject, firstValueFrom } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { NotificationService } from '../../../shared/services/notification.service';
@@ -72,8 +73,15 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
     private complaintTypeService: ComplaintTypeService,
     private notificationService: NotificationService,
     private breadcrumbService: BreadcrumbService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private router: Router
   ) {}
+
+  /** Create form goes back to the list; the list goes back to Home. */
+  onBack(): void {
+    if (this.activeView === 'create') this.showComplaintsList();
+    else this.router.navigate(['/core/tenant/home']);
+  }
 
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
@@ -127,7 +135,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
     this.stats.total = this.myComplaints.length;
     this.stats.pending = this.myComplaints.filter(c => c.status === 'OPEN').length;
     this.stats.inProgress = this.myComplaints.filter(c => c.status === 'IN_PROGRESS').length;
-    this.stats.resolved = this.myComplaints.filter(c => c.status === 'CLOSED').length;
+    this.stats.resolved = this.myComplaints.filter(c => c.status === 'RESOLVED' || c.status === 'CLOSED').length;
   }
 
   applyFilters(): void {
@@ -408,7 +416,9 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
     const classes: any = {
       'OPEN': 'status-pending',
       'IN_PROGRESS': 'status-progress',
+      'RESOLVED': 'status-resolved',
       'CLOSED': 'status-resolved',
+      'REJECTED': 'status-rejected',
       'ON_HOLD': 'status-rejected'
     };
     return classes[status] || 'status-pending';

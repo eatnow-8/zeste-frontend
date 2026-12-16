@@ -12,6 +12,7 @@ import { TenantHomeComponent } from './tenant-home/tenant-home.component';
 import { TenantProfileComponent } from './tenant-profile/tenant-profile.component';
 import { TenantAnnouncementsComponent } from './tenant-announcements/tenant-announcements.component';
 import { TenantComplaintsComponent } from './tenant-complaints/tenant-complaints.component';
+import { TenantNotificationsComponent } from './tenant-notifications/tenant-notifications.component';
 import { TenantMenuComponent } from './tenant-menu/tenant-menu.component';
 import { TenantPayRentComponent } from './tenant-pay-rent/tenant-pay-rent.component';
 
@@ -37,6 +38,7 @@ import { MatNativeDateModule } from '@angular/material/core';
         TenantAnnouncementsComponent,
         TenantComplaintsComponent,
         TenantMenuComponent,
+        TenantNotificationsComponent,
         TenantPayRentComponent
     ],
     imports: [

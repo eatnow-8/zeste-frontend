@@ -8,6 +8,7 @@ import { MealTypeService } from '../../../core/menu/services/meal-type.service';
 import { FileService } from '../../../shared/services/file.service';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ChangeDetectorRef } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { trackRow } from '../../../common-library/utils/track-by';
 interface MenuItem {
@@ -91,8 +92,13 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
     private fileService: FileService,
     private sanitizer: DomSanitizer,
     private cdr: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService
+    private breadcrumbService: BreadcrumbService,
+    private router: Router
   ) { }
+
+  goBack(): void {
+    this.router.navigate(['/core/tenant/home']);
+  }
 
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
