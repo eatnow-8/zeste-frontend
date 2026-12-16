@@ -46,3 +46,9 @@
 
 // 14. Utilities (Global helper classes)
 @use './styles/utilities';
+
+// Timepicker opened from inside a dialog/side panel must sit above the CDK overlay (z-index 1000).
+ngx-material-timepicker-container .timepicker-backdrop-overlay,
+ngx-material-timepicker-container .timepicker-overlay {
+  z-index: 2000 !important;
+}

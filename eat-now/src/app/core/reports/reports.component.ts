@@ -11,12 +11,19 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSelectModule } from '@angular/material/select';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
+import { ScheduleDialogComponent } from './schedule-dialog/schedule-dialog.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatMenuModule } from '@angular/material/menu';
 import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { ChartConfiguration, ChartData, ChartType } from 'chart.js';
 
-import { ReportCell, ReportService, ReportTable, ReportTemplate, SavedReport, ScheduledReport } from '../../shared/services/report.service';
+import { ReportCell, ReportService, ReportTable, ReportTemplate, SavedReport } from '../../shared/services/report.service';
 import { LoginService } from '../../auth/login.service';
 import { trackRow } from '../../common-library/utils/track-by';
 
@@ -54,6 +61,11 @@ const FINANCIAL_ROLES = ['SUPER_ADMIN', 'ADMIN'];
     MatInputModule,
     MatTooltipModule,
     MatMenuModule,
+    MatCheckboxModule,
+    MatExpansionModule,
+    MatSelectModule,
+    MatProgressSpinnerModule,
+    EnCommonTableComponent,
     BaseChartDirective
   ],
   providers: [provideCharts(withDefaultRegisterables())]
@@ -134,7 +146,8 @@ export class ReportsComponent implements OnInit {
   sortBy = '';
   sortDesc = false;
   page = 0;
-  readonly pageSize = 50;
+  pageSize = 50;
+  readonly pageSizeOptions = [10, 25, 50];
 
   chartType: 'bar' | 'line' | 'doughnut' = 'bar';
   chartGroupBy = '';
@@ -153,24 +166,6 @@ export class ReportsComponent implements OnInit {
   saveNotes = '';
   saveShared = false;
 
-  // ---- schedule e-mail ----
-  showSchedule = false;
-  schedules: ScheduledReport[] = [];
-  schedId: string | undefined;
-  schedName = '';
-  schedFrequency: ScheduledReport['frequency'] = 'WEEKLY';
-  schedDayOfWeek = 1;
-  schedDayOfMonth = 1;
-  schedTime = '08:00';
-  schedFormat: ReportFormat = 'XLSX';
-  schedMode: 'WHOLE' | 'NEW_ONLY' = 'WHOLE';
-  schedEmails: string[] = [];
-  schedEmailInput = '';
-  readonly weekDays = [
-    { v: 1, l: 'Mon' }, { v: 2, l: 'Tue' }, { v: 3, l: 'Wed' }, { v: 4, l: 'Thu' },
-    { v: 5, l: 'Fri' }, { v: 6, l: 'Sat' }, { v: 7, l: 'Sun' }
-  ];
-  readonly frequencies: ScheduledReport['frequency'][] = ['ONCE', 'DAILY', 'WEEKLY', 'MONTHLY'];
   readonly trackRow = trackRow;
   private readonly destroyRef = inject(DestroyRef);
 
@@ -178,6 +173,7 @@ export class ReportsComponent implements OnInit {
     private reportService: ReportService,
     private loginService: LoginService,
     private snackBar: MatSnackBar,
+    private dialog: MatDialog,
     private cdr: ChangeDetectorRef
   ) { }
 
@@ -346,13 +342,40 @@ export class ReportsComponent implements OnInit {
     this.loadTable();
   }
 
-  changePage(delta: number): void {
-    this.page = Math.max(0, this.page + delta);
+  goToPage(page: number): void {
+    this.page = Math.max(0, page - 1);
     this.loadTable();
   }
 
-  get hasNextPage(): boolean {
-    return !!this.table && (this.page + 1) * this.pageSize < this.table.totalCount;
+  onPageSizeChange(size: number): void {
+    this.pageSize = size;
+    this.page = 0;
+    this.loadTable();
+  }
+
+  // The shared table wants column keys and row objects; the report API sends names and arrays.
+  private gridFor?: ReportTable;
+  private gridColumns: TableColumn[] = [];
+  private gridRows: Record<string, string>[] = [];
+
+  private buildGrid(): void {
+    if (!this.table || this.table === this.gridFor) return;
+    this.gridFor = this.table;
+    // Keys come from the column name, not its position: when columns are reordered the table sees new keys and redraws its header.
+    const keys = this.table.columns.map(name => this.columnKey(name));
+    this.gridColumns = this.table.columns.map((name, i) => ({ key: keys[i], header: name, type: 'text' as const, sortable: true }));
+    this.gridRows = this.table.records.map(r => Object.fromEntries(r.map((cell, i) => [keys[i], this.cellText(cell)])));
+  }
+
+  get tableColumns(): TableColumn[] { this.buildGrid(); return this.gridColumns; }
+  get tableRows(): Record<string, string>[] { this.buildGrid(); return this.gridRows; }
+  get firstColumnKey(): string { return this.tableColumns[0]?.key ?? ''; }
+  get sortKey(): string { return this.sortBy ? this.columnKey(this.sortBy) : ''; }
+
+  private columnKey(name: string): string { return 'col_' + name.replace(/\W+/g, '_'); }
+
+  onSortColumn(col: TableColumn): void {
+    this.setSort(col.header);
   }
 
   cellText(cell: ReportCell): string {
@@ -564,96 +587,20 @@ export class ReportsComponent implements OnInit {
 
   // ---- schedule e-mail ----
 
+  /** Opens the schedule popup for the report as it is now (dates are filled in by the server on each run). */
   openSchedule(): void {
-    this.showSchedule = !this.showSchedule;
-    if (this.showSchedule) {
-      if (!this.schedName) this.schedName = this.saveName || this.selectedType.label;
-      this.loadSchedules();
-    }
-  }
-
-  loadSchedules(): void {
-    this.reportService.listSchedules().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
-      this.schedules = res?.data ?? [];
-      this.cdr.markForCheck();
-    });
-  }
-
-  addEmail(): void {
-    for (const raw of this.schedEmailInput.split(/[,;\s]+/)) {
-      const email = raw.trim();
-      if (!email) continue;
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        this.showNotification(`Not a valid e-mail address: ${email}`);
-        return;
-      }
-      if (this.schedEmails.length >= 15) {
-        this.showNotification('At most 15 e-mail addresses.');
-        return;
-      }
-      if (!this.schedEmails.includes(email)) this.schedEmails = [...this.schedEmails, email];
-    }
-    this.schedEmailInput = '';
-  }
-
-  removeEmail(email: string): void {
-    this.schedEmails = this.schedEmails.filter(e => e !== email);
-  }
-
-  /** One-line summary shown under the form, e.g. "Every Monday at 08:00 as Excel". */
-  get scheduleSummary(): string {
-    const when = this.schedFrequency === 'WEEKLY' ? `Every ${this.weekDays[this.schedDayOfWeek - 1].l}`
-      : this.schedFrequency === 'MONTHLY' ? `On day ${this.schedDayOfMonth} of every month`
-      : this.schedFrequency === 'DAILY' ? 'Every day' : 'Once';
-    return `${when} at ${this.schedTime} IST as ${this.schedFormat === 'PDF' ? 'PDF' : 'Excel'}`;
-  }
-
-  saveSchedule(sendNow = false): void {
-    this.addEmail();
-    if (!this.schedEmails.length) {
-      this.showNotification('Add at least one e-mail address.');
-      return;
-    }
-    const config: Record<string, any> = this.buildRequest();
+    const config = this.buildRequest();
     delete config['fromDate'];
     delete config['toDate'];
     delete config['asOfDate'];
-    config['format'] = this.schedFormat;
-
-    this.reportService.saveSchedule({
-      id: this.schedId,
-      name: this.schedName.trim() || this.selectedType.label,
-      config,
-      frequency: this.schedFrequency,
-      dayOfWeek: this.schedFrequency === 'WEEKLY' ? this.schedDayOfWeek : undefined,
-      dayOfMonth: this.schedFrequency === 'MONTHLY' ? this.schedDayOfMonth : undefined,
-      time: this.schedTime,
-      recipients: this.schedEmails,
-      sendMode: this.schedMode,
-      active: true
-    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
-      if (!res?.success) return;
-      this.schedId = res.data.id;
-      this.showNotification('Schedule saved.');
-      if (sendNow && res.data.id) {
-        this.reportService.runScheduleNow(res.data.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(run => {
-          if (run?.success) this.showNotification(run.data.lastStatus || 'Sent.');
-          this.loadSchedules();
-        });
-      } else {
-        this.loadSchedules();
-      }
-      this.cdr.markForCheck();
-    });
-  }
-
-  deleteSchedule(s: ScheduledReport): void {
-    if (!s.id) return;
-    this.reportService.deleteSchedule(s.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
-      if (res?.success) {
-        if (this.schedId === s.id) this.schedId = undefined;
-        this.loadSchedules();
-      }
+    this.dialog.open(ScheduleDialogComponent, {
+      width: '680px',
+      maxWidth: '100vw',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container',
+      autoFocus: false,
+      data: { name: this.saveName || this.selectedType.label, config }
     });
   }
 

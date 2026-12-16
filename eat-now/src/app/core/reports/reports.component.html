@@ -7,28 +7,28 @@
       </div>
       <div class="heading-content">
         <h1 class="heading-title">Reports</h1>
-        <p class="heading-subtitle">Build a report, chart it, save it in a folder and download it as Excel or PDF.</p>
+        <p class="heading-subtitle">Build a report, chart it, save it in a folder and download it, or e-mail it on a schedule.</p>
       </div>
       <div class="heading-actions">
-        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="showSaved = !showSaved">
-          <i class="bi bi-folder2-open"></i> Saved reports ({{ savedReports.length }})
+        <button mat-stroked-button type="button" (click)="showSaved = !showSaved">
+          <mat-icon>folder_open</mat-icon> Saved reports ({{ savedReports.length }})
         </button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="newReport()">
-          <i class="bi bi-plus-lg"></i> New
+        <button mat-stroked-button type="button" (click)="newReport()">
+          <mat-icon>add</mat-icon> New
         </button>
-        <button type="button" class="btn btn-primary btn-sm" [disabled]="!table" (click)="showSavePanel = !showSavePanel">
-          <i class="bi bi-check2"></i> Save
+        <button mat-flat-button color="primary" type="button" [disabled]="!table" (click)="showSavePanel = !showSavePanel">
+          <mat-icon>check</mat-icon> Save
         </button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="!table" (click)="openSchedule()">
-          <i class="bi bi-envelope-at"></i> Schedule e-mail
+        <button mat-stroked-button type="button" [disabled]="!table" (click)="openSchedule()">
+          <mat-icon>mail_outline</mat-icon> Schedule e-mail
         </button>
-        <button type="button" class="btn btn-outline-primary btn-sm" [disabled]="!canGenerate" [matMenuTriggerFor]="downloadMenu">
-          <span class="spinner-border spinner-border-sm" *ngIf="isGenerating"></span>
-          <i class="bi bi-download" *ngIf="!isGenerating"></i> Download
+        <button mat-flat-button color="primary" type="button" [disabled]="!canGenerate" [matMenuTriggerFor]="downloadMenu">
+          <mat-spinner diameter="16" *ngIf="isGenerating"></mat-spinner>
+          <mat-icon *ngIf="!isGenerating">download</mat-icon> Download
         </button>
         <mat-menu #downloadMenu="matMenu">
-          <button mat-menu-item (click)="generateReport('XLSX')"><i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)</button>
-          <button mat-menu-item (click)="generateReport('PDF')"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
+          <button mat-menu-item (click)="generateReport('XLSX')"><span class="menu-row"><mat-icon>table_chart</mat-icon><span>Excel (.xlsx)</span></span></button>
+          <button mat-menu-item (click)="generateReport('PDF')"><span class="menu-row"><mat-icon>picture_as_pdf</mat-icon><span>PDF</span></span></button>
         </mat-menu>
       </div>
     </mat-card-content>
@@ -37,15 +37,15 @@
   <section class="case-card report-saved" *ngIf="showSaved">
     <p class="f-12-r" *ngIf="!savedReports.length">No saved reports yet. Build a report and press Save.</p>
     <div *ngFor="let group of savedByFolder" class="saved-folder">
-      <div class="f-14-m"><i class="bi bi-folder2"></i> {{ group.folder }}</div>
+      <div class="f-14-m saved-folder-name"><mat-icon>folder</mat-icon> {{ group.folder }}</div>
       <div class="saved-item" *ngFor="let r of group.reports">
         <button type="button" class="saved-open" (click)="openSaved(r)">
           <span class="f-14-m">{{ r.name }}</span>
           <span class="f-12-r">{{ r.config['reportType'] }}<ng-container *ngIf="r.notes"> · {{ r.notes }}</ng-container></span>
         </button>
         <span class="saved-tag f-12-r" *ngFor="let t of r.tags">{{ t }}</span>
-        <button type="button" class="btn btn-link btn-sm text-danger" (click)="deleteSaved(r)" aria-label="Delete saved report">
-          <i class="bi bi-trash"></i>
+        <button mat-icon-button type="button" (click)="deleteSaved(r)" aria-label="Delete saved report" matTooltip="Delete">
+          <mat-icon>delete_outline</mat-icon>
         </button>
       </div>
     </div>
@@ -53,60 +53,26 @@
 
   <section class="case-card report-save" *ngIf="showSavePanel">
     <div class="report-save-grid">
-      <input class="form-control form-control-sm" [(ngModel)]="saveName" placeholder="Report name" maxlength="80" aria-label="Report name">
-      <input class="form-control form-control-sm" [(ngModel)]="saveFolder" placeholder="Folder, e.g. Monthly finance" maxlength="60" aria-label="Folder">
-      <input class="form-control form-control-sm" [(ngModel)]="saveTags" placeholder="Tags, comma separated" aria-label="Tags">
-      <input class="form-control form-control-sm" [(ngModel)]="saveNotes" placeholder="Notes" maxlength="300" aria-label="Notes">
-      <label class="f-12-r"><input type="checkbox" [(ngModel)]="saveShared"> Share with my team</label>
-      <button type="button" class="btn btn-primary btn-sm" (click)="saveCurrent()">{{ savedId ? 'Update' : 'Save' }}</button>
-    </div>
-  </section>
-
-  <section class="case-card report-schedule" *ngIf="showSchedule">
-    <p class="f-12-r report-hint">The report is run at the chosen time and sent as a file. It only contains what your role may export.</p>
-    <div class="report-save-grid">
-      <input class="form-control form-control-sm" [(ngModel)]="schedName" placeholder="Schedule name" maxlength="80" aria-label="Schedule name">
-      <select class="form-select form-select-sm" [(ngModel)]="schedFrequency" aria-label="How often">
-        <option *ngFor="let f of frequencies" [value]="f">{{ f === 'ONCE' ? 'Once' : f === 'DAILY' ? 'Daily' : f === 'WEEKLY' ? 'Weekly' : 'Monthly' }}</option>
-      </select>
-      <select class="form-select form-select-sm" *ngIf="schedFrequency === 'WEEKLY'" [(ngModel)]="schedDayOfWeek" aria-label="Day of the week">
-        <option *ngFor="let d of weekDays" [ngValue]="d.v">{{ d.l }}</option>
-      </select>
-      <input type="number" min="1" max="28" class="form-control form-control-sm" *ngIf="schedFrequency === 'MONTHLY'"
-        [(ngModel)]="schedDayOfMonth" aria-label="Day of the month">
-      <input type="time" class="form-control form-control-sm" [(ngModel)]="schedTime" aria-label="Time (IST)">
-      <select class="form-select form-select-sm" [(ngModel)]="schedFormat" aria-label="File type">
-        <option value="XLSX">Excel (.xlsx)</option>
-        <option value="PDF">PDF</option>
-      </select>
-      <select class="form-select form-select-sm" [(ngModel)]="schedMode" aria-label="What to send">
-        <option value="WHOLE">Whole report every time</option>
-        <option value="NEW_ONLY">Only new records after the first send</option>
-      </select>
-    </div>
-    <div class="column-chips">
-      <span class="order-chip f-12-r" *ngFor="let e of schedEmails">
-        {{ e }}
-        <button type="button" class="btn btn-link btn-sm p-0" (click)="removeEmail(e)" [attr.aria-label]="'Remove ' + e"><i class="bi bi-x"></i></button>
-      </span>
-      <input class="form-control form-control-sm" style="max-width: 280px" [(ngModel)]="schedEmailInput"
-        (keydown.enter)="addEmail()" (blur)="addEmail()" placeholder="E-mail addresses, press Enter" aria-label="E-mail addresses">
-      <span class="f-12-r">{{ schedEmails.length }} of 15</span>
-    </div>
-    <p class="f-12-r report-hint">
-      {{ scheduleSummary }}.
-      <ng-container *ngIf="schedMode === 'NEW_ONLY'">The first send covers everything from 1 January; later sends cover only the days since the last one.</ng-container>
-      Dates up to yesterday are included.
-    </p>
-    <div class="preview-footer">
-      <button type="button" class="btn btn-primary btn-sm" (click)="saveSchedule()">{{ schedId ? 'Update schedule' : 'Save schedule' }}</button>
-      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="saveSchedule(true)">Save and send now</button>
-    </div>
-    <div class="saved-item" *ngFor="let s of schedules">
-      <span class="f-14-m">{{ s.name }}</span>
-      <span class="f-12-r">{{ s.frequency }} {{ s.time }} · {{ s.active ? 'next ' + (s.nextRunAt | date: 'd MMM, HH:mm') : 'finished' }}
-        <ng-container *ngIf="s.lastStatus"> · last: {{ s.lastStatus }}</ng-container></span>
-      <button type="button" class="btn btn-link btn-sm text-danger" (click)="deleteSchedule(s)" aria-label="Delete schedule"><i class="bi bi-trash"></i></button>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Report name</mat-label>
+        <input matInput [(ngModel)]="saveName" maxlength="80">
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Folder</mat-label>
+        <mat-icon matPrefix>folder_open</mat-icon>
+        <input matInput [(ngModel)]="saveFolder" maxlength="60" placeholder="e.g. Monthly finance">
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Tags</mat-label>
+        <mat-icon matPrefix>sell</mat-icon>
+        <input matInput [(ngModel)]="saveTags" placeholder="Comma separated">
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Notes</mat-label>
+        <input matInput [(ngModel)]="saveNotes" maxlength="300">
+      </mat-form-field>
+      <mat-checkbox [(ngModel)]="saveShared">Share with my team</mat-checkbox>
+      <button mat-flat-button color="primary" type="button" (click)="saveCurrent()">{{ savedId ? 'Update' : 'Save' }}</button>
     </div>
   </section>
 
@@ -193,99 +159,129 @@
     </div>
   </section>
 
-  <section class="case-card" *ngIf="templates.length">
-    <p class="f-12-r report-hint">Start with a ready-made report. You can change anything afterwards.</p>
+  <mat-expansion-panel class="report-panel" expanded *ngIf="templates.length">
+    <mat-expansion-panel-header>
+      <mat-panel-title><mat-icon>auto_awesome</mat-icon> Ready-made reports</mat-panel-title>
+      <mat-panel-description>Start from one and change anything afterwards</mat-panel-description>
+    </mat-expansion-panel-header>
     <div class="report-type-grid">
       <button type="button" class="report-type-card" *ngFor="let t of templates" (click)="applyTemplate(t)">
         <span class="report-type-label f-14-m">{{ t.label }}</span>
         <span class="report-type-desc f-12-r">{{ t.description }}</span>
       </button>
     </div>
-  </section>
+  </mat-expansion-panel>
 
-  <section class="case-card report-customize" *ngIf="availableColumns.length">
-    <div class="f-14-m">Columns</div>
-    <p class="f-12-r report-hint">Tick what to show. Use the arrows to change the order. Click a column heading in the table to sort.</p>
-    <div class="column-chips">
-      <label class="column-chip" *ngFor="let c of availableColumns" [class.on]="selectedColumns.includes(c)">
-        <input type="checkbox" [checked]="selectedColumns.includes(c)" (change)="toggleColumn(c)"> {{ c }}
-      </label>
+  <mat-expansion-panel class="report-panel report-customize" expanded *ngIf="availableColumns.length">
+    <mat-expansion-panel-header>
+      <mat-panel-title><mat-icon>view_column</mat-icon> Columns</mat-panel-title>
+      <mat-panel-description>{{ selectedColumns.length }} of {{ availableColumns.length }} shown</mat-panel-description>
+    </mat-expansion-panel-header>
+    <p class="columns-hint">Tick what to show, then use the arrows to change the order. Click a column heading in the table to sort.</p>
+
+    <div class="columns-layout">
+      <div class="columns-block">
+        <h4 class="columns-title">Show</h4>
+        <div class="column-checks">
+          <mat-checkbox *ngFor="let c of availableColumns" color="primary" [checked]="selectedColumns.includes(c)"
+            (change)="toggleColumn(c)">{{ c }}</mat-checkbox>
+        </div>
+      </div>
+
+      <div class="columns-block">
+        <h4 class="columns-title">Order</h4>
+        <div class="column-order">
+          <span class="order-chip" *ngFor="let c of selectedColumns; let i = index">
+            <span class="order-no">{{ i + 1 }}</span>
+            <span class="order-name">{{ c }}</span>
+            <button mat-icon-button type="button" (click)="moveColumn(c, -1)" [disabled]="i === 0" aria-label="Move earlier"><mat-icon>chevron_left</mat-icon></button>
+            <button mat-icon-button type="button" (click)="moveColumn(c, 1)" [disabled]="i === selectedColumns.length - 1" aria-label="Move later"><mat-icon>chevron_right</mat-icon></button>
+          </span>
+        </div>
+      </div>
     </div>
-    <div class="column-order">
-      <span class="order-chip f-12-r" *ngFor="let c of selectedColumns">
-        <button type="button" class="btn btn-link btn-sm p-0" (click)="moveColumn(c, -1)" aria-label="Move left"><i class="bi bi-chevron-left"></i></button>
-        {{ c }}
-        <button type="button" class="btn btn-link btn-sm p-0" (click)="moveColumn(c, 1)" aria-label="Move right"><i class="bi bi-chevron-right"></i></button>
-      </span>
-    </div>
-  </section>
+  </mat-expansion-panel>
 
   <section class="case-card report-preview" *ngIf="table || isLoadingTable">
     <div class="preview-bar">
       <mat-button-toggle-group [value]="view" aria-label="View">
-        <mat-button-toggle value="table" (click)="showView('table')"><i class="bi bi-table"></i> Table</mat-button-toggle>
-        <mat-button-toggle value="chart" (click)="showView('chart')"><i class="bi bi-bar-chart"></i> With chart</mat-button-toggle>
+        <mat-button-toggle value="table" (click)="showView('table')"><i class="bi bi-table"></i><span class="toggle-text">Table</span></mat-button-toggle>
+        <mat-button-toggle value="chart" (click)="showView('chart')"><i class="bi bi-bar-chart"></i><span class="toggle-text">With chart</span></mat-button-toggle>
       </mat-button-toggle-group>
       <span class="f-12-r" *ngIf="table">{{ table.title }} · {{ table.subtitle }} · {{ table.totalCount }} rows</span>
+      <button mat-flat-button color="primary" type="button" class="preview-download" [disabled]="!canGenerate"
+        [matMenuTriggerFor]="downloadMenu">
+        <mat-spinner diameter="16" *ngIf="isGenerating"></mat-spinner>
+        <mat-icon *ngIf="!isGenerating">download</mat-icon> Download
+      </button>
     </div>
 
-    <div class="spinner-border spinner-border-sm" *ngIf="isLoadingTable"></div>
+    <mat-spinner diameter="24" *ngIf="isLoadingTable"></mat-spinner>
 
     <ng-container *ngIf="view === 'chart'">
       <div class="chart-controls">
-        <mat-button-toggle-group [value]="chartType" aria-label="Chart type">
-          <mat-button-toggle value="bar" (click)="setChartType('bar')">Bar</mat-button-toggle>
-          <mat-button-toggle value="line" (click)="setChartType('line')">Line</mat-button-toggle>
-          <mat-button-toggle value="doughnut" (click)="setChartType('doughnut')">Donut</mat-button-toggle>
-        </mat-button-toggle-group>
-        <label class="f-12-r">Group by
-          <select class="form-select form-select-sm" [(ngModel)]="chartGroupBy" (ngModelChange)="loadChart()">
-            <option *ngFor="let c of availableColumns" [value]="c">{{ c }}</option>
-          </select>
-        </label>
-        <label class="f-12-r">Show
-          <select class="form-select form-select-sm" [(ngModel)]="chartMetric" (ngModelChange)="loadChart()">
-            <option value="COUNT">Count of rows</option>
-            <option value="SUM">Sum of a column</option>
-          </select>
-        </label>
-        <label class="f-12-r" *ngIf="chartMetric === 'SUM'">Column
-          <select class="form-select form-select-sm" [(ngModel)]="chartValueColumn" (ngModelChange)="loadChart()">
-            <option *ngFor="let c of availableColumns" [value]="c">{{ c }}</option>
-          </select>
-        </label>
+        <div class="report-filter-group">
+          <label class="report-field-label">Chart type</label>
+          <mat-button-toggle-group class="chart-toggle" [value]="chartType" aria-label="Chart type">
+            <mat-button-toggle value="bar" (click)="setChartType('bar')"><mat-icon>bar_chart</mat-icon><span class="toggle-text">Bar</span></mat-button-toggle>
+            <mat-button-toggle value="line" (click)="setChartType('line')"><mat-icon>show_chart</mat-icon><span class="toggle-text">Line</span></mat-button-toggle>
+            <mat-button-toggle value="doughnut" (click)="setChartType('doughnut')"><mat-icon>donut_large</mat-icon><span class="toggle-text">Donut</span></mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+        <div class="report-filter-group">
+          <label class="report-field-label">Group by</label>
+          <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+            <mat-icon matPrefix>category</mat-icon>
+            <mat-select [(ngModel)]="chartGroupBy" (ngModelChange)="loadChart()" placeholder="Select column">
+              <mat-option *ngFor="let c of availableColumns" [value]="c">{{ c }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="report-filter-group">
+          <label class="report-field-label">Show</label>
+          <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+            <mat-icon matPrefix>functions</mat-icon>
+            <mat-select [(ngModel)]="chartMetric" (ngModelChange)="loadChart()">
+              <mat-option value="COUNT">Count of rows</mat-option>
+              <mat-option value="SUM">Sum of a column</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="report-filter-group" *ngIf="chartMetric === 'SUM'">
+          <label class="report-field-label">Column</label>
+          <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+            <mat-icon matPrefix>view_column</mat-icon>
+            <mat-select [(ngModel)]="chartValueColumn" (ngModelChange)="loadChart()" placeholder="Select column">
+              <mat-option *ngFor="let c of availableColumns" [value]="c">{{ c }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
       </div>
       <div class="chart-box" *ngIf="chartData">
         <canvas baseChart [data]="chartData" [type]="chartJsType" [options]="chartOptions"></canvas>
       </div>
     </ng-container>
 
-    <div class="table-scroll" *ngIf="table">
-      <table class="table table-sm report-table">
-        <thead>
-          <tr>
-            <th *ngFor="let c of table.columns" (click)="setSort(c)" class="sortable">
-              {{ c }}
-              <i class="bi" *ngIf="sortBy === c" [ngClass]="sortDesc ? 'bi-sort-down' : 'bi-sort-up'"></i>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of table.records; trackBy: trackRow">
-            <td *ngFor="let cell of row">{{ cellText(cell) }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <p class="f-12-r" *ngIf="!table.records.length">No rows for these settings.</p>
-    </div>
+    <app-en-common-table *ngIf="table"
+      [columns]="tableColumns"
+      [data]="tableRows"
+      [totalItems]="table.totalCount"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      [currentPage]="page + 1"
+      [loading]="isLoadingTable"
+      [sortKey]="sortKey"
+      [sortDesc]="sortDesc"
+      [mobileTitleKey]="firstColumnKey"
+      ariaLabel="Report"
+      noDataTitle="No rows for these settings."
+      (pageChanged)="goToPage($event)"
+      (pageSizeChanged)="onPageSizeChange($event)"
+      (sortChanged)="onSortColumn($event)">
+    </app-en-common-table>
 
-    <div class="preview-footer" *ngIf="table">
-      <span class="f-12-r">
-        Showing {{ table.totalCount ? page * pageSize + 1 : 0 }}–{{ page * pageSize + table.records.length }} of {{ table.totalCount }}
-      </span>
-      <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="page === 0" (click)="changePage(-1)">Previous</button>
-      <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="!hasNextPage" (click)="changePage(1)">Next</button>
-      <span class="f-12-r" *ngFor="let line of table.summaryLines">{{ line }}</span>
+    <div class="preview-footer" *ngIf="table?.summaryLines as lines">
+      <span class="f-12-r" *ngFor="let line of lines">{{ line }}</span>
     </div>
   </section>
 

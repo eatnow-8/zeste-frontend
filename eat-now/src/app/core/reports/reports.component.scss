@@ -284,3 +284,104 @@ mat-card.case-card {
 .table-scroll { max-height: 480px; overflow: auto; }
 .report-table thead th { position: sticky; top: 0; background: #e6f4f1; z-index: 1; white-space: nowrap; }
 .report-table th.sortable { cursor: pointer; }
+
+// Material controls on this screen
+.heading-actions button mat-icon { margin-right: 4px; }
+.saved-folder-name { display: flex; align-items: center; gap: 6px; mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--brand-primary); } }
+
+.columns-hint { margin: 0 0 16px; font-size: 13px; color: var(--text-secondary); }
+.columns-layout { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.4fr); gap: 24px; }
+@media (max-width: 991.98px) { .columns-layout { grid-template-columns: 1fr; } }
+.columns-block { padding: 12px 16px; background: var(--bg-page); border: 1px solid var(--card-border); border-radius: 4px; }
+.columns-title { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); }
+.column-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 12px; }
+.column-order { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.column-order .order-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px;
+  background: var(--card-background); border: 1px solid var(--card-border); border-radius: 4px; font-size: 13px;
+}
+.order-no { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--brand-primary-light); color: var(--brand-primary); font-size: 11px; font-weight: 700; }
+.order-name { margin-right: 2px; font-weight: 500; }
+.column-order .order-chip button { width: 28px; height: 28px; padding: 2px; mat-icon { font-size: 18px; width: 18px; height: 18px; } }
+
+// Collapsible sections
+.report-panel.mat-expansion-panel {
+  margin-bottom: 16px;
+  box-shadow: none;
+  border: 1px solid var(--card-border);
+  border-radius: 4px;
+  background: var(--card-background);
+
+  .mat-expansion-panel-header { height: 52px; }
+  .mat-expansion-panel-header-title { align-items: center; gap: 8px; font-weight: 600; color: var(--text-color); }
+  .mat-expansion-panel-header-title mat-icon { color: var(--brand-primary); font-size: 20px; width: 20px; height: 20px; }
+  .mat-expansion-panel-header-description { font-size: 12.5px; color: var(--text-secondary); }
+}
+.preview-bar .preview-download { margin-left: auto; }
+.preview-bar .preview-download mat-icon { margin-right: 4px; }
+
+// Download menu: icon and label on one line
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  mat-icon {
+    flex-shrink: 0;
+    margin: 0;
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+    color: var(--brand-primary);
+  }
+}
+
+.report-panel.mat-expansion-panel .mat-expansion-panel-header-title { flex: 0 0 auto; margin-right: 16px; }
+.report-panel.mat-expansion-panel .mat-expansion-panel-header-description { flex: 1; }
+
+// Chart / table toggles: brand colour for the selected option
+.report-preview .mat-button-toggle-group {
+  border: 1px solid var(--card-border);
+  border-radius: 4px;
+  background: var(--card-background);
+
+  .mat-button-toggle + .mat-button-toggle { border-left: 1px solid var(--card-border); }
+  .mat-button-toggle { color: var(--text-secondary); background: var(--card-background); }
+  .mat-button-toggle-checked { background: var(--brand-primary-light); color: var(--brand-primary); font-weight: 600; }
+  .mat-button-toggle-checked mat-icon { color: var(--brand-primary); }
+  mat-icon { font-size: 18px; width: 18px; height: 18px; margin-right: 4px; vertical-align: middle; }
+}
+.chart-controls { align-items: flex-end; gap: 16px; }
+.chart-toggle { height: 44px; align-items: stretch; }
+
+// Toggle content on one centred line; tick takes the text colour
+.report-preview .mat-button-toggle-group {
+  ::ng-deep .mat-button-toggle-label-content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    line-height: 1;
+    height: 44px;
+  }
+  ::ng-deep .mat-pseudo-checkbox { margin: 0; color: currentColor; }
+  ::ng-deep .mat-pseudo-checkbox::after { color: currentColor; }
+  mat-icon { margin: 0; vertical-align: middle; }
+}
+
+// Icon and label as two equal-height, centred items
+.report-preview .mat-button-toggle-group {
+  mat-icon, .bi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    line-height: 18px;
+    margin: 0;
+    vertical-align: baseline;
+  }
+  .toggle-text { display: inline-flex; align-items: center; height: 18px; line-height: 18px; }
+}

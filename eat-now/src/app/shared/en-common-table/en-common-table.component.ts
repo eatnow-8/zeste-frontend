@@ -34,6 +34,8 @@ export interface TableColumn {
   valueGetter?: (row: any) => any;
   showInMobile?: boolean;
   mobileLabel?: string;
+  /** Header click asks the parent to sort by this column (see sortChanged). */
+  sortable?: boolean;
 }
 
 @Component({
@@ -70,6 +72,9 @@ export class EnCommonTableComponent {
   /** Hide the delete action for screens whose backend has no delete endpoint. */
   @Input() showDeleteAction = true;
   @Input() messageIcon = 'bi-envelope';
+  /** Column key currently sorted by, and its direction; only used for columns marked sortable. */
+  @Input() sortKey = '';
+  @Input() sortDesc = false;
 
   @Output() pageChanged = new EventEmitter<number>();
   @Output() pageSizeChanged = new EventEmitter<number>();
@@ -77,6 +82,7 @@ export class EnCommonTableComponent {
   @Output() deleteRow = new EventEmitter<any>();
   @Output() messageRow = new EventEmitter<any>();
   @Output() reset = new EventEmitter<void>();
+  @Output() sortChanged = new EventEmitter<TableColumn>();
   @Output() toggleChanged = new EventEmitter<{ row: any; column: TableColumn }>();
 
   get displayedColumns(): string[] {

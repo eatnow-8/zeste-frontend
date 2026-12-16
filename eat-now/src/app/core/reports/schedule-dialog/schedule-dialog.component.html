@@ -1,0 +1,111 @@
+<div class="modal-slide-in">
+<div class="modal-header">
+  <p class="f-18-m mb-0">Schedule e-mail</p>
+  <button type="button" class="dialog-close-btn" (click)="close()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+</div>
+
+<div class="modal-body sd-body">
+  <p class="sd-intro">Sent as a file, with only what your role may export, on your behalf.</p>
+
+  <section class="sd-section">
+    <h3 class="sd-label"><mat-icon>label_outline</mat-icon> Name</h3>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sd-field">
+      <input matInput [(ngModel)]="name" maxlength="80" placeholder="Schedule name" aria-label="Schedule name">
+    </mat-form-field>
+  </section>
+
+  <section class="sd-section">
+    <h3 class="sd-label"><mat-icon>event_repeat</mat-icon> When</h3>
+    <mat-button-toggle-group [(ngModel)]="frequency" aria-label="How often" class="sd-toggle">
+      <mat-button-toggle *ngFor="let f of frequencies; trackBy: trackRow" [value]="f.v">{{ f.l }}</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <ng-container *ngIf="frequency === 'WEEKLY'">
+      <span class="sd-sub">Day of the week</span>
+      <mat-button-toggle-group [(ngModel)]="dayOfWeek" aria-label="Day of the week" class="sd-toggle sd-days">
+        <mat-button-toggle *ngFor="let d of weekDays; trackBy: trackRow" [value]="d.v">{{ d.l }}</mat-button-toggle>
+      </mat-button-toggle-group>
+    </ng-container>
+
+    <ng-container *ngIf="frequency === 'MONTHLY'">
+      <span class="sd-sub">Day of the month</span>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sd-field sd-narrow">
+        <mat-icon matPrefix>calendar_today</mat-icon>
+        <input matInput type="number" min="1" max="28" [(ngModel)]="dayOfMonth" aria-label="Day of the month">
+      </mat-form-field>
+    </ng-container>
+
+    <span class="sd-sub">Time (IST) <span class="sd-req">*</span></span>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sd-field sd-narrow">
+      <mat-icon matPrefix>schedule</mat-icon>
+      <input #timeInput matInput [ngxTimepicker]="timePicker" [format]="24" [(ngModel)]="time" readonly placeholder="Select time"
+        aria-label="Time (IST)">
+      <mat-icon matSuffix class="sd-pick" (click)="timePicker.open()">expand_more</mat-icon>
+      <ngx-material-timepicker #timePicker [format]="24" [theme]="timeTheme"
+        (opened)="placeBeside(timeInput)"></ngx-material-timepicker>
+    </mat-form-field>
+  </section>
+
+  <section class="sd-section">
+    <h3 class="sd-label"><mat-icon>mail_outline</mat-icon> Send to</h3>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sd-field">
+      <mat-chip-grid #chipGrid aria-label="E-mail addresses">
+        <mat-chip-row *ngFor="let e of emails" (removed)="removeEmail(e)">
+          {{ e }}
+          <button matChipRemove [attr.aria-label]="'Remove ' + e"><mat-icon>cancel</mat-icon></button>
+        </mat-chip-row>
+        <input placeholder="E-mail addresses" [matChipInputFor]="chipGrid" [matChipInputSeparatorKeyCodes]="separatorKeys"
+          [matChipInputAddOnBlur]="true" (matChipInputTokenEnd)="addEmail($event)">
+      </mat-chip-grid>
+    </mat-form-field>
+    <span class="sd-hint">{{ emails.length }} of {{ maxRecipients }}. Press Enter or comma after each address.</span>
+  </section>
+
+  <section class="sd-section">
+    <h3 class="sd-label"><mat-icon>description</mat-icon> What to send</h3>
+    <mat-button-toggle-group [(ngModel)]="mode" aria-label="What to send" class="sd-toggle">
+      <mat-button-toggle value="WHOLE">Whole report</mat-button-toggle>
+      <mat-button-toggle value="NEW_ONLY">Only new records</mat-button-toggle>
+    </mat-button-toggle-group>
+    <div class="sd-note">
+      <mat-icon>info_outline</mat-icon>
+      <span *ngIf="mode === 'WHOLE'">Each send holds everything the report shows at that time, so records already sent before are included again.</span>
+      <span *ngIf="mode === 'NEW_ONLY'">The first send covers everything from 1 January; later sends cover only the days since the last one.</span>
+    </div>
+
+    <span class="sd-sub">File type</span>
+    <mat-button-toggle-group [(ngModel)]="format" aria-label="File type" class="sd-toggle">
+      <mat-button-toggle value="XLSX"><mat-icon>table_chart</mat-icon><span class="toggle-text">Excel</span></mat-button-toggle>
+      <mat-button-toggle value="PDF"><mat-icon>picture_as_pdf</mat-icon><span class="toggle-text">PDF</span></mat-button-toggle>
+    </mat-button-toggle-group>
+  </section>
+
+  <div class="sd-summary">
+    <mat-icon>event_available</mat-icon>
+    <div>
+      <strong>{{ summary }}</strong>
+      <span>Takes effect when you press Done. Dates up to yesterday are included.</span>
+    </div>
+  </div>
+
+  <section class="sd-section" *ngIf="schedules.length">
+    <h3 class="sd-label"><mat-icon>list_alt</mat-icon> Existing schedules</h3>
+    <div class="sd-existing" *ngFor="let s of schedules; trackBy: trackRow">
+      <div class="sd-existing-text">
+        <strong>{{ s.name }}</strong>
+        <span>{{ s.frequency }} {{ s.time }} · {{ s.active ? 'next ' + (s.nextRunAt | date: 'd MMM, HH:mm') : 'finished' }}
+          <ng-container *ngIf="s.lastStatus"> · last: {{ s.lastStatus }}</ng-container></span>
+      </div>
+      <button mat-icon-button type="button" (click)="deleteSchedule(s)" aria-label="Delete schedule" matTooltip="Delete">
+        <mat-icon>delete_outline</mat-icon>
+      </button>
+    </div>
+  </section>
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn-cancel" (click)="close()"><i class="bi bi-x-lg"></i> Cancel</button>
+  <button type="button" class="btn-cancel" [disabled]="isSaving" (click)="save(true)"><i class="bi bi-send"></i> Send now</button>
+  <button type="button" class="btn-save" [disabled]="isSaving" (click)="save()"><i class="bi bi-check-lg"></i> Done</button>
+</div>
+</div>
