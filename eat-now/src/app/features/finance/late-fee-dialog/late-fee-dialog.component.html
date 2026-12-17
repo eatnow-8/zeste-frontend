@@ -10,9 +10,7 @@
   </div>
 
   <div class="modal-body">
-    <div *ngIf="isLoading" class="text-muted f-14-r">Loading...</div>
-
-    <form *ngIf="!isLoading" [formGroup]="form" (ngSubmit)="onSave()">
+    <form [formGroup]="form" (ngSubmit)="onSave()">
       <mat-slide-toggle formControlName="enabled" class="mb-3">Charge a late fee on overdue rent</mat-slide-toggle>
 
       <div class="row g-3" [class.rule-off]="!enabled">
