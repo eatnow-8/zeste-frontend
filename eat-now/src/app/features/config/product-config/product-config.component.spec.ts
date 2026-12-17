@@ -72,7 +72,7 @@ describe('ProductConfigComponent', () => {
   });
 
   it('should have 5 config sections', () => {
-    expect(component.configSections.map(s => s.id)).toEqual(['rooms', 'menu-config', 'maintenance', 'expenses', 'hostel-settings']);
+    expect(component.configSections.map(s => s.id)).toEqual(['rooms', 'menu-config', 'maintenance', 'expenses']);
   });
 
   it('should have pageSizeOptions defined', () => {

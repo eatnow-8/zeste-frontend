@@ -86,13 +86,13 @@ export class SidenavComponent implements OnInit, OnDestroy {
       items: [
         { title: 'NAV.CLIENTS', route: '/core/outlet-getAll', icon: 'buildings', roles: ['ADMIN', 'CEO'] },
         { title: 'NAV.BRANCHES', route: '/core/branches-management', icon: 'diagram-3', roles: ['SUPER_ADMIN'], permissions: ['BRANCHES'], requiresBranches: true },
-        { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll', icon: 'people', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['STAFF'] },
+        { title: 'NAV.ROOMS', route: '/core/rooms', icon: 'door-open', roles: ['SUPER_ADMIN'], permissions: ['PROPERTY'] },
         { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'person-vcard', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
         { title: 'NAV.STAYS', route: '/core/tenant/stays', icon: 'calendar-check', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
-        { title: 'NAV.ROOMS', route: '/core/rooms', icon: 'door-open', roles: ['SUPER_ADMIN'], permissions: ['PROPERTY'] },
+        { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'egg', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['FOOD'] },
+        { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll', icon: 'people', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['STAFF'] },
         { title: 'NAV.ANNOUNCEMENTS', route: '/core/operations/announcements', icon: 'megaphone', iconFlipX: true, roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['ANNOUNCEMENTS'] },
         { title: 'NAV.COMPLAINTS', route: '/core/operations/complaints', icon: 'chat-left', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['COMPLAINTS'] },
-        { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'egg', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['FOOD'] },
         { title: 'NAV.REPORTS', route: '/core/reports', icon: 'file-earmark-bar-graph', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['REPORTS'] }
       ]
     },
@@ -436,6 +436,30 @@ export class SidenavComponent implements OnInit, OnDestroy {
       .includes(role.toUpperCase());
   }
 
+  /** Every section folds. Only Core, or a role's first section (vendor, resident), starts open. */
+  private readonly flippedSections = new Set<string>();
+
+  isSectionCollapsible(section: MenuSection): boolean {
+    return section.items.length > 0;
+  }
+
+  /** Search and the icon rail show everything. */
+  isSectionOpen(section: MenuSection): boolean {
+    if (!this.isSectionCollapsible(section) || !!this.searchTerm || (this.isCollapsed && !this.isMobile)) return true;
+    const openByDefault = section.title === 'CORE' || section === this.visibleSections[0];
+    return openByDefault !== this.flippedSections.has(section.title);
+  }
+
+  sectionCount(section: MenuSection): number {
+    return section.items.length;
+  }
+
+  toggleSection(section: MenuSection): void {
+    if (!this.isSectionCollapsible(section)) return;
+    if (!this.flippedSections.delete(section.title)) this.flippedSections.add(section.title);
+    this.cdr.markForCheck();
+  }
+
   toggleGroup(key: string): void {
     if (this.isCollapsed && !this.isMobile) {
       this.isCollapsed = false;
@@ -501,6 +525,12 @@ export class SidenavComponent implements OnInit, OnDestroy {
   }
 
   private updateActiveMenu(url: string): void {
+    // Opens a folded section when you navigate into it; afterwards it can be folded freely.
+    for (const section of this.visibleSections) {
+      if (section.items.some(i => this.isRouteActive(i.route) || this.isGroupActive(i)) && !this.isSectionOpen(section)) {
+        this.toggleSection(section);
+      }
+    }
     if (this.isDashboardUrl(url)) {
       this.selectedMenu = 'dashboard';
       return;

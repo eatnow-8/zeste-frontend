@@ -51,10 +51,20 @@
 
       <!-- Sections -->
       <div class="section" *ngFor="let section of displaySections; trackBy: trackBySectionTitle">
-        <span class="section-title" *ngIf="!isCollapsed || isMobile">
-          {{ section.title }}
+        <span class="section-title" *ngIf="!isCollapsed || isMobile"
+          [class.section-title-toggle]="isSectionCollapsible(section)"
+          [attr.role]="isSectionCollapsible(section) ? 'button' : null"
+          [attr.tabindex]="isSectionCollapsible(section) ? 0 : null"
+          [attr.aria-expanded]="isSectionCollapsible(section) ? isSectionOpen(section) : null"
+          (click)="toggleSection(section)" (keydown.enter)="toggleSection(section)">
+          <span>{{ section.title }}</span>
+          <span *ngIf="isSectionCollapsible(section)" class="section-meta">
+            <span class="section-count">{{ sectionCount(section) }}</span>
+            <i class="bi bi-chevron-down section-chevron" [class.rotated]="isSectionOpen(section)"></i>
+          </span>
         </span>
-        
+
+        <ng-container *ngIf="isSectionOpen(section)">
         <ng-container *ngFor="let item of section.items; trackBy: trackByRoute">
 
           <!-- Group item with children (dropdown) -->
@@ -91,6 +101,7 @@
             <ng-container *ngTemplateOutlet="favStar; context: { $implicit: item.route, title: item.title }"></ng-container>
           </div>
 
+        </ng-container>
         </ng-container>
       </div>
     </div>

@@ -164,18 +164,12 @@ export class ProductConfigComponent implements OnInit {
         {
             id: 'maintenance', label: 'Maintenance', icon: 'bi-tools',
             items: [
-                { id: 'complaints-category',  label: 'Complaint Categories',    icon: 'bi-chat-left-dots',  theme: 'secondary' },
-                { id: 'maintenance-category', label: 'Maintenance Categories',  icon: 'bi-clipboard-check', theme: 'warning' }
+                { id: 'complaints-category',  label: 'Complaint Categories',    icon: 'bi-chat-left-dots',  theme: 'secondary' }
             ]
         },
         {
             id: 'expenses', label: 'Expenses', icon: 'bi-wallet2',
             items: [{ id: 'expenses-category', label: 'Expense Categories', icon: 'bi-cash-coin', theme: 'info' }]
-        },
-        {
-            id: 'hostel-settings', title: 'Hostel Settings', label: 'Hostel Settings', icon: 'bolt',
-            description: 'Configure hostel basics and toggle product features.',
-            items: []
         }
     ];
 
