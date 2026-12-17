@@ -45,8 +45,31 @@
 
 .form-section-title {
   color: var(--text-color);
+  margin-top: 8px;
   padding-bottom: 8px;
-  border-bottom: 1px dashed var(--card-border);
+  border-bottom: 1px solid var(--card-border);
+  i { color: var(--brand-primary); }
+}
+
+.info-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--status-info-bg);
+  color: var(--status-info-color);
+}
+
+.empty-payments {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 0;
+  color: var(--text-muted, var(--slate-500));
+  i { font-size: 1.8rem; opacity: .35; }
 }
 
 .state-box {
@@ -71,8 +94,13 @@
 .summary-item {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px;
+  gap: 6px;
+  padding: 14px 12px;
+  background: var(--card-background);
+  i { margin-right: 6px; color: var(--brand-primary); }
+  &.paid i { color: #1e8e3e; }
+  &.due i { color: #c0392b; }
+  &.due .summary-value { color: #c0392b; }
   border: 1px solid var(--card-border);
   border-radius: var(--oh-card-radius);
 
@@ -113,12 +141,10 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--card-border);
-
-  &:last-child {
-    border-bottom: none;
-  }
+  padding: 10px 12px;
+  margin-top: 8px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
 }
 
 .type-tag {

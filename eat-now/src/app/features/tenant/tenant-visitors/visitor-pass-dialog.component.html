@@ -1,11 +1,15 @@
-<div class="modal-header">
-  <p class="f-18-m mb-0">Visitor pass</p>
-  <small class="text-muted">Send this to {{ visitor.visitorName }}. They show it to the gate staff to come in.</small>
-</div>
-<div class="modal-body text-center">
-  <img *ngIf="qr" [src]="qr" alt="QR code for the visitor pass" width="240" height="240" />
-  <p class="f-18-m mt-2 mb-0" style="letter-spacing: 0.15em">{{ visitor.passCode }}</p>
-  <p class="text-muted mb-0">{{ visitor.visitorName }} · {{ visitor.inTime | date: 'dd MMM, HH:mm' }}</p>
+<div class="pass">
+  <p class="pass-title">Hey {{ visitor.visitorName }}! {{ visitor.tenantName ? visitor.tenantName + ' has invited you' : 'You are invited' }}</p>
+  <p class="pass-hint">Show this QR code or pass code to the guard at the gate</p>
+  <div class="pass-qr"><img *ngIf="qr" [src]="qr" alt="QR code for the visitor pass" width="220" height="220" /></div>
+  <div class="pass-or"><span>OR</span></div>
+  <div class="pass-code">{{ visitor.passCode }}</div>
+  <p class="pass-when">{{ visitor.inTime | date: 'dd MMM yyyy, hh:mm a' }}</p>
+  <p class="pass-place">
+    <strong>{{ hostel || 'Your hostel' }}</strong>
+    <span>{{ place || 'Room not assigned yet' }}</span>
+  </p>
+  <p class="pass-brand">OneHostel</p>
 </div>
 <div class="modal-footer d-flex justify-content-between gap-2">
   <button type="button" class="btn-cancel" (click)="close()">Close</button>

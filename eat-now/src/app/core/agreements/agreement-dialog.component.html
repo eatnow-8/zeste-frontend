@@ -2,16 +2,16 @@
   <div class="side-panel-header d-flex align-items-center justify-content-between">
     <div>
       <p class="f-18-m mb-0">{{ isNew ? 'New rent agreement' : 'Edit rent agreement' }}</p>
-      <small class="text-muted">Send it and the resident can accept it in their portal.</small>
+      <small class="text-muted">Send it and the tenant can accept it in their portal.</small>
     </div>
     <button type="button" class="dialog-close-btn" (click)="cancel()" [disabled]="saving" aria-label="Close"><i class="bi bi-x-lg"></i></button>
   </div>
 
   <div class="side-panel-body">
-    <label class="field-label required">Resident</label>
+    <label class="field-label required">Tenant</label>
     <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
       <mat-icon matPrefix>person_outline</mat-icon>
-      <mat-select formControlName="tenantId" (selectionChange)="onTenant()" placeholder="Select a resident">
+      <mat-select formControlName="tenantId" (selectionChange)="onTenant()" placeholder="Select a tenant">
         <mat-option *ngFor="let t of data.tenants; trackBy: trackRow" [value]="t.id">{{ t.name }}</mat-option>
       </mat-select>
     </mat-form-field>
@@ -41,21 +41,21 @@
         <label class="field-label required">Monthly rent (₹)</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <mat-icon matPrefix>payments</mat-icon>
-          <input matInput type="number" min="0" formControlName="monthlyRent" />
+          <input matInput type="number" min="0" formControlName="monthlyRent" placeholder="e.g. 8000" />
         </mat-form-field>
       </div>
       <div class="col-12 col-md-4">
         <label class="field-label">Deposit (₹)</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <mat-icon matPrefix>savings</mat-icon>
-          <input matInput type="number" min="0" formControlName="deposit" />
+          <input matInput type="number" min="0" formControlName="deposit" placeholder="e.g. 10000" />
         </mat-form-field>
       </div>
       <div class="col-12 col-md-4">
         <label class="field-label">Lock-in (months)</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <mat-icon matPrefix>lock_clock</mat-icon>
-          <input matInput type="number" min="0" max="120" formControlName="lockInMonths" />
+          <input matInput type="number" min="0" max="120" formControlName="lockInMonths" placeholder="e.g. 6" />
         </mat-form-field>
       </div>
     </div>

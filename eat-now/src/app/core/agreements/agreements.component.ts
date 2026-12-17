@@ -11,10 +11,12 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
-import { Agreement, AgreementStatus, AgreementsService } from '../../shared/services/agreements.service';
+import { Agreement, AgreementStatus, AgreementSummary, AgreementsService } from '../../shared/services/agreements.service';
 import { TenantService } from '../../shared/services/tenant.service';
 import { SIDE_PANEL_CONFIG } from '../../shared/utils/form-panel';
 import { AgreementDialogComponent, AgreementTenant } from './agreement-dialog.component';
+import { BulkAgreementsDialogComponent } from './bulk-agreements-dialog.component';
+import { SendAgreementsDialogComponent } from './send-agreements-dialog.component';
 import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
 
 /** Rent agreements per tenant. Signing is recorded by the owner (no e-sign); the preview can be printed. */
@@ -37,6 +39,7 @@ export class AgreementsComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   @ViewChild('actionsTpl', { static: true }) actionsTpl!: TemplateRef<unknown>;
+  @ViewChild('previewDialog', { static: true }) previewDialog!: TemplateRef<unknown>;
   tableColumns: TableColumn[] = [];
 
   readonly pageSizeOptions = [5, 10, 25];
@@ -47,7 +50,10 @@ export class AgreementsComponent implements OnInit {
   goToPage(n: number): void { this.currentPage = n; this.cdr.markForCheck(); }
   onPageSizeChange(n: number): void { this.pageSize = n; this.currentPage = 1; this.cdr.markForCheck(); }
   readonly statuses: AgreementStatus[] = ['DRAFT', 'SENT', 'SIGNED', 'EXPIRED'];
+  /** Every agreement; rows is the part matching the status filter. */
+  all: Agreement[] = [];
   rows: Agreement[] = [];
+  summary: AgreementSummary | null = null;
   tenants: AgreementTenant[] = [];
   statusFilter = '';
   preview: Agreement | null = null;
@@ -61,6 +67,7 @@ export class AgreementsComponent implements OnInit {
       { key: 'monthlyRent', header: 'Rent', type: 'currency-inr' },
       { key: 'status', header: 'Status', type: 'status', valueGetter: (a: Agreement) => label(a.status),
         statusClassMap: { Draft: 'status-inactive', Sent: 'status-pending', Signed: 'status-active', Expired: 'status-inactive' } },
+      { key: 'sent', header: 'Sent', type: 'text', valueGetter: (a: Agreement) => a.status === 'DRAFT' || !a.sendCount ? '–' : `${a.sendCount}× · ${(a.lastSentAt ?? '').slice(0, 10)}` },
       { key: 'view', header: 'View / send', type: 'template', cellTemplate: this.actionsTpl, cssClass: 'text-center', headerClass: 'text-center', showInMobile: false },
       { key: 'actions', header: 'Actions', type: 'actions' }
     ];
@@ -68,7 +75,7 @@ export class AgreementsComponent implements OnInit {
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Rent agreements', url: '/core/agreements' }
     ]);
-    this.tenantService.getTenants(0, 100).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.tenantService.getTenants(0, 200).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => {
         this.tenants = (res.data?.records ?? []).filter(t => !!t.id).map(t => ({ id: t.id!, name: t.fullName, rentAmount: t.rentAmount, securityDeposit: t.securityDeposit }));
         this.cdr.markForCheck();
@@ -81,13 +88,56 @@ export class AgreementsComponent implements OnInit {
   load(): void {
     this.isLoading = true;
     this.currentPage = 1;
-    this.service.list(this.statusFilter).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: res => { this.rows = res.data ?? []; this.isLoading = false; this.cdr.markForCheck(); },
-      error: () => { this.rows = []; this.isLoading = false; this.cdr.markForCheck(); }
+    this.service.list().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: res => { this.all = res.data ?? []; this.applyFilter(); this.isLoading = false; this.cdr.markForCheck(); },
+      error: () => { this.all = []; this.rows = []; this.isLoading = false; this.cdr.markForCheck(); }
+    });
+    this.service.summary().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: res => { this.summary = res.data ?? null; this.cdr.markForCheck(); },
+      error: () => { this.summary = null; this.cdr.markForCheck(); }
     });
   }
 
+  applyFilter(): void {
+    this.currentPage = 1;
+    this.rows = this.statusFilter ? this.all.filter(a => a.status === this.statusFilter) : this.all;
+    this.cdr.markForCheck();
+  }
+
+  filterBy(status: AgreementStatus): void { this.statusFilter = status; this.applyFilter(); }
+
   add(): void { this.open(null); }
+
+  get drafts(): Agreement[] { return this.all.filter(r => r.status === 'DRAFT' && !!r.id); }
+  /** Sent but not accepted yet. */
+  get pending(): Agreement[] { return this.all.filter(r => r.status === 'SENT' && !!r.id); }
+
+  /** One template, one agreement per tenant. */
+  addMany(): void {
+    this.preview = null;
+    this.dialog.open(BulkAgreementsDialogComponent, { ...SIDE_PANEL_CONFIG, width: '760px', data: this.tenants })
+      .afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(saved => { if (saved) this.load(); });
+  }
+
+  /** Remind every tenant who has not accepted (all by default); signed agreements are not offered. */
+  resendMany(): void {
+    this.preview = null;
+    this.dialog.open(SendAgreementsDialogComponent, { width: '480px', maxWidth: '95vw', data: { rows: this.pending, resend: true } })
+      .afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(done => { if (done) this.load(); });
+  }
+
+  resend(a: Agreement): void {
+    this.service.resend([a.id!]).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
+      if (res.success) { this.snack.open('Reminder sent to the tenant', undefined, { duration: 3000 }); this.load(); }
+    });
+  }
+
+  /** Send many drafts at once (all by default). */
+  sendMany(): void {
+    this.preview = null;
+    this.dialog.open(SendAgreementsDialogComponent, { width: '480px', maxWidth: '95vw', data: { rows: this.drafts, resend: false } })
+      .afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(sent => { if (sent) this.load(); });
+  }
   edit(a: Agreement): void { this.open(a); }
 
   private open(agreement: Agreement | null): void {
@@ -103,6 +153,12 @@ export class AgreementsComponent implements OnInit {
     });
   }
 
-  show(a: Agreement): void { this.preview = a; }
+  /** Opens the agreement in a centred popup. */
+  show(a: Agreement): void {
+    this.preview = a;
+    this.dialog.open(this.previewDialog, { width: '760px', maxWidth: '95vw', maxHeight: '92vh', autoFocus: false })
+      .afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => { this.preview = null; this.cdr.markForCheck(); });
+  }
+  closePreview(): void { this.dialog.closeAll(); }
   print(): void { window.print(); }
 }

@@ -75,7 +75,15 @@ export class TenantVisitorsComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
-  get canSave(): boolean { return !!this.form.visitorName.trim() && !!this.form.inTime && !this.isSaving; }
+  /** Same as setDateTime for the expected leaving time (optional). */
+  setOutDateTime(date: Date | null, time: string): void {
+    const d = toIsoDate(date);
+    this.form.outTime = d ? `${d}T${time || '18:00'}` : null;
+    this.cdr.markForCheck();
+  }
+
+  get outBeforeIn(): boolean { return !!this.form.outTime && !!this.form.inTime && this.form.outTime < this.form.inTime; }
+  get canSave(): boolean { return !!this.form.visitorName.trim() && !!this.form.inTime && !this.outBeforeIn && !this.isSaving; }
 
   load(): void {
     this.isLoading = true;

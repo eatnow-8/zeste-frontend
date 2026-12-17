@@ -21,7 +21,14 @@
     </div>
 
     <ng-container *ngIf="!isLoading">
-      <mat-slide-toggle color="primary" class="mb-3" [(ngModel)]="enabled" [disabled]="isSaving">Reminders on</mat-slide-toggle>
+      <div class="d-flex align-items-center justify-content-between" [class.mb-3]="open">
+        <mat-slide-toggle [(ngModel)]="enabled" [disabled]="isSaving">Reminders {{ enabled ? 'on' : 'off' }}</mat-slide-toggle>
+        <button type="button" class="btn btn-cancel d-inline-flex align-items-center gap-1" (click)="open = !open"
+          [attr.aria-expanded]="open" aria-label="Show or hide the reminder setup">
+          {{ open ? 'Hide' : 'Show' }} setup <i class="bi" [ngClass]="open ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+        </button>
+      </div>
+      <ng-container *ngIf="open">
       <div class="rem-filters">
         <div class="rem-field">
           <label class="field-label">Days before the due date</label>
@@ -54,6 +61,7 @@
           <textarea matInput rows="3" maxlength="500" [(ngModel)]="template" [disabled]="isSaving" aria-label="Reminder message"></textarea>
         </mat-form-field>
       </div>
+      </ng-container>
       <p *ngIf="error" class="text-danger mt-2 mb-0"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</p>
     </ng-container>
   </section>
@@ -76,9 +84,9 @@
       [currentPage]="currentPage"
       [showDeleteAction]="false"
       mobileTitleKey="tenantName"
-      ariaLabel="Residents to be reminded today"
+      ariaLabel="Tenants to be reminded today"
       noDataTitle="Nobody matches today"
-      noDataSubtitle="Residents with unpaid rent who fit a reminder rule will show up here."
+      noDataSubtitle="Tenants with unpaid rent who fit a reminder rule will show up here."
       (pageChanged)="goToPage($event)"
       (pageSizeChanged)="onPageSizeChange($event)">
     </app-en-common-table>

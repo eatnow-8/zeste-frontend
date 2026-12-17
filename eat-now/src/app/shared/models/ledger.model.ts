@@ -23,7 +23,8 @@ export interface TenantFeeLedger {
     dueDate: string | Date;
     status: LedgerStatus;
     /** null / RENT = monthly rent ledger; DEPOSIT = security deposit. */
-    ledgerType?: 'RENT' | 'DEPOSIT' | null;
+    /** UTIL_ELEC / UTIL_WATER / UTIL_BOTH = an electricity / water bill, a separate due from the rent. */
+    ledgerType?: 'RENT' | 'DEPOSIT' | 'UTIL_ELEC' | 'UTIL_WATER' | 'UTIL_BOTH' | null;
     deductions?: { reason: string; amount: number }[] | null;
     settledAt?: string | null;
     settledBy?: string | null;
@@ -36,11 +37,20 @@ export function isDepositLedger(l: Pick<TenantFeeLedger, 'ledgerType'> | null | 
     return l?.ledgerType === 'DEPOSIT';
 }
 
-/** A rent ledger that can still be paid (not a deposit, not carried forward / paid / settled). */
-export function isPayableRentLedger(l: TenantFeeLedger | null | undefined): boolean {
+export function isUtilityLedger(l: Pick<TenantFeeLedger, 'ledgerType'> | null | undefined): boolean {
+    return !!l?.ledgerType && l.ledgerType.startsWith('UTIL_');
+}
+
+/** A ledger (rent or an electricity / water bill) that can still be paid (not a deposit, not carried forward / paid / settled). */
+export function isPayableLedger(l: TenantFeeLedger | null | undefined): boolean {
     return !!l && !isDepositLedger(l)
         && (l.status === 'PENDING' || l.status === 'PARTIAL' || l.status === 'OVERDUE')
         && (Number(l.dueAmount) || 0) > 0;
+}
+
+/** A rent ledger that can still be paid: the same, but not an electricity / water bill. */
+export function isPayableRentLedger(l: TenantFeeLedger | null | undefined): boolean {
+    return isPayableLedger(l) && !isUtilityLedger(l);
 }
 
 export interface StatementEntry {

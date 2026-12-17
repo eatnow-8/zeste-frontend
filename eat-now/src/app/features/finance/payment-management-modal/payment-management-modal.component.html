@@ -12,7 +12,7 @@
   <div class="modal-body">
     <section class="pm-summary" [ngClass]="'tone-' + statusTone">
       <div class="pm-summary-top">
-        <span class="pm-name">{{ payment.tenantName || 'Unknown resident' }}</span>
+        <span class="pm-name">{{ payment.tenantName || 'Unknown tenant' }}</span>
         <span class="pm-status"><i class="bi" [ngClass]="statusIcon"></i>{{ payment.status | titlecase }}</span>
       </div>
       <div class="pm-amount">{{ payment.amount | inr }}</div>

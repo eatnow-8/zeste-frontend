@@ -8,11 +8,32 @@
           <p class="heading-subtitle">Keep an agreement for each tenant. Set it to Sent and the tenant can accept it in their portal (click-to-accept, not a certified e-signature), or mark it signed yourself once signed on paper. Editing the terms of an accepted agreement means sending it again.</p>
         </div>
       </div>
-      <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="add()">
-        <i class="bi bi-plus-lg"></i> New agreement
-      </button>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="add()">
+          <i class="bi bi-plus-lg"></i> New agreement
+        </button>
+      </div>
     </mat-card-content>
   </mat-card>
+
+  <div class="agr-summary agr-no-print mb-3">
+    <button type="button" class="agr-tile" (click)="filterBy('SIGNED')" aria-label="Show completed agreements">
+      <div class="oh-widget-icon oh-widget-icon--success"><mat-icon>check_circle</mat-icon></div>
+      <div><div class="agr-tile-value">{{ summary?.signed ?? 0 }}</div><div class="agr-tile-label">Completed</div></div>
+    </button>
+    <button type="button" class="agr-tile" (click)="filterBy('SENT')" aria-label="Show pending agreements">
+      <div class="oh-widget-icon oh-widget-icon--warning"><mat-icon>hourglass_top</mat-icon></div>
+      <div><div class="agr-tile-value">{{ summary?.pending ?? 0 }}</div><div class="agr-tile-label">Pending (sent, not accepted)</div></div>
+    </button>
+    <button type="button" class="agr-tile" (click)="filterBy('DRAFT')" aria-label="Show draft agreements">
+      <div class="oh-widget-icon oh-widget-icon--neutral"><mat-icon>edit_note</mat-icon></div>
+      <div><div class="agr-tile-value">{{ summary?.draft ?? 0 }}</div><div class="agr-tile-label">Drafts, not sent</div></div>
+    </button>
+    <button type="button" class="agr-tile" (click)="addMany()" aria-label="Create agreements for tenants without one">
+      <div class="oh-widget-icon oh-widget-icon--error"><mat-icon>person_add</mat-icon></div>
+      <div><div class="agr-tile-value">{{ summary?.noAgreement ?? 0 }}</div><div class="agr-tile-label">New, no agreement yet</div></div>
+    </button>
+  </div>
 
   <section class="case-card agr-no-print">
     <div class="agr-filters">
@@ -20,11 +41,22 @@
         <label class="field-label">Status</label>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-icon matPrefix>flag</mat-icon>
-          <mat-select [(ngModel)]="statusFilter" (selectionChange)="load()" aria-label="Status">
+          <mat-select [(ngModel)]="statusFilter" (selectionChange)="applyFilter()" aria-label="Status">
             <mat-option value="">All</mat-option>
             <mat-option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</mat-option>
           </mat-select>
         </mat-form-field>
+      </div>
+      <div class="agr-bulk d-flex gap-2 flex-wrap ms-auto align-self-end">
+        <button type="button" class="btn btn-cancel d-inline-flex align-items-center gap-2" (click)="resendMany()" [disabled]="!pending.length">
+            <i class="bi bi-arrow-repeat"></i> Resend pending ({{ pending.length }})
+          </button>
+          <button type="button" class="btn btn-cancel d-inline-flex align-items-center gap-2" (click)="sendMany()" [disabled]="!drafts.length">
+            <i class="bi bi-send"></i> Send drafts ({{ drafts.length }})
+          </button>
+          <button type="button" class="btn btn-cancel d-inline-flex align-items-center gap-2" (click)="addMany()">
+            <i class="bi bi-people"></i> Create for many
+          </button>
       </div>
     </div>
 
@@ -46,30 +78,43 @@
     </app-en-common-table>
   </section>
 
-  <section *ngIf="preview as p" class="agr-print-area">
-    <div class="agr-actions agr-no-print">
-      <button type="button" class="btn btn-primary" (click)="print()">Print</button>
-      <button type="button" class="btn btn-cancel" (click)="preview = null">Close</button>
-    </div>
-    <h2 class="agr-title">Rent agreement</h2>
-    <p>This agreement is made between the hostel owner and <strong>{{ p.tenantName }}</strong>.</p>
-    <table class="table table-sm agr-facts">
-      <tr><th>Start date</th><td>{{ p.startDate }}</td></tr>
-      <tr><th>End date</th><td>{{ p.endDate }}</td></tr>
-      <tr><th>Monthly rent</th><td>₹{{ p.monthlyRent }}</td></tr>
-      <tr><th>Security deposit</th><td>₹{{ p.deposit }}</td></tr>
-      <tr><th>Lock-in</th><td>{{ p.lockInMonths }} month{{ p.lockInMonths === 1 ? '' : 's' }}</td></tr>
-    </table>
-    <h3 class="agr-sub">Terms</h3>
-    <p class="agr-terms">{{ p.terms || 'No additional terms.' }}</p>
-    <div class="agr-sign">
-      <div>Owner signature</div>
-      <div>Tenant signature<small *ngIf="p.signedOn" class="d-block">Signed {{ p.signedOn }}<span *ngIf="p.signedBy"> by {{ p.signedBy }}</span></small></div>
-    </div>
-  </section>
 </div>
 
 <ng-template #actionsTpl let-row>
   <button type="button" class="table-action-btn" title="View" aria-label="View" (click)="show(row)"><i class="bi bi-eye"></i></button>
-  <button type="button" class="table-action-btn" *ngIf="row.status === 'DRAFT'" title="Send to resident" aria-label="Send to resident" (click)="send(row)"><i class="bi bi-send"></i></button>
+  <button type="button" class="table-action-btn" *ngIf="row.status === 'DRAFT'" title="Send to tenant" aria-label="Send to tenant" (click)="send(row)"><i class="bi bi-send"></i></button>
+  <button type="button" class="table-action-btn" *ngIf="row.status === 'SENT'" title="Resend to tenant" aria-label="Resend to tenant" (click)="resend(row)"><i class="bi bi-arrow-repeat"></i></button>
+</ng-template>
+
+<ng-template #previewDialog>
+  <div class="agr-dialog" *ngIf="preview as p">
+    <div class="modal-header d-flex align-items-center justify-content-between agr-no-print">
+      <div class="d-flex align-items-center gap-3">
+        <span class="oh-widget-icon"><i class="bi bi-file-earmark-text"></i></span>
+        <p class="f-18-m mb-0">Rent agreement</p>
+      </div>
+      <button type="button" class="dialog-close-btn" (click)="closePreview()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body agr-print-area">
+      <h2 class="agr-title">Rent agreement</h2>
+      <p>This agreement is made between the hostel owner and <strong>{{ p.tenantName }}</strong>.</p>
+      <table class="table table-sm agr-facts">
+        <tr><th>Start date</th><td>{{ p.startDate }}</td></tr>
+        <tr><th>End date</th><td>{{ p.endDate }}</td></tr>
+        <tr><th>Monthly rent</th><td>₹{{ p.monthlyRent }}</td></tr>
+        <tr><th>Security deposit</th><td>₹{{ p.deposit }}</td></tr>
+        <tr><th>Lock-in</th><td>{{ p.lockInMonths }} month{{ p.lockInMonths === 1 ? '' : 's' }}</td></tr>
+      </table>
+      <h3 class="agr-sub">Terms</h3>
+      <p class="agr-terms">{{ p.terms || 'No additional terms.' }}</p>
+      <div class="agr-sign">
+        <div>Owner signature</div>
+        <div>Tenant signature<small *ngIf="p.signedOn" class="d-block">Signed {{ p.signedOn }}<span *ngIf="p.signedBy"> by {{ p.signedBy }}</span></small></div>
+      </div>
+    </div>
+    <div class="modal-footer d-flex justify-content-end gap-3 agr-no-print">
+      <button type="button" class="btn-cancel" (click)="closePreview()"><i class="bi bi-x-lg"></i> Close</button>
+      <button type="button" class="btn-save" (click)="print()"><i class="bi bi-printer"></i> Print</button>
+    </div>
+  </div>
 </ng-template>

@@ -46,7 +46,7 @@
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="ma-filter-field">
         <mat-icon matPrefix>restaurant</mat-icon>
         <mat-select [(ngModel)]="meal" (selectionChange)="load()" [disabled]="isSaving" aria-label="Meal">
-          <mat-option *ngFor="let m of meals" [value]="m.value">{{ m.label }}</mat-option>
+          <mat-option *ngFor="let m of meals" [value]="m.value">{{ m.label }}<ng-container *ngIf="optOutsByMeal[m.value]"> ({{ optOutsByMeal[m.value] }} opted out)</ng-container></mat-option>
         </mat-select>
       </mat-form-field>
     </div>

@@ -1,0 +1,42 @@
+<div class="side-panel">
+  <div class="side-panel-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">{{ data.meter ? 'Edit' : 'Add' }} {{ typeLabel }} meter</p>
+      <small class="text-muted">Choose the rooms this meter serves. One room: its own meter. Several rooms: the bill is split equally among everyone living in them.</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="cancel()" [disabled]="saving" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="side-panel-body">
+    <label class="field-label required" for="meter-name">Meter name</label>
+    <input id="meter-name" class="form-control mb-3" maxlength="60" [(ngModel)]="name" placeholder="e.g. Room 101, First floor, Building water" />
+
+    <label class="field-label" for="meter-rate">Rate per unit (₹), optional</label>
+    <input id="meter-rate" class="form-control mb-1" type="number" min="0" step="0.01" [(ngModel)]="rate" />
+    <small class="text-muted d-block mb-3">Pre-fills the monthly sheet. You can change it every month.</small>
+
+    <label class="d-flex align-items-center gap-2 mb-3" *ngIf="data.meter">
+      <input type="checkbox" [(ngModel)]="active" /> In use (switch off a meter you no longer read; its old bills stay)
+    </label>
+
+    <p class="f-14-m mb-1">Rooms on this meter ({{ selected.size }})</p>
+    <p class="text-muted" *ngIf="loading">Loading rooms…</p>
+    <ng-container *ngIf="!loading">
+      <input class="form-control mb-2" [(ngModel)]="search" placeholder="Search room or floor" aria-label="Search rooms" />
+      <label class="d-flex align-items-center gap-2 mb-2">
+        <input type="checkbox" [checked]="allFreeSelected" (change)="toggleAll()" /> Select all shown
+      </label>
+      <div style="max-height: 320px; overflow: auto">
+        <label *ngFor="let r of visible; trackBy: trackRow" class="d-flex align-items-center gap-2 py-1" [class.text-muted]="r.takenBy && active">
+          <input type="checkbox" [checked]="selected.has(r.id)" [disabled]="!!r.takenBy && active" (change)="toggle(r.id)" />
+          <span>Room {{ r.roomNumber }}<small class="text-muted" *ngIf="r.floorName"> · {{ r.floorName }}</small></span>
+          <small class="ms-auto" *ngIf="r.takenBy && active">on "{{ r.takenBy }}"</small>
+        </label>
+        <p class="text-muted mb-0" *ngIf="!visible.length">No rooms found.</p>
+      </div>
+    </ng-container>
+  </div>
+  <div class="side-panel-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="cancel()" [disabled]="saving"><i class="bi bi-x-lg"></i> Cancel</button>
+    <button type="button" class="btn-save" (click)="save()" [disabled]="!valid"><i class="bi bi-check-lg"></i> Save</button>
+  </div>
+</div>

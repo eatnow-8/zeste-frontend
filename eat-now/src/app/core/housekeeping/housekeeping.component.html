@@ -5,7 +5,7 @@
         <div class="heading-icon-wrapper"><i class="bi bi-bucket"></i></div>
         <div class="heading-content">
           <h1 class="heading-title">Housekeeping &amp; maintenance</h1>
-          <p class="heading-subtitle">Track cleaning, repair and inspection jobs. A damage charge is recorded here only; it is not added to a resident's bill.</p>
+          <p class="heading-subtitle">Track cleaning, repair and inspection jobs. A damage charge is recorded here only; it is not added to a tenant's bill.</p>
         </div>
       </div>
       <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="add()" [disabled]="!!form">
@@ -38,9 +38,7 @@
         </mat-form-field>
       </div>
     </div>
-  </section>
 
-  <section class="case-card">
     <app-en-common-table
       [columns]="columns"
       [data]="pagedRows"
@@ -128,7 +126,7 @@
           </mat-form-field>
         </div>
         <div class="col-12 col-md-6">
-          <label class="field-label">Resident charged</label>
+          <label class="field-label">Tenant charged</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>person_outline</mat-icon>
             <mat-select name="tenantId" [(ngModel)]="form.tenantId">

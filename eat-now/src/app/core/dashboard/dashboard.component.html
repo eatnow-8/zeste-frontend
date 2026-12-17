@@ -38,7 +38,7 @@
       </div>
     </div>
 
-    <!-- Sparkline: Total Residents (Admin) | Revenue MTD (CEO) -->
+    <!-- Sparkline: Total Tenants (Admin) | Revenue MTD (CEO) -->
     <mat-card class="chart-card issued-cards-card">
       <mat-card-header>
         <span class="card-title">{{ isCeoRole ? 'Total Revenue (' + ceoPeriodLabel + ')' : ('DASHBOARD.RESIDENT_POPULATION' | translate) }}</span>
@@ -310,9 +310,6 @@
       </mat-card-content>
     </mat-card>
   </div>
-
-  <!-- Occupancy, collection, overdue and move-outs (insights/summary) -->
-  <app-insights *ngIf="showInsights" [embedded]="true"></app-insights>
 
   <!-- Revenue targets: target vs collected for the recent months (dashboard/targets/list) -->
   <mat-card class="transactions-card targets-card">

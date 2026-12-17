@@ -14,6 +14,8 @@ export interface Visitor {
   purpose?: string | null;
   tenantId?: string | null;
   tenantName?: string | null;
+  roomNumber?: string | null;
+  bedNumber?: number | null;
   inTime?: string | null;
   outTime?: string | null;
   status?: VisitorStatus;

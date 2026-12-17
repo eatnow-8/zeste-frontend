@@ -67,7 +67,7 @@
         </div>
         <div class="info-note f-12-r mt-3">
           <i class="bi bi-info-circle me-1"></i>
-          You can still check the resident out. If a deposit was collected outside the app, create the deposit record from
+          You can still check the tenant out. If a deposit was collected outside the app, create the deposit record from
           "Security deposit" first.
         </div>
       </ng-container>
@@ -90,7 +90,7 @@
             <span>{{ l.reason }}</span><span>{{ l.amount | inr }}</span>
           </div>
           <div class="d-flex justify-content-between f-14-m mt-1">
-            <span>{{ settlement.amountDue > 0 ? 'Resident still owes' : 'Refund after charges' }}</span>
+            <span>{{ settlement.amountDue > 0 ? 'Tenant still owes' : 'Refund after charges' }}</span>
             <span>{{ (settlement.amountDue > 0 ? settlement.amountDue : settlement.refundAmount) | inr }}</span>
           </div>
           <button type="button" class="btn btn-outline-secondary btn-sm mt-2" (click)="useSettlementAsDeductions()"
@@ -198,12 +198,12 @@
         <ng-container *ngIf="needsSettlement">
           <div class="total-line f-14-r"><span>Deposit held</span><span>{{ heldAmount | inr }}</span></div>
           <div class="total-line f-14-r"><span>Deductions ({{ deductionRows.length }})</span><span>− {{ deductionTotal | inr }}</span></div>
-          <div class="total-line f-16-m"><span>Refund to resident</span><span>{{ refundDue | inr }}</span></div>
+          <div class="total-line f-16-m"><span>Refund to tenant</span><span>{{ refundDue | inr }}</span></div>
         </ng-container>
         <div class="total-line f-14-r" *ngIf="!needsSettlement">
           <span>Deposit</span><span>{{ alreadySettled ? 'Already settled' : 'None' }}</span>
         </div>
-        <div class="total-line f-14-r"><span>Resident</span><span>Marked checked out, bed freed</span></div>
+        <div class="total-line f-14-r"><span>Tenant</span><span>Marked checked out, bed freed</span></div>
       </div>
 
       <ol class="progress-list f-12-r mt-3">
@@ -213,7 +213,7 @@
         </li>
         <li [class.done]="stage === 'DONE'">
           <i class="bi" [ngClass]="stage === 'DONE' ? 'bi-check-circle' : 'bi-circle'"></i>
-          Check the resident out and free the bed
+          Check the tenant out and free the bed
         </li>
       </ol>
     </ng-container>

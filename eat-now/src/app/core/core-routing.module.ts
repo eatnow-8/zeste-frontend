@@ -46,7 +46,7 @@ const routes: Routes = [
     path: 'visitors',
     loadComponent: () => import('./visitors/visitors.component').then(m => m.VisitorsComponent),
     canActivate: [roleGuard, featureGuard],
-    data: { roles: ['SUPER_ADMIN', 'ADMIN'], permissions: ['RESIDENTS'], feature: 'VISITORS', breadcrumb: 'Visitors' }
+    data: { roles: ['SUPER_ADMIN', 'ADMIN', 'PROPERTY_MANAGER', 'OPERATIONS_MANAGER', 'STAFF'], permissions: ['RESIDENTS'], feature: 'VISITORS', breadcrumb: 'Visitors' }
   },
   {
     path: 'housekeeping',

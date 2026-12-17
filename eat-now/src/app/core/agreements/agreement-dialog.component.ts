@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -17,13 +17,13 @@ import { trackRow } from '../../common-library/utils/track-by';
 export interface AgreementTenant { id: string; name: string; rentAmount?: number; securityDeposit?: number; }
 export interface AgreementDialogData { agreement: Agreement | null; tenants: AgreementTenant[]; }
 
-const STANDARD_TERMS = `1. The resident pays the monthly rent on or before the due date each month.
+const STANDARD_TERMS = `1. The tenant pays the monthly rent on or before the due date each month.
 2. The security deposit is refundable at check-out after deducting dues and damages.
-3. The resident gives the notice period agreed with the hostel before leaving.
-4. The resident follows the hostel rules on visitors, timings, noise and cleanliness.
-5. Damage to hostel property caused by the resident is charged to the resident.`;
+3. The tenant gives the notice period agreed with the hostel before leaving.
+4. The tenant follows the hostel rules on visitors, timings, noise and cleanliness.
+5. Damage to hostel property caused by the tenant is charged to the tenant.`;
 
-/** Create or edit a rent agreement; "Save and send" makes it visible for the resident to accept. */
+/** Create or edit a rent agreement; "Save and send" makes it visible for the tenant to accept. */
 @Component({
   selector: 'app-agreement-dialog',
   standalone: true,
@@ -46,9 +46,9 @@ export class AgreementDialogComponent {
     tenantId: ['', Validators.required],
     startDate: ['', Validators.required],
     endDate: ['', Validators.required],
-    monthlyRent: [0, [Validators.required, Validators.min(0)]],
-    deposit: [0, Validators.min(0)],
-    lockInMonths: [0, [Validators.min(0), Validators.max(120)]],
+    monthlyRent: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
+    deposit: new FormControl<number | null>(null, Validators.min(0)),
+    lockInMonths: new FormControl<number | null>(null, [Validators.min(0), Validators.max(120)]),
     terms: ['', Validators.maxLength(10000)],
     signedBy: [''],
     signedOn: ['']
@@ -66,7 +66,7 @@ export class AgreementDialogComponent {
   /** Picking a tenant fills the rent and deposit from their record (still editable). */
   onTenant(): void {
     const t = this.data.tenants.find(x => x.id === this.form.controls.tenantId.value);
-    if (t && this.isNew) this.form.patchValue({ monthlyRent: t.rentAmount ?? 0, deposit: t.securityDeposit ?? 0 });
+    if (t && this.isNew) this.form.patchValue({ monthlyRent: t.rentAmount ?? null, deposit: t.securityDeposit ?? null });
   }
 
   useStandardTerms(): void { this.form.patchValue({ terms: STANDARD_TERMS }); }
@@ -84,7 +84,7 @@ export class AgreementDialogComponent {
       signedBy: signed ? v.signedBy.trim() : null, signedOn: signed ? v.signedOn : null }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => {
         this.saving = false;
-        if (res?.success) { this.api.openSnackBar(send ? 'Agreement sent to the resident.' : 'Agreement saved.', 'SUCCESS'); this.ref.close(true); }
+        if (res?.success) { this.api.openSnackBar(send ? 'Agreement sent to the tenant.' : 'Agreement saved.', 'SUCCESS'); this.ref.close(true); }
         this.cdr.markForCheck();
       },
       error: () => { this.saving = false; this.cdr.markForCheck(); }

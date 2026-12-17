@@ -1,0 +1,72 @@
+<div class="side-panel wide">
+  <div class="side-panel-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">Create agreements for many tenants</p>
+      <small class="text-muted">Write it once. Each tenant gets their own copy with their rent, deposit, name and room filled in.</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="cancel()" [disabled]="saving" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+  </div>
+
+  <div class="side-panel-body">
+    <label class="field-label">Create for</label>
+    <mat-radio-group class="d-flex flex-wrap gap-4 border rounded px-3 py-2 mb-3" name="who" [(ngModel)]="who" aria-label="Which tenants">
+      <mat-radio-button value="all">All active tenants</mat-radio-button>
+      <mat-radio-button value="some">Choose tenants</mat-radio-button>
+    </mat-radio-group>
+
+    <div *ngIf="who === 'some'" class="border rounded px-3 py-2 mb-3" style="max-height: 200px; overflow-y: auto">
+      <div *ngFor="let t of tenants; trackBy: trackRow" class="d-flex align-items-center">
+        <mat-checkbox [checked]="selected.has(t.id)" (change)="toggle(t.id)">{{ t.name }}</mat-checkbox>
+        <small class="text-muted ms-auto">₹{{ t.rentAmount }}</small>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-md-4">
+        <label class="field-label required">Start date</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>event</mat-icon>
+          <input matInput [matDatepicker]="startPicker" [value]="toDate(startDate)" (dateChange)="startDate = toIsoDate($event.value)" readonly (click)="startPicker.open()" placeholder="Select date" />
+          <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+          <mat-datepicker #startPicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="field-label required">End date</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>event_available</mat-icon>
+          <input matInput [matDatepicker]="endPicker" [value]="toDate(endDate)" (dateChange)="endDate = toIsoDate($event.value)" readonly (click)="endPicker.open()" placeholder="Select date" />
+          <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+          <mat-datepicker #endPicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="field-label">Lock-in (months)</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>lock_clock</mat-icon>
+          <input matInput type="number" min="0" max="120" name="lockIn" [(ngModel)]="lockInMonths" placeholder="e.g. 6" />
+        </mat-form-field>
+      </div>
+    </div>
+    <small class="text-danger d-block mt-1" *ngIf="dateError">The end date must be after the start date.</small>
+
+    <label class="field-label mt-3">Agreement text</label>
+    <mat-chip-set class="mb-2" aria-label="Fields to insert">
+      <mat-chip *ngFor="let f of fields" (click)="insert(f)">{{ tag(f) }}</mat-chip>
+    </mat-chip-set>
+    <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+      <textarea matInput rows="10" maxlength="10000" name="terms" [(ngModel)]="terms" aria-label="Agreement text"></textarea>
+    </mat-form-field>
+    <small class="text-muted d-block mt-1">Click a field to add it at the end. Tenants who already have a draft, sent or signed agreement are skipped.</small>
+
+    <mat-checkbox class="d-block mt-3" name="send" [(ngModel)]="send">Send to the tenants now (otherwise saved as drafts)</mat-checkbox>
+  </div>
+
+  <div class="side-panel-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="cancel()" [disabled]="saving"><i class="bi bi-x-lg"></i> Cancel</button>
+    <button type="button" class="btn-save" (click)="save()" [disabled]="!valid">
+      <span *ngIf="saving" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!saving" class="bi bi-check-lg"></i> {{ send ? 'Create and send' : 'Create drafts' }}
+    </button>
+  </div>
+</div>

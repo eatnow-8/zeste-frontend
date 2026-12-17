@@ -5,6 +5,7 @@ import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TenantFeeLedger, isPayableRentLedger, PaymentOrder, PaymentVerifyResult } from '../../../shared/models/ledger.model';
+import { MyUtilityBill, UtilityService } from '../../../shared/services/utility.service';
 import { firstValueFrom } from 'rxjs';
 
 @Component({
@@ -32,10 +33,15 @@ export class TenantPayRentComponent implements OnInit {
   lastTxnId: string | null = null;
   lastReceiptNumber: string | null = null;
   today = new Date();
+  /** Electricity / water bills the owner has sent: separate dues, each payable on its own. */
+  bills: MyUtilityBill[] = [];
+  /** The ledger of the bill being paid (disables its button). */
+  payingLedgerId: string | null = null;
 
   constructor(
     private ledgerService: LedgerService,
     private paymentService: PaymentService,
+    private utilityService: UtilityService,
     private snackBar: MatSnackBar,
     private breadcrumbService: BreadcrumbService,
     private router: Router,
@@ -53,6 +59,7 @@ export class TenantPayRentComponent implements OnInit {
       { label: 'Pay Rent', url: '/core/tenant/pay-rent' }
     ]);
     this.loadCurrentLedger();
+    this.loadBills();
   }
 
   /** This month's rent: totalAmount already includes the balance carried forward (oldDueAmount) and any late fee. */
@@ -61,6 +68,27 @@ export class TenantPayRentComponent implements OnInit {
     return Math.max(0, (Number(this.currentLedger.totalAmount) || 0) - (Number(this.currentLedger.oldDueAmount) || 0)
       - (Number(this.currentLedger.lateFeeAmount) || 0)
       - (Number(this.currentLedger.utilityAmount) || 0));
+  }
+
+  loadBills(): void {
+    this.utilityService.myBills().subscribe({
+      next: res => { this.bills = res?.success ? res.data ?? [] : []; this.cdr.markForCheck(); },
+      error: () => { this.bills = []; this.cdr.markForCheck(); }
+    });
+  }
+
+  get openBills(): MyUtilityBill[] { return this.bills.filter(b => b.dueAmount > 0); }
+
+  billTitle(b: MyUtilityBill): string {
+    const kind = b.type === 'WATER' ? 'Water' : b.type === 'COMBINED' ? 'Electricity & water' : 'Electricity';
+    return `${kind} bill · ${new Date(b.month + '-01').toLocaleString('en-IN', { month: 'long', year: 'numeric' })}`;
+  }
+
+  /** Pays one electricity / water bill in full (its own order, separate from the rent). */
+  payBill(b: MyUtilityBill): void {
+    this.payingLedgerId = b.ledgerId;
+    this.cdr.markForCheck();
+    this.startPayment(b.ledgerId, b.dueAmount).finally(() => { this.payingLedgerId = null; this.cdr.markForCheck(); });
   }
 
   loadCurrentLedger(): void {
@@ -97,10 +125,18 @@ export class TenantPayRentComponent implements OnInit {
 
     this.isProcessing = true;
     this.cdr.markForCheck();
-    const amount = this.payableAmount;
-
     try {
-      const initiationResponse = await firstValueFrom(this.paymentService.initiatePayment(this.currentLedger.id, amount));
+      await this.startPayment(this.currentLedger.id, this.payableAmount);
+    } finally {
+      this.isProcessing = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  /** Opens Razorpay for one ledger (the rent or one bill) and verifies the result. */
+  private async startPayment(ledgerId: string, amount: number): Promise<void> {
+    try {
+      const initiationResponse = await firstValueFrom(this.paymentService.initiatePayment(ledgerId, amount));
 
       if (initiationResponse?.success && initiationResponse.data) {
         const order: PaymentOrder = initiationResponse.data;
@@ -124,7 +160,6 @@ export class TenantPayRentComponent implements OnInit {
       }
     } finally {
       // Razorpay's callbacks can resolve outside Angular's zone: always flag the view.
-      this.isProcessing = false;
       this.cdr.markForCheck();
     }
   }
@@ -149,10 +184,12 @@ export class TenantPayRentComponent implements OnInit {
         }
         this.cdr.markForCheck();
         this.loadCurrentLedger();
+        this.loadBills();
       }
     } catch (err) {
       // "Payment could not be verified" etc. is toasted by ApiService; refresh in case the webhook settled it.
       this.loadCurrentLedger();
+      this.loadBills();
     }
   }
 

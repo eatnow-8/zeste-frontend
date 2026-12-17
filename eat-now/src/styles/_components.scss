@@ -1481,6 +1481,7 @@ html {
   display: flex;
   flex-direction: column;
   background: var(--card-background);
+  &.wide { width: 760px; }
   border-left: 1px solid var(--card-border);
   box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
   border-radius: 8px 0 0 8px;

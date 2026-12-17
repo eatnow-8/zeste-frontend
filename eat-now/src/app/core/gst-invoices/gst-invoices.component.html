@@ -72,15 +72,15 @@
     </div>
     <div class="side-panel-body">
       <div class="row g-3">
-        <div class="col-12"><label class="field-label">Tenant</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <div class="col-7"><label class="field-label">Tenant</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-icon matPrefix>person_outline</mat-icon>
             <mat-select name="tenant" [(ngModel)]="tenantId" [disabled]="isSaving" placeholder="Choose a tenant" aria-label="Tenant">
               <mat-option *ngFor="let t of tenants" [value]="t.id">{{ t.name }}</mat-option>
             </mat-select>
           </mat-form-field></div>
-        <div class="col-12"><label class="field-label">GST rate (%) for {{ month }}</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <div class="col-5"><label class="field-label">GST rate (%) for {{ month }}</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-icon matPrefix>percent</mat-icon>
             <input matInput type="number" min="0" max="28" step="0.5" name="rate" [(ngModel)]="rate" [disabled]="isSaving" />
           </mat-form-field></div>

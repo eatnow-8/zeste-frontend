@@ -5,3 +5,13 @@
 .num-field { width: 120px; margin-left: auto; }
 .num-field input { text-align: right; }
 .status { min-width: 190px; font-size: 13px; }
+.ub-tabs {
+  display: flex; width: fit-content; margin: 0 0 0 auto; align-self: flex-end; border-radius: 4px; --mat-standard-button-toggle-shape: 4px; border: 1px solid var(--card-border); overflow: hidden;
+  ::ng-deep .mat-button-toggle { background: rgba(var(--brand-primary-rgb), .06); color: var(--brand-primary); }
+  ::ng-deep .mat-button-toggle + .mat-button-toggle { border-left: 1px solid var(--card-border); }
+  ::ng-deep .mat-button-toggle-label-content { display: inline-flex; align-items: center; gap: 8px; padding: 0 22px; font-weight: 600; line-height: 42px; }
+  ::ng-deep .mat-button-toggle-label-content .mat-icon { font-size: 20px; width: 20px; height: 20px; }
+  ::ng-deep .mat-button-toggle-checked { background: var(--brand-primary); color: var(--button-text, #fff); }
+  ::ng-deep .mat-pseudo-checkbox { display: none; }
+}
+.ub-warning { padding: 10px 14px; border: 1px solid #f0c36d; background: #fff8e6; border-radius: 6px; font-size: 13px; }

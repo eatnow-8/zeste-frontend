@@ -1,0 +1,25 @@
+<div class="modal-header">
+  <p class="f-18-m mb-0">{{ data.resend ? 'Resend to tenants who have not accepted' : 'Send agreements to tenants' }}</p>
+  <small class="text-muted">Each tenant is notified and can accept in their app.</small>
+</div>
+<div class="modal-body">
+  <p class="text-muted mb-0" *ngIf="!drafts.length">{{ data.resend ? 'Every sent agreement has been accepted.' : 'There are no draft agreements to send.' }}</p>
+  <ng-container *ngIf="drafts.length">
+    <label class="d-flex align-items-center gap-2 mb-2 f-14-m">
+      <input type="checkbox" [checked]="allSelected" (change)="toggleAll()" /> Select all ({{ drafts.length }})
+    </label>
+    <div style="max-height: 320px; overflow-y: auto">
+      <label *ngFor="let d of drafts; trackBy: trackRow" class="d-flex align-items-center gap-2 py-1">
+        <input type="checkbox" [checked]="selected.has(d.id!)" (change)="toggle(d.id!)" />
+        <span>{{ d.tenantName }}</span>
+        <small class="text-muted ms-auto"><ng-container *ngIf="d.sendCount">Sent {{ d.sendCount }}× · </ng-container>₹{{ d.monthlyRent }}</small>
+      </label>
+    </div>
+  </ng-container>
+</div>
+<div class="modal-footer d-flex justify-content-between gap-3">
+  <button type="button" class="btn-cancel" (click)="cancel()" [disabled]="saving">Cancel</button>
+  <button type="button" class="btn-save" (click)="send()" [disabled]="!selected.size || saving">
+    <span *ngIf="saving" class="spinner-border spinner-border-sm" role="status"></span> {{ data.resend ? 'Resend' : 'Send' }} {{ selected.size || '' }}
+  </button>
+</div>

@@ -8,85 +8,82 @@
           <p class="heading-subtitle">Mark each staff member for the day. The payroll tab adds up the month; it only calculates, nothing is paid from here.</p>
         </div>
       </div>
-      <button *ngIf="tab === 'attendance'" type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="save()" [disabled]="!canSave">
-        <i class="bi bi-check2-circle"></i>
-        Save {{ dirtyRows.length || '' }} mark{{ dirtyRows.length === 1 ? '' : 's' }}
-      </button>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="load()" [disabled]="isLoading || isSaving">
+          <i class="bi bi-arrow-clockwise"></i><span class="f-14-m">Refresh</span>
+        </button>
+        <button *ngIf="tab === 'attendance'" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" (click)="save()" [disabled]="!canSave">
+          <i class="bi bi-check2-circle"></i>
+          <span class="f-14-m">Save {{ dirtyRows.length || '' }} mark{{ dirtyRows.length === 1 ? '' : 's' }}</span>
+        </button>
+      </div>
     </mat-card-content>
   </mat-card>
 
+  <div class="sa-summary mb-3" *ngIf="tab === 'attendance'">
+    <div class="summary-tile" *ngFor="let t of tiles">
+      <div class="oh-widget-icon" [ngClass]="'oh-widget-icon--' + t.tone"><mat-icon>{{ t.icon }}</mat-icon></div>
+      <div>
+        <div class="summary-value">{{ count(t.key) }}</div>
+        <div class="summary-label">{{ t.label }}</div>
+      </div>
+    </div>
+  </div>
+
   <section class="case-card">
-    <mat-button-toggle-group class="sa-tabs" [value]="tab" (change)="setTab($event.value)" aria-label="View">
-      <mat-button-toggle value="attendance">Attendance</mat-button-toggle>
-      <mat-button-toggle value="payroll">Payroll</mat-button-toggle>
-    </mat-button-toggle-group>
+    <div class="sa-toolbar">
+      <div class="sa-field-wrap">
+        <ng-container *ngIf="tab === 'attendance'">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sa-date">
+        <mat-icon matPrefix>calendar_month</mat-icon>
+        <input matInput [matDatepicker]="picker" [max]="toDate(today)" [ngModel]="toDate(date)" (ngModelChange)="date = toIsoDate($event); load()" [disabled]="isSaving" aria-label="Date" />
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+        </ng-container>
+        <ng-container *ngIf="tab === 'payroll'">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sa-date">
+        <mat-icon matPrefix>calendar_month</mat-icon>
+        <mat-select [(ngModel)]="month" (selectionChange)="load()" aria-label="Month">
+          <mat-option *ngFor="let m of monthOpts" [value]="m.value">{{ m.label }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+        </ng-container>
+      </div>
+      <div class="search-input-wrapper sa-search">
+        <i class="bi bi-search search-icon text-muted"></i>
+        <input type="text" class="custom-search-input f-14-r" placeholder="Search name or role" aria-label="Search staff"
+          [(ngModel)]="search" (ngModelChange)="onSearch()">
+        <button *ngIf="search" type="button" class="clear-btn text-muted" (click)="clearSearch()" aria-label="Clear search">
+          <i class="bi bi-x-circle"></i>
+        </button>
+      </div>
+      <mat-button-toggle-group class="sa-tabs" [value]="tab" (change)="setTab($event.value)" aria-label="View">
+        <mat-button-toggle value="attendance"><mat-icon>fact_check</mat-icon>Attendance</mat-button-toggle>
+        <mat-button-toggle value="payroll"><mat-icon>payments</mat-icon>Payroll</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
 
     <ng-container *ngIf="tab === 'attendance'">
-      <div class="sa-filters">
-        <div class="sa-field">
-          <label class="field-label">Date</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-icon matPrefix>calendar_month</mat-icon>
-            <input matInput [matDatepicker]="picker" [max]="toDate(today)" [ngModel]="toDate(date)" (ngModelChange)="date = toIsoDate($event); load()" [disabled]="isSaving" aria-label="Date" />
-            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-            <mat-datepicker #picker></mat-datepicker>
-          </mat-form-field>
-        </div>
-      </div>
-
-      <div class="d-flex align-items-center gap-2 text-muted py-4" *ngIf="isLoading">
-        <mat-spinner diameter="20"></mat-spinner> Loading staff…
-      </div>
-
-      <div class="no-records-container" *ngIf="!isLoading && !rows.length">
-        <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
-        <p class="no-records-title">No staff yet</p>
-        <p class="no-records-subtitle">Add staff first, then mark attendance here.</p>
-      </div>
-
-      <div class="table-container" *ngIf="!isLoading && rows.length">
-        <table class="case-table align-middle">
-          <thead><tr><th>Name</th><th>Role</th><th>Status</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let row of rows; trackBy: trackRow">
-              <td class="f-14-m">{{ row.name }}</td>
-              <td>{{ row.role || '–' }}</td>
-              <td>
-                <mat-form-field appearance="outline" class="status-field" subscriptSizing="dynamic">
-                  <mat-icon matPrefix>flag</mat-icon>
-                  <mat-select [(ngModel)]="row.status" (selectionChange)="row.dirty = true" placeholder="Not marked"
-                    [disabled]="isSaving" [attr.aria-label]="'Status for ' + row.name">
-                    <mat-option *ngFor="let s of statuses" [value]="s.value">{{ s.label }}</mat-option>
-                  </mat-select>
-                </mat-form-field>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <app-en-common-table
+        [columns]="columns" [data]="pagedRows" [totalItems]="rows.length"
+        [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="page" [loading]="isLoading"
+        [showDeleteAction]="false"
+        ariaLabel="Staff attendance" mobileTitleKey="name"
+        [hasActiveFilters]="!!search" noDataTitle="No staff found" noDataSubtitle="Add staff first, or change the search."
+        (pageChanged)="goToPage($event)" (pageSizeChanged)="onPageSizeChange($event)">
+      </app-en-common-table>
     </ng-container>
 
     <ng-container *ngIf="tab === 'payroll'">
-      <div class="sa-filters">
-        <div class="sa-field">
-          <label class="field-label">Month</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-icon matPrefix>calendar_month</mat-icon>
-            <mat-select [(ngModel)]="month" (selectionChange)="load()" aria-label="Month">
-              <mat-option *ngFor="let m of monthOpts" [value]="m.value">{{ m.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-      </div>
-
       <div class="d-flex align-items-center gap-2 text-muted py-4" *ngIf="isLoading">
         <mat-spinner diameter="20"></mat-spinner> Loading payroll…
       </div>
 
       <div class="no-records-container" *ngIf="!isLoading && !payroll.length">
         <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
-        <p class="no-records-title">No staff yet</p>
-        <p class="no-records-subtitle">Payroll appears once staff are added.</p>
+        <p class="no-records-title">No staff found</p>
+        <p class="no-records-subtitle">Payroll appears once staff are added, or change the search.</p>
       </div>
 
       <div class="table-container" *ngIf="!isLoading && payroll.length">
@@ -94,11 +91,11 @@
           <thead>
             <tr>
               <th>Name</th><th class="num">Present</th><th class="num">Half days</th><th class="num">Absent</th>
-              <th class="num">Leave</th><th class="num">Salary (₹)</th><th class="num">Payable (₹)</th>
+              <th class="num">Leave</th><th class="num">Salary (₹)</th><th class="num">Payable (₹)</th><th></th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let p of payroll; trackBy: trackRow">
+            <tr *ngFor="let p of payroll; trackBy: trackRow" class="sa-row" (click)="openDetail(p)" tabindex="0" (keyup.enter)="openDetail(p)" [attr.aria-label]="'Payroll details for ' + p.name">
               <td class="f-14-m">{{ p.name }}<small class="d-block text-muted" *ngIf="p.role">{{ p.role }}</small></td>
               <td class="num">{{ p.present }}</td>
               <td class="num">{{ p.halfDays }}</td>
@@ -106,11 +103,22 @@
               <td class="num">{{ p.leave }}</td>
               <td class="num">{{ p.salary ?? '–' }}</td>
               <td class="num f-14-m">{{ p.payable ?? '–' }}</td>
+              <td class="num"><button type="button" class="table-action-btn" [title]="p.configured ? 'Edit pay structure' : 'Set up pay structure'" [attr.aria-label]="'Pay structure for ' + p.name" (click)="configure(p, $event)"><i class="bi bi-sliders"></i></button></td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="text-muted mt-2 mb-0" *ngIf="payroll.length"><i class="bi bi-info-circle me-1"></i>Payable = salary ÷ days in the month × (present days + half the half days). Days not marked are not counted.</p>
+      <p class="text-muted mt-2 mb-0" *ngIf="payroll.length"><i class="bi bi-info-circle me-1"></i>Payable = earnings paid by attendance (salary ÷ days in the month × present days + half the half days) plus fixed earnings, minus deductions. Click a staff member for the full breakdown.</p>
     </ng-container>
   </section>
 </div>
+
+<ng-template #statusTpl let-row>
+  <mat-form-field appearance="outline" class="status-field" subscriptSizing="dynamic">
+    <mat-icon matPrefix>flag</mat-icon>
+    <mat-select [(ngModel)]="row.status" (selectionChange)="row.dirty = true; cdr.markForCheck()" placeholder="Not marked"
+      [disabled]="isSaving" [attr.aria-label]="'Status for ' + row.name">
+      <mat-option *ngFor="let s of statuses" [value]="s.value">{{ s.label }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+</ng-template>

@@ -31,6 +31,9 @@ export class InsightsComponent implements OnInit {
   isLoading = false;
 
   revenueData: ChartData<'bar'> = { labels: [], datasets: [] };
+  /** Charts with nothing to plot are hidden. */
+  get hasRevenue(): boolean { return !!this.data?.revenueByMonth.some(r => r.amount > 0); }
+  get hasMoney(): boolean { return !!this.data && (this.data.monthIncome > 0 || this.data.monthExpense > 0); }
   moneyData: ChartData<'bar'> = { labels: [], datasets: [] };
   readonly chartOptions: ChartConfiguration<'bar'>['options'] = {
     responsive: true,

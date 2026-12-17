@@ -37,6 +37,7 @@ export class RemindersComponent implements OnInit {
   readonly channels: { value: ReminderChannel; label: string }[] = [
     { value: 'WHATSAPP', label: 'WhatsApp' }, { value: 'SMS', label: 'SMS' }, { value: 'EMAIL', label: 'E-mail' }
   ];
+  open = true;
   enabled = false;
   /** Comma-separated days, as typed. */
   before = '';

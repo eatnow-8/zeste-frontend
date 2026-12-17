@@ -14,6 +14,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatRadioModule } from '@angular/material/radio';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
@@ -27,7 +28,7 @@ import { trackRow } from '../../common-library/utils/track-by';
 @Component({
   selector: 'app-visitors',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule, MatDialogModule, MatDatepickerModule, MatNativeDateModule, NgxMaterialTimepickerModule, EnCommonTableComponent],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatRadioModule, MatIconModule, MatProgressSpinnerModule, MatDialogModule, MatDatepickerModule, MatNativeDateModule, NgxMaterialTimepickerModule, EnCommonTableComponent],
   templateUrl: './visitors.component.html',
   styleUrl: './visitors.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -60,7 +61,7 @@ export class VisitorsComponent implements OnInit {
       { key: 'visitorName', header: 'Visitor', type: 'template', cellTemplate: this.visitorTpl },
       { key: 'phone', header: 'Phone', type: 'text', valueGetter: r => r.phone || null },
       { key: 'purpose', header: 'Purpose', type: 'text', truncate: true, valueGetter: r => r.purpose || null },
-      { key: 'tenantName', header: 'Visiting', type: 'text', valueGetter: r => r.tenantName || null },
+      { key: 'tenantName', header: 'Visiting', type: 'text', valueGetter: r => r.tenantName ? r.tenantName + (r.roomNumber ? ` · Room ${r.roomNumber}` : '') + (r.bedNumber ? ` · Bed ${r.bedNumber}` : '') : null },
       { key: 'inTime', header: 'In', type: 'date', dateFormat: 'dd MMM, HH:mm' },
       { key: 'outTime', header: 'Out', type: 'template', cellTemplate: this.outTpl },
       {
@@ -127,8 +128,12 @@ export class VisitorsComponent implements OnInit {
     this.dialog.open(VisitorPassDialogComponent, { width: '360px', maxWidth: '95vw', data: row });
   }
 
-  /** A visitor who is coming later: saved as expected, with a QR pass to share. */
-  addPass(): void { this.form = { visitorName: '', inTime: this.nowLocal(), expected: true }; this.openForm(); }
+  /** With pass: the visitor comes later and gets a QR pass; without: they are at the gate and are logged in now. */
+  setWithPass(on: boolean): void {
+    if (!this.form) return;
+    this.form.expected = on;
+    if (on) this.form.outTime = null;
+  }
 
   add(): void { this.form = { visitorName: '', inTime: this.nowLocal() }; this.openForm(); }
   edit(row: Visitor): void {
@@ -144,7 +149,7 @@ export class VisitorsComponent implements OnInit {
   cancel(): void { this.closeForm(); }
 
   private openForm(): void {
-    this.ref = this.dialog.open(this.formDialog, SIDE_PANEL_CONFIG);
+    this.ref = this.dialog.open(this.formDialog, { ...SIDE_PANEL_CONFIG, width: '760px' });
     this.ref.afterClosed().pipe(take(1)).subscribe(() => { this.form = null; this.cdr.markForCheck(); });
   }
   closeForm(): void { this.ref?.close(); this.form = null; this.cdr.markForCheck(); }

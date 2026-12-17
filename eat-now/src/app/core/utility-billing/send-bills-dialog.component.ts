@@ -11,7 +11,7 @@ export interface SendBillsData { month: string; type: UtilityType; bills: RoomBi
 
 const isoToday = (): string => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-/** Pick rooms (all by default), then send their bills now or on a chosen day. */
+/** Pick meters (all by default), then send their bills now or on a chosen day. */
 @Component({
   selector: 'app-send-bills-dialog',
   standalone: true,
@@ -33,11 +33,11 @@ export class SendBillsDialogComponent {
   saving = false;
 
   constructor(private ref: MatDialogRef<SendBillsDialogComponent, boolean>, @Inject(MAT_DIALOG_DATA) public data: SendBillsData) {
-    this.selected = new Set(data.bills.map(b => b.roomId));
+    this.selected = new Set(data.bills.map(b => b.meterId));
   }
 
   get allSelected(): boolean { return this.selected.size === this.data.bills.length; }
-  toggleAll(): void { this.selected = this.allSelected ? new Set() : new Set(this.data.bills.map(b => b.roomId)); }
+  toggleAll(): void { this.selected = this.allSelected ? new Set() : new Set(this.data.bills.map(b => b.meterId)); }
   toggle(id: string): void { this.selected.has(id) ? this.selected.delete(id) : this.selected.add(id); }
   get canSend(): boolean { return !!this.selected.size && (this.mode === 'now' || this.sendOn > this.today) && !this.saving; }
 

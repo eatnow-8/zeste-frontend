@@ -4,7 +4,7 @@
     <div>
       <p class="f-18-m mb-0">Refund payment</p>
       <small class="text-muted">
-        {{ payment.tenantName || 'Resident' }}
+        {{ payment.tenantName || 'Tenant' }}
         <ng-container *ngIf="payment.receiptNumber"> · {{ payment.receiptNumber }}</ng-container>
       </small>
     </div>
@@ -39,7 +39,7 @@
     </div>
     <div class="info-note f-12-r mb-3" *ngIf="!isOnline">
       <i class="bi bi-info-circle me-1"></i>
-      This was an offline ({{ payment.paymentChannel || 'manual' }}) payment: hand the money back to the resident yourself.
+      This was an offline ({{ payment.paymentChannel || 'manual' }}) payment: hand the money back to the tenant yourself.
       The refund is recorded in the books.
     </div>
 

@@ -13,10 +13,6 @@
           <i class="bi bi-qr-code-scan"></i>
           Check pass
         </button>
-        <button type="button" class="btn btn-cancel d-inline-flex align-items-center gap-2" (click)="addPass()" [disabled]="!!form">
-          <i class="bi bi-qr-code"></i>
-          Create pass
-        </button>
         <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="add()" [disabled]="!!form">
           <i class="bi bi-person-plus"></i>
           Add visitor
@@ -85,7 +81,7 @@
 </ng-template>
 
 <ng-template #formDialog>
-  <div class="side-panel" *ngIf="form as f">
+  <div class="side-panel wide" *ngIf="form as f">
     <div class="side-panel-header d-flex align-items-center justify-content-between">
       <div>
         <p class="f-18-m mb-0">{{ f.id ? 'Edit visitor' : 'Add visitor' }}</p>
@@ -126,9 +122,16 @@
             </mat-select>
           </mat-form-field>
         </div>
-        <p class="col-12 text-muted mb-0" *ngIf="f.expected"><i class="bi bi-qr-code me-1"></i>A pass with a QR code is created when you save. Share it with the visitor to show at the gate.</p>
+        <div class="col-12" *ngIf="!f.id">
+          <label class="field-label">Create entry</label>
+          <mat-radio-group class="d-flex flex-wrap gap-4 border rounded px-3 py-2" name="withPass" [ngModel]="!!f.expected" (ngModelChange)="setWithPass($event)" aria-label="With or without a pass">
+            <mat-radio-button [value]="false">Without pass (visitor is at the gate now)</mat-radio-button>
+            <mat-radio-button [value]="true">With pass (visitor comes later)</mat-radio-button>
+          </mat-radio-group>
+          <p class="text-muted mb-0 mt-1" *ngIf="f.expected"><i class="bi bi-qr-code me-1"></i>A pass with a QR code is created when you save. Share it with the visitor to show at the gate.</p>
+        </div>
         <div class="col-md-6">
-          <label class="field-label">In date</label>
+          <label class="field-label">{{ f.expected ? 'Expected date' : 'In date' }}</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>event</mat-icon>
             <input matInput [matDatepicker]="inPicker" name="inTimeDate" [ngModel]="toDate(f.inTime)" (ngModelChange)="setDateTime('inTime', $event, timePart(f.inTime))" />
@@ -137,7 +140,7 @@
           </mat-form-field>
         </div>
         <div class="col-md-6">
-          <label class="field-label">In time</label>
+          <label class="field-label">{{ f.expected ? 'Expected time' : 'In time' }}</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>schedule</mat-icon>
             <input #inTime matInput [ngxTimepicker]="inClock" [format]="24" name="inTimeTime" [ngModel]="timePart(f.inTime)" (ngModelChange)="setDateTime('inTime', toDate(f.inTime), $event)" readonly placeholder="Select time" />
@@ -145,7 +148,7 @@
             <ngx-material-timepicker #inClock [format]="24" [theme]="timeTheme" (opened)="placeBeside(inTime)"></ngx-material-timepicker>
           </mat-form-field>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-6" *ngIf="!f.expected">
           <label class="field-label">Out date</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>event</mat-icon>
@@ -154,7 +157,7 @@
             <mat-datepicker #outPicker></mat-datepicker>
           </mat-form-field>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-6" *ngIf="!f.expected">
           <label class="field-label">Out time</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>schedule</mat-icon>

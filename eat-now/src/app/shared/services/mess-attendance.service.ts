@@ -12,11 +12,14 @@ export interface MessRow {
   name: string;
   roomNumber?: string | null;
   status: MessStatus | null;
+  /** The resident's status for each meal of the day. */
+  meals?: Partial<Record<Meal, MessStatus>>;
 }
 
 export interface MessSheet {
   rows: MessRow[];
   counts: Record<string, number>;
+  optOutsByMeal?: Record<string, number>;
 }
 
 /** One meal in the resident's next 7 days. */

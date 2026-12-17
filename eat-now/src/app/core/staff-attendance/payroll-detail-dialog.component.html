@@ -1,0 +1,54 @@
+<div class="side-panel">
+  <div class="side-panel-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">{{ data.name }}<small class="text-muted ms-2" *ngIf="detail?.role">{{ detail?.role }}</small></p>
+      <small class="text-muted">Payroll for {{ data.month }}. This only calculates; nothing is paid from here.</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="close()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="side-panel-body">
+    <p class="text-muted" *ngIf="loading">Loading…</p>
+    <ng-container *ngIf="detail as d">
+      <div class="row g-2 mb-3 text-center">
+        <div class="col-3"><div class="p-2 border rounded"><b>{{ d.present }}</b><small class="d-block text-muted">Present</small></div></div>
+        <div class="col-3"><div class="p-2 border rounded"><b>{{ d.halfDays }}</b><small class="d-block text-muted">Half days</small></div></div>
+        <div class="col-3"><div class="p-2 border rounded"><b>{{ d.absent }}</b><small class="d-block text-muted">Absent</small></div></div>
+        <div class="col-3"><div class="p-2 border rounded"><b>{{ d.leave }}</b><small class="d-block text-muted">Leave</small></div></div>
+      </div>
+      <p class="text-muted small" *ngIf="d.unmarked">{{ d.unmarked }} day(s) not marked are not paid. Attendance counted: {{ d.share }}% of {{ d.daysInMonth }} days.</p>
+
+      <p class="f-14-m mb-1">Pay breakdown</p>
+      <p class="text-muted small" *ngIf="!d.earnings.length && !d.deductions.length">No salary or pay structure for this staff member yet.</p>
+      <table class="table table-sm align-middle mb-2" *ngIf="d.earnings.length || d.deductions.length">
+        <thead><tr><th>Line</th><th class="text-end">Monthly</th><th class="text-end">This month</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let e of d.earnings; trackBy: trackRow">
+            <td>{{ e.name }}<small class="d-block text-muted">{{ e.prorate ? 'by attendance' : 'fixed' }}</small></td>
+            <td class="text-end">₹{{ e.amount }}</td><td class="text-end">₹{{ e.payable }}</td>
+          </tr>
+          <tr class="table-light"><td colspan="2">Total earnings</td><td class="text-end f-14-m">₹{{ d.grossEarnings }}</td></tr>
+          <tr *ngFor="let e of d.deductions; trackBy: trackRow">
+            <td>{{ e.name }}<small class="d-block text-muted">deduction</small></td>
+            <td class="text-end">₹{{ e.amount }}</td><td class="text-end text-danger">−₹{{ e.payable }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="d-flex justify-content-between align-items-center p-3 border rounded mb-3" *ngIf="d.net !== null">
+        <span>Net payable</span><span class="pd-net">₹{{ d.net }}</span>
+      </div>
+
+      <p class="f-14-m mb-1">Attendance by day</p>
+      <div class="pd-days mb-1">
+        <div *ngFor="let b of lead"></div>
+        <div *ngFor="let day of d.days; trackBy: trackRow" class="pd-day" [ngClass]="day.status ? 'pd-' + day.status : ''" [title]="label(day.status)">
+          <b>{{ dayNo(day.date) }}</b>{{ day.status ? label(day.status).charAt(0).toUpperCase() : '–' }}
+        </div>
+      </div>
+      <small class="text-muted">P present, H half day, A absent, L leave, – not marked.</small>
+    </ng-container>
+  </div>
+  <div class="side-panel-footer d-flex justify-content-between gap-3">
+    <button type="button" class="btn-cancel" (click)="close()">Close</button>
+    <button type="button" class="btn-save" (click)="editStructure()" [disabled]="loading"><i class="bi bi-sliders"></i> {{ detail?.configured ? 'Edit pay structure' : 'Set up pay structure' }}</button>
+  </div>
+</div>

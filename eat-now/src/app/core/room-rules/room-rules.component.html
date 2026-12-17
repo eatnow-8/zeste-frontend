@@ -5,7 +5,7 @@
         <div class="heading-icon-wrapper"><i class="bi bi-door-closed"></i></div>
         <div class="heading-content">
           <h1 class="heading-title">Room rules</h1>
-          <p class="heading-subtitle">Set who each room is meant for. The rules are saved for your records; allocation does not check them yet because residents have no gender on file.</p>
+          <p class="heading-subtitle">Choose who each room is meant for.</p>
         </div>
       </div>
       <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="save()" [disabled]="!dirtyRows.length || isSaving">
@@ -14,6 +14,11 @@
       </button>
     </mat-card-content>
   </mat-card>
+
+  <div class="alert alert-info d-flex align-items-center gap-2 mb-3" role="note">
+    <i class="bi bi-info-circle"></i>
+    <div>A tenant with a gender on file cannot be placed or moved into a room meant for the other gender. Tenants without a gender are not checked. Tick several rooms to set them all at once.</div>
+  </div>
 
   <section class="case-card">
     <div class="d-flex align-items-center gap-2 text-muted py-4" *ngIf="isLoading">
@@ -26,34 +31,61 @@
       <p class="no-records-subtitle">Add rooms first, then set their rules here.</p>
     </div>
 
-    <div class="table-container" *ngIf="!isLoading && rows.length">
-      <table class="case-table align-middle">
-        <thead>
-          <tr><th>Room</th><th>Room type</th><th>Allowed</th><th>Note</th></tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of rows; trackBy: trackRow">
-            <td class="f-14-m">{{ row.roomNumber }}<small class="d-block text-muted" *ngIf="row.floorName">{{ row.floorName }}</small></td>
-            <td>{{ row.roomTypeName || '–' }}</td>
-            <td>
-              <mat-form-field appearance="outline" class="rr-select" subscriptSizing="dynamic">
-                <mat-icon matPrefix>wc</mat-icon>
-                <mat-select [(ngModel)]="row.allowedGender" (selectionChange)="row.dirty = true"
-                  [disabled]="isSaving" [attr.aria-label]="'Allowed gender, room ' + row.roomNumber">
-                  <mat-option *ngFor="let g of genders; trackBy: trackRow" [value]="g.value">{{ g.label }}</mat-option>
-                </mat-select>
-              </mat-form-field>
-            </td>
-            <td>
-              <mat-form-field appearance="outline" class="rr-note" subscriptSizing="dynamic">
-                <mat-icon matPrefix>notes</mat-icon>
-                <input matInput type="text" maxlength="100" [(ngModel)]="row.roomTypeNote"
-                  (input)="row.dirty = true" [disabled]="isSaving" [attr.aria-label]="'Note, room ' + row.roomNumber" />
-              </mat-form-field>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3" *ngIf="!isLoading && rows.length">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="rr-select" *ngIf="floors.length">
+        <mat-icon matPrefix>layers</mat-icon>
+        <mat-select [(ngModel)]="floor" (selectionChange)="resetPage()" aria-label="Floor" placeholder="All floors">
+          <mat-option value="">All floors</mat-option>
+          <mat-option *ngFor="let f of floors" [value]="f">{{ f }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div class="search-input-wrapper rr-search">
+        <i class="bi bi-search search-icon text-muted"></i>
+        <input type="text" class="custom-search-input f-14-r" placeholder="Search room, type or note" aria-label="Search rooms" [(ngModel)]="search" (ngModelChange)="resetPage()">
+        <button *ngIf="search" type="button" class="clear-btn text-muted" (click)="search = ''; resetPage()" aria-label="Clear search">
+          <i class="bi bi-x-circle"></i>
+        </button>
+      </div>
+      <mat-checkbox [checked]="allVisibleSelected" [indeterminate]="selected.size > 0 && !allVisibleSelected" (change)="toggleAll()">Select all</mat-checkbox>
+      <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" *ngIf="selected.size" (click)="openBulk()" [disabled]="isSaving">
+        <i class="bi bi-sliders"></i> Set rule for {{ selected.size }} room{{ selected.size === 1 ? '' : 's' }}
+      </button>
+      <button type="button" class="btn btn-cancel" *ngIf="selected.size" (click)="selected.clear()">Clear</button>
     </div>
+
+    <app-en-common-table *ngIf="rows.length"
+      [columns]="columns" [data]="pagedRows" [totalItems]="visibleRows.length"
+      [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="page" [loading]="isLoading"
+      [showDeleteAction]="false" ariaLabel="Room rules" mobileTitleKey="roomNumber"
+      [hasActiveFilters]="!!search || !!floor" noDataTitle="No rooms found" noDataSubtitle="Change the search or floor."
+      (pageChanged)="goToPage($event)" (pageSizeChanged)="onPageSize($event)">
+    </app-en-common-table>
   </section>
 </div>
+
+<ng-template #selectTpl let-row>
+  <mat-checkbox [checked]="selected.has(row.roomId)" (change)="toggle(row.roomId); cdr.markForCheck()" [attr.aria-label]="'Select room ' + row.roomNumber"></mat-checkbox>
+</ng-template>
+<ng-template #roomTpl let-row>
+  <span class="f-14-m">{{ row.roomNumber }}</span><small class="d-block text-muted" *ngIf="row.floorName">{{ row.floorName }}</small>
+</ng-template>
+<ng-template #allowedTpl let-row>
+  <mat-form-field appearance="outline" class="rr-select" subscriptSizing="dynamic">
+    <mat-icon matPrefix>wc</mat-icon>
+    <mat-select [(ngModel)]="row.allowedGender" (selectionChange)="row.dirty = true; cdr.markForCheck()" placeholder="Select"
+      [disabled]="isSaving" [attr.aria-label]="'Allowed gender, room ' + row.roomNumber">
+      <mat-option *ngFor="let g of genders; trackBy: trackRow" [value]="g.value">{{ g.label }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+</ng-template>
+<ng-template #noteTpl let-row>
+  <mat-form-field appearance="outline" class="rr-note" subscriptSizing="dynamic">
+    <mat-icon matPrefix>notes</mat-icon>
+    <input matInput type="text" maxlength="100" [(ngModel)]="row.roomTypeNote"
+      (input)="row.dirty = true; cdr.markForCheck()" [disabled]="isSaving" [attr.aria-label]="'Note, room ' + row.roomNumber" />
+  </mat-form-field>
+</ng-template>
+<ng-template #residentsTpl let-row>
+  {{ row.occupants ?? '–' }}
+  <small class="d-block text-danger" *ngIf="row.conflicts">{{ row.conflicts }} do not match the rule</small>
+</ng-template>

@@ -263,6 +263,13 @@
         }
       }
 
+      .meal-action {
+        display: inline-flex; align-items: center; gap: 6px; flex: none;
+        padding: 8px 12px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer;
+        border: 1px solid #dc3545; background: transparent; color: #dc3545;
+        &.eat { border-color: #198754; color: #198754; }
+        &:disabled { opacity: .5; cursor: not-allowed; }
+      }
       .meal-info {
         flex: 1;
         min-width: 0;

@@ -1,0 +1,51 @@
+<div class="side-panel">
+  <div class="side-panel-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">Pay structure: {{ data.name }}</p>
+      <small class="text-muted">Earnings are paid by attendance unless you turn that off. Deductions are taken in full. With no lines, the staff salary is paid.</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="cancel()" [disabled]="saving" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="side-panel-body">
+    <p class="text-muted" *ngIf="loading">Loading…</p>
+    <ng-container *ngIf="!loading">
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="add('EARNING', 'Basic pay')">+ Basic pay</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="add('EARNING', 'HRA')">+ HRA</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="add('EARNING')">+ Earning</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="add('DEDUCTION', 'PF')">+ PF</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="add('DEDUCTION')">+ Deduction</button>
+      </div>
+      <p class="text-muted" *ngIf="!lines.length">No pay lines. The staff salary is paid as one earning, in proportion to attendance.</p>
+      <div *ngFor="let l of lines; let i = index" class="row g-2 align-items-center mb-2">
+        <div class="col-5">
+          <input class="form-control" [(ngModel)]="l.name" maxlength="60" placeholder="Name" [attr.aria-label]="'Name of line ' + (i + 1)" />
+        </div>
+        <div class="col-3">
+          <input class="form-control" type="number" min="0" [(ngModel)]="l.amount" placeholder="₹ a month" [attr.aria-label]="'Amount of ' + l.name" />
+        </div>
+        <div class="col-3">
+          <select class="form-select" [(ngModel)]="l.type" [attr.aria-label]="'Type of ' + l.name">
+            <option value="EARNING">Earning</option>
+            <option value="DEDUCTION">Deduction</option>
+          </select>
+        </div>
+        <div class="col-1 text-end">
+          <button type="button" class="btn btn-sm btn-link text-danger p-0" (click)="remove(i)" [attr.aria-label]="'Remove ' + l.name"><i class="bi bi-trash"></i></button>
+        </div>
+        <div class="col-12" *ngIf="l.type === 'EARNING'">
+          <label class="d-flex align-items-center gap-2 small text-muted"><input type="checkbox" [(ngModel)]="l.prorate" /> Paid by attendance (turn off for a fixed amount such as a food allowance)</label>
+        </div>
+      </div>
+      <div class="mt-3 p-3 border rounded" *ngIf="lines.length">
+        <div class="d-flex justify-content-between"><span>Earnings (full month)</span><b>₹{{ earnings }}</b></div>
+        <div class="d-flex justify-content-between"><span>Deductions</span><b>₹{{ deductions }}</b></div>
+        <div class="d-flex justify-content-between"><span>Take-home with full attendance</span><b>₹{{ earnings - deductions }}</b></div>
+      </div>
+    </ng-container>
+  </div>
+  <div class="side-panel-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="cancel()" [disabled]="saving"><i class="bi bi-x-lg"></i> Cancel</button>
+    <button type="button" class="btn-save" (click)="save()" [disabled]="!valid || loading"><i class="bi bi-check-lg"></i> Save</button>
+  </div>
+</div>

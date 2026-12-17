@@ -201,6 +201,7 @@ app-breadcrumb,
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh; /* phone browsers: 100vh is taller than the visible area and hides the bottom */
   width: 100%;
   max-width: 480px;
   margin: 0 auto;

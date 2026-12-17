@@ -13,7 +13,7 @@ import { trackRow } from '../../../common-library/utils/track-by';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './tenant-room-change.component.html',
-  styleUrl: '../tenant-self.scss',
+  styleUrls: ['../tenant-self.scss', './tenant-room-change.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TenantRoomChangeComponent implements OnInit {

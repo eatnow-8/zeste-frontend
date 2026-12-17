@@ -28,7 +28,7 @@
 
       <div class="form-section-title f-14-m mt-3 mb-3">Create deposit record</div>
       <p class="f-12-r text-muted">
-        For residents admitted before deposits were tracked. Leave the amount empty to use the deposit set on the resident
+        For tenants admitted before deposits were tracked. Leave the amount empty to use the deposit set on the tenant
         <ng-container *ngIf="tenant.securityDeposit">({{ tenant.securityDeposit | inr }})</ng-container>.
       </p>
       <form [formGroup]="createForm" (ngSubmit)="onCreate()">
@@ -44,30 +44,30 @@
     <!-- Deposit ledger -->
     <ng-container *ngIf="!isLoading && deposit as d">
       <div class="deposit-summary mb-4">
-        <div class="summary-item highlight">
-          <span class="summary-label f-12-r">Held now</span>
+        <div class="summary-item highlight held">
+          <span class="summary-label f-12-r"><i class="bi bi-safe"></i>Held now</span>
           <span class="summary-value f-18-m">{{ d.heldAmount | inr }}</span>
         </div>
-        <div class="summary-item">
-          <span class="summary-label f-12-r">Deposit</span>
+        <div class="summary-item ">
+          <span class="summary-label f-12-r"><i class="bi bi-wallet2"></i>Deposit</span>
           <span class="summary-value f-16-m">{{ d.ledger?.totalAmount | inr }}</span>
         </div>
-        <div class="summary-item">
-          <span class="summary-label f-12-r">Paid</span>
+        <div class="summary-item paid">
+          <span class="summary-label f-12-r"><i class="bi bi-check-circle"></i>Paid</span>
           <span class="summary-value f-16-m">{{ d.ledger?.paidAmount | inr }}</span>
         </div>
-        <div class="summary-item">
-          <span class="summary-label f-12-r">Still due</span>
+        <div class="summary-item due">
+          <span class="summary-label f-12-r"><i class="bi bi-exclamation-circle"></i>Still due</span>
           <span class="summary-value f-16-m">{{ d.ledger?.dueAmount | inr }}</span>
         </div>
       </div>
 
-      <p class="f-12-r text-muted" *ngIf="!isSettled && (d.ledger?.dueAmount || 0) > 0">
-        <i class="bi bi-info-circle me-1"></i>The deposit is paid like rent: record it from the fee ledger (deposit row).
-      </p>
+      <div class="info-note f-12-r" *ngIf="!isSettled && (d.ledger?.dueAmount || 0) > 0">
+        <i class="bi bi-info-circle"></i><span>The deposit is paid like rent: record it from the fee ledger (deposit row).</span>
+      </div>
 
       <ng-container *ngIf="isSettled">
-        <div class="form-section-title f-14-m mb-3">Settlement</div>
+        <div class="form-section-title f-14-m mb-3"><i class="bi bi-clipboard-check me-2"></i>Settlement</div>
         <div class="row g-2 mb-3">
           <div class="col-6">
             <span class="detail-label f-12-r">Settled on</span>
@@ -90,8 +90,8 @@
         </ul>
       </ng-container>
 
-      <div class="form-section-title f-14-m mb-2">Deposit payments</div>
-      <div *ngIf="!payments.length" class="f-12-r text-muted py-2">No deposit payments yet.</div>
+      <div class="form-section-title f-14-m mb-2"><i class="bi bi-receipt me-2"></i>Deposit payments</div>
+      <div *ngIf="!payments.length" class="empty-payments"><i class="bi bi-receipt"></i><span class="f-12-r">No deposit payments yet.</span></div>
       <div class="payment-row" *ngFor="let p of payments; trackBy: trackById">
         <div>
           <div class="f-14-m">{{ p.amount | inr }}

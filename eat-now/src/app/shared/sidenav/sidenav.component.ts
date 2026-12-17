@@ -91,7 +91,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'person-vcard', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
         { title: 'NAV.STAYS', route: '/core/tenant/stays', icon: 'calendar-check', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
         { title: 'NAV.ENQUIRIES', route: '/core/enquiries', icon: 'person-lines-fill', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'], feature: 'ENQUIRIES' },
-        { title: 'NAV.VISITORS', route: '/core/visitors', icon: 'person-badge', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'], feature: 'VISITORS' },
+        { title: 'NAV.VISITORS', route: '/core/visitors', icon: 'person-badge', roles: ['ADMIN', 'SUPER_ADMIN', 'PROPERTY_MANAGER', 'OPERATIONS_MANAGER', 'STAFF'], permissions: ['RESIDENTS'], feature: 'VISITORS' },
         { title: 'NAV.AGREEMENTS', route: '/core/agreements', icon: 'file-earmark-check', roles: ['ADMIN', 'SUPER_ADMIN', 'PROPERTY_MANAGER'], permissions: ['RESIDENTS'], feature: 'AGREEMENTS' },
         { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'egg', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['FOOD'] },
         { title: 'NAV.STAFF', route: '/core/staff-onboarding-getAll', icon: 'people', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['STAFF'] },

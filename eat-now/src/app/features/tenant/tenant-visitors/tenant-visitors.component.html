@@ -27,7 +27,8 @@
           <span class="who"><i class="bi bi-person-badge"></i> {{ row.visitorName }}</span>
           <span class="status-badge" [ngClass]="statusClass(row)">{{ statusLabel(row) }}</span>
         </div>
-        <div class="when"><i class="bi bi-calendar-event"></i> {{ row.inTime | date: 'dd MMM yyyy, hh:mm a' }}</div>
+        <div class="when"><i class="bi bi-box-arrow-in-right"></i> In: {{ row.inTime | date: 'dd MMM yyyy, hh:mm a' }}</div>
+        <div class="when"><i class="bi bi-box-arrow-right"></i> Out: {{ row.outTime ? (row.outTime | date: 'dd MMM yyyy, hh:mm a') : 'Not left yet' }}</div>
         <div class="purpose" *ngIf="row.purpose"><i class="bi bi-chat-left-text"></i> {{ row.purpose }}</div>
         <div class="actions" *ngIf="row.status === 'EXPECTED'">
           <button type="button" class="card-btn" *ngIf="row.passCode" (click)="showPass(row)"><i class="bi bi-qr-code"></i> Show pass</button>
@@ -74,6 +75,25 @@
         <mat-icon matSuffix class="clock-open" (click)="timePicker.open()">expand_more</mat-icon>
         <ngx-material-timepicker #timePicker [format]="24" [theme]="timeTheme"></ngx-material-timepicker>
       </mat-form-field>
+
+      <label class="field-label">Out date</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+        <mat-icon matPrefix>event_available</mat-icon>
+        <input matInput [matDatepicker]="outPicker" [min]="toDate(form.inTime) || today" name="outDate" readonly (click)="outPicker.open()"
+          [ngModel]="toDate(form.outTime)" (ngModelChange)="setOutDateTime($event, timePart(form.outTime))" placeholder="Select date" />
+        <mat-datepicker-toggle matIconSuffix [for]="outPicker"></mat-datepicker-toggle>
+        <mat-datepicker #outPicker></mat-datepicker>
+      </mat-form-field>
+
+      <label class="field-label">Out time</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+        <mat-icon matPrefix>schedule</mat-icon>
+        <input matInput [ngxTimepicker]="outTimePicker" [format]="24" name="outTime" readonly placeholder="Select time"
+          [ngModel]="timePart(form.outTime)" (ngModelChange)="setOutDateTime(toDate(form.outTime), $event)" />
+        <mat-icon matSuffix class="clock-open" (click)="outTimePicker.open()">expand_more</mat-icon>
+        <ngx-material-timepicker #outTimePicker [format]="24" [theme]="timeTheme"></ngx-material-timepicker>
+      </mat-form-field>
+      <p class="text-danger small mt-1 mb-0" *ngIf="outBeforeIn">Out time must be after the visit time.</p>
 
       <label class="field-label">Purpose</label>
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">

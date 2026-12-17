@@ -62,7 +62,7 @@
             </div>
         </div>
 
-        <!-- Residents pay online only; cash / UPI / bank payments are recorded by the hostel staff. -->
+        <!-- Tenants pay online only; cash / UPI / bank payments are recorded by the hostel staff. -->
         <div class="section">
             <div class="info-banner">
                 <span class="info-icon"><i class="bi bi-shield-check"></i></span>
@@ -74,9 +74,41 @@
         </div>
     </div>
 
+    <!-- Electricity / water bills: separate dues from the rent, each with the reading behind it -->
+    <div class="screen-content" *ngIf="bills.length">
+        <div class="section">
+            <h2 class="section-title">Electricity &amp; water bills</h2>
+            <p class="small text-muted">These are separate from your rent. Pay each one when you like.</p>
+            <div class="bill-breakdown mb-3" *ngFor="let b of bills">
+                <div class="bill-row">
+                    <strong>{{ billTitle(b) }}</strong>
+                    <span [class.credit]="b.dueAmount <= 0">{{ b.dueAmount > 0 ? 'Due ' + (b.dueAmount | inr) : 'Paid' }}</span>
+                </div>
+                <div class="bill-row"><span>Your share</span><span>{{ b.myShare | inr }}</span></div>
+                <div class="bill-row" *ngIf="b.paidAmount > 0 && b.dueAmount > 0"><span>Paid so far</span><span class="credit">-{{ b.paidAmount | inr }}</span></div>
+                <details class="small">
+                    <summary>How was this worked out?</summary>
+                    <div class="bill-row"><span>Meter</span><span>{{ b.meterName || 'Room ' + b.roomNumber }}</span></div>
+                    <div class="bill-row"><span>Previous reading</span><span>{{ b.previousReading }}</span></div>
+                    <div class="bill-row"><span>Current reading</span><span>{{ b.currentReading }}</span></div>
+                    <div class="bill-row"><span>Units used</span><span>{{ b.unitsUsed }}</span></div>
+                    <div class="bill-row"><span>Rate per unit</span><span>{{ b.ratePerUnit | inr }}</span></div>
+                    <div class="bill-row"><span>Total for the room</span><span>{{ b.roomAmount | inr }}</span></div>
+                    <div class="bill-row" *ngIf="b.splitMode !== 'CUSTOM' && b.splitMode !== 'DAYS'"><span>Shared equally by</span><span>{{ b.residents }} resident{{ b.residents === 1 ? '' : 's' }}</span></div>
+                    <div class="bill-row" *ngIf="b.splitMode === 'DAYS'"><span>Shared by days stayed</span><span>{{ b.residents }} resident{{ b.residents === 1 ? '' : 's' }}</span></div>
+                    <div class="bill-row" *ngIf="b.splitMode === 'CUSTOM'"><span>Split</span><span>As set by the owner</span></div>
+                </details>
+                <button *ngIf="b.dueAmount > 0" class="btn-primary-mobile mt-2" (click)="payBill(b)" [disabled]="isProcessing || payingLedgerId !== null">
+                    <span *ngIf="payingLedgerId !== b.ledgerId">Pay {{ b.dueAmount | inr }}</span>
+                    <span *ngIf="payingLedgerId === b.ledgerId" class="spinner-border"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Empty State / Loading -->
     <ng-template #noLedger>
-        <div class="screen-content empty-state" *ngIf="!isLoading">
+        <div class="screen-content empty-state" *ngIf="!isLoading && !bills.length">
             <i class="bi bi-check2-circle"></i>
             <h3>No Outstanding Dues</h3>
             <p>You have paid all your rents. Great job!</p>

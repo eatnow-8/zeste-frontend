@@ -1,0 +1,31 @@
+<div class="side-panel">
+  <div class="side-panel-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">Set rule for {{ data.count }} room{{ data.count === 1 ? '' : 's' }}</p>
+      <small class="text-muted">The same rule is saved for every selected room.</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="cancel()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+  </div>
+
+  <div class="side-panel-body">
+    <label class="field-label required">Allowed</label>
+    <mat-form-field appearance="outline" class="w-100 mb-3" subscriptSizing="dynamic">
+      <mat-icon matPrefix>wc</mat-icon>
+      <mat-select [(ngModel)]="gender" placeholder="Select" aria-label="Allowed for the selected rooms">
+        <mat-option *ngFor="let g of genders; trackBy: trackRow" [value]="g.value">{{ g.label }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <label class="field-label">Note (optional)</label>
+    <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+      <mat-icon matPrefix>notes</mat-icon>
+      <input matInput maxlength="100" [(ngModel)]="note" placeholder="Note for all selected rooms" aria-label="Note for the selected rooms" />
+    </mat-form-field>
+    <small class="text-muted d-block mt-1">If you leave the note empty, each room keeps its own note. A note you type replaces them all.</small>
+  </div>
+
+  <div class="side-panel-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="cancel()"><i class="bi bi-x-lg"></i> Cancel</button>
+    <button type="button" class="btn-save" (click)="save()" [disabled]="!gender"><i class="bi bi-check-lg"></i> Apply and save</button>
+  </div>
+</div>

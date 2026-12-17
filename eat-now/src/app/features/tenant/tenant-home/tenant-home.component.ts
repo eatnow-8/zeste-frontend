@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { Subject, takeUntil, firstValueFrom } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { LedgerService } from '../../../shared/services/ledger.service';
+import { UtilityService } from '../../../shared/services/utility.service';
 import { TenantFeeLedger, isPayableRentLedger } from '../../../shared/models/ledger.model';
 import { AnnouncementsService } from '../../../shared/services/announcements.service';
 import { HostelMenuService } from '../../../core/menu/services/hostel-menu.service';
@@ -48,6 +49,9 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
   roomNumber: string | null = null;
 
   ledger: TenantFeeLedger | null = null;
+  /** Electricity / water bills still unpaid (separate from the rent) and what is left on them. */
+  billsDue = 0;
+  billsDueAmount = 0;
   daysUntilDue: number | null = null;
   dueMonthLabel = '';
   isLoadingLedger = false;
@@ -67,6 +71,7 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
   constructor(
     private breadcrumbService: BreadcrumbService,
     private ledgerService: LedgerService,
+    private utilityService: UtilityService,
     private announcementsService: AnnouncementsService,
     private hostelMenuService: HostelMenuService,
     private mealTypeService: MealTypeService,
@@ -97,6 +102,7 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
       error: () => undefined
     });
     this.loadLedger();
+    this.loadBills();
     this.loadTodayMeals();
     this.loadAnnouncements();
   }
@@ -308,8 +314,22 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
     this.router.navigate([path]);
   }
 
+  /** Electricity / water bills still unpaid; silent, so a hostel without the module just shows nothing. */
+  loadBills(): void {
+    this.utilityService.myBills().pipe(takeUntil(this.destroy$)).subscribe({
+      next: res => {
+        const open = res?.success ? (res.data ?? []).filter(b => b.dueAmount > 0) : [];
+        this.billsDue = open.length;
+        this.billsDueAmount = open.reduce((n, b) => n + b.dueAmount, 0);
+        this.cdr.markForCheck();
+      },
+      error: () => undefined
+    });
+  }
+
   refresh(): void {
     this.loadLedger();
+    this.loadBills();
     this.loadTodayMeals();
     this.loadAnnouncements();
   }

@@ -17,25 +17,23 @@
       <div class="tile"><span class="label">Overdue</span><strong>{{ d.overdueTotal | number:'1.0-0' }}</strong><small>{{ d.overdueCount }} bills</small></div>
     </div>
 
-    <div class="charts">
-      <section class="card-box"><h2 class="f-16-m">Income, last 6 months</h2><div class="chart"><canvas baseChart type="bar" [data]="revenueData" [options]="chartOptions"></canvas></div></section>
-      <section class="card-box"><h2 class="f-16-m">Income vs expenses, {{ d.month }}</h2><div class="chart"><canvas baseChart type="bar" [data]="moneyData" [options]="chartOptions"></canvas></div></section>
+    <div class="charts" *ngIf="hasRevenue || hasMoney">
+      <section class="card-box" *ngIf="hasRevenue"><h2 class="f-16-m">Income, last 6 months</h2><div class="chart"><canvas baseChart type="bar" [data]="revenueData" [options]="chartOptions"></canvas></div></section>
+      <section class="card-box" *ngIf="hasMoney"><h2 class="f-16-m">Income vs expenses, {{ d.month }}</h2><div class="chart"><canvas baseChart type="bar" [data]="moneyData" [options]="chartOptions"></canvas></div></section>
     </div>
 
-    <div class="charts">
-      <section class="card-box">
+    <div class="charts" *ngIf="d.topDefaulters.length || d.upcomingMoveOuts.length">
+      <section class="card-box" *ngIf="d.topDefaulters.length">
         <h2 class="f-16-m">Top defaulters</h2>
-        <p *ngIf="!d.topDefaulters.length" class="text-muted">No overdue dues.</p>
-        <table class="table mb-0" *ngIf="d.topDefaulters.length">
-          <thead><tr><th>Resident</th><th class="num">Due</th><th class="num">Months pending</th></tr></thead>
+        <table class="table mb-0">
+          <thead><tr><th>Tenant</th><th class="num">Due</th><th class="num">Months pending</th></tr></thead>
           <tbody><tr *ngFor="let r of d.topDefaulters; trackBy: trackRow"><td>{{ r.name || '-' }}</td><td class="num">{{ r.amount | number:'1.0-0' }}</td><td class="num">{{ r.monthsPending }}</td></tr></tbody>
         </table>
       </section>
-      <section class="card-box">
+      <section class="card-box" *ngIf="d.upcomingMoveOuts.length">
         <h2 class="f-16-m">Move-outs in the next 30 days</h2>
-        <p *ngIf="!d.upcomingMoveOuts.length" class="text-muted">None planned.</p>
-        <table class="table mb-0" *ngIf="d.upcomingMoveOuts.length">
-          <thead><tr><th>Resident</th><th>Room</th><th>Date</th></tr></thead>
+        <table class="table mb-0">
+          <thead><tr><th>Tenant</th><th>Room</th><th>Date</th></tr></thead>
           <tbody><tr *ngFor="let r of d.upcomingMoveOuts; trackBy: trackRow"><td>{{ r.name }}</td><td>{{ r.roomNumber || '-' }}</td><td>{{ r.date | date:'dd MMM yyyy' }}</td></tr></tbody>
         </table>
       </section>

@@ -21,6 +21,20 @@ export interface Agreement {
   signedOn?: string | null;
   signedBy?: string | null;
   acceptedAt?: string | null;
+  lastSentAt?: string | null;
+  sendCount?: number;
+}
+
+export interface AgreementSummary { signed: number; pending: number; draft: number; expired: number; noAgreement: number; }
+
+export interface BulkAgreement {
+  /** Empty or missing = every active tenant. */
+  tenantIds?: string[];
+  startDate: string;
+  endDate: string;
+  lockInMonths: number;
+  terms: string;
+  send: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -33,6 +47,25 @@ export class AgreementsService {
 
   save(a: Agreement): Observable<ApiResponse<Agreement>> {
     return this.api.doPost<ApiResponse<Agreement>>(APIPath.ZESTE_AGREEMENTS_SAVE, { requestObject: a });
+  }
+
+  /** One template for many tenants: rent and deposit come from each tenant, {{placeholders}} in the terms are filled per tenant. */
+  bulkCreate(b: BulkAgreement): Observable<ApiResponse<{ created: number; skipped: number; sent: number }>> {
+    return this.api.doPost<ApiResponse<{ created: number; skipped: number; sent: number }>>(APIPath.ZESTE_AGREEMENTS_BULK, { requestObject: b });
+  }
+
+  /** Send the chosen drafts to their tenants. */
+  sendMany(ids: string[]): Observable<ApiResponse<{ sent: number; skipped: number }>> {
+    return this.api.doPost<ApiResponse<{ sent: number; skipped: number }>>(APIPath.ZESTE_AGREEMENTS_SEND, { requestObject: { ids } });
+  }
+
+  /** Remind tenants who have not accepted yet (signed ones are never resent). */
+  resend(ids: string[]): Observable<ApiResponse<{ resent: number; skipped: number }>> {
+    return this.api.doPost<ApiResponse<{ resent: number; skipped: number }>>(APIPath.ZESTE_AGREEMENTS_RESEND, { requestObject: { ids } });
+  }
+
+  summary(): Observable<ApiResponse<AgreementSummary>> {
+    return this.api.doPost<ApiResponse<AgreementSummary>>(APIPath.ZESTE_AGREEMENTS_SUMMARY, { requestObject: {} });
   }
 
   /** The signed-in resident's own agreements (sent, signed, expired). */

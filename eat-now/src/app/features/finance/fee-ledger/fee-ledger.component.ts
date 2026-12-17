@@ -3,7 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import { LedgerService } from '../../../shared/services/ledger.service';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
-import { TenantFeeLedger, StatementEntry, isDepositLedger, isPayableRentLedger, PaymentOrder, PaymentVerifyResult } from '../../../shared/models/ledger.model';
+import { TenantFeeLedger, StatementEntry, isDepositLedger, isPayableLedger, PaymentOrder, PaymentVerifyResult } from '../../../shared/models/ledger.model';
 import { PaymentItem } from '../finance.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -152,7 +152,7 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
 
     /** Only open rent ledgers can be paid (backend rejects PAID, CARRY_FORWARD and SETTLED). */
     canPay(ledger: TenantFeeLedger): boolean {
-        return isPayableRentLedger(ledger);
+        return isPayableLedger(ledger); // staff can also record a payment against an electricity / water bill
     }
 
     async onPay(ledger: TenantFeeLedger) {
@@ -382,7 +382,9 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
             const utility = Number(record.utilityAmount) || 0;
             const rent = Math.max(0, (Number(record.totalAmount) || 0) - oldDue - lateFee - utility);
             runningBalance += rent;
-            entries.push({ date: record.dueDate, description: `Rent — ${month} ${year}`, debit: rent, credit: null, balance: runningBalance });
+            if (rent > 0 || !utility) { // an electricity / water bill is a ledger of its own: no rent line
+                entries.push({ date: record.dueDate, description: `Rent — ${month} ${year}`, debit: rent, credit: null, balance: runningBalance });
+            }
 
             if (utility > 0) {
                 runningBalance += utility;

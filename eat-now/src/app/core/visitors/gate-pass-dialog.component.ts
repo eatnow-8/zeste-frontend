@@ -3,6 +3,9 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
 import { Visitor, VisitorService } from '../../shared/services/visitor.service';
 import { ApiService } from '../../common-library/services/api.service';
 
@@ -15,7 +18,7 @@ const nowLocal = (): string => new Date(Date.now() - new Date().getTimezoneOffse
 @Component({
   selector: 'app-gate-pass-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatIconModule],
   templateUrl: './gate-pass-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -39,7 +42,7 @@ export class GatePassDialogComponent implements OnDestroy {
   get problem(): string {
     const v = this.visit;
     if (!v) return '';
-    if (v.status === 'CANCELLED') return 'The resident cancelled this visit.';
+    if (v.status === 'CANCELLED') return 'The tenant cancelled this visit.';
     if (v.status === 'IN') return 'This guest is already inside.';
     if (v.status === 'OUT') return 'This pass was already used and the guest has left.';
     return v.inTime && v.inTime.slice(0, 10) !== nowLocal().slice(0, 10) ? 'This pass is for another day.' : '';
@@ -84,7 +87,8 @@ export class GatePassDialogComponent implements OnDestroy {
     const detector = new (window as unknown as { BarcodeDetector: DetectorCtor }).BarcodeDetector({ formats: ['qr_code'] });
     while (this.scanning) {
       const hit = (await detector.detect(el).catch(() => []))[0];
-      if (hit) { this.code = hit.rawValue.trim().toUpperCase(); this.stopScan(); this.find(); break; }
+      // The QR holds a readable card ("Code: ABCD2345 ..."); older QR codes hold just the code.
+      if (hit) { this.code = (/Code:\s*([A-Z0-9]{8})/i.exec(hit.rawValue)?.[1] ?? hit.rawValue).trim().toUpperCase(); this.stopScan(); this.find(); break; }
       await new Promise(r => setTimeout(r, 300));
     }
   }

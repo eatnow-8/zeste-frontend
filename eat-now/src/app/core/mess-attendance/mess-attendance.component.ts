@@ -55,10 +55,13 @@ export class MessAttendanceComponent implements OnInit {
   readonly statuses: { value: MessStatus; label: string }[] = [
     { value: 'ATE', label: 'Ate' }, { value: 'SKIPPED', label: 'Skipped' }, { value: 'OPTED_OUT', label: 'Opted out' }
   ];
-  date = new Date().toISOString().slice(0, 10);
+  // local date: toISOString() is UTC and shows yesterday before 05:30 in India
+  private readonly dayLabel: Record<string, string> = { ATE: 'Ate', SKIPPED: 'Skipped', OPTED_OUT: 'Opted out' };
+  date = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   meal: Meal = 'LUNCH';
   rows: SheetRow[] = [];
   counts: Record<string, number> = {};
+  optOutsByMeal: Record<string, number> = {};
   isLoading = false;
   isSaving = false;
 
@@ -66,7 +69,12 @@ export class MessAttendanceComponent implements OnInit {
     this.columns = [
       { key: 'name', header: 'Tenant', type: 'text', cssClass: 'f-14-m' },
       { key: 'roomNumber', header: 'Room', type: 'text', valueGetter: (r: SheetRow) => r.roomNumber || '–' },
-      { key: 'status', header: 'Status', type: 'template', cellTemplate: this.statusTpl }
+      // The whole day at a glance: a resident's opt-out for another meal shows here without switching meals.
+      ...this.meals.map(m => ({
+        key: 'day' + m.value, header: m.label, type: 'text' as const,
+        valueGetter: (r: SheetRow) => this.dayLabel[r.meals?.[m.value] ?? ''] ?? 'Eating'
+      })),
+      { key: 'status', header: 'Mark attendance', type: 'template', cellTemplate: this.statusTpl }
     ];
     this.breadcrumbs.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
@@ -83,6 +91,7 @@ export class MessAttendanceComponent implements OnInit {
       next: res => {
         this.rows = (res.data?.rows ?? []).map(r => ({ ...r, dirty: false }));
         this.counts = res.data?.counts ?? {};
+        this.optOutsByMeal = res.data?.optOutsByMeal ?? {};
         this.isLoading = false;
         this.cdr.markForCheck();
       },

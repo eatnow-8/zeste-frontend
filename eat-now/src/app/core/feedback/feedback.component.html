@@ -35,9 +35,7 @@
         </mat-form-field>
       </div>
     </div>
-  </section>
 
-  <section class="case-card">
     <app-en-common-table
       [columns]="columns"
       [data]="pagedRows"
@@ -67,7 +65,7 @@
 
       <div class="row g-3" *ngIf="form.kind === 'FEEDBACK'">
         <div class="col-12 col-md-6">
-          <label class="field-label">Resident</label>
+          <label class="field-label">Tenant</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>person_outline</mat-icon>
             <mat-select name="tenantId" [(ngModel)]="form.tenantId">

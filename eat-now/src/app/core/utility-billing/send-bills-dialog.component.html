@@ -1,15 +1,15 @@
 <div class="modal-header">
-  <p class="f-18-m mb-0">Send {{ data.type === 'WATER' ? 'water' : 'electricity' }} bills</p>
-  <small class="text-muted">Each resident gets their share as a notification.</small>
+  <p class="f-18-m mb-0">Send {{ data.type === 'WATER' ? 'water' : data.type === 'COMBINED' ? 'electricity and water' : 'electricity' }} bills</p>
+  <small class="text-muted">Each resident gets their share as a separate bill in the app, with a notification.</small>
 </div>
 <div class="modal-body">
   <label class="d-flex align-items-center gap-2 mb-2 f-14-m">
-    <input type="checkbox" [checked]="allSelected" (change)="toggleAll()" /> All rooms ({{ data.bills.length }})
+    <input type="checkbox" [checked]="allSelected" (change)="toggleAll()" /> All meters ({{ data.bills.length }})
   </label>
   <div class="send-rooms">
     <label *ngFor="let b of data.bills; trackBy: trackRow" class="d-flex align-items-center gap-2 py-1">
-      <input type="checkbox" [checked]="selected.has(b.roomId)" (change)="toggle(b.roomId)" />
-      <span>Room {{ b.roomNumber }} - ₹{{ b.amount }}</span>
+      <input type="checkbox" [checked]="selected.has(b.meterId)" (change)="toggle(b.meterId)" />
+      <span>{{ b.meterName }} (room {{ b.roomNumber }}) - ₹{{ b.amount }}</span>
       <small class="text-muted ms-auto" *ngIf="b.sentAt">Sent</small>
       <small class="text-muted ms-auto" *ngIf="!b.sentAt && b.sendOn">Scheduled {{ b.sendOn }}</small>
     </label>
