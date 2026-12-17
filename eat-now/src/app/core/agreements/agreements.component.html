@@ -1,0 +1,99 @@
+<div class="agr-page">
+  <header class="agr-head agr-no-print">
+    <div>
+      <h1 class="f-20-m mb-1">Rent agreements</h1>
+      <p class="text-muted mb-0">Keep an agreement for each tenant. Set it to Sent and the resident can accept it in their portal (click-to-accept, not a certified e-signature), or mark it signed yourself once signed on paper. Editing the terms of an accepted agreement means sending it again.</p>
+    </div>
+    <button type="button" class="btn btn-primary ms-auto" (click)="add()">New agreement</button>
+  </header>
+
+  <div class="agr-controls agr-no-print">
+    <label class="agr-control">
+      <span class="agr-label">Status</span>
+      <select class="form-select" [(ngModel)]="statusFilter" (change)="load()">
+        <option value="">All</option>
+        <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+      </select>
+    </label>
+  </div>
+
+  <form *ngIf="form" class="agr-form agr-no-print" (ngSubmit)="save()">
+    <div class="agr-grid">
+      <label class="agr-control"><span class="agr-label">Tenant</span>
+        <select class="form-select" name="tenantId" [(ngModel)]="form.tenantId" [disabled]="isSaving">
+          <option value="">Choose a tenant</option>
+          <option *ngFor="let t of tenants" [value]="t.id">{{ t.name }}</option>
+        </select></label>
+      <label class="agr-control"><span class="agr-label">Start date</span>
+        <input type="date" class="form-control" name="startDate" [(ngModel)]="form.startDate" [disabled]="isSaving" /></label>
+      <label class="agr-control"><span class="agr-label">End date</span>
+        <input type="date" class="form-control" name="endDate" [(ngModel)]="form.endDate" [disabled]="isSaving" /></label>
+      <label class="agr-control"><span class="agr-label">Monthly rent (₹)</span>
+        <input type="number" min="0" class="form-control" name="monthlyRent" [(ngModel)]="form.monthlyRent" [disabled]="isSaving" /></label>
+      <label class="agr-control"><span class="agr-label">Deposit (₹)</span>
+        <input type="number" min="0" class="form-control" name="deposit" [(ngModel)]="form.deposit" [disabled]="isSaving" /></label>
+      <label class="agr-control"><span class="agr-label">Lock-in (months)</span>
+        <input type="number" min="0" max="120" class="form-control" name="lockInMonths" [(ngModel)]="form.lockInMonths" [disabled]="isSaving" /></label>
+      <label class="agr-control"><span class="agr-label">Status</span>
+        <select class="form-select" name="status" [(ngModel)]="form.status" [disabled]="isSaving">
+          <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+        </select></label>
+      <ng-container *ngIf="form.status === 'SIGNED'">
+        <label class="agr-control"><span class="agr-label">Signed by</span>
+          <input type="text" class="form-control" name="signedBy" [(ngModel)]="form.signedBy" [disabled]="isSaving" /></label>
+        <label class="agr-control"><span class="agr-label">Signed on</span>
+          <input type="date" class="form-control" name="signedOn" [(ngModel)]="form.signedOn" [disabled]="isSaving" /></label>
+      </ng-container>
+    </div>
+    <label class="agr-control mt-3"><span class="agr-label">Terms</span>
+      <textarea rows="6" class="form-control" name="terms" [(ngModel)]="form.terms" [disabled]="isSaving" maxlength="10000"></textarea></label>
+    <div class="agr-actions">
+      <span class="text-danger me-auto">{{ formError }}</span>
+      <button type="button" class="btn btn-cancel" (click)="form = null" [disabled]="isSaving">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="!!formError || isSaving">Save</button>
+    </div>
+  </form>
+
+  <p *ngIf="isLoading" class="text-muted agr-no-print">Loading agreements…</p>
+  <p *ngIf="!isLoading && !rows.length" class="text-muted agr-no-print">No agreements yet.</p>
+
+  <div class="agr-table-wrap agr-no-print" *ngIf="!isLoading && rows.length">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Tenant</th><th>Period</th><th class="agr-num">Rent (₹)</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let a of rows; trackBy: trackRow">
+          <td class="f-14-m">{{ a.tenantName }}</td>
+          <td>{{ a.startDate }} to {{ a.endDate }}</td>
+          <td class="agr-num">{{ a.monthlyRent }}</td>
+          <td>{{ a.status | titlecase }}<small class="d-block text-muted" *ngIf="a.signedOn">Signed {{ a.signedOn }} by {{ a.signedBy }}</small></td>
+          <td class="agr-num">
+            <button type="button" class="btn btn-sm btn-link" (click)="show(a)">View</button>
+            <button type="button" class="btn btn-sm btn-link" (click)="edit(a)">Edit</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section *ngIf="preview as p" class="agr-print-area">
+    <div class="agr-actions agr-no-print">
+      <button type="button" class="btn btn-primary" (click)="print()">Print</button>
+      <button type="button" class="btn btn-cancel" (click)="preview = null">Close</button>
+    </div>
+    <h2 class="agr-title">Rent agreement</h2>
+    <p>This agreement is made between the hostel owner and <strong>{{ p.tenantName }}</strong>.</p>
+    <table class="table table-sm agr-facts">
+      <tr><th>Start date</th><td>{{ p.startDate }}</td></tr>
+      <tr><th>End date</th><td>{{ p.endDate }}</td></tr>
+      <tr><th>Monthly rent</th><td>₹{{ p.monthlyRent }}</td></tr>
+      <tr><th>Security deposit</th><td>₹{{ p.deposit }}</td></tr>
+      <tr><th>Lock-in</th><td>{{ p.lockInMonths }} month{{ p.lockInMonths === 1 ? '' : 's' }}</td></tr>
+    </table>
+    <h3 class="agr-sub">Terms</h3>
+    <p class="agr-terms">{{ p.terms || 'No additional terms.' }}</p>
+    <div class="agr-sign">
+      <div>Owner signature</div>
+      <div>Tenant signature<small *ngIf="p.signedOn" class="d-block">Signed {{ p.signedOn }}<span *ngIf="p.signedBy"> by {{ p.signedBy }}</span></small></div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,51 @@
+/* Shared look for the small resident screens (visitors, mess, feedback); mirrors tenant-pay-rent / complaints. */
+.self-page {
+  .app-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--card-background);
+    border-bottom: 1px solid var(--card-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    .app-title { font-size: 1.25rem; font-weight: 700; color: var(--text-color); margin: 0; }
+    .icon-btn { background: none; border: none; color: var(--brand-primary); font-size: 1.25rem; padding: 4px; cursor: pointer; }
+  }
+
+  .screen-content { padding: 16px; }
+
+  .card-block {
+    background: var(--card-background);
+    border: 1px solid var(--card-border);
+    border-radius: var(--oh-card-radius);
+    box-shadow: var(--shadow-sm);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .field { display: block; margin-bottom: 12px; }
+  .field-label { display: block; font-size: 0.8125rem; color: var(--text-muted, #6b7280); margin-bottom: 4px; }
+
+  .primary-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 4px;
+    background: var(--brand-primary);
+    color: var(--button-text);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:disabled { opacity: 0.6; cursor: default; }
+  }
+
+  .link-btn { background: none; border: none; color: var(--brand-primary); font-weight: 600; padding: 0; cursor: pointer; }
+  .row-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .muted { color: var(--text-muted, #6b7280); font-size: 0.8125rem; }
+  .badge-status { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--card-border); }
+  .stars button { background: none; border: none; font-size: 1.5rem; color: #f5a623; padding: 0 2px; cursor: pointer; }
+}

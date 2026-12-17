@@ -274,6 +274,7 @@ export class Tenant {
   lockInMonths?: number;
   vehicleNumber?: string;
   workplace?: string;
+  gender?: 'MALE' | 'FEMALE' | 'OTHER';
 }
 
 /** zestecore ZesteEnums.ComplaintStatus (no ASSIGNED / ON_HOLD). */

@@ -1,0 +1,86 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1 class="f-20-m mb-1">Housekeeping &amp; maintenance</h1>
+      <p class="text-muted mb-0">Track cleaning, repair and inspection jobs. A damage charge is recorded here only; it is not added to a resident's bill.</p>
+    </div>
+  </header>
+
+  <div class="controls">
+    <label class="control">
+      <span class="field-label">Status</span>
+      <select class="form-select" [(ngModel)]="filterStatus" (change)="load()">
+        <option value="">All</option>
+        <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+      </select>
+    </label>
+    <label class="control">
+      <span class="field-label">Type</span>
+      <select class="form-select" [(ngModel)]="filterType" (change)="load()">
+        <option value="">All</option>
+        <option *ngFor="let t of types" [value]="t">{{ t | titlecase }}</option>
+      </select>
+    </label>
+    <button type="button" class="btn btn-primary ms-auto" (click)="add()" [disabled]="!!form">Add task</button>
+  </div>
+
+  <form *ngIf="form" class="form-card" (ngSubmit)="save()">
+    <div class="grid">
+      <label class="control wide"><span class="field-label">Title *</span>
+        <input class="form-control" name="title" [(ngModel)]="form.title" maxlength="120" /></label>
+      <label class="control"><span class="field-label">Type</span>
+        <select class="form-select" name="type" [(ngModel)]="form.type">
+          <option *ngFor="let t of types" [value]="t">{{ t | titlecase }}</option>
+        </select></label>
+      <label class="control"><span class="field-label">Status</span>
+        <select class="form-select" name="status" [(ngModel)]="form.status">
+          <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+        </select></label>
+      <label class="control"><span class="field-label">Room</span>
+        <select class="form-select" name="roomId" [(ngModel)]="form.roomId">
+          <option value="">None</option>
+          <option *ngFor="let r of roomOptions" [value]="r.id">{{ r.label }}</option>
+        </select></label>
+      <label class="control"><span class="field-label">Assigned to</span>
+        <input class="form-control" name="assignedTo" [(ngModel)]="form.assignedTo" maxlength="80" /></label>
+      <label class="control"><span class="field-label">Due date</span>
+        <input type="date" class="form-control" name="dueDate" [(ngModel)]="form.dueDate" /></label>
+      <label class="control"><span class="field-label">Damage charge (₹)</span>
+        <input type="number" min="0" class="form-control" name="damageCharge" [(ngModel)]="form.damageCharge" /></label>
+      <label class="control"><span class="field-label">Resident charged</span>
+        <select class="form-select" name="tenantId" [(ngModel)]="form.tenantId">
+          <option value="">None</option>
+          <option *ngFor="let t of tenantOptions" [value]="t.id">{{ t.label }}</option>
+        </select></label>
+      <label class="control wide"><span class="field-label">Notes</span>
+        <textarea class="form-control" name="notes" rows="2" [(ngModel)]="form.notes" maxlength="500"></textarea></label>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-cancel" (click)="cancel()" [disabled]="isSaving">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="!canSave">Save</button>
+    </div>
+  </form>
+
+  <p *ngIf="isLoading" class="text-muted">Loading tasks…</p>
+  <p *ngIf="!isLoading && !tasks.length" class="text-muted">No tasks yet.</p>
+
+  <div class="table-wrap" *ngIf="!isLoading && tasks.length">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th>Task</th><th>Type</th><th>Room</th><th>Assigned to</th><th>Due</th><th>Status</th><th class="num">Damage (₹)</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of tasks; trackBy: trackRow">
+          <td class="f-14-m">{{ t.title }}<small class="d-block text-muted" *ngIf="t.notes">{{ t.notes }}</small></td>
+          <td>{{ t.type | titlecase }}</td>
+          <td>{{ t.roomLabel || '–' }}</td>
+          <td>{{ t.assignedTo || '–' }}</td>
+          <td>{{ t.dueDate || '–' }}</td>
+          <td>{{ (t.status === 'IN_PROGRESS' ? 'In progress' : (t.status | titlecase)) }}</td>
+          <td class="num">{{ t.damageCharge ?? '–' }}<small class="d-block text-muted" *ngIf="t.tenantName">{{ t.tenantName }}</small></td>
+          <td><button type="button" class="btn btn-sm btn-outline-primary" (click)="edit(t)" [disabled]="!!form">Edit</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

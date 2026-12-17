@@ -1,0 +1,75 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1 class="f-20-m mb-1">Visitors</h1>
+      <p class="text-muted mb-0">Gate log: who came in, whom they met, and when they left.</p>
+    </div>
+  </header>
+
+  <div class="controls">
+    <label class="control">
+      <span class="field-label">Status</span>
+      <select class="form-select" [(ngModel)]="status" (change)="load()">
+        <option value="">All</option>
+        <option value="EXPECTED">Expected</option>
+        <option value="IN">Inside</option>
+        <option value="OUT">Left</option>
+      </select>
+    </label>
+    <label class="control">
+      <span class="field-label">Day</span>
+      <input type="date" class="form-control" [(ngModel)]="date" (change)="load()" />
+    </label>
+    <button type="button" class="btn btn-primary ms-auto" (click)="add()" [disabled]="!!form">Add visitor</button>
+  </div>
+
+  <form *ngIf="form" class="form-card" (ngSubmit)="save()">
+    <div class="grid">
+      <label class="control"><span class="field-label">Visitor name *</span>
+        <input class="form-control" name="visitorName" [(ngModel)]="form.visitorName" maxlength="100" required /></label>
+      <label class="control"><span class="field-label">Phone</span>
+        <input class="form-control" name="phone" [(ngModel)]="form.phone" maxlength="15" /></label>
+      <label class="control"><span class="field-label">Purpose</span>
+        <input class="form-control" name="purpose" [(ngModel)]="form.purpose" /></label>
+      <label class="control"><span class="field-label">Resident ID (visited)</span>
+        <input class="form-control" name="tenantId" [(ngModel)]="form.tenantId" placeholder="Optional" /></label>
+      <label class="control"><span class="field-label">In time</span>
+        <input type="datetime-local" class="form-control" name="inTime" [(ngModel)]="form.inTime" /></label>
+      <label class="control"><span class="field-label">Out time</span>
+        <input type="datetime-local" class="form-control" name="outTime" [(ngModel)]="form.outTime" /></label>
+      <label class="control wide"><span class="field-label">ID shown</span>
+        <input class="form-control" name="idNote" [(ngModel)]="form.idNote" placeholder="e.g. Aadhaar, last 4 digits" /></label>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-cancel" (click)="cancel()" [disabled]="isSaving">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="!canSave">Save</button>
+    </div>
+  </form>
+
+  <p *ngIf="isLoading" class="text-muted">Loading…</p>
+  <p *ngIf="!isLoading && !rows.length" class="text-muted">No visitors found.</p>
+
+  <div class="table-wrap" *ngIf="!isLoading && rows.length">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th>Visitor</th><th>Phone</th><th>Purpose</th><th>Visiting</th><th>In</th><th>Out</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of rows; trackBy: trackRow">
+          <td class="f-14-m">{{ row.visitorName }}<small class="d-block text-muted" *ngIf="row.idNote">{{ row.idNote }}</small></td>
+          <td>{{ row.phone || '–' }}</td>
+          <td>{{ row.purpose || '–' }}</td>
+          <td>{{ row.tenantName || '–' }}</td>
+          <td>{{ row.inTime | date: 'dd MMM, HH:mm' }}</td>
+          <td>{{ row.outTime ? (row.outTime | date: 'dd MMM, HH:mm') : '–' }}</td>
+          <td [class.text-success]="row.status === 'IN'">{{ row.status === 'IN' ? 'Inside' : row.status === 'EXPECTED' ? 'Expected' : row.status === 'CANCELLED' ? 'Cancelled' : 'Left' }}</td>
+          <td class="text-nowrap">
+            <button type="button" class="btn btn-sm btn-outline-primary me-1" *ngIf="row.status === 'EXPECTED'" (click)="markIn(row)" [disabled]="!!form">Mark in</button>
+            <button type="button" class="btn btn-sm btn-outline-primary me-1" *ngIf="row.status === 'IN'" (click)="markOut(row)" [disabled]="!!form">Mark out</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" *ngIf="row.status !== 'CANCELLED'" (click)="edit(row)" [disabled]="!!form">Edit</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

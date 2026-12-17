@@ -1,0 +1,11 @@
+.page { padding: 24px; }
+.page-head { margin-bottom: 16px; max-width: 720px; }
+.card-box { background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px; padding: 16px; max-width: 760px; }
+.controls { display: flex; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
+.control { display: flex; flex-direction: column; gap: 4px; min-width: 170px; }
+.control.wide { width: 100%; }
+.field-label { font-size: 13px; color: var(--text-muted, var(--slate-500)); }
+.table-wrap { background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px; overflow-x: auto; }
+th { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.num { text-align: right; }
+.msg { min-width: 260px; font-size: 13px; }

@@ -158,6 +158,12 @@
     <button mat-menu-item type="button" *ngIf="canMoveOutTenant(row)" (click)="onStayDate(row, 'PLAN_CHECKOUT')">
       <i class="bi bi-calendar-event me-2"></i><span>Planned check-out date</span>
     </button>
+    <button mat-menu-item type="button" *ngIf="canMoveOutTenant(row)" (click)="onTransfer(row)">
+      <i class="bi bi-arrow-left-right me-2"></i><span>Transfer bed</span>
+    </button>
+    <button mat-menu-item type="button" *ngIf="canMoveOutTenant(row)" (click)="onReviseRent(row)">
+      <i class="bi bi-currency-rupee me-2"></i><span>Revise rent</span>
+    </button>
     <button mat-menu-item type="button" *ngIf="canMoveOutTenant(row)" (click)="onMoveOut(row)">
       <i class="bi bi-box-arrow-right me-2 text-danger"></i><span>Move out</span>
     </button>

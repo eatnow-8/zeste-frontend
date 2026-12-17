@@ -1,0 +1,25 @@
+<div class="mobile-screen self-page">
+  <header class="app-bar">
+    <button class="icon-btn" (click)="onBack()" aria-label="Back"><i class="bi bi-chevron-left"></i></button>
+    <h1 class="app-title">My Meals</h1>
+  </header>
+
+  <div class="screen-content">
+    <p class="muted">Not eating a meal? Opt out so the kitchen cooks less. Meals the hostel has already marked cannot be changed.</p>
+    <p *ngIf="isLoading" class="muted">Loading…</p>
+
+    <div class="card-block" *ngFor="let row of rows; trackBy: trackRow">
+      <div class="row-line">
+        <div>
+          <strong>{{ row.meal | titlecase }}</strong>
+          <div class="muted">{{ row.date | date: 'EEE, dd MMM' }}</div>
+        </div>
+        <span *ngIf="row.status === 'ATE' || row.status === 'SKIPPED'" class="badge-status">{{ row.status === 'ATE' ? 'Ate' : 'Skipped' }}</span>
+        <button *ngIf="row.status !== 'ATE' && row.status !== 'SKIPPED'" type="button" class="link-btn"
+          [disabled]="busy === row.date + row.meal" (click)="toggle(row)">
+          {{ row.status === 'OPTED_OUT' ? 'Opted out – opt back in' : 'Opt out' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

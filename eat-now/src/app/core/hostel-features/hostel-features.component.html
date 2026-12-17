@@ -1,8 +1,16 @@
-<div class="page">
-  <header class="page-head">
-    <h1 class="f-20-m mb-1">Hostel features</h1>
-    <p class="text-muted mb-0">Switch on only what your hostel uses. Residents and staff see a feature only when it is on.</p>
-  </header>
+<div class="page-container">
+  <mat-card class="heading-card mb-3">
+    <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="heading-icon-wrapper"><i class="bi bi-toggles"></i></div>
+        <div class="heading-content">
+          <h1 class="heading-title">Hostel features</h1>
+          <p class="heading-subtitle">Switch on only what your hostel uses. Residents and staff see a feature only when it is on.</p>
+        </div>
+      </div>
+      <span class="on-count" *ngIf="!isLoading && rows.length">{{ onCount }} of {{ rows.length }} on</span>
+    </mat-card-content>
+  </mat-card>
 
   <p *ngIf="isLoading" class="text-muted">Loading…</p>
 
@@ -10,14 +18,20 @@
     Could not load the feature list from the server. It needs the latest backend (zestecore) to be deployed.
   </p>
 
-  <ul class="feature-list" *ngIf="!isLoading && rows.length">
-    <li *ngFor="let row of rows; trackBy: trackRow" class="feature-row">
-      <div class="feature-text">
-        <span class="f-14-m">{{ row.name }}</span>
-        <small class="text-muted">{{ row.help }}</small>
+  <div class="feature-grid" *ngIf="!isLoading && rows.length">
+    <div *ngFor="let row of rows; trackBy: trackRow" class="feature-card" [class.is-on]="row.on" [ngClass]="'tone-' + tone(row.key)">
+      <div class="feature-top">
+        <div class="feature-icon"><i class="bi" [ngClass]="'bi-' + icon(row.key)"></i></div>
+        <mat-slide-toggle color="primary" [checked]="row.on" [disabled]="isSaving"
+          [attr.aria-label]="row.name" (change)="toggle(row, $event.checked)"></mat-slide-toggle>
       </div>
-      <mat-slide-toggle [checked]="row.on" [disabled]="isSaving" [attr.aria-label]="row.name"
-        (change)="toggle(row, $event.checked)"></mat-slide-toggle>
-    </li>
-  </ul>
+      <h2 class="feature-name">{{ row.name }}</h2>
+      <p class="feature-help">{{ row.help }}</p>
+      <span class="feature-state">{{ row.on ? 'On' : 'Off' }}</span>
+      <ng-container *ngIf="row.on">
+        <a *ngIf="screen(row.key) as link; else soon" class="feature-open" [routerLink]="link">Open screen</a>
+        <ng-template #soon><span class="feature-soon">Screen not built yet</span></ng-template>
+      </ng-container>
+    </div>
+  </div>
 </div>

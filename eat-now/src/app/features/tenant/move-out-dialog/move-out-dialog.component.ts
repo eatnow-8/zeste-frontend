@@ -14,6 +14,7 @@ import { DepositService } from '../../../shared/services/deposit.service';
 import { DepositDeduction, DepositInfo, DepositSettleRequest } from '../../../shared/services/deposit.models';
 import { TenantService } from '../../../shared/services/tenant.service';
 import { StayService } from '../../../shared/services/stay.service';
+import { CheckoutSettlement, SettlementService } from '../../../shared/services/settlement.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { InrPipe } from '../../../shared/pipes/inr.pipe';
 import { Tenant } from '../../../common-library/model';
@@ -54,6 +55,9 @@ export class MoveOutDialogComponent implements OnInit {
   private readonly depositService = inject(DepositService);
   private readonly tenantService = inject(TenantService);
   private readonly stayService = inject(StayService);
+  private readonly settlementService = inject(SettlementService);
+  /** Suggested charges (prorated rent, notice shortfall, lock-in, unpaid dues) for the owner to review. */
+  settlement: CheckoutSettlement | null = null;
   private readonly apiService = inject(ApiService);
 
   readonly steps = ['Deposit', 'Deductions', 'Check-out'];
@@ -103,6 +107,7 @@ export class MoveOutDialogComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadDeposit();
+    this.loadSettlement();
   }
 
   /* ---------------------------- Deposit ---------------------------- */
@@ -153,6 +158,44 @@ export class MoveOutDialogComponent implements OnInit {
     return !!this.deposit && !this.alreadySettled;
   }
 
+  /* --------------------------- Settlement --------------------------- */
+
+  private loadSettlement(): void {
+    if (!this.tenant?.id) return;
+    this.settlementService.preview(this.tenant.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(res => {
+        this.settlement = res?.success ? res.data ?? null : null;
+        this.cdr.markForCheck();
+      });
+  }
+
+  /** Charges of the settlement that can be deducted: label and amount, zero lines left out. */
+  get settlementLines(): { reason: string; amount: number }[] {
+    const s = this.settlement;
+    if (!s) return [];
+    return [
+      { reason: 'Unpaid rent dues', amount: s.unpaidDues },
+      { reason: `Rent for last ${s.daysStayed} of ${s.daysInMonth} days`, amount: s.proratedRent },
+      { reason: `Short notice (${s.noticeShortfallDays} days)`, amount: s.noticeShortfallCharge },
+      { reason: 'Lock-in period penalty', amount: s.lockInPenalty }
+    ].filter(l => l.amount > 0);
+  }
+
+  /** Fills the deductions with the suggested charges (editable), never more than the deposit held. */
+  useSettlementAsDeductions(): void {
+    if (this.deductionsLocked) return;
+    this.deductions.clear();
+    let leftPaise = Math.round(this.heldAmount * 100);
+    for (const l of this.settlementLines) {
+      const paise = Math.min(leftPaise, Math.round(l.amount * 100));
+      if (paise <= 0) break;
+      this.addDeduction(l.reason, paise / 100);
+      leftPaise -= paise;
+    }
+    this.cdr.markForCheck();
+  }
+
   /* --------------------------- Deductions --------------------------- */
 
   get deductionRows(): DeductionGroup[] {
@@ -168,11 +211,11 @@ export class MoveOutDialogComponent implements OnInit {
     return !!this.pendingSettle || this.stage !== 'SETTLE' || this.isWorking;
   }
 
-  addDeduction(): void {
+  addDeduction(reason = '', amount: number | null = null): void {
     if (this.deductionsLocked) return;
     this.deductions.push(this.fb.group({
-      reason: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(200), Validators.pattern(/\S/)]),
-      amount: this.fb.control<number | null>(null, [Validators.required, Validators.min(0.01), this.twoDecimalsValidator()])
+      reason: this.fb.nonNullable.control(reason, [Validators.required, Validators.maxLength(200), Validators.pattern(/\S/)]),
+      amount: this.fb.control<number | null>(amount, [Validators.required, Validators.min(0.01), this.twoDecimalsValidator()])
     }));
     this.cdr.markForCheck();
   }

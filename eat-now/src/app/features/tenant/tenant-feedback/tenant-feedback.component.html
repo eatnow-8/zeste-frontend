@@ -1,0 +1,47 @@
+<div class="mobile-screen self-page">
+  <header class="app-bar">
+    <button class="icon-btn" (click)="onBack()" aria-label="Back"><i class="bi bi-chevron-left"></i></button>
+    <h1 class="app-title">Feedback & Referrals</h1>
+  </header>
+
+  <div class="screen-content">
+    <form class="card-block" (ngSubmit)="save()">
+      <label class="field"><span class="field-label">I want to</span>
+        <select class="form-select" name="kind" [(ngModel)]="kind">
+          <option value="FEEDBACK">Rate the hostel</option>
+          <option value="REFERRAL">Refer a friend</option>
+        </select></label>
+
+      <ng-container *ngIf="kind === 'FEEDBACK'">
+        <div class="field">
+          <span class="field-label">Rating *</span>
+          <div class="stars">
+            <button type="button" *ngFor="let s of stars" (click)="rating = s" [attr.aria-label]="s + ' stars'">
+              <i class="bi" [ngClass]="s <= rating ? 'bi-star-fill' : 'bi-star'"></i>
+            </button>
+          </div>
+        </div>
+        <label class="field"><span class="field-label">Comment</span>
+          <textarea class="form-control" name="comment" rows="3" maxlength="1000" [(ngModel)]="comment"></textarea></label>
+      </ng-container>
+
+      <ng-container *ngIf="kind === 'REFERRAL'">
+        <label class="field"><span class="field-label">Friend's name *</span>
+          <input class="form-control" name="referredName" [(ngModel)]="referredName" maxlength="100" /></label>
+        <label class="field"><span class="field-label">Friend's phone</span>
+          <input class="form-control" name="referredPhone" [(ngModel)]="referredPhone" maxlength="15" /></label>
+      </ng-container>
+
+      <button type="submit" class="primary-btn" [disabled]="!canSave">Submit</button>
+    </form>
+
+    <p *ngIf="isLoading" class="muted">Loading…</p>
+    <div class="card-block" *ngFor="let row of rows; trackBy: trackRow">
+      <div class="row-line">
+        <strong>{{ row.kind === 'FEEDBACK' ? ('★ ' + row.rating + '/5') : ('Referred ' + row.referredName) }}</strong>
+        <span class="badge-status" *ngIf="row.kind === 'REFERRAL'">{{ row.status }}</span>
+      </div>
+      <div class="muted" *ngIf="row.comment">{{ row.comment }}</div>
+    </div>
+  </div>
+</div>

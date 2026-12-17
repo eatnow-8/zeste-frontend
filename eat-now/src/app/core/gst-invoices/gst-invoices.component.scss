@@ -1,0 +1,20 @@
+.gst-page { padding: 24px; }
+.gst-head { margin-bottom: 16px; max-width: 760px; }
+.gst-controls { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.gst-control { display: flex; flex-direction: column; gap: 4px; min-width: 170px; }
+.gst-label { font-size: 13px; color: var(--text-muted, var(--slate-500)); }
+.gst-form { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding: 16px; margin-bottom: 16px; background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px; }
+.gst-table-wrap, .gst-print-area { background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px; }
+.gst-table-wrap { overflow-x: auto; }
+.gst-table-wrap th { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.gst-num { text-align: right; }
+.gst-print-area { padding: 32px; margin-top: 16px; max-width: 700px; }
+.gst-actions { display: flex; gap: 8px; margin-bottom: 16px; }
+.gst-title { text-align: center; margin-bottom: 24px; }
+
+@media print {
+  body * { visibility: hidden; }
+  .gst-print-area, .gst-print-area * { visibility: visible; }
+  .gst-print-area { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
+  .gst-no-print { display: none !important; }
+}

@@ -10,6 +10,7 @@ import { TenantMenuComponent } from './tenant-menu/tenant-menu.component';
 import { TenantPayRentComponent } from './tenant-pay-rent/tenant-pay-rent.component';
 import { TenantNotificationsComponent } from './tenant-notifications/tenant-notifications.component';
 import { roleGuard } from '../../auth/role.guard';
+import { featureGuard } from '../../auth/feature.guard';
 
 const routes: Routes = [
     {
@@ -65,6 +66,30 @@ const routes: Routes = [
         component: TenantPayRentComponent,
         canActivate: [roleGuard],
         data: { roles: ['TENANT'], breadcrumb: 'Pay Rent' }
+    },
+    {
+        path: 'visitors',
+        loadComponent: () => import('./tenant-visitors/tenant-visitors.component').then(m => m.TenantVisitorsComponent),
+        canActivate: [roleGuard, featureGuard],
+        data: { roles: ['TENANT'], feature: 'VISITORS', breadcrumb: 'My Visitors' }
+    },
+    {
+        path: 'mess',
+        loadComponent: () => import('./tenant-mess/tenant-mess.component').then(m => m.TenantMessComponent),
+        canActivate: [roleGuard, featureGuard],
+        data: { roles: ['TENANT'], feature: 'MESS_ATTENDANCE', breadcrumb: 'My Meals' }
+    },
+    {
+        path: 'feedback',
+        loadComponent: () => import('./tenant-feedback/tenant-feedback.component').then(m => m.TenantFeedbackComponent),
+        canActivate: [roleGuard, featureGuard],
+        data: { roles: ['TENANT'], feature: 'FEEDBACK', breadcrumb: 'Feedback' }
+    },
+    {
+        path: 'agreements',
+        loadComponent: () => import('./tenant-agreements/tenant-agreements.component').then(m => m.TenantAgreementsComponent),
+        canActivate: [roleGuard, featureGuard],
+        data: { roles: ['TENANT'], feature: 'AGREEMENTS', breadcrumb: 'My agreements' }
     },
     { path: '', redirectTo: 'management', pathMatch: 'full' }
 ];

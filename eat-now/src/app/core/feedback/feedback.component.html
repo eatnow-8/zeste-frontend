@@ -1,0 +1,87 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1 class="f-20-m mb-1">Feedback &amp; referrals</h1>
+      <p class="text-muted mb-0">Record what residents tell you and the people they refer.</p>
+    </div>
+  </header>
+
+  <div class="controls">
+    <label class="control">
+      <span class="field-label">Show</span>
+      <select class="form-select" [(ngModel)]="filterKind" (change)="load()">
+        <option value="">All</option>
+        <option value="FEEDBACK">Feedback</option>
+        <option value="REFERRAL">Referrals</option>
+      </select>
+    </label>
+    <button type="button" class="btn btn-primary ms-auto" (click)="add('FEEDBACK')" [disabled]="!!form">Add feedback</button>
+    <button type="button" class="btn btn-outline-primary" (click)="add('REFERRAL')" [disabled]="!!form">Add referral</button>
+  </div>
+
+  <form *ngIf="form" class="form-card" (ngSubmit)="save()">
+    <div class="grid" *ngIf="form.kind === 'FEEDBACK'">
+      <label class="control"><span class="field-label">Resident</span>
+        <select class="form-select" name="tenantId" [(ngModel)]="form.tenantId">
+          <option value="">Not specified</option>
+          <option *ngFor="let t of tenantOptions" [value]="t.id">{{ t.label }}</option>
+        </select></label>
+      <label class="control"><span class="field-label">Rating *</span>
+        <select class="form-select" name="rating" [(ngModel)]="form.rating">
+          <option *ngFor="let r of ratings" [ngValue]="r">{{ r }} / 5</option>
+        </select></label>
+      <label class="control wide"><span class="field-label">Comment</span>
+        <textarea class="form-control" name="comment" rows="3" maxlength="1000" [(ngModel)]="form.comment"></textarea></label>
+    </div>
+    <div class="grid" *ngIf="form.kind === 'REFERRAL'">
+      <label class="control"><span class="field-label">Referred by</span>
+        <select class="form-select" name="referrerTenantId" [(ngModel)]="form.referrerTenantId">
+          <option value="">Not specified</option>
+          <option *ngFor="let t of tenantOptions" [value]="t.id">{{ t.label }}</option>
+        </select></label>
+      <label class="control"><span class="field-label">Person referred *</span>
+        <input class="form-control" name="referredName" maxlength="80" [(ngModel)]="form.referredName" /></label>
+      <label class="control"><span class="field-label">Phone</span>
+        <input class="form-control" name="referredPhone" maxlength="20" [(ngModel)]="form.referredPhone" /></label>
+      <label class="control"><span class="field-label">Status</span>
+        <select class="form-select" name="status" [(ngModel)]="form.status">
+          <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+        </select></label>
+      <label class="control wide"><span class="field-label">Reward note</span>
+        <input class="form-control" name="rewardNote" maxlength="200" [(ngModel)]="form.rewardNote" /></label>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-cancel" (click)="cancel()" [disabled]="isSaving">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="!canSave">Save</button>
+    </div>
+  </form>
+
+  <p *ngIf="isLoading" class="text-muted">Loading…</p>
+  <p *ngIf="!isLoading && !entries.length" class="text-muted">Nothing recorded yet.</p>
+
+  <div class="table-wrap" *ngIf="!isLoading && entries.length">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th>Kind</th><th>Resident</th><th>Details</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let e of entries; trackBy: trackRow">
+          <ng-container *ngIf="e.kind === 'FEEDBACK'; else referral">
+            <td>Feedback</td>
+            <td>{{ e.tenantName || '–' }}</td>
+            <td>{{ e.rating }} / 5<small class="d-block text-muted" *ngIf="e.comment">{{ e.comment }}</small></td>
+            <td>–</td>
+          </ng-container>
+          <ng-template #referral>
+            <td>Referral</td>
+            <td>{{ e.referrerName || '–' }}</td>
+            <td>{{ e.referredName }}<small class="d-block text-muted" *ngIf="e.referredPhone">{{ e.referredPhone }}</small>
+              <small class="d-block text-muted" *ngIf="e.rewardNote">{{ e.rewardNote }}</small></td>
+            <td>{{ e.status | titlecase }}</td>
+          </ng-template>
+          <td><button type="button" class="btn btn-sm btn-outline-primary" (click)="edit(e)" [disabled]="!!form">Edit</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

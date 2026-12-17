@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatCardModule } from '@angular/material/card';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { RouterLink } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { FeatureService } from '../../shared/services/feature.service';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
@@ -24,11 +26,29 @@ const HELP: Record<string, string> = {
   ROOM_RULES: 'Match residents to rooms by gender and room type.'
 };
 
+/** Screen of each module. */
+const SCREEN: Record<string, string> = {
+  UTILITY_BILLING: '/core/utility-billing', ENQUIRIES: '/core/enquiries', VISITORS: '/core/visitors',
+  HOUSEKEEPING: '/core/housekeeping', FEEDBACK: '/core/feedback', STAFF_ATTENDANCE: '/core/staff-attendance',
+  MESS_ATTENDANCE: '/core/mess-attendance', AGREEMENTS: '/core/agreements', GST_INVOICES: '/core/gst-invoices',
+  REMINDERS: '/core/reminders', ROOM_RULES: '/core/room-rules'
+};
+
+const ICON: Record<string, string> = {
+  UTILITY_BILLING: 'lightning-charge', AGREEMENTS: 'file-earmark-text', VISITORS: 'person-badge', MESS_ATTENDANCE: 'egg-fried',
+  ENQUIRIES: 'telephone-inbound', HOUSEKEEPING: 'bucket', STAFF_ATTENDANCE: 'calendar-check', GST_INVOICES: 'receipt',
+  FEEDBACK: 'star', REMINDERS: 'bell', ROOM_RULES: 'door-open'
+};
+const TONE: Record<string, string> = {
+  UTILITY_BILLING: 'amber', AGREEMENTS: 'blue', VISITORS: 'purple', MESS_ATTENDANCE: 'rose', ENQUIRIES: 'blue',
+  HOUSEKEEPING: 'teal', STAFF_ATTENDANCE: 'purple', GST_INVOICES: 'amber', FEEDBACK: 'rose', REMINDERS: 'teal', ROOM_RULES: 'blue'
+};
+
 /** Owner screen: switch optional modules on or off for this hostel. Everything starts off. */
 @Component({
   selector: 'app-hostel-features',
   standalone: true,
-  imports: [CommonModule, MatSlideToggleModule],
+  imports: [CommonModule, RouterLink, MatCardModule, MatSlideToggleModule],
   templateUrl: './hostel-features.component.html',
   styleUrl: './hostel-features.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -44,6 +64,11 @@ export class HostelFeaturesComponent implements OnInit {
   rows: FeatureRow[] = [];
   isLoading = true;
   isSaving = false;
+
+  get onCount(): number { return this.rows.filter(r => r.on).length; }
+  icon(key: string): string { return ICON[key] ?? 'toggles'; }
+  screen(key: string): string | undefined { return SCREEN[key]; }
+  tone(key: string): string { return TONE[key] ?? 'teal'; }
 
   ngOnInit(): void {
     this.breadcrumbs.setBreadcrumbs([

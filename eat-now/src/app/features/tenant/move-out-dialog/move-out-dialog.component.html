@@ -84,6 +84,19 @@
           </button>
         </div>
 
+        <div class="info-note f-12-r mb-3" *ngIf="settlement && settlementLines.length">
+          <div class="f-14-m mb-1">Suggested settlement (till {{ settlement.checkOutDate | date: 'dd MMM yyyy' }})</div>
+          <div class="d-flex justify-content-between" *ngFor="let l of settlementLines; trackBy: trackByIndex">
+            <span>{{ l.reason }}</span><span>{{ l.amount | inr }}</span>
+          </div>
+          <div class="d-flex justify-content-between f-14-m mt-1">
+            <span>{{ settlement.amountDue > 0 ? 'Resident still owes' : 'Refund after charges' }}</span>
+            <span>{{ (settlement.amountDue > 0 ? settlement.amountDue : settlement.refundAmount) | inr }}</span>
+          </div>
+          <button type="button" class="btn btn-outline-secondary btn-sm mt-2" (click)="useSettlementAsDeductions()"
+            [disabled]="deductionsLocked">Use as deductions</button>
+        </div>
+
         <div class="info-note warn f-12-r mb-3" *ngIf="deductionsLocked && failure">
           <i class="bi bi-lock me-1"></i>
           A settlement with these deductions was started. Retry it unchanged to let it finish.

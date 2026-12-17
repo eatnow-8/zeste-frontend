@@ -1,0 +1,12 @@
+.page { padding: 24px; }
+.page-head { margin-bottom: 16px; max-width: 720px; }
+.controls { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.control { display: flex; flex-direction: column; gap: 4px; min-width: 170px; }
+.field-label { font-size: 13px; color: var(--text-muted, var(--slate-500)); }
+.table-wrap { background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px; overflow-x: auto; }
+th { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.num { text-align: right; }
+.num-input { width: 110px; margin-left: auto; text-align: right; }
+.status { min-width: 180px; font-size: 13px; }
+.counts { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 14px; }
+.status-select { width: 160px; }

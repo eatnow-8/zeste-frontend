@@ -34,7 +34,9 @@ import { MatMenuModule } from '@angular/material/menu';
 import { LoginService } from '../../../auth/login.service';
 import { SecurityDepositDialogComponent, SecurityDepositDialogData } from '../security-deposit-dialog/security-deposit-dialog.component';
 import { MoveOutDialogComponent, MoveOutDialogData } from '../move-out-dialog/move-out-dialog.component';
+import { TransferDialogComponent, TransferDialogData } from '../transfer-dialog/transfer-dialog.component';
 import { StayDateDialogComponent, StayDateDialogData } from '../stay-date-dialog/stay-date-dialog.component';
+import { RentRevisionDialogComponent, RentRevisionDialogData } from '../rent-revision-dialog/rent-revision-dialog.component';
 
 @Component({
   selector: 'app-tenant-management',
@@ -531,12 +533,34 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Resident > Revise rent: effective-dated rent change (tenants/rent-revision/save). */
+  onReviseRent(tenant: Tenant): void {
+    if (!tenant.id || !this.canMoveOutTenant(tenant)) return;
+    this.dialog.open<RentRevisionDialogComponent, RentRevisionDialogData, boolean>(RentRevisionDialogComponent, {
+      width: '420px', maxWidth: '100vw', autoFocus: false,
+      data: { tenantId: tenant.id, tenantName: tenant.fullName }
+    }).afterClosed().subscribe(changed => {
+      if (changed) this.loadTenants();
+    });
+  }
+
   /** Resident > Record check-in / Planned check-out date (stays/checkin/mark, stays/checkout/request). */
   onStayDate(tenant: Tenant, mode: StayDateDialogData['mode']): void {
     if (!tenant.id || !this.canMoveOutTenant(tenant)) return;
     this.dialog.open<StayDateDialogComponent, StayDateDialogData, boolean>(StayDateDialogComponent, {
       width: '420px', maxWidth: '100vw', autoFocus: false,
       data: { mode, tenantId: tenant.id, tenantName: tenant.fullName, date: mode === 'PLAN_CHECKOUT' ? tenant.expectedCheckOutDate : null }
+    }).afterClosed().subscribe(changed => {
+      if (changed) this.loadTenants();
+    });
+  }
+
+  /** Resident > Transfer: move to another vacant bed (stays/transfer). */
+  onTransfer(tenant: Tenant): void {
+    if (!tenant.id || !this.canMoveOutTenant(tenant)) return;
+    this.dialog.open<TransferDialogComponent, TransferDialogData, boolean>(TransferDialogComponent, {
+      width: '480px', maxWidth: '100vw', autoFocus: false,
+      data: { tenantId: tenant.id, tenantName: tenant.fullName, roomNumber: tenant.roomNumber, bedNumber: tenant.bedNumber, rentAmount: tenant.rentAmount }
     }).afterClosed().subscribe(changed => {
       if (changed) this.loadTenants();
     });

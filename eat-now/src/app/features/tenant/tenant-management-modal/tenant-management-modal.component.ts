@@ -24,6 +24,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 
 import { trackRow } from '../../../common-library/utils/track-by';
+import { dailyRent } from '../../../common-library/utils/rent';
 @Component({
   selector: 'app-tenant-management-modal',
   templateUrl: './tenant-management-modal.component.html',
@@ -71,6 +72,7 @@ export class TenantManagementModalComponent implements OnInit {
     address: '',
     stayType: '',
     veg: true,
+    gender: '',
     paymentMode: '',
     paymentDueDate: null,
     emergencyContactName: '',
@@ -253,6 +255,7 @@ export class TenantManagementModalComponent implements OnInit {
   loadRoomsAndBeds(): void {}
 
   onCheckInDateChange(): void {
+    if (this.tenant.stayType === 'DAILY') this.calculateRentAndDeposit(); // daily rent depends on the days of the check-in month
     this.calculateDueDate();
   }
 
@@ -285,7 +288,7 @@ export class TenantManagementModalComponent implements OnInit {
     if (this.tenant.stayType === 'MONTHLY') {
       this.tenant.rentAmount = this.selectedRoom.monthlyRent;
     } else if (this.tenant.stayType === 'DAILY') {
-      this.tenant.rentAmount = Math.round(this.selectedRoom.monthlyRent / 30);
+      this.tenant.rentAmount = dailyRent(this.selectedRoom.monthlyRent, this.tenant.checkInDate);
     }
   }
 
@@ -331,6 +334,7 @@ export class TenantManagementModalComponent implements OnInit {
         address: this.tenant.address,
         idProofType: this.tenant.idProofType,
         veg: this.tenant.veg,
+        ...(this.tenant.gender ? { gender: this.tenant.gender } : {}),
         stayType: this.tenant.stayType,
         roomTypeId: this.tenant.roomTypeId,
         roomId: this.tenant.roomId,

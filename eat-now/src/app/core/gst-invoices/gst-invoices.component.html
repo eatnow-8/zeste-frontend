@@ -1,0 +1,65 @@
+<div class="gst-page">
+  <header class="gst-head gst-no-print">
+    <div>
+      <h1 class="f-20-m mb-1">GST invoices</h1>
+      <p class="text-muted mb-0">Invoice a tenant's monthly rent with GST. Only the rent part of the bill is invoiced (not carried-over dues, late fees or electricity and water), and the tenant's bill does not change.</p>
+    </div>
+  </header>
+
+  <div class="gst-controls gst-no-print">
+    <label class="gst-control">
+      <span class="gst-label">Month</span>
+      <input type="month" class="form-control" [(ngModel)]="month" (change)="load()" />
+    </label>
+    <button type="button" class="btn btn-primary ms-auto" (click)="showForm = !showForm">Generate invoice</button>
+  </div>
+
+  <form *ngIf="showForm" class="gst-form gst-no-print" (ngSubmit)="generate()">
+    <label class="gst-control"><span class="gst-label">Tenant</span>
+      <select class="form-select" name="tenant" [(ngModel)]="tenantId" [disabled]="isSaving">
+        <option value="">Choose a tenant</option>
+        <option *ngFor="let t of tenants" [value]="t.id">{{ t.name }}</option>
+      </select></label>
+    <label class="gst-control"><span class="gst-label">GST rate (%) for {{ month }}</span>
+      <input type="number" min="0" max="28" step="0.5" class="form-control" name="rate" [(ngModel)]="rate" [disabled]="isSaving" /></label>
+    <button type="submit" class="btn btn-primary" [disabled]="!canGenerate">Generate</button>
+  </form>
+
+  <p *ngIf="isLoading" class="text-muted gst-no-print">Loading invoices…</p>
+  <p *ngIf="!isLoading && !rows.length" class="text-muted gst-no-print">No invoices for this month.</p>
+
+  <div class="gst-table-wrap gst-no-print" *ngIf="!isLoading && rows.length">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Invoice</th><th>Tenant</th><th class="gst-num">Rent (₹)</th><th class="gst-num">GST (₹)</th><th class="gst-num">Total (₹)</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let r of rows; trackBy: trackRow">
+          <td class="f-14-m">{{ r.invoiceNumber }}</td>
+          <td>{{ r.tenantName }}</td>
+          <td class="gst-num">{{ r.baseAmount }}</td>
+          <td class="gst-num">{{ r.gstAmount }} <small class="text-muted">({{ r.gstRatePercent }}%)</small></td>
+          <td class="gst-num">{{ r.totalAmount }}</td>
+          <td class="gst-num"><button type="button" class="btn btn-sm btn-link" (click)="invoice = r">View</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section *ngIf="invoice as inv" class="gst-print-area">
+    <div class="gst-actions gst-no-print">
+      <button type="button" class="btn btn-primary" (click)="print()">Print</button>
+      <button type="button" class="btn btn-cancel" (click)="invoice = null">Close</button>
+    </div>
+    <h2 class="gst-title">Tax invoice</h2>
+    <p class="mb-1"><strong>Invoice no:</strong> {{ inv.invoiceNumber }}</p>
+    <p class="mb-1"><strong>Date:</strong> {{ inv.issuedOn }}</p>
+    <p><strong>Billed to:</strong> {{ inv.tenantName }}</p>
+    <table class="table table-sm">
+      <thead><tr><th>Description</th><th class="gst-num">Amount (₹)</th></tr></thead>
+      <tbody>
+        <tr><td>Accommodation rent for {{ inv.month }}</td><td class="gst-num">{{ inv.baseAmount | number:'1.2-2' }}</td></tr>
+        <tr><td>GST &#64; {{ inv.gstRatePercent }}%</td><td class="gst-num">{{ inv.gstAmount | number:'1.2-2' }}</td></tr>
+        <tr><th>Total</th><th class="gst-num">{{ inv.totalAmount | number:'1.2-2' }}</th></tr>
+      </tbody>
+    </table>
+  </section>
+</div>

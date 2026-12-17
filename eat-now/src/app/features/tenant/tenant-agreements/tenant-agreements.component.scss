@@ -1,0 +1,7 @@
+.ta-page { padding: 24px; max-width: 900px; }
+.ta-card { background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.ta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ta-row > div { flex: 1 1 260px; }
+.ta-status { background: var(--slate-500, #64748b); }
+.ta-signed { background: #198754; }
+.ta-terms { white-space: pre-wrap; font: inherit; margin: 12px 0 0; }

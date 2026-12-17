@@ -1,0 +1,10 @@
+.page { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.control { display: flex; flex-direction: column; gap: 4px; min-width: 170px; }
+.field-label { font-size: 13px; color: var(--text-muted, var(--slate-500)); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.tile, .card-box { background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px; padding: 16px; }
+.tile { display: flex; flex-direction: column; gap: 4px; strong { font-size: 24px; } small, .label { font-size: 13px; color: var(--text-muted, var(--slate-500)); } }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.chart { position: relative; height: 240px; }
+.num { text-align: right; }

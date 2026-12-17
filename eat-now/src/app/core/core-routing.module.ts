@@ -31,6 +31,72 @@ const routes: Routes = [
     data: { roles: ['SUPER_ADMIN', 'ADMIN', 'FINANCE_MANAGER'], permissions: ['BILLING'], feature: 'UTILITY_BILLING', breadcrumb: 'Electricity & water' }
   },
   {
+    path: 'enquiries',
+    loadComponent: () => import('./enquiries/enquiries.component').then(m => m.EnquiriesComponent),
+    canActivate: [roleGuard, featureGuard],
+    data: { roles: ['SUPER_ADMIN', 'ADMIN'], permissions: ['RESIDENTS'], feature: 'ENQUIRIES', breadcrumb: 'Enquiries & waitlist' }
+  },
+  {
+    path: 'visitors',
+    loadComponent: () => import('./visitors/visitors.component').then(m => m.VisitorsComponent),
+    canActivate: [roleGuard, featureGuard],
+    data: { roles: ['SUPER_ADMIN', 'ADMIN'], permissions: ['RESIDENTS'], feature: 'VISITORS', breadcrumb: 'Visitors' }
+  },
+  {
+    path: 'housekeeping',
+    loadComponent: () => import('./housekeeping/housekeeping.component').then(m => m.HousekeepingComponent),
+    canActivate: [roleGuard, featureGuard],
+    data: { roles: ['SUPER_ADMIN', 'ADMIN'], permissions: ['COMPLAINTS'], feature: 'HOUSEKEEPING', breadcrumb: 'Housekeeping' }
+  },
+  {
+    path: 'feedback',
+    loadComponent: () => import('./feedback/feedback.component').then(m => m.FeedbackComponent),
+    canActivate: [roleGuard, featureGuard],
+    data: { roles: ['SUPER_ADMIN', 'ADMIN'], permissions: ['RESIDENTS'], feature: 'FEEDBACK', breadcrumb: 'Feedback & referrals' }
+  },
+  {
+    path: 'staff-attendance',
+    loadComponent: () => import('./staff-attendance/staff-attendance.component').then(m => m.StaffAttendanceComponent),
+    canActivate: [roleGuard, featureGuard],
+    data: { roles: ['SUPER_ADMIN', 'ADMIN'], permissions: ['STAFF'], feature: 'STAFF_ATTENDANCE', breadcrumb: 'Staff attendance' }
+  },
+  {
+    path: 'mess-attendance',
+    loadComponent: () => import('./mess-attendance/mess-attendance.component').then(m => m.MessAttendanceComponent),
+    canActivate: [roleGuard, featureGuard],
+    data: { roles: ['SUPER_ADMIN', 'ADMIN'], permissions: ['FOOD'], feature: 'MESS_ATTENDANCE', breadcrumb: 'Mess attendance' }
+  },
+  {
+    path: 'agreements',
+    loadComponent: () => import('./agreements/agreements.component').then(m => m.AgreementsComponent),
+    canActivate: [roleGuard, featureGuard],
+    data: { roles: ['SUPER_ADMIN', 'ADMIN', 'PROPERTY_MANAGER'], permissions: ['RESIDENTS'], feature: 'AGREEMENTS', breadcrumb: 'Rent agreements' }
+  },
+  {
+    path: 'gst-invoices',
+    loadComponent: () => import('./gst-invoices/gst-invoices.component').then(m => m.GstInvoicesComponent),
+    canActivate: [roleGuard, featureGuard],
+    data: { roles: ['SUPER_ADMIN', 'ADMIN', 'FINANCE_MANAGER'], permissions: ['BILLING'], feature: 'GST_INVOICES', breadcrumb: 'GST invoices' }
+  },
+  {
+    path: 'reminders',
+    loadComponent: () => import('./reminders/reminders.component').then(m => m.RemindersComponent),
+    canActivate: [roleGuard, featureGuard],
+    data: { roles: ['SUPER_ADMIN', 'ADMIN', 'FINANCE_MANAGER'], permissions: ['BILLING'], feature: 'REMINDERS', breadcrumb: 'Dues reminders' }
+  },
+  {
+    path: 'room-rules',
+    loadComponent: () => import('./room-rules/room-rules.component').then(m => m.RoomRulesComponent),
+    canActivate: [roleGuard, featureGuard],
+    data: { roles: ['SUPER_ADMIN', 'ADMIN'], permissions: ['PROPERTY'], feature: 'ROOM_RULES', breadcrumb: 'Room rules' }
+  },
+  {
+    path: 'insights',
+    loadComponent: () => import('./insights/insights.component').then(m => m.InsightsComponent),
+    canActivate: [roleGuard],
+    data: { roles: ['SUPER_ADMIN', 'ADMIN', 'FINANCE_MANAGER', 'PROPERTY_MANAGER'], permissions: ['REPORTS'], breadcrumb: 'Insights' }
+  },
+  {
     path: 'hostel-features',
     loadComponent: () => import('./hostel-features/hostel-features.component').then(m => m.HostelFeaturesComponent),
     canActivate: [roleGuard],

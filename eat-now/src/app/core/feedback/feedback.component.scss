@@ -1,0 +1,12 @@
+.page { padding: 24px; }
+.page-head { margin-bottom: 16px; max-width: 720px; }
+.controls { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.control { display: flex; flex-direction: column; gap: 4px; min-width: 170px; }
+.field-label { font-size: 13px; color: var(--text-muted, var(--slate-500)); }
+.form-card { background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 16px; }
+.wide { grid-column: 1 / -1; }
+.actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
+.table-wrap { background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px; overflow-x: auto; }
+th { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.num { text-align: right; }

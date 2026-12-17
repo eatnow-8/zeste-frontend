@@ -209,6 +209,20 @@
                     </div>
                 </div>
 
+                <!-- Gender (optional; used by room gender rules) -->
+                <div class="col-12 col-md-6">
+                    <mat-label>Gender</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>person</mat-icon>
+                        <mat-select [(ngModel)]="tenant.gender" name="gender" placeholder="Select gender">
+                            <mat-option value="">Not specified</mat-option>
+                            <mat-option value="MALE">Male</mat-option>
+                            <mat-option value="FEMALE">Female</mat-option>
+                            <mat-option value="OTHER">Other</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
                 <!-- Occupation -->
                 <div class="col-12 col-md-6">
                     <mat-label>Occupation</mat-label>

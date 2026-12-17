@@ -1,0 +1,67 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1 class="f-20-m mb-1">Enquiries &amp; waitlist</h1>
+      <p class="text-muted mb-0">Keep track of people asking about a bed, site visits and who is waiting for a room.</p>
+    </div>
+  </header>
+
+  <div class="controls">
+    <label class="control">
+      <span class="field-label">Status</span>
+      <select class="form-select" [(ngModel)]="filter" (change)="load()">
+        <option value="">All</option>
+        <option *ngFor="let s of statuses" [value]="s">{{ s.replace('_', ' ') | titlecase }}</option>
+      </select>
+    </label>
+    <button type="button" class="btn btn-primary ms-auto" (click)="add()" [disabled]="!!form">Add enquiry</button>
+  </div>
+
+  <form *ngIf="form" class="form-card" (ngSubmit)="save()">
+    <div class="grid">
+      <label class="control"><span class="field-label">Name *</span>
+        <input class="form-control" name="name" [(ngModel)]="form.name" maxlength="100" required /></label>
+      <label class="control"><span class="field-label">Phone *</span>
+        <input class="form-control" name="phone" [(ngModel)]="form.phone" maxlength="15" required /></label>
+      <label class="control"><span class="field-label">Interested in</span>
+        <input class="form-control" name="interestedIn" [(ngModel)]="form.interestedIn" placeholder="e.g. 2-sharing AC" /></label>
+      <label class="control"><span class="field-label">Source</span>
+        <input class="form-control" name="source" [(ngModel)]="form.source" placeholder="Walk-in, website, referral" /></label>
+      <label class="control"><span class="field-label">Status</span>
+        <select class="form-select" name="status" [(ngModel)]="form.status">
+          <option *ngFor="let s of statuses" [value]="s">{{ s.replace('_', ' ') | titlecase }}</option>
+        </select></label>
+      <label class="control"><span class="field-label">Visit date</span>
+        <input type="date" class="form-control" name="visitDate" [(ngModel)]="form.visitDate" /></label>
+      <label class="control wide"><span class="field-label">Notes</span>
+        <textarea class="form-control" name="notes" rows="2" [(ngModel)]="form.notes"></textarea></label>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-cancel" (click)="cancel()" [disabled]="isSaving">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="!canSave">Save</button>
+    </div>
+  </form>
+
+  <p *ngIf="isLoading" class="text-muted">Loading…</p>
+  <p *ngIf="!isLoading && !rows.length" class="text-muted">No enquiries yet.</p>
+
+  <div class="table-wrap" *ngIf="!isLoading && rows.length">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th>Name</th><th>Phone</th><th>Interested in</th><th>Source</th><th>Status</th><th>Visit</th><th>Notes</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of rows; trackBy: trackRow">
+          <td class="f-14-m">{{ row.name }}</td>
+          <td>{{ row.phone }}</td>
+          <td>{{ row.interestedIn || '–' }}</td>
+          <td>{{ row.source || '–' }}</td>
+          <td>{{ row.status.replace('_', ' ') | titlecase }}</td>
+          <td>{{ row.visitDate || '–' }}</td>
+          <td class="notes">{{ row.notes || '–' }}</td>
+          <td><button type="button" class="btn btn-sm btn-outline-secondary" (click)="edit(row)" [disabled]="!!form">Edit</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

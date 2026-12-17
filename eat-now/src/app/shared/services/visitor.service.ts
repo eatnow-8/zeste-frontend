@@ -1,0 +1,45 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiService } from '../../common-library/services/api.service';
+import { ApiResponse } from '../../common-library/models/api-response.model';
+import { APIPath } from '../../common-library/api-enum';
+
+export type VisitorStatus = 'IN' | 'OUT' | 'EXPECTED' | 'CANCELLED';
+
+/** A gate entry (zestecore VisitorLogServiceImpl). Times are local "yyyy-MM-ddTHH:mm". */
+export interface Visitor {
+  id?: string;
+  visitorName: string;
+  phone?: string | null;
+  purpose?: string | null;
+  tenantId?: string | null;
+  tenantName?: string | null;
+  inTime?: string | null;
+  outTime?: string | null;
+  status?: VisitorStatus;
+  idNote?: string | null;
+}
+
+@Injectable({ providedIn: 'root' })
+export class VisitorService {
+  private readonly api = inject(ApiService);
+
+  list(status?: VisitorStatus | '', date?: string): Observable<ApiResponse<Visitor[]>> {
+    return this.api.doPost<ApiResponse<Visitor[]>>(APIPath.ZESTE_VISITORS_LIST,
+      { requestObject: { status: status || undefined, date: date || undefined } });
+  }
+
+  /** Resident: own pre-approved/past guests. */
+  myList(): Observable<ApiResponse<Visitor[]>> {
+    return this.api.doPost<ApiResponse<Visitor[]>>(APIPath.ZESTE_VISITORS_MY_LIST, { requestObject: {} });
+  }
+
+  /** Resident: pre-approve a guest (inTime = expected time) or cancel one ({id, status: 'CANCELLED'}). */
+  mySave(visitor: Partial<Visitor>): Observable<ApiResponse<Visitor>> {
+    return this.api.doPost<ApiResponse<Visitor>>(APIPath.ZESTE_VISITORS_MY_SAVE, { requestObject: visitor });
+  }
+
+  save(visitor: Visitor): Observable<ApiResponse<Visitor>> {
+    return this.api.doPost<ApiResponse<Visitor>>(APIPath.ZESTE_VISITORS_SAVE, { requestObject: visitor });
+  }
+}

@@ -1,0 +1,53 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1 class="f-20-m mb-1">Mess attendance</h1>
+      <p class="text-muted mb-0">Pick a day and a meal, then mark who ate, skipped or opted out.</p>
+    </div>
+  </header>
+
+  <div class="controls">
+    <label class="control">
+      <span class="field-label">Date</span>
+      <input type="date" class="form-control" [(ngModel)]="date" (change)="load()" [disabled]="isSaving" />
+    </label>
+    <label class="control">
+      <span class="field-label">Meal</span>
+      <select class="form-select" [(ngModel)]="meal" (change)="load()" [disabled]="isSaving">
+        <option *ngFor="let m of meals" [ngValue]="m.value">{{ m.label }}</option>
+      </select>
+    </label>
+    <button type="button" class="btn btn-primary ms-auto" (click)="save()" [disabled]="!canSave">
+      Save {{ dirtyRows.length || '' }} mark{{ dirtyRows.length === 1 ? '' : 's' }}
+    </button>
+  </div>
+
+  <div class="counts" *ngIf="!isLoading && rows.length">
+    <span>Ate: <strong>{{ counts['ATE'] || 0 }}</strong></span>
+    <span>Skipped: <strong>{{ counts['SKIPPED'] || 0 }}</strong></span>
+    <span>Opted out: <strong>{{ counts['OPTED_OUT'] || 0 }}</strong></span>
+    <span class="text-muted">Not marked: <strong>{{ counts['UNMARKED'] || 0 }}</strong></span>
+  </div>
+
+  <p *ngIf="isLoading" class="text-muted">Loading residents…</p>
+  <p *ngIf="!isLoading && !rows.length" class="text-muted">No active residents.</p>
+
+  <div class="table-wrap" *ngIf="!isLoading && rows.length">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Resident</th><th>Room</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let row of rows; trackBy: trackRow">
+          <td class="f-14-m">{{ row.name }}</td>
+          <td>{{ row.roomNumber || '–' }}</td>
+          <td>
+            <select class="form-select form-select-sm status-select" [(ngModel)]="row.status" (change)="row.dirty = true"
+              [disabled]="isSaving" [attr.aria-label]="'Status for ' + row.name">
+              <option [ngValue]="null" disabled>Not marked</option>
+              <option *ngFor="let s of statuses" [ngValue]="s.value">{{ s.label }}</option>
+            </select>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

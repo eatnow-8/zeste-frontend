@@ -1,0 +1,25 @@
+.agr-page { padding: 24px; }
+.agr-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; max-width: 900px; }
+.agr-controls { display: flex; gap: 16px; margin-bottom: 16px; }
+.agr-control { display: flex; flex-direction: column; gap: 4px; min-width: 170px; }
+.agr-label { font-size: 13px; color: var(--text-muted, var(--slate-500)); }
+.agr-form, .agr-print-area, .agr-table-wrap { background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px; }
+.agr-form { padding: 16px; margin-bottom: 16px; }
+.agr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.agr-actions { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.agr-table-wrap { overflow-x: auto; }
+.agr-table-wrap th { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.agr-num { text-align: right; }
+.agr-print-area { padding: 32px; margin-top: 16px; max-width: 800px; }
+.agr-title { text-align: center; margin-bottom: 24px; }
+.agr-facts th { width: 200px; font-weight: 500; }
+.agr-terms { white-space: pre-wrap; }
+.agr-sign { display: flex; justify-content: space-between; margin-top: 64px; }
+.agr-sign > div { border-top: 1px solid #000; padding-top: 4px; min-width: 220px; }
+
+@media print {
+  body * { visibility: hidden; }
+  .agr-print-area, .agr-print-area * { visibility: visible; }
+  .agr-print-area { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
+  .agr-no-print { display: none !important; }
+}

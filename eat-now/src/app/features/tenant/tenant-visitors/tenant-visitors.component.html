@@ -1,0 +1,32 @@
+<div class="mobile-screen self-page">
+  <header class="app-bar">
+    <button class="icon-btn" (click)="onBack()" aria-label="Back"><i class="bi bi-chevron-left"></i></button>
+    <h1 class="app-title">My Visitors</h1>
+  </header>
+
+  <div class="screen-content">
+    <form class="card-block" (ngSubmit)="save()">
+      <label class="field"><span class="field-label">Guest name *</span>
+        <input class="form-control" name="visitorName" [(ngModel)]="form.visitorName" maxlength="100" required /></label>
+      <label class="field"><span class="field-label">Guest phone</span>
+        <input class="form-control" name="phone" [(ngModel)]="form.phone" maxlength="15" /></label>
+      <label class="field"><span class="field-label">Expected date and time *</span>
+        <input type="datetime-local" class="form-control" name="inTime" [(ngModel)]="form.inTime" [min]="minTime" required /></label>
+      <label class="field"><span class="field-label">Purpose</span>
+        <input class="form-control" name="purpose" [(ngModel)]="form.purpose" /></label>
+      <button type="submit" class="primary-btn" [disabled]="!canSave">Pre-approve guest</button>
+    </form>
+
+    <p *ngIf="isLoading" class="muted">Loading…</p>
+    <p *ngIf="!isLoading && !rows.length" class="muted">No visitors yet.</p>
+
+    <div class="card-block" *ngFor="let row of rows; trackBy: trackRow">
+      <div class="row-line">
+        <strong>{{ row.visitorName }}</strong>
+        <span class="badge-status">{{ row.status }}</span>
+      </div>
+      <div class="muted">{{ row.inTime | date: 'dd MMM, HH:mm' }} <span *ngIf="row.purpose">· {{ row.purpose }}</span></div>
+      <button type="button" class="link-btn mt-2" *ngIf="row.status === 'EXPECTED'" (click)="cancel(row)">Cancel visit</button>
+    </div>
+  </div>
+</div>
