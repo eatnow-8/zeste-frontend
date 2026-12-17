@@ -1,0 +1,72 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1 class="f-20-m mb-1">Electricity &amp; water</h1>
+      <p class="text-muted mb-0">Enter each room's meter reading. The bill is split equally among the room's residents and added to their rent bill for the month.</p>
+    </div>
+  </header>
+
+  <div class="controls">
+    <label class="control">
+      <span class="field-label">Bill month</span>
+      <input type="month" class="form-control" [(ngModel)]="month" (change)="load()" [disabled]="isSaving" />
+    </label>
+    <label class="control">
+      <span class="field-label">Meter</span>
+      <select class="form-select" [(ngModel)]="type" (change)="load()" [disabled]="isSaving">
+        <option value="ELECTRICITY">Electricity</option>
+        <option value="WATER">Water</option>
+      </select>
+    </label>
+    <button type="button" class="btn btn-primary ms-auto" (click)="save()" [disabled]="!canSave">
+      Save {{ dirtyRows.length || '' }} reading{{ dirtyRows.length === 1 ? '' : 's' }}
+    </button>
+  </div>
+
+  <p *ngIf="isLoading" class="text-muted">Loading rooms…</p>
+  <p *ngIf="!isLoading && !rows.length" class="text-muted">No rooms yet. Add rooms first, then enter their readings here.</p>
+
+  <div class="table-wrap" *ngIf="!isLoading && rows.length">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Room</th>
+          <th class="num">Residents</th>
+          <th class="num">Previous</th>
+          <th class="num">Current</th>
+          <th class="num">Rate / unit (₹)</th>
+          <th class="num">Units</th>
+          <th class="num">Amount (₹)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of rows; trackBy: trackRow">
+          <td class="f-14-m">{{ row.roomNumber }}<small class="d-block text-muted" *ngIf="row.floorName">{{ row.floorName }}</small></td>
+          <td class="num">{{ row.residents }}</td>
+          <td class="num">
+            <input type="number" min="0" class="form-control form-control-sm num-input" [(ngModel)]="row.previousReading"
+              [disabled]="row.firstPrevious !== null || isSaving" (input)="edit(row)" [attr.aria-label]="'Previous reading, room ' + row.roomNumber" />
+          </td>
+          <td class="num">
+            <input type="number" min="0" class="form-control form-control-sm num-input" [(ngModel)]="row.currentReading"
+              [disabled]="isSaving" (input)="edit(row)" [attr.aria-label]="'Current reading, room ' + row.roomNumber" />
+          </td>
+          <td class="num">
+            <input type="number" min="0" step="0.01" class="form-control form-control-sm num-input" [(ngModel)]="row.ratePerUnit"
+              [disabled]="isSaving" (input)="edit(row)" [attr.aria-label]="'Rate per unit, room ' + row.roomNumber" />
+          </td>
+          <td class="num">{{ row.unitsUsed ?? '–' }}</td>
+          <td class="num">{{ row.amount ?? '–' }}</td>
+          <td class="status">
+            <span *ngIf="rowError(row) as err" class="text-danger">{{ err }}</span>
+            <span *ngIf="!rowError(row) && row.dirty" class="text-muted">Not saved</span>
+            <span *ngIf="!row.dirty && row.saved" class="text-success">Billed<span *ngIf="row.skipped" class="text-muted"> · {{ row.skipped }} not charged</span></span>
+            <span *ngIf="!row.dirty && !row.saved" class="text-muted">No reading</span>
+            <span *ngIf="row.residents === 0 && row.dirty" class="text-muted d-block">Empty room: nobody to charge</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

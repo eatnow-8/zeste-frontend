@@ -17,6 +17,7 @@ import { Router, NavigationEnd, Event as RouterEvent } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { LoginService } from '../../auth/login.service';
+import { FeatureService } from '../services/feature.service';
 import { PreferenceService } from '../../common-library/services/preference.service';
 import { ClientOnboardingService } from '../../core/outlet-onboarding/services/client-onboarding.service';
 
@@ -37,6 +38,8 @@ interface MenuItem {
   /** Never shown to these roles (e.g. owner-only billing pages hidden from platform staff). */
   hideForRoles?: string[];
   requiresBranches?: boolean;
+  /** Optional module key: shown only when the hostel has switched that module on. */
+  feature?: string;
   iconFlipX?: boolean;
   children?: MenuChildItem[];
 }
@@ -102,6 +105,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.PLATFORM_SUBSCRIPTIONS', route: '/core/finance/platform-subscriptions', icon: 'building-check', roles: ['CEO'], permissions: ['SUBSCRIPTION:MANAGE'] },
         // Same permission lists as the routes in finance-routing.module.ts (v2 guide: menu must match the guard).
         { title: 'NAV.BILLING_HISTORY', route: '/core/finance/subscription-billing-history', icon: 'receipt', roles: ['SUPER_ADMIN'], permissions: ['SUBSCRIPTION:VIEW', 'SUBSCRIPTION:PAY'], hideForRoles: ['CEO', 'ADMIN'] },
+        { title: 'NAV.UTILITY_BILLING', route: '/core/utility-billing', icon: 'lightning-charge', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'], permissions: ['BILLING'], feature: 'UTILITY_BILLING' },
         { title: 'NAV.FEE_LEDGER', route: '/core/finance/fee-ledger', icon: 'file-earmark-text', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'], permissions: ['BILLING'] }
       ]
     },
@@ -183,6 +187,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'CONFIGURATION',
       items: [
         { title: 'NAV.HOSTEL_DETAILS', route: '/core/hostel-details', icon: 'building-gear', roles: ['SUPER_ADMIN'] },
+        { title: 'NAV.HOSTEL_FEATURES', route: '/core/hostel-features', icon: 'toggles', roles: ['SUPER_ADMIN'] },
         { title: 'NAV.PRODUCT_CONFIG', route: '/features/config/product-config', icon: 'gear', roles: ['SUPER_ADMIN'], permissions: ['PROPERTY', 'COMPLAINTS'] },
         { title: 'NAV.PAYMENT_CONFIG', route: '/features/config/payment-config', icon: 'credit-card', roles: ['SUPER_ADMIN', 'CEO'], permissions: ['SETTINGS'] },
         { title: 'NAV.WHATSAPP_CONFIG', route: '/features/config/whatsapp-config', icon: 'whatsapp', roles: ['SUPER_ADMIN', 'CEO'], permissions: ['SETTINGS'] },
@@ -216,7 +221,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
     private onboardingService: ClientOnboardingService,
     private cdr: ChangeDetectorRef,
     private translate: TranslateService,
-    private favoritesService: FavoritesService
+    private favoritesService: FavoritesService,
+    private featureService: FeatureService
   ) { }
 
   ngOnInit(): void {
@@ -229,9 +235,15 @@ export class SidenavComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(favorites => this.onFavoritesChanged(favorites));
 
+    // Menu items of optional modules appear or vanish as the hostel's switches load or change.
+    this.featureService.enabled$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => { this.calculateVisibleMenu(); this.cdr.markForCheck(); });
+
     this.loginService.authState$
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
+        if (this.loginService.isUserLoggedIn()) this.featureService.load().subscribe({ error: () => undefined });
         this.fetchBranchPermissionAndCalculateMenu();
         this.cdr.markForCheck();
       });
@@ -279,7 +291,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
           }));
         const hasBranchAccess = !item.requiresBranches || hasBranches;
         const hidden = (item.hideForRoles || []).some(role => userRoles.includes(role));
-        return hasRoleAccess && hasBranchAccess && !hidden;
+        const featureOn = !item.feature || this.featureService.isEnabled(item.feature);
+        return hasRoleAccess && hasBranchAccess && !hidden && featureOn;
       });
 
       return {

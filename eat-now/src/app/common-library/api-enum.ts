@@ -285,6 +285,10 @@ export enum APIPath {
 
     // REPORTS
     ZESTE_REPORTS_GENERATE = "/zestecore/reports/generate",
+    ZESTE_FEATURES_GET = "/zestecore/settings/features/get",
+    ZESTE_FEATURES_SAVE = "/zestecore/settings/features/save",
+    ZESTE_UTILITIES_LIST = "/zestecore/utilities/list",
+    ZESTE_UTILITIES_SAVE = "/zestecore/utilities/save",
     ZESTE_LATE_FEE_GET = "/zestecore/billing/late-fee/get",
     ZESTE_LATE_FEE_SAVE = "/zestecore/billing/late-fee/save",
     ZESTE_REPORTS_GET_ALL = "/zestecore/reports/all",

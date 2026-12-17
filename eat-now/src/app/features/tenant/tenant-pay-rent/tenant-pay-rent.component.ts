@@ -59,7 +59,8 @@ export class TenantPayRentComponent implements OnInit {
   get currentRent(): number {
     if (!this.currentLedger) return 0;
     return Math.max(0, (Number(this.currentLedger.totalAmount) || 0) - (Number(this.currentLedger.oldDueAmount) || 0)
-      - (Number(this.currentLedger.lateFeeAmount) || 0));
+      - (Number(this.currentLedger.lateFeeAmount) || 0)
+      - (Number(this.currentLedger.utilityAmount) || 0));
   }
 
   loadCurrentLedger(): void {

@@ -14,6 +14,7 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { UserProfileComponent } from './user-profile/user-profile.component';
 import { ErrorPagesComponent } from './error-pages/error-pages.component';
 import { roleGuard } from '../auth/role.guard';
+import { featureGuard } from '../auth/feature.guard';
 
 const routes: Routes = [
   { path: 'dashboard', component: DashboardComponent, data: { breadcrumb: 'Dashboard', icon: 'dashboard' } },
@@ -22,6 +23,18 @@ const routes: Routes = [
     path: 'hostel-details',
     loadComponent: () => import('./hostel-details/hostel-details.component').then(m => m.HostelDetailsComponent),
     data: { breadcrumb: 'Hostel Details' }
+  },
+  {
+    path: 'utility-billing',
+    loadComponent: () => import('./utility-billing/utility-billing.component').then(m => m.UtilityBillingComponent),
+    canActivate: [roleGuard, featureGuard],
+    data: { roles: ['SUPER_ADMIN', 'ADMIN', 'FINANCE_MANAGER'], permissions: ['BILLING'], feature: 'UTILITY_BILLING', breadcrumb: 'Electricity & water' }
+  },
+  {
+    path: 'hostel-features',
+    loadComponent: () => import('./hostel-features/hostel-features.component').then(m => m.HostelFeaturesComponent),
+    canActivate: [roleGuard],
+    data: { roles: ['SUPER_ADMIN'], breadcrumb: 'Hostel features' }
   },
   {
     path: 'rooms',

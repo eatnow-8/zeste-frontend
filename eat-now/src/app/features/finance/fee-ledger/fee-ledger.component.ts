@@ -379,9 +379,15 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
             }
 
             const lateFee = Number(record.lateFeeAmount) || 0;
-            const rent = Math.max(0, (Number(record.totalAmount) || 0) - oldDue - lateFee);
+            const utility = Number(record.utilityAmount) || 0;
+            const rent = Math.max(0, (Number(record.totalAmount) || 0) - oldDue - lateFee - utility);
             runningBalance += rent;
             entries.push({ date: record.dueDate, description: `Rent — ${month} ${year}`, debit: rent, credit: null, balance: runningBalance });
+
+            if (utility > 0) {
+                runningBalance += utility;
+                entries.push({ date: record.dueDate, description: `Electricity & water — ${month} ${year}`, debit: utility, credit: null, balance: runningBalance });
+            }
 
             if (lateFee > 0) {
                 runningBalance += lateFee;

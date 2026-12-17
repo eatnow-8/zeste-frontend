@@ -1,0 +1,23 @@
+<div class="page">
+  <header class="page-head">
+    <h1 class="f-20-m mb-1">Hostel features</h1>
+    <p class="text-muted mb-0">Switch on only what your hostel uses. Residents and staff see a feature only when it is on.</p>
+  </header>
+
+  <p *ngIf="isLoading" class="text-muted">Loading…</p>
+
+  <p *ngIf="!isLoading && !rows.length" class="text-muted">
+    Could not load the feature list from the server. It needs the latest backend (zestecore) to be deployed.
+  </p>
+
+  <ul class="feature-list" *ngIf="!isLoading && rows.length">
+    <li *ngFor="let row of rows; trackBy: trackRow" class="feature-row">
+      <div class="feature-text">
+        <span class="f-14-m">{{ row.name }}</span>
+        <small class="text-muted">{{ row.help }}</small>
+      </div>
+      <mat-slide-toggle [checked]="row.on" [disabled]="isSaving" [attr.aria-label]="row.name"
+        (change)="toggle(row, $event.checked)"></mat-slide-toggle>
+    </li>
+  </ul>
+</div>

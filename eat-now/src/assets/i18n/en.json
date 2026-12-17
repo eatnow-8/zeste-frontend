@@ -77,6 +77,8 @@
         "BRANCHES": "Branches",
         "SETTINGS": "Settings",
         "HOSTEL_DETAILS": "Hostel Details",
+        "HOSTEL_FEATURES": "Hostel features",
+        "UTILITY_BILLING": "Electricity & water",
         "VENDOR_DASHBOARD": "Dashboard",
         "VENDOR_MY_ORDERS": "My Orders",
         "VENDOR_PARTIAL_ORDERS": "Partial Orders",
