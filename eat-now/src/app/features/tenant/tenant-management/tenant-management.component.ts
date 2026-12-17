@@ -34,6 +34,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { LoginService } from '../../../auth/login.service';
 import { SecurityDepositDialogComponent, SecurityDepositDialogData } from '../security-deposit-dialog/security-deposit-dialog.component';
 import { MoveOutDialogComponent, MoveOutDialogData } from '../move-out-dialog/move-out-dialog.component';
+import { StayDateDialogComponent, StayDateDialogData } from '../stay-date-dialog/stay-date-dialog.component';
 
 @Component({
   selector: 'app-tenant-management',
@@ -80,6 +81,7 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
     { key: 'roomNumber', header: 'Room No', type: 'text', cssClass: 'f-14-r' },
     { key: 'checkInDate', header: 'Check-in', type: 'date', dateFormat: 'MMM d, y', cssClass: 'f-14-r' },
     { key: 'rentAmount', header: 'Rent', type: 'currency-inr', cssClass: 'f-14-r' },
+    { key: 'kyc', header: 'ID proof', type: 'text', cssClass: 'f-14-r', showInMobile: false },
     { key: 'status', header: 'Enable/Disable', type: 'toggle' },
     { key: 'actions', header: 'Actions', type: 'actions' },
     { key: 'moveOut', header: 'Deposit / exit', type: 'template', cssClass: 'text-center', headerClass: 'text-center', showInMobile: false }
@@ -191,7 +193,8 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
         if (res.success && res.data?.records) {
           this.allTenants = res.data.records.map((t: any) => ({
             ...t,
-            status: t.active ? 'Active' : 'Inactive'
+            status: t.active ? 'Active' : 'Inactive',
+            kyc: t.idProofPath ? 'On file' : 'Pending'
           }));
           this.totalCount = res.data.totalCount;
           this.filteredTenants = this.allTenants;
@@ -421,7 +424,7 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
   // Tenant Actions
   onAddNewTenant(): void {
     const dialogRef = this.dialog.open(TenantManagementModalComponent, {
-      width: '720px',
+      width: '800px',
       maxWidth: '100vw',
       height: '100vh',
       position: { right: '0', top: '0' },
@@ -456,7 +459,7 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
 
   onEditTenant(tenant: Tenant): void {
     const dialogRef = this.dialog.open(TenantManagementModalComponent, {
-      width: '720px',
+      width: '800px',
       maxWidth: '100vw',
       height: '100vh',
       position: { right: '0', top: '0' },
@@ -523,6 +526,17 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
       disableClose: true,
       autoFocus: false,
       data: { tenant }
+    }).afterClosed().subscribe(changed => {
+      if (changed) this.loadTenants();
+    });
+  }
+
+  /** Resident > Record check-in / Planned check-out date (stays/checkin/mark, stays/checkout/request). */
+  onStayDate(tenant: Tenant, mode: StayDateDialogData['mode']): void {
+    if (!tenant.id || !this.canMoveOutTenant(tenant)) return;
+    this.dialog.open<StayDateDialogComponent, StayDateDialogData, boolean>(StayDateDialogComponent, {
+      width: '420px', maxWidth: '100vw', autoFocus: false,
+      data: { mode, tenantId: tenant.id, tenantName: tenant.fullName, date: mode === 'PLAN_CHECKOUT' ? tenant.expectedCheckOutDate : null }
     }).afterClosed().subscribe(changed => {
       if (changed) this.loadTenants();
     });

@@ -84,6 +84,17 @@ export enum APIPath {
     TENANT_SEARCH = "/zestecore/tenants/search",
     TENANT_PROFILE = "/zestecore/tenants/profile",
 
+    // STAYS: planned / actual check-out, manual check-in, bed availability, reservations
+    STAY_CHECKOUT_REQUEST = "/zestecore/stays/checkout/request",
+    STAY_CHECKOUT_CANCEL = "/zestecore/stays/checkout/cancel",
+    STAY_CHECKOUT_COMPLETE = "/zestecore/stays/checkout/complete",
+    STAY_CHECKOUT_LIST = "/zestecore/stays/checkout/list",
+    STAY_CHECKIN_MARK = "/zestecore/stays/checkin/mark",
+    STAY_BEDS = "/zestecore/stays/beds",
+    RESERVATION_CREATE = "/zestecore/reservations/create",
+    RESERVATION_LIST = "/zestecore/reservations/list",
+    RESERVATION_CLOSE = "/zestecore/reservations/close",
+
     // COMMUNICATION TEMPLATES
     SAVE_COMMUNICATION = "/communication/templates/save",
     GETALL_COMMUNICATION = "/communication/templates/all",
@@ -274,6 +285,8 @@ export enum APIPath {
 
     // REPORTS
     ZESTE_REPORTS_GENERATE = "/zestecore/reports/generate",
+    ZESTE_LATE_FEE_GET = "/zestecore/billing/late-fee/get",
+    ZESTE_LATE_FEE_SAVE = "/zestecore/billing/late-fee/save",
     ZESTE_REPORTS_GET_ALL = "/zestecore/reports/all",
     ZESTE_REPORTS_CHART = "/zestecore/reports/chart",
     ZESTE_REPORTS_CATALOG = "/zestecore/reports/catalog",

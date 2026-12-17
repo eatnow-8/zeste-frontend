@@ -16,6 +16,8 @@ export interface TenantFeeLedger {
     paidAmount: number;
     dueAmount: number;
     oldDueAmount?: number | null;
+    /** Late fee charged so far. Already included in totalAmount and dueAmount, so rent = total - oldDue - lateFee. */
+    lateFeeAmount?: number | null;
     dueDate: string | Date;
     status: LedgerStatus;
     /** null / RENT = monthly rent ledger; DEPOSIT = security deposit. */

@@ -31,6 +31,12 @@ const routes: Routes = [
         data: { roles: ['CEO'], permissions: ['RESIDENTS'], breadcrumb: 'Management' }
     },
     {
+        path: 'stays',
+        loadComponent: () => import('./stays/stays.component').then(m => m.StaysComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['CEO'], permissions: ['RESIDENTS'], breadcrumb: 'Check-outs & reservations' }
+    },
+    {
         path: 'announcements',
         component: TenantAnnouncementsComponent,
         canActivate: [roleGuard],

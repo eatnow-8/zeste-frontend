@@ -10,7 +10,7 @@ import { MealTypeService } from '../../../core/menu/services/meal-type.service';
 import { MenuItemService } from '../../../core/menu/services/menu-item.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { LoginService } from '../../../auth/login.service';
-import { BranchService } from '../../../common-library/services/branch.service';
+import { TenantService } from '../../../shared/services/tenant.service';
 
 import { trackRow } from '../../../common-library/utils/track-by';
 interface TodayMeal {
@@ -42,7 +42,7 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   userName = 'there';
-  hostelLabel = 'Sunrise Boys Hostel · Bengaluru';
+  hostelLabel = '';
   roomNumber: string | null = null;
 
   ledger: TenantFeeLedger | null = null;
@@ -67,7 +67,7 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
     private menuItemService: MenuItemService,
     private notificationService: NotificationService,
     private loginService: LoginService,
-    private branchService: BranchService,
+    private tenantService: TenantService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
@@ -100,29 +100,20 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
       this.userName = fullName.split(' ')[0] || fullName;
     }
 
-    const cachedHostelName = sessionStorage.getItem('active_branch_name');
-    if (cachedHostelName) {
-      this.hostelLabel = cachedHostelName;
-    }
-
-    if (session?.clientId) {
-      this.branchService.getAllBranches(session.clientId, 0, 100)
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: (res: any) => {
-            if (res.success && res.data?.branches?.length > 0) {
-              const branches = res.data.branches;
-              const currentBranch = branches.find((b: any) => b.childId === session.childId) || branches[0];
-              if (currentBranch) {
-                this.hostelLabel = currentBranch.hostelName || currentBranch.branchName || this.hostelLabel;
-                sessionStorage.setItem('active_branch_name', this.hostelLabel);
-                this.cdr.markForCheck();
-              }
-            }
-          },
-          error: () => {}
-        });
-    }
+    // Hostel name and city come with the resident's own profile (residents cannot list branches).
+    this.tenantService.getMyProfile().pipe(takeUntil(this.destroy$)).subscribe({
+      next: profile => {
+        const label = [profile?.hostelName, profile?.hostelCity].filter(Boolean).join(' - ');
+        if (label) {
+          this.hostelLabel = label;
+        }
+        if (!this.roomNumber && profile?.roomDetails?.roomNumber) {
+          this.roomNumber = profile.roomDetails.roomNumber;
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {}
+    });
   }
 
   private formatUserName(email: string): string {

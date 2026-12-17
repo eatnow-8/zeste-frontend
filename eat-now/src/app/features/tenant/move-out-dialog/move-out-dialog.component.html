@@ -142,7 +142,7 @@
             <label class="field-label required">Check-out date</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
               <mat-icon matPrefix>calendar_today</mat-icon>
-              <input matInput [matDatepicker]="picker" formControlName="checkoutDate" [min]="minCheckoutDate"
+              <input matInput [matDatepicker]="picker" formControlName="checkoutDate" [min]="minCheckoutDate" [max]="maxCheckoutDate"
                 [readonly]="isWorking" />
               <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
               <mat-datepicker #picker></mat-datepicker>
@@ -151,6 +151,23 @@
                 Cannot be before the check-in date
               </mat-error>
             </mat-form-field>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="field-label">Reason for leaving</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>logout</mat-icon>
+              <input matInput formControlName="reason" maxlength="500" placeholder="e.g. Job change, course completed"
+                [readonly]="isWorking" />
+            </mat-form-field>
+          </div>
+          <div class="col-12">
+            <label class="d-flex align-items-center gap-2 f-14-r">
+              <input type="checkbox" formControlName="noticeServed" [attr.disabled]="isWorking ? '' : null" />
+              Notice period was served
+            </label>
+            <div class="info-note f-12-r mt-2" *ngIf="tenant.expectedCheckOutDate">
+              Planned check-out: {{ tenant.expectedCheckOutDate | date: 'dd MMM yyyy' }}
+            </div>
           </div>
           <div class="col-12">
             <label class="field-label">Note</label>
@@ -181,13 +198,9 @@
           <i class="bi" [ngClass]="stage !== 'SETTLE' || alreadySettled ? 'bi-check-circle' : 'bi-circle'"></i>
           Settle deposit
         </li>
-        <li [class.done]="stage === 'BED' || stage === 'DONE'">
-          <i class="bi" [ngClass]="stage === 'BED' || stage === 'DONE' ? 'bi-check-circle' : 'bi-circle'"></i>
-          Check the resident out
-        </li>
         <li [class.done]="stage === 'DONE'">
           <i class="bi" [ngClass]="stage === 'DONE' ? 'bi-check-circle' : 'bi-circle'"></i>
-          Free the bed
+          Check the resident out and free the bed
         </li>
       </ol>
     </ng-container>

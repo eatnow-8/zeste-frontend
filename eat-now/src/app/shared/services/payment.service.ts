@@ -10,6 +10,16 @@ import { ApiResponse } from '../../common-library/models/api-response.model';
 
 declare var Razorpay: any;
 
+/** Mirrors zestecore model LateFeeConfig: a flat amount per day after the grace days, optionally capped. */
+export interface LateFeeRule {
+    enabled: boolean;
+    /** Rupees per day. */
+    perDay: number;
+    graceDays: number;
+    /** Rupees; 0 = no cap. */
+    maxAmount: number;
+}
+
 @Injectable({
     providedIn: 'root'
 })
@@ -192,6 +202,15 @@ export class PaymentService {
 
     getPaymentStatus(id: string): Observable<SinglePaymentResponse> {
         return this.getPaymentInquiry(id);
+    }
+
+    /** The late-fee rule in force for the caller's hostel (switched off when none was ever saved). */
+    getLateFeeRule(): Observable<ApiResponse<LateFeeRule>> {
+        return this.apiService.doPost<ApiResponse<LateFeeRule>>(APIPath.ZESTE_LATE_FEE_GET, { requestObject: {} });
+    }
+
+    saveLateFeeRule(rule: LateFeeRule): Observable<ApiResponse<LateFeeRule>> {
+        return this.apiService.doPost<ApiResponse<LateFeeRule>>(APIPath.ZESTE_LATE_FEE_SAVE, { requestObject: rule });
     }
 
     verifyRazorpayKeys(keyId: string, keySecret: string): Observable<ApiResponse<any>> {

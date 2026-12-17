@@ -15,6 +15,11 @@
                 </div>
             </div>
             <div class="heading-actions d-flex gap-2">
+                <button *ngIf="canSetLateFee" type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
+                    (click)="openLateFeeRule()">
+                    <i class="bi bi-clock-history"></i>
+                    <span class="f-14-m">Late fee rule</span>
+                </button>
                 <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
                     (click)="loadLedgers()" [disabled]="isLoading">
                     <i class="bi bi-arrow-clockwise"></i>

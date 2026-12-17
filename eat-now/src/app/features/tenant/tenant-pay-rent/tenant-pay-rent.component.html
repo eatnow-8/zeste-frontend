@@ -33,6 +33,10 @@
                     <span>Previous Due (carried forward)</span>
                     <span>{{ currentLedger.oldDueAmount | inr }}</span>
                 </div>
+                <div class="bill-row" *ngIf="currentLedger.lateFeeAmount">
+                    <span>Late fee</span>
+                    <span>{{ currentLedger.lateFeeAmount | inr }}</span>
+                </div>
                 <div class="bill-row" *ngIf="currentLedger.paidAmount">
                     <span>Paid So Far</span>
                     <span class="credit">-{{ currentLedger.paidAmount | inr }}</span>

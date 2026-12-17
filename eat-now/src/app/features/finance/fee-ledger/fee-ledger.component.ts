@@ -13,6 +13,8 @@ import { FeePaymentDialogComponent, PaymentDialogResult } from './fee-payment-di
 
 import { SearchFilterDialogComponent, SearchFilterDialogData } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 import { trackRow } from '../../../common-library/utils/track-by';
+import { LoginService } from '../../../auth/login.service';
+import { LateFeeDialogComponent } from '../late-fee-dialog/late-fee-dialog.component';
 @Component({
     selector: 'app-fee-ledger',
     templateUrl: './fee-ledger.component.html',
@@ -55,8 +57,28 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
         private snackBar: MatSnackBar,
         private dialog: MatDialog,
         private cdr: ChangeDetectorRef,
-        private breadcrumbService: BreadcrumbService
+        private breadcrumbService: BreadcrumbService,
+        private loginService: LoginService
     ) { }
+
+    /** Setting the late fee rule is a billing approval (the backend checks BILLING:APPROVE too). */
+    get canSetLateFee(): boolean {
+        // Owners hold billing as a wildcard (BILLING:*), which hasPermission's exact match does not see.
+        const roles = this.loginService.getUserSession()?.roles ?? [];
+        return this.loginService.hasPermission('BILLING', 'APPROVE') || this.loginService.hasPermission('BILLING', '*')
+            || roles.includes('SUPER_ADMIN') || roles.includes('ADMIN');
+    }
+
+    openLateFeeRule(): void {
+        this.dialog.open(LateFeeDialogComponent, {
+            width: '560px',
+            maxWidth: '100vw',
+            height: '100vh',
+            position: { right: '0', top: '0' },
+            panelClass: ['custom-dialog-container', 'custom-dialog-animation'],
+            autoFocus: false
+        });
+    }
 
     ngOnInit(): void {
         this.breadcrumbService.setBreadcrumbs([
@@ -356,9 +378,15 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
                 entries.push({ date: record.dueDate, description: 'Balance brought forward', debit: oldDue, credit: null, balance: runningBalance });
             }
 
-            const rent = Math.max(0, (Number(record.totalAmount) || 0) - oldDue);
+            const lateFee = Number(record.lateFeeAmount) || 0;
+            const rent = Math.max(0, (Number(record.totalAmount) || 0) - oldDue - lateFee);
             runningBalance += rent;
             entries.push({ date: record.dueDate, description: `Rent — ${month} ${year}`, debit: rent, credit: null, balance: runningBalance });
+
+            if (lateFee > 0) {
+                runningBalance += lateFee;
+                entries.push({ date: record.dueDate, description: `Late fee — ${month} ${year}`, debit: lateFee, credit: null, balance: runningBalance });
+            }
 
             if (record.paidAmount > 0) {
                 runningBalance -= record.paidAmount;

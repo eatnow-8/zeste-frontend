@@ -1,0 +1,40 @@
+.stay-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--card-border);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+
+    &:hover { color: var(--text-color); }
+
+    &.active {
+      color: var(--brand-primary);
+      border-bottom-color: var(--brand-primary);
+      font-weight: 600;
+    }
+  }
+}
+
+.case-table td { padding: 0.85rem 1rem; vertical-align: middle; }
+
+.refresh-btn {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--card-border);
+  border-radius: 4px;
+  background: var(--card-background);
+  color: var(--text-color);
+
+  &:hover:not(:disabled) { background: var(--slate-50); }
+}

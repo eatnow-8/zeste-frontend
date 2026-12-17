@@ -55,10 +55,11 @@ export class TenantPayRentComponent implements OnInit {
     this.loadCurrentLedger();
   }
 
-  /** This month's rent: totalAmount already includes the balance carried forward (oldDueAmount). */
+  /** This month's rent: totalAmount already includes the balance carried forward (oldDueAmount) and any late fee. */
   get currentRent(): number {
     if (!this.currentLedger) return 0;
-    return Math.max(0, (Number(this.currentLedger.totalAmount) || 0) - (Number(this.currentLedger.oldDueAmount) || 0));
+    return Math.max(0, (Number(this.currentLedger.totalAmount) || 0) - (Number(this.currentLedger.oldDueAmount) || 0)
+      - (Number(this.currentLedger.lateFeeAmount) || 0));
   }
 
   loadCurrentLedger(): void {

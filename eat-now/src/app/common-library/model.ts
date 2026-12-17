@@ -257,6 +257,23 @@ export class Tenant {
   securityDeposit?: number;
   status?: 'Active' | 'Inactive' | 'Pending';
   idProofFileName?: string;
+  /** Stored ID document (file key); set once the ID has been uploaded (KYC done). */
+  idProofPath?: string | null;
+  // Planned / actual check-out
+  expectedCheckOutDate?: string | null;
+  noticeGivenOn?: string | null;
+  checkOutReason?: string;
+  checkedInOn?: string | null;
+  // Onboarding extras
+  idProofNumber?: string;
+  emergencyContactName?: string;
+  emergencyContactRelation?: string;
+  policeVerification?: 'NOT_STARTED' | 'SUBMITTED' | 'VERIFIED';
+  agreementSigned?: boolean;
+  noticePeriodDays?: number;
+  lockInMonths?: number;
+  vehicleNumber?: string;
+  workplace?: string;
 }
 
 /** zestecore ZesteEnums.ComplaintStatus (no ASSIGNED / ON_HOLD). */

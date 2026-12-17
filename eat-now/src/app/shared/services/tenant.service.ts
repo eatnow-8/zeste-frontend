@@ -119,6 +119,8 @@ export interface TenantProfile {
     tenantId: string;
     clientId?: string;
     childClientId?: string;
+    hostelName?: string | null;
+    hostelCity?: string | null;
     fullName?: string;
     email?: string;
     phone?: string;
@@ -128,6 +130,9 @@ export interface TenantProfile {
         stayType?: string;
         checkInDate?: string;
         checkOutDate?: string | null;
+        expectedCheckOutDate?: string | null;
+        noticeGivenOn?: string | null;
+        noticePeriodDays?: number | null;
         rentAmount?: number;
         securityDeposit?: number;
         paymentDueDate?: string;

@@ -13,7 +13,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { DepositService } from '../../../shared/services/deposit.service';
 import { DepositDeduction, DepositInfo, DepositSettleRequest } from '../../../shared/services/deposit.models';
 import { TenantService } from '../../../shared/services/tenant.service';
-import { BedsService } from '../../../shared/services/beds.service';
+import { StayService } from '../../../shared/services/stay.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { InrPipe } from '../../../shared/pipes/inr.pipe';
 import { Tenant } from '../../../common-library/model';
@@ -25,14 +25,15 @@ export interface MoveOutDialogData {
 type DeductionGroup = FormGroup<{ reason: FormControl<string>; amount: FormControl<number | null> }>;
 
 /** Where the confirm flow stopped, so a retry resumes there (never re-settling a settled deposit). */
-type MoveOutStage = 'SETTLE' | 'CHECKOUT' | 'BED' | 'DONE';
+type MoveOutStage = 'SETTLE' | 'CHECKOUT' | 'DONE';
 
 /**
  * Resident > Move out. There is no single move-out endpoint, the flow is:
  *  1. deposits/get   -> show the deposit held
  *  2. deposits/settle {tenantId, deductions[{reason, amount}], note} (deductions never more than held;
  *     retrying the same call after a failure is safe: the backend continues)
- *  3. tenants/update {id, checkOutDate, active:false}, then free the bed (beds/update status AVAILABLE).
+ *  3. stays/checkout/complete {tenantId, checkOutDate, reason, noticeServed, notes}: deactivates the
+ *     resident, frees the bed and closes rent billing in one call.
  * If the settlement succeeded but the check-out failed, "Retry check-out" repeats only step 3.
  */
 @Component({
@@ -52,7 +53,7 @@ export class MoveOutDialogComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly depositService = inject(DepositService);
   private readonly tenantService = inject(TenantService);
-  private readonly bedsService = inject(BedsService);
+  private readonly stayService = inject(StayService);
   private readonly apiService = inject(ApiService);
 
   readonly steps = ['Deposit', 'Deductions', 'Check-out'];
@@ -80,10 +81,14 @@ export class MoveOutDialogComponent implements OnInit {
 
   readonly checkoutForm = this.fb.group({
     checkoutDate: this.fb.control<Date | null>(new Date(), Validators.required),
-    note: this.fb.nonNullable.control('', Validators.maxLength(5000))
+    note: this.fb.nonNullable.control('', Validators.maxLength(5000)),
+    reason: this.fb.nonNullable.control('', Validators.maxLength(500)),
+    noticeServed: this.fb.nonNullable.control(false)
   });
 
   readonly minCheckoutDate: Date | null;
+  /** Staff record check-outs that happened; a later date is planned from the resident's profile. */
+  readonly maxCheckoutDate = new Date();
 
   constructor(
     private dialogRef: MatDialogRef<MoveOutDialogComponent, boolean>,
@@ -91,6 +96,9 @@ export class MoveOutDialogComponent implements OnInit {
   ) {
     this.tenant = data.tenant;
     this.minCheckoutDate = this.tenant?.checkInDate ? new Date(this.tenant.checkInDate) : null;
+    // A resident who gave notice has the reason on file: start from it.
+    if (this.tenant?.checkOutReason) this.checkoutForm.controls.reason.setValue(this.tenant.checkOutReason);
+    if (this.tenant?.noticeGivenOn) this.checkoutForm.controls.noticeServed.setValue(true);
   }
 
   ngOnInit(): void {
@@ -238,7 +246,7 @@ export class MoveOutDialogComponent implements OnInit {
   get confirmLabel(): string {
     if (this.isWorking) return this.stage === 'SETTLE' ? 'Settling deposit...' : 'Checking out...';
     if (this.failure && this.stage === 'SETTLE' && this.pendingSettle) return 'Retry settlement';
-    if (this.failure && (this.stage === 'CHECKOUT' || this.stage === 'BED')) return 'Retry check-out';
+    if (this.failure && this.stage === 'CHECKOUT') return 'Retry check-out';
     return 'Confirm move-out';
   }
 
@@ -310,62 +318,36 @@ export class MoveOutDialogComponent implements OnInit {
       });
   }
 
+  /** One server call: deactivates the resident, frees the bed and closes rent billing. */
   private runCheckout(): void {
     const date = this.checkoutForm.controls.checkoutDate.value;
     if (!this.tenant.id || !date) return;
-    if (this.stage === 'BED') {
-      this.freeBed();
-      return;
-    }
+    const f = this.checkoutForm.getRawValue();
     this.isWorking = true;
     this.cdr.markForCheck();
-    this.tenantService.updateTenant({ id: this.tenant.id, checkOutDate: this.toIsoDate(date), active: false })
+    this.stayService.completeCheckout({
+      tenantId: this.tenant.id,
+      checkOutDate: this.toIsoDate(date),
+      reason: f.reason.trim() || undefined,
+      noticeServed: f.noticeServed,
+      notes: f.note.trim() || undefined
+    })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: res => {
           if (res?.success) {
             this.resultChanged = true;
-            this.stage = 'BED';
-            this.freeBed();
+            this.finish();
             return;
           }
           this.isWorking = false;
-          this.failure = (res?.message || 'The resident could not be checked out.') + ' The deposit is already settled: retry the check-out only.';
-          this.apiService.openSnackBar(res?.message || 'The resident could not be checked out.', 'ERROR');
+          this.failure = (res?.message || 'The resident could not be checked out.') + (this.deposit ? ' The deposit is already settled: retry the check-out only.' : '');
           this.cdr.markForCheck();
         },
         error: (err: Error) => {
           this.isWorking = false;
           this.failure = (err?.message || 'The resident could not be checked out.')
             + (this.deposit ? ' The deposit is already settled: retry the check-out only.' : '');
-          this.cdr.markForCheck();
-        }
-      });
-  }
-
-  /** Frees the resident's bed for the next admission. */
-  private freeBed(): void {
-    if (!this.tenant.bedId) {
-      this.finish();
-      return;
-    }
-    this.isWorking = true;
-    this.cdr.markForCheck();
-    this.bedsService.updateBed({ id: this.tenant.bedId, status: 'AVAILABLE' })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (res: { success?: boolean; message?: string | null }) => {
-          if (res?.success) {
-            this.finish();
-            return;
-          }
-          this.isWorking = false;
-          this.failure = (res?.message || 'The bed could not be freed.') + ' The resident is checked out: retry to free the bed.';
-          this.cdr.markForCheck();
-        },
-        error: (err: Error) => {
-          this.isWorking = false;
-          this.failure = (err?.message || 'The bed could not be freed.') + ' The resident is checked out: retry to free the bed.';
           this.cdr.markForCheck();
         }
       });

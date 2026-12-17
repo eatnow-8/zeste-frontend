@@ -19,6 +19,45 @@
       font-size: 1.75rem;
       font-weight: 700;
       margin-bottom: 12px;
+      overflow: hidden;
+
+      img { width: 100%; height: 100%; object-fit: cover; }
+    }
+
+    .avatar-wrap { position: relative; width: 72px; }
+
+    .avatar-edit {
+      position: absolute;
+      right: -8px;
+      bottom: 12px;
+      box-sizing: border-box;
+      width: 28px !important;
+      height: 28px !important;
+      min-width: 28px !important;
+      min-height: 28px !important;
+      max-width: 28px !important;
+      max-height: 28px !important;
+      aspect-ratio: 1 / 1;
+      flex: none;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+      border: 2px solid var(--card-background);
+      background: var(--brand-primary);
+      color: var(--on-brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .avatar-remove {
+      border: 0;
+      background: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      margin-bottom: 8px;
     }
 
     .profile-name {
@@ -196,5 +235,21 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+.checkout-form {
+  padding: 4px 0 12px;
+
+  .form-label-out { display: block; margin: 12px 0 6px; font-size: 13px; font-weight: 500; color: var(--text-color); }
+  .req { color: var(--status-error-color); }
+  .opt { color: var(--text-muted); font-weight: 400; }
+
+  .checkout-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+
+    .btn-cancel, .btn { flex: 1; }
   }
 }

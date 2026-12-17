@@ -72,7 +72,16 @@ export class TenantManagementModalComponent implements OnInit {
     stayType: '',
     veg: true,
     paymentMode: '',
-    paymentDueDate: null
+    paymentDueDate: null,
+    emergencyContactName: '',
+    emergencyContactRelation: '',
+    idProofNumber: '',
+    workplace: '',
+    vehicleNumber: '',
+    policeVerification: 'NOT_STARTED',
+    agreementSigned: false,
+    noticePeriodDays: 30,
+    lockInMonths: 0
   };
 
   roomTypes: any[] = [];
@@ -300,11 +309,20 @@ export class TenantManagementModalComponent implements OnInit {
     this.isUploading = true;
 
     try {
-      // The ID-proof file is not uploaded: zestecore Tenant / TenantRequest has no document field
-      // (only idProofType) and rejects unknown fields, so the stored path could not be saved and
-      // the upload would be orphaned. Backend gap: add documents / idProofPath to Tenant.
+      // Upload a newly picked / captured ID first, then save its key as idProofPath. With no new file the
+      // field is left out, so an ID already on file is kept.
+      let idProofPath: string | undefined;
+      if (this.tenant.idProofFile) {
+        const uploadRes = await firstValueFrom(this.fileService.uploadFiles([this.tenant.idProofFile]));
+        if (!uploadRes?.success || !uploadRes.data?.length) {
+          this.apiService.openSnackBar('Could not upload the ID proof. Try again.', 'ERROR');
+          return;
+        }
+        idProofPath = uploadRes.data[0];
+      }
 
       const result: any = {
+        ...(idProofPath ? { idProofPath } : {}),
         fullName: this.tenant.fullName,
         email: this.tenant.email,
         phone: this.tenant.phone,
@@ -319,7 +337,16 @@ export class TenantManagementModalComponent implements OnInit {
         bedId: this.tenant.bedId,
         paymentMode: this.tenant.paymentMode,
         paymentDueDate: this.formatDate(this.tenant.paymentDueDate),
-        checkInDate: this.formatDate(this.tenant.checkInDate)
+        checkInDate: this.formatDate(this.tenant.checkInDate),
+        emergencyContactName: this.tenant.emergencyContactName,
+        emergencyContactRelation: this.tenant.emergencyContactRelation,
+        idProofNumber: this.tenant.idProofNumber,
+        workplace: this.tenant.workplace,
+        vehicleNumber: this.tenant.vehicleNumber,
+        policeVerification: this.tenant.policeVerification,
+        agreementSigned: !!this.tenant.agreementSigned,
+        noticePeriodDays: Number(this.tenant.noticePeriodDays) || 0,
+        lockInMonths: Number(this.tenant.lockInMonths) || 0
       };
 
       if (this.tenant.id) result.id = this.tenant.id;
@@ -381,12 +408,13 @@ export class TenantManagementModalComponent implements OnInit {
   }
 
   async downloadFile(): Promise<void> {
-    if (this.tenant.idProofFileName) {
+    const stored = this.tenant.idProofPath || this.tenant.idProofFileName;
+    if (stored && !this.tenant.idProofFile) {
       this.isUploading = true;
       try {
-        const res = await firstValueFrom(this.fileService.downloadFile(this.tenant.idProofFileName));
+        const res = await firstValueFrom(this.fileService.downloadFile(stored));
         if (res.success && res.data && res.data.content) {
-          this.fileService.triggerDownloadFromBase64Blob(res.data.content, res.data.fileName || this.tenant.idProofFileName);
+          this.fileService.triggerDownloadFromBase64Blob(res.data.content, res.data.fileName || stored);
         }
       } catch (error) {
         console.error('Download error:', error);

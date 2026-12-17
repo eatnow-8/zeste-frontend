@@ -7,7 +7,17 @@
 
         <!-- Identity Card -->
         <div class="identity-card">
-            <div class="avatar-circle">{{ userInitials }}</div>
+            <div class="avatar-wrap">
+                <div class="avatar-circle">
+                    <img *ngIf="avatarUrl; else initials" [src]="avatarUrl" alt="Profile photo">
+                    <ng-template #initials>{{ userInitials }}</ng-template>
+                </div>
+                <button type="button" class="avatar-edit" (click)="photoInput.click()" aria-label="Change profile photo">
+                    <i class="bi bi-camera-fill"></i>
+                </button>
+                <input #photoInput type="file" accept="image/*" hidden (change)="onPhotoSelected($event)">
+            </div>
+            <button type="button" class="avatar-remove" *ngIf="avatarUrl" (click)="removePhoto()">Remove photo</button>
             <h2 class="profile-name">{{ userName }}</h2>
             <p class="profile-email">{{ userEmail }}</p>
             <span class="role-badge">{{ primaryRole }}</span>
@@ -31,8 +41,8 @@
             <div class="info-row" *ngIf="roomNumber">
                 <i class="bi bi-door-open"></i>
                 <div class="info-text">
-                    <span class="info-label">Room Number</span>
-                    <span class="info-value">{{ roomNumber }}</span>
+                    <span class="info-label">{{ bedNumber ? 'Room & Bed' : 'Room Number' }}</span>
+                    <span class="info-value">{{ roomNumber }}<ng-container *ngIf="bedNumber"> · Bed {{ bedNumber }}</ng-container></span>
                 </div>
             </div>
             <div class="info-row" *ngIf="joinedAt">
@@ -53,6 +63,52 @@
                 <span>No stay details available yet.</span>
             </div>
         </div>
+
+        <!-- Check-out -->
+        <ng-container *ngIf="tenantId">
+            <div class="section-title">Check-out</div>
+            <div class="info-card">
+                <div class="info-row">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <div class="info-text">
+                        <span class="info-label">Planned check-out</span>
+                        <span class="info-value">{{ expectedCheckOutDate ? (expectedCheckOutDate | date: 'dd MMM, yyyy') : 'Not planned' }}</span>
+                    </div>
+                </div>
+                <div class="info-row" *ngIf="noticePeriodDays">
+                    <i class="bi bi-hourglass-split"></i>
+                    <div class="info-text">
+                        <span class="info-label">Notice period</span>
+                        <span class="info-value">{{ noticePeriodDays }} days</span>
+                    </div>
+                </div>
+                <form *ngIf="planningCheckout" class="checkout-form" (submit)="$event.preventDefault(); submitCheckout()">
+                    <label class="form-label-out" for="co-date">Leaving on <span class="req">*</span></label>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+                        <mat-icon matPrefix>event</mat-icon>
+                        <input matInput id="co-date" [matDatepicker]="coPicker" [min]="minDate" [(ngModel)]="checkoutDate"
+                            name="checkoutDate" placeholder="Select a date" readonly required (click)="coPicker.open()">
+                        <mat-datepicker-toggle matIconSuffix [for]="coPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #coPicker></mat-datepicker>
+                    </mat-form-field>
+
+                    <label class="form-label-out" for="co-reason">Reason <span class="opt">(optional)</span></label>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+                        <textarea matInput id="co-reason" [(ngModel)]="checkoutReason" name="checkoutReason" rows="3"
+                            maxlength="500" placeholder="Why are you leaving?"></textarea>
+                    </mat-form-field>
+
+                    <div class="checkout-actions">
+                        <button type="button" class="btn-cancel" (click)="planningCheckout = false">Close</button>
+                        <button type="submit" class="btn btn-primary" [disabled]="savingCheckout || !checkoutDate">Save date</button>
+                    </div>
+                </form>
+                <div class="d-flex gap-2 mt-3 mb-2" *ngIf="!planningCheckout">
+                    <button type="button" class="btn btn-primary" (click)="openPlan()">{{ expectedCheckOutDate ? 'Change date' : 'Plan check-out' }}</button>
+                    <button type="button" class="btn-cancel" *ngIf="expectedCheckOutDate" [disabled]="savingCheckout" (click)="cancelCheckout()">Cancel plan</button>
+                </div>
+            </div>
+        </ng-container>
 
         <!-- Quick Links -->
         <div class="section-title">Quick Links</div>

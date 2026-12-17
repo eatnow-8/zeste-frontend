@@ -3,7 +3,7 @@
     <div class="home-header">
         <div class="home-header-top">
             <span class="hostel-label">
-                {{ hostelLabel }}<ng-container *ngIf="roomNumber"> · Room {{ roomNumber }}</ng-container>
+                {{ hostelLabel || 'My hostel' }}<ng-container *ngIf="roomNumber">&nbsp;· Room {{ roomNumber }}</ng-container>
             </span>
             <button class="bell-btn" (click)="openNotifications()" aria-label="Notifications">
                 <i class="bi bi-bell"></i>

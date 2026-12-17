@@ -232,6 +232,81 @@
                     </mat-form-field>
                 </div>
 
+                <!-- Emergency contact person -->
+                <div class="col-12 col-md-6">
+                    <mat-label>Emergency Contact Name</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>person</mat-icon>
+                        <input matInput [(ngModel)]="tenant.emergencyContactName" name="emergencyContactName" maxlength="100" />
+                    </mat-form-field>
+                </div>
+                <div class="col-12 col-md-6">
+                    <mat-label>Relation</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>people_outline</mat-icon>
+                        <input matInput [(ngModel)]="tenant.emergencyContactRelation" name="emergencyContactRelation"
+                            maxlength="40" placeholder="Father, Mother, Spouse..." />
+                    </mat-form-field>
+                </div>
+
+                <!-- Workplace / vehicle -->
+                <div class="col-12 col-md-6">
+                    <mat-label>Workplace / College</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>business</mat-icon>
+                        <input matInput [(ngModel)]="tenant.workplace" name="workplace" maxlength="500" />
+                    </mat-form-field>
+                </div>
+                <div class="col-12 col-md-6">
+                    <mat-label>Vehicle Number</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>two_wheeler</mat-icon>
+                        <input matInput [(ngModel)]="tenant.vehicleNumber" name="vehicleNumber" maxlength="20"
+                            placeholder="Optional" />
+                    </mat-form-field>
+                </div>
+
+                <!-- ID proof number -->
+                <div class="col-12 col-md-6" *ngIf="tenant.idProofType">
+                    <mat-label>ID Proof Number</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>pin</mat-icon>
+                        <input matInput [(ngModel)]="tenant.idProofNumber" name="idProofNumber" maxlength="40" />
+                    </mat-form-field>
+                </div>
+
+                <!-- Stay terms -->
+                <div class="col-12 col-md-6">
+                    <mat-label>Police Verification</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>local_police</mat-icon>
+                        <mat-select [(ngModel)]="tenant.policeVerification" name="policeVerification">
+                            <mat-option value="NOT_STARTED">Not started</mat-option>
+                            <mat-option value="SUBMITTED">Submitted</mat-option>
+                            <mat-option value="VERIFIED">Verified</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+                <div class="col-12 col-md-6">
+                    <mat-label>Notice Period (days)</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>hourglass_empty</mat-icon>
+                        <input matInput type="number" min="0" max="365" [(ngModel)]="tenant.noticePeriodDays" name="noticePeriodDays" />
+                    </mat-form-field>
+                </div>
+                <div class="col-12 col-md-6">
+                    <mat-label>Lock-in (months)</mat-label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>lock_clock</mat-icon>
+                        <input matInput type="number" min="0" max="60" [(ngModel)]="tenant.lockInMonths" name="lockInMonths" />
+                    </mat-form-field>
+                </div>
+                <div class="col-12 col-md-6 d-flex align-items-center">
+                    <mat-checkbox [(ngModel)]="tenant.agreementSigned" name="agreementSigned" color="primary">
+                        Rental agreement signed
+                    </mat-checkbox>
+                </div>
+
                 <!-- ID Proof Type -->
                 <div class="col-12 col-md-6">
                     <mat-label>ID Proof Type</mat-label>
@@ -253,6 +328,14 @@
                     <mat-label class="d-block mb-2">
                         {{ tenant.idProofType }} Upload (Optional)
                     </mat-label>
+
+                    <div class="d-flex align-items-center flex-wrap gap-3 mb-2" *ngIf="tenant.idProofPath && !tenant.idProofFile">
+                        <span class="text-success"><i class="bi bi-patch-check me-1"></i>ID proof on file</span>
+                        <button mat-stroked-button type="button" (click)="downloadFile()">
+                            <i class="bi bi-download me-2"></i>View / download
+                        </button>
+                        <small class="text-muted">Upload a new file below to replace it.</small>
+                    </div>
 
                     <!-- Camera Preview -->
                     <div class="camera-preview-container mt-2" *ngIf="showCameraPreview">

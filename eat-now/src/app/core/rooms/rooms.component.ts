@@ -137,7 +137,7 @@ export class RoomsComponent implements OnInit, OnDestroy {
   onboardToBed(room: RoomCard, bed: RoomBed): void {
     if (!this.canOnboard(bed)) return;
     const ref = this.dialog.open(TenantManagementModalComponent, {
-      width: '720px',
+      width: '800px',
       maxWidth: '100vw',
       height: '100vh',
       position: { right: '0', top: '0' },
