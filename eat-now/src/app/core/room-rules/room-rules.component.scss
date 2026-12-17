@@ -1,6 +1,2 @@
-.page { padding: 24px; }
-.page-head { margin-bottom: 16px; max-width: 720px; }
-.controls { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
-.table-wrap { background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px; overflow-x: auto; }
-th { font-size: 13px; font-weight: 500; white-space: nowrap; }
-td select { min-width: 140px; }
+.rr-select { width: 170px; }
+.rr-note { width: 100%; min-width: 220px; }

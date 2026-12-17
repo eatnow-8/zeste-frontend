@@ -2,6 +2,12 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnIn
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { Agreement, AgreementStatus, AgreementsService } from '../../shared/services/agreements.service';
@@ -14,7 +20,7 @@ const BLANK: Agreement = { tenantId: '', startDate: '', endDate: '', monthlyRent
 @Component({
   selector: 'app-agreements',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule],
   templateUrl: './agreements.component.html',
   styleUrl: './agreements.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,11 +1,7 @@
-.page { padding: 24px; }
-.page-head { margin-bottom: 16px; max-width: 720px; }
-.controls { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
-.control { display: flex; flex-direction: column; gap: 4px; min-width: 170px; }
-.control.wide { grid-column: 1 / -1; }
+.vis-filters { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+.vis-field { display: flex; flex-direction: column; gap: 4px; min-width: 200px; }
+.vis-field.wide { grid-column: 1 / -1; }
 .field-label { font-size: 13px; color: var(--text-muted, var(--slate-500)); }
-.form-card { background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-.actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
-.table-wrap { background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px; overflow-x: auto; }
-th { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.vis-form { border: 1px solid var(--card-border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.vis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.vis-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }

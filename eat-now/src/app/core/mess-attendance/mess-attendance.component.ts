@@ -3,6 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { Meal, MessAttendanceService, MessRow, MessStatus } from '../../shared/services/mess-attendance.service';
 import { trackRow } from '../../common-library/utils/track-by';
@@ -13,7 +19,7 @@ interface SheetRow extends MessRow { dirty: boolean; }
 @Component({
   selector: 'app-mess-attendance',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
   templateUrl: './mess-attendance.component.html',
   styleUrl: './mess-attendance.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

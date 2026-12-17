@@ -2,6 +2,12 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnIn
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { MeterEntry, MeterRow, UtilityService, UtilityType } from '../../shared/services/utility.service';
@@ -17,7 +23,7 @@ interface SheetRow extends MeterRow {
 @Component({
   selector: 'app-utility-billing',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
   templateUrl: './utility-billing.component.html',
   styleUrl: './utility-billing.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -32,6 +38,11 @@ export class UtilityBillingComponent implements OnInit {
   readonly trackRow = trackRow;
   month = new Date().toISOString().slice(0, 7);
   type: UtilityType = 'ELECTRICITY';
+  /** The last 12 months, newest first. */
+  readonly monthOptions = Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i);
+    return { value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) };
+  });
   rows: SheetRow[] = [];
   isLoading = false;
   isSaving = false;

@@ -1,86 +1,149 @@
-<div class="page">
-  <header class="page-head">
-    <div>
-      <h1 class="f-20-m mb-1">Housekeeping &amp; maintenance</h1>
-      <p class="text-muted mb-0">Track cleaning, repair and inspection jobs. A damage charge is recorded here only; it is not added to a resident's bill.</p>
+<div class="page-container hk-page">
+  <mat-card class="heading-card mb-3">
+    <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="heading-icon-wrapper"><i class="bi bi-bucket"></i></div>
+        <div class="heading-content">
+          <h1 class="heading-title">Housekeeping &amp; maintenance</h1>
+          <p class="heading-subtitle">Track cleaning, repair and inspection jobs. A damage charge is recorded here only; it is not added to a resident's bill.</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="add()" [disabled]="!!form">
+        <i class="bi bi-plus-lg"></i>
+        Add task
+      </button>
+    </mat-card-content>
+  </mat-card>
+
+  <section class="case-card">
+    <div class="hk-filters">
+      <div class="hk-field">
+        <label class="field-label">Status</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-icon matPrefix>flag</mat-icon>
+          <mat-select [(ngModel)]="filterStatus" (selectionChange)="load()" aria-label="Status">
+            <mat-option value="">All</mat-option>
+            <mat-option *ngFor="let s of statuses" [value]="s">{{ s === 'IN_PROGRESS' ? 'In progress' : (s | titlecase) }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="hk-field">
+        <label class="field-label">Type</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-icon matPrefix>category</mat-icon>
+          <mat-select [(ngModel)]="filterType" (selectionChange)="load()" aria-label="Type">
+            <mat-option value="">All</mat-option>
+            <mat-option *ngFor="let t of types" [value]="t">{{ t | titlecase }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
     </div>
-  </header>
 
-  <div class="controls">
-    <label class="control">
-      <span class="field-label">Status</span>
-      <select class="form-select" [(ngModel)]="filterStatus" (change)="load()">
-        <option value="">All</option>
-        <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
-      </select>
-    </label>
-    <label class="control">
-      <span class="field-label">Type</span>
-      <select class="form-select" [(ngModel)]="filterType" (change)="load()">
-        <option value="">All</option>
-        <option *ngFor="let t of types" [value]="t">{{ t | titlecase }}</option>
-      </select>
-    </label>
-    <button type="button" class="btn btn-primary ms-auto" (click)="add()" [disabled]="!!form">Add task</button>
-  </div>
+    <form *ngIf="form" class="hk-form" (ngSubmit)="save()">
+      <div class="hk-grid">
+        <div class="wide">
+          <label class="field-label">Title *</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <input matInput name="title" [(ngModel)]="form.title" maxlength="120" />
+          </mat-form-field>
+        </div>
+        <div>
+          <label class="field-label">Type</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select name="type" [(ngModel)]="form.type">
+              <mat-option *ngFor="let t of types" [value]="t">{{ t | titlecase }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div>
+          <label class="field-label">Status</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select name="status" [(ngModel)]="form.status">
+              <mat-option *ngFor="let s of statuses" [value]="s">{{ s === 'IN_PROGRESS' ? 'In progress' : (s | titlecase) }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div>
+          <label class="field-label">Room</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select name="roomId" [(ngModel)]="form.roomId">
+              <mat-option value="">None</mat-option>
+              <mat-option *ngFor="let r of roomOptions" [value]="r.id">{{ r.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div>
+          <label class="field-label">Assigned to</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <input matInput name="assignedTo" [(ngModel)]="form.assignedTo" maxlength="80" />
+          </mat-form-field>
+        </div>
+        <div>
+          <label class="field-label">Due date</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <input matInput type="date" name="dueDate" [(ngModel)]="form.dueDate" />
+          </mat-form-field>
+        </div>
+        <div>
+          <label class="field-label">Damage charge (₹)</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <input matInput type="number" min="0" name="damageCharge" [(ngModel)]="form.damageCharge" />
+          </mat-form-field>
+        </div>
+        <div>
+          <label class="field-label">Resident charged</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select name="tenantId" [(ngModel)]="form.tenantId">
+              <mat-option value="">None</mat-option>
+              <mat-option *ngFor="let t of tenantOptions" [value]="t.id">{{ t.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="wide">
+          <label class="field-label">Notes</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <textarea matInput name="notes" rows="2" [(ngModel)]="form.notes" maxlength="500"></textarea>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="hk-actions">
+        <button type="button" class="btn btn-cancel" (click)="cancel()" [disabled]="isSaving">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!canSave">Save</button>
+      </div>
+    </form>
 
-  <form *ngIf="form" class="form-card" (ngSubmit)="save()">
-    <div class="grid">
-      <label class="control wide"><span class="field-label">Title *</span>
-        <input class="form-control" name="title" [(ngModel)]="form.title" maxlength="120" /></label>
-      <label class="control"><span class="field-label">Type</span>
-        <select class="form-select" name="type" [(ngModel)]="form.type">
-          <option *ngFor="let t of types" [value]="t">{{ t | titlecase }}</option>
-        </select></label>
-      <label class="control"><span class="field-label">Status</span>
-        <select class="form-select" name="status" [(ngModel)]="form.status">
-          <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
-        </select></label>
-      <label class="control"><span class="field-label">Room</span>
-        <select class="form-select" name="roomId" [(ngModel)]="form.roomId">
-          <option value="">None</option>
-          <option *ngFor="let r of roomOptions" [value]="r.id">{{ r.label }}</option>
-        </select></label>
-      <label class="control"><span class="field-label">Assigned to</span>
-        <input class="form-control" name="assignedTo" [(ngModel)]="form.assignedTo" maxlength="80" /></label>
-      <label class="control"><span class="field-label">Due date</span>
-        <input type="date" class="form-control" name="dueDate" [(ngModel)]="form.dueDate" /></label>
-      <label class="control"><span class="field-label">Damage charge (₹)</span>
-        <input type="number" min="0" class="form-control" name="damageCharge" [(ngModel)]="form.damageCharge" /></label>
-      <label class="control"><span class="field-label">Resident charged</span>
-        <select class="form-select" name="tenantId" [(ngModel)]="form.tenantId">
-          <option value="">None</option>
-          <option *ngFor="let t of tenantOptions" [value]="t.id">{{ t.label }}</option>
-        </select></label>
-      <label class="control wide"><span class="field-label">Notes</span>
-        <textarea class="form-control" name="notes" rows="2" [(ngModel)]="form.notes" maxlength="500"></textarea></label>
+    <div class="d-flex align-items-center gap-2 text-muted py-4" *ngIf="isLoading">
+      <mat-spinner diameter="20"></mat-spinner> Loading tasks…
     </div>
-    <div class="actions">
-      <button type="button" class="btn btn-cancel" (click)="cancel()" [disabled]="isSaving">Cancel</button>
-      <button type="submit" class="btn btn-primary" [disabled]="!canSave">Save</button>
+
+    <div class="no-records-container" *ngIf="!isLoading && !tasks.length">
+      <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
+      <p class="no-records-title">No tasks yet</p>
+      <p class="no-records-subtitle">Add a cleaning, repair or inspection task to get started.</p>
     </div>
-  </form>
 
-  <p *ngIf="isLoading" class="text-muted">Loading tasks…</p>
-  <p *ngIf="!isLoading && !tasks.length" class="text-muted">No tasks yet.</p>
-
-  <div class="table-wrap" *ngIf="!isLoading && tasks.length">
-    <table class="table align-middle mb-0">
-      <thead>
-        <tr><th>Task</th><th>Type</th><th>Room</th><th>Assigned to</th><th>Due</th><th>Status</th><th class="num">Damage (₹)</th><th></th></tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let t of tasks; trackBy: trackRow">
-          <td class="f-14-m">{{ t.title }}<small class="d-block text-muted" *ngIf="t.notes">{{ t.notes }}</small></td>
-          <td>{{ t.type | titlecase }}</td>
-          <td>{{ t.roomLabel || '–' }}</td>
-          <td>{{ t.assignedTo || '–' }}</td>
-          <td>{{ t.dueDate || '–' }}</td>
-          <td>{{ (t.status === 'IN_PROGRESS' ? 'In progress' : (t.status | titlecase)) }}</td>
-          <td class="num">{{ t.damageCharge ?? '–' }}<small class="d-block text-muted" *ngIf="t.tenantName">{{ t.tenantName }}</small></td>
-          <td><button type="button" class="btn btn-sm btn-outline-primary" (click)="edit(t)" [disabled]="!!form">Edit</button></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+    <div class="table-container" *ngIf="!isLoading && tasks.length">
+      <table class="case-table align-middle">
+        <thead>
+          <tr><th>Task</th><th>Type</th><th>Room</th><th>Assigned to</th><th>Due</th><th>Status</th><th class="num">Damage (₹)</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let t of tasks; trackBy: trackRow">
+            <td class="f-14-m">{{ t.title }}<small class="d-block text-muted" *ngIf="t.notes">{{ t.notes }}</small></td>
+            <td>{{ t.type | titlecase }}</td>
+            <td>{{ t.roomLabel || '–' }}</td>
+            <td>{{ t.assignedTo || '–' }}</td>
+            <td>{{ t.dueDate || '–' }}</td>
+            <td>
+              <span *ngIf="t.status === 'DONE'" class="text-success"><i class="bi bi-check-circle me-1"></i>Done</span>
+              <span *ngIf="t.status === 'IN_PROGRESS'" class="text-primary"><i class="bi bi-arrow-repeat me-1"></i>In progress</span>
+              <span *ngIf="t.status !== 'DONE' && t.status !== 'IN_PROGRESS'" class="text-muted"><i class="bi bi-circle me-1"></i>{{ t.status | titlecase }}</span>
+            </td>
+            <td class="num">{{ t.damageCharge ?? '–' }}<small class="d-block text-muted" *ngIf="t.tenantName">{{ t.tenantName }}</small></td>
+            <td><button type="button" class="btn btn-sm btn-outline-primary" (click)="edit(t)" [disabled]="!!form">Edit</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>

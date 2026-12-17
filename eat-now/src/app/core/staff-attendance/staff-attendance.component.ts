@@ -3,6 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { PayrollRow, StaffAttendanceRow, StaffAttendanceService, StaffStatus } from '../../shared/services/staff-attendance.service';
 import { trackRow } from '../../common-library/utils/track-by';
@@ -13,7 +20,7 @@ interface SheetRow extends StaffAttendanceRow { dirty: boolean; }
 @Component({
   selector: 'app-staff-attendance',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MatButtonToggleModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
   templateUrl: './staff-attendance.component.html',
   styleUrl: './staff-attendance.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -3,6 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { Visitor, VisitorService, VisitorStatus } from '../../shared/services/visitor.service';
 import { trackRow } from '../../common-library/utils/track-by';
@@ -11,7 +17,7 @@ import { trackRow } from '../../common-library/utils/track-by';
 @Component({
   selector: 'app-visitors',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule],
   templateUrl: './visitors.component.html',
   styleUrl: './visitors.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
