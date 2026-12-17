@@ -1,0 +1,95 @@
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { toDate, toIsoDate } from '../../shared/utils/form-panel';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { Agreement, AgreementsService } from '../../shared/services/agreements.service';
+import { ApiService } from '../../common-library/services/api.service';
+import { trackRow } from '../../common-library/utils/track-by';
+
+export interface AgreementTenant { id: string; name: string; rentAmount?: number; securityDeposit?: number; }
+export interface AgreementDialogData { agreement: Agreement | null; tenants: AgreementTenant[]; }
+
+const STANDARD_TERMS = `1. The resident pays the monthly rent on or before the due date each month.
+2. The security deposit is refundable at check-out after deducting dues and damages.
+3. The resident gives the notice period agreed with the hostel before leaving.
+4. The resident follows the hostel rules on visitors, timings, noise and cleanliness.
+5. Damage to hostel property caused by the resident is charged to the resident.`;
+
+/** Create or edit a rent agreement; "Save and send" makes it visible for the resident to accept. */
+@Component({
+  selector: 'app-agreement-dialog',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatIconModule, MatSelectModule, MatDatepickerModule, MatNativeDateModule],
+  templateUrl: './agreement-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class AgreementDialogComponent {
+  private readonly fb = inject(FormBuilder);
+  private readonly service = inject(AgreementsService);
+  private readonly api = inject(ApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly trackRow = trackRow;
+  readonly toDate = toDate;
+  readonly toIsoDate = toIsoDate;
+  saving = false;
+  readonly form = this.fb.nonNullable.group({
+    tenantId: ['', Validators.required],
+    startDate: ['', Validators.required],
+    endDate: ['', Validators.required],
+    monthlyRent: [0, [Validators.required, Validators.min(0)]],
+    deposit: [0, Validators.min(0)],
+    lockInMonths: [0, [Validators.min(0), Validators.max(120)]],
+    terms: ['', Validators.maxLength(10000)],
+    signedBy: [''],
+    signedOn: ['']
+  });
+
+  constructor(private ref: MatDialogRef<AgreementDialogComponent, boolean>, @Inject(MAT_DIALOG_DATA) public data: AgreementDialogData) {
+    const a = data.agreement;
+    if (a) this.form.patchValue({ ...a, terms: a.terms ?? '', signedBy: a.signedBy ?? '', signedOn: a.signedOn ?? '' });
+  }
+
+  get isNew(): boolean { return !this.data.agreement?.id; }
+  get dateError(): boolean { const v = this.form.getRawValue(); return !!v.startDate && !!v.endDate && v.endDate <= v.startDate; }
+  get valid(): boolean { return this.form.valid && !this.dateError && !(this.form.controls.signedBy.value.trim() && !this.form.controls.signedOn.value); }
+
+  /** Picking a tenant fills the rent and deposit from their record (still editable). */
+  onTenant(): void {
+    const t = this.data.tenants.find(x => x.id === this.form.controls.tenantId.value);
+    if (t && this.isNew) this.form.patchValue({ monthlyRent: t.rentAmount ?? 0, deposit: t.securityDeposit ?? 0 });
+  }
+
+  useStandardTerms(): void { this.form.patchValue({ terms: STANDARD_TERMS }); }
+
+  save(send: boolean): void {
+    if (!this.valid || this.saving) return;
+    const v = this.form.getRawValue();
+    const base = this.data.agreement;
+    // Keep a signed agreement's status unless the owner is sending a fresh draft.
+    const signed = v.signedBy.trim() !== '';
+    const status = signed ? 'SIGNED' : send ? 'SENT' : (base?.status === 'SIGNED' ? 'SENT' : base?.status ?? 'DRAFT');
+    this.saving = true;
+    this.service.save({ ...base, ...v, monthlyRent: Number(v.monthlyRent), deposit: Number(v.deposit || 0),
+      lockInMonths: Number(v.lockInMonths || 0), status,
+      signedBy: signed ? v.signedBy.trim() : null, signedOn: signed ? v.signedOn : null }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: res => {
+        this.saving = false;
+        if (res?.success) { this.api.openSnackBar(send ? 'Agreement sent to the resident.' : 'Agreement saved.', 'SUCCESS'); this.ref.close(true); }
+        this.cdr.markForCheck();
+      },
+      error: () => { this.saving = false; this.cdr.markForCheck(); }
+    });
+  }
+
+  cancel(): void { this.ref.close(false); }
+}

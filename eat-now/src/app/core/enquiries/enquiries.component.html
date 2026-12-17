@@ -29,59 +29,6 @@
       </div>
     </div>
 
-    <form *ngIf="form" class="enq-form" (ngSubmit)="save()">
-      <div class="enq-grid">
-        <div class="enq-field">
-          <label class="field-label">Name *</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput name="name" [(ngModel)]="form.name" maxlength="100" required />
-          </mat-form-field>
-        </div>
-        <div class="enq-field">
-          <label class="field-label">Phone *</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput name="phone" [(ngModel)]="form.phone" maxlength="15" required />
-          </mat-form-field>
-        </div>
-        <div class="enq-field">
-          <label class="field-label">Interested in</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput name="interestedIn" [(ngModel)]="form.interestedIn" placeholder="e.g. 2-sharing AC" />
-          </mat-form-field>
-        </div>
-        <div class="enq-field">
-          <label class="field-label">Source</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput name="source" [(ngModel)]="form.source" placeholder="Walk-in, website, referral" />
-          </mat-form-field>
-        </div>
-        <div class="enq-field">
-          <label class="field-label">Status</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select name="status" [(ngModel)]="form.status">
-              <mat-option *ngFor="let s of statuses" [value]="s">{{ s.replace('_', ' ') | titlecase }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <div class="enq-field">
-          <label class="field-label">Visit date</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput type="date" name="visitDate" [(ngModel)]="form.visitDate" />
-          </mat-form-field>
-        </div>
-        <div class="enq-field wide">
-          <label class="field-label">Notes</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <textarea matInput name="notes" rows="2" [(ngModel)]="form.notes"></textarea>
-          </mat-form-field>
-        </div>
-      </div>
-      <div class="enq-actions">
-        <button type="button" class="btn btn-cancel" (click)="cancel()" [disabled]="isSaving">Cancel</button>
-        <button type="submit" class="btn btn-primary" [disabled]="!canSave">Save</button>
-      </div>
-    </form>
-
     <div class="d-flex align-items-center gap-2 text-muted py-4" *ngIf="isLoading">
       <mat-spinner diameter="20"></mat-spinner> Loading enquiries…
     </div>
@@ -113,3 +60,76 @@
     </div>
   </section>
 </div>
+
+<ng-template #formDialog>
+  <div class="side-panel" *ngIf="form as f">
+    <div class="side-panel-header d-flex align-items-center justify-content-between">
+      <div>
+        <p class="f-18-m mb-0">{{ f.id ? 'Edit enquiry' : 'Add enquiry' }}</p>
+        <small class="text-muted">Who is asking, what they want and when they visit.</small>
+      </div>
+      <button type="button" class="dialog-close-btn" (click)="closeForm()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="side-panel-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="field-label">Name *</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>person_outline</mat-icon>
+            <input matInput name="name" [(ngModel)]="f.name" maxlength="100" required />
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Phone *</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>phone</mat-icon>
+            <input matInput name="phone" [(ngModel)]="f.phone" maxlength="15" required />
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Interested in</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>meeting_room</mat-icon>
+            <input matInput name="interestedIn" [(ngModel)]="f.interestedIn" placeholder="e.g. 2-sharing AC" />
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Source</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>campaign</mat-icon>
+            <input matInput name="source" [(ngModel)]="f.source" placeholder="Walk-in, website, referral" />
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Status</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>flag</mat-icon>
+            <mat-select name="status" [(ngModel)]="f.status">
+              <mat-option *ngFor="let s of statuses" [value]="s">{{ s.replace('_', ' ') | titlecase }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Visit date</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>event</mat-icon>
+            <input matInput [matDatepicker]="visitPicker" name="visitDate" [ngModel]="toDate(f.visitDate)" (ngModelChange)="f.visitDate = toIsoDate($event)" />
+            <mat-datepicker-toggle matIconSuffix [for]="visitPicker"></mat-datepicker-toggle>
+            <mat-datepicker #visitPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+        <div class="col-12">
+          <label class="field-label">Notes</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>notes</mat-icon>
+            <textarea matInput name="notes" rows="3" [(ngModel)]="f.notes"></textarea>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+    <div class="side-panel-footer d-flex justify-content-end gap-3">
+      <button type="button" class="btn-cancel" (click)="closeForm()" [disabled]="isSaving"><i class="bi bi-x-lg"></i> Cancel</button>
+      <button type="button" class="btn-save" (click)="save()" [disabled]="!canSave"><i class="bi bi-check-lg"></i> Save</button>
+    </div>
+  </div>
+</ng-template>

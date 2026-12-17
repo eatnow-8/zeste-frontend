@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -9,10 +9,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { FeedbackEntry, FeedbackKind, FeedbackService, ReferralStatus } from '../../shared/services/feedback.service';
 import { TenantService } from '../../shared/services/tenant.service';
+import { SIDE_PANEL_CONFIG, toDate, toIsoDate } from '../../shared/utils/form-panel';
 import { trackRow } from '../../common-library/utils/track-by';
 
 interface Option { id: string; label: string; }
@@ -25,7 +27,7 @@ const blank = (kind: FeedbackKind): FeedbackEntry => kind === 'FEEDBACK'
 @Component({
   selector: 'app-feedback',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
   templateUrl: './feedback.component.html',
   styleUrl: './feedback.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -38,6 +40,11 @@ export class FeedbackComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
+  @ViewChild('formDialog') formDialog!: TemplateRef<unknown>;
+  private readonly dialog = inject(MatDialog);
+  private ref?: MatDialogRef<unknown>;
+  readonly toDate = toDate;
+  readonly toIsoDate = toIsoDate;
   readonly trackRow = trackRow;
   readonly statuses: ReferralStatus[] = ['NEW', 'JOINED', 'REWARDED'];
   readonly ratings = [1, 2, 3, 4, 5];
@@ -69,13 +76,22 @@ export class FeedbackComponent implements OnInit {
     });
   }
 
-  add(kind: FeedbackKind): void { this.form = blank(kind); }
+  add(kind: FeedbackKind): void { this.form = blank(kind); this.open(); }
 
   edit(e: FeedbackEntry): void {
     this.form = { ...e, tenantId: e.tenantId ?? '', referrerTenantId: e.referrerTenantId ?? '' };
+    this.open();
   }
 
-  cancel(): void { this.form = null; }
+  cancel(): void { this.closeForm(); }
+
+  closeForm(): void { this.ref?.close(); this.form = null; this.cdr.markForCheck(); }
+
+  private open(): void {
+    this.ref = this.dialog.open(this.formDialog, SIDE_PANEL_CONFIG);
+    // backdrop/Esc close also clears the form state
+    this.ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => { this.form = null; this.cdr.markForCheck(); });
+  }
 
   get canSave(): boolean {
     const f = this.form;
@@ -90,7 +106,7 @@ export class FeedbackComponent implements OnInit {
       next: res => {
         this.isSaving = false;
         if (res.success) {
-          this.form = null;
+          this.closeForm();
           this.snack.open('Saved', undefined, { duration: 3000 });
           this.load();
         }

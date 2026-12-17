@@ -50,6 +50,7 @@
       <div class="rem-field wide">
         <label class="field-label">Message (use {{ '{name}' }}, {{ '{amount}' }}, {{ '{dueDate}' }})</label>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-icon matPrefix>chat_bubble_outline</mat-icon>
           <textarea matInput rows="3" maxlength="500" [(ngModel)]="template" [disabled]="isSaving" aria-label="Reminder message"></textarea>
         </mat-form-field>
       </div>

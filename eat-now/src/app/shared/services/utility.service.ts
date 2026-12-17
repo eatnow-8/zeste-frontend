@@ -29,12 +29,34 @@ export interface MeterEntry {
   ratePerUnit: number;
 }
 
+/** A saved room bill (zestecore UtilityBillingServiceImpl.bills). */
+export interface RoomBill {
+  roomId: string;
+  roomNumber: string;
+  unitsUsed: number;
+  amount: number;
+  sentAt?: string | null;
+  sendOn?: string | null;
+  skipped: number;
+  shares: { tenantName: string; amount: number }[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class UtilityService {
   private readonly api = inject(ApiService);
 
   sheet(month: string, type: UtilityType): Observable<ApiResponse<MeterRow[]>> {
     return this.api.doPost<ApiResponse<MeterRow[]>>(APIPath.ZESTE_UTILITIES_LIST, { requestObject: { month, type } });
+  }
+
+  bills(month: string, type: UtilityType): Observable<ApiResponse<RoomBill[]>> {
+    return this.api.doPost<ApiResponse<RoomBill[]>>(APIPath.ZESTE_UTILITIES_BILLS, { requestObject: { month, type } });
+  }
+
+  /** No roomIds = every room. A future sendOn schedules the send instead of sending now. */
+  send(month: string, type: UtilityType, roomIds: string[], sendOn?: string): Observable<ApiResponse<number>> {
+    return this.api.doPost<ApiResponse<number>>(APIPath.ZESTE_UTILITIES_SEND,
+      { requestObject: { month, type, roomIds, ...(sendOn ? { sendOn } : {}) } });
   }
 
   save(month: string, type: UtilityType, entries: MeterEntry[]): Observable<ApiResponse<{ roomNumber: string; skipped: number }[]>> {

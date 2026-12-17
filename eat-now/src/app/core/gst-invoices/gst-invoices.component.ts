@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, ViewEncapsulation, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, TemplateRef, ViewChild, ViewEncapsulation, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -8,6 +8,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { SIDE_PANEL_CONFIG, monthOptions } from '../../shared/utils/form-panel';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { GstInvoice, GstInvoicesService } from '../../shared/services/gst-invoices.service';
@@ -18,7 +20,7 @@ import { trackRow } from '../../common-library/utils/track-by';
 @Component({
   selector: 'app-gst-invoices',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule, MatDialogModule],
   templateUrl: './gst-invoices.component.html',
   styleUrl: './gst-invoices.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,6 +34,10 @@ export class GstInvoicesComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
+  @ViewChild('formDialog') formDialog!: TemplateRef<unknown>;
+  private readonly dialog = inject(MatDialog);
+  private ref?: MatDialogRef<unknown>;
+  readonly monthOptions = monthOptions();
   readonly trackRow = trackRow;
   month = new Date().toISOString().slice(0, 7);
   rows: GstInvoice[] = [];
@@ -66,6 +72,15 @@ export class GstInvoicesComponent implements OnInit {
     });
   }
 
+  openForm(): void {
+    this.showForm = true;
+    this.ref = this.dialog.open(this.formDialog, SIDE_PANEL_CONFIG);
+    this.ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => { this.showForm = false; this.cdr.markForCheck(); });
+    this.cdr.markForCheck();
+  }
+
+  closeForm(): void { this.ref?.close(); this.showForm = false; this.cdr.markForCheck(); }
+
   get canGenerate(): boolean {
     return !!this.tenantId && !!this.month && this.rate !== null && this.rate >= 0 && this.rate <= 28 && !this.isSaving;
   }
@@ -78,7 +93,7 @@ export class GstInvoicesComponent implements OnInit {
         this.isSaving = false;
         if (res.success) {
           this.snack.open('Invoice generated', undefined, { duration: 3000 });
-          this.showForm = false;
+          this.closeForm();
           this.invoice = res.data;
           this.load();
         }

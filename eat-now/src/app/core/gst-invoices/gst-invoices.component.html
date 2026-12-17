@@ -8,7 +8,7 @@
           <p class="heading-subtitle">Invoice a tenant's monthly rent with GST. Only the rent part of the bill is invoiced (not carried-over dues, late fees or electricity and water), and the tenant's bill does not change.</p>
         </div>
       </div>
-      <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="showForm = !showForm">
+      <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="openForm()">
         <i class="bi bi-plus-lg"></i> Generate invoice
       </button>
     </mat-card-content>
@@ -20,24 +20,12 @@
         <label class="field-label">Month</label>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-icon matPrefix>calendar_month</mat-icon>
-          <input matInput type="month" [(ngModel)]="month" (change)="load()" aria-label="Month" />
+          <mat-select [(ngModel)]="month" (selectionChange)="load()" aria-label="Month">
+            <mat-option *ngFor="let m of monthOptions" [value]="m.value">{{ m.label }}</mat-option>
+          </mat-select>
         </mat-form-field>
       </div>
     </div>
-
-    <form *ngIf="showForm" class="gst-form" (ngSubmit)="generate()">
-      <div class="gst-field"><label class="field-label">Tenant</label>
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-select name="tenant" [(ngModel)]="tenantId" [disabled]="isSaving" placeholder="Choose a tenant" aria-label="Tenant">
-            <mat-option *ngFor="let t of tenants" [value]="t.id">{{ t.name }}</mat-option>
-          </mat-select>
-        </mat-form-field></div>
-      <div class="gst-field"><label class="field-label">GST rate (%) for {{ month }}</label>
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <input matInput type="number" min="0" max="28" step="0.5" name="rate" [(ngModel)]="rate" [disabled]="isSaving" />
-        </mat-form-field></div>
-      <button type="submit" class="btn btn-primary" [disabled]="!canGenerate">Generate</button>
-    </form>
 
     <div class="d-flex align-items-center gap-2 text-muted py-4" *ngIf="isLoading">
       <mat-spinner diameter="20"></mat-spinner> Loading invoices…
@@ -85,3 +73,32 @@
     </table>
   </section>
 </div>
+
+<ng-template #formDialog>
+  <div class="side-panel">
+    <div class="side-panel-header d-flex align-items-center justify-content-between">
+      <div><p class="f-18-m mb-0">Generate invoice</p><small class="text-muted">GST invoice on one tenant's rent for {{ month }}.</small></div>
+      <button type="button" class="dialog-close-btn" (click)="closeForm()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="side-panel-body">
+      <div class="row g-3">
+        <div class="col-12"><label class="field-label">Tenant</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-icon matPrefix>person_outline</mat-icon>
+            <mat-select name="tenant" [(ngModel)]="tenantId" [disabled]="isSaving" placeholder="Choose a tenant" aria-label="Tenant">
+              <mat-option *ngFor="let t of tenants" [value]="t.id">{{ t.name }}</mat-option>
+            </mat-select>
+          </mat-form-field></div>
+        <div class="col-12"><label class="field-label">GST rate (%) for {{ month }}</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-icon matPrefix>percent</mat-icon>
+            <input matInput type="number" min="0" max="28" step="0.5" name="rate" [(ngModel)]="rate" [disabled]="isSaving" />
+          </mat-form-field></div>
+      </div>
+    </div>
+    <div class="side-panel-footer d-flex justify-content-end gap-3">
+      <button type="button" class="btn-cancel" (click)="closeForm()" [disabled]="isSaving"><i class="bi bi-x-lg"></i> Cancel</button>
+      <button type="button" class="btn-save" (click)="generate()" [disabled]="!canGenerate"><i class="bi bi-check-lg"></i> Generate</button>
+    </div>
+  </div>
+</ng-template>

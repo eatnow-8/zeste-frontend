@@ -21,7 +21,9 @@
         <label class="field-label">Date</label>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-icon matPrefix>calendar_month</mat-icon>
-          <input matInput type="date" [(ngModel)]="date" (change)="load()" [disabled]="isSaving" aria-label="Date" />
+          <input matInput [matDatepicker]="picker" [ngModel]="toDate(date)" (ngModelChange)="date = toIsoDate($event); load()" [disabled]="isSaving" aria-label="Date" />
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
         </mat-form-field>
       </div>
       <div class="ma-field">
@@ -61,6 +63,7 @@
             <td>{{ row.roomNumber || '–' }}</td>
             <td>
               <mat-form-field appearance="outline" class="status-field" subscriptSizing="dynamic">
+                <mat-icon matPrefix>flag</mat-icon>
                 <mat-select [(ngModel)]="row.status" (selectionChange)="row.dirty = true" placeholder="Not marked"
                   [disabled]="isSaving" [attr.aria-label]="'Status for ' + row.name">
                   <mat-option *ngFor="let s of statuses" [value]="s.value">{{ s.label }}</mat-option>

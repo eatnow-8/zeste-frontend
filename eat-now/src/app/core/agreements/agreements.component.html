@@ -28,62 +28,6 @@
       </div>
     </div>
 
-    <form *ngIf="form" class="agr-form" (ngSubmit)="save()">
-      <div class="agr-grid">
-        <div class="agr-field"><label class="field-label">Tenant</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select name="tenantId" [(ngModel)]="form.tenantId" [disabled]="isSaving" placeholder="Choose a tenant" aria-label="Tenant">
-              <mat-option *ngFor="let t of tenants" [value]="t.id">{{ t.name }}</mat-option>
-            </mat-select>
-          </mat-form-field></div>
-        <div class="agr-field"><label class="field-label">Start date</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput type="date" name="startDate" [(ngModel)]="form.startDate" [disabled]="isSaving" />
-          </mat-form-field></div>
-        <div class="agr-field"><label class="field-label">End date</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput type="date" name="endDate" [(ngModel)]="form.endDate" [disabled]="isSaving" />
-          </mat-form-field></div>
-        <div class="agr-field"><label class="field-label">Monthly rent (₹)</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput type="number" min="0" name="monthlyRent" [(ngModel)]="form.monthlyRent" [disabled]="isSaving" />
-          </mat-form-field></div>
-        <div class="agr-field"><label class="field-label">Deposit (₹)</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput type="number" min="0" name="deposit" [(ngModel)]="form.deposit" [disabled]="isSaving" />
-          </mat-form-field></div>
-        <div class="agr-field"><label class="field-label">Lock-in (months)</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput type="number" min="0" max="120" name="lockInMonths" [(ngModel)]="form.lockInMonths" [disabled]="isSaving" />
-          </mat-form-field></div>
-        <div class="agr-field"><label class="field-label">Status</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select name="status" [(ngModel)]="form.status" [disabled]="isSaving" aria-label="Agreement status">
-              <mat-option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</mat-option>
-            </mat-select>
-          </mat-form-field></div>
-        <ng-container *ngIf="form.status === 'SIGNED'">
-          <div class="agr-field"><label class="field-label">Signed by</label>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <input matInput type="text" name="signedBy" [(ngModel)]="form.signedBy" [disabled]="isSaving" />
-            </mat-form-field></div>
-          <div class="agr-field"><label class="field-label">Signed on</label>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <input matInput type="date" name="signedOn" [(ngModel)]="form.signedOn" [disabled]="isSaving" />
-            </mat-form-field></div>
-        </ng-container>
-      </div>
-      <div class="agr-field mt-3"><label class="field-label">Terms</label>
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <textarea matInput rows="6" name="terms" [(ngModel)]="form.terms" [disabled]="isSaving" maxlength="10000"></textarea>
-        </mat-form-field></div>
-      <div class="agr-actions">
-        <span class="text-danger me-auto">{{ formError }}</span>
-        <button type="button" class="btn btn-cancel" (click)="form = null" [disabled]="isSaving">Cancel</button>
-        <button type="submit" class="btn btn-primary" [disabled]="!!formError || isSaving">Save</button>
-      </div>
-    </form>
-
     <div class="d-flex align-items-center gap-2 text-muted py-4" *ngIf="isLoading">
       <mat-spinner diameter="20"></mat-spinner> Loading agreements…
     </div>
@@ -106,6 +50,7 @@
             <td class="num">
               <button type="button" class="btn btn-sm btn-link" (click)="show(a)">View</button>
               <button type="button" class="btn btn-sm btn-link" (click)="edit(a)">Edit</button>
+              <button type="button" class="btn btn-sm btn-link" *ngIf="a.status === 'DRAFT'" (click)="send(a)">Send</button>
             </td>
           </tr>
         </tbody>

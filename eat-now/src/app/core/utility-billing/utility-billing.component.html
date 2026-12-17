@@ -8,10 +8,15 @@
           <p class="heading-subtitle">Enter each room's meter reading. The bill is split equally among the room's residents and added to their rent bill for the month.</p>
         </div>
       </div>
-      <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="save()" [disabled]="!canSave">
-        <i class="bi bi-check2-circle"></i>
-        Save {{ dirtyRows.length || '' }} reading{{ dirtyRows.length === 1 ? '' : 's' }}
-      </button>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-cancel d-inline-flex align-items-center gap-2" (click)="sendBills()" [disabled]="!bills.length">
+          <i class="bi bi-send"></i> Send bills
+        </button>
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="save()" [disabled]="!canSave">
+          <i class="bi bi-check2-circle"></i>
+          Save {{ dirtyRows.length || '' }} reading{{ dirtyRows.length === 1 ? '' : 's' }}
+        </button>
+      </div>
     </mat-card-content>
   </mat-card>
 
@@ -42,7 +47,12 @@
       <mat-spinner diameter="20"></mat-spinner> Loading rooms…
     </div>
 
-    <div class="no-records-container" *ngIf="!isLoading && !rows.length">
+    <div class="no-records-container" *ngIf="!isLoading && loadFailed">
+      <p class="no-records-title">Could not load the rooms</p>
+      <p class="no-records-subtitle">The server did not answer this request. If the backend was just updated, deploy it and try again.</p>
+    </div>
+
+    <div class="no-records-container" *ngIf="!isLoading && !loadFailed && !rows.length">
       <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
       <p class="no-records-title">No rooms yet</p>
       <p class="no-records-subtitle">Add rooms first, then enter their readings here.</p>
@@ -93,6 +103,33 @@
               <span *ngIf="!row.dirty && !row.saved" class="text-muted">No reading</span>
               <span *ngIf="row.residents === 0 && row.dirty" class="text-muted d-block">Empty room: nobody to charge</span>
             </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="case-card mt-3" *ngIf="bills.length">
+    <p class="f-16-m mb-2">Bills for {{ month }}</p>
+    <div class="table-container">
+      <table class="case-table align-middle">
+        <thead><tr><th>Room</th><th class="num">Units</th><th class="num">Amount (₹)</th><th>Each resident pays</th><th>Sent</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let b of bills; trackBy: trackRow">
+            <td class="f-14-m">{{ b.roomNumber }}</td>
+            <td class="num">{{ b.unitsUsed }}</td>
+            <td class="num">{{ b.amount }}</td>
+            <td>
+              <span *ngFor="let s of b.shares" class="d-block">{{ s.tenantName }}: ₹{{ s.amount }}</span>
+              <small class="text-muted" *ngIf="!b.shares.length">Nobody to charge</small>
+              <small class="text-muted d-block" *ngIf="b.skipped">{{ b.skipped }} resident(s) had no bill yet</small>
+            </td>
+            <td>
+              <span *ngIf="b.sentAt" class="text-success">Sent</span>
+              <span *ngIf="!b.sentAt && b.sendOn" class="text-muted">Scheduled {{ b.sendOn }}</span>
+              <span *ngIf="!b.sentAt && !b.sendOn" class="text-muted">Not sent</span>
+            </td>
+            <td class="num"><button type="button" class="btn btn-sm btn-link" (click)="sendBills([b])">{{ b.sentAt ? 'Send again' : 'Send' }}</button></td>
           </tr>
         </tbody>
       </table>

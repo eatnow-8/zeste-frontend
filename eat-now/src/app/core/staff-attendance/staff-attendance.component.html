@@ -27,7 +27,9 @@
           <label class="field-label">Date</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-icon matPrefix>calendar_month</mat-icon>
-            <input matInput type="date" [(ngModel)]="date" [max]="today" (change)="load()" [disabled]="isSaving" aria-label="Date" />
+            <input matInput [matDatepicker]="picker" [max]="toDate(today)" [ngModel]="toDate(date)" (ngModelChange)="date = toIsoDate($event); load()" [disabled]="isSaving" aria-label="Date" />
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
           </mat-form-field>
         </div>
       </div>
@@ -51,6 +53,7 @@
               <td>{{ row.role || '–' }}</td>
               <td>
                 <mat-form-field appearance="outline" class="status-field" subscriptSizing="dynamic">
+                  <mat-icon matPrefix>flag</mat-icon>
                   <mat-select [(ngModel)]="row.status" (selectionChange)="row.dirty = true" placeholder="Not marked"
                     [disabled]="isSaving" [attr.aria-label]="'Status for ' + row.name">
                     <mat-option *ngFor="let s of statuses" [value]="s.value">{{ s.label }}</mat-option>
@@ -69,7 +72,9 @@
           <label class="field-label">Month</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-icon matPrefix>calendar_month</mat-icon>
-            <input matInput type="month" [(ngModel)]="month" (change)="load()" aria-label="Month" />
+            <mat-select [(ngModel)]="month" (selectionChange)="load()" aria-label="Month">
+              <mat-option *ngFor="let m of monthOpts" [value]="m.value">{{ m.label }}</mat-option>
+            </mat-select>
           </mat-form-field>
         </div>
       </div>

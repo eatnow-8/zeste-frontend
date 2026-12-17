@@ -37,6 +37,7 @@
             <td>{{ row.roomTypeName || '–' }}</td>
             <td>
               <mat-form-field appearance="outline" class="rr-select" subscriptSizing="dynamic">
+                <mat-icon matPrefix>wc</mat-icon>
                 <mat-select [(ngModel)]="row.allowedGender" (selectionChange)="row.dirty = true"
                   [disabled]="isSaving" [attr.aria-label]="'Allowed gender, room ' + row.roomNumber">
                   <mat-option *ngFor="let g of genders; trackBy: trackRow" [value]="g.value">{{ g.label }}</mat-option>
@@ -45,6 +46,7 @@
             </td>
             <td>
               <mat-form-field appearance="outline" class="rr-note" subscriptSizing="dynamic">
+                <mat-icon matPrefix>notes</mat-icon>
                 <input matInput type="text" maxlength="100" [(ngModel)]="row.roomTypeNote"
                   (input)="row.dirty = true" [disabled]="isSaving" [attr.aria-label]="'Note, room ' + row.roomNumber" />
               </mat-form-field>

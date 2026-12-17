@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnIn
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatDialog } from '@angular/material/dialog';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,7 +11,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
-import { MeterEntry, MeterRow, UtilityService, UtilityType } from '../../shared/services/utility.service';
+import { SendBillsDialogComponent } from './send-bills-dialog.component';
+import { MeterEntry, MeterRow, RoomBill, UtilityService, UtilityType } from '../../shared/services/utility.service';
 import { trackRow } from '../../common-library/utils/track-by';
 
 /** A room's row plus what the user typed; `dirty` rows are the ones sent on save. */
@@ -32,6 +34,7 @@ export class UtilityBillingComponent implements OnInit {
   private readonly service = inject(UtilityService);
   private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly snack = inject(MatSnackBar);
+  private readonly dialog = inject(MatDialog);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -44,6 +47,9 @@ export class UtilityBillingComponent implements OnInit {
     return { value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) };
   });
   rows: SheetRow[] = [];
+  bills: RoomBill[] = [];
+  /** True when the sheet could not be loaded (say so instead of claiming there are no rooms). */
+  loadFailed = false;
   isLoading = false;
   isSaving = false;
 
@@ -58,14 +64,25 @@ export class UtilityBillingComponent implements OnInit {
   load(): void {
     if (!this.month) return;
     this.isLoading = true;
+    this.loadFailed = false;
+    this.service.bills(this.month, this.type).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: res => { this.bills = res.data ?? []; this.cdr.markForCheck(); },
+      error: () => { this.bills = []; this.cdr.markForCheck(); }
+    });
     this.service.sheet(this.month, this.type).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => {
         this.rows = (res.data ?? []).map(r => ({ ...r, firstPrevious: r.previousReading, dirty: false }));
         this.isLoading = false;
         this.cdr.markForCheck();
       },
-      error: () => { this.rows = []; this.isLoading = false; this.cdr.markForCheck(); }
+      error: () => { this.rows = []; this.loadFailed = true; this.isLoading = false; this.cdr.markForCheck(); }
     });
+  }
+
+  /** Opens the send popup for the given bills (all of this month's by default). */
+  sendBills(bills: RoomBill[] = this.bills): void {
+    this.dialog.open(SendBillsDialogComponent, { width: '480px', data: { month: this.month, type: this.type, bills } })
+      .afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(sent => { if (sent) this.load(); });
   }
 
   /** Recalculates the row's units and amount as the user types. */

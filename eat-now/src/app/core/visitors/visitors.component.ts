@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
+import { take } from 'rxjs';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { SIDE_PANEL_CONFIG, toDate, toIsoDate } from '../../shared/utils/form-panel';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -17,7 +22,7 @@ import { trackRow } from '../../common-library/utils/track-by';
 @Component({
   selector: 'app-visitors',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule, MatDialogModule, MatDatepickerModule, MatNativeDateModule],
   templateUrl: './visitors.component.html',
   styleUrl: './visitors.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -29,6 +34,11 @@ export class VisitorsComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
+  @ViewChild('formDialog') formDialog!: TemplateRef<unknown>;
+  private readonly dialog = inject(MatDialog);
+  private ref?: MatDialogRef<unknown>;
+  readonly toDate = toDate;
+  readonly toIsoDate = toIsoDate;
   readonly trackRow = trackRow;
   status: VisitorStatus | '' = '';
   date = '';
@@ -60,14 +70,33 @@ export class VisitorsComponent implements OnInit {
     return d.toISOString().slice(0, 16);
   }
 
-  add(): void { this.form = { visitorName: '', inTime: this.nowLocal() }; }
+  add(): void { this.form = { visitorName: '', inTime: this.nowLocal() }; this.openForm(); }
   edit(row: Visitor): void {
     this.form = { ...row, inTime: row.inTime?.slice(0, 16) ?? null, outTime: row.outTime?.slice(0, 16) ?? null };
+    this.openForm();
   }
   /** Guest arrived: an expected visit becomes IN with the arrival time now. */
-  markIn(row: Visitor): void { this.form = { ...row, inTime: this.nowLocal(), outTime: null }; }
-  markOut(row: Visitor): void { this.form = { ...row, inTime: row.inTime?.slice(0, 16) ?? null, outTime: this.nowLocal() }; }
-  cancel(): void { this.form = null; }
+  markIn(row: Visitor): void { this.form = { ...row, inTime: this.nowLocal(), outTime: null }; this.openForm(); }
+  markOut(row: Visitor): void {
+    this.form = { ...row, inTime: row.inTime?.slice(0, 16) ?? null, outTime: this.nowLocal() };
+    this.openForm();
+  }
+  cancel(): void { this.closeForm(); }
+
+  private openForm(): void {
+    this.ref = this.dialog.open(this.formDialog, SIDE_PANEL_CONFIG);
+    this.ref.afterClosed().pipe(take(1)).subscribe(() => { this.form = null; this.cdr.markForCheck(); });
+  }
+  closeForm(): void { this.ref?.close(); this.form = null; this.cdr.markForCheck(); }
+
+  /** Date part of a "yyyy-MM-ddTHH:mm" value (picker) and its time part (time input). */
+  timePart(v: string | null | undefined): string { return v?.slice(11, 16) ?? ''; }
+  /** Recombine picker date + time into "yyyy-MM-ddTHH:mm"; empty date clears the value. */
+  setDateTime(field: 'inTime' | 'outTime', date: Date | null, time: string): void {
+    if (!this.form) return;
+    const d = toIsoDate(date);
+    this.form[field] = d ? `${d}T${time || '00:00'}` : null;
+  }
 
   get canSave(): boolean { return !!this.form && !!this.form.visitorName?.trim() && !this.isSaving; }
 
@@ -79,7 +108,7 @@ export class VisitorsComponent implements OnInit {
         this.isSaving = false;
         if (res.success) {
           this.snack.open('Visitor saved', undefined, { duration: 3000 });
-          this.form = null;
+          this.closeForm();
           this.load();
         }
         this.cdr.markForCheck();

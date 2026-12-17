@@ -33,61 +33,12 @@
         <label class="field-label">Day</label>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-icon matPrefix>calendar_month</mat-icon>
-          <input matInput type="date" [(ngModel)]="date" (change)="load()" aria-label="Day" />
+          <input matInput [matDatepicker]="dayPicker" [ngModel]="toDate(date)" (ngModelChange)="date = toIsoDate($event); load()" aria-label="Day" />
+          <mat-datepicker-toggle matIconSuffix [for]="dayPicker"></mat-datepicker-toggle>
+          <mat-datepicker #dayPicker></mat-datepicker>
         </mat-form-field>
       </div>
     </div>
-
-    <form *ngIf="form" class="vis-form" (ngSubmit)="save()">
-      <div class="vis-grid">
-        <div class="vis-field">
-          <label class="field-label">Visitor name *</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput name="visitorName" [(ngModel)]="form.visitorName" maxlength="100" required />
-          </mat-form-field>
-        </div>
-        <div class="vis-field">
-          <label class="field-label">Phone</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput name="phone" [(ngModel)]="form.phone" maxlength="15" />
-          </mat-form-field>
-        </div>
-        <div class="vis-field">
-          <label class="field-label">Purpose</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput name="purpose" [(ngModel)]="form.purpose" />
-          </mat-form-field>
-        </div>
-        <div class="vis-field">
-          <label class="field-label">Resident ID (visited)</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput name="tenantId" [(ngModel)]="form.tenantId" placeholder="Optional" />
-          </mat-form-field>
-        </div>
-        <div class="vis-field">
-          <label class="field-label">In time</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput type="datetime-local" name="inTime" [(ngModel)]="form.inTime" />
-          </mat-form-field>
-        </div>
-        <div class="vis-field">
-          <label class="field-label">Out time</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput type="datetime-local" name="outTime" [(ngModel)]="form.outTime" />
-          </mat-form-field>
-        </div>
-        <div class="vis-field wide">
-          <label class="field-label">ID shown</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput name="idNote" [(ngModel)]="form.idNote" placeholder="e.g. Aadhaar, last 4 digits" />
-          </mat-form-field>
-        </div>
-      </div>
-      <div class="vis-actions">
-        <button type="button" class="btn btn-cancel" (click)="cancel()" [disabled]="isSaving">Cancel</button>
-        <button type="submit" class="btn btn-primary" [disabled]="!canSave">Save</button>
-      </div>
-    </form>
 
     <div class="d-flex align-items-center gap-2 text-muted py-4" *ngIf="isLoading">
       <mat-spinner diameter="20"></mat-spinner> Loading visitors…
@@ -124,3 +75,90 @@
     </div>
   </section>
 </div>
+
+<ng-template #formDialog>
+  <div class="side-panel" *ngIf="form as f">
+    <div class="side-panel-header d-flex align-items-center justify-content-between">
+      <div>
+        <p class="f-18-m mb-0">{{ f.id ? 'Edit visitor' : 'Add visitor' }}</p>
+        <small class="text-muted">Who came in, whom they met and when.</small>
+      </div>
+      <button type="button" class="dialog-close-btn" (click)="closeForm()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="side-panel-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="field-label">Visitor name *</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>person_outline</mat-icon>
+            <input matInput name="visitorName" [(ngModel)]="f.visitorName" maxlength="100" required />
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Phone</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>phone</mat-icon>
+            <input matInput name="phone" [(ngModel)]="f.phone" maxlength="15" />
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Purpose</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>edit_note</mat-icon>
+            <input matInput name="purpose" [(ngModel)]="f.purpose" />
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Resident ID (visited)</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>badge</mat-icon>
+            <input matInput name="tenantId" [(ngModel)]="f.tenantId" placeholder="Optional" />
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">In date</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>event</mat-icon>
+            <input matInput [matDatepicker]="inPicker" name="inTimeDate" [ngModel]="toDate(f.inTime)" (ngModelChange)="setDateTime('inTime', $event, timePart(f.inTime))" />
+            <mat-datepicker-toggle matIconSuffix [for]="inPicker"></mat-datepicker-toggle>
+            <mat-datepicker #inPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">In time</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>schedule</mat-icon>
+            <input matInput type="time" name="inTimeTime" [ngModel]="timePart(f.inTime)" (ngModelChange)="setDateTime('inTime', toDate(f.inTime), $event)" />
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Out date</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>event</mat-icon>
+            <input matInput [matDatepicker]="outPicker" name="outTimeDate" [ngModel]="toDate(f.outTime)" (ngModelChange)="setDateTime('outTime', $event, timePart(f.outTime))" />
+            <mat-datepicker-toggle matIconSuffix [for]="outPicker"></mat-datepicker-toggle>
+            <mat-datepicker #outPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Out time</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>schedule</mat-icon>
+            <input matInput type="time" name="outTimeTime" [ngModel]="timePart(f.outTime)" (ngModelChange)="setDateTime('outTime', toDate(f.outTime), $event)" />
+          </mat-form-field>
+        </div>
+        <div class="col-12">
+          <label class="field-label">ID shown</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>badge</mat-icon>
+            <input matInput name="idNote" [(ngModel)]="f.idNote" placeholder="e.g. Aadhaar, last 4 digits" />
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+    <div class="side-panel-footer d-flex justify-content-end gap-3">
+      <button type="button" class="btn-cancel" (click)="closeForm()" [disabled]="isSaving"><i class="bi bi-x-lg"></i> Cancel</button>
+      <button type="button" class="btn-save" (click)="save()" [disabled]="!canSave"><i class="bi bi-check-lg"></i> Save</button>
+    </div>
+  </div>
+</ng-template>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -9,11 +9,15 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { HousekeepingService, HousekeepingTask, TaskStatus, TaskType } from '../../shared/services/housekeeping.service';
 import { RoomService } from '../../shared/services/room.service';
 import { TenantService } from '../../shared/services/tenant.service';
+import { SIDE_PANEL_CONFIG, toDate, toIsoDate } from '../../shared/utils/form-panel';
 import { trackRow } from '../../common-library/utils/track-by';
 
 interface Option { id: string; label: string; }
@@ -24,7 +28,7 @@ const blank = (): HousekeepingTask => ({ title: '', type: 'CLEANING', status: 'O
 @Component({
   selector: 'app-housekeeping',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatDatepickerModule, MatNativeDateModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
   templateUrl: './housekeeping.component.html',
   styleUrl: './housekeeping.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -38,6 +42,11 @@ export class HousekeepingComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
+  @ViewChild('formDialog') formDialog!: TemplateRef<unknown>;
+  private readonly dialog = inject(MatDialog);
+  private ref?: MatDialogRef<unknown>;
+  readonly toDate = toDate;
+  readonly toIsoDate = toIsoDate;
   readonly trackRow = trackRow;
   readonly types: TaskType[] = ['CLEANING', 'MAINTENANCE', 'INSPECTION'];
   readonly statuses: TaskStatus[] = ['OPEN', 'IN_PROGRESS', 'DONE'];
@@ -75,13 +84,22 @@ export class HousekeepingComponent implements OnInit {
     });
   }
 
-  add(): void { this.form = blank(); }
+  add(): void { this.form = blank(); this.open(); }
 
   edit(t: HousekeepingTask): void {
     this.form = { ...t, roomId: t.roomId ?? '', tenantId: t.tenantId ?? '', assignedTo: t.assignedTo ?? '', dueDate: t.dueDate ?? '', notes: t.notes ?? '' };
+    this.open();
   }
 
-  cancel(): void { this.form = null; }
+  cancel(): void { this.closeForm(); }
+
+  closeForm(): void { this.ref?.close(); this.form = null; this.cdr.markForCheck(); }
+
+  private open(): void {
+    this.ref = this.dialog.open(this.formDialog, SIDE_PANEL_CONFIG);
+    // backdrop/Esc close also clears the form state
+    this.ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => { this.form = null; this.cdr.markForCheck(); });
+  }
 
   get canSave(): boolean { return !!this.form?.title?.trim() && !this.isSaving; }
 
@@ -94,7 +112,7 @@ export class HousekeepingComponent implements OnInit {
         next: res => {
           this.isSaving = false;
           if (res.success) {
-            this.form = null;
+            this.closeForm();
             this.snack.open('Task saved', undefined, { duration: 3000 });
             this.load();
           }

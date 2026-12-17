@@ -36,74 +36,6 @@
       </div>
     </div>
 
-    <form *ngIf="form" class="fb-form" (ngSubmit)="save()">
-      <div class="fb-grid" *ngIf="form.kind === 'FEEDBACK'">
-        <div>
-          <label class="field-label">Resident</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select name="tenantId" [(ngModel)]="form.tenantId">
-              <mat-option value="">Not specified</mat-option>
-              <mat-option *ngFor="let t of tenantOptions" [value]="t.id">{{ t.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <div>
-          <label class="field-label">Rating *</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select name="rating" [(ngModel)]="form.rating">
-              <mat-option *ngFor="let r of ratings" [value]="r">{{ r }} / 5</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <div class="wide">
-          <label class="field-label">Comment</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
-            <textarea matInput name="comment" rows="3" maxlength="1000" [(ngModel)]="form.comment"></textarea>
-          </mat-form-field>
-        </div>
-      </div>
-      <div class="fb-grid" *ngIf="form.kind === 'REFERRAL'">
-        <div>
-          <label class="field-label">Referred by</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select name="referrerTenantId" [(ngModel)]="form.referrerTenantId">
-              <mat-option value="">Not specified</mat-option>
-              <mat-option *ngFor="let t of tenantOptions" [value]="t.id">{{ t.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <div>
-          <label class="field-label">Person referred *</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput name="referredName" maxlength="80" [(ngModel)]="form.referredName" />
-          </mat-form-field>
-        </div>
-        <div>
-          <label class="field-label">Phone</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <input matInput name="referredPhone" maxlength="20" [(ngModel)]="form.referredPhone" />
-          </mat-form-field>
-        </div>
-        <div>
-          <label class="field-label">Status</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select name="status" [(ngModel)]="form.status">
-              <mat-option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <div class="wide">
-          <label class="field-label">Reward note</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
-            <input matInput name="rewardNote" maxlength="200" [(ngModel)]="form.rewardNote" />
-          </mat-form-field>
-        </div>
-      </div>
-      <div class="fb-actions">
-        <button type="button" class="btn btn-cancel" (click)="cancel()" [disabled]="isSaving">Cancel</button>
-        <button type="submit" class="btn btn-primary" [disabled]="!canSave">Save</button>
-      </div>
-    </form>
 
     <div class="d-flex align-items-center gap-2 text-muted py-4" *ngIf="isLoading">
       <mat-spinner diameter="20"></mat-spinner> Loading…
@@ -142,3 +74,90 @@
     </div>
   </section>
 </div>
+
+<ng-template #formDialog>
+  <div class="side-panel">
+    <div class="side-panel-header d-flex align-items-center justify-content-between">
+      <div><p class="f-18-m mb-0">{{ form?.kind === 'REFERRAL' ? 'Referral' : 'Feedback' }}</p><small class="text-muted">Record feedback or a referral</small></div>
+      <button type="button" class="dialog-close-btn" (click)="closeForm()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <form class="side-panel-body" *ngIf="form" (ngSubmit)="save()">
+
+      <div class="row g-3" *ngIf="form.kind === 'FEEDBACK'">
+        <div class="col-12 col-md-6">
+          <label class="field-label">Resident</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>person_outline</mat-icon>
+            <mat-select name="tenantId" [(ngModel)]="form.tenantId">
+              <mat-option value="">Not specified</mat-option>
+              <mat-option *ngFor="let t of tenantOptions" [value]="t.id">{{ t.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="field-label">Rating *</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>star_outline</mat-icon>
+            <mat-select name="rating" [(ngModel)]="form.rating">
+              <mat-option *ngFor="let r of ratings" [value]="r">{{ r }} / 5</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-12">
+          <label class="field-label">Comment</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>notes</mat-icon>
+            <textarea matInput name="comment" rows="3" maxlength="1000" [(ngModel)]="form.comment"></textarea>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="row g-3" *ngIf="form.kind === 'REFERRAL'">
+        <div class="col-12 col-md-6">
+          <label class="field-label">Referred by</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>person_outline</mat-icon>
+            <mat-select name="referrerTenantId" [(ngModel)]="form.referrerTenantId">
+              <mat-option value="">Not specified</mat-option>
+              <mat-option *ngFor="let t of tenantOptions" [value]="t.id">{{ t.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="field-label">Person referred *</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>person_add_alt</mat-icon>
+            <input matInput name="referredName" maxlength="80" [(ngModel)]="form.referredName" />
+          </mat-form-field>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="field-label">Phone</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>phone</mat-icon>
+            <input matInput name="referredPhone" maxlength="20" [(ngModel)]="form.referredPhone" />
+          </mat-form-field>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="field-label">Status</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>flag</mat-icon>
+            <mat-select name="status" [(ngModel)]="form.status">
+              <mat-option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-12">
+          <label class="field-label">Reward note</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+            <mat-icon matPrefix>redeem</mat-icon>
+            <input matInput name="rewardNote" maxlength="200" [(ngModel)]="form.rewardNote" />
+          </mat-form-field>
+        </div>
+      </div>
+      
+    </form>
+    <div class="side-panel-footer d-flex justify-content-end gap-3">
+      <button type="button" class="btn-cancel" (click)="closeForm()" [disabled]="isSaving"><i class="bi bi-x-lg"></i> Cancel</button>
+      <button type="button" class="btn-save" (click)="save()" [disabled]="!canSave"><i class="bi bi-check-lg"></i> Save</button>
+    </div>
+  </div>
+</ng-template>

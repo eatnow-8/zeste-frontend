@@ -4,6 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatCardModule } from '@angular/material/card';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { toDate, toIsoDate } from '../../shared/utils/form-panel';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -19,7 +22,7 @@ interface SheetRow extends MessRow { dirty: boolean; }
 @Component({
   selector: 'app-mess-attendance',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
+  imports: [CommonModule, FormsModule, MatDatepickerModule, MatNativeDateModule,MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
   templateUrl: './mess-attendance.component.html',
   styleUrl: './mess-attendance.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -32,6 +35,8 @@ export class MessAttendanceComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly trackRow = trackRow;
+  readonly toDate = toDate;
+  readonly toIsoDate = toIsoDate;
   readonly meals: { value: Meal; label: string }[] = [
     { value: 'BREAKFAST', label: 'Breakfast' }, { value: 'LUNCH', label: 'Lunch' }, { value: 'DINNER', label: 'Dinner' }
   ];

@@ -289,6 +289,8 @@ export enum APIPath {
     ZESTE_FEATURES_SAVE = "/zestecore/settings/features/save",
     ZESTE_UTILITIES_LIST = "/zestecore/utilities/list",
     ZESTE_UTILITIES_SAVE = "/zestecore/utilities/save",
+    ZESTE_UTILITIES_BILLS = "/zestecore/utilities/bills",
+    ZESTE_UTILITIES_SEND = "/zestecore/utilities/send",
     ZESTE_ENQUIRIES_LIST = "/zestecore/enquiries/list",
     ZESTE_ENQUIRIES_SAVE = "/zestecore/enquiries/save",
     ZESTE_VISITORS_LIST = "/zestecore/visitors/list",

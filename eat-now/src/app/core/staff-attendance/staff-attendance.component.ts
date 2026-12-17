@@ -5,6 +5,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { monthOptions, toDate, toIsoDate } from '../../shared/utils/form-panel';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -20,7 +23,7 @@ interface SheetRow extends StaffAttendanceRow { dirty: boolean; }
 @Component({
   selector: 'app-staff-attendance',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonToggleModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
+  imports: [CommonModule, FormsModule, MatDatepickerModule, MatNativeDateModule,MatButtonToggleModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
   templateUrl: './staff-attendance.component.html',
   styleUrl: './staff-attendance.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -33,6 +36,9 @@ export class StaffAttendanceComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly trackRow = trackRow;
+  readonly toDate = toDate;
+  readonly toIsoDate = toIsoDate;
+  readonly monthOpts = monthOptions();
   readonly statuses: { value: StaffStatus; label: string }[] = [
     { value: 'PRESENT', label: 'Present' }, { value: 'HALF_DAY', label: 'Half day' },
     { value: 'ABSENT', label: 'Absent' }, { value: 'LEAVE', label: 'Leave' }

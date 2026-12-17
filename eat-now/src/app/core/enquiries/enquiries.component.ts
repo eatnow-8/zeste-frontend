@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
+import { take } from 'rxjs';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { SIDE_PANEL_CONFIG, toDate, toIsoDate } from '../../shared/utils/form-panel';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -17,7 +22,7 @@ import { trackRow } from '../../common-library/utils/track-by';
 @Component({
   selector: 'app-enquiries',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule, MatDialogModule, MatDatepickerModule, MatNativeDateModule],
   templateUrl: './enquiries.component.html',
   styleUrl: './enquiries.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -29,6 +34,11 @@ export class EnquiriesComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
+  @ViewChild('formDialog') formDialog!: TemplateRef<unknown>;
+  private readonly dialog = inject(MatDialog);
+  private ref?: MatDialogRef<unknown>;
+  readonly toDate = toDate;
+  readonly toIsoDate = toIsoDate;
   readonly trackRow = trackRow;
   readonly statuses: EnquiryStatus[] = ['NEW', 'SITE_VISIT', 'WAITLIST', 'CONVERTED', 'LOST'];
   filter: EnquiryStatus | '' = '';
@@ -53,9 +63,15 @@ export class EnquiriesComponent implements OnInit {
     });
   }
 
-  add(): void { this.form = { name: '', phone: '', status: 'NEW' }; }
-  edit(row: Enquiry): void { this.form = { ...row }; }
-  cancel(): void { this.form = null; }
+  add(): void { this.form = { name: '', phone: '', status: 'NEW' }; this.openForm(); }
+  edit(row: Enquiry): void { this.form = { ...row }; this.openForm(); }
+  cancel(): void { this.closeForm(); }
+
+  private openForm(): void {
+    this.ref = this.dialog.open(this.formDialog, SIDE_PANEL_CONFIG);
+    this.ref.afterClosed().pipe(take(1)).subscribe(() => { this.form = null; this.cdr.markForCheck(); });
+  }
+  closeForm(): void { this.ref?.close(); this.form = null; this.cdr.markForCheck(); }
 
   get canSave(): boolean {
     return !!this.form && !!this.form.name?.trim() && !!this.form.phone?.trim() && !this.isSaving;
@@ -69,7 +85,7 @@ export class EnquiriesComponent implements OnInit {
         this.isSaving = false;
         if (res.success) {
           this.snack.open('Enquiry saved', undefined, { duration: 3000 });
-          this.form = null;
+          this.closeForm();
           this.load();
         }
         this.cdr.markForCheck();

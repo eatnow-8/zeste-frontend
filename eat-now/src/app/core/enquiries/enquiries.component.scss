@@ -1,8 +1,3 @@
 .enq-filters { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
 .enq-field { display: flex; flex-direction: column; gap: 4px; min-width: 200px; }
-.enq-field.wide { grid-column: 1 / -1; }
-.field-label { font-size: 13px; color: var(--text-muted, var(--slate-500)); }
-.enq-form { border: 1px solid var(--card-border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
-.enq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.enq-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
 .notes { max-width: 240px; }

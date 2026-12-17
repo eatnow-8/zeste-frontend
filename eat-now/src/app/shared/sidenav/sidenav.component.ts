@@ -452,7 +452,12 @@ export class SidenavComponent implements OnInit, OnDestroy {
   }
 
   /** Every section folds. Only Core, or a role's first section (vendor, resident), starts open. */
-  private readonly flippedSections = new Set<string>();
+  /** Sections the user flipped from their default; kept in localStorage so a refresh leaves the menu as it was. */
+  private readonly flippedSections = new Set<string>(this.readFlipped());
+
+  private readFlipped(): string[] {
+    try { return JSON.parse(localStorage.getItem('onehostel_nav_flipped') ?? '[]'); } catch { return []; }
+  }
 
   isSectionCollapsible(section: MenuSection): boolean {
     return section.items.length > 0;
@@ -472,6 +477,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
   toggleSection(section: MenuSection): void {
     if (!this.isSectionCollapsible(section)) return;
     if (!this.flippedSections.delete(section.title)) this.flippedSections.add(section.title);
+    localStorage.setItem('onehostel_nav_flipped', JSON.stringify([...this.flippedSections]));
     this.cdr.markForCheck();
   }
 
@@ -540,12 +546,6 @@ export class SidenavComponent implements OnInit, OnDestroy {
   }
 
   private updateActiveMenu(url: string): void {
-    // Opens a folded section when you navigate into it; afterwards it can be folded freely.
-    for (const section of this.visibleSections) {
-      if (section.items.some(i => this.isRouteActive(i.route) || this.isGroupActive(i)) && !this.isSectionOpen(section)) {
-        this.toggleSection(section);
-      }
-    }
     if (this.isDashboardUrl(url)) {
       this.selectedMenu = 'dashboard';
       return;

@@ -1468,3 +1468,25 @@ html {
   background: color-mix(in srgb, var(--badge-coed-color) 14%, transparent);
   color: var(--badge-coed-color);
 }
+
+/* Create/edit popup shell: header, scrolling body, footer. Used with SIDE_PANEL_CONFIG (shared/utils/form-panel.ts). */
+.side-panel {
+  width: 560px;
+  max-width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--card-background);
+  border-left: 1px solid var(--card-border);
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+  border-radius: 8px 0 0 8px;
+
+  .side-panel-header { padding: 16px 24px; border-bottom: 1px solid var(--card-border); flex-shrink: 0; }
+  .side-panel-body { flex: 1; padding: 20px 24px; overflow-y: auto; }
+  .side-panel-footer { padding: 16px 24px; border-top: 1px solid var(--card-border); flex-shrink: 0; }
+  .field-label { display: block; margin-bottom: 4px; font-size: 13px; color: var(--text-muted, var(--slate-500)); }
+}
+
+@media (max-width: 767.98px) {
+  .side-panel { width: 100vw; height: 100dvh; border-radius: 0; border-left: none; box-shadow: none; }
+}
