@@ -2,5 +2,3 @@
 .rem-field { display: flex; flex-direction: column; gap: 4px; min-width: 200px; }
 .rem-field.wide { width: 100%; max-width: 760px; }
 .field-label { font-size: 13px; color: var(--text-muted, var(--slate-500)); }
-.num { text-align: right; }
-.msg { min-width: 260px; font-size: 13px; }

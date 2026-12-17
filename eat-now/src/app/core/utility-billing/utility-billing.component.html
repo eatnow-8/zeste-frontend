@@ -47,10 +47,10 @@
       <mat-spinner diameter="20"></mat-spinner> Loading rooms…
     </div>
 
-    <div class="no-records-container" *ngIf="!isLoading && loadFailed">
-      <p class="no-records-title">Could not load the rooms</p>
-      <p class="no-records-subtitle">The server did not answer this request. If the backend was just updated, deploy it and try again.</p>
-    </div>
+    <p class="text-danger mb-2" *ngIf="!isLoading && loadFailed">
+      <i class="bi bi-exclamation-circle me-1"></i>
+      {{ rows.length ? 'The server has no meter-reading service yet, so rooms are listed without readings and saving will not work until the backend is updated.' : 'Could not load the rooms. The server did not answer; deploy the updated backend and try again.' }}
+    </p>
 
     <div class="no-records-container" *ngIf="!isLoading && !loadFailed && !rows.length">
       <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>

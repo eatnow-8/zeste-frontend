@@ -18,6 +18,7 @@ import { HousekeepingService, HousekeepingTask, TaskStatus, TaskType } from '../
 import { RoomService } from '../../shared/services/room.service';
 import { TenantService } from '../../shared/services/tenant.service';
 import { SIDE_PANEL_CONFIG, toDate, toIsoDate } from '../../shared/utils/form-panel';
+import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
 import { trackRow } from '../../common-library/utils/track-by';
 
 interface Option { id: string; label: string; }
@@ -28,7 +29,7 @@ const blank = (): HousekeepingTask => ({ title: '', type: 'CLEANING', status: 'O
 @Component({
   selector: 'app-housekeeping',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, MatDatepickerModule, MatNativeDateModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
+  imports: [CommonModule, FormsModule, EnCommonTableComponent, MatDialogModule, MatDatepickerModule, MatNativeDateModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
   templateUrl: './housekeeping.component.html',
   styleUrl: './housekeeping.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -47,6 +48,16 @@ export class HousekeepingComponent implements OnInit {
   private ref?: MatDialogRef<unknown>;
   readonly toDate = toDate;
   readonly toIsoDate = toIsoDate;
+  @ViewChild('taskTpl', { static: true }) taskTpl!: TemplateRef<unknown>;
+  @ViewChild('damageTpl', { static: true }) damageTpl!: TemplateRef<unknown>;
+  columns: TableColumn[] = [];
+  currentPage = 1;
+  pageSize = 10;
+  readonly pageSizeOptions = [5, 10, 25];
+  get pagedRows(): HousekeepingTask[] { const i = (this.currentPage - 1) * this.pageSize; return this.tasks.slice(i, i + this.pageSize); }
+  goToPage(n: number): void { this.currentPage = n; this.cdr.markForCheck(); }
+  onPageSizeChange(n: number): void { this.pageSize = n; this.currentPage = 1; this.cdr.markForCheck(); }
+
   readonly trackRow = trackRow;
   readonly types: TaskType[] = ['CLEANING', 'MAINTENANCE', 'INSPECTION'];
   readonly statuses: TaskStatus[] = ['OPEN', 'IN_PROGRESS', 'DONE'];
@@ -60,6 +71,17 @@ export class HousekeepingComponent implements OnInit {
   isSaving = false;
 
   ngOnInit(): void {
+    this.columns = [
+      { key: 'title', header: 'Task', type: 'template', cellTemplate: this.taskTpl },
+      { key: 'type', header: 'Type', type: 'text', cssClass: 'f-14-r', valueGetter: (r: HousekeepingTask) => this.pretty(r.type) },
+      { key: 'roomLabel', header: 'Room', type: 'text', cssClass: 'f-14-r' },
+      { key: 'assignedTo', header: 'Assigned to', type: 'text', cssClass: 'f-14-r' },
+      { key: 'dueDate', header: 'Due', type: 'date', cssClass: 'f-14-r' },
+      { key: 'status', header: 'Status', type: 'status', valueGetter: (r: HousekeepingTask) => this.pretty(r.status),
+        statusClassMap: { Open: 'status-pending', 'In progress': 'status-pending', Done: 'status-active' } },
+      { key: 'damageCharge', header: 'Damage (₹)', type: 'template', cellTemplate: this.damageTpl },
+      { key: 'actions', header: 'Actions', type: 'actions' }
+    ];
     this.breadcrumbs.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Housekeeping', url: '/core/housekeeping' }
@@ -76,7 +98,11 @@ export class HousekeepingComponent implements OnInit {
     });
   }
 
+  /** 'IN_PROGRESS' -> 'In progress', 'OPEN' -> 'Open'. */
+  pretty(v: string): string { const t = v.replace(/_/g, ' ').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); }
+
   load(): void {
+    this.currentPage = 1;
     this.isLoading = true;
     this.service.list({ status: this.filterStatus, type: this.filterType }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => { this.tasks = res.data ?? []; this.isLoading = false; this.cdr.markForCheck(); },

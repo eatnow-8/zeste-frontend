@@ -3,6 +3,7 @@ import { take } from 'rxjs';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
+import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
 import { SIDE_PANEL_CONFIG, toDate, toIsoDate } from '../../shared/utils/form-panel';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -22,7 +23,7 @@ import { trackRow } from '../../common-library/utils/track-by';
 @Component({
   selector: 'app-enquiries',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule, MatDialogModule, MatDatepickerModule, MatNativeDateModule],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule, MatDialogModule, MatDatepickerModule, MatNativeDateModule, EnCommonTableComponent],
   templateUrl: './enquiries.component.html',
   styleUrl: './enquiries.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -40,6 +41,27 @@ export class EnquiriesComponent implements OnInit {
   readonly toDate = toDate;
   readonly toIsoDate = toIsoDate;
   readonly trackRow = trackRow;
+  private static readonly label = (v: string): string => v.replace('_', ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  readonly pageSizeOptions = [5, 10, 25];
+  pageSize = 10;
+  currentPage = 1;
+  readonly columns: TableColumn[] = [
+    { key: 'name', header: 'Name', type: 'text', truncate: true, cssClass: 'f-14-m' },
+    { key: 'phone', header: 'Phone', type: 'text', cssClass: 'f-14-r' },
+    { key: 'interestedIn', header: 'Interested in', type: 'text', valueGetter: r => r.interestedIn || null },
+    { key: 'source', header: 'Source', type: 'text', valueGetter: r => r.source || null },
+    {
+      key: 'status', header: 'Status', type: 'status', valueGetter: r => EnquiriesComponent.label(r.status),
+      statusClassMap: { 'New': 'status-pending', 'Site Visit': 'status-pending', 'Waitlist': 'status-pending', 'Converted': 'status-active', 'Lost': 'status-inactive' }
+    },
+    { key: 'visitDate', header: 'Visit', type: 'text', valueGetter: r => r.visitDate || null },
+    { key: 'notes', header: 'Notes', type: 'text', truncate: true, valueGetter: r => r.notes || null },
+    { key: 'actions', header: 'Actions', type: 'actions' }
+  ];
+
+  get pagedRows(): Enquiry[] { return this.rows.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize); }
+  goToPage(page: number): void { this.currentPage = page; this.cdr.markForCheck(); }
+  onPageSizeChange(size: number): void { this.pageSize = size; this.currentPage = 1; this.cdr.markForCheck(); }
   readonly statuses: EnquiryStatus[] = ['NEW', 'SITE_VISIT', 'WAITLIST', 'CONVERTED', 'LOST'];
   filter: EnquiryStatus | '' = '';
   rows: Enquiry[] = [];
@@ -57,6 +79,7 @@ export class EnquiriesComponent implements OnInit {
 
   load(): void {
     this.isLoading = true;
+    this.currentPage = 1;
     this.service.list(this.filter).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => { this.rows = res.data ?? []; this.isLoading = false; this.cdr.markForCheck(); },
       error: () => { this.rows = []; this.isLoading = false; this.cdr.markForCheck(); }

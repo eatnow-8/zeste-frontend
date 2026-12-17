@@ -234,6 +234,16 @@ app-breadcrumb,
         font-weight: 600;
         color: var(--text-color);
         margin: 0;
+        /* Centred in the bar, whatever buttons sit at either end. */
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: calc(100% - 150px);
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        pointer-events: none;
     }
 
     .icon-btn {

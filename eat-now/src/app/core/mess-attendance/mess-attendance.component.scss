@@ -1,5 +1,11 @@
-.ma-filters { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
-.ma-field { display: flex; flex-direction: column; gap: 4px; min-width: 200px; }
-.field-label { font-size: 13px; color: var(--text-muted, var(--slate-500)); }
-.ma-counts { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 16px; font-size: 14px; }
+.ma-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.summary-tile {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  background: var(--card-background); border: 1px solid var(--card-border); border-radius: var(--oh-card-radius);
+  .summary-value { font-size: 20px; font-weight: 700; line-height: 1.2; color: var(--text-color); }
+  .summary-label { font-size: 12px; color: var(--text-muted); }
+}
+.ma-filter-field { width: 200px; flex: 0 0 auto; }
 .status-field { width: 210px; }
+@media (max-width: 991.98px) { .ma-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767.98px) { .ma-filter-field { flex: 1 1 calc(50% - 4px); width: auto; min-width: 0; } }

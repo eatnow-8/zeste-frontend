@@ -1,0 +1,26 @@
+<div class="modal-header">
+  <p class="f-18-m mb-0">Check visitor pass</p>
+  <small class="text-muted">Scan the QR code the visitor shows, or type the pass code.</small>
+</div>
+<div class="modal-body">
+  <video #video *ngIf="scanning" class="w-100 rounded mb-2" playsinline muted></video>
+  <div class="d-flex gap-2">
+    <input class="form-control text-uppercase" [(ngModel)]="code" maxlength="8" placeholder="Pass code" aria-label="Pass code"
+      (keyup.enter)="find()" />
+    <button type="button" class="btn-save" (click)="find()" [disabled]="!code.trim() || busy">Check</button>
+  </div>
+  <button type="button" class="btn btn-sm btn-link px-0 mt-1" *ngIf="canScan && !scanning" (click)="scan()">Scan with camera</button>
+  <button type="button" class="btn btn-sm btn-link px-0 mt-1" *ngIf="scanning" (click)="stopScan()">Stop camera</button>
+
+  <div *ngIf="visit as v" class="mt-3 p-3 border rounded">
+    <p class="f-16-m mb-1">{{ v.visitorName }}</p>
+    <p class="mb-0 text-muted">Visiting {{ v.tenantName || 'a resident' }} · {{ v.inTime | date: 'dd MMM, HH:mm' }}</p>
+    <p class="mb-0 text-muted" *ngIf="v.purpose">{{ v.purpose }}</p>
+    <p class="mt-2 mb-0 text-danger" *ngIf="problem"><i class="bi bi-exclamation-circle me-1"></i>{{ problem }}</p>
+    <p class="mt-2 mb-0 text-success" *ngIf="!problem"><i class="bi bi-check-circle me-1"></i>Pass is valid.</p>
+  </div>
+</div>
+<div class="modal-footer d-flex justify-content-between gap-3">
+  <button type="button" class="btn-cancel" (click)="close()">Close</button>
+  <button type="button" class="btn-save" (click)="letIn()" [disabled]="!visit || !!problem || busy">Let in</button>
+</div>

@@ -1,0 +1,57 @@
+<div class="mobile-screen self-page">
+  <header class="app-bar">
+    <button class="icon-btn" (click)="onBack()" aria-label="Back"><i class="bi bi-chevron-left"></i></button>
+    <h1 class="app-title">Change room</h1>
+  </header>
+
+  <div class="screen-content">
+    <p class="muted">Your new rent starts from your next bill.</p>
+
+    <div class="card-block" *ngIf="latest as l">
+      <div class="row-line">
+        <strong>Latest request</strong>
+        <span class="badge-status">{{ l.status }}</span>
+      </div>
+      <div>Room {{ l.fromRoomNumber }} → Room {{ l.toRoomNumber }} <span class="muted">({{ l.toRoomTypeName }})</span></div>
+      <div class="muted">Rent ₹{{ l.oldRent }} → ₹{{ l.newRent }}</div>
+      <div class="muted" *ngIf="l.status === 'PENDING'">Waiting for the owner to decide.</div>
+      <div class="muted" *ngIf="l.status === 'APPROVED'">Moved to bed {{ l.toBedNumber }}. New rent from {{ l.rentEffectiveFrom | date: 'dd MMM yyyy' }}.</div>
+      <div class="muted" *ngIf="l.decisionNote">Owner note: {{ l.decisionNote }}</div>
+    </div>
+
+    <ng-container *ngIf="!pending">
+      <p class="muted" *ngIf="isLoading">Loading…</p>
+      <p class="muted" *ngIf="!isLoading && !options.length">No rooms with a free bed right now.</p>
+
+      <div class="card-block" *ngFor="let o of options; trackBy: trackRow" role="button" tabindex="0"
+        [style.border]="selected?.roomId === o.roomId ? '2px solid var(--brand-primary)' : null"
+        (click)="select(o)" (keyup.enter)="select(o)">
+        <div class="row-line">
+          <strong>Room {{ o.roomNumber }}</strong>
+          <span class="badge-status">{{ o.roomTypeName }}</span>
+        </div>
+        <div class="muted">{{ o.vacant }} vacant of {{ o.beds }} beds<span *ngIf="o.floorName"> · {{ o.floorName }}</span></div>
+        <div>₹{{ o.monthlyRent }}/month <strong [style.color]="o.rentDifference > 0 ? '#c0392b' : o.rentDifference < 0 ? '#1e8e3e' : null">({{ diffText(o) }})</strong></div>
+      </div>
+
+      <form class="card-block" *ngIf="selected as s" (ngSubmit)="submit()">
+        <p class="mb-2">Move to Room {{ s.roomNumber }} ({{ s.roomTypeName }})</p>
+        <label class="field"><span class="field-label">Reason</span>
+          <textarea class="form-control" name="reason" rows="3" maxlength="500" [(ngModel)]="reason"></textarea></label>
+        <button type="submit" class="primary-btn" [disabled]="isSaving">Request room change</button>
+      </form>
+    </ng-container>
+
+    <p class="muted" *ngIf="pending">You have a request waiting for the owner. You can ask again after it is decided or cancelled.</p>
+
+    <h2 class="field-label mt-3" *ngIf="requests.length">Past requests</h2>
+    <div class="card-block" *ngFor="let r of requests; trackBy: trackRow">
+      <div class="row-line">
+        <strong>Room {{ r.fromRoomNumber }} → {{ r.toRoomNumber }}</strong>
+        <span class="badge-status">{{ r.status }}</span>
+      </div>
+      <div class="muted">{{ r.createdAt | date: 'dd MMM yyyy' }} · ₹{{ r.oldRent }} → ₹{{ r.newRent }}</div>
+      <button type="button" class="link-btn mt-2" *ngIf="r.status === 'PENDING'" (click)="cancel(r)">Cancel request</button>
+    </div>
+  </div>
+</div>

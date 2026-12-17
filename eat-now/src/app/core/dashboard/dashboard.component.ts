@@ -1,3 +1,4 @@
+import { InsightsComponent } from '../insights/insights.component';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, HostListener, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -35,7 +36,8 @@ const MONTH_SHORT = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'se
     MatSelectModule,
     BaseChartDirective,
     TranslateModule,
-    MatDialogModule
+    MatDialogModule,
+    InsightsComponent
   ]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
@@ -700,6 +702,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // ── Revenue targets ─────────────────────────────────────────────
 
   /** Owner / finance only (BILLING:APPROVE; CEO always passes). */
+  /** Owner-side roles that may read /insights/summary (same as the Insights route). */
+  get showInsights(): boolean {
+    const roles = this.loginService.getUserRoles().map(r => r.replace('ROLE_', '').toUpperCase());
+    return ['SUPER_ADMIN', 'ADMIN', 'FINANCE_MANAGER', 'PROPERTY_MANAGER'].some(r => roles.includes(r));
+  }
+
   get canSetTarget(): boolean {
     return this.loginService.hasPermission('BILLING', 'APPROVE');
   }

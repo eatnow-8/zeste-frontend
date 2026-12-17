@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -12,6 +12,7 @@ import { trackRow } from '../../../common-library/utils/track-by';
 import { BedReservation, BedStay, CheckoutRow, ReservationCloseOutcome } from '../../../shared/services/stay.models';
 import { MoveOutDialogComponent, MoveOutDialogData } from '../move-out-dialog/move-out-dialog.component';
 import { ReserveBedDialogComponent, ReserveBedDialogData } from '../reserve-bed-dialog/reserve-bed-dialog.component';
+import { EnCommonTableComponent, TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 import { InrPipe } from '../../../shared/pipes/inr.pipe';
 import { Tenant } from '../../../common-library/model';
 
@@ -24,7 +25,7 @@ type StayTab = 'CHECKOUTS' | 'BEDS' | 'RESERVATIONS';
 @Component({
   selector: 'app-stays',
   standalone: true,
-  imports: [CommonModule, MatCardModule, MatCheckboxModule, MatDialogModule, InrPipe],
+  imports: [CommonModule, MatCardModule, MatCheckboxModule, MatDialogModule, InrPipe, EnCommonTableComponent],
   templateUrl: './stays.component.html',
   styleUrl: './stays.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -39,6 +40,27 @@ export class StaysComponent implements OnInit {
   private readonly login = inject(LoginService);
 
   readonly trackRow = trackRow;
+
+  @ViewChild('personTpl', { static: true }) personTpl!: TemplateRef<unknown>;
+  @ViewChild('noticeTpl', { static: true }) noticeTpl!: TemplateRef<unknown>;
+  @ViewChild('flagsTpl', { static: true }) flagsTpl!: TemplateRef<unknown>;
+  @ViewChild('checkoutActionTpl', { static: true }) checkoutActionTpl!: TemplateRef<unknown>;
+  @ViewChild('bedStatusTpl', { static: true }) bedStatusTpl!: TemplateRef<unknown>;
+  @ViewChild('bedFreeTpl', { static: true }) bedFreeTpl!: TemplateRef<unknown>;
+  @ViewChild('bedReservedTpl', { static: true }) bedReservedTpl!: TemplateRef<unknown>;
+  @ViewChild('bedActionTpl', { static: true }) bedActionTpl!: TemplateRef<unknown>;
+  @ViewChild('advanceTpl', { static: true }) advanceTpl!: TemplateRef<unknown>;
+  @ViewChild('reservationStatusTpl', { static: true }) reservationStatusTpl!: TemplateRef<unknown>;
+  @ViewChild('reservationActionTpl', { static: true }) reservationActionTpl!: TemplateRef<unknown>;
+
+  checkoutColumns: TableColumn[] = [];
+  bedColumns: TableColumn[] = [];
+  reservationColumns: TableColumn[] = [];
+
+  /** Client-side paging: every list is loaded in full. */
+  page = 1;
+  pageSize = 10;
+  readonly pageSizeOptions = [5, 10, 25];
   readonly canEdit = this.login.hasPermission('RESIDENTS', 'EDIT');
   readonly canCreate = this.login.hasPermission('RESIDENTS', 'CREATE');
 
@@ -51,6 +73,33 @@ export class StaysComponent implements OnInit {
   onlyReservable = true;
 
   ngOnInit(): void {
+    const room = (r: { roomNumber?: string; bedNumber?: string }): string => `${r.roomNumber} / ${r.bedNumber}`;
+    this.checkoutColumns = [
+      { key: 'fullName', header: 'Tenant', type: 'template', cellTemplate: this.personTpl },
+      { key: 'room', header: 'Room / bed', type: 'text', valueGetter: room },
+      { key: 'expectedCheckOutDate', header: 'Checks out', type: 'date', dateFormat: 'dd MMM yyyy' },
+      { key: 'notice', header: 'Notice given', type: 'template', cellTemplate: this.noticeTpl },
+      { key: 'reason', header: 'Reason', type: 'text', valueGetter: (r: CheckoutRow) => r.reason || '-' },
+      { key: 'flags', header: 'Flags', type: 'template', cellTemplate: this.flagsTpl, showInMobile: false },
+      { key: 'next', header: 'Next on this bed', type: 'text', valueGetter: (r: CheckoutRow) => r.reservedFor ? `${r.reservedFor} from ${this.shortDate(r.reservedFrom)}` : '-' },
+      { key: 'action', header: '', type: 'template', cellTemplate: this.checkoutActionTpl, showInMobile: false }
+    ];
+    this.bedColumns = [
+      { key: 'room', header: 'Room / bed', type: 'text', valueGetter: room },
+      { key: 'status', header: 'Status', type: 'template', cellTemplate: this.bedStatusTpl },
+      { key: 'free', header: 'Free from', type: 'template', cellTemplate: this.bedFreeTpl },
+      { key: 'reserved', header: 'Reserved', type: 'template', cellTemplate: this.bedReservedTpl },
+      { key: 'action', header: '', type: 'template', cellTemplate: this.bedActionTpl, showInMobile: false }
+    ];
+    this.reservationColumns = [
+      { key: 'fullName', header: 'For', type: 'template', cellTemplate: this.personTpl },
+      { key: 'room', header: 'Room / bed', type: 'text', valueGetter: room },
+      { key: 'reservedFrom', header: 'From', type: 'date', dateFormat: 'dd MMM yyyy' },
+      { key: 'holdUntil', header: 'Hold until', type: 'date', dateFormat: 'dd MMM yyyy' },
+      { key: 'advance', header: 'Advance', type: 'template', cellTemplate: this.advanceTpl },
+      { key: 'status', header: 'Status', type: 'template', cellTemplate: this.reservationStatusTpl },
+      { key: 'action', header: '', type: 'template', cellTemplate: this.reservationActionTpl, showInMobile: false }
+    ];
     this.breadcrumbs.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Check-outs & reservations', url: '/core/tenant/stays' }
@@ -60,10 +109,12 @@ export class StaysComponent implements OnInit {
 
   setTab(t: StayTab): void {
     this.tab = t;
+    this.page = 1;
     this.reload();
   }
 
   reload(): void {
+    this.page = 1;
     this.loading = true;
     this.cdr.markForCheck();
     const done = (): void => { this.loading = false; this.cdr.markForCheck(); };
@@ -84,6 +135,14 @@ export class StaysComponent implements OnInit {
       });
     }
   }
+
+  get pagedCheckouts(): CheckoutRow[] { return this.slice(this.checkouts); }
+  get pagedBeds(): BedStay[] { return this.slice(this.shownBeds); }
+  get pagedReservations(): BedReservation[] { return this.slice(this.reservations); }
+  private slice<T>(rows: T[]): T[] { const i = (this.page - 1) * this.pageSize; return rows.slice(i, i + this.pageSize); }
+  goToPage(n: number): void { this.page = n; this.cdr.markForCheck(); }
+  onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; this.cdr.markForCheck(); }
+  private shortDate(d: string | undefined | null): string { return d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : ''; }
 
   get shownBeds(): BedStay[] {
     return this.onlyReservable ? this.beds.filter(b => b.reservable || b.reservationId) : this.beds;

@@ -15,6 +15,7 @@ import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { FeedbackEntry, FeedbackKind, FeedbackService, ReferralStatus } from '../../shared/services/feedback.service';
 import { TenantService } from '../../shared/services/tenant.service';
 import { SIDE_PANEL_CONFIG, toDate, toIsoDate } from '../../shared/utils/form-panel';
+import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
 import { trackRow } from '../../common-library/utils/track-by';
 
 interface Option { id: string; label: string; }
@@ -27,7 +28,7 @@ const blank = (kind: FeedbackKind): FeedbackEntry => kind === 'FEEDBACK'
 @Component({
   selector: 'app-feedback',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
+  imports: [CommonModule, FormsModule, EnCommonTableComponent, MatDialogModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
   templateUrl: './feedback.component.html',
   styleUrl: './feedback.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -45,6 +46,15 @@ export class FeedbackComponent implements OnInit {
   private ref?: MatDialogRef<unknown>;
   readonly toDate = toDate;
   readonly toIsoDate = toIsoDate;
+  @ViewChild('detailsTpl', { static: true }) detailsTpl!: TemplateRef<unknown>;
+  columns: TableColumn[] = [];
+  currentPage = 1;
+  pageSize = 10;
+  readonly pageSizeOptions = [5, 10, 25];
+  get pagedRows(): FeedbackEntry[] { const i = (this.currentPage - 1) * this.pageSize; return this.entries.slice(i, i + this.pageSize); }
+  goToPage(n: number): void { this.currentPage = n; this.cdr.markForCheck(); }
+  onPageSizeChange(n: number): void { this.pageSize = n; this.currentPage = 1; this.cdr.markForCheck(); }
+
   readonly trackRow = trackRow;
   readonly statuses: ReferralStatus[] = ['NEW', 'JOINED', 'REWARDED'];
   readonly ratings = [1, 2, 3, 4, 5];
@@ -56,6 +66,14 @@ export class FeedbackComponent implements OnInit {
   isSaving = false;
 
   ngOnInit(): void {
+    this.columns = [
+      { key: 'kind', header: 'Kind', type: 'text', cssClass: 'f-14-m', valueGetter: (r: FeedbackEntry) => r.kind === 'FEEDBACK' ? 'Feedback' : 'Referral' },
+      { key: 'resident', header: 'Tenant', type: 'text', cssClass: 'f-14-r', valueGetter: (r: FeedbackEntry) => r.kind === 'FEEDBACK' ? r.tenantName : r.referrerName },
+      { key: 'details', header: 'Details', type: 'template', cellTemplate: this.detailsTpl },
+      { key: 'status', header: 'Status', type: 'status', valueGetter: (r: FeedbackEntry) => r.kind === 'REFERRAL' && r.status ? r.status.charAt(0) + r.status.slice(1).toLowerCase() : 'Received',
+        statusClassMap: { Received: 'status-active', New: 'status-pending', Joined: 'status-active', Rewarded: 'status-active' } },
+      { key: 'actions', header: 'Actions', type: 'actions' }
+    ];
     this.breadcrumbs.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Feedback & referrals', url: '/core/feedback' }
@@ -69,6 +87,7 @@ export class FeedbackComponent implements OnInit {
   }
 
   load(): void {
+    this.currentPage = 1;
     this.isLoading = true;
     this.service.list(this.filterKind).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => { this.entries = res.data ?? []; this.isLoading = false; this.cdr.markForCheck(); },

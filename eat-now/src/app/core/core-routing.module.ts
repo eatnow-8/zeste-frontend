@@ -37,6 +37,12 @@ const routes: Routes = [
     data: { roles: ['SUPER_ADMIN', 'ADMIN'], permissions: ['RESIDENTS'], feature: 'ENQUIRIES', breadcrumb: 'Enquiries & waitlist' }
   },
   {
+    path: 'room-changes',
+    loadComponent: () => import('./room-changes/room-changes.component').then(m => m.RoomChangesComponent),
+    canActivate: [roleGuard],
+    data: { roles: ['SUPER_ADMIN', 'ADMIN'], permissions: ['RESIDENTS'], breadcrumb: 'Room changes' }
+  },
+  {
     path: 'visitors',
     loadComponent: () => import('./visitors/visitors.component').then(m => m.VisitorsComponent),
     canActivate: [roleGuard, featureGuard],

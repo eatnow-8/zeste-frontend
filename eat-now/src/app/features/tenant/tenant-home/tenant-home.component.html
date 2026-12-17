@@ -50,6 +50,18 @@
                 <span class="quick-action-icon"><i class="bi bi-egg-fried"></i></span>
                 <span>Mess menu</span>
             </button>
+            <button class="quick-action" *ngIf="has('MESS_ATTENDANCE')" (click)="navigateTo('/core/tenant/mess')">
+                <span class="quick-action-icon"><i class="bi bi-calendar-check"></i></span>
+                <span>My meals</span>
+            </button>
+            <button class="quick-action" *ngIf="has('VISITORS')" (click)="navigateTo('/core/tenant/visitors')">
+                <span class="quick-action-icon"><i class="bi bi-qr-code"></i></span>
+                <span>Visitor pass</span>
+            </button>
+            <button class="quick-action" (click)="navigateTo('/core/tenant/room-change')">
+                <span class="quick-action-icon"><i class="bi bi-arrow-left-right"></i></span>
+                <span>Change room</span>
+            </button>
             <button class="quick-action" (click)="navigateTo('/core/tenant/complaints')">
                 <span class="quick-action-icon"><i class="bi bi-chat-dots"></i></span>
                 <span>Complaint</span>
@@ -91,6 +103,26 @@
             <i class="bi bi-egg-fried"></i>
             <span>No menu published for today.</span>
         </div>
+
+        <!-- Meal attendance: only when the owner has switched mess attendance on -->
+        <ng-container *ngIf="has('MESS_ATTENDANCE') && myMeals.length">
+            <div class="section-header-row">
+                <h2 class="section-title">Are you eating today?</h2>
+                <a class="section-link" (click)="navigateTo('/core/tenant/mess')">Next 7 days <i class="bi bi-chevron-right"></i></a>
+            </div>
+            <div class="mess-timeline">
+                <div *ngFor="let m of myMeals; trackBy: trackRow" class="meal-row">
+                    <div class="meal-info">
+                        <div class="meal-top"><span class="meal-name">{{ m.meal | titlecase }}</span></div>
+                        <span class="meal-time" *ngIf="m.status === 'ATE' || m.status === 'SKIPPED'">{{ m.status === 'ATE' ? 'Marked as eaten' : 'Marked as skipped' }}</span>
+                    </div>
+                    <button *ngIf="m.status !== 'ATE' && m.status !== 'SKIPPED'" type="button" class="section-link border-0 bg-transparent"
+                        [disabled]="mealBusy === m.date + m.meal" (click)="toggleMeal(m)">
+                        {{ m.status === 'OPTED_OUT' ? 'Skipping – tap to eat' : 'Eating – tap to skip' }}
+                    </button>
+                </div>
+            </div>
+        </ng-container>
 
         <!-- Latest Updates -->
         <div class="section-header-row">

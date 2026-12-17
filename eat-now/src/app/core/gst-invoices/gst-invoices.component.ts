@@ -14,13 +14,13 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { GstInvoice, GstInvoicesService } from '../../shared/services/gst-invoices.service';
 import { TenantService } from '../../shared/services/tenant.service';
-import { trackRow } from '../../common-library/utils/track-by';
+import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
 
 /** GST invoices on monthly rent: pick a month, generate one per tenant, print it. The tenant's bill is not changed. */
 @Component({
   selector: 'app-gst-invoices',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule, MatDialogModule],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule, MatDialogModule, EnCommonTableComponent],
   templateUrl: './gst-invoices.component.html',
   styleUrl: './gst-invoices.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,7 +38,16 @@ export class GstInvoicesComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
   private ref?: MatDialogRef<unknown>;
   readonly monthOptions = monthOptions();
-  readonly trackRow = trackRow;
+  @ViewChild('actionsTpl', { static: true }) actionsTpl!: TemplateRef<unknown>;
+  tableColumns: TableColumn[] = [];
+
+  readonly pageSizeOptions = [5, 10, 25];
+  pageSize = 10;
+  currentPage = 1;
+  get pagedRows(): GstInvoice[] { return this.rows.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize); }
+  get totalItems(): number { return this.rows.length; }
+  goToPage(n: number): void { this.currentPage = n; this.cdr.markForCheck(); }
+  onPageSizeChange(n: number): void { this.pageSize = n; this.currentPage = 1; this.cdr.markForCheck(); }
   month = new Date().toISOString().slice(0, 7);
   rows: GstInvoice[] = [];
   tenants: { id: string; name: string }[] = [];
@@ -50,6 +59,14 @@ export class GstInvoicesComponent implements OnInit {
   isSaving = false;
 
   ngOnInit(): void {
+    this.tableColumns = [
+      { key: 'invoiceNumber', header: 'Invoice', type: 'text', cssClass: 'f-14-m' },
+      { key: 'tenantName', header: 'Tenant', type: 'text' },
+      { key: 'baseAmount', header: 'Rent', type: 'currency-inr' },
+      { key: 'gstAmount', header: 'GST', type: 'text', valueGetter: (r: GstInvoice) => `${r.gstAmount} (${r.gstRatePercent}%)` },
+      { key: 'totalAmount', header: 'Total', type: 'currency-inr' },
+      { key: 'view', header: 'Actions', type: 'template', cellTemplate: this.actionsTpl, cssClass: 'text-center', headerClass: 'text-center', showInMobile: false }
+    ];
     this.breadcrumbs.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'GST invoices', url: '/core/gst-invoices' }
@@ -66,6 +83,7 @@ export class GstInvoicesComponent implements OnInit {
 
   load(): void {
     this.isLoading = true;
+    this.currentPage = 1;
     this.service.list(this.month).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => { this.rows = res.data ?? []; this.isLoading = false; this.cdr.markForCheck(); },
       error: () => { this.rows = []; this.isLoading = false; this.cdr.markForCheck(); }

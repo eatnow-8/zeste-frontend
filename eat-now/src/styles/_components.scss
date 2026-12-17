@@ -312,6 +312,10 @@
    --------------------------------------------------------------- */
 .heading-card {
   margin-bottom: 24px;
+
+  /* Long subtitle: the text block takes the free width and shrinks, so the action button stays on the right instead of wrapping below. */
+  .mat-mdc-card-content.flex-wrap > .d-flex:first-child { flex: 1 1 320px; min-width: 0; }
+  .mat-mdc-card-content.flex-wrap > .btn, .mat-mdc-card-content.flex-wrap > button { flex: none; }
   border-radius: var(--oh-card-radius) !important;
   border: 1px solid var(--card-border) !important;
   background: var(--card-background) !important;

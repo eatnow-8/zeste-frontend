@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -23,6 +23,8 @@ export class InsightsComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** Shown inside the dashboard: no page padding and the dashboard keeps its own breadcrumb. */
+  @Input() embedded = false;
   readonly trackRow = trackRow;
   month = new Date().toISOString().slice(0, 7);
   data: InsightsSummary | null = null;
@@ -38,10 +40,12 @@ export class InsightsComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    this.breadcrumbs.setBreadcrumbs([
-      { label: 'Home', url: '/core/dashboard' },
-      { label: 'Insights', url: '/core/insights' }
-    ]);
+    if (!this.embedded) {
+      this.breadcrumbs.setBreadcrumbs([
+        { label: 'Home', url: '/core/dashboard' },
+        { label: 'Insights', url: '/core/insights' }
+      ]);
+    }
     this.load();
   }
 

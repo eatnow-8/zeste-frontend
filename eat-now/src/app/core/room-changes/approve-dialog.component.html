@@ -1,0 +1,20 @@
+<div class="modal-header">
+  <p class="f-18-m mb-0">Approve room change</p>
+  <small class="text-muted">{{ data.tenantName }}</small>
+</div>
+<div class="modal-body">
+  <p class="mb-1">Room {{ data.fromRoomNumber }} ({{ data.fromRoomTypeName }}) → Room {{ data.toRoomNumber }} ({{ data.toRoomTypeName }})</p>
+  <p class="mb-2 text-muted">Current rent ₹{{ data.oldRent }} → new rent ₹{{ newRent }}</p>
+  <label class="field-label">New monthly rent (₹)</label>
+  <input class="form-control" type="number" min="0" name="newRent" [(ngModel)]="newRent" />
+  <small class="d-block text-muted mt-1">The new rent applies from the next bill. The current bill does not change.</small>
+  <small class="d-block text-muted mt-1" *ngIf="data.oldDeposit !== data.newDeposit">Deposit: old ₹{{ data.oldDeposit }}, new ₹{{ data.newDeposit }} (for information; no money moves automatically)</small>
+  <label class="field-label mt-3">Note (optional)</label>
+  <textarea class="form-control" rows="2" maxlength="500" name="note" [(ngModel)]="note"></textarea>
+</div>
+<div class="modal-footer d-flex justify-content-between gap-3">
+  <button type="button" class="btn-cancel" (click)="close()" [disabled]="saving">Cancel</button>
+  <button type="button" class="btn-save" (click)="save()" [disabled]="!valid || saving">
+    <span *ngIf="saving" class="spinner-border spinner-border-sm" role="status"></span> Approve
+  </button>
+</div>

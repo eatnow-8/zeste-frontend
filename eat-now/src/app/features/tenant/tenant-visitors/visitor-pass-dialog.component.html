@@ -1,0 +1,16 @@
+<div class="modal-header">
+  <p class="f-18-m mb-0">Visitor pass</p>
+  <small class="text-muted">Send this to {{ visitor.visitorName }}. They show it to the gate staff to come in.</small>
+</div>
+<div class="modal-body text-center">
+  <img *ngIf="qr" [src]="qr" alt="QR code for the visitor pass" width="240" height="240" />
+  <p class="f-18-m mt-2 mb-0" style="letter-spacing: 0.15em">{{ visitor.passCode }}</p>
+  <p class="text-muted mb-0">{{ visitor.visitorName }} · {{ visitor.inTime | date: 'dd MMM, HH:mm' }}</p>
+</div>
+<div class="modal-footer d-flex justify-content-between gap-2">
+  <button type="button" class="btn-cancel" (click)="close()">Close</button>
+  <div class="d-flex gap-2">
+    <button type="button" class="btn-cancel" (click)="copyCode()">Copy code</button>
+    <button type="button" class="btn-save" (click)="share()" [disabled]="!qr">Share pass</button>
+  </div>
+</div>

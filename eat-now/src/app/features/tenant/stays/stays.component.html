@@ -22,97 +22,84 @@
     <button type="button" role="tab" [class.active]="tab === 'RESERVATIONS'" [attr.aria-selected]="tab === 'RESERVATIONS'" (click)="setTab('RESERVATIONS')"><i class="bi bi-bookmark-check"></i>Reservations</button>
   </div>
 
-  <div *ngIf="loading" class="text-center py-4"><span class="spinner-border spinner-border-sm"></span></div>
-
   <!-- Check-outs -->
-  <div class="table-container" *ngIf="tab === 'CHECKOUTS' && !loading">
-    <table class="case-table align-middle">
-      <thead>
-        <tr><th>Resident</th><th>Room / bed</th><th>Checks out</th><th>Notice given</th><th>Reason</th><th>Flags</th><th>Next on this bed</th><th></th></tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let r of checkouts; trackBy: trackRow">
-          <td>{{ r.fullName }}<div class="f-12-r text-muted">{{ r.phone }}</div></td>
-          <td>{{ r.roomNumber }} / {{ r.bedNumber }}</td>
-          <td>{{ r.expectedCheckOutDate | date: 'dd MMM yyyy' }}</td>
-          <td>{{ r.noticeGivenOn ? (r.noticeGivenOn | date: 'dd MMM yyyy') : '-' }}<div class="f-12-r text-muted" *ngIf="r.noticePeriodDays">{{ r.noticePeriodDays }} day notice</div></td>
-          <td>{{ r.reason || '-' }}</td>
-          <td>
-            <span class="status-pill status-overdue" *ngIf="r.overdue">Overdue</span>
-            <span class="status-pill status-pending" *ngIf="r.shortNotice">Short notice</span>
-            <span class="status-pill status-pending" *ngIf="r.withinLockIn">In lock-in</span>
-          </td>
-          <td>{{ r.reservedFor ? (r.reservedFor + ' from ' + (r.reservedFrom | date: 'dd MMM')) : '-' }}</td>
-          <td class="text-end"><button type="button" class="btn btn-primary btn-sm" *ngIf="canEdit" (click)="checkOut(r)">Check out</button></td>
-        </tr>
-        <tr *ngIf="!checkouts.length"><td colspan="8" class="text-center py-4"><div class="no-records-container">
-            <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
-            <p class="no-records-title">No planned check-outs</p>
-            <p class="no-records-subtitle">Residents can set a check-out date from their profile, or you can use Move out on the Residents screen.</p>
-          </div></td></tr>
-      </tbody>
-    </table>
-  </div>
+  <app-en-common-table *ngIf="tab === 'CHECKOUTS'"
+    [columns]="checkoutColumns" [data]="pagedCheckouts" [totalItems]="checkouts.length"
+    [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="page" [loading]="loading"
+    [showDeleteAction]="false" ariaLabel="Planned check-outs" mobileTitleKey="fullName"
+    noDataTitle="No planned check-outs" noDataSubtitle="Tenants can set a check-out date from their profile, or you can use Move out on the Tenants screen."
+    (pageChanged)="goToPage($event)" (pageSizeChanged)="onPageSizeChange($event)">
+  </app-en-common-table>
 
   <!-- Beds -->
-  <ng-container *ngIf="tab === 'BEDS' && !loading">
-    <mat-checkbox class="mb-2" color="primary" [checked]="onlyReservable" (change)="onlyReservable = $event.checked">
+  <ng-container *ngIf="tab === 'BEDS'">
+    <mat-checkbox class="mb-2" color="primary" [checked]="onlyReservable" (change)="onlyReservable = $event.checked; page = 1">
       Only beds that are free or checking out
     </mat-checkbox>
-    <div class="table-container">
-      <table class="case-table align-middle">
-        <thead><tr><th>Room / bed</th><th>Status</th><th>Free from</th><th>Reserved</th><th></th></tr></thead>
-        <tbody>
-          <tr *ngFor="let b of shownBeds; trackBy: trackRow">
-            <td>{{ b.roomNumber }} / {{ b.bedNumber }}</td>
-            <td>
-              <span class="status-pill" [ngClass]="b.status === 'AVAILABLE' ? 'status-available' : b.status === 'OCCUPIED' ? 'status-occupied' : 'status-maintenance'">{{ b.status }}</span>
-              <div class="f-12-r text-muted" *ngIf="b.expectedCheckOutDate">{{ b.tenantName }} checking out {{ b.expectedCheckOutDate | date: 'dd MMM' }}</div>
-            </td>
-            <td>{{ b.availableFrom ? (b.availableFrom | date: 'dd MMM yyyy') : 'Unknown' }}</td>
-            <td>
-              <ng-container *ngIf="b.reservationId">{{ b.reservedFor }} from {{ b.reservedFrom | date: 'dd MMM' }}<div class="f-12-r text-muted" *ngIf="b.advanceAmount">Advance {{ b.advanceAmount | inr }}</div></ng-container>
-              <ng-container *ngIf="!b.reservationId">-</ng-container>
-            </td>
-            <td class="text-end"><button type="button" class="btn btn-primary btn-sm" *ngIf="canCreate && b.reservable" (click)="reserve(b)">Reserve</button></td>
-          </tr>
-          <tr *ngIf="!shownBeds.length"><td colspan="5" class="text-center py-4"><div class="no-records-container">
-            <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
-            <p class="no-records-title">No beds to show</p>
-            <p class="no-records-subtitle">Try turning off the filter above.</p>
-          </div></td></tr>
-        </tbody>
-      </table>
-    </div>
+    <app-en-common-table
+      [columns]="bedColumns" [data]="pagedBeds" [totalItems]="shownBeds.length"
+      [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="page" [loading]="loading"
+      [showDeleteAction]="false" ariaLabel="Bed availability" mobileTitleKey="room"
+      noDataTitle="No beds to show" noDataSubtitle="Try turning off the filter above."
+      (pageChanged)="goToPage($event)" (pageSizeChanged)="onPageSizeChange($event)">
+    </app-en-common-table>
   </ng-container>
 
   <!-- Reservations -->
-  <div class="table-container" *ngIf="tab === 'RESERVATIONS' && !loading">
-    <table class="case-table align-middle">
-      <thead><tr><th>For</th><th>Room / bed</th><th>From</th><th>Hold until</th><th>Advance</th><th>Status</th><th></th></tr></thead>
-      <tbody>
-        <tr *ngFor="let r of reservations; trackBy: trackRow">
-          <td>{{ r.fullName }}<div class="f-12-r text-muted">{{ r.phone }}</div></td>
-          <td>{{ r.roomNumber }} / {{ r.bedNumber }}</td>
-          <td>{{ r.reservedFrom | date: 'dd MMM yyyy' }}</td>
-          <td>{{ r.holdUntil | date: 'dd MMM yyyy' }}</td>
-          <td>{{ r.advanceAmount ? (r.advanceAmount | inr) : '-' }}<div class="f-12-r text-muted" *ngIf="r.advanceOutcome">{{ r.advanceOutcome }}</div></td>
-          <td><span class="status-pill" [ngClass]="reservationPill(r)">{{ r.status }}</span></td>
-          <td class="text-end text-nowrap">
-            <ng-container *ngIf="canEdit && isOpen(r)">
-              <button type="button" class="btn btn-primary btn-sm me-1" (click)="close(r, 'CHECKED_IN')">Moved in</button>
-              <button type="button" class="btn btn-outline-secondary btn-sm me-1" (click)="close(r, 'CANCELLED_REFUND')">Cancel, refund</button>
-              <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="r.advanceAmount" (click)="close(r, 'CANCELLED_FORFEIT')">Cancel, keep advance</button>
-            </ng-container>
-          </td>
-        </tr>
-        <tr *ngIf="!reservations.length"><td colspan="7" class="text-center py-4"><div class="no-records-container">
-            <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
-            <p class="no-records-title">No reservations yet</p>
-            <p class="no-records-subtitle">Reserve a bed from the Bed availability tab.</p>
-          </div></td></tr>
-      </tbody>
-    </table>
-  </div>
+  <app-en-common-table *ngIf="tab === 'RESERVATIONS'"
+    [columns]="reservationColumns" [data]="pagedReservations" [totalItems]="reservations.length"
+    [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="page" [loading]="loading"
+    [showDeleteAction]="false" ariaLabel="Bed reservations" mobileTitleKey="fullName"
+    noDataTitle="No reservations yet" noDataSubtitle="Reserve a bed from the Bed availability tab."
+    (pageChanged)="goToPage($event)" (pageSizeChanged)="onPageSizeChange($event)">
+  </app-en-common-table>
   </section>
 </div>
+
+<!-- Cell templates for the shared table -->
+<ng-template #personTpl let-r>{{ r.fullName }}<div class="f-12-r text-muted">{{ r.phone }}</div></ng-template>
+
+<ng-template #noticeTpl let-r>
+  {{ r.noticeGivenOn ? (r.noticeGivenOn | date: 'dd MMM yyyy') : '-' }}
+  <div class="f-12-r text-muted" *ngIf="r.noticePeriodDays">{{ r.noticePeriodDays }} day notice</div>
+</ng-template>
+
+<ng-template #flagsTpl let-r>
+  <span class="status-pill status-overdue" *ngIf="r.overdue">Overdue</span>
+  <span class="status-pill status-pending" *ngIf="r.shortNotice">Short notice</span>
+  <span class="status-pill status-pending" *ngIf="r.withinLockIn">In lock-in</span>
+</ng-template>
+
+<ng-template #checkoutActionTpl let-r>
+  <button type="button" class="btn btn-primary btn-sm" *ngIf="canEdit" (click)="checkOut(r)">Check out</button>
+</ng-template>
+
+<ng-template #bedStatusTpl let-b>
+  <span class="status-pill" [ngClass]="b.status === 'AVAILABLE' ? 'status-available' : b.status === 'OCCUPIED' ? 'status-occupied' : 'status-maintenance'">{{ b.status }}</span>
+  <div class="f-12-r text-muted" *ngIf="b.expectedCheckOutDate">{{ b.tenantName }} checking out {{ b.expectedCheckOutDate | date: 'dd MMM' }}</div>
+</ng-template>
+
+<ng-template #bedFreeTpl let-b>{{ b.availableFrom ? (b.availableFrom | date: 'dd MMM yyyy') : 'Unknown' }}</ng-template>
+
+<ng-template #bedReservedTpl let-b>
+  <ng-container *ngIf="b.reservationId">{{ b.reservedFor }} from {{ b.reservedFrom | date: 'dd MMM' }}<div class="f-12-r text-muted" *ngIf="b.advanceAmount">Advance {{ b.advanceAmount | inr }}</div></ng-container>
+  <ng-container *ngIf="!b.reservationId">-</ng-container>
+</ng-template>
+
+<ng-template #bedActionTpl let-b>
+  <button type="button" class="btn btn-primary btn-sm" *ngIf="canCreate && b.reservable" (click)="reserve(b)">Reserve</button>
+</ng-template>
+
+<ng-template #advanceTpl let-r>
+  {{ r.advanceAmount ? (r.advanceAmount | inr) : '-' }}<div class="f-12-r text-muted" *ngIf="r.advanceOutcome">{{ r.advanceOutcome }}</div>
+</ng-template>
+
+<ng-template #reservationStatusTpl let-r><span class="status-pill" [ngClass]="reservationPill(r)">{{ r.status }}</span></ng-template>
+
+<ng-template #reservationActionTpl let-r>
+  <div class="d-flex flex-wrap gap-1 justify-content-center" *ngIf="canEdit && isOpen(r)">
+    <button type="button" class="btn btn-primary btn-sm" (click)="close(r, 'CHECKED_IN')">Moved in</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="close(r, 'CANCELLED_REFUND')">Cancel, refund</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="r.advanceAmount" (click)="close(r, 'CANCELLED_FORFEIT')">Cancel, keep advance</button>
+  </div>
+</ng-template>

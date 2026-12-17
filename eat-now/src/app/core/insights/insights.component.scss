@@ -8,3 +8,4 @@
 .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
 .chart { position: relative; height: 240px; }
 .num { text-align: right; }
+.page.embedded { padding: 0; margin-top: 24px; }

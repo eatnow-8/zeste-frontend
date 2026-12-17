@@ -18,6 +18,10 @@ export interface Visitor {
   outTime?: string | null;
   status?: VisitorStatus;
   idNote?: string | null;
+  /** Printed on the pass as a QR code; the gate finds the visit by it. */
+  passCode?: string | null;
+  /** Staff: save as an expected visit with a pass instead of logging the guest as already in. */
+  expected?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -37,6 +41,11 @@ export class VisitorService {
   /** Resident: pre-approve a guest (inTime = expected time) or cancel one ({id, status: 'CANCELLED'}). */
   mySave(visitor: Partial<Visitor>): Observable<ApiResponse<Visitor>> {
     return this.api.doPost<ApiResponse<Visitor>>(APIPath.ZESTE_VISITORS_MY_SAVE, { requestObject: visitor });
+  }
+
+  /** Gate: the visit a pass code belongs to (any status). */
+  pass(passCode: string): Observable<ApiResponse<Visitor>> {
+    return this.api.doPost<ApiResponse<Visitor>>(APIPath.ZESTE_VISITORS_PASS, { requestObject: { passCode } });
   }
 
   save(visitor: Visitor): Observable<ApiResponse<Visitor>> {

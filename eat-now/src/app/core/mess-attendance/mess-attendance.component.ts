@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -14,6 +14,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { Meal, MessAttendanceService, MessRow, MessStatus } from '../../shared/services/mess-attendance.service';
+import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
 import { trackRow } from '../../common-library/utils/track-by';
 
 interface SheetRow extends MessRow { dirty: boolean; }
@@ -22,7 +23,7 @@ interface SheetRow extends MessRow { dirty: boolean; }
 @Component({
   selector: 'app-mess-attendance',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDatepickerModule, MatNativeDateModule,MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
+  imports: [CommonModule, FormsModule, MatDatepickerModule, MatNativeDateModule,MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule, EnCommonTableComponent],
   templateUrl: './mess-attendance.component.html',
   styleUrl: './mess-attendance.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -35,6 +36,17 @@ export class MessAttendanceComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly trackRow = trackRow;
+  @ViewChild('statusTpl', { static: true }) statusTpl!: TemplateRef<unknown>;
+  columns: TableColumn[] = [];
+  page = 1;
+  pageSize = 10;
+  readonly pageSizeOptions = [10, 25, 50];
+  readonly tiles = [
+    { key: 'ATE', label: 'Ate', icon: 'check_circle', tone: 'success' },
+    { key: 'SKIPPED', label: 'Skipped', icon: 'cancel', tone: 'error' },
+    { key: 'OPTED_OUT', label: 'Opted out', icon: 'block', tone: 'neutral' },
+    { key: 'UNMARKED', label: 'Not marked', icon: 'pending', tone: 'warning' }
+  ];
   readonly toDate = toDate;
   readonly toIsoDate = toIsoDate;
   readonly meals: { value: Meal; label: string }[] = [
@@ -51,6 +63,11 @@ export class MessAttendanceComponent implements OnInit {
   isSaving = false;
 
   ngOnInit(): void {
+    this.columns = [
+      { key: 'name', header: 'Tenant', type: 'text', cssClass: 'f-14-m' },
+      { key: 'roomNumber', header: 'Room', type: 'text', valueGetter: (r: SheetRow) => r.roomNumber || '–' },
+      { key: 'status', header: 'Status', type: 'template', cellTemplate: this.statusTpl }
+    ];
     this.breadcrumbs.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Mess attendance', url: '/core/mess-attendance' }
@@ -60,6 +77,7 @@ export class MessAttendanceComponent implements OnInit {
 
   load(): void {
     if (!this.date) return;
+    this.page = 1;
     this.isLoading = true;
     this.service.sheet(this.date, this.meal).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => {
@@ -71,6 +89,12 @@ export class MessAttendanceComponent implements OnInit {
       error: () => { this.rows = []; this.counts = {}; this.isLoading = false; this.cdr.markForCheck(); }
     });
   }
+
+  get mealLabel(): string { return this.meals.find(m => m.value === this.meal)?.label ?? ''; }
+  get visibleRows(): SheetRow[] { return this.rows; }
+  get pagedRows(): SheetRow[] { const i = (this.page - 1) * this.pageSize; return this.visibleRows.slice(i, i + this.pageSize); }
+  goToPage(n: number): void { this.page = n; this.cdr.markForCheck(); }
+  onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; this.cdr.markForCheck(); }
 
   get dirtyRows(): SheetRow[] { return this.rows.filter(r => r.dirty && r.status); }
   get canSave(): boolean { return this.dirtyRows.length > 0 && !this.isSaving; }

@@ -11,6 +11,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
+import { RoomService } from '../../shared/services/room.service';
 import { SendBillsDialogComponent } from './send-bills-dialog.component';
 import { MeterEntry, MeterRow, RoomBill, UtilityService, UtilityType } from '../../shared/services/utility.service';
 import { trackRow } from '../../common-library/utils/track-by';
@@ -35,6 +36,7 @@ export class UtilityBillingComponent implements OnInit {
   private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly snack = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
+  private readonly roomService = inject(RoomService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -72,6 +74,22 @@ export class UtilityBillingComponent implements OnInit {
     this.service.sheet(this.month, this.type).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => {
         this.rows = (res.data ?? []).map(r => ({ ...r, firstPrevious: r.previousReading, dirty: false }));
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => this.loadRoomsOnly()
+    });
+  }
+
+  /** The meter sheet is not available (server not updated): still list the rooms from the existing rooms API. */
+  private loadRoomsOnly(): void {
+    this.roomService.getRooms(0, 500).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: res => {
+        this.rows = (res?.data?.records ?? []).map((r: { id: string; roomNumber: string; floorName?: string }) => ({
+          roomId: r.id, roomNumber: r.roomNumber, floorName: r.floorName ?? null, residents: 0, saved: false,
+          previousReading: null, currentReading: null, ratePerUnit: null, unitsUsed: null, amount: null, skipped: 0,
+          firstPrevious: null, dirty: false }));
+        this.loadFailed = true; // keeps the "server not updated" notice up; saving will not work until it is
         this.isLoading = false;
         this.cdr.markForCheck();
       },

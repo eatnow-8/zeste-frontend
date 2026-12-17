@@ -10,6 +10,8 @@ import { MealTypeService } from '../../../core/menu/services/meal-type.service';
 import { MenuItemService } from '../../../core/menu/services/menu-item.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { LoginService } from '../../../auth/login.service';
+import { FeatureService } from '../../../shared/services/feature.service';
+import { MessAttendanceService, MyMeal } from '../../../shared/services/mess-attendance.service';
 import { TenantService } from '../../../shared/services/tenant.service';
 
 import { trackRow } from '../../../common-library/utils/track-by';
@@ -53,6 +55,10 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
   todayMeals: TodayMeal[] = [];
   isLoadingMeals = false;
 
+  /** Today's meals the resident can mark, shown only when the owner switched on mess attendance. */
+  myMeals: MyMeal[] = [];
+  mealBusy = '';
+
   unreadCount = 0;
 
   announcements: HomeAnnouncement[] = [];
@@ -68,6 +74,8 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
     private notificationService: NotificationService,
     private loginService: LoginService,
     private tenantService: TenantService,
+    private features: FeatureService,
+    private mess: MessAttendanceService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
@@ -83,9 +91,34 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
       this.cdr.markForCheck();
     });
     this.notificationService.loadUnreadCount();
+    // The owner's module switches decide which options the home screen offers.
+    this.features.load().pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => { this.loadMyMeals(); this.cdr.markForCheck(); },
+      error: () => undefined
+    });
     this.loadLedger();
     this.loadTodayMeals();
     this.loadAnnouncements();
+  }
+
+  has(key: string): boolean { return this.features.isEnabled(key); }
+
+  private loadMyMeals(): void {
+    if (!this.has('MESS_ATTENDANCE')) { this.myMeals = []; return; }
+    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    this.mess.myList().pipe(takeUntil(this.destroy$)).subscribe({
+      next: res => { this.myMeals = (res.data ?? []).filter(m => m.date === today); this.cdr.markForCheck(); },
+      error: () => { this.myMeals = []; this.cdr.markForCheck(); }
+    });
+  }
+
+  /** Eating <-> skipping today's meal. A meal the hostel already marked (ate / skipped) is locked. */
+  toggleMeal(m: MyMeal): void {
+    this.mealBusy = m.date + m.meal;
+    this.mess.mySave(m.date, m.meal, m.status !== 'OPTED_OUT').pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => { this.mealBusy = ''; this.loadMyMeals(); },
+      error: () => { this.mealBusy = ''; this.cdr.markForCheck(); }
+    });
   }
 
   ngOnDestroy(): void {

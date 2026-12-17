@@ -1,32 +1,93 @@
-<div class="mobile-screen self-page">
+<div class="mobile-screen self-page visitors-page">
   <header class="app-bar">
     <button class="icon-btn" (click)="onBack()" aria-label="Back"><i class="bi bi-chevron-left"></i></button>
-    <h1 class="app-title">My Visitors</h1>
+    <h1 class="app-title">{{ activeView === 'list' ? 'My Visitors' : 'New visitor pass' }}</h1>
+    <button class="icon-btn ms-auto" (click)="load()" [disabled]="isLoading" *ngIf="activeView === 'list'" aria-label="Refresh">
+      <i class="bi bi-arrow-clockwise" [class.spinning]="isLoading"></i>
+    </button>
   </header>
 
   <div class="screen-content">
-    <form class="card-block" (ngSubmit)="save()">
-      <label class="field"><span class="field-label">Guest name *</span>
-        <input class="form-control" name="visitorName" [(ngModel)]="form.visitorName" maxlength="100" required /></label>
-      <label class="field"><span class="field-label">Guest phone</span>
-        <input class="form-control" name="phone" [(ngModel)]="form.phone" maxlength="15" /></label>
-      <label class="field"><span class="field-label">Expected date and time *</span>
-        <input type="datetime-local" class="form-control" name="inTime" [(ngModel)]="form.inTime" [min]="minTime" required /></label>
-      <label class="field"><span class="field-label">Purpose</span>
-        <input class="form-control" name="purpose" [(ngModel)]="form.purpose" /></label>
-      <button type="submit" class="primary-btn" [disabled]="!canSave">Pre-approve guest</button>
-    </form>
-
-    <p *ngIf="isLoading" class="muted">Loading…</p>
-    <p *ngIf="!isLoading && !rows.length" class="muted">No visitors yet.</p>
-
-    <div class="card-block" *ngFor="let row of rows; trackBy: trackRow">
-      <div class="row-line">
-        <strong>{{ row.visitorName }}</strong>
-        <span class="badge-status">{{ row.status }}</span>
+    <!-- List -->
+    <ng-container *ngIf="activeView === 'list'">
+      <div class="summary-row" *ngIf="rows.length">
+        <div class="summary-item"><span class="val">{{ rows.length }}</span><span class="lab">Total</span></div>
+        <div class="summary-item expected"><span class="val">{{ count('EXPECTED') }}</span><span class="lab">Expected</span></div>
+        <div class="summary-item done"><span class="val">{{ count('IN') + count('OUT') }}</span><span class="lab">Visited</span></div>
       </div>
-      <div class="muted">{{ row.inTime | date: 'dd MMM, HH:mm' }} <span *ngIf="row.purpose">· {{ row.purpose }}</span></div>
-      <button type="button" class="link-btn mt-2" *ngIf="row.status === 'EXPECTED'" (click)="cancel(row)">Cancel visit</button>
-    </div>
+
+      <button type="button" class="add-btn" *ngIf="rows.length" (click)="openCreate()">
+        <i class="bi bi-plus-lg"></i> Add a visitor
+      </button>
+
+      <mat-spinner *ngIf="isLoading && !rows.length" diameter="28" class="mx-auto my-4"></mat-spinner>
+
+      <div class="visitor-card" *ngFor="let row of rows; trackBy: trackRow">
+        <div class="top-row">
+          <span class="who"><i class="bi bi-person-badge"></i> {{ row.visitorName }}</span>
+          <span class="status-badge" [ngClass]="statusClass(row)">{{ statusLabel(row) }}</span>
+        </div>
+        <div class="when"><i class="bi bi-calendar-event"></i> {{ row.inTime | date: 'dd MMM yyyy, hh:mm a' }}</div>
+        <div class="purpose" *ngIf="row.purpose"><i class="bi bi-chat-left-text"></i> {{ row.purpose }}</div>
+        <div class="actions" *ngIf="row.status === 'EXPECTED'">
+          <button type="button" class="card-btn" *ngIf="row.passCode" (click)="showPass(row)"><i class="bi bi-qr-code"></i> Show pass</button>
+          <button type="button" class="card-btn danger" (click)="cancel(row)"><i class="bi bi-x-circle"></i> Cancel visit</button>
+        </div>
+      </div>
+
+      <div class="empty-state text-center" *ngIf="!isLoading && !rows.length">
+        <i class="bi bi-person-badge empty-icon"></i>
+        <p class="f-16-m mb-1">No visitors yet</p>
+        <p class="f-12-r text-muted mb-4">Add a guest and share their pass to let them in at the gate.</p>
+        <button type="button" class="add-btn add-btn-inline" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add a visitor</button>
+      </div>
+    </ng-container>
+
+    <!-- Create -->
+    <form *ngIf="activeView === 'create'" class="mobile-form" (ngSubmit)="save()" (focusin)="keepInView($event)" id="visitorForm">
+      <label class="field-label required">Guest name</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+        <mat-icon matPrefix>person_outline</mat-icon>
+        <input matInput name="visitorName" [(ngModel)]="form.visitorName" maxlength="100" required placeholder="Who is visiting?" />
+      </mat-form-field>
+
+      <label class="field-label">Guest phone</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+        <mat-icon matPrefix>phone</mat-icon>
+        <input matInput type="tel" name="phone" [(ngModel)]="form.phone" maxlength="15" placeholder="Phone number" />
+      </mat-form-field>
+
+      <label class="field-label required">Visit date</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+        <mat-icon matPrefix>event</mat-icon>
+        <input matInput [matDatepicker]="datePicker" [min]="today" name="visitDate" readonly (click)="datePicker.open()"
+          [ngModel]="toDate(form.inTime)" (ngModelChange)="setDateTime($event, timePart(form.inTime))" placeholder="Select date" />
+        <mat-datepicker-toggle matIconSuffix [for]="datePicker"></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+      </mat-form-field>
+
+      <label class="field-label required">Visit time</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+        <mat-icon matPrefix>schedule</mat-icon>
+        <input matInput [ngxTimepicker]="timePicker" [format]="24" name="visitTime" readonly placeholder="Select time"
+          [ngModel]="timePart(form.inTime)" (ngModelChange)="setDateTime(toDate(form.inTime), $event)" />
+        <mat-icon matSuffix class="clock-open" (click)="timePicker.open()">expand_more</mat-icon>
+        <ngx-material-timepicker #timePicker [format]="24" [theme]="timeTheme"></ngx-material-timepicker>
+      </mat-form-field>
+
+      <label class="field-label">Purpose</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
+        <mat-icon matPrefix>edit_note</mat-icon>
+        <input matInput name="purpose" [(ngModel)]="form.purpose" placeholder="e.g. Family visit" />
+      </mat-form-field>
+    </form>
+  </div>
+
+  <div class="bottom-footer" *ngIf="activeView === 'create'">
+    <button type="button" class="btn-cancel-mobile" (click)="activeView = 'list'" [disabled]="isSaving">Cancel</button>
+    <button type="submit" form="visitorForm" class="btn-primary-mobile" [disabled]="!canSave">
+      <span *ngIf="!isSaving">Create visitor pass</span>
+      <span *ngIf="isSaving" class="spinner-border spinner-border-sm"></span>
+    </button>
   </div>
 </div>

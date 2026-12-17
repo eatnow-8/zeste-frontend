@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, ViewEncapsulation, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, TemplateRef, ViewChild, ViewEncapsulation, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -15,13 +15,13 @@ import { Agreement, AgreementStatus, AgreementsService } from '../../shared/serv
 import { TenantService } from '../../shared/services/tenant.service';
 import { SIDE_PANEL_CONFIG } from '../../shared/utils/form-panel';
 import { AgreementDialogComponent, AgreementTenant } from './agreement-dialog.component';
-import { trackRow } from '../../common-library/utils/track-by';
+import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
 
 /** Rent agreements per tenant. Signing is recorded by the owner (no e-sign); the preview can be printed. */
 @Component({
   selector: 'app-agreements',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule, EnCommonTableComponent],
   templateUrl: './agreements.component.html',
   styleUrl: './agreements.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,7 +36,16 @@ export class AgreementsComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly trackRow = trackRow;
+  @ViewChild('actionsTpl', { static: true }) actionsTpl!: TemplateRef<unknown>;
+  tableColumns: TableColumn[] = [];
+
+  readonly pageSizeOptions = [5, 10, 25];
+  pageSize = 10;
+  currentPage = 1;
+  get pagedRows(): Agreement[] { return this.rows.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize); }
+  get totalItems(): number { return this.rows.length; }
+  goToPage(n: number): void { this.currentPage = n; this.cdr.markForCheck(); }
+  onPageSizeChange(n: number): void { this.pageSize = n; this.currentPage = 1; this.cdr.markForCheck(); }
   readonly statuses: AgreementStatus[] = ['DRAFT', 'SENT', 'SIGNED', 'EXPIRED'];
   rows: Agreement[] = [];
   tenants: AgreementTenant[] = [];
@@ -45,6 +54,16 @@ export class AgreementsComponent implements OnInit {
   isLoading = false;
 
   ngOnInit(): void {
+    const label = (v: string) => v.charAt(0) + v.slice(1).toLowerCase();
+    this.tableColumns = [
+      { key: 'tenantName', header: 'Tenant', type: 'text', cssClass: 'f-14-m' },
+      { key: 'period', header: 'Period', type: 'text', valueGetter: (a: Agreement) => `${a.startDate} to ${a.endDate}` },
+      { key: 'monthlyRent', header: 'Rent', type: 'currency-inr' },
+      { key: 'status', header: 'Status', type: 'status', valueGetter: (a: Agreement) => label(a.status),
+        statusClassMap: { Draft: 'status-inactive', Sent: 'status-pending', Signed: 'status-active', Expired: 'status-inactive' } },
+      { key: 'view', header: 'View / send', type: 'template', cellTemplate: this.actionsTpl, cssClass: 'text-center', headerClass: 'text-center', showInMobile: false },
+      { key: 'actions', header: 'Actions', type: 'actions' }
+    ];
     this.breadcrumbs.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Rent agreements', url: '/core/agreements' }
@@ -61,6 +80,7 @@ export class AgreementsComponent implements OnInit {
 
   load(): void {
     this.isLoading = true;
+    this.currentPage = 1;
     this.service.list(this.statusFilter).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => { this.rows = res.data ?? []; this.isLoading = false; this.cdr.markForCheck(); },
       error: () => { this.rows = []; this.isLoading = false; this.cdr.markForCheck(); }

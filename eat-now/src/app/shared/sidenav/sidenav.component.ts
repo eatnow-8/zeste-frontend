@@ -87,6 +87,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.CLIENTS', route: '/core/outlet-getAll', icon: 'buildings', roles: ['ADMIN', 'CEO'] },
         { title: 'NAV.BRANCHES', route: '/core/branches-management', icon: 'diagram-3', roles: ['SUPER_ADMIN'], permissions: ['BRANCHES'], requiresBranches: true },
         { title: 'NAV.ROOMS', route: '/core/rooms', icon: 'door-open', roles: ['SUPER_ADMIN'], permissions: ['PROPERTY'] },
+        { title: 'NAV.ROOM_CHANGES', route: '/core/room-changes', icon: 'arrow-left-right', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
         { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'person-vcard', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
         { title: 'NAV.STAYS', route: '/core/tenant/stays', icon: 'calendar-check', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
         { title: 'NAV.ENQUIRIES', route: '/core/enquiries', icon: 'person-lines-fill', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'], feature: 'ENQUIRIES' },
@@ -101,7 +102,6 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.HOUSEKEEPING', route: '/core/housekeeping', icon: 'bucket', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['COMPLAINTS'], feature: 'HOUSEKEEPING' },
         { title: 'NAV.FEEDBACK', route: '/core/feedback', icon: 'star', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'], feature: 'FEEDBACK' },
         { title: 'NAV.ROOM_RULES', route: '/core/room-rules', icon: 'grid-3x2-gap', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['PROPERTY'], feature: 'ROOM_RULES' },
-        { title: 'NAV.INSIGHTS', route: '/core/insights', icon: 'graph-up-arrow', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'PROPERTY_MANAGER'], permissions: ['REPORTS'] },
         { title: 'NAV.REPORTS', route: '/core/reports', icon: 'file-earmark-bar-graph', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['REPORTS'] }
       ]
     },
@@ -171,6 +171,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.COMPLAINTS', route: '/core/tenant/complaints', icon: 'chat-left', roles: ['TENANT'] },
         { title: 'NAV.PAY_RENT', route: '/core/tenant/pay-rent', icon: 'wallet2', roles: ['TENANT'] },
         { title: 'NAV.MENU', route: '/core/tenant/menu', icon: 'egg-fried', roles: ['TENANT'] },
+        { title: 'NAV.MY_ROOM_CHANGE', route: '/core/tenant/room-change', icon: 'arrow-left-right', roles: ['TENANT'] },
         { title: 'NAV.MY_VISITORS', route: '/core/tenant/visitors', icon: 'person-badge', roles: ['TENANT'], feature: 'VISITORS' },
         { title: 'NAV.MY_MEALS', route: '/core/tenant/mess', icon: 'cup-hot', roles: ['TENANT'], feature: 'MESS_ATTENDANCE' },
         { title: 'NAV.MY_FEEDBACK', route: '/core/tenant/feedback', icon: 'star', roles: ['TENANT'], feature: 'FEEDBACK' },

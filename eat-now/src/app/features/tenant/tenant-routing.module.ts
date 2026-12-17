@@ -68,6 +68,12 @@ const routes: Routes = [
         data: { roles: ['TENANT'], breadcrumb: 'Pay Rent' }
     },
     {
+        path: 'room-change',
+        loadComponent: () => import('./tenant-room-change/tenant-room-change.component').then(m => m.TenantRoomChangeComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['TENANT'], breadcrumb: 'Change room' }
+    },
+    {
         path: 'visitors',
         loadComponent: () => import('./tenant-visitors/tenant-visitors.component').then(m => m.TenantVisitorsComponent),
         canActivate: [roleGuard, featureGuard],

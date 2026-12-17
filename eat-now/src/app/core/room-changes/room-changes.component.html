@@ -1,0 +1,54 @@
+<div class="page-container">
+  <mat-card class="heading-card mb-3">
+    <mat-card-content class="d-flex align-items-center gap-3">
+      <div class="heading-icon-wrapper"><i class="bi bi-arrow-left-right"></i></div>
+      <div class="heading-content">
+        <h1 class="heading-title">Room changes</h1>
+        <p class="heading-subtitle">Tenants ask to move to another room. When you approve, the bed moves and the rent is set from the new room. The new rent applies from the next bill.</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <section class="case-card">
+    <div class="rc-filters">
+      <div class="rc-field">
+        <label class="field-label">Status</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-icon matPrefix>flag</mat-icon>
+          <mat-select [(ngModel)]="statusFilter" (selectionChange)="onStatusChange()" aria-label="Status">
+            <mat-option value="">All</mat-option>
+            <mat-option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <app-en-common-table
+      [columns]="columns"
+      [data]="pagedRows"
+      [totalItems]="rows.length"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[5, 10, 25]"
+      [currentPage]="currentPage"
+      [loading]="isLoading"
+      [showDeleteAction]="false"
+      noDataTitle="No room change requests"
+      noDataSubtitle="Requests from tenants appear here."
+      ariaLabel="Room change requests"
+      (pageChanged)="goToPage($event)"
+      (pageSizeChanged)="onPageSizeChange($event)">
+    </app-en-common-table>
+  </section>
+</div>
+
+<ng-template #tenantTpl let-row>
+  <span class="f-14-m">{{ row.tenantName }}</span>
+  <small class="d-block text-muted" *ngIf="row.reason">{{ row.reason }}</small>
+</ng-template>
+
+<ng-template #actionsTpl let-row>
+  <div class="table-action-icons" *ngIf="row.status === 'PENDING'">
+    <button type="button" class="table-action-btn" title="Approve" aria-label="Approve" (click)="approve(row)"><i class="bi bi-check-lg"></i></button>
+    <button type="button" class="table-action-btn" title="Reject" aria-label="Reject" (click)="reject(row)"><i class="bi bi-x-lg"></i></button>
+  </div>
+</ng-template>

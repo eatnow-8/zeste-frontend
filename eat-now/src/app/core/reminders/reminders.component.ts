@@ -13,13 +13,14 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { ReminderChannel, ReminderPreviewRow, ReminderService } from '../../shared/services/reminder.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
 import { trackRow } from '../../common-library/utils/track-by';
 
 /** Dues-reminder setup and a preview of who would be reminded today. Reminders go out daily as in-app notifications; Send now sends today's immediately. */
 @Component({
   selector: 'app-reminders',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule, MatSlideToggleModule],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule, MatSlideToggleModule, EnCommonTableComponent],
   templateUrl: './reminders.component.html',
   styleUrl: './reminders.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -43,6 +44,26 @@ export class RemindersComponent implements OnInit {
   channel: ReminderChannel = 'WHATSAPP';
   template = '';
   rows: ReminderPreviewRow[] = [];
+  currentPage = 1;
+  pageSize = 10;
+  readonly pageSizeOptions = [5, 10, 25];
+  readonly tableColumns: TableColumn[] = [
+    { key: 'tenantName', header: 'Resident' },
+    { key: 'roomNumber', header: 'Room', valueGetter: r => r.roomNumber || '–' },
+    { key: 'dueDate', header: 'Due date' },
+    { key: 'dueAmount', header: 'Due (₹)', type: 'currency-inr' },
+    { key: 'rule', header: 'Rule' },
+    { key: 'message', header: 'Message' }
+  ];
+
+  get pagedRows(): ReminderPreviewRow[] {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.rows.slice(start, start + this.pageSize);
+  }
+
+  goToPage(page: number): void { this.currentPage = page; this.cdr.markForCheck(); }
+
+  onPageSizeChange(size: number): void { this.pageSize = size; this.currentPage = 1; this.cdr.markForCheck(); }
   isLoading = false;
   isSaving = false;
   isSending = false;
@@ -77,7 +98,7 @@ export class RemindersComponent implements OnInit {
 
   preview(): void {
     this.service.preview().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: res => { this.rows = res.data ?? []; this.cdr.markForCheck(); },
+      next: res => { this.rows = res.data ?? []; this.currentPage = 1; this.cdr.markForCheck(); },
       error: () => { this.rows = []; this.cdr.markForCheck(); }
     });
   }

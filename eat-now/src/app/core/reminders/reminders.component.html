@@ -5,7 +5,7 @@
         <div class="heading-icon-wrapper"><i class="bi bi-bell"></i></div>
         <div class="heading-content">
           <h1 class="heading-title">Dues reminders</h1>
-          <p class="heading-subtitle">Choose when residents with unpaid rent should be reminded, and the message. Reminders are sent each morning as in-app notifications to residents with a login (the channel choice is not used yet). The list below shows who would be reminded today.</p>
+          <p class="heading-subtitle">Choose when tenants with unpaid rent should be reminded, and the message. Reminders are sent each morning as in-app notifications to tenants with a login (the channel choice is not used yet). The list below shows who would be reminded today.</p>
         </div>
       </div>
       <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="save()" [disabled]="isLoading || !!error || isSaving">
@@ -67,28 +67,20 @@
       </button>
     </div>
 
-    <div class="no-records-container" *ngIf="!rows.length">
-      <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
-      <p class="no-records-title">Nobody matches today</p>
-      <p class="no-records-subtitle">Residents with unpaid rent who fit a reminder rule will show up here.</p>
-    </div>
-
-    <div class="table-container" *ngIf="rows.length">
-      <table class="case-table align-middle">
-        <thead>
-          <tr><th>Resident</th><th>Room</th><th>Due date</th><th class="num">Due (₹)</th><th>Rule</th><th>Message</th></tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let r of rows; trackBy: trackRow">
-            <td class="f-14-m">{{ r.tenantName }}<small class="d-block text-muted" *ngIf="r.phone">{{ r.phone }}</small></td>
-            <td>{{ r.roomNumber || '–' }}</td>
-            <td>{{ r.dueDate }}</td>
-            <td class="num">{{ r.dueAmount }}</td>
-            <td>{{ r.rule }}</td>
-            <td class="msg">{{ r.message }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <app-en-common-table
+      [columns]="tableColumns"
+      [data]="pagedRows"
+      [totalItems]="rows.length"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      [currentPage]="currentPage"
+      [showDeleteAction]="false"
+      mobileTitleKey="tenantName"
+      ariaLabel="Residents to be reminded today"
+      noDataTitle="Nobody matches today"
+      noDataSubtitle="Residents with unpaid rent who fit a reminder rule will show up here."
+      (pageChanged)="goToPage($event)"
+      (pageSizeChanged)="onPageSizeChange($event)">
+    </app-en-common-table>
   </section>
 </div>
