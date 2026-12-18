@@ -18,6 +18,7 @@ import {
 } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 
 import { trackRow } from '../../../common-library/utils/track-by';
+import { apiErrorStatus } from '../../../common-library/services/api.service';
 interface ConfigItem { id: string; name: string; description?: string; extra?: any; [key: string]: any; }
 
 @Component({
@@ -158,7 +159,7 @@ export class ProductConfigComponent implements OnInit {
             id: 'menu-config', title: 'Menu Configuration', icon: 'restaurant',
             description: 'Manage meal types and mess configuration.',
             items: [
-                { id: 'meal-type-management', label: 'Meal Types', icon: 'restaurant_menu', theme: 'success' }
+                { id: 'meal-type-management', label: 'Menu Items', icon: 'restaurant_menu', theme: 'success' }
             ]
         },
         {
@@ -324,6 +325,7 @@ export class ProductConfigComponent implements OnInit {
         if (itemId === 'beds-management') {
             this.loadBedsLayout();
         } else {
+            this.serverSideTotal = 0; // do not carry the previous section's count while loading
             this.fetchSection(itemId);
         }
         this.resetForm();
@@ -726,7 +728,10 @@ export class ProductConfigComponent implements OnInit {
                     this.cdr.markForCheck();
                 },
                 error: (err: any) => {
-                    this.data.apiService.openSnackBar(err.error?.message || 'Error saving', 'ERROR');
+                    if (apiErrorStatus(err) === 0) {
+                        // The write may have reached the server (ApiService already said so): show what is really saved.
+                        this.fetchSection(this.selectedSubItem!);
+                    }
                     this.cdr.markForCheck();
                 }
             });

@@ -129,6 +129,8 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
         // Fetch meal types and items for mapping
         const mealTypesRes: any = await firstValueFrom(this.mealTypeService.listMealType(0, 100));
         const allMealTypes = mealTypesRes?.data?.records || [];
+        // Filter chips follow the hostel's own meal types (the default list is only the pre-load placeholder).
+        if (allMealTypes.length) this.mealTypes = ['all', ...allMealTypes.map((t: any) => t.name)];
 
         const mappedMenus = await Promise.all(records.map(async (rec: any) => {
           // Get items for this menu

@@ -266,7 +266,7 @@
     flex-shrink: 0;
 
     .filter-field {
-      width: 130px;
+      width: 168px; // the time plus the two clock icons must not clip
       flex: none;
     }
   }

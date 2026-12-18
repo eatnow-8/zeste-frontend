@@ -87,8 +87,8 @@ export class RoleDetailsComponent implements OnInit {
     });
 
     this.breadCrumb = [
-      { name: 'IAM', link: '/uam/dashboard' } as any,
-      { name: 'Roles', link: '/uam/roles' } as any,
+      { name: 'IAM', link: '/access/dashboard' } as any,
+      { name: 'Roles', link: '/access/roles' } as any,
       { name: this.isEditMode ? 'Edit Role' : 'Create New Role' } as any
     ];
   }
@@ -299,7 +299,7 @@ export class RoleDetailsComponent implements OnInit {
       next: (res) => {
         if (res.success) {
           this.snackBar.open(res.message || 'Role saved successfully', 'Close', { duration: 3000 });
-          this.router.navigate(['/uam/roles']);
+          this.router.navigate(['/access/roles']);
         } else {
           this.snackBar.open(res.message || 'Failed to save role', 'Close', { duration: 3000 });
         }
@@ -311,7 +311,7 @@ export class RoleDetailsComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.router.navigate(['/uam/roles']);
+    this.router.navigate(['/access/roles']);
   }
 
   // trackBys

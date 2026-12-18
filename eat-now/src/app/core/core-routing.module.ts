@@ -15,6 +15,7 @@ import { UserProfileComponent } from './user-profile/user-profile.component';
 import { ErrorPagesComponent } from './error-pages/error-pages.component';
 import { roleGuard } from '../auth/role.guard';
 import { featureGuard } from '../auth/feature.guard';
+import { planModuleGuard } from '../shared/services/plan-module.guard';
 
 const routes: Routes = [
   { path: 'dashboard', component: DashboardComponent, data: { breadcrumb: 'Dashboard', icon: 'dashboard' } },
@@ -126,9 +127,9 @@ const routes: Routes = [
   {
     path: 'inventory',
     loadChildren: () => import('../features/inventory/inventory.module').then(m => m.InventoryModule),
-    canActivate: [roleGuard],
+    canActivate: [roleGuard, planModuleGuard],
     // Matches backend grants: stores staff, procurement viewers (finance) and vendors. STAFF has no inventory access.
-    data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT', 'VENDOR_PORTAL'], breadcrumb: 'Inventory' }
+    data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT', 'VENDOR_PORTAL'], planModule: 'INVENTORY', breadcrumb: 'Inventory' }
   },
   {
     path: 'tenant',
@@ -147,7 +148,7 @@ const routes: Routes = [
     data: { breadcrumb: 'Finance' }
   },
 
-  { path: 'reports', loadComponent: () => import('./reports/reports.component').then(m => m.ReportsComponent), canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['REPORTS'], breadcrumb: 'Reports' } },
+  { path: 'reports', loadComponent: () => import('./reports/reports.component').then(m => m.ReportsComponent), canActivate: [roleGuard, planModuleGuard], data: { roles: ['CEO'], permissions: ['REPORTS'], planModule: 'ADVANCED_REPORTS', breadcrumb: 'Reports' } },
 
   { path: 'branch-onboarding', loadComponent: () => import('./branch-onboarding/branch-onboarding.component').then(m => m.BranchOnboardingComponent), canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['BRANCHES:CREATE'], breadcrumb: 'Branch Onboarding' } },
   { path: 'branches-management', loadComponent: () => import('./branches-management/branches-management.component').then(m => m.BranchesManagementComponent), canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['BRANCHES'], breadcrumb: 'Branches Management' } },

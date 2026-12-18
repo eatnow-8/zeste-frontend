@@ -7,7 +7,7 @@ import { Subscription, of, firstValueFrom } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { StaffService, StaffMember } from './services/staff.service';
 import { FileService } from '../../shared/services/file.service';
-import { ApiService } from '../../common-library/services/api.service';
+import { ApiService, apiErrorStatus } from '../../common-library/services/api.service';
 
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -490,7 +490,10 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.isSaving = false;
-          this.snackBar.open(err.message || 'An error occurred while saving.', 'Close', { duration: 5000 });
+          // ApiService already showed the reason. A lost reply may still have saved: open the list to show the truth.
+          if (apiErrorStatus(err) === 0) {
+            this.router.navigate(['/core/staff-onboarding-getAll']);
+          }
           this.cdr.markForCheck();
         }
       });

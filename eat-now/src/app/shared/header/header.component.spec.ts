@@ -272,13 +272,13 @@ describe('HeaderComponent', () => {
     expect(component.selectedHostelName).toBe('Beta Hostel · Goa');
   });
 
-  it('should keep the default hostel name when branch loading fails', () => {
+  it('should leave the hostel name empty when branch loading fails', () => {
     branchServiceSpy.getAllBranches.and.returnValue(throwError(() => new Error('boom')));
     spyOn(console, 'error');
     const fresh = TestBed.createComponent(HeaderComponent);
     fresh.detectChanges();
     expect(fresh.componentInstance.branchesList).toEqual([]);
-    expect(fresh.componentInstance.selectedHostelName).toBe('Sunrise Boys Hostel · Bengaluru');
+    expect(fresh.componentInstance.selectedHostelName).toBe('');
     fresh.destroy();
   });
 

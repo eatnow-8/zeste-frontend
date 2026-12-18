@@ -142,6 +142,7 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
     // Hostel name and city come with the resident's own profile (residents cannot list branches).
     this.tenantService.getMyProfile().pipe(takeUntil(this.destroy$)).subscribe({
       next: profile => {
+        if (profile?.fullName) this.userName = profile.fullName.split(' ')[0];
         const label = [profile?.hostelName, profile?.hostelCity].filter(Boolean).join(' - ');
         if (label) {
           this.hostelLabel = label;

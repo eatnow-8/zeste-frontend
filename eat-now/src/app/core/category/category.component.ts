@@ -48,7 +48,7 @@ export class CategoryComponent {
   }
   ngOnInit() {
     const bc = [
-      { "name": 'Home', "link": "/uam/users" },
+      { "name": 'Home', "link": "/access/users" },
       { "name": 'Outlet', "link": "/core/outlet-getAll" },
     ];
     this.breadCrumb = bc;

@@ -18,6 +18,7 @@ import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { LoginService } from '../../auth/login.service';
 import { FeatureService } from '../services/feature.service';
+import { PlanModulesService } from '../services/plan-modules.service';
 import { PreferenceService } from '../../common-library/services/preference.service';
 import { ClientOnboardingService } from '../../core/outlet-onboarding/services/client-onboarding.service';
 
@@ -40,12 +41,15 @@ interface MenuItem {
   requiresBranches?: boolean;
   /** Optional module key: shown only when the hostel has switched that module on. */
   feature?: string;
+  /** Plan module the backend gates (403 PLAN_UPGRADE_REQUIRED): hidden when the hostel's plan lacks it. */
+  planModule?: string;
   iconFlipX?: boolean;
   children?: MenuChildItem[];
 }
 
 interface MenuSection {
   title: string;
+  planModule?: string;
   items: MenuItem[];
 }
 
@@ -76,9 +80,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
   selectedMenu = 'dashboard';
   expandedGroups = new Set<string>();
 
-  // Starter Plan data
-  hostelsUsed = 2;
-  totalHostels = 5;
+  /** Plan name and bed usage of the signed-in hostel (subscriptions/usage). */
+  get planSummary() { return this.planModules.summary; }
 
   private readonly menuSections: MenuSection[] = [
     {
@@ -102,7 +105,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.HOUSEKEEPING', route: '/core/housekeeping', icon: 'bucket', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['COMPLAINTS'], feature: 'HOUSEKEEPING' },
         { title: 'NAV.FEEDBACK', route: '/core/feedback', icon: 'star', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'], feature: 'FEEDBACK' },
         { title: 'NAV.ROOM_RULES', route: '/core/room-rules', icon: 'grid-3x2-gap', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['PROPERTY'], feature: 'ROOM_RULES' },
-        { title: 'NAV.REPORTS', route: '/core/reports', icon: 'file-earmark-bar-graph', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['REPORTS'] }
+        { title: 'NAV.REPORTS', route: '/core/reports', icon: 'file-earmark-bar-graph', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['REPORTS'], planModule: 'ADVANCED_REPORTS' }
       ]
     },
     {
@@ -123,6 +126,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
     },
     {
       title: 'INVENTORY',
+      planModule: 'INVENTORY',
       items: [
         { title: 'NAV.DASHBOARD', route: '/core/inventory/dashboard', icon: 'grid', roles: ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER'], permissions: ['INVENTORY'] },
         { title: 'NAV.WAREHOUSE', route: '/core/inventory/warehouse', icon: 'building', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['INVENTORY'] },
@@ -161,8 +165,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
     {
       title: 'USER MANAGEMENT',
       items: [
-        { title: 'NAV.USERS', route: '/uam/users', icon: 'person-gear', roles: ['CEO', 'SUPER_ADMIN'], permissions: ['USERS'] },
-        { title: 'NAV.ROLES', route: '/uam/roles', icon: 'shield-check', roles: ['CEO', 'SUPER_ADMIN'], permissions: ['USERS'] }
+        { title: 'NAV.USERS', route: '/access/users', icon: 'person-gear', roles: ['CEO', 'SUPER_ADMIN'], permissions: ['USERS'] },
+        { title: 'NAV.ROLES', route: '/access/roles', icon: 'shield-check', roles: ['CEO', 'SUPER_ADMIN'], permissions: ['USERS'] }
       ]
     },
     {
@@ -239,7 +243,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     private translate: TranslateService,
     private favoritesService: FavoritesService,
-    private featureService: FeatureService
+    private featureService: FeatureService,
+    private planModules: PlanModulesService
   ) { }
 
   ngOnInit(): void {
@@ -257,10 +262,19 @@ export class SidenavComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => { this.calculateVisibleMenu(); this.cdr.markForCheck(); });
 
+    this.planModules.modules$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => { this.calculateVisibleMenu(); this.cdr.markForCheck(); });
+
     this.loginService.authState$
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
-        if (this.loginService.isUserLoggedIn()) this.featureService.load().subscribe({ error: () => undefined });
+        if (this.loginService.isUserLoggedIn()) {
+          this.featureService.load().subscribe({ error: () => undefined });
+          this.planModules.load().subscribe();
+        } else {
+          this.planModules.clear();
+        }
         this.fetchBranchPermissionAndCalculateMenu();
         this.cdr.markForCheck();
       });
@@ -309,7 +323,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
         const hasBranchAccess = !item.requiresBranches || hasBranches;
         const hidden = (item.hideForRoles || []).some(role => userRoles.includes(role));
         const featureOn = !item.feature || this.featureService.isEnabled(item.feature);
-        return hasRoleAccess && hasBranchAccess && !hidden && featureOn;
+        const planOn = !(item.planModule ?? section.planModule) || this.planModules.has((item.planModule ?? section.planModule)!);
+        return hasRoleAccess && hasBranchAccess && !hidden && featureOn && planOn;
       });
 
       return {
@@ -587,6 +602,13 @@ export class SidenavComponent implements OnInit, OnDestroy {
     this.isCollapsed = !this.isCollapsed;
     this.toggle.emit();
     this.cdr.markForCheck();
+  }
+
+  /** Plain click navigates in-app; ctrl/cmd/shift/middle click keeps the browser's open-in-new-tab. */
+  onLinkClick(event: MouseEvent, route: string): void {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    this.navigateTo(route);
   }
 
   navigateTo(route: string, event?: Event): void {

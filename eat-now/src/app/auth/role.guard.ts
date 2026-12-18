@@ -52,8 +52,9 @@ export const roleGuard: CanActivateFn = (route, state) => {
 
     // Redirect to dashboard or error page
     // Check if we are already safely on the dashboard to avoid loop
-    if (state.url !== '/core/dashboard') {
-        router.navigate(['/core/dashboard']);
+    const home = loginService.homeRoute();
+    if (state.url !== home) {
+        router.navigate([home]);
     }
 
     return false;

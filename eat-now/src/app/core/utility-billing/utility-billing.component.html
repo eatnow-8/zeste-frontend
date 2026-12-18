@@ -65,7 +65,8 @@
 
     <p class="text-danger mb-2" *ngIf="!isLoading && loadFailed">
       <i class="bi bi-exclamation-circle me-1"></i>
-      Could not load. The server did not answer or has no meter service yet; deploy the updated backend and try again.
+      We could not load this. Try again in a moment.
+      <button type="button" class="btn btn-link p-0 ms-2 align-baseline" (click)="load()">Retry</button>
     </p>
 
     <!-- Readings -->

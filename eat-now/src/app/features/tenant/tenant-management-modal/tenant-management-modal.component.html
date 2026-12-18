@@ -2,7 +2,7 @@
 <div class="modal-slide-in">
     <div class="modal-header d-flex align-items-center justify-content-between">
         <p class="f-18-m mb-0">
-            {{ data?.tenant ? 'Edit' : 'Onboard New' }} Tenant
+            {{ data?.tenant?.id ? 'Edit' : 'Onboard New' }} Tenant
         </p>
         <button type="button" (click)="onCancel()" class="dialog-close-btn">
             <i class="bi bi-x-lg"></i>
@@ -30,7 +30,7 @@
                         <mat-form-field appearance="outline" class="flex-grow-1" subscriptSizing="dynamic">
                             <mat-icon matPrefix>mail</mat-icon>
                             <input matInput [(ngModel)]="tenant.email" name="email" #email="ngModel" type="email"
-                                required pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+                                required pattern="[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$"
                                 placeholder="john.doe@email.com" [disabled]="isEmailVerified" />
                             <mat-icon matSuffix class="text-success" *ngIf="isEmailVerified">check_circle</mat-icon>
                             <mat-error *ngIf="email.errors?.['pattern']">Please enter a valid email</mat-error>
@@ -537,7 +537,7 @@
         <button type="button" class="btn-save" (click)="onSave()"
             [disabled]="!tenantForm.valid || !isEmailVerified || isUploading">
             <i class="bi bi-check2"></i>
-            {{ data?.tenant ? 'Update' : 'Onboard' }} Tenant
+            {{ data?.tenant?.id ? 'Update' : 'Onboard' }} Tenant
         </button>
     </div>
 </div>

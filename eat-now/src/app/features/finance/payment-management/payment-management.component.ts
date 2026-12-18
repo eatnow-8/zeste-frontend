@@ -194,6 +194,8 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
 
   /* ------------------- Pagination & Derived State ------------------- */
   public totalItems = computed(() => this.totalCount());
+  /** Header count: cancelled payments (only those on the loaded page are known) are not transactions. */
+  public transactionCount = computed(() => this.totalCount() - this.pagedPayments().filter(p => p.status === 'CANCELLED').length);
   public totalPages = computed(() => Math.max(1, Math.ceil(this.totalCount() / this.pageSize())));
   public showingFrom = computed(() => this.totalCount() === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1);
   public showingTo = computed(() => Math.min(this.currentPage() * this.pageSize(), this.totalCount()));

@@ -22,8 +22,8 @@ export class CleanBreadcrumbPipe implements PipeTransform {
         // 2. ABSOLUTE PURGE: Replace hyphens, underscores, slashes, and backslashes with spaces (prevents word-merging)
         label = label.replace(/[-_/\\]/g, ' ');
 
-        // 3. WHITELIST: Remove anything NOT alphanumeric or space
-        label = label.replace(/[^a-zA-Z0-9\s]/g, '');
+        // 3. WHITELIST: Remove anything NOT alphanumeric, space or ampersand ("License & Property")
+        label = label.replace(/[^a-zA-Z0-9\s&]/g, '');
 
         const segments = label.split(/\s+/).filter(s => !!s);
         if (segments.length === 0) return '';

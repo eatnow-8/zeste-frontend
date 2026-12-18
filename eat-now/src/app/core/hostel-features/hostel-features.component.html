@@ -23,7 +23,7 @@
       <div class="feature-top">
         <div class="feature-icon"><i class="bi" [ngClass]="'bi-' + icon(row.key)"></i></div>
         <mat-slide-toggle color="primary" [checked]="row.on" [disabled]="isSaving"
-          [attr.aria-label]="row.name" (change)="toggle(row, $event.checked)"></mat-slide-toggle>
+          [attr.aria-label]="row.name" (change)="toggle(row, $event.checked, $event.source)"></mat-slide-toggle>
       </div>
       <h2 class="feature-name">{{ row.name }}</h2>
       <p class="feature-help">{{ row.help }}</p>

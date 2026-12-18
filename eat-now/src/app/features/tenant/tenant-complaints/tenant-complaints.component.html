@@ -79,6 +79,7 @@
                             <mat-option *ngFor="let type of complaintTypes; trackBy: trackRow" [value]="type.id">{{ type.name }}</mat-option>
                         </mat-select>
                     </mat-form-field>
+                    <small class="text-danger" *ngIf="typesLoaded && !complaintTypes.length">Your hostel has not set up complaint categories yet.</small>
                 </div>
                 <div class="form-group">
                     <label class="required">Priority</label>

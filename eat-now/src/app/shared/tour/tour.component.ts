@@ -85,12 +85,20 @@ export class TourComponent implements OnInit {
   }
 
   private cardPosition(): Record<string, string> {
-    const r = this.rect, w = Math.min(340, window.innerWidth - 24);
+    const r = this.rect, vw = window.innerWidth, vh = window.innerHeight, w = Math.min(340, vw - 24), h = 190, m = 12;
     if (!r) return { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' };
-    const left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12));
-    // Below the target when it is in the top half of the screen, above it otherwise.
-    return r.top < window.innerHeight / 2
+    const clampTop = (t: number) => Math.max(m, Math.min(t, vh - h - m));
+    const clampLeft = (l: number) => Math.max(m, Math.min(l, vw - w - m));
+    // A tall target (like the whole menu): put the card beside it, level with the top, so its buttons are never off screen.
+    if (r.height > vh * 0.5) {
+      if (vw - r.right >= w + 2 * m) return { top: `${clampTop(r.top + 40)}px`, left: `${r.right + 16}px` };
+      if (r.left >= w + 2 * m) return { top: `${clampTop(r.top + 40)}px`, left: `${r.left - w - 16}px` };
+      return { top: `${clampTop(vh / 2 - h / 2)}px`, left: `${clampLeft(vw / 2 - w / 2)}px` };
+    }
+    const left = clampLeft(r.left + r.width / 2 - w / 2);
+    // Below the target when there is room, otherwise above it; always kept inside the screen.
+    return r.bottom + 16 + h <= vh - m
       ? { top: `${r.bottom + 16}px`, left: `${left}px` }
-      : { bottom: `${window.innerHeight - r.top + 16}px`, left: `${left}px` };
+      : { top: `${clampTop(r.top - 16 - h)}px`, left: `${left}px` };
   }
 }

@@ -64,7 +64,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // summary once it loads, via the `applicationStatus` getter below.
   private applicationStatusMeta = [
     {
-      title: 'Active Residents',
+      title: 'Active Tenants',
       icon: 'bi-people',
       color: 'var(--status-success-color)',
       iconBg: 'var(--status-success-bg)',

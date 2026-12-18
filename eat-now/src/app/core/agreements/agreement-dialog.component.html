@@ -1,6 +1,6 @@
 <form class="side-panel" [formGroup]="form" (ngSubmit)="save(false)">
   <div class="side-panel-header d-flex align-items-center justify-content-between">
-    <div>
+    <div style="min-width: 0; overflow-wrap: anywhere">
       <p class="f-18-m mb-0">{{ isNew ? 'New rent agreement' : 'Edit rent agreement' }}</p>
       <small class="text-muted">Send it and the tenant can accept it in their portal.</small>
     </div>

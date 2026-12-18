@@ -10,6 +10,7 @@
     <small class="text-muted">Signing as {{ data.name }}</small>
     <button type="button" class="btn btn-sm btn-link p-0" (click)="clear()">Clear</button>
   </div>
+  <small class="text-muted d-block mt-1" *ngIf="!hasInk">Draw your full signature to continue.</small>
   <label class="d-flex align-items-start gap-2 mt-3">
     <input type="checkbox" class="mt-1" [checked]="agreed" (change)="agreed = !agreed" />
     <span>I have read the terms and agree to them. My signature, the time and my device address are recorded. This is an electronic signature, not a certified e-signature.</span>

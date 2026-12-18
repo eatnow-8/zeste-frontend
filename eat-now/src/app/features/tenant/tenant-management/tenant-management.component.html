@@ -119,8 +119,7 @@
       [loading]="loading"
       [hasActiveFilters]="hasActiveFilters"
       [searchText]="searchText"
-      [showMessageAction]="true"
-      [messageIcon]="'bi-chat-left'"
+      [showMessageAction]="false"
       mobileTitleKey="fullName"
       mobileStatusKey="status"
       [mobileStatusClassMap]="{ 'Active': 'status-active', 'Inactive': 'status-inactive', 'Pending': 'status-pending' }"
@@ -214,9 +213,6 @@
       </button>
       <button *ngIf="canMoveOutTenant(row)" type="button" class="icon-btn" title="Move out" aria-label="Move out" (click)="onMoveOut(row)">
         <i class="bi bi-box-arrow-right text-danger"></i>
-      </button>
-      <button type="button" class="icon-btn" title="Message" aria-label="Message" (click)="onMessageTenant(row)">
-        <i class="bi bi-chat-left"></i>
       </button>
     </div>
   </div>

@@ -1,3 +1,12 @@
+/* Bundled icon font (from the material-symbols npm package), so icons never depend on Google Fonts. */
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: block;
+  src: url('../assets/fonts/material-symbols-outlined.woff2') format('woff2');
+}
+
 /* ---------------------------------------------------------------
   GLOBAL ICONS (Thin Material Symbols)
 --------------------------------------------------------------- */

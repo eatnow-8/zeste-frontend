@@ -38,7 +38,7 @@
                 </button>
                 <div class="heading-content m-0">
                     <h1 class="heading-title f-18-m text-dark m-0 fw-bold">Manage {{currentSubItemLabel}}</h1>
-                    <p class="heading-subtitle f-12-r text-muted m-0 mt-1">{{ totalItems }} {{currentSubItemLabel?.toLowerCase()}} across 6 hostels</p>
+                    <p class="heading-subtitle f-12-r text-muted m-0 mt-1">{{ totalItems }} {{currentSubItemLabel?.toLowerCase()}}</p>
                 </div>
             </div>
             <div class="heading-actions d-flex gap-2" *ngIf="selectedSubItem !== 'beds-management'">
@@ -327,7 +327,7 @@
                                 </div>
 
                                 <!-- Empty State -->
-                                <div *ngIf="pagedData.length === 0" class="no-records-container text-center py-5 text-muted">
+                                <div *ngIf="pagedData.length === 0 && !isLoading" class="no-records-container text-center py-5 text-muted">
                                     <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
                                     <p class="f-16-m mb-0 text-high-contrast">No room types found</p>
                                 </div>
@@ -518,7 +518,7 @@
                                     </button>
                                 </div>
                             </div>
-                            <div *ngIf="pagedData.length === 0" class="no-records-container text-center py-5 text-muted">
+                            <div *ngIf="pagedData.length === 0 && !isLoading" class="no-records-container text-center py-5 text-muted">
                                 <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
                                 <p class="f-16-m mb-0 text-high-contrast">No records found</p>
                             </div>
@@ -652,10 +652,6 @@
                                 <mat-icon matPrefix>restaurant</mat-icon>
                                 <input matInput [(ngModel)]="newMealDescription" placeholder="Description of the meal"
                                     (keydown.enter)="addOrUpdateMealType($event)" />
-                                <button matSuffix mat-icon-button type="button" class="add-btn"
-                                    (click)="addOrUpdateMealType($event)" [disabled]="!newMealTypeName.trim()">
-                                    <i class="bi" [ngClass]="editingMealId ? 'bi-check2' : 'bi-plus-lg'"></i>
-                                </button>
                             </mat-form-field>
                         </div>
                     </div>
@@ -731,7 +727,7 @@
                                             </mat-option>
 
                                             <!-- Empty state -->
-                                            <mat-option *ngIf="availableMealTypes.length === 0" disabled>
+                                            <mat-option *ngIf="availableMealTypes.length === 0 && !isLoadingMealTypes" disabled>
                                                 No meal types found
                                             </mat-option>
 

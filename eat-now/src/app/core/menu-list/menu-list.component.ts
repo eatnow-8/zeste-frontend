@@ -179,7 +179,7 @@ export class MenuListComponent implements OnInit {
   weekEnd!: Date;
   weekDays: { name: string; date: Date }[] = [];
   meals: string[] = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
-  activeBranchName: string = 'Sunrise Boys';
+  activeBranchName: string = '';
 
   private dayNameToDbDay: Record<string, string> = {
     'Mon': 'MONDAY',

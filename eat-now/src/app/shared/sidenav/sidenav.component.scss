@@ -302,6 +302,7 @@ $transition-speed: 0.3s;
 }
 
 .menu-item {
+  text-decoration: none;
   height: 44px;
   display: flex;
   align-items: center;
@@ -551,3 +552,7 @@ $transition-speed: 0.3s;
 
   .group-chevron { color: var(--text-muted); }
 }
+
+// A little colour: menu icons use the brand colour.
+.menu-item:not(.active) > i.bi,
+.menu-item:not(.active) > .mat-icon { color: var(--brand-primary); opacity: .85; }

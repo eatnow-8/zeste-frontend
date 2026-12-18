@@ -8,7 +8,6 @@ import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { TenantService } from '../../../shared/services/tenant.service';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { LoginService } from '../../../auth/login.service';
-import { BranchService } from '../../../common-library/services/branch.service';
 import { StayService } from '../../../shared/services/stay.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { APIPath } from '../../../common-library/api-enum';
@@ -52,7 +51,6 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
     private tenantService: TenantService,
     private paymentService: PaymentService,
     private loginService: LoginService,
-    private branchService: BranchService,
     private stayService: StayService,
     private apiService: ApiService,
     private features: FeatureService,
@@ -192,24 +190,6 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
     if (cachedHostelName) {
       this.hostelLabel = cachedHostelName;
     }
-
-    if (session?.clientId) {
-      this.branchService.getAllBranches(session.clientId, 0, 100)
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: (res: any) => {
-            if (res.success && res.data?.branches?.length > 0) {
-              const branches = res.data.branches;
-              const currentBranch = branches.find((b: any) => b.childId === session.childId) || branches[0];
-              if (currentBranch) {
-                this.hostelLabel = currentBranch.hostelName || currentBranch.branchName || this.hostelLabel;
-                this.cdr.markForCheck();
-              }
-            }
-          },
-          error: () => {}
-        });
-    }
   }
 
   private formatUserName(email: string): string {
@@ -231,6 +211,11 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
     this.tenantService.getMyProfile().pipe(takeUntil(this.destroy$)).subscribe({
       next: (profile) => {
         this.isLoading = false;
+        if (profile?.fullName) {
+          this.userName = profile.fullName;
+          this.userInitials = profile.fullName.charAt(0).toUpperCase();
+        }
+        if (profile?.hostelName) this.hostelLabel = profile.hostelName;
         this.roomNumber = profile?.roomDetails?.roomNumber || null;
         this.bedNumber = profile?.bedDetails?.bedNumber ?? null;
         this.joinedAt = profile?.stayDetails?.checkInDate || null;

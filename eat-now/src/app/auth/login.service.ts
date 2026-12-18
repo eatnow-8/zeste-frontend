@@ -116,8 +116,11 @@ export class LoginService {
     sessionStorage.setItem(StorageKeys.TEMP_TOKEN, data.token);
 
     // Store force password change flag
+    // Always overwrite: a stale 'true' from the previous login must not outlive a successful change.
     if (data.forcePasswordChange) {
       sessionStorage.setItem(StorageKeys.FORCE_PASSWORD_CHANGE, 'true');
+    } else {
+      sessionStorage.removeItem(StorageKeys.FORCE_PASSWORD_CHANGE);
     }
 
     // Decode token and create user session

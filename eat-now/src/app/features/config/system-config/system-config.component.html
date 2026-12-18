@@ -78,7 +78,7 @@
                 <mat-form-field appearance="outline" class="full-width">
                   <mat-icon matPrefix>mail</mat-icon>
                   <input matInput [(ngModel)]="identitySettings.supportEmail" name="supportEmail"
-                    #supportEmail="ngModel" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$" type="email">
+                    #supportEmail="ngModel" pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$" type="email">
                   <mat-error *ngIf="supportEmail.errors?.['pattern']">Invalid email format</mat-error>
                 </mat-form-field>
               </div>

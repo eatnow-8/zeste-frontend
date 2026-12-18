@@ -27,9 +27,9 @@ export class ValidationPatternsService {
      */
     readonly EMAIL = {
         // Standard email pattern
-        STANDARD: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+        STANDARD: /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/,
         // Business email (no free email providers)
-        BUSINESS: /^[a-zA-Z0-9._%+-]+@(?!gmail|yahoo|hotmail|outlook)[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+        BUSINESS: /^[a-zA-Z0-9._%+\-]+@(?!gmail|yahoo|hotmail|outlook)[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/
     };
 
     /**
@@ -103,7 +103,7 @@ export class ValidationPatternsService {
         // IFSC Code
         IFSC: /^[A-Z]{4}0[A-Z0-9]{6}$/,
         // UPI ID
-        UPI: /^[a-zA-Z0-9._-]+@[a-zA-Z]{3,}$/
+        UPI: /^[a-zA-Z0-9._\-]+@[a-zA-Z]{3,}$/
     };
 
     /**
@@ -111,7 +111,7 @@ export class ValidationPatternsService {
      */
     readonly URL = {
         // Standard URL
-        WEB: /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([\/\w .-]*)*\/?$/,
+        WEB: /^(https?:\/\/)?([\da-z.\-]+)\.([a-z.]{2,6})([\/\w .\-]*)*\/?$/,
         // Google Maps link
         GOOGLE_MAPS: /^https?:\/\/(www\.)?(google\.(com|co\.[a-z]{2})\/maps|goo\.gl\/maps|maps\.google\.com)/
     };

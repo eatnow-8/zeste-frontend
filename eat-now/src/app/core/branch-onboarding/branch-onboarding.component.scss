@@ -312,8 +312,8 @@
     display: flex;
     gap: 20px;
 
-    .flex-1 { flex: 1; }
-    .flex-2 { flex: 2; }
+    .flex-1 { flex: 1; min-width: 0; } // min-width:0 lets masked email/phone/pincode shrink instead of overflowing
+    .flex-2 { flex: 2; min-width: 0; }
   }
 
   .form-item {

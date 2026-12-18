@@ -255,11 +255,11 @@ export class UsersComponent implements OnInit, OnDestroy {
 
   /* -------------------  CRUD / Modal handling  ------------------- */
   onAddNewUser(): void {
-    this.router.navigate(['/uam/user-details']);
+    this.router.navigate(['/access/user-details']);
   }
 
   onEditUser(user: UamUser): void {
-    this.router.navigate(['/uam/user-details'], { queryParams: { id: user.id } });
+    this.router.navigate(['/access/user-details'], { queryParams: { id: user.id } });
   }
 
   onDeleteUser(user: UamUser): void {

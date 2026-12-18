@@ -19,6 +19,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { Bed, Room } from '../../common-library/model';
+import { apiErrorStatus } from '../../common-library/services/api.service';
 import { RoomService } from '../../shared/services/room.service';
 import { BedsService } from '../../shared/services/beds.service';
 import { TenantService } from '../../shared/services/tenant.service';
@@ -156,7 +157,11 @@ export class RoomsComponent implements OnInit, OnDestroy {
             this.load();
           }
         },
-        error: () => this.snackBar.open('Failed to onboard tenant', 'Close', { duration: 3000 })
+        error: (err: unknown) => {
+          // A lost reply may still have saved: reload so the bed shows its real state.
+          if (apiErrorStatus(err) === 0) this.load();
+          else this.snackBar.open('Failed to onboard tenant', 'Close', { duration: 3000 });
+        }
       });
     });
   }

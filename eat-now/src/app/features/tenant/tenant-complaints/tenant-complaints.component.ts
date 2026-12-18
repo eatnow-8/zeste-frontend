@@ -41,6 +41,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
   filteredComplaints: Complaint[] = [];
   selectedComplaint: Complaint | null = null;
   complaintTypes: any[] = [];
+  typesLoaded = false;
 
   newComplaint: any = this.getEmptyComplaint();
 
@@ -100,8 +101,9 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       next: (res) => {
         if (res.success) {
           this.complaintTypes = res.data.records || [];
-          this.cdr.markForCheck();
         }
+        this.typesLoaded = true;
+        this.cdr.markForCheck();
       }
     });
   }

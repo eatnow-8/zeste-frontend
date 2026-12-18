@@ -80,26 +80,24 @@
             </div>
             <div class="menu-children"
               *ngIf="(!isCollapsed || isMobile) && (!!searchTerm || expandedGroups.has(item.title))">
-              <div *ngFor="let child of item.children" class="menu-item menu-child-item"
-                [class.active]="isRouteActive(child.route)"
-                (click)="navigateTo(child.route)" role="button" tabindex="0"
-                (keydown.enter)="navigateTo(child.route)">
+              <a *ngFor="let child of item.children" class="menu-item menu-child-item"
+                [class.active]="isRouteActive(child.route)" [attr.href]="child.route"
+                (click)="onLinkClick($event, child.route)">
                 <i class="bi" [ngClass]="'bi-' + child.icon" [class.icon-flip-x]="child.iconFlipX"></i>
                 <span>{{ child.title | translate }}</span>
                 <ng-container *ngTemplateOutlet="favStar; context: { $implicit: child.route, title: child.title }"></ng-container>
-              </div>
+              </a>
             </div>
           </ng-container>
 
           <!-- Regular item -->
-          <div *ngIf="!item.children?.length" class="menu-item"
-            [class.active]="isRouteActive(item.route)"
-            (click)="navigateTo(item.route)" role="button" tabindex="0"
-            (keydown.enter)="navigateTo(item.route)">
+          <a *ngIf="!item.children?.length" class="menu-item"
+            [class.active]="isRouteActive(item.route)" [attr.href]="item.route"
+            (click)="onLinkClick($event, item.route)">
             <i class="bi" [ngClass]="'bi-' + item.icon" [class.icon-flip-x]="item.iconFlipX"></i>
             <span *ngIf="!isCollapsed || isMobile">{{ item.title | translate }}</span>
             <ng-container *ngTemplateOutlet="favStar; context: { $implicit: item.route, title: item.title }"></ng-container>
-          </div>
+          </a>
 
         </ng-container>
         </ng-container>
@@ -119,14 +117,14 @@
     </ng-template>
 
     <!-- Starter Plan Card (Footer) -->
-    <div class="sidenav-footer" *ngIf="(!isCollapsed || isMobile) && hasRole('SUPER_ADMIN')">
+    <div class="sidenav-footer" *ngIf="(!isCollapsed || isMobile) && hasRole('SUPER_ADMIN') && planSummary as plan">
       <div class="plan-card">
         <div class="plan-info">
-          <span class="plan-name">Starter plan</span>
-          <span class="plan-usage">{{ hostelsUsed }} of {{ totalHostels }} hostels used</span>
+          <span class="plan-name">{{ plan.planName }}</span>
+          <span class="plan-usage" *ngIf="plan.bedsLimit !== null && plan.bedsUsed !== null">{{ plan.bedsUsed }} of {{ plan.bedsLimit }} beds used</span>
         </div>
-        <div class="progress-bar">
-          <div class="progress-fill" [style.width.%]="(hostelsUsed / totalHostels) * 100"></div>
+        <div class="progress-bar" *ngIf="plan.bedsLimit && plan.bedsUsed !== null">
+          <div class="progress-fill" [style.width.%]="((plan.bedsUsed || 0) / plan.bedsLimit) * 100"></div>
         </div>
         <button class="upgrade-btn" (click)="navigateTo('/core/finance/subscription-upgrade')">
           <i class="bi bi-lightning-charge me-1"></i> Upgrade

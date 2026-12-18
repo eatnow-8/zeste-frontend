@@ -129,7 +129,7 @@
         "WELCOME_TITLE": "Welcome back",
         "WELCOME_DESC": "Welcome to the OneHostel family! Manage your residents, payments, and services with ease on our unified dashboard.",
         "LATEST_REPORTS": "Latest Reports",
-        "RESIDENT_POPULATION": "Resident Population",
+        "RESIDENT_POPULATION": "Tenant Population",
         "PAYMENT_STATUS": "Payment Status",
         "TOTAL_OUTSTANDING": "Total Outstanding",
         "BOOKING_STATUS": "Booking Status",
@@ -141,7 +141,7 @@
         "CATEGORY": "Category",
         "FREQUENCY": "Frequency",
         "STATUS": "Status",
-        "RESIDENT": "Resident",
+        "RESIDENT": "Tenant",
         "DESCRIPTION": "Description",
         "METHOD": "Method",
         "AMOUNT": "Amount"

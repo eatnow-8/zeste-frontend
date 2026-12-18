@@ -8,6 +8,7 @@ import { APIPath } from '../api-enum';
 import { environment } from '../../../environments/environment';
 import { TokenService } from './token.service';
 import { ServerNoticeService, SILENT_REQUEST } from './server-notice.service';
+import { isSafeReadPath } from '../interceptors/request-classifier';
 
 /**
  * Error re-thrown by ApiService. Still an `Error` (message = the server's message), but keeps the
@@ -158,7 +159,10 @@ export class ApiService {
 
     if (!silent && !handledByInterceptor) {
       let errorMessage = 'An unexpected error occurred';
-      if (httpErrorResponse.status === 0) {
+      if (httpErrorResponse.status === 0 && !isSafeReadPath(_endPath)) {
+        // The server may have saved it even though the reply was lost: do not invite a blind retry.
+        errorMessage = 'We could not confirm the save. Please check the list before trying again.';
+      } else if (httpErrorResponse.status === 0) {
         errorMessage = 'Unable to reach the server. Please try again.';
       } else if (httpErrorResponse.status === 403) {
         errorMessage = 'You do not have permission to do this.';

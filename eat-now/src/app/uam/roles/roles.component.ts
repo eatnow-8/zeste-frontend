@@ -207,12 +207,12 @@ export class RolesComponent implements OnInit, OnDestroy {
 
   /* -------------------  CRUD / Modal handling  ------------------- */
   onAddNewRole(): void {
-    this.router.navigate(['/uam/role-details']);
+    this.router.navigate(['/access/role-details']);
   }
 
   onEditRole(role: UamRole): void {
     const roleId = role.id;
-    this.router.navigate(['/uam/role-details'], { queryParams: { id: roleId } });
+    this.router.navigate(['/access/role-details'], { queryParams: { id: roleId } });
   }
 
   onDeleteRole(role: UamRole): void {

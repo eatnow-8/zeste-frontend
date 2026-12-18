@@ -1536,3 +1536,10 @@ $border-color: var(--card-border);
   display: inline-block;
   transform: scaleX(-1);
 }
+
+// Soft brand tint on the round header buttons so the icons read clearly.
+.app-header .circle-icon-btn {
+  background: var(--brand-primary-light) !important;
+  color: var(--brand-primary) !important;
+  .mat-icon { color: var(--brand-primary); }
+}

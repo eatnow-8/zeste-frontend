@@ -229,7 +229,7 @@ export class UserDetailsComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.router.navigate(['/uam/users']);
+    this.router.navigate(['/access/users']);
   }
 
   onSaveUser(): void {
@@ -278,7 +278,7 @@ export class UserDetailsComponent implements OnInit {
       next: (res) => {
         if (res.success) {
           this.snackBar.open(res.message || 'User saved successfully', 'Close', { duration: 3000 });
-          this.router.navigate(['/uam/users']);
+          this.router.navigate(['/access/users']);
         } else {
           this.snackBar.open(res.message || 'Failed to save user', 'Close', { duration: 3000 });
         }
@@ -290,6 +290,6 @@ export class UserDetailsComponent implements OnInit {
   }
 
   onAddNewRole(): void {
-    this.router.navigate(['/uam/role-details']);
+    this.router.navigate(['/access/role-details']);
   }
 }

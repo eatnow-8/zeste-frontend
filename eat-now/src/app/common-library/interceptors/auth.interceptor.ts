@@ -100,6 +100,10 @@ export class AuthInterceptor implements HttpInterceptor {
             const message = typeof body.message === 'string' && body.message.trim()
                 ? body.message
                 : 'The request could not be completed.';
+            // An empty list is not an error (older backend answers success:false "No data found").
+            if (/^no data found\.?$/i.test(message.trim())) {
+                return;
+            }
             this.notice.error(message);
         }
     }

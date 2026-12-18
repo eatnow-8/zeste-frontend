@@ -230,7 +230,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  selectedHostelName = 'Sunrise Boys Hostel · Bengaluru';
+  selectedHostelName = '';
   branchesList: any[] = [];
 
   private loadBranchDetails(): void {

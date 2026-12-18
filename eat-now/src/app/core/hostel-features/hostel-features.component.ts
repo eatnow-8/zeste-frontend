@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnIn
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatSlideToggle, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { RouterLink } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { FeatureService } from '../../shared/services/feature.service';
@@ -87,7 +87,7 @@ export class HostelFeaturesComponent implements OnInit {
   }
 
   /** Saves on each switch so the menu follows at once; the switch goes back if the save fails. */
-  toggle(row: FeatureRow, on: boolean): void {
+  toggle(row: FeatureRow, on: boolean, source: MatSlideToggle): void {
     const next = this.rows.map(r => r.key === row.key ? on : r.on);
     const keys = this.rows.filter((r, i) => next[i]).map(r => r.key);
     this.isSaving = true;
@@ -97,11 +97,13 @@ export class HostelFeaturesComponent implements OnInit {
         if (res.success) {
           row.on = on;
           this.snack.open(`${row.name} ${on ? 'switched on' : 'switched off'}`, undefined, { duration: 2500 });
+        } else {
+          source.checked = row.on; // roll back; the interceptor already showed the message
         }
-        this.rows = [...this.rows]; // success:false already got the interceptor's message; re-render resets the switch
+        this.rows = [...this.rows];
         this.cdr.markForCheck();
       },
-      error: () => { this.isSaving = false; this.rows = [...this.rows]; this.cdr.markForCheck(); }
+      error: () => { this.isSaving = false; source.checked = row.on; this.rows = [...this.rows]; this.cdr.markForCheck(); }
     });
   }
 }

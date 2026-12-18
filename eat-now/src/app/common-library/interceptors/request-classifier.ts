@@ -27,7 +27,11 @@ export function isSafeRead(req: HttpRequest<unknown>): boolean {
   if (req.method !== 'POST' || req.responseType === 'blob') {
     return false;
   }
-  const path = pathOf(req.url);
+  return isSafeReadPath(pathOf(req.url));
+}
+
+/** Same check for a bare API path. */
+export function isSafeReadPath(path: string): boolean {
   return READ_SEGMENT.test(path) && !NEVER_SAFE.test(path);
 }
 

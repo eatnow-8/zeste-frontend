@@ -49,11 +49,13 @@ const routes: Routes = [
     data: { breadcrumb: 'Notifications' }
   },
   {
-    path: 'uam',
+    path: 'access',
     loadChildren: () => import('./uam/uam.module').then(m => m.UamModule),
     canActivate: [authGuard, roleGuard],
     data: { roles: ['CEO'], permissions: ['USERS'], breadcrumb: 'IAM' }
   },
+  // Old in-app links; the frontend path must not start with the API proxy prefix /uam.
+  { path: 'uam', redirectTo: 'access', pathMatch: 'prefix' },
   { path: '**', redirectTo: '/core/error/404' }
 
 

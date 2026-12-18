@@ -179,9 +179,14 @@
   line-height: normal !important;
 }
 
+/* 10 columns: let the table take the width it needs and scroll sideways, instead of clipping Actions and Deposit/exit.
+   The percentage widths below were written for 8 columns and are only a fallback on narrow screens. */
 .case-table.table-tenants {
-  table-layout: fixed;
+  table-layout: auto;
+  min-width: 1180px;
 }
+.case-table.table-tenants th { white-space: nowrap; }
+.table-container { overflow-x: auto; }
 
 /* Desktop / default column widths */
 .case-table.table-tenants th:nth-child(1),
