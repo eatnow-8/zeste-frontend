@@ -75,16 +75,19 @@ export class AgreementDialogComponent {
     if (!this.valid || this.saving) return;
     const v = this.form.getRawValue();
     const base = this.data.agreement;
-    // Keep a signed agreement's status unless the owner is sending a fresh draft.
-    const signed = v.signedBy.trim() !== '';
-    const status = signed ? 'SIGNED' : send ? 'SENT' : (base?.status === 'SIGNED' ? 'SENT' : base?.status ?? 'DRAFT');
+    // Changing the terms of a signed agreement, or sending it again, takes the signature away: the tenant signs again.
+    const changed = !!base && base.status === 'SIGNED' && (base.startDate !== v.startDate || base.endDate !== v.endDate
+      || Number(base.monthlyRent) !== Number(v.monthlyRent) || Number(base.deposit || 0) !== Number(v.deposit || 0)
+      || Number(base.lockInMonths || 0) !== Number(v.lockInMonths || 0) || (base.terms ?? '') !== v.terms);
+    const signed = v.signedBy.trim() !== '' && !send && !changed;
+    const status = signed ? 'SIGNED' : send || changed ? 'SENT' : base?.status ?? 'DRAFT';
     this.saving = true;
-    this.service.save({ ...base, ...v, monthlyRent: Number(v.monthlyRent), deposit: Number(v.deposit || 0),
+    this.service.save({ ...base, hasSignature: undefined, ...v, monthlyRent: Number(v.monthlyRent), deposit: Number(v.deposit || 0),
       lockInMonths: Number(v.lockInMonths || 0), status,
       signedBy: signed ? v.signedBy.trim() : null, signedOn: signed ? v.signedOn : null }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => {
         this.saving = false;
-        if (res?.success) { this.api.openSnackBar(send ? 'Agreement sent to the tenant.' : 'Agreement saved.', 'SUCCESS'); this.ref.close(true); }
+        if (res?.success) { this.api.openSnackBar(status === 'SENT' ? 'Agreement sent to the tenant.' : 'Agreement saved.', 'SUCCESS'); this.ref.close(true); }
         this.cdr.markForCheck();
       },
       error: () => { this.saving = false; this.cdr.markForCheck(); }

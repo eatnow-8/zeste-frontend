@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnIn
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
+import { SignDialogComponent } from './sign-dialog.component';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
-import { ConfirmService } from '../../../shared/services/confirm.service';
 import { Agreement, AgreementsService } from '../../../shared/services/agreements.service';
 import { trackRow } from '../../../common-library/utils/track-by';
 
-/** The resident's rent agreements: read the terms and accept with one click (not a certified e-signature). */
+/** The resident's rent agreements: read the terms, then sign by drawing a signature (an electronic signature, not a certified one). */
 @Component({
   selector: 'app-tenant-agreements',
   standalone: true,
@@ -19,7 +20,7 @@ import { trackRow } from '../../../common-library/utils/track-by';
 export class TenantAgreementsComponent implements OnInit {
   private readonly service = inject(AgreementsService);
   private readonly breadcrumbs = inject(BreadcrumbService);
-  private readonly confirmService = inject(ConfirmService);
+  private readonly dialog = inject(MatDialog);
   private readonly snack = inject(MatSnackBar);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -53,16 +54,17 @@ export class TenantAgreementsComponent implements OnInit {
   accept(a: Agreement): void {
     if (!a.id) return;
     const id = a.id;
-    this.confirmService.confirm('Accept agreement',
-      'By accepting you agree to the terms shown. The time and your device address are recorded. This is a click-to-accept record, not a legally certified e-signature.',
-      { confirmText: 'I agree', type: 'warning' }).subscribe(ok => {
-      if (!ok) return;
+    this.dialog.open<SignDialogComponent, unknown, string>(SignDialogComponent, {
+      width: '560px', maxWidth: '95vw', autoFocus: false,
+      data: { name: a.tenantName ?? 'you', period: `${a.startDate} to ${a.endDate}` }
+    }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(signature => {
+      if (!signature) return;
       this.accepting = id;
-      this.service.myAccept(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      this.service.myAccept(id, signature).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: res => {
           this.accepting = null;
           if (res.success) {
-            this.snack.open('Agreement accepted', undefined, { duration: 3000 });
+            this.snack.open('Agreement signed', undefined, { duration: 3000 });
             this.load();
           }
           this.cdr.markForCheck();

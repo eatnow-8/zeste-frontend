@@ -1495,3 +1495,7 @@ html {
 @media (max-width: 767.98px) {
   .side-panel { width: 100vw; height: 100dvh; border-radius: 0; border-left: none; box-shadow: none; }
 }
+
+/* Material's own required marker (inside floating labels) is red like the .field-label.required one */
+.mat-mdc-form-field-required-marker,
+.mdc-floating-label--required::after { color: var(--status-error-color) !important; }

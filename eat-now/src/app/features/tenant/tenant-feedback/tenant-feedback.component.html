@@ -1,44 +1,63 @@
 <div class="mobile-screen self-page">
   <header class="app-bar">
     <button class="icon-btn" (click)="onBack()" aria-label="Back"><i class="bi bi-chevron-left"></i></button>
-    <h1 class="app-title">Feedback & Referrals</h1>
+    <h1 class="app-title">Feedback &amp; Referrals</h1>
   </header>
 
   <div class="screen-content">
     <form class="card-block" (ngSubmit)="save()">
-      <label class="field"><span class="field-label">I want to</span>
-        <select class="form-select" name="kind" [(ngModel)]="kind">
-          <option value="FEEDBACK">Rate the hostel</option>
-          <option value="REFERRAL">Refer a friend</option>
-        </select></label>
+      <label class="field-label">I want to</label>
+      <mat-form-field appearance="outline" class="w-100 mb-2" subscriptSizing="dynamic">
+        <mat-icon matPrefix>{{ kind === 'FEEDBACK' ? 'rate_review' : 'group_add' }}</mat-icon>
+        <mat-select name="kind" [(ngModel)]="kind" aria-label="I want to">
+          <mat-option value="FEEDBACK">Rate the hostel</mat-option>
+          <mat-option value="REFERRAL">Refer a friend</mat-option>
+        </mat-select>
+      </mat-form-field>
 
-      <ng-container *ngIf="kind === 'FEEDBACK'">
-        <div class="field">
-          <span class="field-label">Rating *</span>
-          <div class="stars">
-            <button type="button" *ngFor="let s of stars" (click)="rating = s" [attr.aria-label]="s + ' stars'">
-              <i class="bi" [ngClass]="s <= rating ? 'bi-star-fill' : 'bi-star'"></i>
-            </button>
-          </div>
+      <p class="muted" *ngIf="kind === 'FEEDBACK' && nextRatingOn as next">
+        Thank you, you have already rated the hostel. You can rate again on {{ next | date: 'dd MMM yyyy' }}.
+      </p>
+      <ng-container *ngIf="kind === 'FEEDBACK' && !nextRatingOn">
+        <label class="field-label required mt-2">Rating</label>
+        <div class="stars mb-2">
+          <button type="button" *ngFor="let s of stars" (click)="rating = rating === s ? 0 : s" [attr.aria-label]="s + ' stars'">
+            <i class="bi" [ngClass]="s <= rating ? 'bi-star-fill' : 'bi-star'"></i>
+          </button>
         </div>
-        <label class="field"><span class="field-label">Comment</span>
-          <textarea class="form-control" name="comment" rows="3" maxlength="1000" [(ngModel)]="comment"></textarea></label>
+        <label class="field-label mt-2">Comment</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>notes</mat-icon>
+          <textarea matInput name="comment" rows="3" maxlength="1000" [(ngModel)]="comment" placeholder="Tell us more (optional)"></textarea>
+        </mat-form-field>
       </ng-container>
 
       <ng-container *ngIf="kind === 'REFERRAL'">
-        <label class="field"><span class="field-label">Friend's name *</span>
-          <input class="form-control" name="referredName" [(ngModel)]="referredName" maxlength="100" /></label>
-        <label class="field"><span class="field-label">Friend's phone</span>
-          <input class="form-control" name="referredPhone" [(ngModel)]="referredPhone" maxlength="15" /></label>
+        <label class="field-label required mt-2">Friend's name</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>person_outline</mat-icon>
+          <input matInput name="referredName" [(ngModel)]="referredName" maxlength="100" placeholder="Full name" />
+        </mat-form-field>
+        <label class="field-label mt-2">Friend's phone</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>call</mat-icon>
+          <input matInput name="referredPhone" [(ngModel)]="referredPhone" maxlength="15" inputmode="tel" placeholder="Mobile number" />
+        </mat-form-field>
       </ng-container>
 
-      <button type="submit" class="primary-btn" [disabled]="!canSave">Submit</button>
+      <button type="submit" class="primary-btn mt-3 d-flex align-items-center justify-content-center gap-2" [disabled]="!canSave">
+        <i class="bi bi-send"></i> Submit
+      </button>
     </form>
 
     <p *ngIf="isLoading" class="muted">Loading…</p>
     <div class="card-block" *ngFor="let row of rows; trackBy: trackRow">
       <div class="row-line">
-        <strong>{{ row.kind === 'FEEDBACK' ? ('★ ' + row.rating + '/5') : ('Referred ' + row.referredName) }}</strong>
+        <span *ngIf="row.kind === 'FEEDBACK'" class="stars-static" [attr.aria-label]="row.rating + ' out of 5 stars'">
+          <i *ngFor="let s of stars" class="bi" [ngClass]="s <= (row.rating || 0) ? 'bi-star-fill' : 'bi-star'"></i>
+        </span>
+        <strong *ngIf="row.kind !== 'FEEDBACK'">Referred {{ row.referredName }}</strong>
+        <small class="muted">{{ row.createdAt | date: 'dd MMM yyyy' }}</small>
         <span class="badge-status" *ngIf="row.kind === 'REFERRAL'">{{ row.status }}</span>
       </div>
       <div class="muted" *ngIf="row.comment">{{ row.comment }}</div>

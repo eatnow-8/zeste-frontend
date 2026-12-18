@@ -1,0 +1,21 @@
+<div class="modal-header">
+  <p class="f-18-m mb-0">Sign your agreement</p>
+  <small class="text-muted">{{ data.period }}</small>
+</div>
+<div class="modal-body">
+  <p class="mb-2">Draw your signature in the box with your finger or mouse.</p>
+  <canvas #pad class="sign-pad" [width]="width" [height]="height" aria-label="Signature box"
+    (pointerdown)="start($event)" (pointermove)="move($event)" (pointerup)="end()" (pointercancel)="end()" (pointerleave)="end()"></canvas>
+  <div class="d-flex justify-content-between align-items-center mt-1">
+    <small class="text-muted">Signing as {{ data.name }}</small>
+    <button type="button" class="btn btn-sm btn-link p-0" (click)="clear()">Clear</button>
+  </div>
+  <label class="d-flex align-items-start gap-2 mt-3">
+    <input type="checkbox" class="mt-1" [checked]="agreed" (change)="agreed = !agreed" />
+    <span>I have read the terms and agree to them. My signature, the time and my device address are recorded. This is an electronic signature, not a certified e-signature.</span>
+  </label>
+</div>
+<div class="modal-footer d-flex justify-content-between gap-3">
+  <button type="button" class="btn-cancel" (click)="cancel()">Cancel</button>
+  <button type="button" class="btn-save" (click)="sign()" [disabled]="!ready">Sign and accept</button>
+</div>

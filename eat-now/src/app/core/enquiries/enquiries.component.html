@@ -61,14 +61,14 @@
     <div class="side-panel-body">
       <div class="row g-3">
         <div class="col-md-6">
-          <label class="field-label">Name *</label>
+          <label class="field-label required">Name</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>person_outline</mat-icon>
             <input matInput name="name" [(ngModel)]="f.name" maxlength="100" required />
           </mat-form-field>
         </div>
         <div class="col-md-6">
-          <label class="field-label">Phone *</label>
+          <label class="field-label required">Phone</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>phone</mat-icon>
             <input matInput name="phone" [(ngModel)]="f.phone" maxlength="15" required />

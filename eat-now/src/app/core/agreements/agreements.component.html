@@ -109,7 +109,9 @@
       <p class="agr-terms">{{ p.terms || 'No additional terms.' }}</p>
       <div class="agr-sign">
         <div>Owner signature</div>
-        <div>Tenant signature<small *ngIf="p.signedOn" class="d-block">Signed {{ p.signedOn }}<span *ngIf="p.signedBy"> by {{ p.signedBy }}</span></small></div>
+        <div>
+          <img *ngIf="signature" [src]="signature" alt="Tenant's drawn signature" class="agr-sig-img" />
+          Tenant signature<small *ngIf="p.signedOn" class="d-block">Signed {{ p.signedOn }}<span *ngIf="p.signedBy"> by {{ p.signedBy }}</span></small></div>
       </div>
     </div>
     <div class="modal-footer d-flex justify-content-end gap-3 agr-no-print">

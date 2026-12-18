@@ -7,40 +7,62 @@
     <button type="button" class="dialog-close-btn" (click)="cancel()" [disabled]="saving" aria-label="Close"><i class="bi bi-x-lg"></i></button>
   </div>
   <div class="side-panel-body">
-    <p class="text-muted" *ngIf="loading">Loading…</p>
+    <div class="d-flex align-items-center gap-2 text-muted py-4" *ngIf="loading"><mat-spinner diameter="20"></mat-spinner> Loading…</div>
     <ng-container *ngIf="!loading">
-      <div class="d-flex flex-wrap gap-2 mb-3">
-        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="add('EARNING', 'Basic pay')">+ Basic pay</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="add('EARNING', 'HRA')">+ HRA</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="add('EARNING')">+ Earning</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="add('DEDUCTION', 'PF')">+ PF</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="add('DEDUCTION')">+ Deduction</button>
+      <label class="field-label">Quick add</label>
+      <mat-chip-set class="mb-3" aria-label="Quick add pay lines">
+        <mat-chip (click)="add('EARNING', 'Basic pay')"><mat-icon matChipAvatar>add</mat-icon>Basic pay</mat-chip>
+        <mat-chip (click)="add('EARNING', 'HRA')"><mat-icon matChipAvatar>add</mat-icon>HRA</mat-chip>
+        <mat-chip (click)="add('EARNING')"><mat-icon matChipAvatar>add</mat-icon>Earning</mat-chip>
+        <mat-chip (click)="add('DEDUCTION', 'PF')"><mat-icon matChipAvatar>remove</mat-icon>PF</mat-chip>
+        <mat-chip (click)="add('DEDUCTION')"><mat-icon matChipAvatar>remove</mat-icon>Deduction</mat-chip>
+      </mat-chip-set>
+
+      <div class="info-note d-flex align-items-center gap-2 border rounded px-3 py-2 mb-3 text-muted" *ngIf="!lines.length">
+        <i class="bi bi-info-circle"></i>
+        <span>No pay lines. The staff salary is paid as one earning, in proportion to attendance.</span>
       </div>
-      <p class="text-muted" *ngIf="!lines.length">No pay lines. The staff salary is paid as one earning, in proportion to attendance.</p>
-      <div *ngFor="let l of lines; let i = index" class="row g-2 align-items-center mb-2">
-        <div class="col-5">
-          <input class="form-control" [(ngModel)]="l.name" maxlength="60" placeholder="Name" [attr.aria-label]="'Name of line ' + (i + 1)" />
+
+      <div *ngFor="let l of lines; let i = index; trackBy: trackRow" class="border rounded p-3 mb-3">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="f-14-m">Line {{ i + 1 }}</span>
+          <button type="button" mat-icon-button class="text-danger" (click)="remove(i)" [attr.aria-label]="'Remove ' + l.name"><mat-icon>delete_outline</mat-icon></button>
         </div>
-        <div class="col-3">
-          <input class="form-control" type="number" min="0" [(ngModel)]="l.amount" placeholder="₹ a month" [attr.aria-label]="'Amount of ' + l.name" />
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="field-label required">Name</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>label_outline</mat-icon>
+              <input matInput [(ngModel)]="l.name" maxlength="60" placeholder="e.g. Basic pay" [attr.aria-label]="'Name of line ' + (i + 1)" />
+            </mat-form-field>
+          </div>
+          <div class="col-6">
+            <label class="field-label required">Amount a month</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>currency_rupee</mat-icon>
+              <input matInput type="number" min="0" [(ngModel)]="l.amount" placeholder="0" [attr.aria-label]="'Amount of ' + l.name" />
+            </mat-form-field>
+          </div>
+          <div class="col-6">
+            <label class="field-label">Type</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>{{ l.type === 'EARNING' ? 'trending_up' : 'trending_down' }}</mat-icon>
+              <mat-select [(ngModel)]="l.type" [attr.aria-label]="'Type of ' + l.name">
+                <mat-option value="EARNING">Earning</mat-option>
+                <mat-option value="DEDUCTION">Deduction</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
         </div>
-        <div class="col-3">
-          <select class="form-select" [(ngModel)]="l.type" [attr.aria-label]="'Type of ' + l.name">
-            <option value="EARNING">Earning</option>
-            <option value="DEDUCTION">Deduction</option>
-          </select>
-        </div>
-        <div class="col-1 text-end">
-          <button type="button" class="btn btn-sm btn-link text-danger p-0" (click)="remove(i)" [attr.aria-label]="'Remove ' + l.name"><i class="bi bi-trash"></i></button>
-        </div>
-        <div class="col-12" *ngIf="l.type === 'EARNING'">
-          <label class="d-flex align-items-center gap-2 small text-muted"><input type="checkbox" [(ngModel)]="l.prorate" /> Paid by attendance (turn off for a fixed amount such as a food allowance)</label>
-        </div>
+        <mat-checkbox class="d-block mt-2" *ngIf="l.type === 'EARNING'" [(ngModel)]="l.prorate">Paid by attendance</mat-checkbox>
+        <small class="text-muted d-block" *ngIf="l.type === 'EARNING'">Turn off for a fixed amount such as a food allowance.</small>
       </div>
-      <div class="mt-3 p-3 border rounded" *ngIf="lines.length">
-        <div class="d-flex justify-content-between"><span>Earnings (full month)</span><b>₹{{ earnings }}</b></div>
-        <div class="d-flex justify-content-between"><span>Deductions</span><b>₹{{ deductions }}</b></div>
-        <div class="d-flex justify-content-between"><span>Take-home with full attendance</span><b>₹{{ earnings - deductions }}</b></div>
+
+      <div class="border rounded p-3" *ngIf="lines.length">
+        <div class="d-flex justify-content-between mb-1"><span class="text-muted">Earnings (full month)</span><b>₹{{ earnings }}</b></div>
+        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Deductions</span><b class="text-danger">₹{{ deductions }}</b></div>
+        <hr class="my-2" />
+        <div class="d-flex justify-content-between"><span class="f-14-m">Take-home with full attendance</span><b class="f-16-m">₹{{ earnings - deductions }}</b></div>
       </div>
     </ng-container>
   </div>

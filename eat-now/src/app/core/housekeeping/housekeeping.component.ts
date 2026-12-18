@@ -16,6 +16,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { HousekeepingService, HousekeepingTask, TaskStatus, TaskType } from '../../shared/services/housekeeping.service';
 import { RoomService } from '../../shared/services/room.service';
+import { ApiService } from '../../common-library/services/api.service';
+import { APIPath } from '../../common-library/api-enum';
 import { TenantService } from '../../shared/services/tenant.service';
 import { SIDE_PANEL_CONFIG, toDate, toIsoDate } from '../../shared/utils/form-panel';
 import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
@@ -23,7 +25,7 @@ import { trackRow } from '../../common-library/utils/track-by';
 
 interface Option { id: string; label: string; }
 
-const blank = (): HousekeepingTask => ({ title: '', type: 'CLEANING', status: 'OPEN', roomId: '', assignedTo: '', dueDate: '', notes: '', damageCharge: null, tenantId: '' });
+const blank = (): HousekeepingTask => ({ title: '', type: '' as TaskType, status: '' as TaskStatus, roomId: null, assignedTo: '', dueDate: '', notes: '', damageCharge: null, tenantId: null });
 
 /** Cleaning, maintenance and inspection jobs, with an optional damage charge that is recorded only. */
 @Component({
@@ -38,6 +40,7 @@ export class HousekeepingComponent implements OnInit {
   private readonly service = inject(HousekeepingService);
   private readonly rooms = inject(RoomService);
   private readonly tenants = inject(TenantService);
+  private readonly api = inject(ApiService);
   private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly snack = inject(MatSnackBar);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -67,6 +70,7 @@ export class HousekeepingComponent implements OnInit {
   roomOptions: Option[] = [];
   tenantOptions: Option[] = [];
   form: HousekeepingTask | null = null;
+  staffOptions: string[] = [];
   isLoading = false;
   isSaving = false;
 
@@ -92,10 +96,23 @@ export class HousekeepingComponent implements OnInit {
       this.roomOptions = (res?.data?.records ?? []).map((r: any) => ({ id: r.id, label: r.roomNumber }));
       this.cdr.markForCheck();
     });
+    // Only staff with the housekeeping role can be assigned a task. Silent: "No data found" when there are none is not an error here.
+    this.api.doPost<{ data?: { records?: { firstName?: string; lastName?: string }[] } }>(APIPath.STAFF_SEARCH,
+      { preference: 'YOURS', requestObject: { filters: { role: 'HOUSEKEEPING' }, page: 0, size: 200 } }, true)
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
+        this.staffOptions = (res?.data?.records ?? []).map(s => `${s.firstName ?? ''} ${s.lastName ?? ''}`.trim()).filter(Boolean);
+        this.cdr.markForCheck();
+      });
     this.tenants.getTenants(0, 200).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
       this.tenantOptions = (res?.data?.records ?? []).map((t: any) => ({ id: t.id, label: t.fullName }));
       this.cdr.markForCheck();
     });
+  }
+
+  /** Housekeeping staff, plus a name already on the task that is no longer in the list (old tasks typed a name by hand). */
+  get assignees(): string[] {
+    const cur = this.form?.assignedTo;
+    return cur && !this.staffOptions.includes(cur) ? [cur, ...this.staffOptions] : this.staffOptions;
   }
 
   /** 'IN_PROGRESS' -> 'In progress', 'OPEN' -> 'Open'. */
@@ -113,7 +130,7 @@ export class HousekeepingComponent implements OnInit {
   add(): void { this.form = blank(); this.open(); }
 
   edit(t: HousekeepingTask): void {
-    this.form = { ...t, roomId: t.roomId ?? '', tenantId: t.tenantId ?? '', assignedTo: t.assignedTo ?? '', dueDate: t.dueDate ?? '', notes: t.notes ?? '' };
+    this.form = { ...t, roomId: t.roomId ?? null, tenantId: t.tenantId ?? null, assignedTo: t.assignedTo ?? '', dueDate: t.dueDate ?? '', notes: t.notes ?? '' };
     this.open();
   }
 
@@ -127,13 +144,13 @@ export class HousekeepingComponent implements OnInit {
     this.ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => { this.form = null; this.cdr.markForCheck(); });
   }
 
-  get canSave(): boolean { return !!this.form?.title?.trim() && !this.isSaving; }
+  get canSave(): boolean { return !!this.form?.title?.trim() && !!this.form.type && !this.isSaving; }
 
   save(): void {
     if (!this.form || !this.canSave) return;
     const f = this.form;
     this.isSaving = true;
-    this.service.save({ ...f, damageCharge: f.damageCharge === null || f.damageCharge === ('' as any) ? null : Number(f.damageCharge) })
+    this.service.save({ ...f, status: f.status || 'OPEN', damageCharge: f.damageCharge === null || f.damageCharge === ('' as any) ? null : Number(f.damageCharge) })
       .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: res => {
           this.isSaving = false;

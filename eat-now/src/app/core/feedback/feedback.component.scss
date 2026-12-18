@@ -6,3 +6,7 @@
 .wide { grid-column: 1 / -1; }
 .fb-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
 .field-label { font-size: 13px; color: var(--text-muted, var(--slate-500)); }
+
+.fb-stars { color: #f5a623; letter-spacing: 2px; }
+.fb-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.fb-initial { display: inline-flex; align-items: center; justify-content: center; background: var(--card-border, #e2e8f0); font-size: 0.8rem; font-weight: 700; }

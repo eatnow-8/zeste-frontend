@@ -57,6 +57,8 @@ export class AgreementsComponent implements OnInit {
   tenants: AgreementTenant[] = [];
   statusFilter = '';
   preview: Agreement | null = null;
+  /** The preview's drawn signature (PNG data URL), when the tenant signed on screen. */
+  signature: string | null = null;
   isLoading = false;
 
   ngOnInit(): void {
@@ -156,6 +158,13 @@ export class AgreementsComponent implements OnInit {
   /** Opens the agreement in a centred popup. */
   show(a: Agreement): void {
     this.preview = a;
+    this.signature = null;
+    if (a.id && a.hasSignature) {
+      this.service.signature(a.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
+        this.signature = res.data?.signatureImage ?? null;
+        this.cdr.markForCheck();
+      });
+    }
     this.dialog.open(this.previewDialog, { width: '760px', maxWidth: '95vw', maxHeight: '92vh', autoFocus: false })
       .afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => { this.preview = null; this.cdr.markForCheck(); });
   }

@@ -3,6 +3,15 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
+import { trackRow } from '../../common-library/utils/track-by';
 import { PayLine, StaffAttendanceService } from '../../shared/services/staff-attendance.service';
 import { ApiService } from '../../common-library/services/api.service';
 
@@ -12,7 +21,7 @@ export interface PayrollConfigData { staffId: string; name: string; }
 @Component({
   selector: 'app-payroll-config-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatButtonModule, MatCheckboxModule, MatChipsModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
   templateUrl: './payroll-config-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -22,6 +31,7 @@ export class PayrollConfigDialogComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly trackRow = trackRow;
   lines: PayLine[] = [];
   loading = true;
   saving = false;

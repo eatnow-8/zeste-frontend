@@ -2,36 +2,67 @@
   <div class="side-panel-header d-flex align-items-center justify-content-between">
     <div>
       <p class="f-18-m mb-0">{{ data.meter ? 'Edit' : 'Add' }} {{ typeLabel }} meter</p>
-      <small class="text-muted">Choose the rooms this meter serves. One room: its own meter. Several rooms: the bill is split equally among everyone living in them.</small>
+      <small class="text-muted">Choose the rooms this meter serves. One room: its own meter. Several rooms: the bill is shared among everyone living in them, equally or by days stayed. A room already on another meter is greyed out: edit that meter to move it.</small>
     </div>
     <button type="button" class="dialog-close-btn" (click)="cancel()" [disabled]="saving" aria-label="Close"><i class="bi bi-x-lg"></i></button>
   </div>
   <div class="side-panel-body">
-    <label class="field-label required" for="meter-name">Meter name</label>
-    <input id="meter-name" class="form-control mb-3" maxlength="60" [(ngModel)]="name" placeholder="e.g. Room 101, First floor, Building water" />
+    <label class="field-label required">Meter name</label>
+    <mat-form-field appearance="outline" class="w-100 mb-3" subscriptSizing="dynamic">
+      <mat-icon matPrefix>speed</mat-icon>
+      <input matInput maxlength="60" [(ngModel)]="name" placeholder="e.g. Room 101, First floor, Building water" aria-label="Meter name" />
+    </mat-form-field>
 
-    <label class="field-label" for="meter-rate">Rate per unit (₹), optional</label>
-    <input id="meter-rate" class="form-control mb-1" type="number" min="0" step="0.01" [(ngModel)]="rate" />
-    <small class="text-muted d-block mb-3">Pre-fills the monthly sheet. You can change it every month.</small>
+    <div class="row g-3 mb-3">
+      <div class="col-7">
+        <label class="field-label">Meter number, optional</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>pin</mat-icon>
+          <input matInput maxlength="40" [(ngModel)]="meterNumber" placeholder="As printed on the meter" aria-label="Meter number" />
+        </mat-form-field>
+      </div>
+      <div class="col-5">
+        <label class="field-label">Reading today, optional</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="number" min="0" step="0.01" [(ngModel)]="openingReading" placeholder="0" aria-label="Opening reading" />
+        </mat-form-field>
+      </div>
+      <small class="text-muted">Note the meter's reading the day you set it up: the first bill then counts units from that reading. It is locked once a bill exists.</small>
+    </div>
 
-    <label class="d-flex align-items-center gap-2 mb-3" *ngIf="data.meter">
-      <input type="checkbox" [(ngModel)]="active" /> In use (switch off a meter you no longer read; its old bills stay)
-    </label>
+    <label class="field-label">Rate per unit (₹), optional</label>
+    <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+      <mat-icon matPrefix>currency_rupee</mat-icon>
+      <input matInput type="number" min="0" step="0.01" [(ngModel)]="rate" placeholder="0.00" aria-label="Rate per unit" />
+    </mat-form-field>
+    <small class="text-muted d-block mt-1 mb-3">Pre-fills the monthly sheet. You can change it every month.</small>
 
-    <p class="f-14-m mb-1">Rooms on this meter ({{ selected.size }})</p>
-    <p class="text-muted" *ngIf="loading">Loading rooms…</p>
+    <div class="border rounded px-3 py-2 mb-3" *ngIf="data.meter">
+      <mat-checkbox [(ngModel)]="active">In use</mat-checkbox>
+      <small class="text-muted d-block">Switch off a meter you no longer read. Its old bills stay.</small>
+    </div>
+
+    <label class="field-label">Rooms on this meter ({{ selected.size }})</label>
+    <div class="d-flex align-items-center gap-2 text-muted py-3" *ngIf="loading"><mat-spinner diameter="20"></mat-spinner> Loading rooms…</div>
     <ng-container *ngIf="!loading">
-      <input class="form-control mb-2" [(ngModel)]="search" placeholder="Search room or floor" aria-label="Search rooms" />
-      <label class="d-flex align-items-center gap-2 mb-2">
-        <input type="checkbox" [checked]="allFreeSelected" (change)="toggleAll()" /> Select all shown
-      </label>
-      <div style="max-height: 320px; overflow: auto">
-        <label *ngFor="let r of visible; trackBy: trackRow" class="d-flex align-items-center gap-2 py-1" [class.text-muted]="r.takenBy && active">
-          <input type="checkbox" [checked]="selected.has(r.id)" [disabled]="!!r.takenBy && active" (change)="toggle(r.id)" />
-          <span>Room {{ r.roomNumber }}<small class="text-muted" *ngIf="r.floorName"> · {{ r.floorName }}</small></span>
-          <small class="ms-auto" *ngIf="r.takenBy && active">on "{{ r.takenBy }}"</small>
-        </label>
-        <p class="text-muted mb-0" *ngIf="!visible.length">No rooms found.</p>
+      <div class="search-input-wrapper mb-2">
+        <i class="bi bi-search search-icon text-muted"></i>
+        <input type="text" class="custom-search-input f-14-r" [(ngModel)]="search" placeholder="Search room or floor" aria-label="Search rooms">
+        <button *ngIf="search" type="button" class="clear-btn text-muted" (click)="search = ''" aria-label="Clear search"><i class="bi bi-x-circle"></i></button>
+      </div>
+      <div class="border rounded">
+        <div class="px-3 py-2 border-bottom">
+          <mat-checkbox [checked]="allFreeSelected" (change)="toggleAll()">Select all shown</mat-checkbox>
+        </div>
+        <div style="max-height: 320px; overflow: auto">
+          <div *ngFor="let r of visible; trackBy: trackRow" class="d-flex align-items-center gap-2 px-3 py-1 border-bottom" [class.text-muted]="r.takenBy && active">
+            <mat-checkbox [checked]="selected.has(r.id)" [disabled]="!!r.takenBy && active" (change)="toggle(r.id)">
+              Room {{ r.roomNumber }}<small class="text-muted" *ngIf="r.floorName"> · {{ r.floorName }}</small>
+            </mat-checkbox>
+            <small class="ms-auto" *ngIf="r.takenBy && active">on "{{ r.takenBy }}"</small>
+          </div>
+          <div class="no-records-container py-4" *ngIf="!visible.length"><p class="no-records-title mb-0">No rooms found</p></div>
+        </div>
       </div>
     </ng-container>
   </div>

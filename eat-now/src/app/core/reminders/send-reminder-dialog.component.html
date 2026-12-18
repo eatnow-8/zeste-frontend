@@ -1,0 +1,58 @@
+<div class="side-panel">
+  <div class="side-panel-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">Send a reminder</p>
+      <small class="text-muted">It arrives as a notification in the tenant's app.</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="cancel()" [disabled]="saving" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="side-panel-body">
+    <label class="field-label required" for="sr-msg">Message</label>
+    <textarea id="sr-msg" class="form-control mb-1" rows="3" maxlength="500" [(ngModel)]="message"></textarea>
+    <small class="text-muted d-block mb-1">Use {{ '{name}' }}, {{ '{amount}' }} and {{ '{dueDate}' }}: each tenant gets their own.</small>
+    <small class="d-block mb-3" *ngIf="audience.length"><strong>Looks like:</strong> {{ preview }}</small>
+
+    <p class="f-14-m mb-1">Send to</p>
+    <div class="d-flex flex-column gap-1 mb-2">
+      <label class="d-flex align-items-center gap-2"><input type="radio" name="who" value="ALL" [(ngModel)]="who" />
+        Everyone with unpaid rent <span class="text-muted">({{ loading ? '…' : audience.length }})</span></label>
+      <label class="d-flex align-items-center gap-2"><input type="radio" name="who" value="CHOSEN" [(ngModel)]="who" /> Chosen tenants</label>
+    </div>
+    <p class="text-muted" *ngIf="!loading && !audience.length">Nobody has unpaid rent right now. You can still schedule a reminder for later.</p>
+    <small class="text-warning d-block mb-2" *ngIf="!loading && audience.length && reachable < audience.length">
+      {{ audience.length - reachable }} tenant(s) have no login and cannot be notified.</small>
+
+    <div *ngIf="who === 'CHOSEN' && audience.length" class="mb-3">
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <input class="form-control form-control-sm" [(ngModel)]="search" placeholder="Search name or room" aria-label="Search tenants" />
+        <button type="button" class="btn btn-sm btn-link text-nowrap" (click)="toggleShown()">{{ allShownChosen ? 'Clear shown' : 'Select all shown' }}</button>
+      </div>
+      <div class="border rounded" style="max-height: 220px; overflow-y: auto">
+        <label class="d-flex align-items-center gap-2 px-2 py-1 border-bottom" *ngFor="let a of shown; trackBy: trackRow">
+          <input type="checkbox" [checked]="chosen.has(a.tenantId)" (change)="toggle(a.tenantId)" />
+          <span class="flex-grow-1">{{ a.tenantName }}<small class="d-block text-muted">{{ a.roomNumber ? 'Room ' + a.roomNumber + ' · ' : '' }}due {{ a.dueDate }}{{ a.canNotify ? '' : ' · no login' }}</small></span>
+          <span>₹{{ a.dueAmount }}</span>
+        </label>
+      </div>
+      <small class="text-muted">{{ chosen.size }} chosen</small>
+    </div>
+
+    <p class="f-14-m mb-1">When</p>
+    <div class="d-flex flex-column gap-1 mb-2">
+      <label class="d-flex align-items-center gap-2"><input type="radio" name="when" value="NOW" [(ngModel)]="when" /> Send now</label>
+      <label class="d-flex align-items-center gap-2"><input type="radio" name="when" value="LATER" [(ngModel)]="when" /> Schedule for a date and time</label>
+    </div>
+    <ng-container *ngIf="when === 'LATER'">
+      <input type="datetime-local" class="form-control" style="max-width: 260px" [(ngModel)]="scheduledFor" [min]="minWhen" aria-label="Date and time" />
+      <small class="text-danger d-block mt-1" *ngIf="whenError">{{ whenError }}</small>
+      <small class="text-muted d-block mt-1">Sent to everyone with unpaid rent at that time, so tenants who pay before then are not reminded.</small>
+    </ng-container>
+  </div>
+  <div class="side-panel-footer d-flex justify-content-between gap-3">
+    <button type="button" class="btn-cancel" (click)="cancel()" [disabled]="saving"><i class="bi bi-x-lg"></i> Cancel</button>
+    <button type="button" class="btn-save" (click)="send()" [disabled]="!valid || saving">
+      <span *ngIf="saving" class="spinner-border spinner-border-sm" role="status"></span>
+      {{ when === 'LATER' ? 'Schedule reminder' : 'Send now' }}
+    </button>
+  </div>
+</div>

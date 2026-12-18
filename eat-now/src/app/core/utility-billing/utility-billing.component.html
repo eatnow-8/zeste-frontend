@@ -5,7 +5,7 @@
         <div class="heading-icon-wrapper"><i class="bi bi-lightning-charge"></i></div>
         <div class="heading-content">
           <h1 class="heading-title">Electricity &amp; water</h1>
-          <p class="heading-subtitle" *ngIf="tab === 'readings'">Enter each meter's reading. The bill is split equally among the residents of the rooms on that meter and sent to them as a separate bill, apart from their rent.</p>
+          <p class="heading-subtitle" *ngIf="tab === 'readings'">Enter each meter's reading. The bill is shared among the residents of the rooms on that meter (equally, by days stayed or custom amounts) and sent to them as a separate bill, apart from their rent. When someone moved in or out during the month, the split defaults to by days.</p>
           <p class="heading-subtitle" *ngIf="tab === 'meters'">Set up which rooms each meter serves: one room, or a flat or floor that shares one meter.</p>
         </div>
       </div>
@@ -100,9 +100,10 @@
           </thead>
           <tbody>
             <tr *ngFor="let row of rows; trackBy: trackRow">
-              <td class="f-14-m">{{ row.name }}<small class="d-block text-muted">Room {{ row.roomNumbers.join(', ') }}</small></td>
+              <td class="f-14-m">{{ row.name }}<small class="d-block text-muted">Room {{ row.roomNumbers.join(', ') }}<span *ngIf="row.meterNumber"> · Meter no. {{ row.meterNumber }}</span></small></td>
               <td class="num">{{ row.residents }}
                 <button type="button" class="btn btn-sm btn-link p-0 d-block ms-auto" (click)="openSplit(row)" [disabled]="isSaving || !row.residents && !row.members.length">{{ splitLabel(row) }}</button>
+                <small class="text-warning d-block text-end" *ngIf="row.partMonth">Someone moved in or out</small>
               </td>
               <td class="num">
                 <mat-form-field appearance="outline" class="num-field" subscriptSizing="dynamic">
@@ -150,18 +151,21 @@
       <div class="table-container" *ngIf="meters.length">
         <table class="case-table align-middle">
           <thead>
-            <tr><th>Meter</th><th>Rooms</th><th class="num">Residents</th><th class="num">Default rate (₹)</th><th>Status</th><th></th></tr>
+            <tr><th>Meter</th><th>Meter no.</th><th>Rooms</th><th class="num">Residents</th><th class="num">Default rate (₹)</th><th class="ub-status">Status</th><th class="num">Actions</th></tr>
           </thead>
           <tbody>
             <tr *ngFor="let m of meters; trackBy: trackRow">
               <td class="f-14-m">{{ m.name }}</td>
+              <td>{{ m.meterNumber || '–' }}</td>
               <td>{{ m.roomNumbers.join(', ') || '–' }}</td>
               <td class="num">{{ m.residents }}</td>
               <td class="num">{{ m.ratePerUnit ?? '–' }}</td>
-              <td><span [class.text-success]="m.active" [class.text-muted]="!m.active">{{ m.active ? 'In use' : 'Switched off' }}</span></td>
+              <td class="ub-status"><span [class.text-success]="m.active" [class.text-muted]="!m.active">{{ m.active ? 'In use' : 'Switched off' }}</span></td>
               <td class="num text-nowrap">
-                <button type="button" class="btn btn-sm btn-link" (click)="openMeter(m)" [attr.aria-label]="'Edit ' + m.name"><i class="bi bi-pencil"></i></button>
-                <button type="button" class="btn btn-sm btn-link text-danger" (click)="removeMeter(m)" [attr.aria-label]="'Delete ' + m.name"><i class="bi bi-trash"></i></button>
+                <div class="table-action-icons justify-content-end">
+                  <button type="button" class="table-action-btn edit-btn" (click)="openMeter(m)" [attr.aria-label]="'Edit ' + m.name"><i class="bi bi-pencil-square"></i></button>
+                  <button type="button" class="table-action-btn delete-btn" (click)="removeMeter(m)" [attr.aria-label]="'Delete ' + m.name"><i class="bi bi-trash"></i></button>
+                </div>
               </td>
             </tr>
           </tbody>

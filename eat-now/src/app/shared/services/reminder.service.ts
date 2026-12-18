@@ -4,48 +4,90 @@ import { ApiService } from '../../common-library/services/api.service';
 import { ApiResponse } from '../../common-library/models/api-response.model';
 import { APIPath } from '../../common-library/api-enum';
 
-export type ReminderChannel = 'WHATSAPP' | 'SMS' | 'EMAIL';
-
-/** zestecore ReminderConfig. */
-export interface ReminderConfig {
+/** zestecore ReminderConfig: a saved setup. When enabled, the daily job sends its reminders; the message also starts a manual send. */
+export interface ReminderSetup {
+  id?: string;
+  name: string;
   enabled: boolean;
   daysBeforeDue: number[];
   daysAfterDue: number[];
-  channel: ReminderChannel;
   template: string;
+  updatedAt?: string | null;
 }
 
-/** One resident who would be reminded today (ReminderServiceImpl.preview). */
-export interface ReminderPreviewRow {
+/** A tenant with unpaid rent who can be reminded (ReminderServiceImpl.audience). */
+export interface ReminderAudience {
   tenantId: string;
   tenantName: string;
-  phone?: string | null;
   roomNumber?: string | null;
-  dueDate: string;
   dueAmount: number;
-  status: string;
-  rule: string;
+  dueDate: string;
+  /** False when the tenant has no login, so there is nobody to notify. */
+  canNotify: boolean;
+}
+
+export type ReminderSendStatus = 'SCHEDULED' | 'SENDING' | 'SENT' | 'CANCELLED';
+
+/** zestecore ReminderSend: a reminder sent by hand or scheduled. */
+export interface ReminderSend {
+  id: string;
+  setupId?: string | null;
+  setupName?: string | null;
   message: string;
+  allTenants: boolean;
+  tenantIds: string[];
+  status: ReminderSendStatus;
+  scheduledFor?: string | null;
+  sentAt?: string | null;
+  sentCount: number;
+  skippedCount: number;
+  resendOf?: string | null;
+  createdAt: string;
+}
+
+export interface SendReminder {
+  setupId?: string | null;
+  message: string;
+  allTenants: boolean;
+  tenantIds: string[];
+  /** yyyy-MM-ddTHH:mm in the future; empty = send now. */
+  scheduledFor?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
 export class ReminderService {
   private readonly api = inject(ApiService);
 
-  getConfig(): Observable<ApiResponse<ReminderConfig>> {
-    return this.api.doPost<ApiResponse<ReminderConfig>>(APIPath.ZESTE_REMINDERS_CONFIG_GET, { requestObject: {} });
+  setups(): Observable<ApiResponse<ReminderSetup[]>> {
+    return this.api.doPost<ApiResponse<ReminderSetup[]>>(APIPath.ZESTE_REMINDERS_SETUPS, { requestObject: {} });
   }
 
-  saveConfig(config: ReminderConfig): Observable<ApiResponse<ReminderConfig>> {
-    return this.api.doPost<ApiResponse<ReminderConfig>>(APIPath.ZESTE_REMINDERS_CONFIG_SAVE, { requestObject: config });
+  saveSetup(s: ReminderSetup): Observable<ApiResponse<ReminderSetup>> {
+    return this.api.doPost<ApiResponse<ReminderSetup>>(APIPath.ZESTE_REMINDERS_SETUPS_SAVE, { requestObject: s });
   }
 
-  preview(): Observable<ApiResponse<ReminderPreviewRow[]>> {
-    return this.api.doPost<ApiResponse<ReminderPreviewRow[]>>(APIPath.ZESTE_REMINDERS_PREVIEW, { requestObject: {} });
+  deleteSetup(id: string): Observable<ApiResponse<null>> {
+    return this.api.doPost<ApiResponse<null>>(APIPath.ZESTE_REMINDERS_SETUPS_DELETE, { requestObject: { id } });
   }
 
-  /** Sends today's reminders now (in-app); data.sent is how many residents were newly reminded. */
-  sendNow(): Observable<ApiResponse<{ sent: number }>> {
-    return this.api.doPost<ApiResponse<{ sent: number }>>(APIPath.ZESTE_REMINDERS_SEND_NOW, { requestObject: {} });
+  audience(): Observable<ApiResponse<ReminderAudience[]>> {
+    return this.api.doPost<ApiResponse<ReminderAudience[]>>(APIPath.ZESTE_REMINDERS_AUDIENCE, { requestObject: {} });
+  }
+
+  /** Sends now, or schedules when scheduledFor is set. */
+  send(r: SendReminder): Observable<ApiResponse<ReminderSend>> {
+    return this.api.doPost<ApiResponse<ReminderSend>>(APIPath.ZESTE_REMINDERS_SEND, { requestObject: r });
+  }
+
+  sends(): Observable<ApiResponse<ReminderSend[]>> {
+    return this.api.doPost<ApiResponse<ReminderSend[]>>(APIPath.ZESTE_REMINDERS_SENDS, { requestObject: {} });
+  }
+
+  cancel(id: string): Observable<ApiResponse<ReminderSend>> {
+    return this.api.doPost<ApiResponse<ReminderSend>>(APIPath.ZESTE_REMINDERS_SENDS_CANCEL, { requestObject: { id } });
+  }
+
+  resend(id: string): Observable<ApiResponse<ReminderSend>> {
+    return this.api.doPost<ApiResponse<ReminderSend>>(APIPath.ZESTE_REMINDERS_SENDS_RESEND, { requestObject: { id } });
   }
 }

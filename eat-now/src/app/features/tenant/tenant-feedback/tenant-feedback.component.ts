@@ -3,6 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { FeedbackEntry, FeedbackKind, FeedbackService } from '../../../shared/services/feedback.service';
 import { trackRow } from '../../../common-library/utils/track-by';
@@ -11,7 +15,7 @@ import { trackRow } from '../../../common-library/utils/track-by';
 @Component({
   selector: 'app-tenant-feedback',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule],
   templateUrl: './tenant-feedback.component.html',
   styleUrl: '../tenant-self.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -34,13 +38,25 @@ export class TenantFeedbackComponent implements OnInit {
   isLoading = false;
   isSaving = false;
 
+  /** Same rule as the server: one rating every 30 days (the server enforces it; this only saves a failed tap). */
+  private static readonly GAP_DAYS = 30;
+
   ngOnInit(): void { this.load(); }
+
+  /** When the resident may rate again, or null if they can rate now. */
+  get nextRatingOn(): Date | null {
+    const last = this.rows.find(r => r.kind === 'FEEDBACK' && r.createdAt);
+    if (!last?.createdAt) return null;
+    const next = new Date(last.createdAt);
+    next.setDate(next.getDate() + TenantFeedbackComponent.GAP_DAYS);
+    return next > new Date() ? next : null;
+  }
 
   onBack(): void { this.router.navigate(['/core/tenant/home']); }
 
   get canSave(): boolean {
     if (this.isSaving) return false;
-    return this.kind === 'FEEDBACK' ? this.rating > 0 : !!this.referredName.trim();
+    return this.kind === 'FEEDBACK' ? this.rating > 0 && !this.nextRatingOn : !!this.referredName.trim();
   }
 
   load(): void {

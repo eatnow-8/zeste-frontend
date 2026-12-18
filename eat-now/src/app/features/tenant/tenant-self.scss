@@ -47,5 +47,6 @@
   .row-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .muted { color: var(--text-muted, #6b7280); font-size: 0.8125rem; }
   .badge-status { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--card-border); }
+  .stars-static { color: #f5a623; letter-spacing: 2px; }
   .stars button { background: none; border: none; font-size: 1.5rem; color: #f5a623; padding: 0 2px; cursor: pointer; }
 }

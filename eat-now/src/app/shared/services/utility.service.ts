@@ -24,6 +24,10 @@ export interface MeterMember {
 export interface Meter {
   id: string;
   name: string;
+  /** The number printed on the physical meter. */
+  meterNumber?: string | null;
+  /** Reading the day the meter was set up. */
+  openingReading?: number | null;
   roomIds: string[];
   roomNumbers: string[];
   residents: number;
@@ -35,6 +39,8 @@ export interface MeterForm {
   id?: string;
   type: UtilityType;
   name: string;
+  meterNumber?: string | null;
+  openingReading?: number | null;
   roomIds: string[];
   ratePerUnit?: number | null;
   active?: boolean;
@@ -44,8 +50,11 @@ export interface MeterForm {
 export interface MeterRow {
   meterId: string;
   name: string;
+  meterNumber?: string | null;
   roomNumbers: string[];
   residents: number;
+  /** Someone moved in or out this month (so the split defaults to by days). */
+  partMonth?: boolean;
   splitMode: SplitMode;
   members: MeterMember[];
   saved: boolean;

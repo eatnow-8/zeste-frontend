@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { FeatureService } from '../../../shared/services/feature.service';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
@@ -8,6 +9,7 @@ import { LoginService } from '../../../auth/login.service';
 import { BranchService } from '../../../common-library/services/branch.service';
 import { StayService } from '../../../shared/services/stay.service';
 import { ApiService } from '../../../common-library/services/api.service';
+import { APIPath } from '../../../common-library/api-enum';
 
 @Component({
   selector: 'app-tenant-profile',
@@ -51,9 +53,12 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
     private branchService: BranchService,
     private stayService: StayService,
     private apiService: ApiService,
+    private features: FeatureService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
+
+  has(key: string): boolean { return this.features.isEnabled(key); }
 
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
@@ -74,7 +79,7 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
     return `onehostel_avatar_${this.userEmail}`;
   }
 
-  /** shortcut: the photo is kept in this browser only (resized, ~20 KB); the backend has no resident photo field, and residents cannot download files, so move it server-side once that exists. */
+  /** The photo is resized here (256 px, plus a 64 px thumbnail for the owner's lists), kept on the server and cached in this browser. */
   onPhotoSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -93,6 +98,10 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
       const w = img.width * scale, h = img.height * scale;
       canvas.getContext('2d')?.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
       this.avatarUrl = canvas.toDataURL('image/jpeg', 0.85);
+      const thumb = document.createElement('canvas');
+      thumb.width = thumb.height = 64;
+      thumb.getContext('2d')?.drawImage(canvas, 0, 0, 64, 64);
+      this.pushPhoto(this.avatarUrl, thumb.toDataURL('image/jpeg', 0.8));
       try {
         localStorage.setItem(this.avatarKey, this.avatarUrl);
       } catch {
@@ -108,7 +117,42 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
   removePhoto(): void {
     localStorage.removeItem(this.avatarKey);
     this.avatarUrl = '';
+    this.pushPhoto(null, null);
     this.cdr.markForCheck();
+  }
+
+  private get isResident(): boolean {
+    return !!this.loginService.getUserSession()?.roles?.some(r => r.includes('TENANT'));
+  }
+
+  /** Saves (or, with nulls, removes) the picture on the server so the owner can see it. Only residents have one. */
+  private pushPhoto(photo: string | null, thumb: string | null): void {
+    if (!this.isResident) return;
+    this.apiService.doPost(APIPath.ZESTE_TENANT_PHOTO_SAVE, { requestObject: { photo, thumb } })
+      .pipe(takeUntil(this.destroy$)).subscribe();
+  }
+
+  /** The server's copy wins; a photo set before this existed lives only in this browser, so it is sent up once. */
+  private syncPhoto(): void {
+    if (!this.isResident) return;
+    this.apiService.doPost<{ data?: { photo?: string | null } }>(APIPath.ZESTE_TENANT_PHOTO_GET, { requestObject: {} }, true)
+      .pipe(takeUntil(this.destroy$)).subscribe(res => {
+        const server = res?.data?.photo;
+        if (server) {
+          this.avatarUrl = server;
+          try { localStorage.setItem(this.avatarKey, server); } catch { /* cache only */ }
+          this.cdr.markForCheck();
+        } else if (this.avatarUrl) {
+          const img = new Image();
+          img.onload = () => {
+            const thumb = document.createElement('canvas');
+            thumb.width = thumb.height = 64;
+            thumb.getContext('2d')?.drawImage(img, 0, 0, 64, 64);
+            this.pushPhoto(this.avatarUrl, thumb.toDataURL('image/jpeg', 0.8));
+          };
+          img.src = this.avatarUrl;
+        }
+      });
   }
 
   private initializeUser(): void {
@@ -118,6 +162,7 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
       this.userName = this.formatUserName(session.username);
       this.userInitials = this.userName.charAt(0).toUpperCase();
       this.avatarUrl = localStorage.getItem(this.avatarKey) || '';
+      this.syncPhoto();
       if (session.roles?.length) {
         this.primaryRole = session.roles[0]
           .replace('ROLE_', '')

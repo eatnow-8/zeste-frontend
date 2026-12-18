@@ -13,6 +13,8 @@ export interface FeedbackEntry {
   kind: FeedbackKind;
   tenantId?: string | null;
   tenantName?: string | null;
+  /** Small picture of the tenant, when they set one. */
+  tenantThumb?: string | null;
   rating?: number | null;
   comment?: string | null;
   referrerTenantId?: string | null;
@@ -21,6 +23,7 @@ export interface FeedbackEntry {
   referredPhone?: string | null;
   status?: ReferralStatus | null;
   rewardNote?: string | null;
+  createdAt?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })

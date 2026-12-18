@@ -21,6 +21,8 @@ export interface Agreement {
   signedOn?: string | null;
   signedBy?: string | null;
   acceptedAt?: string | null;
+  /** The resident drew a signature; the picture is fetched with signature(). */
+  hasSignature?: boolean;
   lastSentAt?: string | null;
   sendCount?: number;
 }
@@ -73,8 +75,13 @@ export class AgreementsService {
     return this.api.doPost<ApiResponse<Agreement[]>>(APIPath.ZESTE_AGREEMENTS_MY_LIST, { requestObject: {} });
   }
 
-  /** Click-to-accept: the resident is taken from the token, only the agreement id is sent. */
-  myAccept(id: string): Observable<ApiResponse<Agreement>> {
-    return this.api.doPost<ApiResponse<Agreement>>(APIPath.ZESTE_AGREEMENTS_MY_ACCEPT, { requestObject: { id } });
+  /** The resident signs: the resident comes from the token, only the agreement id and the drawn signature (PNG data URL) are sent. */
+  myAccept(id: string, signature: string): Observable<ApiResponse<Agreement>> {
+    return this.api.doPost<ApiResponse<Agreement>>(APIPath.ZESTE_AGREEMENTS_MY_ACCEPT, { requestObject: { id, signature } });
+  }
+
+  /** One agreement's drawn signature (PNG data URL), for the owner to see. */
+  signature(id: string): Observable<ApiResponse<{ signatureImage: string | null }>> {
+    return this.api.doPost<ApiResponse<{ signatureImage: string | null }>>(APIPath.ZESTE_AGREEMENTS_SIGNATURE, { requestObject: { id } });
   }
 }

@@ -5,90 +5,53 @@
         <div class="heading-icon-wrapper"><i class="bi bi-bell"></i></div>
         <div class="heading-content">
           <h1 class="heading-title">Dues reminders</h1>
-          <p class="heading-subtitle">Choose when tenants with unpaid rent should be reminded, and the message. Reminders are sent each morning as in-app notifications to tenants with a login (the channel choice is not used yet). The list below shows who would be reminded today.</p>
+          <p class="heading-subtitle">Save a reminder message, then send it to everyone with unpaid rent or to chosen tenants, now or at a date and time. Reminders arrive as notifications in the tenant's app. A setup can also run by itself every morning.</p>
         </div>
       </div>
-      <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="save()" [disabled]="isLoading || !!error || isSaving">
-        <i class="bi bi-check2-circle"></i>
-        Save setup
-      </button>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-primary d-inline-flex align-items-center gap-2" (click)="sendReminder(null)">
+          <i class="bi bi-send"></i> Send a reminder
+        </button>
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="createSetup()">
+          <i class="bi bi-plus-lg"></i> Create reminder setup
+        </button>
+      </div>
     </mat-card-content>
   </mat-card>
 
-  <section class="case-card mb-3">
-    <div class="d-flex align-items-center gap-2 text-muted py-4" *ngIf="isLoading">
-      <mat-spinner diameter="20"></mat-spinner> Loading…
-    </div>
-
-    <ng-container *ngIf="!isLoading">
-      <div class="d-flex align-items-center justify-content-between" [class.mb-3]="open">
-        <mat-slide-toggle [(ngModel)]="enabled" [disabled]="isSaving">Reminders {{ enabled ? 'on' : 'off' }}</mat-slide-toggle>
-        <button type="button" class="btn btn-cancel d-inline-flex align-items-center gap-1" (click)="open = !open"
-          [attr.aria-expanded]="open" aria-label="Show or hide the reminder setup">
-          {{ open ? 'Hide' : 'Show' }} setup <i class="bi" [ngClass]="open ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
-        </button>
-      </div>
-      <ng-container *ngIf="open">
-      <div class="rem-filters">
-        <div class="rem-field">
-          <label class="field-label">Days before the due date</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-icon matPrefix>event_upcoming</mat-icon>
-            <input matInput type="text" [(ngModel)]="before" [disabled]="isSaving" placeholder="3, 1" aria-label="Days before the due date" />
-          </mat-form-field>
-        </div>
-        <div class="rem-field">
-          <label class="field-label">Days after the due date</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-icon matPrefix>event_busy</mat-icon>
-            <input matInput type="text" [(ngModel)]="after" [disabled]="isSaving" placeholder="1, 3, 7" aria-label="Days after the due date" />
-          </mat-form-field>
-        </div>
-        <div class="rem-field">
-          <label class="field-label">Send by</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-icon matPrefix>send</mat-icon>
-            <mat-select [(ngModel)]="channel" [disabled]="isSaving" aria-label="Send by">
-              <mat-option *ngFor="let c of channels; trackBy: trackRow" [value]="c.value">{{ c.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-      </div>
-      <div class="rem-field wide">
-        <label class="field-label">Message (use {{ '{name}' }}, {{ '{amount}' }}, {{ '{dueDate}' }})</label>
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-icon matPrefix>chat_bubble_outline</mat-icon>
-          <textarea matInput rows="3" maxlength="500" [(ngModel)]="template" [disabled]="isSaving" aria-label="Reminder message"></textarea>
-        </mat-form-field>
-      </div>
-      </ng-container>
-      <p *ngIf="error" class="text-danger mt-2 mb-0"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</p>
-    </ng-container>
-  </section>
-
   <section class="case-card">
-    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-      <h2 class="f-16-m mb-0">Would be reminded today</h2>
-      <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="sendNow()" [disabled]="!enabled || isSending || !rows.length">
-        <i class="bi bi-send"></i>
-        Send now
-      </button>
+    <div class="d-flex justify-content-end mb-3">
+      <mat-button-toggle-group class="rem-tabs" [value]="tab" (change)="setTab($event.value)" aria-label="View">
+        <mat-button-toggle value="setups"><mat-icon>tune</mat-icon>Setups</mat-button-toggle>
+        <mat-button-toggle value="sent"><mat-icon>schedule_send</mat-icon>Sent and scheduled</mat-button-toggle>
+      </mat-button-toggle-group>
     </div>
 
-    <app-en-common-table
-      [columns]="tableColumns"
-      [data]="pagedRows"
-      [totalItems]="rows.length"
-      [pageSize]="pageSize"
-      [pageSizeOptions]="pageSizeOptions"
-      [currentPage]="currentPage"
-      [showDeleteAction]="false"
-      mobileTitleKey="tenantName"
-      ariaLabel="Tenants to be reminded today"
-      noDataTitle="Nobody matches today"
-      noDataSubtitle="Tenants with unpaid rent who fit a reminder rule will show up here."
-      (pageChanged)="goToPage($event)"
-      (pageSizeChanged)="onPageSizeChange($event)">
+    <app-en-common-table *ngIf="tab === 'setups'"
+      [columns]="setupColumns" [data]="pagedSetups" [totalItems]="setups.length"
+      [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="setupPage" [loading]="isLoading"
+      [showDeleteAction]="false" ariaLabel="Reminder setups" mobileTitleKey="name"
+      noDataTitle="No reminder setups yet" noDataSubtitle="Choose Create reminder setup to save your first message."
+      (pageChanged)="setupPage = $event" (pageSizeChanged)="pageSize = $event; setupPage = 1; sendPage = 1">
+    </app-en-common-table>
+
+    <app-en-common-table *ngIf="tab === 'sent'"
+      [columns]="sendColumns" [data]="pagedSends" [totalItems]="sends.length"
+      [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="sendPage" [loading]="isLoading"
+      [showDeleteAction]="false" ariaLabel="Sent and scheduled reminders" mobileTitleKey="message"
+      noDataTitle="Nothing sent yet" noDataSubtitle="Reminders you send or schedule appear here."
+      (pageChanged)="sendPage = $event" (pageSizeChanged)="pageSize = $event; setupPage = 1; sendPage = 1">
     </app-en-common-table>
   </section>
 </div>
+
+<ng-template #setupActionsTpl let-row>
+  <button type="button" class="table-action-btn" title="Send a reminder" aria-label="Send a reminder" (click)="sendReminder(row)"><i class="bi bi-send"></i></button>
+  <button type="button" class="table-action-btn" title="Edit" aria-label="Edit" (click)="editSetup(row)"><i class="bi bi-pencil-square"></i></button>
+  <button type="button" class="table-action-btn" title="Delete" aria-label="Delete" (click)="deleteSetup(row)"><i class="bi bi-trash"></i></button>
+</ng-template>
+
+<ng-template #sendActionsTpl let-row>
+  <button type="button" class="table-action-btn" *ngIf="row.status === 'SENT'" title="Send again" aria-label="Send again" [disabled]="busyId === row.id" (click)="resend(row)"><i class="bi bi-arrow-repeat"></i></button>
+  <button type="button" class="table-action-btn" *ngIf="row.status === 'SCHEDULED'" title="Cancel" aria-label="Cancel" (click)="cancel(row)"><i class="bi bi-x-circle"></i></button>
+</ng-template>

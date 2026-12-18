@@ -47,6 +47,7 @@ export class FeedbackComponent implements OnInit {
   readonly toDate = toDate;
   readonly toIsoDate = toIsoDate;
   @ViewChild('detailsTpl', { static: true }) detailsTpl!: TemplateRef<unknown>;
+  @ViewChild('tenantTpl', { static: true }) tenantTpl!: TemplateRef<unknown>;
   columns: TableColumn[] = [];
   currentPage = 1;
   pageSize = 10;
@@ -68,7 +69,7 @@ export class FeedbackComponent implements OnInit {
   ngOnInit(): void {
     this.columns = [
       { key: 'kind', header: 'Kind', type: 'text', cssClass: 'f-14-m', valueGetter: (r: FeedbackEntry) => r.kind === 'FEEDBACK' ? 'Feedback' : 'Referral' },
-      { key: 'resident', header: 'Tenant', type: 'text', cssClass: 'f-14-r', valueGetter: (r: FeedbackEntry) => r.kind === 'FEEDBACK' ? r.tenantName : r.referrerName },
+      { key: 'resident', header: 'Tenant', type: 'template', cellTemplate: this.tenantTpl },
       { key: 'details', header: 'Details', type: 'template', cellTemplate: this.detailsTpl },
       { key: 'status', header: 'Status', type: 'status', valueGetter: (r: FeedbackEntry) => r.kind === 'REFERRAL' && r.status ? r.status.charAt(0) + r.status.slice(1).toLowerCase() : 'Received',
         statusClassMap: { Received: 'status-active', New: 'status-pending', Joined: 'status-active', Rewarded: 'status-active' } },
@@ -114,8 +115,8 @@ export class FeedbackComponent implements OnInit {
 
   get canSave(): boolean {
     const f = this.form;
-    if (!f || this.isSaving) return false;
-    return f.kind === 'FEEDBACK' ? !!f.rating : !!f.referredName?.trim();
+    if (!f || this.isSaving || f.kind === 'FEEDBACK') return false; // feedback is read only
+    return !!f.referredName?.trim();
   }
 
   save(): void {

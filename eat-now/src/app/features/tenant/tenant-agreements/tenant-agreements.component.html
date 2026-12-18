@@ -1,6 +1,6 @@
 <div class="ta-page">
   <h1 class="f-20-m mb-1">My agreements</h1>
-  <p class="text-muted">Read the terms your hostel sent you and accept them here.</p>
+  <p class="text-muted">Read the terms your hostel sent you, then sign them here with your finger.</p>
 
   <p *ngIf="isLoading" class="text-muted">Loading…</p>
   <p *ngIf="!isLoading && !rows.length" class="text-muted">No agreements have been sent to you yet.</p>
@@ -13,9 +13,9 @@
       </div>
       <span class="badge ta-status" [class.ta-signed]="a.status === 'SIGNED'">{{ a.status === 'SENT' ? 'Waiting for you' : a.status | titlecase }}</span>
       <button type="button" class="btn btn-link" (click)="toggle(a)">{{ openId === a.id ? 'Hide terms' : 'View terms' }}</button>
-      <button type="button" *ngIf="a.status === 'SENT'" class="btn btn-primary" (click)="accept(a)" [disabled]="accepting === a.id">I agree</button>
+      <button type="button" *ngIf="a.status === 'SENT'" class="btn btn-primary" (click)="accept(a)" [disabled]="accepting === a.id">Review and sign</button>
     </div>
-    <p *ngIf="a.status === 'SIGNED'" class="text-muted mb-0 mt-2">Accepted by {{ a.signedBy }} on {{ a.signedOn }}.</p>
+    <p *ngIf="a.status === 'SIGNED'" class="text-muted mb-0 mt-2">Signed by {{ a.signedBy }} on {{ a.signedOn }}{{ a.hasSignature ? ' with your drawn signature' : '' }}.</p>
     <pre *ngIf="openId === a.id" class="ta-terms">{{ a.terms || 'No extra terms were written.' }}</pre>
   </section>
 </div>

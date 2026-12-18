@@ -68,17 +68,17 @@
 
       <div class="row g-3">
         <div class="col-12">
-          <label class="field-label">Title *</label>
+          <label class="field-label required">Title</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>edit_note</mat-icon>
             <input matInput name="title" [(ngModel)]="form.title" maxlength="120" />
           </mat-form-field>
         </div>
         <div class="col-12 col-md-6">
-          <label class="field-label">Type</label>
+          <label class="field-label required">Type</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>category</mat-icon>
-            <mat-select name="type" [(ngModel)]="form.type">
+            <mat-select name="type" [(ngModel)]="form.type" placeholder="Select">
               <mat-option *ngFor="let t of types" [value]="t">{{ t | titlecase }}</mat-option>
             </mat-select>
           </mat-form-field>
@@ -87,7 +87,7 @@
           <label class="field-label">Status</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>flag</mat-icon>
-            <mat-select name="status" [(ngModel)]="form.status">
+            <mat-select name="status" [(ngModel)]="form.status" placeholder="Select">
               <mat-option *ngFor="let s of statuses" [value]="s">{{ s === 'IN_PROGRESS' ? 'In progress' : (s | titlecase) }}</mat-option>
             </mat-select>
           </mat-form-field>
@@ -96,7 +96,7 @@
           <label class="field-label">Room</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>meeting_room</mat-icon>
-            <mat-select name="roomId" [(ngModel)]="form.roomId">
+            <mat-select name="roomId" [(ngModel)]="form.roomId" placeholder="Select">
               <mat-option value="">None</mat-option>
               <mat-option *ngFor="let r of roomOptions" [value]="r.id">{{ r.label }}</mat-option>
             </mat-select>
@@ -106,7 +106,10 @@
           <label class="field-label">Assigned to</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>badge</mat-icon>
-            <input matInput name="assignedTo" [(ngModel)]="form.assignedTo" maxlength="80" />
+            <mat-select name="assignedTo" [(ngModel)]="form.assignedTo" placeholder="Select">
+              <mat-option value="">Nobody yet</mat-option>
+              <mat-option *ngFor="let n of assignees" [value]="n">{{ n }}</mat-option>
+            </mat-select>
           </mat-form-field>
         </div>
         <div class="col-12 col-md-6">
@@ -129,7 +132,7 @@
           <label class="field-label">Tenant charged</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>person_outline</mat-icon>
-            <mat-select name="tenantId" [(ngModel)]="form.tenantId">
+            <mat-select name="tenantId" [(ngModel)]="form.tenantId" placeholder="Select">
               <mat-option value="">None</mat-option>
               <mat-option *ngFor="let t of tenantOptions" [value]="t.id">{{ t.label }}</mat-option>
             </mat-select>

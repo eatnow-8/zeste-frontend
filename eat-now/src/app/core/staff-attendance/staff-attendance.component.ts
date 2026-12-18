@@ -50,7 +50,10 @@ export class StaffAttendanceComponent implements OnInit {
     { value: 'ABSENT', label: 'Absent' }, { value: 'LEAVE', label: 'Leave' }
   ];
   @ViewChild('statusTpl', { static: true }) statusTpl!: TemplateRef<unknown>;
+  @ViewChild('payNameTpl', { static: true }) payNameTpl!: TemplateRef<unknown>;
+  @ViewChild('payActionsTpl', { static: true }) payActionsTpl!: TemplateRef<unknown>;
   columns: TableColumn[] = [];
+  payrollColumns: TableColumn[] = [];
   page = 1;
   pageSize = 10;
   readonly pageSizeOptions = [10, 25, 50];
@@ -77,6 +80,13 @@ export class StaffAttendanceComponent implements OnInit {
       { key: 'name', header: 'Name', type: 'text', cssClass: 'f-14-m' },
       { key: 'role', header: 'Role', type: 'text', valueGetter: (r: SheetRow) => r.role || '–' },
       { key: 'status', header: 'Status', type: 'template', cellTemplate: this.statusTpl }
+    ];
+    const n = (key: string, header: string): TableColumn => ({ key, header, type: 'text', cssClass: 'text-end', headerClass: 'text-end', valueGetter: (r: PayrollRow) => (r as unknown as Record<string, unknown>)[key] ?? '–' });
+    this.payrollColumns = [
+      { key: 'name', header: 'Name', type: 'template', cellTemplate: this.payNameTpl },
+      n('present', 'Present'), n('halfDays', 'Half days'), n('absent', 'Absent'), n('leave', 'Leave'),
+      n('salary', 'Salary (₹)'), n('payable', 'Payable (₹)'),
+      { key: 'actions', header: '', type: 'template', cellTemplate: this.payActionsTpl, cssClass: 'text-end', showInMobile: false }
     ];
     this.breadcrumbs.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
@@ -129,6 +139,7 @@ export class StaffAttendanceComponent implements OnInit {
 
   count(key: string): number { return this.rows.filter(r => (r.status || 'UNMARKED') === key).length; }
   get pagedRows(): SheetRow[] { const i = (this.page - 1) * this.pageSize; return this.rows.slice(i, i + this.pageSize); }
+  get pagedPayroll(): PayrollRow[] { const i = (this.page - 1) * this.pageSize; return this.payroll.slice(i, i + this.pageSize); }
   goToPage(n: number): void { this.page = n; this.cdr.markForCheck(); }
   onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; this.cdr.markForCheck(); }
 

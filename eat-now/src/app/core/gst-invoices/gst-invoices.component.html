@@ -5,14 +5,24 @@
         <div class="heading-icon-wrapper"><i class="bi bi-receipt"></i></div>
         <div class="heading-content">
           <h1 class="heading-title">GST invoices</h1>
-          <p class="heading-subtitle">Invoice a tenant's monthly rent with GST. Only the rent part of the bill is invoiced (not carried-over dues, late fees or electricity and water), and the tenant's bill does not change.</p>
+          <p class="heading-subtitle">Turn the rent your tenants have paid into GST invoices, a month at a time. Only the rent part of a bill is invoiced (not carried-over dues, late fees or electricity and water), and the tenant's bill does not change.</p>
         </div>
       </div>
-      <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="openForm()">
-        <i class="bi bi-plus-lg"></i> Generate invoice
-      </button>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-primary d-inline-flex align-items-center gap-2" (click)="openSettings()">
+          <i class="bi bi-gear"></i> GST settings
+        </button>
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="openForm()">
+          <i class="bi bi-plus-lg"></i> Generate invoices
+        </button>
+      </div>
     </mat-card-content>
   </mat-card>
+
+  <div class="alert alert-warning gst-no-print d-flex align-items-center justify-content-between flex-wrap gap-2" *ngIf="settingsLoaded && !settingsReady">
+    <span class="d-flex align-items-center gap-2"><i class="bi bi-info-circle"></i><span>Add your business name, GSTIN and address first. They are printed on every invoice, and an invoice without a GSTIN is not valid.</span></span>
+    <button type="button" class="btn btn-sm btn-warning" (click)="openSettings()">Add GST details</button>
+  </div>
 
   <section class="case-card gst-no-print">
     <div class="gst-filters">
@@ -46,53 +56,170 @@
 
   <section *ngIf="invoice as inv" class="gst-print-area">
     <div class="gst-actions gst-no-print">
-      <button type="button" class="btn btn-primary" (click)="print()">Print</button>
+      <button type="button" class="btn btn-primary" (click)="print()">Print or save as PDF</button>
+      <button type="button" class="btn btn-outline-danger" *ngIf="!isCancelled(inv)" (click)="askCancel(inv)">Cancel invoice</button>
       <button type="button" class="btn btn-cancel" (click)="invoice = null">Close</button>
     </div>
     <h2 class="gst-title">Tax invoice</h2>
+    <p class="gst-cancelled" *ngIf="isCancelled(inv)">CANCELLED on {{ inv.cancelledOn }}: {{ inv.cancelReason }}</p>
+    <div class="mb-3" *ngIf="inv.sellerName">
+      <strong>{{ inv.sellerName }}</strong><br />
+      <span>{{ inv.sellerAddress }}</span><br />
+      <span>GSTIN: {{ inv.sellerGstin }}</span>
+    </div>
     <p class="mb-1"><strong>Invoice no:</strong> {{ inv.invoiceNumber }}</p>
     <p class="mb-1"><strong>Date:</strong> {{ inv.issuedOn }}</p>
     <p><strong>Billed to:</strong> {{ inv.tenantName }}</p>
     <table class="table table-sm">
-      <thead><tr><th>Description</th><th class="gst-num">Amount (₹)</th></tr></thead>
+      <thead><tr><th>Description</th><th>SAC</th><th class="gst-num">Amount (₹)</th></tr></thead>
       <tbody>
-        <tr><td>Accommodation rent for {{ inv.month }}</td><td class="gst-num">{{ inv.baseAmount | number:'1.2-2' }}</td></tr>
-        <tr><td>GST &#64; {{ inv.gstRatePercent }}%</td><td class="gst-num">{{ inv.gstAmount | number:'1.2-2' }}</td></tr>
-        <tr><th>Total</th><th class="gst-num">{{ inv.totalAmount | number:'1.2-2' }}</th></tr>
+        <tr><td>Accommodation rent for {{ inv.month }}</td><td>{{ inv.sacCode || '996311' }}</td><td class="gst-num">{{ inv.baseAmount | number:'1.2-2' }}</td></tr>
+        <ng-container *ngIf="inv.cgstAmount != null; else oneGst">
+          <tr><td colspan="2">CGST &#64; {{ inv.gstRatePercent / 2 }}%</td><td class="gst-num">{{ inv.cgstAmount | number:'1.2-2' }}</td></tr>
+          <tr><td colspan="2">SGST &#64; {{ inv.gstRatePercent / 2 }}%</td><td class="gst-num">{{ inv.sgstAmount | number:'1.2-2' }}</td></tr>
+        </ng-container>
+        <ng-template #oneGst><tr><td colspan="2">GST &#64; {{ inv.gstRatePercent }}%</td><td class="gst-num">{{ inv.gstAmount | number:'1.2-2' }}</td></tr></ng-template>
+        <tr><th colspan="2">Total</th><th class="gst-num">{{ inv.totalAmount | number:'1.2-2' }}</th></tr>
       </tbody>
     </table>
   </section>
 </div>
 
-<ng-template #formDialog>
+<ng-template #settingsDialog>
   <div class="side-panel">
     <div class="side-panel-header d-flex align-items-center justify-content-between">
-      <div><p class="f-18-m mb-0">Generate invoice</p><small class="text-muted">GST invoice on one tenant's rent for {{ month }}.</small></div>
+      <div><p class="f-18-m mb-0">GST settings</p><small class="text-muted">Printed on every invoice. Invoices already issued keep the details they were issued with.</small></div>
       <button type="button" class="dialog-close-btn" (click)="closeForm()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="side-panel-body">
+      <label class="field-label required">Business name (as registered for GST)</label>
+      <mat-form-field appearance="outline" class="w-100 mb-3" subscriptSizing="dynamic">
+        <mat-icon matPrefix>business</mat-icon>
+        <input matInput maxlength="120" [(ngModel)]="form.legalName" aria-label="Business name" />
+      </mat-form-field>
+
+      <label class="field-label required">GSTIN</label>
+      <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+        <mat-icon matPrefix>badge</mat-icon>
+        <input matInput maxlength="15" style="text-transform: uppercase" [(ngModel)]="form.gstin" placeholder="29ABCDE1234F1Z5" aria-label="GSTIN" />
+      </mat-form-field>
+      <small class="text-danger d-block mt-1" *ngIf="form.gstin && !gstinOk">A GSTIN is 15 characters, for example 29ABCDE1234F1Z5.</small>
+
+      <label class="field-label required mt-3">Address</label>
+      <mat-form-field appearance="outline" class="w-100 mb-3" subscriptSizing="dynamic">
+        <mat-icon matPrefix>location_on</mat-icon>
+        <textarea matInput rows="3" maxlength="300" [(ngModel)]="form.address" aria-label="Address"></textarea>
+      </mat-form-field>
+
       <div class="row g-3">
-        <div class="col-7"><label class="field-label">Tenant</label>
+        <div class="col-6">
+          <label class="field-label">SAC code</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-            <mat-icon matPrefix>person_outline</mat-icon>
-            <mat-select name="tenant" [(ngModel)]="tenantId" [disabled]="isSaving" placeholder="Choose a tenant" aria-label="Tenant">
-              <mat-option *ngFor="let t of tenants" [value]="t.id">{{ t.name }}</mat-option>
-            </mat-select>
-          </mat-form-field></div>
-        <div class="col-5"><label class="field-label">GST rate (%) for {{ month }}</label>
+            <mat-icon matPrefix>tag</mat-icon>
+            <input matInput maxlength="8" [(ngModel)]="form.sacCode" aria-label="SAC code" />
+          </mat-form-field>
+          <small class="text-muted d-block mt-1">996311 is room or unit accommodation.</small>
+        </div>
+        <div class="col-6">
+          <label class="field-label">Usual GST rate (%)</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-icon matPrefix>percent</mat-icon>
-            <input matInput type="number" min="0" max="28" step="0.5" name="rate" [(ngModel)]="rate" [disabled]="isSaving" />
-          </mat-form-field></div>
+            <input matInput type="number" min="0" max="28" step="0.5" [(ngModel)]="form.rate" aria-label="Usual GST rate" />
+          </mat-form-field>
+          <small class="text-muted d-block mt-1">Filled in when you generate. You can change it each time.</small>
+        </div>
       </div>
     </div>
     <div class="side-panel-footer d-flex justify-content-end gap-3">
       <button type="button" class="btn-cancel" (click)="closeForm()" [disabled]="isSaving"><i class="bi bi-x-lg"></i> Cancel</button>
-      <button type="button" class="btn-save" (click)="generate()" [disabled]="!canGenerate"><i class="bi bi-check-lg"></i> Generate</button>
+      <button type="button" class="btn-save" (click)="saveSettings()" [disabled]="!canSaveSettings"><i class="bi bi-check-lg"></i> Save</button>
     </div>
   </div>
 </ng-template>
 
+<ng-template #formDialog>
+  <div class="side-panel">
+    <div class="side-panel-header d-flex align-items-center justify-content-between">
+      <div><p class="f-18-m mb-0">Generate invoices for {{ month }}</p><small class="text-muted">Rent bills of your tenants. Paid rent is ticked for you.</small></div>
+      <button type="button" class="dialog-close-btn" (click)="closeForm()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="side-panel-body">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <div class="search-input-wrapper flex-grow-1">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" [(ngModel)]="search" placeholder="Search name or room" aria-label="Search tenants">
+          <button *ngIf="search" type="button" class="clear-btn text-muted" (click)="search = ''" aria-label="Clear search"><i class="bi bi-x-circle"></i></button>
+        </div>
+        <button type="button" class="btn btn-cancel text-nowrap" (click)="toggleAll()" [disabled]="!open_.length">{{ allPicked ? 'Clear all' : 'Select all' }}</button>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 text-muted py-3" *ngIf="loadingCandidates"><mat-spinner diameter="20"></mat-spinner> Loading rent bills…</div>
+      <div class="info-note d-flex align-items-center gap-2 border rounded px-3 py-2 mb-3 text-muted" *ngIf="!loadingCandidates && !candidates.length">
+        <i class="bi bi-info-circle"></i><span>No tenant has a rent bill for this month.</span>
+      </div>
+
+      <div class="border rounded mb-3" style="max-height: 360px; overflow-y: auto" *ngIf="candidates.length">
+        <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom" *ngFor="let c of shown; trackBy: trackRow" [class.text-muted]="!!c.invoiceNumber">
+          <mat-checkbox [checked]="picked.has(c.tenantId)" [disabled]="!!c.invoiceNumber" (change)="toggle(c.tenantId)" [attr.aria-label]="'Select ' + c.tenantName"></mat-checkbox>
+          <span class="flex-grow-1">{{ c.tenantName }}
+            <small class="d-block text-muted">{{ c.roomNumber ? 'Room ' + c.roomNumber + ' · ' : '' }}{{ c.invoiceNumber ? 'Invoiced: ' + c.invoiceNumber : (c.paid ? 'Rent paid' : 'Rent not fully paid (' + c.ledgerStatus.toLowerCase() + ')') }}</small></span>
+          <span class="f-14-m">₹{{ c.baseAmount | number:'1.0-2' }}</span>
+        </div>
+      </div>
+
+      <small class="text-warning d-block mb-3" *ngIf="pickedUnpaid">{{ pickedUnpaid }} ticked tenant(s) have not paid their rent in full. You can still invoice them.</small>
+
+      <div class="row g-3">
+        <div class="col-6">
+          <label class="field-label">GST rate (%)</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>percent</mat-icon>
+            <input matInput type="number" min="0" max="28" step="0.5" [(ngModel)]="rate" [disabled]="isSaving" aria-label="GST rate" />
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="border rounded p-3 mt-3" *ngIf="picked.size">
+        <div class="d-flex justify-content-between mb-1"><span class="text-muted">Invoices</span><b>{{ picked.size }}</b></div>
+        <div class="d-flex justify-content-between mb-1"><span class="text-muted">Rent</span><b>₹{{ pickedTotal | number:'1.0-2' }}</b></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">GST</span><b>₹{{ pickedGst | number:'1.0-2' }}</b></div>
+      </div>
+    </div>
+    <div class="side-panel-footer d-flex justify-content-end gap-3">
+      <button type="button" class="btn-cancel" (click)="closeForm()" [disabled]="isSaving"><i class="bi bi-x-lg"></i> Cancel</button>
+      <button type="button" class="btn-save" (click)="generate()" [disabled]="!canGenerate">
+        <span *ngIf="isSaving" class="spinner-border spinner-border-sm" role="status"></span>
+        <i *ngIf="!isSaving" class="bi bi-check-lg"></i> Generate {{ picked.size || '' }} invoice(s)
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #cancelDialog>
+  <div class="side-panel">
+    <div class="side-panel-header d-flex align-items-center justify-content-between">
+      <div><p class="f-18-m mb-0">Cancel invoice {{ cancelTarget?.invoiceNumber }}</p><small class="text-muted">The number stays on record. You can issue a new invoice for the month afterwards.</small></div>
+      <button type="button" class="dialog-close-btn" (click)="closeForm()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="side-panel-body">
+      <label class="field-label required">Reason</label>
+      <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+        <mat-icon matPrefix>notes</mat-icon>
+        <textarea matInput rows="3" maxlength="200" [(ngModel)]="cancelReason" placeholder="e.g. Wrong GST rate" aria-label="Reason"></textarea>
+      </mat-form-field>
+    </div>
+    <div class="side-panel-footer d-flex justify-content-end gap-3">
+      <button type="button" class="btn-cancel" (click)="closeForm()" [disabled]="isSaving"><i class="bi bi-x-lg"></i> Keep invoice</button>
+      <button type="button" class="btn-save" (click)="confirmCancel()" [disabled]="cancelReason.trim().length < 3 || isSaving"><i class="bi bi-x-circle"></i> Cancel invoice</button>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #statusTpl let-row>
+  <span class="badge" [ngClass]="isCancelled(row) ? 'text-bg-secondary' : 'text-bg-success'">{{ isCancelled(row) ? 'Cancelled' : 'Issued' }}</span>
+</ng-template>
+
 <ng-template #actionsTpl let-row>
-  <button type="button" class="table-action-btn" title="View invoice" aria-label="View invoice" (click)="invoice = row"><i class="bi bi-eye"></i></button>
+  <button type="button" class="table-action-btn" title="View or print invoice" aria-label="View or print invoice" (click)="invoice = row"><i class="bi bi-eye"></i></button>
+  <button type="button" class="table-action-btn" *ngIf="!isCancelled(row)" title="Cancel invoice" aria-label="Cancel invoice" (click)="askCancel(row)"><i class="bi bi-x-circle"></i></button>
 </ng-template>
