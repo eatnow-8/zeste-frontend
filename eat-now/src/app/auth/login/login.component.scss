@@ -482,8 +482,13 @@
     display: none;
   }
 
+  /* The screen scrolls as a whole, so nothing is cut off when the phone's browser bars take space. */
+  .auth-screen { overflow-y: auto; -webkit-overflow-scrolling: touch; align-items: flex-start; background: var(--slate-50); }
+
   .form-panel {
     flex: 1 1 100%;
+    min-height: 100%;
+    overflow: visible;
     padding: 0;
     flex-direction: column;
     justify-content: flex-start;
@@ -518,6 +523,7 @@
     position: relative;
     align-self: center;
     width: calc(100% - 32px);
+    flex-shrink: 0;
     margin: -64px 16px 0;
     padding: 24px 20px;
     background: var(--card-background);

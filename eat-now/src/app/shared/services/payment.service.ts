@@ -260,6 +260,18 @@ export class PaymentService {
     }
 
 
+    /** Zeste's own Razorpay keys (plan fees). Platform admin only. The secret is never returned. */
+    getPlatformGateway(): Observable<ApiResponse<any>> {
+        return this.apiService.doPost<ApiResponse<any>>(APIPath.PLATFORM_GATEWAY_GET, { requestObject: {} });
+    }
+
+    /** Leave keySecret out to keep the saved one. The backend rejects keys Razorpay does not accept. */
+    savePlatformGateway(keyId: string, keySecret?: string, active?: boolean): Observable<ApiResponse<any>> {
+        return this.apiService.doPost<ApiResponse<any>>(APIPath.PLATFORM_GATEWAY_SAVE, {
+            requestObject: { keyId, ...(keySecret ? { keySecret } : {}), ...(active != null ? { active } : {}) }
+        });
+    }
+
     async openRazorpayCheckout(orderData: any): Promise<any> {
         // Step 0: Ensure Script is Loaded
         const loaded = await this.loadRazorpayScript();

@@ -15,7 +15,9 @@ interface GatewayConfig {
   webhookSecretConfigured?: boolean;
   /** URL to register in Razorpay Dashboard -> Webhooks. */
   webhookUrl?: string | null;
-  /** Only in the create / rotate response: shown once, never again. */
+  /** One secret shared by every hostel, from backend config; empty when the backend has none. */
+  sharedWebhookSecret?: string | null;
+  /** Fallback only, when sharedWebhookSecret is empty: in the create / rotate response, shown once. */
   newWebhookSecret?: string | null;
 }
 

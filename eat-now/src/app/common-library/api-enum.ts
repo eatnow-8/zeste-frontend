@@ -152,6 +152,8 @@ export enum APIPath {
     PAYMENT_GATEWAY_CREATE = "/zestecore/payment-gateway/create",
     PAYMENT_GATEWAY_GET = "/zestecore/payment-gateway/get",
     PAYMENT_GATEWAY_UPDATE = "/zestecore/payment-gateway/update",
+    PLATFORM_GATEWAY_GET = "/subscriptioncore/platform-gateway/get",
+    PLATFORM_GATEWAY_SAVE = "/subscriptioncore/platform-gateway/save",
 
     // INVENTORY MANAGEMENT - WAREHOUSE
     INV_WAREHOUSE_CREATE = "/api/v1/inv/warehouse/create",

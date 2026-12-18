@@ -60,6 +60,13 @@ const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: ['CEO'], permissions: ['SUBSCRIPTION:MANAGE'], breadcrumb: 'Platform subscriptions' }
     },
+    {
+        path: 'platform-gateway',
+        loadComponent: () => import('./platform-gateway/platform-gateway.component')
+            .then(m => m.PlatformGatewayComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['CEO'], permissions: ['SUBSCRIPTION:MANAGE'], breadcrumb: 'Platform payments' }
+    },
     { path: '', redirectTo: 'payments', pathMatch: 'full' }
 ];
 

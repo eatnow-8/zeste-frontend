@@ -102,6 +102,7 @@
         "ROOM_ASSETS": "Room Assets",
         "STOCK_BATCHES": "Stock Batches",
         "PLATFORM_SUBSCRIPTIONS": "Platform Subscriptions",
+        "PLATFORM_GATEWAY": "Platform Payments",
         "WEBHOOKS": "Webhooks",
         "DELIVERY_LOG": "Delivery Log"
     },

@@ -1,0 +1,119 @@
+<div class="page-container">
+    <section class="case-card mb-4">
+        <div class="page-header no-border d-flex align-items-center gap-3">
+            <div class="heading-avatar"><i class="bi bi-credit-card-2-front"></i></div>
+            <div class="page-header-title">
+                <h1 class="page-title mb-0">Platform Payments</h1>
+                <p class="subtitle mb-0">Zeste's own Razorpay keys, used to charge hostels for their plan</p>
+            </div>
+        </div>
+    </section>
+
+    <mat-card class="gateway-card" [class.connected]="connected">
+        <mat-card-content>
+            <div class="gateway-info-row">
+                <span class="gateway-name-text">Razorpay</span>
+                <span class="status-badge" [class.active]="connected && config?.active">
+                    <i class="bi" [class.bi-check-circle]="connected" [class.bi-x-circle]="!connected"></i>
+                    <ng-container *ngIf="isLoading">Checking...</ng-container>
+                    <ng-container *ngIf="!isLoading">
+                        {{ !connected ? 'Not connected' : (config?.active ? 'Connected' : 'Disabled') }}
+                        <ng-container *ngIf="connected && config?.mode"> · {{ config?.mode }}</ng-container>
+                    </ng-container>
+                </span>
+            </div>
+            <dl class="gateway-meta" *ngIf="connected">
+                <div><dt>Key ID</dt><dd><code>{{ config?.keyId }}</code></dd></div>
+                <div *ngIf="config?.verifiedAt"><dt>Verified</dt><dd>{{ config?.verifiedAt | date:'d MMM y, h:mm a' }}</dd></div>
+                <div *ngIf="config?.source">
+                    <dt>Keys come from</dt>
+                    <dd>{{ config?.source === 'DATABASE' ? 'Saved in the app' : 'Server config (not yet saved in the app)' }}</dd>
+                </div>
+            </dl>
+            <button type="button" class="gateway-action-btn"
+                [class.gateway-action-btn--primary]="!connected" [class.gateway-action-btn--manage]="connected"
+                [disabled]="isLoading" (click)="edit()">
+                <i class="bi" [class.bi-plug]="!connected" [class.bi-gear]="connected"></i>
+                {{ connected ? 'Manage Keys' : 'Configure Keys' }}
+            </button>
+        </mat-card-content>
+    </mat-card>
+
+    <section class="case-card mt-4" *ngIf="connected && (config?.webhookUrl || config?.sharedWebhookSecret)">
+        <div class="config-form-header d-flex align-items-center gap-3 mb-3">
+            <div class="heading-avatar"><i class="bi bi-link-45deg"></i></div>
+            <div>
+                <h2 class="config-title mb-0">Razorpay Webhook</h2>
+                <p class="config-subtitle mb-0">Lets Razorpay confirm plan payments that finish late, fail or are refunded.</p>
+            </div>
+        </div>
+        <ol class="webhook-steps">
+            <li>Copy the Webhook URL and Webhook Secret below.</li>
+            <li>Open <strong>Razorpay Dashboard → Settings → Webhooks → Add New Webhook</strong>.</li>
+            <li>Paste the URL and the secret.</li>
+            <li>Tick these events: <em>payment.captured, payment.failed, order.paid, refund.processed, refund.failed</em>, then Save.</li>
+        </ol>
+        <div class="webhook-fields">
+            <div class="webhook-field" *ngIf="config?.webhookUrl">
+                <span class="field-label">Webhook URL</span>
+                <div class="copy-row">
+                    <i class="bi bi-link-45deg"></i><code>{{ config?.webhookUrl }}</code>
+                    <button type="button" class="copy-btn" title="Copy" aria-label="Copy webhook URL" (click)="copy(config?.webhookUrl, 'Webhook URL')"><i class="bi bi-copy"></i></button>
+                </div>
+            </div>
+            <div class="webhook-field" *ngIf="config?.sharedWebhookSecret as shared">
+                <span class="field-label">Webhook Secret</span>
+                <div class="copy-row">
+                    <i class="bi bi-lock"></i><code>{{ shared }}</code>
+                    <button type="button" class="copy-btn" title="Copy" aria-label="Copy webhook secret" (click)="copy(shared, 'Webhook secret')"><i class="bi bi-copy"></i></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="case-card mt-4" *ngIf="showForm">
+        <div class="config-form-header d-flex align-items-center justify-content-between mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="heading-avatar"><i class="bi bi-shield-lock"></i></div>
+                <div>
+                    <h2 class="config-title mb-0">Platform Razorpay keys</h2>
+                    <p class="config-subtitle mb-0">From Razorpay Dashboard → Settings → API Keys. Keys are checked with Razorpay when you save.</p>
+                </div>
+            </div>
+            <button type="button" (click)="close()" class="close-btn" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="toolbar-divider mb-4"></div>
+        <div class="settings-form px-2">
+            <div class="toggle-row mb-4">
+                <mat-slide-toggle [(ngModel)]="active" color="primary"><span class="toggle-label ms-2">Active</span></mat-slide-toggle>
+            </div>
+            <div class="row">
+                <div class="col-12 col-md-6 mb-3">
+                    <label class="field-label">Key ID <span class="required-mark">*</span></label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>key</mat-icon>
+                        <input matInput [(ngModel)]="keyId" placeholder="rzp_live_... or rzp_test_..." autocomplete="off" />
+                    </mat-form-field>
+                </div>
+                <div class="col-12 col-md-6 mb-3">
+                    <label class="field-label">Key Secret <span class="required-mark" *ngIf="!config?.keySecretConfigured">*</span></label>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-icon matPrefix>lock</mat-icon>
+                        <input matInput [type]="showSecret ? 'text' : 'password'" autocomplete="new-password" [(ngModel)]="keySecret"
+                            [placeholder]="config?.keySecretConfigured ? 'Saved (leave blank to keep)' : 'Enter key secret...'" />
+                        <button mat-icon-button matSuffix (click)="showSecret = !showSecret" type="button" aria-label="Show or hide secret">
+                            <i class="bi" [class.bi-eye]="!showSecret" [class.bi-eye-slash]="showSecret"></i>
+                        </button>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="form-actions d-flex justify-content-end gap-3 mt-4 pt-3">
+                <button type="button" class="action-btn-cancel" (click)="close()" [disabled]="isSaving">Cancel</button>
+                <button type="button" class="action-btn-save" (click)="save()" [disabled]="isSaving">
+                    <mat-spinner *ngIf="isSaving" diameter="16" class="d-inline-block me-1"></mat-spinner>
+                    <i *ngIf="!isSaving" class="bi bi-check2-circle"></i> Save Keys
+                </button>
+            </div>
+        </div>
+    </section>
+</div>

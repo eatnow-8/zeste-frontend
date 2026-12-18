@@ -188,7 +188,9 @@ export class AppComponent implements OnInit, OnDestroy {
 
     if (this.isAuthPage && !isLandingPage) {
       body.style.overflow = 'hidden';
+      // 100vh is taller than the visible area on phones (browser toolbars); the second line wins where dvh is supported.
       body.style.height = '100vh';
+      body.style.height = '100dvh';
     } else {
       body.style.overflow = '';
       body.style.height = '';
