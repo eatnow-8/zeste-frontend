@@ -51,12 +51,45 @@
 
   <!-- ── RIGHT FORM PANEL ── -->
   <div class="form-panel">
+    <!-- Phone and tablet: the hero panel is hidden, so the brand sits on top of the form. -->
+    <div class="mobile-brand">
+      <!-- Soft hostel / apartment skyline: blurred far towers, stepped near blocks with glass and floor lines -->
+      <svg class="mb-skyline" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
+          <pattern id="sky-glass" width="8" height="9" patternUnits="userSpaceOnUse"><path d="M0 8.5H8M0 0V9" stroke="#fff" stroke-opacity=".08" stroke-width=".6" fill="none"/></pattern>
+          <filter id="sky-blur"><feGaussianBlur stdDeviation="1.6"/></filter>
+          <mask id="sky-near">
+            <g fill="#fff">
+              <rect x="0" y="120" width="60" height="80"/><rect x="14" y="100" width="32" height="20"/>
+              <rect x="80" y="112" width="70" height="88"/><rect x="92" y="92" width="46" height="20"/>
+              <rect x="160" y="70" width="52" height="130"/><rect x="170" y="56" width="32" height="14"/><rect x="182" y="36" width="8" height="20"/>
+              <rect x="222" y="126" width="80" height="74"/><rect x="312" y="96" width="60" height="104"/><rect x="322" y="78" width="40" height="18"/><rect x="374" y="116" width="30" height="84"/>
+            </g>
+          </mask>
+        </defs>
+        <g fill="#fff" fill-opacity=".06" filter="url(#sky-blur)">
+          <rect x="10" y="70" width="50" height="130"/><rect x="70" y="40" width="40" height="160"/><rect x="88" y="14" width="4" height="26"/>
+          <rect x="120" y="90" width="55" height="110"/><rect x="185" y="60" width="45" height="140"/><rect x="240" y="100" width="60" height="100"/>
+          <rect x="310" y="30" width="50" height="170"/><rect x="331" y="4" width="4" height="26"/><rect x="365" y="80" width="40" height="120"/>
+        </g>
+        <g fill="url(#sky-fade)">
+          <rect x="0" y="120" width="60" height="80"/><rect x="14" y="100" width="32" height="20"/>
+          <rect x="80" y="112" width="70" height="88"/><rect x="92" y="92" width="46" height="20"/>
+          <rect x="160" y="70" width="52" height="130"/><rect x="170" y="56" width="32" height="14"/><rect x="182" y="36" width="8" height="20"/>
+          <rect x="222" y="126" width="80" height="74"/><rect x="312" y="96" width="60" height="104"/><rect x="322" y="78" width="40" height="18"/><rect x="374" y="116" width="30" height="84"/>
+        </g>
+        <rect width="400" height="200" fill="url(#sky-glass)" mask="url(#sky-near)"/>
+      </svg>
+      <div class="mb-logo"><img src="assets/icons/onehostel-icon.svg" alt="" /></div>
+      <div class="mb-name">Welcome to oneHostel!</div>
+    </div>
     <div class="form-box">
 
-      <div *ngIf="successMessage" class="auth-alert success-alert">
+      <div *ngIf="successMessage" class="auth-alert success-alert" role="status">
         <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
       </div>
-      <div *ngIf="errorMessage" class="auth-alert error-alert">
+      <div *ngIf="errorMessage" class="auth-alert error-alert" role="alert">
         <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
       </div>
 
@@ -196,6 +229,10 @@
         </button>
       </ng-container>
 
+    </div>
+
+    <div class="mobile-foot">
+      <span>Powered by</span> <strong>Zeste</strong>
     </div>
   </div>
 

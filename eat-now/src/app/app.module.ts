@@ -1,3 +1,4 @@
+import { TourComponent } from './shared/tour/tour.component';
 import { APP_INITIALIZER, ErrorHandler, NgModule, isDevMode } from '@angular/core';
 import { BrowserModule, provideClientHydration } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
@@ -48,6 +49,7 @@ import { NotificationEffects } from './store/notification/notification.effects';
     AppRoutingModule,
     SharedModule,
     MaterialModule,
+    TourComponent,
     HttpClientModule,
     SearchFilterDialogComponent,
     PlanStatusBannerComponent,

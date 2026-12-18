@@ -5,6 +5,7 @@
 .auth-screen {
   display: flex;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   font-family: var(--font-family);
 }
@@ -182,6 +183,8 @@
   overflow-y: auto;
 }
 
+.mobile-brand, .mobile-foot { display: none; }
+
 .form-box {
   width: 100%;
   max-width: 480px;
@@ -240,7 +243,7 @@
   width: 100%;
   height: 48px;
   border: 1.5px solid var(--input-border);
-  border-radius: var(--oh-radius-lg);
+  border-radius: 4px;
   padding: 0 15px;
   font-size: 14px;
   color: var(--text-color);
@@ -449,11 +452,15 @@
 
 .auth-alert {
   padding: 11px 14px;
-  border-radius: var(--oh-radius-lg);
+  border-radius: 4px;
   font-size: 13px;
   margin-bottom: 20px;
   display: flex;
   align-items: center;
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
 
   &.success-alert {
     background: var(--oh-success-100);
@@ -477,20 +484,64 @@
 
   .form-panel {
     flex: 1 1 100%;
-    padding: 40px 32px;
+    padding: 0;
+    flex-direction: column;
+    justify-content: flex-start;
+    background: var(--slate-50);
+  }
+
+  .mobile-brand {
+    position: relative;
+    display: block;
+    align-self: stretch;
+    flex-shrink: 0;
+    padding: 36px 24px 136px;
+    text-align: center;
+    color: var(--on-brand);
+    border-radius: 0 0 32px 32px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(255, 255, 255, .14) 0%, transparent 55%),
+      linear-gradient(160deg, var(--brand-primary) 0%, var(--brand-primary-dark) 100%);
+
+    .mb-skyline { position: absolute; left: 0; right: 0; bottom: 40px; width: 100%; height: 200px;
+      /* Fade the tops out so the buildings never reach the heading. */
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 65%); mask-image: linear-gradient(to bottom, transparent 0%, #000 65%); }
+    .mb-logo, .mb-name { position: relative; }
+    .mb-logo { width: 64px; height: 64px; margin: 0 auto 14px; padding: 10px; background: var(--card-background); border-radius: 18px; box-shadow: var(--shadow-sm); }
+    .mb-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .mb-name { text-shadow: 0 1px 6px rgba(0, 0, 0, .25); font-size: 24px; font-weight: 700; font-family: var(--font-display); letter-spacing: -.3px; }
+  }
+
+  /* The form floats over the header as a card. */
+  .form-box {
+    position: relative;
+    align-self: center;
+    width: calc(100% - 32px);
+    margin: -64px 16px 0;
+    padding: 24px 20px;
+    background: var(--card-background);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .12);
+  }
+
+  .form-head { margin-bottom: 20px; text-align: center; }
+
+  .mobile-foot {
+    display: block;
+    margin-top: auto;
+    padding: 28px 16px 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+
+    strong { color: var(--brand-primary); font-size: 15px; margin-left: 4px; }
   }
 }
 
 @media (max-width: 640px) {
-  .form-panel {
-    padding: 40px 20px;
-    align-items: flex-start;
-    padding-top: 60px;
-    min-height: 100vh;
-  }
-
   .form-box {
-    max-width: 100%;
+    max-width: none;
   }
 
   .form-title {
@@ -500,7 +551,7 @@
   .field-input {
     height: 50px;
     font-size: 16px;
-    border-radius: var(--oh-radius-xl);
+    border-radius: 4px;
   }
 
   .btn-primary-full,

@@ -1,3 +1,4 @@
+import { TourService } from '../tour/tour.service';
 import {
   Component,
   OnInit,
@@ -83,6 +84,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     private fileService: FileService,
     private confirmService: ConfirmService,
     private readonly cdr: ChangeDetectorRef,
+    private readonly tour: TourService,
     private favoritesService: FavoritesService
   ) {
     this.currentLang = this.translate.currentLang || this.translate.defaultLang || 'en';
@@ -399,6 +401,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   goToSettings(): void {
     this.router.navigate(['/settings']);
   }
+
+  replayTour(): void { if (!this.tour.startScreen(true)) this.tour.start(true); }
 
   psdChange(): void {
     this.router.navigate(['/core/user-profile']);

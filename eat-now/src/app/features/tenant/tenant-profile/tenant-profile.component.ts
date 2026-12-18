@@ -1,3 +1,4 @@
+import { TourService } from '../../../shared/tour/tour.service';
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FeatureService } from '../../../shared/services/feature.service';
 import { AgreementsService } from '../../../shared/services/agreements.service';
@@ -57,7 +58,8 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
     private features: FeatureService,
     private agreements: AgreementsService,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    public tour: TourService
   ) {}
 
   has(key: string): boolean { return this.features.isEnabled(key); }
