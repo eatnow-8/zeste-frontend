@@ -2,15 +2,15 @@ import { AppEnvironment } from './environment.model';
 
 /**
  * Development Environment Configuration (ng serve / npm start)
- * The browser calls the backend server at http://35.154.44.194 directly.
+ * The browser calls the backend server at http://onehostel.in directly.
  *
  * The backend must allow http://localhost:4200 in its CORS allowed origins.
  *
  * To change the backend, update API_HOST / COMMN_HOST below.
  */
 
-const API_HOST = 'http://35.154.44.194:5000';
-const COMMN_HOST = 'http://35.154.44.194:5003';
+const API_HOST = 'http://onehostel.in';
+const COMMN_HOST = 'http://onehostel.in';
 
 export const environment: AppEnvironment = {
     production: false,

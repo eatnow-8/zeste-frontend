@@ -1,21 +1,29 @@
-<div class="ta-page">
-  <h1 class="f-20-m mb-1">My agreements</h1>
-  <p class="text-muted">Read the terms your hostel sent you, then sign them here with your finger.</p>
+<div class="mobile-screen self-page agreements-page">
+  <header class="app-bar">
+    <button class="icon-btn" (click)="onBack()" aria-label="Back"><i class="bi bi-chevron-left"></i></button>
+    <h1 class="app-title">My agreements</h1>
+  </header>
 
-  <p *ngIf="isLoading" class="text-muted">Loading…</p>
-  <p *ngIf="!isLoading && !rows.length" class="text-muted">No agreements have been sent to you yet.</p>
+  <div class="screen-content">
+    <p class="muted mb-3">Read the terms your hostel sent you, then sign them here with your finger.</p>
 
-  <section class="ta-card" *ngFor="let a of rows; trackBy: trackRow">
-    <div class="ta-row">
-      <div>
-        <div class="f-14-m">{{ a.startDate }} to {{ a.endDate }}</div>
-        <small class="text-muted">Rent ₹{{ a.monthlyRent }} a month, deposit ₹{{ a.deposit }}, lock-in {{ a.lockInMonths }} months</small>
+    <p *ngIf="isLoading" class="muted">Loading…</p>
+    <p *ngIf="!isLoading && !rows.length" class="muted">No agreements have been sent to you yet.</p>
+
+    <section class="card-block" *ngFor="let a of rows; trackBy: trackRow">
+      <div class="row-line mb-2">
+        <span class="when"><i class="bi bi-calendar-event"></i> {{ a.startDate }} to {{ a.endDate }}</span>
+        <span class="badge-status" [class.signed]="a.status === 'SIGNED'">{{ a.status === 'SENT' ? 'Waiting for you' : a.status | titlecase }}</span>
       </div>
-      <span class="badge ta-status" [class.ta-signed]="a.status === 'SIGNED'">{{ a.status === 'SENT' ? 'Waiting for you' : a.status | titlecase }}</span>
-      <button type="button" class="btn btn-link" (click)="toggle(a)">{{ openId === a.id ? 'Hide terms' : 'View terms' }}</button>
-      <button type="button" *ngIf="a.status === 'SENT'" class="btn btn-primary" (click)="accept(a)" [disabled]="accepting === a.id">Review and sign</button>
-    </div>
-    <p *ngIf="a.status === 'SIGNED'" class="text-muted mb-0 mt-2">Signed by {{ a.signedBy }} on {{ a.signedOn }}{{ a.hasSignature ? ' with your drawn signature' : '' }}.</p>
-    <pre *ngIf="openId === a.id" class="ta-terms">{{ a.terms || 'No extra terms were written.' }}</pre>
-  </section>
+      <div class="facts">
+        <div><span class="lab">Rent</span><span class="val">₹{{ a.monthlyRent }}/mo</span></div>
+        <div><span class="lab">Deposit</span><span class="val">₹{{ a.deposit }}</span></div>
+        <div><span class="lab">Lock-in</span><span class="val">{{ a.lockInMonths }} mo</span></div>
+      </div>
+      <button type="button" class="link-btn mt-3" (click)="toggle(a)">{{ openId === a.id ? 'Hide terms' : 'View terms' }}</button>
+      <pre *ngIf="openId === a.id" class="ta-terms">{{ a.terms || 'No extra terms were written.' }}</pre>
+      <button type="button" *ngIf="a.status === 'SENT'" class="primary-btn mt-3" (click)="accept(a)" [disabled]="accepting === a.id">Review and sign</button>
+      <p *ngIf="a.status === 'SIGNED'" class="muted mb-0 mt-3"><i class="bi bi-check-circle-fill text-success"></i> Signed by {{ a.signedBy }} on {{ a.signedOn }}{{ a.hasSignature ? ' with your drawn signature' : '' }}.</p>
+    </section>
+  </div>
 </div>

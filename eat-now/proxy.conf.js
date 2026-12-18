@@ -8,8 +8,8 @@
  *
  * Change the backend for local testing here.
  */
-const API_TARGET = 'http://35.154.44.194:5000';
-const WS_TARGET = 'http://35.154.44.194:5003';
+const API_TARGET = 'http://onehostel.in';
+const WS_TARGET = 'http://onehostel.in';
 
 function stripOrigin(proxy) {
   proxy.on('proxyReq', (proxyReq) => proxyReq.removeHeader('origin'));

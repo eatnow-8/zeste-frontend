@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FeatureService } from '../../../shared/services/feature.service';
+import { AgreementsService } from '../../../shared/services/agreements.service';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
@@ -54,11 +55,23 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
     private stayService: StayService,
     private apiService: ApiService,
     private features: FeatureService,
+    private agreements: AgreementsService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
 
   has(key: string): boolean { return this.features.isEnabled(key); }
+
+  /** Agreements the hostel sent that the resident has not signed yet. */
+  agreementsWaiting = 0;
+
+  private loadAgreementsWaiting(): void {
+    if (!this.isResident || !this.has('AGREEMENTS')) return;
+    this.agreements.myList().pipe(takeUntil(this.destroy$)).subscribe({
+      next: res => { this.agreementsWaiting = (res.data ?? []).filter(a => a.status === 'SENT').length; this.cdr.markForCheck(); },
+      error: () => { /* the link still works without the badge */ }
+    });
+  }
 
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
@@ -68,6 +81,7 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
 
     this.initializeUser();
     this.loadTenantDetails();
+    this.loadAgreementsWaiting();
   }
 
   ngOnDestroy(): void {

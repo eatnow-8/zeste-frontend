@@ -1,7 +1,10 @@
-.ta-page { padding: 24px; max-width: 900px; }
-.ta-card { background: var(--card-background); border: 1px solid var(--card-border); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
-.ta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.ta-row > div { flex: 1 1 260px; }
-.ta-status { background: var(--slate-500, #64748b); }
-.ta-signed { background: #198754; }
-.ta-terms { white-space: pre-wrap; font: inherit; margin: 12px 0 0; }
+.agreements-page {
+  .when { font-weight: 600; font-size: 0.875rem; color: var(--text-color); }
+  .badge-status { white-space: nowrap; &.signed { background: var(--status-success-bg, #d1fae5); color: var(--status-success-color, #198754); } }
+  .facts { display: flex; gap: 8px; }
+  .facts > div { flex: 1; display: flex; flex-direction: column; padding: 8px 10px; border-radius: 8px; background: var(--brand-primary-light); }
+  .lab { font-size: 0.6875rem; text-transform: uppercase; font-weight: 600; color: var(--text-muted); }
+  .val { font-size: 0.9375rem; font-weight: 700; color: var(--text-color); }
+  /* Read-only terms: scrolls on its own so a long agreement does not push the Sign button off the phone screen. */
+  .ta-terms { white-space: pre-wrap; font: inherit; margin: 12px 0 0; max-height: 50vh; overflow-y: auto; user-select: text; }
+}

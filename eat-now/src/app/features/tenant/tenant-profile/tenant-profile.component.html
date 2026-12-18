@@ -128,6 +128,12 @@
                 <span>Announcements</span>
                 <i class="bi bi-chevron-right chevron"></i>
             </button>
+            <button class="action-row" *ngIf="has('AGREEMENTS')" (click)="navigateTo('/core/tenant/agreements')">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Rent agreement</span>
+                <span class="waiting-badge" *ngIf="agreementsWaiting">{{ agreementsWaiting }} to sign</span>
+                <i class="bi bi-chevron-right chevron"></i>
+            </button>
             <button class="action-row" *ngIf="has('FEEDBACK')" (click)="navigateTo('/core/tenant/feedback')">
                 <i class="bi bi-star"></i>
                 <span>Feedback</span>

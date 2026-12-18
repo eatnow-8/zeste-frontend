@@ -1,6 +1,6 @@
 {
   "generatorName": "typescript-angular",
-  "inputSpec": "http://35.154.44.194:5000/api-docs/swagger.json",
+  "inputSpec": "http://onehostel.in/api-docs/swagger.json",
   "outputDir": "src/app/shared/api-generated",
   "additionalProperties": {
     "ngVersion": "17",

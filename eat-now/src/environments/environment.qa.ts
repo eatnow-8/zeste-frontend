@@ -8,8 +8,8 @@ import { AppEnvironment } from './environment.model';
  */
 
 // Single source of truth for the API host in this environment
-const API_HOST = 'http://35.154.44.194:5000';
-const COMMN_HOST = 'http://35.154.44.194:5003';
+const API_HOST = 'http://onehostel.in';
+const COMMN_HOST = 'http://onehostel.in';
 
 export const environment: AppEnvironment = {
     production: false,

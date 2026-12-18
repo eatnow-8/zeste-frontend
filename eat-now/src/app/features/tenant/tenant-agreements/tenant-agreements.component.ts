@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { SignDialogComponent } from './sign-dialog.component';
@@ -14,7 +15,7 @@ import { trackRow } from '../../../common-library/utils/track-by';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './tenant-agreements.component.html',
-  styleUrl: './tenant-agreements.component.scss',
+  styleUrls: ['../tenant-self.scss', './tenant-agreements.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TenantAgreementsComponent implements OnInit {
@@ -22,10 +23,12 @@ export class TenantAgreementsComponent implements OnInit {
   private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly dialog = inject(MatDialog);
   private readonly snack = inject(MatSnackBar);
+  private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly trackRow = trackRow;
+  onBack(): void { this.router.navigate(['/core/tenant/home']); }
   rows: Agreement[] = [];
   openId: string | null = null;
   isLoading = false;
@@ -42,7 +45,12 @@ export class TenantAgreementsComponent implements OnInit {
   load(): void {
     this.isLoading = true;
     this.service.myList().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: res => { this.rows = res.data ?? []; this.isLoading = false; this.cdr.markForCheck(); },
+      next: res => {
+        this.rows = res.data ?? [];
+        // Open the terms of the first agreement waiting to be signed, so the resident reads before signing.
+        this.openId = this.rows.find(a => a.status === 'SENT')?.id ?? null;
+        this.isLoading = false; this.cdr.markForCheck();
+      },
       error: () => { this.isLoading = false; this.cdr.markForCheck(); }
     });
   }
