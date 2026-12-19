@@ -33,7 +33,7 @@ export interface GlobalSearchResult {
   items: GlobalSearchItem[];
 }
 
-export type AuditOutcome = 'SUCCESS' | 'FAILURE';
+export type AuditOutcome = 'SUCCESS' | 'FAILURE' | 'DENIED';
 
 export interface AuditSearchFilters {
   actor?: string;

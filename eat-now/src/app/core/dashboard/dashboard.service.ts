@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
+import { PreferenceService } from '../../common-library/services/preference.service';
 import { ApiResponse } from '../../common-library/models/api-response.model';
 import {
   DashboardPeriod,
@@ -20,15 +21,15 @@ import {
 })
 export class DashboardService {
 
-  constructor(private apiService: ApiService) { }
+  constructor(private apiService: ApiService, private preferenceService: PreferenceService) { }
 
   getSummary(period: DashboardPeriod = '6M'): Observable<ApiResponse<DashboardSummary>> {
-    const payload = { requestObject: { period } };
+    const payload = { requestObject: { period }, preference: this.preferenceService.getPreferenceValue() };
     return this.apiService.doPost<ApiResponse<DashboardSummary>>(APIPath.DASHBOARD_SUMMARY, payload);
   }
 
   getRecentPayments(limit: number = 10): Observable<ApiResponse<RecentPayment[]>> {
-    const payload = { requestObject: { limit } };
+    const payload = { requestObject: { limit }, preference: this.preferenceService.getPreferenceValue() };
     return this.apiService.doPost<ApiResponse<RecentPayment[]>>(APIPath.DASHBOARD_RECENT_PAYMENTS, payload);
   }
 

@@ -1,7 +1,7 @@
 <div class="global-search" *ngIf="searchService.available() === true">
   <div class="gs-input-wrapper" [class.focused]="open">
     <i class="bi bi-search gs-search-icon"></i>
-    <input #searchInput type="text" class="gs-input f-14-r" placeholder="Search tenants, rooms, complaints..."
+    <input #searchInput type="text" class="gs-input f-14-r" placeholder="Search..."
       autocomplete="off" role="combobox" aria-label="Global search" aria-autocomplete="list"
       aria-controls="gs-listbox" [attr.aria-expanded]="showPanel"
       [attr.aria-activedescendant]="activeIndex >= 0 ? 'gs-option-' + activeIndex : null"

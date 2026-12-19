@@ -10,12 +10,10 @@
         </mat-select>
       </mat-form-field>
     </div>
-    <div class="promo-field">
-      <label class="field-label">Search</label>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-icon matPrefix>search</mat-icon>
-        <input matInput [(ngModel)]="search" (keyup.enter)="applyFilter()" (blur)="applyFilter()" placeholder="Partner name" aria-label="Search" />
-      </mat-form-field>
+    <div class="search-input-wrapper flex-grow-1 promo-search">
+      <i class="bi bi-search search-icon text-muted" aria-hidden="true"></i>
+      <input type="text" class="custom-search-input f-14-r" [(ngModel)]="search" (keyup.enter)="applyFilter()" (blur)="applyFilter()" placeholder="Search..." aria-label="Search" />
+      <button type="button" class="clear-btn text-muted" *ngIf="search" (click)="search = ''; applyFilter()" aria-label="Clear search"><i class="bi bi-x-circle"></i></button>
     </div>
     <button type="button" class="btn btn-primary ms-auto d-inline-flex align-items-center gap-2" (click)="openNew()"><i class="bi bi-plus-lg"></i> New partner</button>
   </div>
@@ -40,37 +38,48 @@
       <button type="button" class="dialog-close-btn" (click)="closeForm()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="side-panel-body">
-      <label class="field-label required">Partner name</label>
-      <mat-form-field appearance="outline" class="w-100 mb-3" subscriptSizing="dynamic">
-        <input matInput maxlength="80" [(ngModel)]="p.name" aria-label="Partner name" />
-      </mat-form-field>
-      <label class="field-label">Logo</label>
-      <div class="d-flex align-items-center mb-3">
-        <img *ngIf="logoUrl" class="logo-thumb" [src]="logoUrl" alt="Partner logo" />
-        <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onLogo($event)" [disabled]="logoBusy" aria-label="Partner logo" />
-        <mat-spinner *ngIf="logoBusy" diameter="20" class="ms-2"></mat-spinner>
-      </div>
-      <small class="text-danger d-block mb-3" *ngIf="logoError">{{ logoError }}</small>
       <div class="row g-3">
+        <div class="col-12">
+          <label class="field-label required">Partner name</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>business</mat-icon>
+            <input matInput maxlength="80" [(ngModel)]="p.name" aria-label="Partner name" />
+          </mat-form-field>
+        </div>
+        <div class="col-12">
+          <label class="field-label">Logo</label>
+          <div class="upload-row">
+            <div class="upload-thumb"><img *ngIf="logoUrl" [src]="logoUrl" alt="Partner logo" /><i *ngIf="!logoUrl" class="bi bi-image" aria-hidden="true"></i></div>
+            <div class="upload-text">
+              <small class="text-muted">JPG, PNG or WebP, up to 2 MB.</small>
+              <label class="upload-btn" [class.disabled]="logoBusy">
+                <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onLogo($event)" [disabled]="logoBusy" aria-label="Partner logo" />
+                <mat-spinner *ngIf="logoBusy" diameter="16"></mat-spinner>
+                {{ logoUrl ? 'Replace logo' : 'Upload logo' }}
+              </label>
+            </div>
+          </div>
+          <small class="text-danger d-block mt-1" *ngIf="logoError">{{ logoError }}</small>
+        </div>
         <div class="col-6">
           <label class="field-label">Contact person</label>
-          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><input matInput [(ngModel)]="p.contactName" aria-label="Contact person" /></mat-form-field>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><mat-icon matPrefix>person_outline</mat-icon><input matInput [(ngModel)]="p.contactName" aria-label="Contact person" /></mat-form-field>
         </div>
         <div class="col-6">
           <label class="field-label">Contact phone</label>
-          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><input matInput [(ngModel)]="p.contactPhone" aria-label="Contact phone" /></mat-form-field>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><mat-icon matPrefix>phone</mat-icon><input matInput [(ngModel)]="p.contactPhone" aria-label="Contact phone" /></mat-form-field>
         </div>
         <div class="col-12">
           <label class="field-label">Contact email</label>
-          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><input matInput type="email" [(ngModel)]="p.contactEmail" aria-label="Contact email" /></mat-form-field>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><mat-icon matPrefix>mail</mat-icon><input matInput type="email" [(ngModel)]="p.contactEmail" aria-label="Contact email" /></mat-form-field>
         </div>
         <div class="col-12">
           <label class="field-label">Website</label>
-          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><input matInput [(ngModel)]="p.website" placeholder="https://brand.com" aria-label="Website" /></mat-form-field>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><mat-icon matPrefix>language</mat-icon><input matInput [(ngModel)]="p.website" placeholder="https://brand.com" aria-label="Website" /></mat-form-field>
         </div>
         <div class="col-12">
           <label class="field-label">Notes</label>
-          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><textarea matInput rows="3" maxlength="500" [(ngModel)]="p.notes" aria-label="Notes"></textarea></mat-form-field>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><mat-icon matPrefix>notes</mat-icon><textarea matInput rows="3" maxlength="500" [(ngModel)]="p.notes" aria-label="Notes"></textarea></mat-form-field>
         </div>
       </div>
       <mat-slide-toggle class="mt-3" [(ngModel)]="p.active" color="primary">Active (can be picked for new campaigns)</mat-slide-toggle>

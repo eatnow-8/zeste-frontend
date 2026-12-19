@@ -27,6 +27,8 @@ interface AuditRow {
   key: string;
   time: string;
   actor: string;
+  role: string;
+  summary: string;
   action: string;
   entity: string;
   entityId: string;
@@ -37,7 +39,7 @@ interface AuditRow {
 }
 
 const KNOWN_FIELDS = new Set([
-  'id', 'timestamp', 'time', 'createdAt', 'actor', 'action', 'entity', 'entityId',
+  'id', 'eventId', 'occurredAt', 'actorRole', 'summary', 'timestamp', 'time', 'createdAt', 'actor', 'action', 'entity', 'entityId',
   'outcome', 'source', 'ip', 'ipAddress', 'details',
 ]);
 
@@ -74,17 +76,14 @@ export class AuditLogComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly outcomes: AuditOutcome[] = ['SUCCESS', 'FAILURE'];
+  readonly outcomes: AuditOutcome[] = ['SUCCESS', 'FAILURE', 'DENIED'];
   readonly pageSizeOptions: number[] = [10, 20, 50, AUDIT_MAX_PAGE_SIZE];
-  readonly displayedColumns = ['time', 'actor', 'action', 'entity', 'entityId', 'outcome', 'expand'];
+  readonly displayedColumns = ['time', 'actor', 'summary', 'outcome', 'expand'];
   readonly isCeo = this.loginService.hasAnyRole(['CEO']);
+  /** Zeste staff (CEO, ADMIN) see only Zeste staff activity; hostel owners see only their own hostel's, never Zeste staff. */
+  readonly isPlatformSide = this.loginService.hasAnyRole(['CEO', 'ADMIN']);
 
   readonly filterForm = this.fb.nonNullable.group({
-    actor: ['', Validators.maxLength(100)],
-    action: ['', Validators.maxLength(100)],
-    entity: ['', Validators.maxLength(100)],
-    entityId: ['', Validators.maxLength(100)],
-    outcome: [''],
     from: [null as Date | null],
     to: [null as Date | null],
   });
@@ -184,11 +183,6 @@ export class AuditLogComponent implements OnInit {
   private buildFilters(): AuditSearchFilters {
     const v = this.filterForm.getRawValue();
     const f: AuditSearchFilters = { page: this.currentPage, size: this.pageSize };
-    if (v.actor.trim()) f.actor = v.actor.trim();
-    if (v.action.trim()) f.action = v.action.trim().toUpperCase();
-    if (v.entity.trim()) f.entity = v.entity.trim();
-    if (v.entityId.trim()) f.entityId = v.entityId.trim();
-    if (v.outcome) f.outcome = v.outcome as AuditOutcome;
     const from = this.toIso(v.from, false);
     const to = this.toIso(v.to, true);
     if (from) f.from = from;
@@ -286,11 +280,13 @@ export class AuditLogComponent implements OnInit {
     if (Object.keys(extra).length) {
       details = details ? `${details}\n${JSON.stringify(extra, null, 2)}` : JSON.stringify(extra, null, 2);
     }
-    const time = (r.timestamp || r.time || r.createdAt || '') as string;
+    const time = (r.occurredAt || r.timestamp || r.time || r.createdAt || '') as string;
     return {
-      key: (r.id as string) || `${this.currentPage}-${i}-${time}`,
+      key: ((r.eventId || r.id) as string) || `${this.currentPage}-${i}-${time}`,
       time,
       actor: this.str(r.actor),
+      role: this.str(r.actorRole),
+      summary: this.str(r.summary) || this.describe(this.str(r.action), this.str(r.entity), this.str(r.outcome)),
       action: this.str(r.action),
       entity: this.str(r.entity),
       entityId: this.str(r.entityId),
@@ -301,6 +297,17 @@ export class AuditLogComponent implements OnInit {
     };
   }
 
+  /** Plain-language line for events recorded before the server wrote one. */
+  private describe(action: string, entity: string, outcome: string): string {
+    let thing = entity.replace(/[-_]+/g, ' ').trim().toLowerCase();
+    thing = thing.endsWith('ies') ? thing.slice(0, -3) + 'y' : thing.endsWith('s') && !thing.endsWith('ss') ? thing.slice(0, -1) : thing;
+    const verbs: Record<string, string> = { CREATE: 'Added', UPDATE: 'Changed', DELETE: 'Removed', LOGIN_SUCCESS: 'Signed in', LOGIN_FAILURE: 'Failed sign-in attempt' };
+    const w = action.replace(/_/g, ' ').toLowerCase();
+    const verb = verbs[action] ?? (w ? w.charAt(0).toUpperCase() + w.slice(1) : 'Changed');
+    const text = action.startsWith('LOGIN') ? verb : `${verb} ${thing}`.trim();
+    return outcome === 'DENIED' ? `${text} (not allowed)` : text;
+  }
+
   private str(v: unknown): string {
     return v === undefined || v === null ? '' : String(v);
   }
@@ -309,9 +316,9 @@ export class AuditLogComponent implements OnInit {
 
   exportCsv(): void {
     if (!this.rows.length) return;
-    const header = ['Time', 'Actor', 'Action', 'Entity', 'Entity ID', 'Outcome', 'Source', 'IP', 'Details'];
+    const header = ['When', 'Who', 'Role', 'What happened', 'Result', 'Source', 'IP', 'Details'];
     const lines = [header, ...this.rows.map(r => [
-      r.time, r.actor, r.action, r.entity, r.entityId, r.outcome, r.source, r.ip, r.details,
+      r.time, r.actor, r.role, r.summary, r.outcome, r.source, r.ip, r.details,
     ])].map(cols => cols.map(c => this.csvCell(c)).join(','));
     const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);

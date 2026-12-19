@@ -445,8 +445,8 @@
           <div class="form-grid">
             <div class="config-box">
               <p class="text-muted small">Small on/off switches the apps can read. Use lowercase letters, numbers and underscores.</p>
-              <div class="add-lang-row mb-1">
-                <mat-form-field appearance="outline" class="full-width">
+              <div class="add-lang-row same-height mb-1">
+                <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
                   <mat-icon matPrefix>toggle_on</mat-icon>
                   <input matInput [(ngModel)]="newFlagKey" name="newFlagKey" maxlength="40" placeholder="e.g. show_offers" (keyup.enter)="addFlag()">
                 </mat-form-field>
@@ -467,8 +467,8 @@
 
         <!-- Step 10: History -->
         <div class="step-view" *ngIf="activeStep === 10">
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <h2 class="ob-form-title mb-0">Change history</h2>
+          <div class="ob-head-row">
+            <h2>Change history</h2>
             <button mat-stroked-button type="button" (click)="loadHistory()" [disabled]="historyLoading">
               <mat-icon>refresh</mat-icon> Refresh
             </button>

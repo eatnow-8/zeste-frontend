@@ -788,6 +788,27 @@ input[type='color'] { width: 44px; height: 44px; padding: 0; border: 1px solid #
 
 .clock-open { cursor: pointer; }
 
+// Add button as tall as the field next to it (global button heights use !important).
+.add-lang-row.same-height {
+  align-items: center;
+  button { height: 44px !important; margin-top: 0; }
+}
+
+// Title row with Refresh: the divider runs the full width, like .ob-form-title.
+.ob-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -40px 20px -40px;
+  padding: 0 40px 16px 40px;
+  border-bottom: 1px solid var(--card-border);
+
+  h2 { margin: 0; font-size: 20px; font-weight: 700; color: var(--text-color); }
+}
+@media (max-width: 1024px) { .ob-head-row { margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; } }
+@media (max-width: 767px) { .ob-head-row { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; } }
+
 // ── Branding tab ──
 $checker: repeating-conic-gradient(#e2e8f0 0% 25%, #fff 0% 50%) 50% / 14px 14px;
 .brand-preview {

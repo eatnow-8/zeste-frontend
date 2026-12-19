@@ -11,11 +11,20 @@ export enum PreferenceType {
     YOURS = 'YOURS'
 }
 
+/** ALL, YOURS, or `BRANCH:<childClientId>` to look at one branch only (read-only view for the owner). */
+export type Preference = PreferenceType | `BRANCH:${string}`;
+
+export const BRANCH_PREFIX = 'BRANCH:';
+
+/** The branch id in a BRANCH:<id> preference, or null. */
+export const branchIdOf = (p: string | null | undefined): string | null =>
+    p && p.startsWith(BRANCH_PREFIX) ? p.slice(BRANCH_PREFIX.length) : null;
+
 /**
  * Preference configuration result
  */
 export interface PreferenceConfig {
-    preferenceValue: PreferenceType;
+    preferenceValue: Preference;
     showDropdown: boolean;
     hasBranches: boolean;
     isParent: boolean;
@@ -83,7 +92,7 @@ export class PreferenceService {
      * Get the current preference value to send in API calls
      * @returns 'ALL' or 'YOURS'
      */
-    getPreferenceValue(): PreferenceType {
+    getPreferenceValue(): Preference {
         const config = this.getPreferenceConfig();
         return config.preferenceValue;
     }
@@ -101,7 +110,7 @@ export class PreferenceService {
      * Save user's preference selection
      * @param preference - 'ALL' or 'YOURS'
      */
-    savePreference(preference: PreferenceType): void {
+    savePreference(preference: Preference): void {
         sessionStorage.setItem(this.PREFERENCE_KEY, preference);
     }
 
@@ -109,10 +118,10 @@ export class PreferenceService {
      * Get saved preference from session storage
      * Defaults to ALL for SuperAdmin with branches, YOURS otherwise
      */
-    private getSavedPreference(isSuperAdmin: boolean, hasClientId: boolean, hasChildId: boolean): PreferenceType {
+    private getSavedPreference(isSuperAdmin: boolean, hasClientId: boolean, hasChildId: boolean): Preference {
         const saved = sessionStorage.getItem(this.PREFERENCE_KEY);
-        if (saved === PreferenceType.ALL || saved === PreferenceType.YOURS) {
-            return saved as PreferenceType;
+        if (saved === PreferenceType.ALL || saved === PreferenceType.YOURS || (saved && /^BRANCH:[A-Za-z0-9_-]{1,64}$/.test(saved))) {
+            return saved as Preference;
         }
 
         // Default logic for SuperAdmin with no childId

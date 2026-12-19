@@ -105,4 +105,8 @@ export interface PromoReport {
   bySlot: { slot: string; impressions: number; clicks: number; ctr: number }[];
   byCampaign: { campaignId: string; title: string; sponsorName: string; impressions: number; clicks: number; ctr: number; uniqueUsers: number }[];
 }
+export interface PromoReportSend {
+  id: string; campaignId?: string; campaignTitle?: string; partnerId?: string; partnerName?: string; recipients: string[]; sendAt: string;
+  status: 'PENDING' | 'SENT' | 'FAILED' | 'CANCELLED'; lastMessage?: string; sentAt?: string;
+}
 export interface PromoCsv { filename: string; csv: string; }

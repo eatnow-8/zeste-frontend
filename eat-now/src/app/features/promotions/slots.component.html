@@ -16,15 +16,19 @@
       <div class="col-sm-3">
         <label class="field-label">Banners at a time (1-5)</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>view_carousel</mat-icon>
           <input matInput type="number" min="1" max="5" [(ngModel)]="c.maxItems" [attr.aria-label]="c.name + ' banners at a time'" />
         </mat-form-field>
       </div>
       <div class="col-sm-9">
         <label class="field-label">Add a route</label>
-        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-          <input matInput [(ngModel)]="c.newRoute" (keyup.enter)="addRoute(c)" placeholder="/core/tenant/*" [attr.aria-label]="c.name + ' new route'" />
-          <button matSuffix type="button" class="btn btn-sm btn-outline-primary" (click)="addRoute(c)">Add</button>
-        </mat-form-field>
+        <div class="add-row">
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>alt_route</mat-icon>
+            <input matInput [(ngModel)]="c.newRoute" (keyup.enter)="addRoute(c)" placeholder="/core/tenant/*" [attr.aria-label]="c.name + ' new route'" />
+          </mat-form-field>
+          <button type="button" class="btn btn-outline-primary" (click)="addRoute(c)">Add</button>
+        </div>
       </div>
     </div>
     <small class="text-danger d-block mt-1" *ngIf="c.routeErr">{{ c.routeErr }}</small>

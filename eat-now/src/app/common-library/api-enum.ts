@@ -279,6 +279,9 @@ export enum APIPath {
     PROMO_SLOTS_SAVE = "/zestecore/promotions/slots/save",
     PROMO_REPORTS_SUMMARY = "/zestecore/promotions/reports/summary",
     PROMO_REPORTS_EXPORT = "/zestecore/promotions/reports/export",
+    PROMO_REPORT_SCHEDULE_SAVE = "/zestecore/promotions/reports/schedule/save",
+    PROMO_REPORT_SCHEDULE_LIST = "/zestecore/promotions/reports/schedule/list",
+    PROMO_REPORT_SCHEDULE_CANCEL = "/zestecore/promotions/reports/schedule/cancel",
     SYSTEM_CONFIG_HISTORY = "/zestecore/system-config/history",
     SYSTEM_CONFIG_ASSET_UPLOAD = "/zestecore/system-config/asset/upload",
 

@@ -1,16 +1,27 @@
 <section class="case-card">
-  <div class="promo-filters">
+  <div class="promo-filters rep-filters">
     <div class="promo-field">
       <label class="field-label">From</label>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic"><input matInput type="date" [(ngModel)]="from" aria-label="From date" /></mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-icon matPrefix>event</mat-icon>
+        <input matInput [matDatepicker]="fromPicker" readonly placeholder="Select date" (click)="fromPicker.open()" [max]="toDate(to)" [ngModel]="toDate(from)" (ngModelChange)="from = toIso($event)" aria-label="From date" />
+        <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
+        <mat-datepicker #fromPicker></mat-datepicker>
+      </mat-form-field>
     </div>
     <div class="promo-field">
       <label class="field-label">To</label>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic"><input matInput type="date" [(ngModel)]="to" aria-label="To date" /></mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-icon matPrefix>event_available</mat-icon>
+        <input matInput [matDatepicker]="toPicker" readonly placeholder="Select date" (click)="toPicker.open()" [min]="toDate(from)" [ngModel]="toDate(to)" (ngModelChange)="to = toIso($event)" aria-label="To date" />
+        <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>
+        <mat-datepicker #toPicker></mat-datepicker>
+      </mat-form-field>
     </div>
     <div class="promo-field">
       <label class="field-label">Campaign</label>
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-icon matPrefix>campaign</mat-icon>
         <mat-select [(ngModel)]="campaignId" aria-label="Campaign">
           <mat-option value="">All campaigns</mat-option>
           <mat-option *ngFor="let c of campaigns" [value]="c.id">{{ c.title }}</mat-option>
@@ -20,59 +31,129 @@
     <div class="promo-field">
       <label class="field-label">Partner</label>
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-icon matPrefix>handshake</mat-icon>
         <mat-select [(ngModel)]="partnerId" aria-label="Partner">
           <mat-option value="">All partners</mat-option>
           <mat-option *ngFor="let p of partners" [value]="p.id">{{ p.name }}</mat-option>
         </mat-select>
       </mat-form-field>
     </div>
-    <button type="button" class="btn btn-primary" (click)="run()" [disabled]="!!rangeError || isLoading">Show report</button>
-    <button type="button" class="btn btn-outline-primary" (click)="download()" [disabled]="!!rangeError || isExporting">Download CSV</button>
+    <div class="promo-btns">
+      <button type="button" class="btn btn-primary" (click)="run()" [disabled]="!!rangeError || isLoading">Show report</button>
+      <button type="button" class="btn btn-outline-primary" (click)="download()" [disabled]="!!rangeError || isExporting">Download CSV</button>
+      <button type="button" class="btn btn-outline-primary d-inline-flex align-items-center gap-2" (click)="openSend()"><i class="bi bi-envelope-paper"></i> Send report</button>
+    </div>
   </div>
   <p class="text-danger" *ngIf="rangeError">{{ rangeError }}</p>
+
+  <div class="rep-panel" *ngIf="sends.length">
+    <div class="rep-head"><h3><mat-icon>forward_to_inbox</mat-icon> Scheduled e-mail reports</h3></div>
+    <app-en-common-table [columns]="sendColumns" [data]="slice(sends, 'send')" [totalItems]="sends.length" [pageSize]="pg.send.size" [pageSizeOptions]="[10, 25, 50]" [currentPage]="pg.send.page" (pageChanged)="pg.send.page = $event" (pageSizeChanged)="pg.send.size = $event; pg.send.page = 1"
+      [showDeleteAction]="false" ariaLabel="Scheduled e-mail reports" noDataTitle="No scheduled reports"></app-en-common-table>
+  </div>
 
   <div class="text-center p-4" *ngIf="isLoading"><mat-spinner diameter="28" class="mx-auto"></mat-spinner></div>
 
   <ng-container *ngIf="report as r">
-    <div class="kpi-grid">
-      <div class="kpi"><span>Views</span><strong>{{ r.totals.impressions | number }}</strong></div>
-      <div class="kpi"><span>Clicks</span><strong>{{ r.totals.clicks | number }}</strong></div>
-      <div class="kpi"><span>Click rate</span><strong>{{ r.totals.ctr | number:'1.1-2' }}%</strong></div>
-      <div class="kpi"><span>People reached</span><strong>{{ r.totals.uniqueUsers | number }}</strong></div>
-      <div class="kpi"><span>Closed by people</span><strong>{{ r.totals.dismissals | number }}</strong></div>
-      <div class="kpi"><span>Videos started</span><strong>{{ r.totals.videoStarts | number }}</strong></div>
-      <div class="kpi"><span>Videos finished</span><strong>{{ r.totals.videoCompletions | number }}</strong></div>
-    </div>
-
-    <h3 class="f-15-m">By day</h3>
-    <div class="day-bars" role="img" aria-label="Views and clicks for each day">
-      <div class="col" *ngFor="let d of r.byDay" [title]="d.day + ': ' + d.impressions + ' views, ' + d.clicks + ' clicks'">
-        <div class="imp" [style.height.%]="d.impressions * 100 / maxDay"></div>
-        <div class="clk" [style.height.%]="d.clicks * 100 / maxDay"></div>
+    <div class="kpi-cards">
+      <div class="kpi-card" *ngFor="let k of kpis(r)">
+        <span class="kpi-icon" [ngClass]="'tone-' + k.tone"><mat-icon>{{ k.icon }}</mat-icon></span>
+        <span class="kpi-text"><span class="kpi-label">{{ k.label }}</span><strong class="kpi-value">{{ k.value }}</strong></span>
       </div>
     </div>
-    <div class="legend mb-4"><span><i style="background:#0f766e"></i>Views</span><span><i style="background:#f59e0b"></i>Clicks</span>
-      <span *ngIf="r.byDay.length">{{ r.byDay[0].day }} to {{ r.byDay[r.byDay.length - 1].day }}</span></div>
-    <p class="text-muted" *ngIf="!r.byDay.length">No activity in this period.</p>
 
-    <h3 class="f-15-m">By banner space</h3>
-    <table class="table table-sm mb-4">
-      <thead><tr><th>Space</th><th class="text-end">Views</th><th class="text-end">Clicks</th><th class="text-end">Click rate</th></tr></thead>
-      <tbody>
-        <tr *ngFor="let s of r.bySlot"><td>{{ s.slot }}</td><td class="text-end">{{ s.impressions | number }}</td><td class="text-end">{{ s.clicks | number }}</td><td class="text-end">{{ s.ctr | number:'1.1-2' }}%</td></tr>
-        <tr *ngIf="!r.bySlot.length"><td colspan="4" class="text-muted">No data.</td></tr>
-      </tbody>
-    </table>
+    <div class="rep-panel">
+      <div class="rep-head">
+        <h3><mat-icon>bar_chart</mat-icon> By day</h3>
+        <div class="legend"><span><i style="background:#0f766e"></i>Views</span><span><i style="background:#f59e0b"></i>Clicks</span>
+          <span *ngIf="r.byDay.length">{{ r.byDay[0].day }} to {{ r.byDay[r.byDay.length - 1].day }}</span></div>
+      </div>
+      <div class="day-bars" *ngIf="r.byDay.length; else noDays" role="img" aria-label="Views and clicks for each day">
+        <div class="col" *ngFor="let d of r.byDay" [title]="d.day + ': ' + d.impressions + ' views, ' + d.clicks + ' clicks'">
+          <div class="imp" [style.height.%]="d.impressions * 100 / maxDay"></div>
+          <div class="clk" [style.height.%]="d.clicks * 100 / maxDay"></div>
+        </div>
+      </div>
+      <ng-template #noDays><div class="rep-empty"><mat-icon>insights</mat-icon>No activity in this period.</div></ng-template>
+    </div>
 
-    <h3 class="f-15-m">By campaign</h3>
-    <div class="table-responsive">
-      <table class="table table-sm">
-        <thead><tr><th>Campaign</th><th>Sponsor</th><th class="text-end">Views</th><th class="text-end">Clicks</th><th class="text-end">Click rate</th><th class="text-end">People</th></tr></thead>
-        <tbody>
-          <tr *ngFor="let c of r.byCampaign"><td>{{ c.title }}</td><td>{{ c.sponsorName }}</td><td class="text-end">{{ c.impressions | number }}</td><td class="text-end">{{ c.clicks | number }}</td><td class="text-end">{{ c.ctr | number:'1.1-2' }}%</td><td class="text-end">{{ c.uniqueUsers | number }}</td></tr>
-          <tr *ngIf="!r.byCampaign.length"><td colspan="6" class="text-muted">No data.</td></tr>
-        </tbody>
-      </table>
+    <div class="rep-panel">
+      <div class="rep-head"><h3><mat-icon>view_carousel</mat-icon> By banner space</h3></div>
+      <app-en-common-table [columns]="slotColumns" [data]="slice(r.bySlot, 'slot')" [totalItems]="r.bySlot.length" [pageSize]="pg.slot.size" [pageSizeOptions]="[10, 25, 50]" [currentPage]="pg.slot.page" (pageChanged)="pg.slot.page = $event" (pageSizeChanged)="pg.slot.size = $event; pg.slot.page = 1"
+        [showDeleteAction]="false" ariaLabel="Results by banner space" noDataTitle="No data" noDataSubtitle="Nothing was shown in this period."></app-en-common-table>
+    </div>
+
+    <div class="rep-panel">
+      <div class="rep-head"><h3><mat-icon>campaign</mat-icon> By campaign</h3></div>
+      <app-en-common-table [columns]="campaignColumns" [data]="slice(r.byCampaign, 'camp')" [totalItems]="r.byCampaign.length" [pageSize]="pg.camp.size" [pageSizeOptions]="[10, 25, 50]" [currentPage]="pg.camp.page" (pageChanged)="pg.camp.page = $event" (pageSizeChanged)="pg.camp.size = $event; pg.camp.page = 1"
+        [showDeleteAction]="false" ariaLabel="Results by campaign" noDataTitle="No data" noDataSubtitle="Nothing was shown in this period."></app-en-common-table>
     </div>
   </ng-container>
 </section>
+
+<ng-template #sendDialog>
+  <div class="side-panel">
+    <div class="side-panel-header d-flex align-items-center justify-content-between">
+      <div><p class="f-18-m mb-0">Send campaign report</p><small class="text-muted">A CSV covering the campaign's start to end date is e-mailed once, at the time you choose.</small></div>
+      <button type="button" class="dialog-close-btn" (click)="closeSend()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="side-panel-body">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="field-label">Partner</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>handshake</mat-icon>
+            <mat-select [ngModel]="sendPartnerId" (ngModelChange)="pickSendPartner($event)" placeholder="Choose a partner" aria-label="Partner">
+              <mat-option value="">Any partner</mat-option>
+              <mat-option *ngFor="let p of partners" [value]="p.id">{{ p.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-12">
+          <label class="field-label">Campaign</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>campaign</mat-icon>
+            <mat-select [ngModel]="sendCampaignId" (ngModelChange)="pickSendCampaign($event)" placeholder="All campaigns of the partner" aria-label="Campaign to send">
+              <mat-option value="">All campaigns of the partner</mat-option>
+              <mat-option *ngFor="let c of sendCampaigns" [value]="c.id">{{ c.title }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-12">
+          <label class="field-label required">Send to (comma separated)</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>mail</mat-icon>
+            <input matInput [(ngModel)]="sendEmails" placeholder="name@company.com" aria-label="E-mail addresses" />
+          </mat-form-field>
+        </div>
+        <div class="col-6">
+          <label class="field-label required">Send date</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>event</mat-icon>
+            <input matInput [matDatepicker]="sendPicker" readonly placeholder="Select date" (click)="sendPicker.open()" [min]="today" [(ngModel)]="sendDate" aria-label="Send date" />
+            <mat-datepicker-toggle matIconSuffix [for]="sendPicker"></mat-datepicker-toggle>
+            <mat-datepicker #sendPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+        <div class="col-6">
+          <label class="field-label required">Send time (India time)</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-icon matPrefix>schedule</mat-icon>
+            <input #sendClockInput matInput [ngxTimepicker]="sendClock" [format]="24" readonly placeholder="Select time" [(ngModel)]="sendTime" aria-label="Send time" />
+            <mat-icon matSuffix class="clock-open" (click)="sendClock.open()">expand_more</mat-icon>
+            <ngx-material-timepicker #sendClock [format]="24" [theme]="timeTheme" (opened)="placeBeside(sendClockInput)"></ngx-material-timepicker>
+          </mat-form-field>
+        </div>
+      </div>
+      <p class="text-danger mt-3 mb-0" *ngIf="sendError">{{ sendError }}</p>
+    </div>
+    <div class="side-panel-footer d-flex justify-content-end gap-3">
+      <button type="button" class="btn-cancel" (click)="closeSend()" [disabled]="isScheduling"><i class="bi bi-x-lg"></i> Cancel</button>
+      <button type="button" class="btn-save" (click)="scheduleSend()" [disabled]="isScheduling"><i class="bi bi-send"></i> Schedule</button>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #cancelTpl let-row>
+  <button type="button" class="btn btn-sm btn-outline-danger" *ngIf="row.status === 'PENDING'" (click)="cancelSend(row.id)">Cancel</button>
+</ng-template>

@@ -11,6 +11,33 @@
 
   <!-- Right: icons + user -->
   <div class="header-actions">
+    <!-- Branch switcher: owners with branches pick every branch, the main hostel, or one branch -->
+    <ng-container *ngIf="preferenceConfig.showDropdown && branchesList.length">
+      <button type="button" class="branch-switch" [class.branch-switch-active]="viewingBranch"
+        [matMenuTriggerFor]="branchMenu" aria-label="Switch branch">
+        <i class="bi bi-buildings"></i>
+        <span class="branch-switch-label">{{ viewLabel }}</span>
+        <i class="bi bi-chevron-down"></i>
+      </button>
+      <mat-menu #branchMenu="matMenu" xPosition="before" class="branch-menu">
+        <button mat-menu-item type="button" (click)="onPreferenceChange(PreferenceType.ALL)">
+          <i class="bi bi-check2 branch-tick" [class.invisible]="preferenceConfig.preferenceValue !== PreferenceType.ALL"></i>
+          <span>All branches</span>
+        </button>
+        <button mat-menu-item type="button" (click)="onPreferenceChange(PreferenceType.YOURS)">
+          <i class="bi bi-check2 branch-tick" [class.invisible]="preferenceConfig.preferenceValue !== PreferenceType.YOURS"></i>
+          <span>Main hostel</span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item type="button" *ngFor="let b of branchesList" (click)="onPreferenceChange(branchPref(b.childId))"
+          [disabled]="!b.childId">
+          <i class="bi bi-check2 branch-tick" [class.invisible]="preferenceConfig.preferenceValue !== branchPref(b.childId)"></i>
+          <span>{{ b.hostelName }}<small *ngIf="b.city" class="text-muted"> · {{ b.city }}</small></span>
+        </button>
+        <div class="branch-note">Branch view is for looking only. Changes you save are made to your main hostel.</div>
+      </mat-menu>
+    </ng-container>
+
     <!-- Favorites: pages starred from the sidenav -->
     <button type="button" class="favorites-btn" [matMenuTriggerFor]="favoritesMenu" #favTrigger="matMenuTrigger"
       (menuOpened)="onFavoritesOpened()" aria-label="Favorites" [class.has-favorites]="favorites.length > 0">

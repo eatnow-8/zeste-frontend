@@ -21,7 +21,7 @@ import { UamService } from '../../uam/services/uam.service';
 import { LoginService } from '../../auth/login.service';
 import { NotificationService } from '../services/notification.service';
 import { Notification as AppNotification } from '../models/notification.model';
-import { PreferenceService, PreferenceType, PreferenceConfig } from '../../common-library/services/preference.service';
+import { PreferenceService, PreferenceType, PreferenceConfig, Preference, BRANCH_PREFIX, branchIdOf } from '../../common-library/services/preference.service';
 import { BranchService } from '../../common-library/services/branch.service';
 import { FileService } from '../services/file.service';
 import { ConfirmService } from '../services/confirm.service';
@@ -218,11 +218,13 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.preferenceConfig = this.preferenceService.getPreferenceConfig();
   }
 
-  onPreferenceChange(value: any): void {
-    const pref = value as PreferenceType;
+  /** Switch what the owner is looking at: every branch, the main hostel, or one branch. */
+  onPreferenceChange(pref: Preference): void {
+    if (pref === this.preferenceConfig.preferenceValue) return;
     this.preferenceService.savePreference(pref);
-    this.preferenceConfig.preferenceValue = pref;
-    
+    this.preferenceConfig = { ...this.preferenceConfig, preferenceValue: pref };
+    this.cdr.markForCheck();
+
     // Refresh the current route to reload data with new preference
     const currentUrl = this.router.url;
     this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
@@ -232,6 +234,23 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
   selectedHostelName = '';
   branchesList: any[] = [];
+
+  readonly PreferenceType = PreferenceType;
+  readonly branchPref = (id: string): Preference => `${BRANCH_PREFIX}${id}`;
+
+  /** The owner is looking at one branch only. */
+  get viewingBranch(): boolean {
+    return !!branchIdOf(this.preferenceConfig.preferenceValue);
+  }
+
+  /** Text on the switcher button. */
+  get viewLabel(): string {
+    const pref = this.preferenceConfig.preferenceValue;
+    if (pref === PreferenceType.ALL) return 'All branches';
+    if (pref === PreferenceType.YOURS) return 'Main hostel';
+    const b = this.branchesList.find(x => x.childId === branchIdOf(pref));
+    return b ? (b.hostelName || 'Branch') : 'Branch';
+  }
 
   private loadBranchDetails(): void {
     const session = this.loginService.getUserSession();

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnIn
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, debounceTime, switchMap } from 'rxjs';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -10,13 +11,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
-import { SIDE_PANEL_CONFIG } from '../../shared/utils/form-panel';
+import { SIDE_PANEL_CONFIG, TIMEPICKER_THEME, placeTimepickerBeside, toDate, toIsoDate } from '../../shared/utils/form-panel';
 import { PromotionsAdminService } from './promotions-admin.service';
 import {
   PROMO_SLOTS, PROMO_STATUS_LABEL, PromoCampaign, PromoCreative, PromoCtaType, PromoPartner, PromoSlot, PromoStatusAction
@@ -48,7 +50,7 @@ const emptyDraft = (): CreativeDraft => ({ type: 'IMAGE', mediaKey: '', posterKe
   selector: 'app-promotions',
   standalone: true,
   imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatCheckboxModule,
-    MatSlideToggleModule, MatProgressSpinnerModule, MatDialogModule, MatAutocompleteModule, EnCommonTableComponent],
+    MatSlideToggleModule, MatProgressSpinnerModule, MatDialogModule, MatDatepickerModule, NgxMaterialTimepickerModule, EnCommonTableComponent],
   templateUrl: './promotions.component.html',
   styleUrls: ['./promotions.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -71,6 +73,10 @@ export class PromotionsComponent implements OnInit {
   readonly statusLabel = PROMO_STATUS_LABEL;
   readonly languageOptions = [{ code: 'en', name: 'English' }, { code: 'hi', name: 'Hindi' }, { code: 'te', name: 'Telugu' }];
   readonly pageSizeOptions = [10, 25, 50];
+  readonly timeTheme = TIMEPICKER_THEME;
+  readonly placeBeside = placeTimepickerBeside;
+  readonly toDate = toDate;
+  readonly today = new Date();
 
   tableColumns: TableColumn[] = [];
   rows: PromoCampaign[] = [];
@@ -86,26 +92,34 @@ export class PromotionsComponent implements OnInit {
   // ── form state ──
   partners: PromoPartner[] = [];
   partnerId: string | null = null;
-  partnerQuery = '';
   private blankCreatives(): Record<PromoSlot, CreativeDraft> {
     return { TOP_STRIP: emptyDraft(), BOTTOM_CARD: emptyDraft(), APP_OPEN_POPUP: emptyDraft(), HOME_FEED: emptyDraft() };
   }
-  get filteredPartners(): PromoPartner[] {
-    const q = this.partnerQuery.trim().toLowerCase();
-    return this.partners.filter(p => !q || p.name.toLowerCase().includes(q)).slice(0, 20);
-  }
-  pickPartner(name: string): void {
-    const p = this.partners.find(x => x.name === name);
+  /** Dropdown options: the partners matching the search box, plus the picked one so its name never disappears. */
+  partnerOptions: PromoPartner[] = [];
+  partnerSearch = '';
+  private readonly partnerSearch$ = new Subject<string>();
+
+  pickPartner(id: string | null): void {
+    const p = this.partners.find(x => x.id === id);
+    this.partnerId = p?.id ?? null;
     if (!p) return;
-    this.partnerId = p.id ?? null;
-    this.partnerQuery = p.name;
     this.f.sponsorName = p.name;
     this.logo = { key: p.logoKey ?? '', url: p.logoUrl ?? '', busy: false, error: '' };
   }
-  clearPartner(): void { this.partnerId = null; this.partnerQuery = ''; }
+  onPartnerSearch(q: string): void { this.partnerSearch = q; this.partnerSearch$.next(q); }
+  onPartnerPanel(open: boolean, input: HTMLInputElement): void {
+    if (open) setTimeout(() => input.focus());
+    else if (this.partnerSearch) this.onPartnerSearch('');
+  }
+  private withPicked(list: PromoPartner[]): PromoPartner[] {
+    const picked = this.partners.find(p => p.id === this.partnerId);
+    return picked && !list.some(p => p.id === picked.id) ? [picked, ...list] : list;
+  }
   private loadPartners(): void {
+    this.partnerSearch = '';
     this.service.partners({ active: true, page: 0, size: 200 }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: res => { this.partners = res.data?.records ?? []; this.cdr.markForCheck(); }, error: () => undefined
+      next: res => { this.partners = res.data?.records ?? []; this.partnerOptions = this.partners; this.cdr.markForCheck(); }, error: () => undefined
     });
   }
   editingId: string | null = null;
@@ -129,6 +143,11 @@ export class PromotionsComponent implements OnInit {
       { key: 'ctr', header: 'CTR', valueGetter: r => `${(r.ctr ?? 0).toFixed(1)}%` }, // the server sends a percentage
       { key: 'actions', header: 'Actions', type: 'template', cellTemplate: this.actionsTpl, cssClass: 'text-center', headerClass: 'text-center', showInMobile: false }
     ];
+    this.partnerSearch$.pipe(
+      debounceTime(250),
+      switchMap(q => this.service.partners({ q: q.trim() || undefined, active: true, page: 0, size: 50 })),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({ next: res => { this.partnerOptions = this.withPicked(res.data?.records ?? []); this.cdr.markForCheck(); } });
     this.load();
   }
 
@@ -182,7 +201,7 @@ export class PromotionsComponent implements OnInit {
     this.f = this.blankForm();
     this.creatives = this.blankCreatives();
     this.logo = { key: '', url: '', busy: false, error: '' };
-    this.partnerId = null; this.partnerQuery = '';
+    this.partnerId = null;
     this.hostelsInclude = this.hostelsExclude = '';
     this.openPanel();
   }
@@ -223,7 +242,6 @@ export class PromotionsComponent implements OnInit {
     this.logo = { key: c.sponsorLogoKey ?? '', url: c.sponsorLogoUrl ?? '', busy: false, error: '' };
     this.creatives = this.blankCreatives();
     this.partnerId = c.partnerId ?? null;
-    this.partnerQuery = this.partners.find(p => p.id === this.partnerId)?.name ?? '';
     for (const cr of c.creatives ?? []) {
       this.creatives[cr.slot] = { ...emptyDraft(), id: cr.id, type: cr.type, mediaKey: cr.mediaKey, posterKey: cr.posterKey ?? '', altText: cr.altText, width: cr.width, height: cr.height, durationSec: cr.durationSec, mediaUrl: cr.mediaUrl ?? '', posterUrl: cr.posterUrl ?? '' };
     }
@@ -231,10 +249,17 @@ export class PromotionsComponent implements OnInit {
 
   private openPanel(): void {
     this.loadPartners();
-    this.ref = this.dialog.open(this.formDialog, { ...SIDE_PANEL_CONFIG, width: '720px' });
+    this.ref = this.dialog.open(this.formDialog, { ...SIDE_PANEL_CONFIG, width: '760px' });
     this.cdr.markForCheck();
   }
   closeForm(): void { this.ref?.close(); this.cdr.markForCheck(); }
+
+  timePart(v: string): string { return v ? v.slice(11, 16) : ''; }
+
+  /** The date picker and the clock each set one half of 'YYYY-MM-DDTHH:mm'. */
+  setDt(key: 'startAt' | 'endAt', d: Date | null, time: string): void {
+    this.f[key] = d ? `${toIsoDate(d)}T${time || (key === 'startAt' ? '00:00' : '23:59')}` : '';
+  }
 
   toggle(list: string[], v: string): void {
     const i = list.indexOf(v);

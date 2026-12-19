@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
-import { PreferenceService, PreferenceType } from '../services/preference.service';
+import { Preference, PreferenceService, PreferenceType } from '../services/preference.service';
 
 /**
  * Preference Dropdown Component
@@ -26,14 +26,14 @@ import { PreferenceService, PreferenceType } from '../services/preference.servic
 })
 export class PreferenceDropdownComponent implements OnInit {
 
-    @Output() preferenceChange = new EventEmitter<PreferenceType>();
+    @Output() preferenceChange = new EventEmitter<Preference>();
 
     preferenceOptions = [
         { value: PreferenceType.ALL, label: 'All Branches' },
         { value: PreferenceType.YOURS, label: 'Your Branch' }
     ];
 
-    selectedPreference: PreferenceType = PreferenceType.YOURS;
+    selectedPreference: Preference = PreferenceType.YOURS;
     showDropdown: boolean = false;
 
     constructor(private preferenceService: PreferenceService) { }
