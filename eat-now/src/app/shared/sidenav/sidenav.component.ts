@@ -281,6 +281,12 @@ export class SidenavComponent implements OnInit, OnDestroy {
       });
   }
 
+  /** Fired after the "has branches" switch is saved, so the menu and the branch switcher update without a re-login. */
+  @HostListener('window:branchConfigChanged')
+  onBranchConfigChanged(): void {
+    this.fetchBranchPermissionAndCalculateMenu();
+  }
+
   private fetchBranchPermissionAndCalculateMenu(): void {
     this.calculateVisibleMenu();
 

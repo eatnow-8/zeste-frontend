@@ -141,6 +141,7 @@ export interface ClientOnboardingUpdateRequest {
         city?: string;
         state?: string;
         pincode?: string;
+        doYouHaveBranch?: boolean;
     };
 }
 

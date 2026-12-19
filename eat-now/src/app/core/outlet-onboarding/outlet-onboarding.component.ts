@@ -100,6 +100,8 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
   // Edit Mode Properties
   isEditMode = false;
+  /** The loaded record is a branch (it cannot have branches of its own). */
+  branchRecord = false;
   isViewOnly = false;
   isHostelDetailsMode = false;
   onboardingId: string | null = null;
@@ -469,7 +471,13 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       this.licenseForm.get('hasFoodLicense')?.enable({ emitEvent: false });
       this.licenseForm.get('fssaiNumber')?.enable({ emitEvent: false });
       this.licenseForm.get('fssaiDocument')?.enable({ emitEvent: false });
+      this.enableBranchToggle();
     }
+  }
+
+  /** The owner can turn branches on from their own hostel details (a branch record keeps it locked). */
+  private enableBranchToggle(): void {
+    if (!this.branchRecord) this.hostelForm.get('hasBranches')?.enable({ emitEvent: false });
   }
 
   private disableAllForms(): void {
@@ -490,6 +498,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       this.licenseForm.get('hasFoodLicense')?.enable({ emitEvent: false });
       this.licenseForm.get('fssaiNumber')?.enable({ emitEvent: false });
       this.licenseForm.get('fssaiDocument')?.enable({ emitEvent: false });
+      this.enableBranchToggle();
     }
   }
 
@@ -538,6 +547,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   private patchOnboardingData(data: any): void {
     // The update API needs the record id; the route param may be a clientId (fallback lookup).
     this.onboardingRecordId = data?.id || null;
+    this.branchRecord = !!data?.childClientId;
     // Owner Form
     this.ownerForm.patchValue({
       fullName: data.ownerFullName,
@@ -555,8 +565,13 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       addressLine2: data.addressLine2,
       city: data.city,
       state: data.state,
-      pincode: data.pincode
+      pincode: data.pincode,
+      // a branch record never has branches of its own
+      hasBranches: !!data.doYouHaveBranch
     });
+    if (data.childClientId) {
+      this.hostelForm.get('hasBranches')?.disable({ emitEvent: false });
+    }
 
     // License Form
     this.licenseForm.patchValue({
@@ -872,6 +887,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
               city: this.hostelForm.get('city')?.value,
               state: this.hostelForm.get('state')?.value,
               pincode: this.hostelForm.get('pincode')?.value,
+              doYouHaveBranch: !!this.hostelForm.get('hasBranches')?.value,
               ownerFullName: this.ownerForm.get('fullName')?.value,
               ownerPhone: this.ownerForm.get('phone')?.value
             }
@@ -887,6 +903,11 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
           next: (response: any) => {
             this.saving = false;
             if (response.success) {
+              // the menu, the branch switcher and the preference service read this flag from the session
+              if (this.isEditMode && !this.isCeo && !this.branchRecord) {
+                sessionStorage.setItem('zeste_do_you_have_branch', this.hostelForm.get('hasBranches')?.value ? 'true' : 'false');
+              }
+              window.dispatchEvent(new Event('branchConfigChanged'));
               const successMsg = this.isEditMode ? 'Hostel updated successfully!' : this.errorMessages.SUCCESS.SUBMIT;
               this.snackBar.open(successMsg, 'Close', {
                 duration: 3000,
