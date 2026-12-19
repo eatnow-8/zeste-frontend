@@ -37,15 +37,6 @@
           </div>
         </div>
 
-        <!-- CEO Hostel Details Policy Banner -->
-        <div class="ob-policy-banner ob-policy-banner--ceo" *ngIf="isCeo && isHostelDetailsMode">
-          <mat-icon class="ob-policy-icon">info</mat-icon>
-          <div class="ob-policy-text">
-            <strong>Update Policy Note</strong>
-            <p>As a <strong>CEO</strong>, you can update hostel photos and food license (FSSAI) details. To request changes to other fields, raise a request with One Hostel.</p>
-          </div>
-        </div>
-
         <div *ngFor="let step of steps" class="ob-step"
           [class.ob-step--active]="activeStep === step.id"
           [class.ob-step--completed]="step.status === 'completed'"
@@ -69,10 +60,6 @@
         <!-- Step 1: Owner Details -->
         <div class="step-view" *ngIf="activeStep === 1">
           <h2 class="ob-form-title">Owner Details</h2>
-          <div class="ceo-locked-notice" *ngIf="isCeo && isHostelDetailsMode">
-            <i class="bi bi-lock"></i>
-            <span>Owner details are locked. To request changes, please raise a request with <strong>One Hostel</strong>.</span>
-          </div>
           <form [formGroup]="ownerForm" class="form-grid">
             <div class="form-item full-width">
               <label class="field-label">Full Name <span class="required">*</span></label>
@@ -140,10 +127,6 @@
         <!-- Step 2: Hostel Details -->
         <div class="step-view" *ngIf="activeStep === 2">
           <h2 class="ob-form-title">Hostel Details</h2>
-          <div class="ceo-locked-notice" *ngIf="isCeo && isHostelDetailsMode">
-            <i class="bi bi-lock"></i>
-            <span>Basic hostel details are locked. You can update photos below. To request other changes, raise a request with <strong>One Hostel</strong>.</span>
-          </div>
           <form [formGroup]="hostelForm" class="form-grid">
             <div class="form-row">
               <div class="form-item flex-2">
@@ -263,10 +246,6 @@
         <div class="step-view" *ngIf="activeStep === 3">
           <h2 class="ob-form-title">License & Property</h2>
           <form [formGroup]="licenseForm" class="form-grid">
-            <div class="ceo-locked-notice" *ngIf="isCeo && isHostelDetailsMode">
-              <i class="bi bi-lock"></i>
-              <span>Property ownership is locked. You can update the food license section below. To request other changes, raise a request with <strong>One Hostel</strong>.</span>
-            </div>
             <div class="form-item">
               <label class="field-label">Property Ownership <span class="required">*</span></label>
               <mat-form-field appearance="outline" class="full-width">

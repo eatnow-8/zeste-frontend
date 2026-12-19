@@ -17,10 +17,10 @@
         <i class="bi bi-pencil-square"></i>
         <span>Edit Hostel</span>
       </button>
-      <!-- CEO: restricted edit (photos + FSSAI only) -->
-      <button *ngIf="isCeo" class="btn btn-outline-primary d-inline-flex align-items-center gap-2" (click)="onCeoEdit()">
-        <i class="bi bi-camera"></i>
-        <span>Update Photos &amp; Food License</span>
+      <!-- CEO: full edit -->
+      <button *ngIf="isCeo" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="onCeoEdit()">
+        <i class="bi bi-pencil-square"></i>
+        <span>Edit Hostel</span>
       </button>
     </div>
   </div>

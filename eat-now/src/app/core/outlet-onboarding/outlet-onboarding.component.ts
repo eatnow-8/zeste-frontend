@@ -409,7 +409,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
           this.isEditMode = true;
           this.isViewOnly = false;
         } else if (mode === 'ceo_edit') {
-          // CEO editing from hostel-details card (restricted: photos + FSSAI only)
+          // CEO editing from hostel-details card (all fields editable)
           this.isHostelDetailsMode = true;
           this.isEditMode = true;
           this.isViewOnly = false;
@@ -438,11 +438,11 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Editing an existing hostel as SUPER_ADMIN (or as CEO from hostel details): core data is locked.
+   * Editing an existing hostel as SUPER_ADMIN: core data is locked. The CEO is not restricted.
    * Only applies in edit mode; creating a hostel/branch always goes through the full flow and OTP.
    */
   get isRestrictedEdit(): boolean {
-    return this.isEditMode && (this.isSuperAdmin || (this.isCeo && this.isHostelDetailsMode));
+    return this.isEditMode && this.isSuperAdmin;
   }
 
     get backRoute(): string {
