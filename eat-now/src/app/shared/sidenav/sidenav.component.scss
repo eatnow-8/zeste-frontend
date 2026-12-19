@@ -553,6 +553,6 @@ $transition-speed: 0.3s;
   .group-chevron { color: var(--text-muted); }
 }
 
-// A little colour: menu icons use the brand colour.
+// Unselected menu icons match the label text colour.
 .menu-item:not(.active) > i.bi,
-.menu-item:not(.active) > .mat-icon { color: var(--brand-primary); opacity: .85; }
+.menu-item:not(.active) > .mat-icon { color: inherit !important; opacity: 1; }

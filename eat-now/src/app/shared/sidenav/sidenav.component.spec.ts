@@ -278,6 +278,7 @@ describe('SidenavComponent', () => {
       expect(routes).toContain('/core/outlet-getAll');
       expect(routes).toContain('/core/finance/platform-subscriptions');
       expect(routes).toContain('/features/config/system-config');
+      expect(routes).toContain('/features/promotions');
       expect(routes).toContain('/uam/users');
       expect(routes).not.toContain('/core/staff-onboarding-getAll');
       expect(routes).not.toContain('/core/rooms');

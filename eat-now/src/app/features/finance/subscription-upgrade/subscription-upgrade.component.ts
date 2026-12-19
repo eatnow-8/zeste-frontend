@@ -1,3 +1,4 @@
+import { AppConfigService } from '../../../shared/services/app-config.service';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -86,7 +87,8 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
     private subscriptionService: SubscriptionService,
     private paymentService: PaymentService,
     private apiService: ApiService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    public appConfig: AppConfigService
   ) {}
 
   ngOnInit(): void {

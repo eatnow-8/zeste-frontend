@@ -8,7 +8,7 @@
       </div>
       <div class="ob-title-block">
         <h1 class="ob-title">System Configuration</h1>
-        <p class="ob-subtitle">Step {{activeStep}} of {{steps.length}} &middot; {{steps[activeStep - 1].title}}</p>
+        <p class="ob-subtitle">Each tab saves on its own &middot; {{steps[activeStep - 1].title}}</p>
       </div>
     </div>
     <div class="ob-topbar-right">
@@ -19,24 +19,14 @@
   <!-- ── Body ── -->
   <div class="ob-body">
 
-    <!-- Sidebar -->
-    <aside class="ob-sidebar">
-      <div class="ob-steps">
-        <div *ngFor="let step of steps" class="ob-step"
-          [class.ob-step--active]="activeStep === step.id"
-          [class.ob-step--completed]="step.status === 'completed'"
-          (click)="setStep(step.id)" matRipple>
-          <div class="ob-step-circle">
-            <mat-icon *ngIf="step.status === 'completed'">check</mat-icon>
-            <span *ngIf="step.status !== 'completed'">{{step.id}}</span>
-          </div>
-          <div class="ob-step-info">
-            <span class="ob-step-name">{{step.title}}</span>
-            <span class="ob-step-desc">{{step.subtitle}}</span>
-          </div>
-        </div>
-      </div>
-    </aside>
+    <!-- Tabs -->
+    <nav class=ob-tabs role="tablist" aria-label="System configuration sections">
+      <button *ngFor="let step of steps" type="button" role="tab" class="ob-tab"
+        [class.ob-tab--active]="activeStep === step.id" [attr.aria-selected]="activeStep === step.id"
+        (click)="setStep(step.id)">
+        <i [class]="step.icon" aria-hidden="true"></i> {{step.title}}
+      </button>
+    </nav>
 
     <!-- Main Content -->
     <main class="ob-content">
@@ -52,7 +42,7 @@
                 <mat-form-field appearance="outline" class="full-width">
                   <mat-icon matPrefix>apps</mat-icon>
                   <input matInput [(ngModel)]="identitySettings.appName" name="appName"
-                    #appName="ngModel" required minlength="3" maxlength="50" placeholder="e.g. oneHostel">
+                    #appName="ngModel" required minlength="3" maxlength="50" placeholder="e.g. OneHostel">
                   <mat-error *ngIf="appName.errors?.['required']">App name is required</mat-error>
                   <mat-error *ngIf="appName.errors?.['minlength']">Min 3 characters required</mat-error>
                 </mat-form-field>
@@ -70,7 +60,7 @@
                 <label class="field-label">Company Name</label>
                 <mat-form-field appearance="outline" class="full-width">
                   <mat-icon matPrefix>apartment</mat-icon>
-                  <input matInput [(ngModel)]="identitySettings.companyName">
+                  <input matInput [(ngModel)]="identitySettings.companyName" placeholder="Registered company name">
                 </mat-form-field>
               </div>
               <div class="form-item flex-1">
@@ -78,7 +68,7 @@
                 <mat-form-field appearance="outline" class="full-width">
                   <mat-icon matPrefix>mail</mat-icon>
                   <input matInput [(ngModel)]="identitySettings.supportEmail" name="supportEmail"
-                    #supportEmail="ngModel" pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$" type="email">
+                    #supportEmail="ngModel" placeholder="support@yourdomain.com" pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$" type="email">
                   <mat-error *ngIf="supportEmail.errors?.['pattern']">Invalid email format</mat-error>
                 </mat-form-field>
               </div>
@@ -88,7 +78,7 @@
               <mat-form-field appearance="outline" class="full-width">
                 <mat-icon matPrefix>notes</mat-icon>
                 <textarea matInput rows="3" [(ngModel)]="identitySettings.aboutUs" name="aboutUs"
-                  #aboutUs="ngModel" maxlength="500" placeholder="Company mission..."></textarea>
+                  #aboutUs="ngModel" maxlength="500" placeholder="A short description of the platform"></textarea>
                 <mat-error *ngIf="aboutUs.errors?.['maxlength']">Max 500 characters allowed</mat-error>
               </mat-form-field>
             </div>
@@ -104,7 +94,7 @@
                 <label class="field-label">Legal Business Name <span class="required">*</span></label>
                 <mat-form-field appearance="outline" class="full-width">
                   <mat-icon matPrefix>apartment</mat-icon>
-                  <input matInput [(ngModel)]="businessProfile.legalBusinessName" placeholder="e.g. oneHostel Ventures Pvt Ltd">
+                  <input matInput [(ngModel)]="businessProfile.legalBusinessName" placeholder="Name as registered">
                 </mat-form-field>
               </div>
               <div class="form-item flex-1">
@@ -227,33 +217,293 @@
               <div class="d-flex align-items-center justify-content-between mb-3">
                 <div>
                   <h3 class="f-15-m mb-1">PWA (Progressive Web App)</h3>
-                  <p class="text-muted small mb-0">Current Service Worker: v{{distSettings.pwaVersion}}</p>
+                  <p class="text-muted small mb-0" *ngIf="distSettings.pwaVersion">Current Service Worker: {{distSettings.pwaVersion}}</p>
                 </div>
                 <mat-slide-toggle [(ngModel)]="distSettings.pwaEnabled" color="primary"></mat-slide-toggle>
               </div>
               <div *ngIf="distSettings.pwaEnabled">
                 <p class="text-muted small mb-3">PWA allows users to install the app directly from their browser on any device — no app store required.</p>
-                <button mat-stroked-button color="primary" class="full-width" (click)="generatePwaManifest()" [disabled]="isGeneratingManifest">
+                <button mat-stroked-button color="primary" class="full-width" (click)="generatePwaManifest()" [disabled]="isGeneratingManifest || !hasExistingConfig">
                   <span class="spinner-border spinner-border-sm me-2" *ngIf="isGeneratingManifest"></span>
                   <mat-icon *ngIf="!isGeneratingManifest">download</mat-icon>
                   <span>{{ isGeneratingManifest ? 'Generating Manifest...' : 'Generate PWA Asset Manifest' }}</span>
                 </button>
+                <p class="text-muted small mt-2 mb-0" *ngIf="!hasExistingConfig">Save the App Identity tab first, then save this tab with PWA on.</p>
+                <p class="text-muted small mt-2 mb-0" *ngIf="hasExistingConfig">The manifest is built from what is saved, so press Save changes first if you just turned PWA on.</p>
               </div>
             </div>
           </div>
         </div>
 
+        <!-- Step 5: Contact -->
+        <div class="step-view" *ngIf="activeStep === 5">
+          <h2 class="ob-form-title">Contact and legal links</h2>
+          <div class="form-grid">
+            <div class="form-row">
+            <div class="form-item flex-1">
+              <label class="field-label">Support phone</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>call</mat-icon>
+                <input matInput [(ngModel)]="contact.supportPhone" name="supportPhone" placeholder="+91 98765 43210" >
+              </mat-form-field>
+              <small class="text-danger" *ngIf="errors['supportPhone']">{{ errors['supportPhone'] }}</small>
+            </div>
+            <div class="form-item flex-1">
+              <label class="field-label">WhatsApp number</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>chat</mat-icon>
+                <input matInput [(ngModel)]="contact.supportWhatsapp" name="supportWhatsapp" placeholder="+91 98765 43210" >
+              </mat-form-field>
+              <small class="text-danger" *ngIf="errors['supportWhatsapp']">{{ errors['supportWhatsapp'] }}</small>
+            </div>
+            </div>
+            <div class="form-row">
+            <div class="form-item flex-1">
+              <label class="field-label">Website</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>language</mat-icon>
+                <input matInput [(ngModel)]="contact.website" name="website" placeholder="https://www.yourdomain.com" >
+              </mat-form-field>
+              <small class="text-danger" *ngIf="errors['website']">{{ errors['website'] }}</small>
+            </div>
+            </div>
+            <div class="form-row">
+            <div class="form-item flex-1">
+              <label class="field-label">Terms of use link</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>description</mat-icon>
+                <input matInput [(ngModel)]="contact.termsUrl" name="termsUrl" placeholder="https://www.yourdomain.com/terms" >
+              </mat-form-field>
+              <small class="text-danger" *ngIf="errors['termsUrl']">{{ errors['termsUrl'] }}</small>
+            </div>
+            <div class="form-item flex-1">
+              <label class="field-label">Privacy policy link</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>policy</mat-icon>
+                <input matInput [(ngModel)]="contact.privacyUrl" name="privacyUrl" placeholder="https://www.yourdomain.com/privacy" >
+              </mat-form-field>
+              <small class="text-danger" *ngIf="errors['privacyUrl']">{{ errors['privacyUrl'] }}</small>
+            </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 6: Branding -->
+        <div class="step-view" *ngIf="activeStep === 6">
+          <h2 class="ob-form-title">Branding</h2>
+          <p class="text-muted small">These colours are used by the web app and the Android app. Leave a colour empty to keep the app default.</p>
+
+          <div class="brand-preview" aria-hidden="true" [style.background]="branding.backgroundColor ? hexOr(branding.backgroundColor) : '#f8fafc'">
+            <div class="bp-bar" [style.background]="branding.themeColor ? hexOr(branding.themeColor) : '#0F766E'">
+              <span class="bp-dot"></span><span class="bp-line"></span>
+            </div>
+            <div class="bp-body">
+              <span class="bp-card"></span>
+              <span class="bp-btn" [style.background]="branding.primaryColor ? hexOr(branding.primaryColor) : '#0F766E'">Button</span>
+            </div>
+            <span class="bp-caption">Preview</span>
+          </div>
+
+          <div class="brand-colors">
+            <div class="brand-color" *ngFor="let c of colorKinds">
+              <span class="bc-label">{{ c.label }}</span>
+              <label class="bc-swatch" [class.empty]="!branding[c.key]" [style.background]="branding[c.key] ? hexOr(branding[c.key]) : ''">
+                <input type="color" [value]="hexOr(branding[c.key])" (input)="branding[c.key] = $any($event.target).value" [attr.aria-label]="c.label + ' picker'">
+                <span class="bc-hint">{{ branding[c.key] ? 'Change' : 'Pick colour' }}</span>
+              </label>
+              <div class="bc-row">
+                <input class="bc-hex" [(ngModel)]="branding[c.key]" [name]="c.key" placeholder="#0F766E" maxlength="7" [attr.aria-label]="c.label + ' hex code'">
+                <button type="button" class="bc-reset" *ngIf="branding[c.key]" (click)="branding[c.key] = ''">Reset</button>
+              </div>
+              <small class="text-muted">{{ c.hint }}</small>
+              <small class="text-danger" *ngIf="errors[c.key]">{{ errors[c.key] }}</small>
+            </div>
+          </div>
+
+          <h3 class="brand-sub">Images</h3>
+          <div class="brand-assets">
+            <div class="brand-asset" *ngFor="let a of assetKinds">
+              <div class="ba-preview">
+                <img *ngIf="assets[a.kind].url" [src]="assets[a.kind].url" [alt]="a.label + ' preview'">
+                <i *ngIf="!assets[a.kind].url" class="bi bi-image" aria-hidden="true"></i>
+              </div>
+              <div class="ba-text">
+                <strong>{{ a.label }}</strong>
+                <small class="text-muted">{{ a.hint }}</small>
+                <label class="ba-btn" [class.disabled]="assets[a.kind].busy">
+                  <input type="file" accept="image/png,image/jpeg,image/webp" (change)="onAsset(a.kind, $event)" [disabled]="assets[a.kind].busy" [attr.aria-label]="a.label + ' file'">
+                  <span class="spinner-border spinner-border-sm" *ngIf="assets[a.kind].busy"></span>
+                  {{ assets[a.kind].url ? 'Replace' : 'Upload' }}
+                </label>
+                <small class="text-danger" *ngIf="assets[a.kind].error">{{ assets[a.kind].error }}</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 7: Release -->
+        <div class="step-view" *ngIf="activeStep === 7">
+          <h2 class="ob-form-title">Release</h2>
+          <div class="form-grid">
+            <div class="form-row">
+            <div class="form-item flex-1">
+              <label class="field-label">Oldest web app version allowed</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>tag</mat-icon>
+                <input matInput [(ngModel)]="release.minVersionPwa" name="minVersionPwa" placeholder="1.0.0" >
+              </mat-form-field>
+              <small class="text-danger" *ngIf="errors['minVersionPwa']">{{ errors['minVersionPwa'] }}</small>
+            </div>
+            </div>
+            <div class="form-row">
+            <div class="form-item flex-1">
+              <label class="field-label">Oldest Android version allowed</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>tag</mat-icon>
+                <input matInput [(ngModel)]="release.minVersionAndroid" name="minVersionAndroid" placeholder="1.0.0" >
+              </mat-form-field>
+              <small class="text-danger" *ngIf="errors['minVersionAndroid']">{{ errors['minVersionAndroid'] }}</small>
+            </div>
+            <div class="form-item flex-1">
+              <label class="field-label">Latest Android version</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>tag</mat-icon>
+                <input matInput [(ngModel)]="release.latestVersionAndroid" name="latestVersionAndroid" placeholder="1.2.0" >
+              </mat-form-field>
+              <small class="text-danger" *ngIf="errors['latestVersionAndroid']">{{ errors['latestVersionAndroid'] }}</small>
+            </div>
+            </div>
+            <div class="form-row">
+            <div class="form-item flex-1">
+              <label class="field-label">Android update link</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>system_update</mat-icon>
+                <input matInput [(ngModel)]="release.updateUrlAndroid" name="updateUrlAndroid" placeholder="https://play.google.com/store/apps/details?id=..." >
+              </mat-form-field>
+              <small class="text-danger" *ngIf="errors['updateUrlAndroid']">{{ errors['updateUrlAndroid'] }}</small>
+            </div>
+            </div>
+            <div class="config-box">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <h3 class="f-15-m mb-1">Force update</h3>
+                  <p class="text-muted small mb-0">When on, people on a version older than the oldest allowed one must update before they can continue.</p>
+                </div>
+                <mat-slide-toggle [(ngModel)]="release.forceUpdate" color="primary" aria-label="Force update"></mat-slide-toggle>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 8: Maintenance -->
+        <div class="step-view" *ngIf="activeStep === 8">
+          <h2 class="ob-form-title">Maintenance</h2>
+          <div class="form-grid">
+            <div class="config-box">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <h3 class="f-15-m mb-1">Maintenance mode</h3>
+                  <p class="text-muted small mb-0">When on, tenants and owners see a maintenance screen; the CEO can still sign in.</p>
+                </div>
+                <mat-slide-toggle [(ngModel)]="maintenance.enabled" color="primary" aria-label="Maintenance mode"></mat-slide-toggle>
+              </div>
+            </div>
+            <div class="form-item">
+              <label class="field-label">Message shown to people</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>notes</mat-icon>
+                <textarea matInput rows="3" maxlength="200" [(ngModel)]="maintenance.message" name="maintenanceMessage" placeholder="We are upgrading the app and will be back soon."></textarea>
+                <mat-hint align="end">{{ maintenance.message.length }} / 200</mat-hint>
+              </mat-form-field>
+            </div>
+            <div class="form-row">
+              <div class="form-item flex-1">
+                <label class="field-label" for="maintenanceEndDate">Expected to end: date</label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>event</mat-icon>
+                  <input matInput id="maintenanceEndDate" [matDatepicker]="endPicker" [ngModel]="endDate" (dateChange)="onEndDate($event.value)" (ngModelChange)="!$event && onEndDate(null)" name="maintenanceEndDate" placeholder="DD/MM/YYYY" [min]="today">
+                  <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+                  <mat-datepicker #endPicker></mat-datepicker>
+                </mat-form-field>
+              </div>
+              <div class="form-item flex-1">
+                <label class="field-label" for="maintenanceEndTime">Time (India time)</label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>schedule</mat-icon>
+                  <input matInput id="maintenanceEndTime" [ngxTimepicker]="endTimePicker" [format]="24" readonly placeholder="Select time" [ngModel]="endTime" (ngModelChange)="onEndTime($event)" name="maintenanceEndTime" [disabled]="!endDate">
+                  <mat-icon matSuffix class="clock-open" (click)="endDate && endTimePicker.open()">expand_more</mat-icon>
+                  <ngx-material-timepicker #endTimePicker [format]="24" [theme]="timeTheme"></ngx-material-timepicker>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 9: Feature switches -->
+        <div class="step-view" *ngIf="activeStep === 9">
+          <h2 class="ob-form-title">Feature switches</h2>
+          <div class="form-grid">
+            <div class="config-box">
+              <p class="text-muted small">Small on/off switches the apps can read. Use lowercase letters, numbers and underscores.</p>
+              <div class="add-lang-row mb-1">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>toggle_on</mat-icon>
+                  <input matInput [(ngModel)]="newFlagKey" name="newFlagKey" maxlength="40" placeholder="e.g. show_offers" (keyup.enter)="addFlag()">
+                </mat-form-field>
+                <button mat-flat-button color="primary" type="button" (click)="addFlag()" [disabled]="!newFlagKey.trim() || !!flagKeyError">Add</button>
+              </div>
+              <small class="text-danger d-block mb-2" *ngIf="flagKeyError">{{ flagKeyError }}</small>
+              <p class="text-muted small mb-0" *ngIf="!flags.length">No switches yet.</p>
+              <div class="d-flex align-items-center justify-content-between py-2" *ngFor="let fl of flags">
+                <code>{{ fl.key }}</code>
+                <span class="d-flex align-items-center gap-2">
+                  <mat-slide-toggle [(ngModel)]="fl.value" color="primary" [attr.aria-label]="fl.key"></mat-slide-toggle>
+                  <button type="button" class="lang-chip-remove" (click)="removeFlag(fl.key)" [attr.aria-label]="'Remove ' + fl.key"><mat-icon>close</mat-icon></button>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 10: History -->
+        <div class="step-view" *ngIf="activeStep === 10">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h2 class="ob-form-title mb-0">Change history</h2>
+            <button mat-stroked-button type="button" (click)="loadHistory()" [disabled]="historyLoading">
+              <mat-icon>refresh</mat-icon> Refresh
+            </button>
+          </div>
+          <p class="text-muted small" *ngIf="!historyLoading && !history.length">No changes have been recorded yet.</p>
+          <div class="table-responsive" *ngIf="history.length">
+            <table class="table table-sm align-top">
+              <thead><tr><th>Revision</th><th>Changed by</th><th>When</th><th>What changed</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let h of history">
+                  <td>{{ h.revision }}</td>
+                  <td>{{ h.changedBy || '-' }}</td>
+                  <td>{{ h.changedAt | date:'d MMM y, h:mm a' }}</td>
+                  <td>
+                    <div *ngFor="let c of h.changes"><strong>{{ fieldLabel(c.field) }}</strong>: {{ showValue(c.from) }} &rarr; {{ showValue(c.to) }}</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="d-flex align-items-center gap-2" *ngIf="historyTotal > historySize">
+            <button mat-stroked-button type="button" (click)="loadHistory(historyPage - 1)" [disabled]="historyPage === 0 || historyLoading">Newer</button>
+            <span class="small text-muted">Page {{ historyPage + 1 }}</span>
+            <button mat-stroked-button type="button" (click)="loadHistory(historyPage + 1)" [disabled]="historyLastPage || historyLoading">Older</button>
+          </div>
+        </div>
+
       </div>
 
-      <!-- ── Footer ── -->
-      <div class="ob-footer">
-        <button class="btn-back" (click)="prevStep()" [disabled]="activeStep === 1">
-          <mat-icon>chevron_left</mat-icon> Back
-        </button>
-        <span class="ob-autosave"></span>
-        <button class="btn-continue" (click)="nextStep()">
-          <span>{{activeStep === steps.length ? 'Finalize Config' : 'Continue'}}</span>
-          <mat-icon>chevron_right</mat-icon>
+      <!-- ── Footer: one Save per tab (History has nothing to save) ── -->
+      <div class="ob-footer" *ngIf="activeStep < steps.length">
+        <span class="ob-autosave">Saves only the {{steps[activeStep - 1].title}} tab.</span>
+        <button class="btn-continue" type="button" (click)="saveSettings()" [disabled]="isSaving">
+          <span class="spinner-border spinner-border-sm me-2" *ngIf="isSaving"></span>
+          <span>{{ isSaving ? 'Saving...' : 'Save changes' }}</span>
         </button>
       </div>
     </main>

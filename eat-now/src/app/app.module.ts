@@ -27,6 +27,8 @@ import { AppSnackBar } from './shared/toast/app-snack-bar.service';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { provideTranslateHttpLoader, TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { SearchFilterDialogComponent } from './shared/search-filter-dialog/search-filter-dialog.component';
+import { AppConfigService } from './shared/services/app-config.service';
+import { PromoHostComponent } from './shared/promo-host/promo-host.component';
 import { PlanStatusBannerComponent } from './features/finance/plan-status-banner/plan-status-banner.component';
 
 // ─── NgRx Store ───────────────────────────────────────────────────────────────
@@ -53,6 +55,7 @@ import { NotificationEffects } from './store/notification/notification.effects';
     HttpClientModule,
     SearchFilterDialogComponent,
     PlanStatusBannerComponent,
+    PromoHostComponent,
     FormsModule,
     ReactiveFormsModule,
     TranslateModule.forRoot({
@@ -121,6 +124,13 @@ import { NotificationEffects } from './store/notification/notification.effects';
     {
       provide: Sentry.TraceService,
       deps: [Router],
+    },
+    // Platform config from the CEO: resolves within 2 s whatever happens (cached copy, then defaults).
+    {
+      provide: APP_INITIALIZER,
+      useFactory: (cfg: AppConfigService) => () => cfg.init(),
+      deps: [AppConfigService],
+      multi: true,
     },
     {
       provide: APP_INITIALIZER,

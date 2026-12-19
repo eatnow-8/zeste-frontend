@@ -1,0 +1,84 @@
+<section class="case-card">
+  <div class="promo-filters">
+    <div class="promo-field">
+      <label class="field-label">Status</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-select [(ngModel)]="active" (selectionChange)="applyFilter()" aria-label="Status">
+          <mat-option value="">All</mat-option>
+          <mat-option value="true">Active</mat-option>
+          <mat-option value="false">Archived</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="promo-field">
+      <label class="field-label">Search</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [(ngModel)]="search" (keyup.enter)="applyFilter()" (blur)="applyFilter()" placeholder="Partner name" aria-label="Search" />
+      </mat-form-field>
+    </div>
+    <button type="button" class="btn btn-primary ms-auto d-inline-flex align-items-center gap-2" (click)="openNew()"><i class="bi bi-plus-lg"></i> New partner</button>
+  </div>
+  <app-en-common-table [columns]="columns" [data]="rows" [totalItems]="totalItems" [pageSize]="pageSize" [pageSizeOptions]="[10, 25, 50]"
+    [currentPage]="currentPage" [loading]="isLoading" [showDeleteAction]="false" [searchText]="search" ariaLabel="Partners"
+    noDataTitle="No partners yet" noDataSubtitle="Add the brands you run banners for."
+    (pageChanged)="goToPage($event)" (pageSizeChanged)="onPageSize($event)"></app-en-common-table>
+</section>
+
+<ng-template #actionsTpl let-row>
+  <span class="promo-actions">
+    <button type="button" class="btn btn-sm btn-outline-primary" (click)="edit(row)">Edit</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" *ngIf="row.active" (click)="setActive(row, false)">Archive</button>
+    <button type="button" class="btn btn-sm btn-outline-success" *ngIf="!row.active" (click)="setActive(row, true)">Restore</button>
+  </span>
+</ng-template>
+
+<ng-template #formDialog>
+  <div class="side-panel">
+    <div class="side-panel-header d-flex align-items-center justify-content-between">
+      <div><p class="f-18-m mb-0">{{ p.id ? 'Edit partner' : 'New partner' }}</p><small class="text-muted">A partner's name and logo are copied onto each campaign you pick them for.</small></div>
+      <button type="button" class="dialog-close-btn" (click)="closeForm()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="side-panel-body">
+      <label class="field-label required">Partner name</label>
+      <mat-form-field appearance="outline" class="w-100 mb-3" subscriptSizing="dynamic">
+        <input matInput maxlength="80" [(ngModel)]="p.name" aria-label="Partner name" />
+      </mat-form-field>
+      <label class="field-label">Logo</label>
+      <div class="d-flex align-items-center mb-3">
+        <img *ngIf="logoUrl" class="logo-thumb" [src]="logoUrl" alt="Partner logo" />
+        <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onLogo($event)" [disabled]="logoBusy" aria-label="Partner logo" />
+        <mat-spinner *ngIf="logoBusy" diameter="20" class="ms-2"></mat-spinner>
+      </div>
+      <small class="text-danger d-block mb-3" *ngIf="logoError">{{ logoError }}</small>
+      <div class="row g-3">
+        <div class="col-6">
+          <label class="field-label">Contact person</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><input matInput [(ngModel)]="p.contactName" aria-label="Contact person" /></mat-form-field>
+        </div>
+        <div class="col-6">
+          <label class="field-label">Contact phone</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><input matInput [(ngModel)]="p.contactPhone" aria-label="Contact phone" /></mat-form-field>
+        </div>
+        <div class="col-12">
+          <label class="field-label">Contact email</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><input matInput type="email" [(ngModel)]="p.contactEmail" aria-label="Contact email" /></mat-form-field>
+        </div>
+        <div class="col-12">
+          <label class="field-label">Website</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><input matInput [(ngModel)]="p.website" placeholder="https://brand.com" aria-label="Website" /></mat-form-field>
+        </div>
+        <div class="col-12">
+          <label class="field-label">Notes</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><textarea matInput rows="3" maxlength="500" [(ngModel)]="p.notes" aria-label="Notes"></textarea></mat-form-field>
+        </div>
+      </div>
+      <mat-slide-toggle class="mt-3" [(ngModel)]="p.active" color="primary">Active (can be picked for new campaigns)</mat-slide-toggle>
+      <p class="text-danger mt-3" *ngIf="formError">{{ formError }}</p>
+    </div>
+    <div class="side-panel-footer d-flex justify-content-end gap-3">
+      <button type="button" class="btn-cancel" (click)="closeForm()" [disabled]="isSaving"><i class="bi bi-x-lg"></i> Cancel</button>
+      <button type="button" class="btn-save" (click)="save()" [disabled]="!!formError || isSaving"><i class="bi bi-check-lg"></i> Save</button>
+    </div>
+  </div>
+</ng-template>

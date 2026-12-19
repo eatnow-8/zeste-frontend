@@ -100,6 +100,7 @@
         "STOCK_BATCHES": "स्टॉक बैच",
         "PLATFORM_SUBSCRIPTIONS": "प्लेटफ़ॉर्म सदस्यताएँ",
         "PLATFORM_GATEWAY": "प्लेटफ़ॉर्म भुगतान",
+        "PROMOTIONS": "प्रमोशन",
         "WEBHOOKS": "वेबहुक",
         "DELIVERY_LOG": "डिलीवरी लॉग"
     },

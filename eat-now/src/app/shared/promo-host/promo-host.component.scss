@@ -1,0 +1,53 @@
+:host { display: block; }
+
+// Fixed aspect boxes reserve the space before the media loads (no layout shift).
+.strip {
+  width: 100%;
+  aspect-ratio: 6 / 1;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.bottom-card {
+  position: fixed;
+  z-index: 999;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  max-width: 420px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--oh-card-radius);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  // Desktop and staff layout: no bottom nav, so sit bottom-right.
+  @media (min-width: 768px) {
+    left: auto;
+    right: 16px;
+    width: 360px;
+  }
+  // Lift above the mobile bottom nav (min-height 65px plus its safe-area padding).
+  @media (max-width: 767px) {
+    bottom: calc(77px + env(safe-area-inset-bottom));
+  }
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--overlay-bg);
+  backdrop-filter: blur(2px);
+}
+
+.dialog {
+  width: min(360px, 100%);
+  max-height: calc(100dvh - 32px);
+  aspect-ratio: 4 / 5;
+  border-radius: var(--oh-card-radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}

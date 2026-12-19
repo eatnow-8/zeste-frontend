@@ -37,6 +37,12 @@ const routes: Routes = [
     loadChildren: () => import('./features/config/config.module').then(m => m.ConfigModule)
   },
   {
+    path: 'features/promotions',
+    canActivate: [authGuard],
+    canActivateChild: [roleGuard],
+    loadChildren: () => import('./features/promotions/promotions.routes').then(m => m.PROMOTIONS_ROUTES)
+  },
+  {
     path: 'communication',
     loadChildren: () => import('./features/communication/communication.module').then(m => m.CommunicationModule),
     canActivate: [authGuard, roleGuard],

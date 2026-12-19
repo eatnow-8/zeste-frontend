@@ -273,3 +273,65 @@ $large-desktop-breakpoint: 1536px;
   }
 
 }
+// ===== Platform config: maintenance screen and update bar =====
+.maintenance-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--overlay-bg);
+  overflow: auto;
+}
+
+.maintenance-card {
+  width: min(420px, 100%);
+  padding: 24px;
+  text-align: center;
+  background: var(--card-background);
+  color: var(--text-color);
+  border: 1px solid var(--card-border);
+  border-radius: var(--oh-card-radius);
+  box-shadow: var(--shadow-sm);
+
+  h1 { font-size: 1.25rem; font-weight: 700; margin: 0 0 12px; }
+  .support { font-size: 0.8125rem; margin-top: 16px; }
+}
+
+.update-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10002;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 12px;
+  font-size: 0.8125rem;
+  background: var(--brand-primary);
+  color: var(--button-text);
+}
+
+.update-btn {
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.maintenance-card .update-btn {
+  background: var(--brand-primary);
+  color: var(--button-text);
+  border-color: var(--brand-primary);
+}
+
+.brand-logo { max-height: 40px; max-width: 160px; margin: 0 auto 12px; display: block; }
+.update-bar .brand-logo { max-height: 20px; margin: 0; }

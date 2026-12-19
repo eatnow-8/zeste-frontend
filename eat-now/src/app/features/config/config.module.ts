@@ -4,6 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { SharedModule } from '../../shared/shared.module';
 import { MaterialModule } from '../../material/material.module';
 import { SearchFilterDialogComponent } from '../../shared/search-filter-dialog/search-filter-dialog.component';
+import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { SystemConfigComponent } from './system-config/system-config.component';
 import { ProductConfigComponent } from './product-config/product-config.component';
 import { PaymentConfigComponent } from './payment-config/payment-config.component';
@@ -34,6 +35,7 @@ const routes: Routes = [
     RouterModule.forChild(routes),
     SharedModule,
     MaterialModule,
+    NgxMaterialTimepickerModule,
     SearchFilterDialogComponent
   ]
 })

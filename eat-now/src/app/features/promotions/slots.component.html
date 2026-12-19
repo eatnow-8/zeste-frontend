@@ -1,0 +1,42 @@
+<section class="case-card mb-3">
+  <p class="mb-1"><strong>What is a route?</strong></p>
+  <p class="text-muted small mb-0">A route is the address of a screen in the app. A banner space only shows on the screens listed here. A * at the end means "everything under this": <code>/core/tenant/*</code> is every tenant screen, and <code>/core/tenant/home</code> is only the home screen.</p>
+</section>
+<div class="text-center p-4" *ngIf="isLoading"><mat-spinner diameter="28" class="mx-auto"></mat-spinner></div>
+<mat-card class="mb-3" *ngFor="let c of cards; trackBy: trackCode">
+  <mat-card-content>
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+      <div>
+        <h3 class="f-15-m mb-0">{{ c.name }}</h3>
+        <small class="text-muted">{{ c.mount === 'OVERLAY' ? 'Floats over the screen' : 'Sits inside the screen' }} · shape {{ c.aspect }} · {{ c.formats.join(', ') }}</small>
+      </div>
+      <mat-slide-toggle [(ngModel)]="c.enabled" color="primary" [attr.aria-label]="c.name + ' on or off'">{{ c.enabled ? 'On' : 'Off' }}</mat-slide-toggle>
+    </div>
+    <div class="row g-3 align-items-end">
+      <div class="col-sm-3">
+        <label class="field-label">Banners at a time (1-5)</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="number" min="1" max="5" [(ngModel)]="c.maxItems" [attr.aria-label]="c.name + ' banners at a time'" />
+        </mat-form-field>
+      </div>
+      <div class="col-sm-9">
+        <label class="field-label">Add a route</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput [(ngModel)]="c.newRoute" (keyup.enter)="addRoute(c)" placeholder="/core/tenant/*" [attr.aria-label]="c.name + ' new route'" />
+          <button matSuffix type="button" class="btn btn-sm btn-outline-primary" (click)="addRoute(c)">Add</button>
+        </mat-form-field>
+      </div>
+    </div>
+    <small class="text-danger d-block mt-1" *ngIf="c.routeErr">{{ c.routeErr }}</small>
+    <div class="lang-chip-list mt-2">
+      <span class="route-chip" *ngFor="let r of c.routes">
+        <code>{{ r }}</code>
+        <button type="button" (click)="removeRoute(c, r)" [attr.aria-label]="'Remove ' + r"><mat-icon>close</mat-icon></button>
+      </span>
+      <small class="text-muted" *ngIf="!c.routes.length">No routes, so this space shows nowhere.</small>
+    </div>
+    <div class="text-end mt-3">
+      <button type="button" class="btn btn-primary" (click)="save(c)" [disabled]="c.saving">Save</button>
+    </div>
+  </mat-card-content>
+</mat-card>

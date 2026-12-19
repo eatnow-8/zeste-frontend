@@ -1,0 +1,78 @@
+<section class="case-card">
+  <div class="promo-filters">
+    <div class="promo-field">
+      <label class="field-label">From</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic"><input matInput type="date" [(ngModel)]="from" aria-label="From date" /></mat-form-field>
+    </div>
+    <div class="promo-field">
+      <label class="field-label">To</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic"><input matInput type="date" [(ngModel)]="to" aria-label="To date" /></mat-form-field>
+    </div>
+    <div class="promo-field">
+      <label class="field-label">Campaign</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-select [(ngModel)]="campaignId" aria-label="Campaign">
+          <mat-option value="">All campaigns</mat-option>
+          <mat-option *ngFor="let c of campaigns" [value]="c.id">{{ c.title }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="promo-field">
+      <label class="field-label">Partner</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-select [(ngModel)]="partnerId" aria-label="Partner">
+          <mat-option value="">All partners</mat-option>
+          <mat-option *ngFor="let p of partners" [value]="p.id">{{ p.name }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="run()" [disabled]="!!rangeError || isLoading">Show report</button>
+    <button type="button" class="btn btn-outline-primary" (click)="download()" [disabled]="!!rangeError || isExporting">Download CSV</button>
+  </div>
+  <p class="text-danger" *ngIf="rangeError">{{ rangeError }}</p>
+
+  <div class="text-center p-4" *ngIf="isLoading"><mat-spinner diameter="28" class="mx-auto"></mat-spinner></div>
+
+  <ng-container *ngIf="report as r">
+    <div class="kpi-grid">
+      <div class="kpi"><span>Views</span><strong>{{ r.totals.impressions | number }}</strong></div>
+      <div class="kpi"><span>Clicks</span><strong>{{ r.totals.clicks | number }}</strong></div>
+      <div class="kpi"><span>Click rate</span><strong>{{ r.totals.ctr | number:'1.1-2' }}%</strong></div>
+      <div class="kpi"><span>People reached</span><strong>{{ r.totals.uniqueUsers | number }}</strong></div>
+      <div class="kpi"><span>Closed by people</span><strong>{{ r.totals.dismissals | number }}</strong></div>
+      <div class="kpi"><span>Videos started</span><strong>{{ r.totals.videoStarts | number }}</strong></div>
+      <div class="kpi"><span>Videos finished</span><strong>{{ r.totals.videoCompletions | number }}</strong></div>
+    </div>
+
+    <h3 class="f-15-m">By day</h3>
+    <div class="day-bars" role="img" aria-label="Views and clicks for each day">
+      <div class="col" *ngFor="let d of r.byDay" [title]="d.day + ': ' + d.impressions + ' views, ' + d.clicks + ' clicks'">
+        <div class="imp" [style.height.%]="d.impressions * 100 / maxDay"></div>
+        <div class="clk" [style.height.%]="d.clicks * 100 / maxDay"></div>
+      </div>
+    </div>
+    <div class="legend mb-4"><span><i style="background:#0f766e"></i>Views</span><span><i style="background:#f59e0b"></i>Clicks</span>
+      <span *ngIf="r.byDay.length">{{ r.byDay[0].day }} to {{ r.byDay[r.byDay.length - 1].day }}</span></div>
+    <p class="text-muted" *ngIf="!r.byDay.length">No activity in this period.</p>
+
+    <h3 class="f-15-m">By banner space</h3>
+    <table class="table table-sm mb-4">
+      <thead><tr><th>Space</th><th class="text-end">Views</th><th class="text-end">Clicks</th><th class="text-end">Click rate</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let s of r.bySlot"><td>{{ s.slot }}</td><td class="text-end">{{ s.impressions | number }}</td><td class="text-end">{{ s.clicks | number }}</td><td class="text-end">{{ s.ctr | number:'1.1-2' }}%</td></tr>
+        <tr *ngIf="!r.bySlot.length"><td colspan="4" class="text-muted">No data.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="f-15-m">By campaign</h3>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead><tr><th>Campaign</th><th>Sponsor</th><th class="text-end">Views</th><th class="text-end">Clicks</th><th class="text-end">Click rate</th><th class="text-end">People</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let c of r.byCampaign"><td>{{ c.title }}</td><td>{{ c.sponsorName }}</td><td class="text-end">{{ c.impressions | number }}</td><td class="text-end">{{ c.clicks | number }}</td><td class="text-end">{{ c.ctr | number:'1.1-2' }}%</td><td class="text-end">{{ c.uniqueUsers | number }}</td></tr>
+          <tr *ngIf="!r.byCampaign.length"><td colspan="6" class="text-muted">No data.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+</section>

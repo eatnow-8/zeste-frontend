@@ -55,54 +55,27 @@ describe('SystemConfigComponent', () => {
     expect(component.activeStep).toBe(1);
   });
 
-  it('should have 4 configuration steps', () => {
-    expect(component.steps.length).toBe(4);
+  it('should have 10 configuration steps', () => {
+    expect(component.steps.length).toBe(10);
   });
 
-  it('should set step 1 as active initially', () => {
-    expect(component.steps[0].status).toBe('active');
-  });
-
-  it('should navigate to next step and save on nextStep()', () => {
-    apiServiceSpy.doPost.calls.reset();
-    component.nextStep();
-    expect(component.activeStep).toBe(2);
-    expect(component.steps[0].status).toBe('completed');
-    expect(component.steps[1].status).toBe('active');
-    expect(apiServiceSpy.doPost).toHaveBeenCalledWith(APIPath.SYSTEM_CONFIG_UPDATE, jasmine.any(Object));
-  });
-
-  it('should stay on the last step and save on nextStep()', () => {
-    component.setStep(4);
-    apiServiceSpy.doPost.calls.reset();
-    component.nextStep();
-    expect(component.activeStep).toBe(4);
-    expect(apiServiceSpy.doPost).toHaveBeenCalledTimes(1);
-  });
-
-  it('should navigate to previous step on prevStep()', () => {
-    component.activeStep = 3;
-    component.prevStep();
-    expect(component.activeStep).toBe(2);
-  });
-
-  it('should not go below step 1 on prevStep()', () => {
-    component.activeStep = 1;
-    component.prevStep();
-    expect(component.activeStep).toBe(1);
-  });
-
-  it('should set a specific step on setStep()', () => {
+  it('should switch tab on setStep()', () => {
     component.setStep(4);
     expect(component.activeStep).toBe(4);
   });
 
-  it('should update step statuses when setStep called', () => {
-    component.setStep(3);
-    expect(component.steps[0].status).toBe('completed');
-    expect(component.steps[1].status).toBe('completed');
-    expect(component.steps[2].status).toBe('active');
-    expect(component.steps[3].status).toBe('pending');
+  it('should save only the fields of the tab being saved', () => {
+    component.hasExistingConfig = true;
+    component.contact.website = '';
+    component.contact.supportPhone = '+91 98765 43210';
+    component.saveSettings(5);
+    const [path, body] = apiServiceSpy.doPost.calls.mostRecent().args as [APIPath, any];
+    expect(path).toBe(APIPath.SYSTEM_CONFIG_UPDATE);
+    expect(body.requestObject.supportPhone).toBe('+91 98765 43210');
+    expect(body.requestObject.clear).toContain('website');
+    expect(body.requestObject.applicationName).toBeUndefined();
+    expect(body.requestObject.timezone).toBeUndefined();
+    expect(body.requestObject.pwaEnabled).toBeUndefined();
   });
 
   it('should set breadcrumbs and load the existing config via inquiry on init', () => {
@@ -132,11 +105,11 @@ describe('SystemConfigComponent', () => {
   it('should save to the SAVE endpoint when no config exists yet', () => {
     component.hasExistingConfig = false;
     component.regionalSettings.financialYearStartMonth = 10;
-    component.saveSettings();
+    component.saveSettings(3);
     const [path, body] = apiServiceSpy.doPost.calls.mostRecent().args as [APIPath, any];
     expect(path).toBe(APIPath.SYSTEM_CONFIG_SAVE);
     expect(body.requestObject.financialYearStartMonth).toBe('OCTOBER');
-    expect(body.requestObject.businessType).toBe('PRIVATE LIMITED');
+    expect(body.requestObject.applicationName).toBeTruthy();
     expect(component.hasExistingConfig).toBeTrue();
     expect(component.isSaving).toBeFalse();
     expect(apiServiceSpy.openSnackBar).toHaveBeenCalledWith('Saved', 'SUCCESS');
@@ -194,5 +167,25 @@ describe('SystemConfigComponent', () => {
   it('should navigate to dashboard on navigateToDashboard()', () => {
     component.navigateToDashboard();
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/dashboard']);
+  });
+
+  it('should block saving and report errors for bad contact, colour and version values', () => {
+    component.contact.termsUrl = 'http://x.com';
+    component.branding.primaryColor = '#12';
+    component.release.minVersionPwa = '1.2';
+    expect(Object.keys(component.errors).sort()).toEqual(['minVersionPwa', 'primaryColor', 'termsUrl']);
+    expect(Object.keys(component.errorsFor(6))).toEqual(['primaryColor']);
+    apiServiceSpy.doPost.calls.reset();
+    component.saveSettings(6);
+    expect(apiServiceSpy.doPost).not.toHaveBeenCalled();
+  });
+
+  it('should only accept feature switch keys like show_offers', () => {
+    component.newFlagKey = 'Bad Key';
+    component.addFlag();
+    expect(component.flags.length).toBe(0);
+    component.newFlagKey = 'show_offers';
+    component.addFlag();
+    expect(component.flags).toEqual([{ key: 'show_offers', value: true }]);
   });
 });

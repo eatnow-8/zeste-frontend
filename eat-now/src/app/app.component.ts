@@ -6,6 +6,8 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { ApiService } from './common-library/services/api.service';
 import { LoginService } from './auth/login.service';
 import { ThemeService } from './shared/services/theme.service';
+import { AppConfigService, isVersionHigher } from './shared/services/app-config.service';
+import { APP_VERSION } from './common-library/constants/app-version';
 import { LayoutService } from './shared/services/layout.service';
 
 import { TranslateService } from '@ngx-translate/core';
@@ -78,7 +80,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private theme: ThemeService,
     public layout: LayoutService,
     private translate: TranslateService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    public appConfig: AppConfigService
   ) {
     // Internationalization Init
     this.translate.addLangs(['en', 'hi']);
@@ -88,13 +91,45 @@ export class AppComponent implements OnInit, OnDestroy {
     if (savedLang) {
       this.translate.use(savedLang);
     } else {
-      this.translate.use('en');
+      // No choice yet: use the platform default language when the app ships it.
+      const def = this.appConfig.config.defaultLanguageCode;
+      this.translate.use(def && this.translate.getLangs().includes(def) ? def : 'en');
     }
 
     // Eagerly initialize state for stable layout on refresh
     this.isAuthenticated = this.loginService.isUserLoggedIn();
     this.updateLayoutFlags();
     this.setupScrollListener();
+  }
+
+  // Platform config gates
+  readonly appVersion = APP_VERSION;
+  maintenanceChecking = false;
+
+  /** Maintenance blocks every signed-in user except the CEO (who must still be able to sign in and fix it). */
+  get maintenanceBlocked(): boolean {
+    return !!this.appConfig.config.maintenance.enabled && this.isAuthenticated && !this.loginService.hasAnyRole(['CEO']);
+  }
+
+  get updateAvailable(): boolean {
+    return isVersionHigher(this.appConfig.config.release.minVersionPwa, APP_VERSION);
+  }
+
+  /** Promo banners: tenant and owner shells only (the service additionally refuses the CEO). */
+  get promoEnabled(): boolean {
+    return this.showMainLayout && !this.loginService.hasAnyRole(['CEO']);
+  }
+
+  async retryConfig(): Promise<void> {
+    this.maintenanceChecking = true;
+    this.cdr.markForCheck();
+    await this.appConfig.refresh();
+    this.maintenanceChecking = false;
+    this.cdr.markForCheck();
+  }
+
+  reload(): void {
+    window.location.reload();
   }
 
   private setupScrollListener(): void {
@@ -121,6 +156,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.appConfig.config$.pipe(takeUntil(this.destroy$)).subscribe(() => this.cdr.markForCheck());
     this.initializeAuth();           // Setup reactive auth listener
     this.initializeUser();
     this.initializeTheme();

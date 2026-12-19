@@ -1,0 +1,280 @@
+<div class="promo-page">
+  <mat-card class="heading-card mb-3">
+    <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="heading-icon-wrapper"><i class="bi bi-megaphone"></i></div>
+        <div class="heading-content">
+          <h1 class="heading-title">Promotions</h1>
+          <p class="heading-subtitle">Banners from partner brands that appear inside the tenant and owner apps. Add a picture or video once and it shows in the web app and the Android app.</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="openNew()">
+        <i class="bi bi-plus-lg"></i> New campaign
+      </button>
+    </mat-card-content>
+  </mat-card>
+
+  <section class="case-card">
+    <div class="promo-filters">
+      <div class="promo-field">
+        <label class="field-label">Status</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select [(ngModel)]="status" (selectionChange)="applyFilter()" aria-label="Status">
+            <mat-option value="">All</mat-option>
+            <mat-option *ngFor="let s of statusFilters.slice(1)" [value]="s">{{ statusLabel[s] }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="promo-field">
+        <label class="field-label">Search</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput [(ngModel)]="search" (keyup.enter)="applyFilter()" (blur)="applyFilter()" placeholder="Title or sponsor" aria-label="Search" />
+        </mat-form-field>
+      </div>
+    </div>
+
+    <app-en-common-table
+      [columns]="tableColumns" [data]="rows" [totalItems]="totalItems" [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions"
+      [currentPage]="currentPage" [loading]="isLoading" [showDeleteAction]="false" [hasActiveFilters]="!!status" [searchText]="search"
+      ariaLabel="Promotion campaigns" noDataTitle="No campaigns yet" noDataSubtitle="Create a campaign to show a partner banner in the apps."
+      (pageChanged)="goToPage($event)" (pageSizeChanged)="onPageSize($event)">
+    </app-en-common-table>
+  </section>
+</div>
+
+<ng-template #actionsTpl let-row>
+  <span class="promo-actions">
+    <button type="button" class="btn btn-sm btn-outline-primary" *ngIf="!has(row, 'ENDED', 'ARCHIVED')" (click)="edit(row)">Edit</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="duplicate(row)">Duplicate</button>
+    <button type="button" class="btn btn-sm btn-primary" *ngIf="has(row, 'DRAFT')" (click)="act(row, 'PUBLISH')">Publish</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" *ngIf="has(row, 'ACTIVE', 'SCHEDULED')" (click)="act(row, 'PAUSE')">Pause</button>
+    <button type="button" class="btn btn-sm btn-outline-success" *ngIf="has(row, 'PAUSED')" (click)="act(row, 'RESUME')">Resume</button>
+    <button type="button" class="btn btn-sm btn-outline-danger" *ngIf="has(row, 'ACTIVE', 'SCHEDULED', 'PAUSED')" (click)="act(row, 'END')">End</button>
+  </span>
+</ng-template>
+
+<ng-template #formDialog>
+  <div class="side-panel">
+    <div class="side-panel-header d-flex align-items-center justify-content-between">
+      <div><p class="f-18-m mb-0">{{ editingId ? 'Edit campaign' : 'New campaign' }}</p><small class="text-muted">Fill in each section, then save as a draft or publish.</small></div>
+      <button type="button" class="dialog-close-btn" (click)="closeForm()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div class="side-panel-body">
+      <h3>1. Basics</h3>
+      <label class="field-label required">Campaign title</label>
+      <mat-form-field appearance="outline" class="w-100 mb-3" subscriptSizing="dynamic">
+        <input matInput maxlength="80" [(ngModel)]="f.title" aria-label="Campaign title" />
+      </mat-form-field>
+      <label class="field-label">Partner</label>
+      <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+        <mat-icon matPrefix>handshake</mat-icon>
+        <input matInput [(ngModel)]="partnerQuery" [matAutocomplete]="partnerAuto" placeholder="Search your partners" aria-label="Partner" />
+        <mat-autocomplete #partnerAuto="matAutocomplete" (optionSelected)="pickPartner($event.option.value)">
+          <mat-option *ngFor="let p of filteredPartners" [value]="p.name">{{ p.name }}</mat-option>
+        </mat-autocomplete>
+      </mat-form-field>
+      <small class="text-muted d-block mb-3">Picking a partner fills in the sponsor name and logo.
+        <a href="javascript:void(0)" *ngIf="partnerId" (click)="clearPartner()">Clear partner</a></small>
+      <label class="field-label required">Sponsor name</label>
+      <mat-form-field appearance="outline" class="w-100 mb-3" subscriptSizing="dynamic">
+        <input matInput maxlength="60" [(ngModel)]="f.sponsorName" aria-label="Sponsor name" />
+      </mat-form-field>
+      <label class="field-label">Sponsor logo</label>
+      <div class="d-flex align-items-center mb-1" *ngIf="partnerId && logo.url"><img class="logo-thumb" [src]="logo.url" alt="Sponsor logo" /><small class="text-muted">Logo comes from the partner.</small></div>
+      <div class="d-flex align-items-center mb-1" *ngIf="!partnerId">
+        <img *ngIf="logo.url" class="logo-thumb" [src]="logo.url" alt="Sponsor logo" />
+        <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onLogo($event)" [disabled]="logo.busy" aria-label="Sponsor logo" />
+        <mat-spinner *ngIf="logo.busy" diameter="20" class="ms-2"></mat-spinner>
+      </div>
+      <small class="text-danger d-block" *ngIf="logo.error">{{ logo.error }}</small>
+      <div class="row g-3 mt-1">
+        <div class="col-6">
+          <label class="field-label">Priority (1-100)</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput type="number" min="1" max="100" [(ngModel)]="f.priority" aria-label="Priority" />
+          </mat-form-field>
+          <small class="text-muted">Higher shows first.</small>
+        </div>
+        <div class="col-6">
+          <label class="field-label">Weight (1-100)</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput type="number" min="1" max="100" [(ngModel)]="f.weight" aria-label="Weight" />
+          </mat-form-field>
+          <small class="text-muted">Share of views among campaigns of the same priority.</small>
+        </div>
+      </div>
+
+      <div class="promo-section">
+        <h3>2. Pictures and videos</h3>
+        <p class="text-muted small">Fill only the slots you want. Images: JPG, PNG or WebP up to 2 MB, 200 to 4096 pixels. Videos: MP4 or WebM up to 10 MB and 30 seconds, with a poster image.</p>
+        <div class="slot-box" *ngFor="let s of slots">
+          <ng-container *ngIf="creatives[s.code] as d">
+            <div class="slot-head">
+              <strong>{{ s.label }} <small class="text-muted">({{ s.ratio }}, {{ s.video ? 'image or video' : 'image only' }})</small></strong>
+              <button type="button" class="btn btn-sm btn-outline-secondary" *ngIf="d.mediaKey" (click)="clearSlot(s.code)">Remove</button>
+            </div>
+            <ng-container *ngIf="d.mediaUrl">
+              <video *ngIf="d.type === 'VIDEO'; else img" class="slot-preview" [src]="d.mediaUrl" [poster]="d.posterUrl" controls muted></video>
+              <ng-template #img><img class="slot-preview" [src]="d.mediaUrl" [alt]="d.altText" /></ng-template>
+            </ng-container>
+            <input type="file" [accept]="s.video ? 'image/jpeg,image/png,image/webp,video/mp4,video/webm' : 'image/jpeg,image/png,image/webp'"
+              (change)="onMedia(s.code, $event)" [disabled]="d.busy" [attr.aria-label]="s.label + ' file'" />
+            <mat-spinner *ngIf="d.busy" diameter="20" class="d-inline-block ms-2"></mat-spinner>
+            <div *ngIf="d.type === 'VIDEO' && d.mediaKey" class="mt-2">
+              <label class="field-label required">Poster image (shown before the video plays)</label><br />
+              <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onMedia(s.code, $event, true)" [disabled]="d.busy" aria-label="Poster image" />
+              <small class="text-success ms-2" *ngIf="d.posterKey">Poster added</small>
+            </div>
+            <div *ngIf="d.mediaKey" class="mt-2">
+              <label class="field-label required">Describe the picture (alt text)</label>
+              <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                <input matInput maxlength="120" [(ngModel)]="d.altText" [attr.aria-label]="s.label + ' alt text'" />
+              </mat-form-field>
+            </div>
+            <small class="text-muted d-block mt-1" *ngIf="d.mediaKey && d.width">Saved file: {{ d.width }} x {{ d.height }} px<ng-container *ngIf="d.durationSec != null">, {{ d.durationSec }} s</ng-container></small>
+            <small class="text-warning d-block mt-1" *ngIf="d.warning">{{ d.warning }}</small>
+            <small class="text-danger d-block mt-1" *ngIf="d.error">{{ d.error }}</small>
+          </ng-container>
+        </div>
+      </div>
+
+      <div class="promo-section">
+        <h3>3. Link</h3>
+        <div class="row g-3">
+          <div class="col-4">
+            <label class="field-label">When tapped</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <mat-select [(ngModel)]="f.ctaType" aria-label="When tapped">
+                <mat-option value="NONE">Do nothing</mat-option>
+                <mat-option value="URL">Open a web page</mat-option>
+                <mat-option value="PHONE">Call a number</mat-option>
+                <mat-option value="WHATSAPP">Open WhatsApp</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <ng-container *ngIf="f.ctaType !== 'NONE'">
+            <div class="col-8">
+              <label class="field-label required">{{ f.ctaType === 'URL' ? 'Web address (https)' : 'Phone number' }}</label>
+              <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                <input matInput [(ngModel)]="f.ctaValue" [placeholder]="f.ctaType === 'URL' ? 'https://brand.com/offer' : '+919876543210'" aria-label="Link value" />
+              </mat-form-field>
+            </div>
+            <div class="col-12">
+              <label class="field-label required">Button label (up to 24 characters)</label>
+              <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                <input matInput maxlength="24" [(ngModel)]="f.ctaLabel" placeholder="e.g. Get 20% off" aria-label="Button label" />
+              </mat-form-field>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <div class="promo-section">
+        <h3>4. Audience and schedule</h3>
+        <label class="field-label">Who sees it</label>
+        <div class="chk-row mb-2">
+          <mat-checkbox [checked]="f.audiences.includes('TENANT')" (change)="toggle(f.audiences, 'TENANT')">Tenants</mat-checkbox>
+          <mat-checkbox [checked]="f.audiences.includes('OWNER')" (change)="toggle(f.audiences, 'OWNER')">Owners</mat-checkbox>
+          <mat-checkbox [checked]="f.audiences.includes('STAFF')" (change)="toggle(f.audiences, 'STAFF')">Staff</mat-checkbox>
+        </div>
+        <label class="field-label">Where</label>
+        <div class="chk-row mb-2">
+          <mat-checkbox [checked]="f.platforms.includes('PWA')" (change)="toggle(f.platforms, 'PWA')">Web app</mat-checkbox>
+          <mat-checkbox [checked]="f.platforms.includes('ANDROID')" (change)="toggle(f.platforms, 'ANDROID')">Android app</mat-checkbox>
+        </div>
+        <label class="field-label">Languages (none selected means all)</label>
+        <div class="chk-row mb-3">
+          <mat-checkbox *ngFor="let l of languageOptions" [checked]="f.languages.includes(l.code)" (change)="toggle(f.languages, l.code)">{{ l.name }}</mat-checkbox>
+        </div>
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="field-label">Minimum app version</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <input matInput [(ngModel)]="f.minAppVersion" placeholder="1.2.3" aria-label="Minimum app version" />
+            </mat-form-field>
+          </div>
+          <div class="col-6"></div>
+          <div class="col-6">
+            <label class="field-label">Only these hostels (IDs, comma separated)</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <input matInput [(ngModel)]="hostelsInclude" placeholder="Leave empty for all hostels" aria-label="Included hostels" />
+            </mat-form-field>
+          </div>
+          <div class="col-6">
+            <label class="field-label">Skip these hostels (IDs)</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <input matInput [(ngModel)]="hostelsExclude" aria-label="Excluded hostels" />
+            </mat-form-field>
+          </div>
+          <div class="col-6">
+            <label class="field-label required">Starts</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <input matInput type="datetime-local" [(ngModel)]="f.startAt" aria-label="Start" />
+            </mat-form-field>
+          </div>
+          <div class="col-6">
+            <label class="field-label required">Ends</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <input matInput type="datetime-local" [(ngModel)]="f.endAt" aria-label="End" />
+            </mat-form-field>
+          </div>
+          <div class="col-4">
+            <label class="field-label">Views per person per day</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <input matInput type="number" min="0" [(ngModel)]="f.perUserPerDay" aria-label="Views per person per day" />
+            </mat-form-field>
+          </div>
+          <div class="col-4">
+            <label class="field-label">Views per person in total</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <input matInput type="number" min="0" [(ngModel)]="f.perUserTotal" aria-label="Views per person in total" />
+            </mat-form-field>
+          </div>
+          <div class="col-4">
+            <label class="field-label">Total views</label>
+            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+              <input matInput type="number" min="0" [(ngModel)]="f.totalImpressions" aria-label="Total views" />
+            </mat-form-field>
+          </div>
+        </div>
+        <small class="text-muted d-block mb-2">Use 0 for no limit. Times are India time.</small>
+        <mat-slide-toggle [(ngModel)]="f.dismissible" color="primary">People can close the banner</mat-slide-toggle>
+      </div>
+
+      <div class="promo-section">
+        <h3>5. Review</h3>
+        <dl class="review-list mb-3">
+          <dt>Campaign</dt><dd>{{ f.title || '-' }} by {{ f.sponsorName || '-' }}</dd>
+          <dt>Runs</dt><dd>{{ f.startAt ? (f.startAt | date:'d MMM y, h:mm a') : '-' }} to {{ f.endAt ? (f.endAt | date:'d MMM y, h:mm a') : '-' }}</dd>
+          <dt>Shown to</dt><dd>{{ f.audiences.join(', ') || '-' }} on {{ f.platforms.join(', ') || '-' }}</dd>
+          <dt>Button</dt><dd>{{ f.ctaType === 'NONE' ? 'None' : f.ctaLabel + ' (' + f.ctaValue + ')' }}</dd>
+          <dt>Limits</dt><dd>{{ f.perUserPerDay || 'No limit' }} per person per day</dd>
+        </dl>
+        <div class="mock" *ngFor="let s of slots">
+          <ng-container *ngIf="creatives[s.code] as d">
+            <ng-container *ngIf="d.mediaUrl">
+              <small>{{ s.label }}</small>
+              <div class="mock-media" [ngClass]="s.code === 'TOP_STRIP' ? 'r-6-1' : s.code === 'BOTTOM_CARD' || s.code === 'HOME_FEED' ? 'r-16-9' : 'r-4-5'">
+                <video *ngIf="d.type === 'VIDEO'; else pimg" [src]="d.mediaUrl" [poster]="d.posterUrl" muted></video>
+                <ng-template #pimg><img [src]="d.mediaUrl" [alt]="d.altText" /></ng-template>
+                <span class="mock-tag">Sponsored · {{ f.sponsorName }}</span>
+                <span class="mock-x" *ngIf="f.dismissible">&times;</span>
+                <span class="mock-cta" *ngIf="f.ctaType !== 'NONE' && f.ctaLabel">{{ f.ctaLabel }}</span>
+              </div>
+            </ng-container>
+          </ng-container>
+        </div>
+        <p class="text-muted small" *ngIf="!activeSlots.length">Add a picture or video above to see the preview.</p>
+        <p class="text-danger" *ngIf="formError">{{ formError }}</p>
+      </div>
+    </div>
+
+    <div class="side-panel-footer d-flex justify-content-end gap-3">
+      <button type="button" class="btn-cancel" (click)="closeForm()" [disabled]="isSaving"><i class="bi bi-x-lg"></i> Cancel</button>
+      <button type="button" class="btn btn-outline-primary" (click)="save(false)" [disabled]="!!formError || isSaving">Save as draft</button>
+      <button type="button" class="btn-save" (click)="save(true)" [disabled]="!!formError || isSaving"><i class="bi bi-check-lg"></i> Save and publish</button>
+    </div>
+  </div>
+</ng-template>

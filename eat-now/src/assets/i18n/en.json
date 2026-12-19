@@ -103,6 +103,7 @@
         "STOCK_BATCHES": "Stock Batches",
         "PLATFORM_SUBSCRIPTIONS": "Platform Subscriptions",
         "PLATFORM_GATEWAY": "Platform Payments",
+        "PROMOTIONS": "Promotions",
         "WEBHOOKS": "Webhooks",
         "DELIVERY_LOG": "Delivery Log"
     },

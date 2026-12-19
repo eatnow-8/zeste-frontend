@@ -1,0 +1,14 @@
+<div class="strip" *ngIf="view.top as t">
+  <app-promo-creative [item]="t" slot="TOP_STRIP"></app-promo-creative>
+</div>
+
+<div class="bottom-card" *ngIf="view.bottom as b">
+  <app-promo-creative [item]="b" slot="BOTTOM_CARD" [closable]="true" (closed)="dismiss(b, 'BOTTOM_CARD')"></app-promo-creative>
+</div>
+
+<div class="backdrop" *ngIf="popup as p" (click)="closePopup()">
+  <div class="dialog" #dialog role="dialog" aria-modal="true" [attr.aria-label]="p.altText || p.sponsorName || 'Sponsored'"
+    (click)="$event.stopPropagation()" (keydown.tab)="trapTab($any($event))">
+    <app-promo-creative [item]="p" slot="APP_OPEN_POPUP" [closable]="true" (closed)="closePopup()"></app-promo-creative>
+  </div>
+</div>

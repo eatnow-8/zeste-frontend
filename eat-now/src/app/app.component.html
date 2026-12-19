@@ -13,6 +13,36 @@
   </div>
 </div>
 
+<!-- Platform maintenance (CEO excluded): covers the whole app -->
+<div class="maintenance-screen" *ngIf="maintenanceBlocked" role="alert">
+  <div class="maintenance-card">
+    <img class="brand-logo" *ngIf="appConfig.assetUrl(appConfig.config.logoUrl) as logo" [src]="logo" alt="">
+    <h1>{{ appConfig.config.appName }} is under maintenance</h1>
+    <p>{{ appConfig.config.maintenance.message || 'We will be back shortly.' }}</p>
+    <p *ngIf="appConfig.config.maintenance.endsAt">Expected back: {{ appConfig.config.maintenance.endsAt | date:'medium' }}</p>
+    <button type="button" class="update-btn" [disabled]="maintenanceChecking" (click)="retryConfig()">Try again</button>
+    <p class="support" *ngIf="appConfig.config.supportEmail || appConfig.config.supportPhone">
+      Need help?
+      <a *ngIf="appConfig.config.supportEmail" [href]="'mailto:' + appConfig.config.supportEmail">{{ appConfig.config.supportEmail }}</a>
+      <span *ngIf="appConfig.config.supportPhone"> {{ appConfig.config.supportPhone }}</span>
+    </p>
+  </div>
+</div>
+
+<!-- New version available (soft; blocks only when the CEO forces it) -->
+<div class="update-bar" *ngIf="updateAvailable && !appConfig.config.release.forceUpdate" role="status">
+  <img class="brand-logo" *ngIf="appConfig.assetUrl(appConfig.config.logoUrl) as logo" [src]="logo" alt="">
+  <span>A new version is available. Refresh to update.</span>
+  <button type="button" class="update-btn" (click)="reload()">Refresh</button>
+</div>
+<div class="maintenance-screen" *ngIf="updateAvailable && appConfig.config.release.forceUpdate" role="alert">
+  <div class="maintenance-card">
+    <h1>Update required</h1>
+    <p>A new version is available. Refresh to update.</p>
+    <button type="button" class="update-btn" (click)="reload()">Refresh</button>
+  </div>
+</div>
+
 <!-- Conditional Layout Container -->
 <div [class.app-layout]="showMainLayout" [class.sidenav-collapsed]="sidebarCollapsed && showMainLayout"
   [class.tenant-mode]="isTenantView && showMainLayout">
@@ -34,6 +64,9 @@
     <!-- Breadcrumb -->
     <app-breadcrumb *ngIf="showMainLayout && !isTenantView && !isMobile" [sidebarCollapsed]="sidebarCollapsed">
     </app-breadcrumb>
+
+    <!-- Collab promo banners: the strip renders here, the card and popup are fixed overlays -->
+    <app-promo-host *ngIf="promoEnabled"></app-promo-host>
 
     <!-- Page Content (Single Router Outlet for all routes) -->
     <main class="page-content" [class.no-padding]="!showMainLayout || isTenantView">

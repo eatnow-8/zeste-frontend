@@ -8,6 +8,7 @@ import { TenantRoutingModule } from './tenant-routing.module';
 // Components
 import { TenantManagementComponent } from './tenant-management/tenant-management.component';
 import { TenantManagementModalComponent } from './tenant-management-modal/tenant-management-modal.component';
+import { PromoSlotComponent } from '../../shared/promo-host/promo-slot.component';
 import { TenantHomeComponent } from './tenant-home/tenant-home.component';
 import { TenantProfileComponent } from './tenant-profile/tenant-profile.component';
 import { TenantAnnouncementsComponent } from './tenant-announcements/tenant-announcements.component';
@@ -42,6 +43,7 @@ import { MatNativeDateModule } from '@angular/material/core';
         TenantPayRentComponent
     ],
     imports: [
+        PromoSlotComponent,
         CommonModule,
         TenantRoutingModule,
         SharedModule,
