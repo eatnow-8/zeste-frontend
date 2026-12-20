@@ -374,7 +374,7 @@
                             <i class="bi bi-toggles mt-1"></i>
                             <div>
                                 <h2 class="tenant-card-title f-16-b mb-0">Hostel Features Included</h2>
-                                <p class="f-12-r-07 text-muted mb-0">Owners can switch on and use only the features ticked here. Current subscribers keep what they bought.</p>
+                                <p class="f-12-r-07 text-muted mb-0">Owners can switch on and use only the features ticked here. Changes reach every hostel on this plan within a minute.</p>
                             </div>
                         </div>
                         <div class="section-actions">
@@ -387,6 +387,7 @@
                         </div>
                     </div>
                     <mat-card-content class="p-4">
+                        <p class="small text-muted mb-3" *ngIf="legacyPlan">This plan has no feature list yet: its hostels keep only the features they already switched on. Tick features and save to set the list.</p>
                         <div class="modules-container" formArrayName="features">
                             <div class="row g-3">
                                 <div class="col-md-6 col-lg-4"

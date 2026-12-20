@@ -94,11 +94,14 @@ export class SubscriptionPackagesModalComponent implements OnInit {
     return this.form.get('modules') as FormArray;
   }
 
+  /** An older plan has no feature list: its hostels keep only what they already switched on. */
+  get legacyPlan(): boolean { return !!this.pkgToEdit && this.pkgToEdit.featureKeys == null; }
+
   get featuresArray(): FormArray {
     return this.form.get('features') as FormArray;
   }
 
-  /** Hostel feature checklist from the server. An older plan (no list saved) shows every feature ticked, as it allows them all. */
+  /** Hostel feature checklist from the server. An older plan (no list saved) shows none ticked. */
   private loadFeatureChecklist(): void {
     this.subscriptionService.planFeatureOptions().subscribe(res => {
       const fromServer = res?.success ? res.data?.features ?? [] : [];
@@ -108,7 +111,7 @@ export class SubscriptionPackagesModalComponent implements OnInit {
       options.forEach(o => this.featuresArray.push(this.fb.group({
         key: [o.key],
         label: [o.label],
-        included: [this.pkgToEdit ? (saved == null || saved.includes(o.key)) : false],
+        included: [!!saved?.includes(o.key)],
       })));
       this.cdr.markForCheck();
     });
