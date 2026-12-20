@@ -79,7 +79,7 @@ export class PromoSlotsComponent implements OnInit {
         if (res.success) {
           // Show what the server saved, not what was typed.
           if (res.data) Object.assign(c, res.data, { routes: [...(res.data.routes ?? c.routes)] });
-          this.snack.open('Saved. Banners pick this up within a minute.', undefined, { duration: 4000 });
+          this.snack.open('Saved. The app picks this up within 5 minutes.', undefined, { duration: 4000 });
         }
         this.cdr.markForCheck();
       },

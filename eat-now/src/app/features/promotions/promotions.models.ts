@@ -98,6 +98,11 @@ export interface PromoSlotConfig {
   maxItems: number;
   enabled: boolean;
   routes: string[];
+  /** IST, e.g. 2026-12-20T16:02:00; empty if never saved. */
+  updatedBy?: string | null;
+  updatedAt?: string | null;
+  /** Titles of live campaigns that can show in this space. */
+  liveCampaigns?: string[];
 }
 
 export interface PromoReportRequest { campaignId?: string; partnerId?: string; from: string; to: string; }

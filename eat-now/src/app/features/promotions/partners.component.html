@@ -63,18 +63,22 @@
         </div>
         <div class="col-12">
           <label class="field-label">Documents</label>
-          <div class="upload-text">
-            <small class="text-muted">Agreements and other files: PDF, JPG, PNG or WebP, up to 10 MB each, at most 10.</small>
-            <label class="upload-btn" [class.disabled]="docBusy">
-              <input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" (change)="onDocs($event)" [disabled]="docBusy" aria-label="Partner documents" />
-              <mat-spinner *ngIf="docBusy" diameter="16"></mat-spinner>
-              Add documents
-            </label>
+          <div class="upload-row">
+            <div class="upload-thumb"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></div>
+            <div class="upload-text">
+              <small class="text-muted">Agreements and other files: PDF, JPG, PNG or WebP, up to 10 MB each, at most 10.</small>
+              <label class="upload-btn" [class.disabled]="docBusy">
+                <input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" (change)="onDocs($event)" [disabled]="docBusy" aria-label="Partner documents" />
+                <mat-spinner *ngIf="docBusy" diameter="16"></mat-spinner>
+                Add documents
+              </label>
+            </div>
           </div>
-          <ul class="list-unstyled mt-2 mb-0" *ngIf="p.documents?.length">
-            <li *ngFor="let k of p.documents; trackBy: trackKey" class="d-flex align-items-center justify-content-between gap-2 py-1">
-              <button type="button" class="btn btn-link p-0 text-truncate" (click)="openDoc(k)">{{ docName(k) }}</button>
-              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="removeDoc(k)" [attr.aria-label]="'Remove ' + docName(k)"><i class="bi bi-x-lg"></i></button>
+          <ul class="doc-list list-unstyled mt-2 mb-0" *ngIf="p.documents?.length">
+            <li *ngFor="let k of p.documents; trackBy: trackKey" class="doc-item">
+              <i class="bi bi-paperclip" aria-hidden="true"></i>
+              <button type="button" class="btn btn-link p-0 text-truncate flex-grow-1 text-start" (click)="openDoc(k)">{{ docName(k) }}</button>
+              <button type="button" class="doc-remove" (click)="removeDoc(k)" [attr.aria-label]="'Remove ' + docName(k)"><i class="bi bi-x-lg"></i></button>
             </li>
           </ul>
           <small class="text-danger d-block mt-1" *ngIf="docError">{{ docError }}</small>

@@ -14,6 +14,11 @@
 .upload-text { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .upload-btn { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border: 1px solid var(--brand-primary); border-radius: 8px; color: var(--brand-primary); font-weight: 600; font-size: 14px; cursor: pointer; }
 .upload-btn:hover { background: var(--brand-primary-light); }
+.doc-list { display: flex; flex-direction: column; gap: 6px; }
+.doc-item { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--card-border, #e2e8f0); border-radius: 8px; background: #f8fafc; font-size: 14px; }
+.doc-item > i { color: #94a3b8; }
+.doc-remove { border: 0; background: transparent; color: #64748b; padding: 2px 6px; border-radius: 6px; }
+.doc-remove:hover { background: #e2e8f0; color: #0f172a; }
 .upload-btn.disabled { opacity: .5; pointer-events: none; }
 .upload-btn:focus-within { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
 .upload-btn input[type='file'] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
@@ -88,3 +93,5 @@
 .add-row { display: flex; align-items: center; gap: 10px; }
 .add-row mat-form-field { flex: 1; min-width: 0; }
 .add-row .btn { height: 44px; white-space: nowrap; }
+
+.warn-icon { font-size: 18px; width: 18px; height: 18px; color: #b45309; }
