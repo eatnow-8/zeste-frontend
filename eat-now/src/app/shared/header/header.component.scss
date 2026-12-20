@@ -59,7 +59,7 @@ $border-color: var(--card-border);
   justify-content: space-between !important;
   box-shadow: var(--shadow-sm);
   box-sizing: border-box !important;
-  z-index: 900 !important; // sidenav is 1000 -> sits above header background
+  z-index: 999 !important; // sidenav is 1000 -> sits above the header; breadcrumb bar is 998, so search results (inside the header) open over it
   overflow: visible !important;
   transition: padding 0.3s ease, background 0.3s ease;
 }

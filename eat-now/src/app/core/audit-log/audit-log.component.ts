@@ -1,58 +1,59 @@
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { PageSizeSelectComponent } from '../../shared/page-size-select/page-size-select.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule, formatDate } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, of } from 'rxjs';
-import { catchError, filter, map, switchMap } from 'rxjs/operators';
+import { catchError, debounceTime, filter, map, switchMap } from 'rxjs/operators';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { SearchService, SearchUnavailableError } from '../../shared/services/search.service';
-import { AUDIT_MAX_PAGE_SIZE, AuditOutcome, AuditRecord, AuditSearchFilters } from '../../shared/services/search.models';
+import { SearchService } from '../../shared/services/search.service';
+import {
+  AUDIT_MAX_PAGE_SIZE,
+  AuditDetail,
+  AuditFilters,
+  AuditOption,
+  AuditRange,
+  AuditRecord,
+  AuditSummary,
+} from '../../shared/services/search.models';
 import { ApiService } from '../../common-library/services/api.service';
 import { LoginService } from '../../auth/login.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 
-/** A normalised audit row for display and CSV export. */
-interface AuditRow {
-  key: string;
-  time: string;
-  actor: string;
-  role: string;
-  summary: string;
-  action: string;
-  entity: string;
-  entityId: string;
-  outcome: string;
-  source: string;
-  ip: string;
-  details: string;
-}
+/** The server only pages through the first 5,000 results: (page + 1) x size must stay within it. */
+const AUDIT_MAX_RESULTS = 5000;
 
-const KNOWN_FIELDS = new Set([
-  'id', 'eventId', 'occurredAt', 'actorRole', 'summary', 'timestamp', 'time', 'createdAt', 'actor', 'action', 'entity', 'entityId',
-  'outcome', 'source', 'ip', 'ipAddress', 'details',
-]);
+/** Fallback labels until the summary call returns `options.ranges`. */
+const DEFAULT_RANGES: AuditOption[] = [
+  { value: 'TODAY', label: 'Today' },
+  { value: 'YESTERDAY', label: 'Yesterday' },
+  { value: 'LAST_7_DAYS', label: 'Last 7 days' },
+  { value: 'LAST_30_DAYS', label: 'Last 30 days' },
+];
 
 /**
- * Settings > Audit trail. Owner/admin see who changed what (newest first);
- * the CEO can also rebuild the search index.
+ * Settings > Audit trail. Four endpoints run the screen: all (rows), summary (cards and dropdown
+ * values), by-id (details drawer) and download (CSV). The backend decides what each user may see.
  */
 @Component({
   selector: 'app-audit-log',
   standalone: true,
-  imports: [MatProgressSpinnerModule, MatIconModule, PageSizeSelectComponent, 
+  imports: [
+    MatProgressSpinnerModule,
+    MatIconModule,
+    PageSizeSelectComponent,
     CommonModule,
-    FormsModule,
     ReactiveFormsModule,
     MatCardModule,
     MatTableModule,
@@ -60,6 +61,8 @@ const KNOWN_FIELDS = new Set([
     MatInputModule,
     MatSelectModule,
     MatDatepickerModule,
+    MatNativeDateModule,
+    MatButtonToggleModule,
     MatTooltipModule,
   ],
   templateUrl: './audit-log.component.html',
@@ -76,30 +79,57 @@ export class AuditLogComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly outcomes: AuditOutcome[] = ['SUCCESS', 'FAILURE', 'DENIED'];
   readonly pageSizeOptions: number[] = [10, 20, 50, AUDIT_MAX_PAGE_SIZE];
-  readonly displayedColumns = ['time', 'actor', 'summary', 'outcome', 'expand'];
   readonly isCeo = this.loginService.hasAnyRole(['CEO']);
   /** Zeste staff (CEO, ADMIN) see only Zeste staff activity; hostel owners see only their own hostel's, never Zeste staff. */
   readonly isPlatformSide = this.loginService.hasAnyRole(['CEO', 'ADMIN']);
 
   readonly filterForm = this.fb.nonNullable.group({
+    range: [''], // '' = all time, a preset, or 'CUSTOM'
     from: [null as Date | null],
     to: [null as Date | null],
+    q: [''],
+    result: [''],
+    module: [''],
+    actor: [''],
+    action: [''],
   });
 
-  rows: AuditRow[] = [];
-  expanded: AuditRow | null = null;
+  /** Business view shows plain sentences; technical adds the raw fields. */
+  technical = false;
+
+  setView(technical: boolean): void {
+    this.technical = technical;
+    this.cdr.markForCheck();
+  }
+
+  rows: AuditRecord[] = [];
+  summary: AuditSummary | null = null;
+  expanded: AuditRecord | null = null;
+  detail: AuditDetail | null = null;
+  detailLoading = false;
   isLoading = false;
   loadError = false;
-  unavailable = false;
   reindexing = false;
+  downloading = false;
 
   pageSize = 20;
   currentPage = 0;
   totalCount = 0;
 
   private readonly load$ = new Subject<void>();
+  private readonly summary$ = new Subject<void>();
+  private readonly detail$ = new Subject<string>();
+
+  get ranges(): AuditOption[] {
+    return this.summary?.options.ranges?.length ? this.summary.options.ranges : DEFAULT_RANGES;
+  }
+
+  get displayedColumns(): string[] {
+    return this.technical
+      ? ['time', 'title', 'module', 'actor', 'action', 'status', 'result', 'expand']
+      : ['time', 'title', 'module', 'actor', 'result', 'expand'];
+  }
 
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
@@ -108,14 +138,14 @@ export class AuditLogComponent implements OnInit {
       { label: 'Audit trail', url: '/core/audit-log' },
     ]);
 
+    // Errors are caught per request so each stream keeps working for later searches.
     this.load$
       .pipe(
         switchMap(() => {
           this.isLoading = true;
           this.loadError = false;
           this.cdr.markForCheck();
-          // Errors are caught per request so the stream keeps working for later searches.
-          return this.searchService.auditSearch(this.buildFilters()).pipe(
+          return this.searchService.auditAll(this.buildFilters(true)).pipe(
             map(res => ({ res, err: null as unknown })),
             catchError(err => of({ res: null, err })),
           );
@@ -124,29 +154,69 @@ export class AuditLogComponent implements OnInit {
       )
       .subscribe(({ res, err }) => {
         this.isLoading = false;
-        this.expanded = null;
+        this.closeDetail();
         if (res) {
-          this.rows = res.records.map((r, i) => this.toRow(r, i));
-          this.totalCount = res.totalCount;
-          this.unavailable = false;
+          this.rows = res.items ?? [];
+          this.totalCount = res.total ?? 0;
         } else {
-          this.onLoadError(err);
+          this.rows = [];
+          this.totalCount = 0;
+          this.loadError = true;
+          this.api.openSnackBar((err as Error)?.message || 'Could not load the audit trail', 'ERROR');
         }
         this.cdr.markForCheck();
       });
 
-    this.load();
+    // The cards and dropdowns are secondary: if they fail the table still works.
+    this.summary$
+      .pipe(
+        switchMap(() => this.searchService.auditSummary(this.buildFilters(false)).pipe(catchError(() => of(null)))),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(s => {
+        if (s) this.summary = s;
+        this.cdr.markForCheck();
+      });
+
+    this.detail$
+      .pipe(
+        switchMap(id =>
+          this.searchService.auditById(id).pipe(
+            map(d => ({ d, err: null as unknown })),
+            catchError(err => of({ d: null, err })),
+          ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ d, err }) => {
+        this.detailLoading = false;
+        if (d) {
+          this.detail = d;
+        } else {
+          this.api.openSnackBar((err as Error)?.message || 'Could not load the record', 'ERROR');
+        }
+        this.cdr.markForCheck();
+      });
+
+    // Every filter applies as it changes (typing is debounced); an inverted custom range waits.
+    this.filterForm.valueChanges
+      .pipe(debounceTime(350), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.rangeInvalid) {
+          this.api.openSnackBar('"From" must be before "To".', 'WARN');
+          return;
+        }
+        this.reload();
+      });
+
+    this.reload();
   }
 
-  private onLoadError(err: unknown): void {
-    this.rows = [];
-    this.totalCount = 0;
-    if (err instanceof SearchUnavailableError) {
-      this.unavailable = true;
-    } else {
-      this.loadError = true;
-      this.api.openSnackBar((err as Error)?.message || 'Could not load the audit trail', 'ERROR');
-    }
+  /** Filters changed: refresh the rows and the cards together, from the first page. */
+  reload(): void {
+    this.currentPage = 0;
+    this.load$.next();
+    this.summary$.next();
   }
 
   load(): void {
@@ -156,50 +226,43 @@ export class AuditLogComponent implements OnInit {
   /* ---------------- Filters ---------------- */
 
   get hasActiveFilters(): boolean {
-    const v = this.filterForm.getRawValue();
-    return Object.values(v).some(x => !!x);
+    return Object.values(this.filterForm.getRawValue()).some(x => !!x);
+  }
+
+  get isCustomRange(): boolean {
+    return this.filterForm.controls.range.value === 'CUSTOM';
   }
 
   get rangeInvalid(): boolean {
     const { from, to } = this.filterForm.getRawValue();
-    return !!from && !!to && from.getTime() > to.getTime();
-  }
-
-  onApply(): void {
-    if (this.filterForm.invalid || this.rangeInvalid) {
-      this.api.openSnackBar(this.rangeInvalid ? '"From" must be before "To".' : 'Please fix the filters.', 'WARN');
-      return;
-    }
-    this.currentPage = 0;
-    this.load();
+    return this.isCustomRange && !!from && !!to && from.getTime() > to.getTime();
   }
 
   onReset(): void {
     this.filterForm.reset();
-    this.currentPage = 0;
-    this.load();
   }
 
-  private buildFilters(): AuditSearchFilters {
+  /** Plain dates go as yyyy-MM-dd (the whole day in IST); empty fields are dropped by the service. */
+  private buildFilters(paged: boolean): AuditFilters {
     const v = this.filterForm.getRawValue();
-    const f: AuditSearchFilters = { page: this.currentPage, size: this.pageSize };
-    const from = this.toIso(v.from, false);
-    const to = this.toIso(v.to, true);
-    if (from) f.from = from;
-    if (to) f.to = to;
-    return f;
-  }
-
-  /** Picked day (local) -> ISO instant with Z: start of the day for "from", end of the day for "to". */
-  private toIso(day: Date | null, endOfDay: boolean): string | undefined {
-    if (!day || isNaN(day.getTime())) return undefined;
-    const d = new Date(day);
-    if (endOfDay) {
-      d.setHours(23, 59, 59, 999);
-    } else {
-      d.setHours(0, 0, 0, 0);
+    const f: AuditFilters = {
+      q: v.q,
+      module: v.module,
+      actor: v.actor,
+      action: v.action,
+    };
+    if (v.result) f.result = v.result as AuditFilters['result'];
+    if (v.range === 'CUSTOM') {
+      if (v.from) f.from = formatDate(v.from, 'yyyy-MM-dd', 'en-US');
+      if (v.to) f.to = formatDate(v.to, 'yyyy-MM-dd', 'en-US');
+    } else if (v.range) {
+      f.range = v.range as AuditRange;
     }
-    return d.toISOString();
+    if (paged) {
+      f.page = this.currentPage;
+      f.size = this.pageSize;
+    }
+    return f;
   }
 
   /* ---------------- Pagination ---------------- */
@@ -213,7 +276,7 @@ export class AuditLogComponent implements OnInit {
   }
 
   get totalPages(): number {
-    return Math.max(1, Math.ceil(this.totalCount / this.pageSize));
+    return Math.max(1, Math.ceil(Math.min(this.totalCount, AUDIT_MAX_RESULTS) / this.pageSize));
   }
 
   get currentPageDisplay(): number {
@@ -257,85 +320,60 @@ export class AuditLogComponent implements OnInit {
     }
   }
 
-  /* ---------------- Rows ---------------- */
+  /* ---------------- Rows and details ---------------- */
 
-  toggle(row: AuditRow): void {
-    this.expanded = this.expanded === row ? null : row;
+  trackByRow = (_: number, r: AuditRecord) => r.eventId;
+  trackBySize = (_: number, s: number) => s;
+  trackByOption = (_: number, o: AuditOption) => o.value;
+  trackByText = (_: number, s: string) => s;
+
+  /** Opens the details drawer for a row (one by-id call) or closes it. */
+  toggle(row: AuditRecord): void {
+    if (this.expanded === row) {
+      this.closeDetail();
+    } else {
+      this.expanded = row;
+      this.detail = null;
+      this.detailLoading = true;
+      this.detail$.next(row.eventId);
+    }
     this.cdr.markForCheck();
   }
 
-
-  trackByRow = (_: number, row: AuditRow) => row.key;
-  trackBySize = (_: number, s: number) => s;
-
-  private toRow(r: AuditRecord, i: number): AuditRow {
-    const extra: Record<string, unknown> = {};
-    Object.keys(r).forEach(k => {
-      if (!KNOWN_FIELDS.has(k)) extra[k] = r[k];
-    });
-    let details = '';
-    if (r.details !== undefined && r.details !== null) {
-      details = typeof r.details === 'string' ? r.details : JSON.stringify(r.details, null, 2);
-    }
-    if (Object.keys(extra).length) {
-      details = details ? `${details}\n${JSON.stringify(extra, null, 2)}` : JSON.stringify(extra, null, 2);
-    }
-    const time = (r.occurredAt || r.timestamp || r.time || r.createdAt || '') as string;
-    return {
-      key: ((r.eventId || r.id) as string) || `${this.currentPage}-${i}-${time}`,
-      time,
-      actor: this.str(r.actor),
-      role: this.str(r.actorRole),
-      summary: this.str(r.summary) || this.describe(this.str(r.action), this.str(r.entity), this.str(r.outcome)),
-      action: this.str(r.action),
-      entity: this.str(r.entity),
-      entityId: this.str(r.entityId),
-      outcome: this.str(r.outcome),
-      source: this.str(r.source),
-      ip: this.str(r.ip ?? r.ipAddress),
-      details,
-    };
+  private closeDetail(): void {
+    this.expanded = null;
+    this.detail = null;
+    this.detailLoading = false;
   }
 
-  /** Plain-language line for events recorded before the server wrote one. */
-  private describe(action: string, entity: string, outcome: string): string {
-    let thing = entity.replace(/[-_]+/g, ' ').trim().toLowerCase();
-    thing = thing.endsWith('ies') ? thing.slice(0, -3) + 'y' : thing.endsWith('s') && !thing.endsWith('ss') ? thing.slice(0, -1) : thing;
-    const verbs: Record<string, string> = { CREATE: 'Added', UPDATE: 'Changed', DELETE: 'Removed', LOGIN_SUCCESS: 'Signed in', LOGIN_FAILURE: 'Failed sign-in attempt' };
-    const w = action.replace(/_/g, ' ').toLowerCase();
-    const verb = verbs[action] ?? (w ? w.charAt(0).toUpperCase() + w.slice(1) : 'Changed');
-    const text = action.startsWith('LOGIN') ? verb : `${verb} ${thing}`.trim();
-    return outcome === 'DENIED' ? `${text} (not allowed)` : text;
-  }
-
-  private str(v: unknown): string {
-    return v === undefined || v === null ? '' : String(v);
-  }
-
-  /* ---------------- CSV export (current page) ---------------- */
+  /* ---------------- CSV export (current filters, up to 5,000 rows) ---------------- */
 
   exportCsv(): void {
-    if (!this.rows.length) return;
-    const header = ['When', 'Who', 'Role', 'What happened', 'Result', 'Source', 'IP', 'Details'];
-    const lines = [header, ...this.rows.map(r => [
-      r.time, r.actor, r.role, r.summary, r.outcome, r.source, r.ip, r.details,
-    ])].map(cols => cols.map(c => this.csvCell(c)).join(','));
-    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `audit-trail-page-${this.currentPageDisplay}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }
-
-  private csvCell(value: string): string {
-    let v = value ?? '';
-    // Neutralise spreadsheet formulas.
-    if (/^[=+\-@]/.test(v)) v = `'${v}`;
-    return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+    if (this.downloading || !this.rows.length) return;
+    this.downloading = true;
+    this.cdr.markForCheck();
+    this.searchService
+      .auditDownload(this.buildFilters(false))
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'audit-trail.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          this.downloading = false;
+          this.cdr.markForCheck();
+        },
+        error: (err: Error) => {
+          this.downloading = false;
+          this.api.openSnackBar(err?.message || 'Could not download the audit trail', 'ERROR');
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   /* ---------------- Reindex (CEO) ---------------- */

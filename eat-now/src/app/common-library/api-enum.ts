@@ -433,7 +433,10 @@ export enum APIPath {
 
     // SEARCH & AUDIT (Phase 6; return 400 until search is enabled on the server)
     SEARCH_GLOBAL = "/zestecore/search/global",
-    AUDIT_SEARCH = "/zestecore/audit/search",
+    AUDIT_ALL = "/zestecore/audit/all",
+    AUDIT_SUMMARY = "/zestecore/audit/summary",
+    AUDIT_BY_ID = "/zestecore/audit/by-id",
+    AUDIT_DOWNLOAD = "/zestecore/audit/download",
     SEARCH_REINDEX = "/zestecore/search/reindex",
 
     // BILLING - deposits and refunds

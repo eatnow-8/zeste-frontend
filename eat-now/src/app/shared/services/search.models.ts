@@ -33,46 +33,79 @@ export interface GlobalSearchResult {
   items: GlobalSearchItem[];
 }
 
-export type AuditOutcome = 'SUCCESS' | 'FAILURE' | 'DENIED';
+export type AuditRange = 'TODAY' | 'YESTERDAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS';
 
-export interface AuditSearchFilters {
+/** Body of audit all / summary / download. Every field is optional; plain dates (yyyy-MM-dd) mean the whole day in IST. */
+export interface AuditFilters {
+  range?: AuditRange;
+  from?: string;
+  to?: string;
+  q?: string;
+  result?: 'SUCCESS' | 'FAILED';
+  module?: string;
   actor?: string;
   action?: string;
-  entity?: string;
   entityId?: string;
-  outcome?: AuditOutcome;
-  source?: string;
-  /** ISO-8601 with Z. */
-  from?: string;
-  /** ISO-8601 with Z. */
-  to?: string;
-  page: number;
-  size: number;
+  page?: number;
+  size?: number;
 }
 
-/** One audit row. The spec example is `{}`, so every field is optional. */
+/** One audit row, ready to show: the backend writes title and description. */
 export interface AuditRecord {
-  id?: string;
-  timestamp?: string;
-  time?: string;
-  createdAt?: string;
+  eventId: string;
+  occurredAt: string;
+  title?: string;
+  description?: string;
+  module?: string;
+  result?: 'SUCCESS' | 'FAILED' | string;
+  status?: number;
   actor?: string;
+  actorRole?: string;
+  device?: string;
+  ipAddress?: string;
+  entityId?: string;
+  // technical view
   action?: string;
   entity?: string;
-  entityId?: string;
-  outcome?: AuditOutcome | string;
+  outcome?: string;
+  method?: string;
+  path?: string;
   source?: string;
   ip?: string;
-  ipAddress?: string;
-  details?: unknown;
-  [key: string]: unknown;
+  clientIp?: string;
+  userAgent?: string;
+  clientId?: string;
+  childClientId?: string;
+  summary?: string;
 }
 
-export interface AuditSearchResult {
-  records: AuditRecord[];
-  totalCount: number;
+export interface AuditDetail extends AuditRecord {
+  related?: AuditRecord[];
+}
+
+export interface AuditListResult {
+  total: number;
   page: number;
   size: number;
+  items: AuditRecord[];
+}
+
+export interface AuditOption {
+  value: string;
+  label: string;
+}
+
+export interface AuditSummary {
+  total: number;
+  successful: number;
+  failed: number;
+  options: {
+    people: string[];
+    modules: AuditOption[];
+    actions: AuditOption[];
+    results: AuditOption[];
+    ranges: AuditOption[];
+  };
 }
 
 export interface CommonResponse<T> {

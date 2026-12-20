@@ -110,6 +110,27 @@ export class ApiService {
     return this.http.post(apiURL, filePath, httpOptions) as Observable<Blob>;
   }
 
+  /** Authenticated POST that returns a file. On failure the server's JSON message becomes the error message. */
+  public doPostBlob(endPath: APIPath, obj: unknown): Observable<Blob> {
+    return this.http
+      .post(this.getBaseURL() + endPath, JSON.stringify(obj), {
+        headers: this.createHttpOptions(true).set('Accept', '*/*'),
+        responseType: 'blob',
+        context: new HttpContext().set(SILENT_REQUEST, true),
+      })
+      .pipe(
+        catchError(async (err: HttpErrorResponse) => {
+          let message = err.message;
+          try {
+            message = JSON.parse(await (err.error as Blob).text()).message || message;
+          } catch {
+            /* body was not JSON: keep the HTTP message */
+          }
+          throw new Error(message);
+        }),
+      );
+  }
+
   /**
    * Performs an authenticated POST request; shows an offline warning if no network is available.
    * Pass `silent: true` for non-critical, background requests (e.g. optional filter lookups)

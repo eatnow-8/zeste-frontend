@@ -5,9 +5,10 @@ import { catchError, finalize, map, shareReplay } from 'rxjs/operators';
 import { ApiService, apiErrorStatus } from '../../common-library/services/api.service';
 import { APIPath } from '../../common-library/api-enum';
 import {
-  AUDIT_MAX_PAGE_SIZE,
-  AuditSearchFilters,
-  AuditSearchResult,
+  AuditDetail,
+  AuditFilters,
+  AuditListResult,
+  AuditSummary,
   CommonResponse,
   GlobalSearchRequest,
   GlobalSearchResult,
@@ -107,30 +108,50 @@ export class SearchService {
       );
   }
 
-  /** Audit trail search, newest first. Size capped at 100. Empty filters are not sent. */
-  auditSearch(filters: AuditSearchFilters): Observable<AuditSearchResult> {
-    const requestObject: Record<string, unknown> = {};
-    (Object.keys(filters) as (keyof AuditSearchFilters)[]).forEach(key => {
-      const value = filters[key];
-      if (value !== undefined && value !== null && value !== '') {
-        requestObject[key] = typeof value === 'string' ? value.trim() : value;
-      }
-    });
-    requestObject['page'] = Math.max(0, filters.page || 0);
-    requestObject['size'] = Math.min(Math.max(1, filters.size || 20), AUDIT_MAX_PAGE_SIZE);
+  /* ---------------- Audit trail (zestecore /audit/*) ---------------- */
 
+  /** Empty fields are dropped; with nothing left the body is `{}`, which returns everything. */
+  private auditBody(filters: AuditFilters): { requestObject?: Record<string, unknown> } {
+    const o: Record<string, unknown> = {};
+    (Object.keys(filters) as (keyof AuditFilters)[]).forEach(k => {
+      const v = filters[k];
+      if (v !== undefined && v !== null && v !== '') o[k] = typeof v === 'string' ? v.trim() : v;
+    });
+    return Object.keys(o).length ? { requestObject: o } : {};
+  }
+
+  /** Unwraps `{ success, message, data }`; a failure carries the server's message, meant to be shown as is. */
+  private auditData<T>(res: CommonResponse<T>): T {
+    if (!res?.success) throw new Error(res?.message || 'Could not load the audit trail');
+    return res.data as T;
+  }
+
+  /** Table rows, newest first. */
+  auditAll(filters: AuditFilters): Observable<AuditListResult> {
     return this.api
-      .doPost<CommonResponse<AuditSearchResult>>(APIPath.AUDIT_SEARCH, { requestObject }, true)
-      .pipe(
-        catchError(() => throwError(() => new SearchUnavailableError())),
-        map(res => this.unwrap(res)),
-        map(data => ({
-          records: data?.records ?? [],
-          totalCount: data?.totalCount ?? 0,
-          page: data?.page ?? 0,
-          size: data?.size ?? (requestObject['size'] as number),
-        })),
-      );
+      .doPost<CommonResponse<AuditListResult>>(APIPath.AUDIT_ALL, this.auditBody(filters), true)
+      .pipe(map(res => this.auditData(res)));
+  }
+
+  /** The three cards plus every dropdown's values; `result` is ignored by the server so the cards add up. */
+  auditSummary(filters: AuditFilters): Observable<AuditSummary> {
+    const { page: _p, size: _s, ...rest } = filters;
+    return this.api
+      .doPost<CommonResponse<AuditSummary>>(APIPath.AUDIT_SUMMARY, this.auditBody(rest), true)
+      .pipe(map(res => this.auditData(res)));
+  }
+
+  /** One record plus up to 10 related ones. */
+  auditById(id: string): Observable<AuditDetail> {
+    return this.api
+      .doPost<CommonResponse<AuditDetail>>(APIPath.AUDIT_BY_ID, { requestObject: { id } }, true)
+      .pipe(map(res => this.auditData(res)));
+  }
+
+  /** CSV of the current filters (up to 5,000 rows, no paging). */
+  auditDownload(filters: AuditFilters): Observable<Blob> {
+    const { page: _p, size: _s, ...rest } = filters;
+    return this.api.doPostBlob(APIPath.AUDIT_DOWNLOAD, this.auditBody(rest));
   }
 
   /** CEO only: rebuilds the search index in the background. */

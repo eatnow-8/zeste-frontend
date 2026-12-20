@@ -16,256 +16,380 @@
           <i *ngIf="!reindexing" class="bi bi-arrow-repeat"></i>
           <span class="f-14-m">Rebuild search index</span>
         </button>
-        <button *ngIf="!unavailable" type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
-          [disabled]="!rows.length || isLoading" (click)="exportCsv()">
-          <i class="bi bi-download"></i>
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
+          [disabled]="!rows.length || isLoading || downloading" (click)="exportCsv()">
+          <span *ngIf="downloading" class="spinner-border spinner-border-sm" role="status"></span>
+          <i *ngIf="!downloading" class="bi bi-download"></i>
           <span class="btn-text-primary f-14-m">Export CSV</span>
         </button>
       </div>
     </mat-card-content>
   </mat-card>
 
-  <section class="case-card">
-    <!-- Not enabled on this server -->
-    <div *ngIf="unavailable" class="no-records-container text-center py-5">
-      <div class="no-records-icon-shell">
-        <i class="bi bi-toggle-off"></i>
+  <!-- Summary cards: they follow the filters, except Status, so Successful + Failed = Total -->
+  <div class="audit-summary mb-3" *ngIf="summary">
+    <div class="summary-tile">
+      <div class="oh-widget-icon oh-widget-icon--brand"><mat-icon>history</mat-icon></div>
+      <div>
+        <div class="summary-value">{{ summary.total }}</div>
+        <div class="summary-label">Total activities</div>
       </div>
-      <p class="no-records-title">Search and audit are not enabled on this server yet</p>
-      <p class="no-records-subtitle">Ask your platform administrator to switch on search. The audit trail will appear here once it is enabled.</p>
-      <button type="button" class="btn btn-secondary btn-sm px-4" (click)="load()">
-        <i class="bi bi-arrow-clockwise me-1"></i> Try again
-      </button>
     </div>
+    <div class="summary-tile">
+      <div class="oh-widget-icon oh-widget-icon--success"><mat-icon>check_circle</mat-icon></div>
+      <div>
+        <div class="summary-value">{{ summary.successful }}</div>
+        <div class="summary-label">Completed successfully</div>
+      </div>
+    </div>
+    <div class="summary-tile">
+      <div class="oh-widget-icon oh-widget-icon--error"><mat-icon>error</mat-icon></div>
+      <div>
+        <div class="summary-value">{{ summary.failed }}</div>
+        <div class="summary-label">Failed</div>
+      </div>
+    </div>
+  </div>
 
-    <ng-container *ngIf="!unavailable">
-      <!-- Filter bar -->
-      <form class="audit-filters" [formGroup]="filterForm" (ngSubmit)="onApply()">
-        <div class="row g-2 align-items-end">
-          <div class="col-6 col-md-4 col-lg-3">
+  <section class="case-card">
+    <form class="audit-filters" [formGroup]="filterForm" (ngSubmit)="reload()">
+      <!-- Row 1: search, period, view -->
+      <div class="audit-toolbar">
+        <div class="search-input-wrapper audit-search">
+          <i class="bi bi-search search-icon text-muted"></i>
+          <input type="text" class="custom-search-input f-14-r" placeholder="Search name, module, record id" aria-label="Search audit trail"
+            formControlName="q">
+          <button *ngIf="filterForm.controls.q.value" type="button" class="clear-btn text-muted"
+            (click)="filterForm.controls.q.setValue('')" aria-label="Clear search">
+            <i class="bi bi-x-circle"></i>
+          </button>
+        </div>
+        <mat-button-toggle-group class="audit-tabs" [value]="technical ? 'technical' : 'business'"
+          (change)="setView($event.value === 'technical')" aria-label="View">
+          <mat-button-toggle value="business"><mat-icon>visibility</mat-icon>Business</mat-button-toggle>
+          <mat-button-toggle value="technical"><mat-icon>code</mat-icon>Technical</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
+      <!-- Row 2: filters -->
+      <div class="audit-filter-row">
+        <div class="audit-field">
+          <label class="field-label">Period</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-icon matPrefix>calendar_month</mat-icon>
+            <mat-select formControlName="range" aria-label="Period">
+              <mat-option value="">All time</mat-option>
+              <mat-option *ngFor="let r of ranges; trackBy: trackByOption" [value]="r.value">{{ r.label }}</mat-option>
+              <mat-option value="CUSTOM">Custom range</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <ng-container *ngIf="isCustomRange">
+          <div class="audit-field">
             <label class="field-label">From</label>
-            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-              <mat-icon matPrefix>calendar_today</mat-icon>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <input matInput [matDatepicker]="fromPicker" formControlName="from" [max]="filterForm.controls.to.value"
-                placeholder="Start date" (focus)="fromPicker.open()">
+                placeholder="Start date" aria-label="From date" (focus)="fromPicker.open()">
               <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
               <mat-datepicker #fromPicker></mat-datepicker>
             </mat-form-field>
           </div>
-          <div class="col-6 col-md-4 col-lg-3">
+          <div class="audit-field">
             <label class="field-label">To</label>
-            <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-              <mat-icon matPrefix>calendar_today</mat-icon>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <input matInput [matDatepicker]="toPicker" formControlName="to" [min]="filterForm.controls.from.value"
-                placeholder="End date" (focus)="toPicker.open()">
+                placeholder="End date" aria-label="To date" (focus)="toPicker.open()">
               <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>
               <mat-datepicker #toPicker></mat-datepicker>
             </mat-form-field>
           </div>
-          <div class="col-12 col-md-4 col-lg-6 d-flex gap-2 justify-content-md-end">
-            <button *ngIf="hasActiveFilters" type="button"
-              class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onReset()">
-              <i class="bi bi-arrow-counterclockwise"></i>
-              <span class="btn-text f-14-m">Reset</span>
-            </button>
-            <button type="submit" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-              [disabled]="isLoading">
-              <i class="bi bi-search text-white"></i>
-              <span class="f-14-m text-white">Search</span>
-            </button>
-          </div>
+        </ng-container>
+        <div class="audit-field">
+          <label class="field-label">Status</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select formControlName="result" aria-label="Status">
+              <mat-option value="">All statuses</mat-option>
+              <mat-option *ngFor="let o of summary?.options?.results; trackBy: trackByOption" [value]="o.value">{{ o.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
         </div>
-        <small *ngIf="rangeInvalid" class="text-danger f-12-r">"From" must be before "To".</small>
-      </form>
-
-      <div class="toolbar-divider d-none d-md-block"></div>
-
-      <!-- Loading -->
-      <!-- Card view (≤1024px): loader while the list loads -->
-      <div *ngIf="isLoading" class="table-loader mobile-loader">
-        <mat-spinner diameter="36"></mat-spinner>
-        <span class="table-loader-text">Loading...</span>
-      </div>
-
-      <!-- Error -->
-      <div *ngIf="!isLoading && loadError" class="no-records-container text-center py-5">
-        <div class="no-records-icon-shell"><i class="bi bi-exclamation-triangle"></i></div>
-        <p class="no-records-title">Could not load the audit trail.</p>
-        <button type="button" class="btn btn-secondary btn-sm px-4" (click)="load()">Try again</button>
-      </div>
-
-      <!-- Desktop Table View -->
-      <div class="desktop-view" *ngIf="!loadError">
-        <div class="table-container mat-elevation-z0 position-relative">
-          <!-- Refresh with rows already shown: dim the rows, keep them in place -->
-          <div *ngIf="isLoading" class="table-refresh-overlay">
-            <mat-spinner diameter="36"></mat-spinner>
-          </div>
-          <table mat-table [dataSource]="rows" multiTemplateDataRows [trackBy]="trackByRow" class="mat-mdc-table"
-            role="table" aria-label="Audit trail">
-
-            <ng-container matColumnDef="time">
-              <th mat-header-cell *matHeaderCellDef>When</th>
-              <td mat-cell *matCellDef="let r" class="f-14-r text-nowrap">
-                {{ r.time ? (r.time | date: 'dd MMM yyyy, HH:mm:ss') : '-' }}
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="actor">
-              <th mat-header-cell *matHeaderCellDef>Who</th>
-              <td mat-cell *matCellDef="let r" class="f-14-m">
-                <span class="text-truncate-cell" [title]="r.actor">{{ r.actor || '-' }}</span>
-                <small class="d-block text-muted" *ngIf="r.role">{{ r.role | titlecase }}</small>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="summary">
-              <th mat-header-cell *matHeaderCellDef>What happened</th>
-              <td mat-cell *matCellDef="let r" class="f-14-m">{{ r.summary || '-' }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="outcome">
-              <th mat-header-cell *matHeaderCellDef>Result</th>
-              <td mat-cell *matCellDef="let r">
-                <span *ngIf="r.outcome" class="status-pill"
-                  [ngClass]="r.outcome === 'SUCCESS' ? 'status-available' : 'status-maintenance'">
-                  <span class="status-dot"></span>
-                  <span class="status-text">{{ r.outcome === 'SUCCESS' ? 'Success' : (r.outcome === 'FAILURE' ? 'Failure' : r.outcome) }}</span>
-                </span>
-                <span *ngIf="!r.outcome">-</span>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="expand">
-              <th mat-header-cell *matHeaderCellDef class="text-center">Details</th>
-              <td mat-cell *matCellDef="let r" class="text-center">
-                <button type="button" class="table-action-btn edit-btn" (click)="toggle(r)"
-                  [attr.aria-expanded]="expanded === r" [matTooltip]="expanded === r ? 'Hide details' : 'Show details'">
-                  <i class="bi" [class.bi-chevron-down]="expanded !== r" [class.bi-chevron-up]="expanded === r"></i>
-                </button>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="detail">
-              <td mat-cell *matCellDef="let r" [attr.colspan]="displayedColumns.length" class="detail-cell">
-                <div class="audit-detail" *ngIf="expanded === r">
-                  <div class="detail-meta f-13-r">
-                    <span><strong>IP:</strong> {{ r.ip || '-' }}</span>
-                    <span><strong>Source:</strong> {{ r.source || '-' }}</span>
-                  </div>
-                  <pre *ngIf="r.details" class="detail-json f-12-r">{{ r.details }}</pre>
-                  <p *ngIf="!r.details" class="f-13-r text-muted mb-0">No further details recorded.</p>
-                </div>
-              </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"
-              [class.expanded-row]="expanded === row"></tr>
-            <tr mat-row *matRowDef="let row; columns: ['detail']" class="detail-row"
-              [class.collapsed]="expanded !== row"></tr>
-
-            <tr class="mat-row" *matNoDataRow>
-              <td class="mat-cell text-center py-5" [attr.colspan]="displayedColumns.length">
-                <!-- First load: spinner in the table body, under the header row -->
-                <div *ngIf="isLoading" class="table-loader">
-                  <mat-spinner diameter="36"></mat-spinner>
-                  <span class="table-loader-text">Loading...</span>
-                </div>
-                <div *ngIf="!isLoading" class="no-records-container">
-                  <div class="no-records-icon-shell">
-                    <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
-                  </div>
-                  <p class="no-records-title">{{ hasActiveFilters ? 'No results found.' : 'No audit records yet.' }}</p>
-                  <p class="no-records-subtitle">
-                    {{ hasActiveFilters ? 'Try a different date range.' : 'Every change made in the system shows up here.' }}
-                  </p>
-                  <button *ngIf="hasActiveFilters" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
-                    Clear Filters
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </table>
+        <div class="audit-field">
+          <label class="field-label">Module</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select formControlName="module" aria-label="Module">
+              <mat-option value="">All modules</mat-option>
+              <mat-option *ngFor="let o of summary?.options?.modules; trackBy: trackByOption" [value]="o.value">{{ o.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
         </div>
+        <div class="audit-field">
+          <label class="field-label">Performed by</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select formControlName="actor" aria-label="Performed by">
+              <mat-option value="">Everyone</mat-option>
+              <mat-option *ngFor="let p of summary?.options?.people; trackBy: trackByText" [value]="p">{{ p }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="audit-field">
+          <label class="field-label">Activity</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select formControlName="action" aria-label="Activity">
+              <mat-option value="">All activities</mat-option>
+              <mat-option *ngFor="let o of summary?.options?.actions; trackBy: trackByOption" [value]="o.value">{{ o.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <button *ngIf="hasActiveFilters" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2 audit-reset"
+          (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-14-m">Reset</span>
+        </button>
       </div>
+      <small *ngIf="rangeInvalid" class="text-danger f-12-r">"From" must be before "To".</small>
+    </form>
 
-      <!-- Mobile Card View -->
-      <div class="mobile-cards" *ngIf="!isLoading && !loadError">
-        <div *ngFor="let r of rows; trackBy: trackByRow" class="mobile-card">
-          <div class="mobile-card-header d-flex justify-content-between align-items-center">
-            <div class="f-16-m fw-bold">{{ r.summary || '-' }}</div>
-            <span *ngIf="r.outcome" class="status-pill"
-              [ngClass]="r.outcome === 'SUCCESS' ? 'status-available' : 'status-maintenance'">
-              <span class="status-dot"></span>
-              {{ r.outcome === 'SUCCESS' ? 'Success' : (r.outcome === 'FAILURE' ? 'Failure' : r.outcome) }}
-            </span>
+    <div class="toolbar-divider d-none d-md-block"></div>
+
+    <!-- Card view (≤1024px): loader while the list loads -->
+    <div *ngIf="isLoading" class="table-loader mobile-loader">
+      <mat-spinner diameter="36"></mat-spinner>
+      <span class="table-loader-text">Loading...</span>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="!isLoading && loadError" class="no-records-container text-center py-5">
+      <div class="no-records-icon-shell"><i class="bi bi-exclamation-triangle"></i></div>
+      <p class="no-records-title">Could not load the audit trail.</p>
+      <button type="button" class="btn btn-secondary btn-sm px-4" (click)="load()">Try again</button>
+    </div>
+
+    <!-- Details drawer content, shared by the table and the cards -->
+    <ng-template #detailTpl let-r>
+      <div class="audit-detail">
+        <div *ngIf="detailLoading" class="d-flex align-items-center gap-2 f-13-r text-muted">
+          <mat-spinner diameter="18"></mat-spinner> Loading details...
+        </div>
+        <ng-container *ngIf="detail as d">
+          <p class="f-14-r mb-2">{{ d.description || d.title || '-' }}</p>
+          <div class="detail-meta f-13-r">
+            <span><strong>Module:</strong> {{ d.module || '-' }}<ng-container *ngIf="d.entityId"> ({{ d.entityId }})</ng-container></span>
+            <span><strong>Performed by:</strong> {{ d.actor || '-' }}<ng-container *ngIf="d.actorRole"> · {{ d.actorRole | titlecase }}</ng-container></span>
+            <span><strong>Device:</strong> {{ d.device || '-' }}</span>
+            <span><strong>IP address:</strong> {{ d.ipAddress || '-' }}</span>
           </div>
-          <div class="mobile-card-body">
-            <p class="f-14-r info-row">
-              <span class="info-label"><strong>Time:</strong></span>
-              <span class="info-value">{{ r.time ? (r.time | date: 'dd MMM yyyy, HH:mm:ss') : '-' }}</span>
-            </p>
-            <p class="f-14-r info-row">
-              <span class="info-label"><strong>Actor:</strong></span>
-              <span class="info-value">{{ r.actor || '-' }}</span>
-            </p>
-            <div *ngIf="expanded === r" class="audit-detail mt-2">
-              <div class="detail-meta f-13-r">
-                <span><strong>IP:</strong> {{ r.ip || '-' }}</span>
-                <span><strong>Source:</strong> {{ r.source || '-' }}</span>
+          <div *ngIf="technical" class="detail-meta f-13-r">
+            <span><strong>Action:</strong> {{ d.action || '-' }}</span>
+            <span><strong>Entity:</strong> {{ d.entity || '-' }}</span>
+            <span><strong>Outcome:</strong> {{ d.outcome || '-' }}</span>
+            <span><strong>Call:</strong> {{ d.method || '-' }} {{ d.path || '' }}</span>
+            <span><strong>HTTP status:</strong> {{ d.status ?? '-' }}</span>
+            <span><strong>Service:</strong> {{ d.source || '-' }}</span>
+            <span><strong>Caller IP:</strong> {{ d.ip || '-' }}</span>
+            <span><strong>Hostel / branch:</strong> {{ d.clientId || '-' }} / {{ d.childClientId || '-' }}</span>
+            <span><strong>Browser:</strong> {{ d.userAgent || '-' }}</span>
+            <span><strong>Event id:</strong> {{ d.eventId }}</span>
+          </div>
+          <ng-container *ngIf="d.related?.length">
+            <p class="f-13-m mt-3 mb-1">Related activity</p>
+            <ul class="related-list f-13-r">
+              <li *ngFor="let x of d.related; trackBy: trackByRow">
+                <span class="text-nowrap">{{ x.occurredAt | date: 'dd MMM yyyy, HH:mm' }}</span>
+                <span>{{ x.title }}</span>
+                <span class="text-muted">{{ x.actor }}</span>
+                <span [class.text-danger]="x.result === 'FAILED'">{{ x.result === 'SUCCESS' ? 'Successful' : 'Failed' }}</span>
+              </li>
+            </ul>
+          </ng-container>
+        </ng-container>
+      </div>
+    </ng-template>
+
+    <!-- Desktop Table View -->
+    <div class="desktop-view" *ngIf="!loadError">
+      <div class="table-container mat-elevation-z0 position-relative">
+        <!-- Refresh with rows already shown: dim the rows, keep them in place -->
+        <div *ngIf="isLoading" class="table-refresh-overlay">
+          <mat-spinner diameter="36"></mat-spinner>
+        </div>
+        <table mat-table [dataSource]="rows" multiTemplateDataRows [trackBy]="trackByRow" class="mat-mdc-table"
+          role="table" aria-label="Audit trail">
+
+          <ng-container matColumnDef="time">
+            <th mat-header-cell *matHeaderCellDef>Date &amp; time</th>
+            <td mat-cell *matCellDef="let r" class="f-14-r text-nowrap">
+              {{ r.occurredAt ? (r.occurredAt | date: 'dd MMM yyyy, HH:mm:ss') : '-' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef>Activity</th>
+            <td mat-cell *matCellDef="let r" class="f-14-m">
+              {{ r.title || r.summary || '-' }}
+              <small class="d-block text-muted f-12-r" *ngIf="r.description">{{ r.description }}</small>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="module">
+            <th mat-header-cell *matHeaderCellDef>Module</th>
+            <td mat-cell *matCellDef="let r" class="f-14-r">{{ r.module || '-' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actor">
+            <th mat-header-cell *matHeaderCellDef>Performed by</th>
+            <td mat-cell *matCellDef="let r" class="f-14-m">
+              <span class="text-truncate-cell" [title]="r.actor">{{ r.actor || '-' }}</span>
+              <small class="d-block text-muted" *ngIf="r.actorRole">{{ r.actorRole | titlecase }}</small>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef>Action</th>
+            <td mat-cell *matCellDef="let r" class="f-14-r">{{ r.action || '-' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>HTTP</th>
+            <td mat-cell *matCellDef="let r" class="f-14-r">{{ r.status ?? '-' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="result">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let r">
+              <span *ngIf="r.result" class="status-pill"
+                [ngClass]="r.result === 'SUCCESS' ? 'status-available' : 'status-maintenance'">
+                <span class="status-dot"></span>
+                <span class="status-text">{{ r.result === 'SUCCESS' ? 'Successful' : 'Failed' }}</span>
+              </span>
+              <span *ngIf="!r.result">-</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="expand">
+            <th mat-header-cell *matHeaderCellDef class="text-center">Details</th>
+            <td mat-cell *matCellDef="let r" class="text-center">
+              <button type="button" class="table-action-btn edit-btn" (click)="toggle(r)"
+                [attr.aria-expanded]="expanded === r" [matTooltip]="expanded === r ? 'Hide details' : 'Show details'">
+                <i class="bi" [class.bi-chevron-down]="expanded !== r" [class.bi-chevron-up]="expanded === r"></i>
+              </button>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="detail">
+            <td mat-cell *matCellDef="let r" [attr.colspan]="displayedColumns.length" class="detail-cell">
+              <ng-container *ngIf="expanded === r">
+                <ng-container *ngTemplateOutlet="detailTpl; context: { $implicit: r }"></ng-container>
+              </ng-container>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"
+            [class.expanded-row]="expanded === row"></tr>
+          <tr mat-row *matRowDef="let row; columns: ['detail']" class="detail-row"
+            [class.collapsed]="expanded !== row"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell text-center py-5" [attr.colspan]="displayedColumns.length">
+              <!-- First load: spinner in the table body, under the header row -->
+              <div *ngIf="isLoading" class="table-loader">
+                <mat-spinner diameter="36"></mat-spinner>
+                <span class="table-loader-text">Loading...</span>
               </div>
-              <pre *ngIf="r.details" class="detail-json f-12-r">{{ r.details }}</pre>
-            </div>
-          </div>
-          <div class="mobile-card-footer d-flex justify-content-end gap-3">
-            <button type="button" class="icon-btn" (click)="toggle(r)" [attr.aria-expanded]="expanded === r">
-              <i class="bi" [class.bi-chevron-down]="expanded !== r" [class.bi-chevron-up]="expanded === r"></i>
-            </button>
-          </div>
-        </div>
+              <div *ngIf="!isLoading" class="no-records-container">
+                <div class="no-records-icon-shell">
+                  <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
+                </div>
+                <p class="no-records-title">{{ hasActiveFilters ? 'No results found.' : 'No audit records yet.' }}</p>
+                <p class="no-records-subtitle">
+                  {{ hasActiveFilters ? 'Try different filters.' : 'Every change made in the system shows up here.' }}
+                </p>
+                <button *ngIf="hasActiveFilters" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+                  Clear Filters
+                </button>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
 
-        <div *ngIf="rows.length === 0" class="no-records-container text-center py-5">
-          <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
-          <p class="no-records-title">{{ hasActiveFilters ? 'No results found.' : 'No audit records yet.' }}</p>
-          <button *ngIf="hasActiveFilters" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
-            Clear Filters
+    <!-- Mobile Card View -->
+    <div class="mobile-cards" *ngIf="!isLoading && !loadError">
+      <div *ngFor="let r of rows; trackBy: trackByRow" class="mobile-card">
+        <div class="mobile-card-header d-flex justify-content-between align-items-center">
+          <div class="f-16-m fw-bold">{{ r.title || r.summary || '-' }}</div>
+          <span *ngIf="r.result" class="status-pill"
+            [ngClass]="r.result === 'SUCCESS' ? 'status-available' : 'status-maintenance'">
+            <span class="status-dot"></span>
+            {{ r.result === 'SUCCESS' ? 'Successful' : 'Failed' }}
+          </span>
+        </div>
+        <div class="mobile-card-body">
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Time:</strong></span>
+            <span class="info-value">{{ r.occurredAt ? (r.occurredAt | date: 'dd MMM yyyy, HH:mm:ss') : '-' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>Module:</strong></span>
+            <span class="info-value">{{ r.module || '-' }}</span>
+          </p>
+          <p class="f-14-r info-row">
+            <span class="info-label"><strong>By:</strong></span>
+            <span class="info-value">{{ r.actor || '-' }}</span>
+          </p>
+          <ng-container *ngIf="expanded === r">
+            <ng-container *ngTemplateOutlet="detailTpl; context: { $implicit: r }"></ng-container>
+          </ng-container>
+        </div>
+        <div class="mobile-card-footer d-flex justify-content-end gap-3">
+          <button type="button" class="icon-btn" (click)="toggle(r)" [attr.aria-expanded]="expanded === r"
+            aria-label="Show details">
+            <i class="bi" [class.bi-chevron-down]="expanded !== r" [class.bi-chevron-up]="expanded === r"></i>
           </button>
         </div>
       </div>
 
-      <!-- Pagination Footer -->
-      <div class="table-footer">
-        <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
-          <div class="f-12-r text-muted text-high-contrast">
-            Showing {{ showingFrom }} to {{ showingTo }} of {{ totalCount }} entries
-          </div>
-          <div class="d-inline-flex align-items-center gap-2">
-            <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
-            <app-page-size-select [pageSize]="pageSize" [options]="pageSizeOptions" (pageSizeChange)="onPageSizeChange($event)"></app-page-size-select>
-          </div>
-        </div>
-
-        <nav aria-label="Table pagination">
-          <ul class="pagination pagination-sm mb-0">
-            <li class="page-item" [class.disabled]="currentPage === 0">
-              <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 0">
-                <i class="bi bi-chevron-left"></i>
-                <span class="prev-next-text">Previous</span>
-              </button>
-            </li>
-            <li class="page-item" *ngFor="let page of pageNumbers; trackBy: trackBySize" [class.active]="page === currentPageDisplay">
-              <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
-            </li>
-            <li class="page-item" [class.disabled]="currentPageDisplay === totalPages">
-              <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPageDisplay === totalPages">
-                <span class="prev-next-text">Next</span>
-                <i class="bi bi-chevron-right"></i>
-              </button>
-            </li>
-          </ul>
-        </nav>
+      <div *ngIf="rows.length === 0" class="no-records-container text-center py-5">
+        <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
+        <p class="no-records-title">{{ hasActiveFilters ? 'No results found.' : 'No audit records yet.' }}</p>
+        <button *ngIf="hasActiveFilters" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
+          Clear Filters
+        </button>
       </div>
-    </ng-container>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="table-footer">
+      <div class="footer-left d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
+        <div class="f-12-r text-muted text-high-contrast">
+          Showing {{ showingFrom }} to {{ showingTo }} of {{ totalCount }} entries
+        </div>
+        <div class="d-inline-flex align-items-center gap-2">
+          <span class="f-12-r text-muted text-high-contrast">Rows per page:</span>
+          <app-page-size-select [pageSize]="pageSize" [options]="pageSizeOptions" (pageSizeChange)="onPageSizeChange($event)"></app-page-size-select>
+        </div>
+      </div>
+
+      <nav aria-label="Table pagination">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="currentPage === 0">
+            <button type="button" class="page-link" (click)="prevPage()" [disabled]="currentPage === 0">
+              <i class="bi bi-chevron-left"></i>
+              <span class="prev-next-text">Previous</span>
+            </button>
+          </li>
+          <li class="page-item" *ngFor="let page of pageNumbers; trackBy: trackBySize" [class.active]="page === currentPageDisplay">
+            <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
+          </li>
+          <li class="page-item" [class.disabled]="currentPageDisplay === totalPages">
+            <button type="button" class="page-link" (click)="nextPage()" [disabled]="currentPageDisplay === totalPages">
+              <span class="prev-next-text">Next</span>
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
   </section>
 </div>
