@@ -118,8 +118,8 @@
       </div>
 
       <div class="promo-section">
-        <h3><span class="step-no">2</span> Pictures and videos</h3>
-        <p class="text-muted small">Fill only the slots you want. Images: JPG, PNG or WebP up to 2 MB, 200 to 4096 pixels. Videos: MP4 or WebM up to 10 MB and 30 seconds, with a poster image.</p>
+        <h3><span class="step-no">2</span> Pictures and videos <span class="text-danger" aria-hidden="true">*</span></h3>
+        <p class="text-muted small">Fill only the slots you want, but at least one is required. Images: JPG, PNG or WebP up to 2 MB, 200 to 4096 pixels. Videos: MP4 or WebM up to 10 MB and 30 seconds, with a poster image.</p>
         <div class="slot-box" *ngFor="let s of slots">
           <ng-container *ngIf="creatives[s.code] as d">
             <div class="slot-head">
@@ -196,7 +196,7 @@
         <h3><span class="step-no">4</span> Audience and schedule</h3>
         <div class="row g-3">
           <div class="col-12">
-            <label class="field-label">Who sees it</label>
+            <label class="field-label required">Who sees it</label>
             <div class="chk-row chk-box">
               <mat-checkbox [checked]="f.audiences.includes('TENANT')" (change)="toggle(f.audiences, 'TENANT')">Tenants</mat-checkbox>
               <mat-checkbox [checked]="f.audiences.includes('OWNER')" (change)="toggle(f.audiences, 'OWNER')">Owners</mat-checkbox>
@@ -204,7 +204,7 @@
             </div>
           </div>
           <div class="col-md-6">
-            <label class="field-label">Where</label>
+            <label class="field-label required">Where</label>
             <div class="chk-row chk-box">
               <mat-checkbox [checked]="f.platforms.includes('PWA')" (change)="toggle(f.platforms, 'PWA')">Web app</mat-checkbox>
               <mat-checkbox [checked]="f.platforms.includes('ANDROID')" (change)="toggle(f.platforms, 'ANDROID')">Android app</mat-checkbox>
