@@ -18,7 +18,7 @@
     </small>
     <p class="small mb-3" *ngIf="c.liveCampaigns?.length; else noLive"><strong>Showing:</strong> {{ c.liveCampaigns!.join(', ') }}</p>
     <ng-template #noLive>
-      <p class="small text-warning-emphasis mb-3 d-flex align-items-center gap-1"><mat-icon class="warn-icon">warning_amber</mat-icon> No live campaign uses this space, so nothing shows in the app. Place an ACTIVE campaign here.</p>
+      <p class="small text-warning-emphasis mb-3 live-warn"><mat-icon class="warn-icon">warning_amber</mat-icon> No live campaign uses this space, so nothing shows in the app. Place an ACTIVE campaign here.</p>
     </ng-template>
     <div class="row g-3 align-items-end">
       <div class="col-sm-3">
