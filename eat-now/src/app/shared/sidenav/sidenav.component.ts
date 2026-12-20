@@ -41,6 +41,8 @@ interface MenuItem {
   requiresBranches?: boolean;
   /** Optional module key: shown only when the hostel has switched that module on. */
   feature?: string;
+  /** Shown only when the owner's plan includes at least one hostel feature. */
+  needsPlanFeatures?: boolean;
   /** Plan module the backend gates (403 PLAN_UPGRADE_REQUIRED): hidden when the hostel's plan lacks it. */
   planModule?: string;
   iconFlipX?: boolean;
@@ -208,7 +210,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'CONFIGURATION',
       items: [
         { title: 'NAV.HOSTEL_DETAILS', route: '/core/hostel-details', icon: 'building-gear', roles: ['SUPER_ADMIN'] },
-        { title: 'NAV.HOSTEL_FEATURES', route: '/core/hostel-features', icon: 'toggles', roles: ['SUPER_ADMIN'] },
+        { title: 'NAV.HOSTEL_FEATURES', route: '/core/hostel-features', icon: 'toggles', roles: ['SUPER_ADMIN'], needsPlanFeatures: true },
         { title: 'NAV.PRODUCT_CONFIG', route: '/features/config/product-config', icon: 'gear', roles: ['SUPER_ADMIN'], permissions: ['PROPERTY', 'COMPLAINTS'] },
         { title: 'NAV.PAYMENT_CONFIG', route: '/features/config/payment-config', icon: 'credit-card', roles: ['SUPER_ADMIN', 'CEO'], permissions: ['SETTINGS'] },
         { title: 'NAV.WHATSAPP_CONFIG', route: '/features/config/whatsapp-config', icon: 'whatsapp', roles: ['SUPER_ADMIN', 'CEO'], permissions: ['SETTINGS'] },
@@ -329,7 +331,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
           }));
         const hasBranchAccess = !item.requiresBranches || hasBranches;
         const hidden = (item.hideForRoles || []).some(role => userRoles.includes(role));
-        const featureOn = !item.feature || this.featureService.isEnabled(item.feature);
+        const featureOn = (!item.feature || this.featureService.isEnabled(item.feature))
+          && (!item.needsPlanFeatures || this.featureService.planHasFeatures);
         const planOn = !(item.planModule ?? section.planModule) || this.planModules.has((item.planModule ?? section.planModule)!);
         return hasRoleAccess && hasBranchAccess && !hidden && featureOn && planOn;
       });

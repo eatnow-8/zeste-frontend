@@ -1,3 +1,4 @@
+import { FeatureService } from '../../../shared/services/feature.service';
 import { AppConfigService } from '../../../shared/services/app-config.service';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
@@ -87,6 +88,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
     private subscriptionService: SubscriptionService,
     private paymentService: PaymentService,
     private apiService: ApiService,
+    private featureService: FeatureService,
     private dialog: MatDialog,
     public appConfig: AppConfigService
   ) {}
@@ -357,6 +359,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
     this.upgradeSuccess = true;
     this.paymentPending = false;
     this.subscriptionService.invalidatePlanStatus();
+    this.featureService.load().subscribe({ error: () => undefined }); // side menu follows the new plan
     this.loadCurrentPlan();
     this.loadUsage();
     this.fetchQuotePreview();

@@ -23,9 +23,13 @@ export interface FeatureState {
 export class FeatureService {
   private readonly api = inject(ApiService);
   private readonly enabledSubject = new BehaviorSubject<string[]>([]);
+  private planFeatureCount = 0;
 
   /** Switched-on keys; empty until loaded. */
   readonly enabled$ = this.enabledSubject.asObservable();
+
+  /** True when the plan includes at least one hostel feature (false until loaded). */
+  get planHasFeatures(): boolean { return this.planFeatureCount > 0; }
 
   isEnabled(key: string): boolean {
     return this.enabledSubject.value.includes(key);
@@ -34,11 +38,13 @@ export class FeatureService {
   /** Reads the caller's hostel (branch's own list, else its owner's). Call after sign-in. */
   load(): Observable<ApiResponse<FeatureState>> {
     return this.api.doPost<ApiResponse<FeatureState>>(APIPath.ZESTE_FEATURES_GET, { requestObject: {} })
-      .pipe(tap(res => { if (res.success && res.data) this.enabledSubject.next(res.data.enabled ?? []); }));
+      .pipe(tap(res => { if (res.success && res.data) { // Only a server that knows plans sends `locked`; an older one lists every feature, so it counts as none.
+        this.planFeatureCount = res.data.locked === undefined ? 0 : Object.keys(res.data.available ?? {}).length; this.enabledSubject.next(res.data.enabled ?? []); } }));
   }
 
   save(enabled: string[]): Observable<ApiResponse<FeatureState>> {
     return this.api.doPost<ApiResponse<FeatureState>>(APIPath.ZESTE_FEATURES_SAVE, { requestObject: { enabled } })
-      .pipe(tap(res => { if (res.success && res.data) this.enabledSubject.next(res.data.enabled ?? []); }));
+      .pipe(tap(res => { if (res.success && res.data) { // Only a server that knows plans sends `locked`; an older one lists every feature, so it counts as none.
+        this.planFeatureCount = res.data.locked === undefined ? 0 : Object.keys(res.data.available ?? {}).length; this.enabledSubject.next(res.data.enabled ?? []); } }));
   }
 }

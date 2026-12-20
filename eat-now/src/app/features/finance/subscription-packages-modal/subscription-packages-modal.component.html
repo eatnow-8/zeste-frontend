@@ -333,10 +333,13 @@
                 <!-- MODULES (Subscription Plan Only) -->
                 <mat-card class="case-card mb-4 modules-card" *ngIf="!isAddon">
                     <div class="tenant-card-header d-flex justify-content-between align-items-center p-3 border-bottom">
-                        <h2 class="tenant-card-title f-16-b">
-                            <i class="bi bi-cpu me-2"></i> Extra Modules Included
-                            <span class="f-12-r-07 text-muted d-block">Core hostel features are included in every plan.</span>
-                        </h2>
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-cpu mt-1"></i>
+                            <div>
+                                <h2 class="tenant-card-title f-16-b mb-0">Extra Modules Included</h2>
+                                <p class="f-12-r-07 text-muted mb-0">Core hostel features are included in every plan.</p>
+                            </div>
+                        </div>
                         <div class="section-actions">
                             <button mat-button type="button" class="btn-text" (click)="toggleAllModules(true)">
                                 <i class="bi bi-check2-square me-1"></i> Select all
@@ -367,10 +370,13 @@
                 <!-- HOSTEL FEATURES (Subscription Plan Only) -->
                 <mat-card class="case-card mb-4 modules-card features-card" *ngIf="!isAddon">
                     <div class="tenant-card-header d-flex justify-content-between align-items-center p-3 border-bottom">
-                        <h2 class="tenant-card-title f-16-b">
-                            <i class="bi bi-toggles me-2"></i> Hostel Features Included
-                            <span class="f-12-r-07 text-muted d-block">Owners can switch on and use only the features ticked here. Current subscribers keep what they bought.</span>
-                        </h2>
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-toggles mt-1"></i>
+                            <div>
+                                <h2 class="tenant-card-title f-16-b mb-0">Hostel Features Included</h2>
+                                <p class="f-12-r-07 text-muted mb-0">Owners can switch on and use only the features ticked here. Current subscribers keep what they bought.</p>
+                            </div>
+                        </div>
                         <div class="section-actions">
                             <button mat-button type="button" class="btn-text" (click)="toggleAllFeatures(true)">
                                 <i class="bi bi-check2-square me-1"></i> Select all
