@@ -12,10 +12,16 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
 import { SIDE_PANEL_CONFIG } from '../../shared/utils/form-panel';
+import { FileService } from '../../shared/services/file.service';
 import { PromotionsAdminService } from './promotions-admin.service';
 import { PromoPartner } from './promotions.models';
 
-const blank = (): PromoPartner => ({ name: '', contactName: '', contactEmail: '', contactPhone: '', website: '', notes: '', active: true, logoKey: null });
+const blank = (): PromoPartner => ({ name: '', contactName: '', contactEmail: '', contactPhone: '', website: '', notes: '', active: true, logoKey: null, documents: [] });
+
+const MAX_DOCS = 10;
+const MAX_DOC_BYTES = 10 * 1024 * 1024;
+const DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+const DOC_MIME = (key: string): string => (key.toLowerCase().endsWith('.pdf') ? 'application/pdf' : key.toLowerCase().endsWith('.png') ? 'image/png' : key.toLowerCase().endsWith('.webp') ? 'image/webp' : 'image/jpeg');
 
 /** Brands that run collab banners. A partner is never deleted; switching it off hides it from the campaign form. */
 @Component({
@@ -28,6 +34,7 @@ const blank = (): PromoPartner => ({ name: '', contactName: '', contactEmail: ''
 })
 export class PromoPartnersComponent implements OnInit {
   private readonly service = inject(PromotionsAdminService);
+  private readonly files = inject(FileService);
   private readonly dialog = inject(MatDialog);
   private readonly snack = inject(MatSnackBar);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -51,6 +58,8 @@ export class PromoPartnersComponent implements OnInit {
   logoUrl = '';
   logoBusy = false;
   logoError = '';
+  docBusy = false;
+  docError = '';
 
   ngOnInit(): void {
     this.columns = [
@@ -76,7 +85,7 @@ export class PromoPartnersComponent implements OnInit {
   goToPage(n: number): void { this.currentPage = n; this.load(); }
   onPageSize(n: number): void { this.pageSize = n; this.currentPage = 1; this.load(); }
 
-  openNew(): void { this.p = blank(); this.logoUrl = ''; this.logoError = ''; this.open(); }
+  openNew(): void { this.p = blank(); this.logoUrl = ''; this.logoError = ''; this.docError = ''; this.open(); }
   edit(r: PromoPartner): void {
     if (!r.id) return;
     this.service.partnerGet(r.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
@@ -84,6 +93,7 @@ export class PromoPartnersComponent implements OnInit {
       this.p = { ...blank(), ...res.data };
       this.logoUrl = res.data.logoUrl ?? '';
       this.logoError = '';
+      this.docError = '';
       this.open();
     });
   }
@@ -102,9 +112,53 @@ export class PromoPartnersComponent implements OnInit {
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { this.logoError = 'Use a JPG, PNG or WebP image.'; return; }
     if (file.size > 2 * 1024 * 1024) { this.logoError = 'The logo is over 2 MB. Choose a smaller one.'; return; }
     this.logoError = ''; this.logoBusy = true;
-    this.service.upload(file, 'IMAGE').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: res => { this.logoBusy = false; if (res.success) { this.p.logoKey = res.data.key; this.logoUrl = URL.createObjectURL(file); } this.cdr.markForCheck(); },
+    // The standard upload (same as other screens); the server copies the logo into the promotions folder on save.
+    this.files.uploadFiles([file]).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: res => {
+        this.logoBusy = false;
+        const key = res?.success ? (res.data as string[])?.[0] : '';
+        if (key) { this.p.logoKey = key; this.logoUrl = URL.createObjectURL(file); }
+        this.cdr.markForCheck();
+      },
       error: () => { this.logoBusy = false; this.cdr.markForCheck(); }
+    });
+  }
+
+  /* ---------------- Documents (up to 10; PDF, JPEG, PNG, WebP; 10 MB each) ---------------- */
+
+  onDocs(ev: Event): void {
+    const input = ev.target as HTMLInputElement;
+    const picked = Array.from(input.files ?? []);
+    input.value = '';
+    if (!picked.length) return;
+    const kept = this.p.documents ?? [];
+    if (kept.length + picked.length > MAX_DOCS) { this.docError = `Attach at most ${MAX_DOCS} documents.`; return; }
+    const bad = picked.find(f => !DOC_TYPES.includes(f.type) || f.size > MAX_DOC_BYTES);
+    if (bad) { this.docError = `${bad.name}: use a PDF, JPG, PNG or WebP file up to 10 MB.`; return; }
+    this.docError = ''; this.docBusy = true;
+    this.files.uploadFiles(picked).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: res => {
+        this.docBusy = false;
+        if (res?.success) this.p.documents = [...kept, ...((res.data as string[]) ?? [])];
+        this.cdr.markForCheck();
+      },
+      error: () => { this.docBusy = false; this.cdr.markForCheck(); }
+    });
+  }
+
+  trackKey = (_: number, k: string) => k;
+
+  removeDoc(key: string): void { this.p.documents = (this.p.documents ?? []).filter(k => k !== key); }
+
+  /** "tenants/zeste07as/9f3c…_agreement.pdf" -> "agreement.pdf" */
+  docName(key: string): string { return key.split('/').pop()!.replace(/^[0-9a-f-]{36}_/, ''); }
+
+  openDoc(key: string): void {
+    this.files.downloadFile(key).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
+      const b64 = res?.data?.base64;
+      if (!b64) return;
+      const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      window.open(URL.createObjectURL(new Blob([bytes], { type: DOC_MIME(key) })));
     });
   }
 

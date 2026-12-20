@@ -300,7 +300,7 @@
                 <div class="no-records-icon-shell">
                   <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                 </div>
-                <p class="no-records-title">{{ hasActiveFilters ? 'No results found.' : 'No audit records yet.' }}</p>
+                <p class="no-records-title">{{ hasActiveFilters ? 'Nothing matches these filters.' : 'No activity yet.' }}</p>
                 <p class="no-records-subtitle">
                   {{ hasActiveFilters ? 'Try different filters.' : 'Every change made in the system shows up here.' }}
                 </p>
@@ -352,7 +352,7 @@
 
       <div *ngIf="rows.length === 0" class="no-records-container text-center py-5">
         <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
-        <p class="no-records-title">{{ hasActiveFilters ? 'No results found.' : 'No audit records yet.' }}</p>
+        <p class="no-records-title">{{ hasActiveFilters ? 'Nothing matches these filters.' : 'No activity yet.' }}</p>
         <button *ngIf="hasActiveFilters" type="button" class="btn btn-secondary btn-sm px-4" (click)="onReset()">
           Clear Filters
         </button>

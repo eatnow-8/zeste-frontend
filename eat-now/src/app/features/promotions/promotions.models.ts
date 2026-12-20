@@ -82,6 +82,8 @@ export interface PromoPartner {
   logoKey?: string | null;
   logoUrl?: string;
   notes?: string;
+  /** Keys from /zestecore/files/upload; send the full list on every save (up to 10). */
+  documents?: string[];
   active: boolean;
   campaignCount?: number;
 }

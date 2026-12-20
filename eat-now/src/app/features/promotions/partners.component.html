@@ -61,6 +61,24 @@
           </div>
           <small class="text-danger d-block mt-1" *ngIf="logoError">{{ logoError }}</small>
         </div>
+        <div class="col-12">
+          <label class="field-label">Documents</label>
+          <div class="upload-text">
+            <small class="text-muted">Agreements and other files: PDF, JPG, PNG or WebP, up to 10 MB each, at most 10.</small>
+            <label class="upload-btn" [class.disabled]="docBusy">
+              <input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" (change)="onDocs($event)" [disabled]="docBusy" aria-label="Partner documents" />
+              <mat-spinner *ngIf="docBusy" diameter="16"></mat-spinner>
+              Add documents
+            </label>
+          </div>
+          <ul class="list-unstyled mt-2 mb-0" *ngIf="p.documents?.length">
+            <li *ngFor="let k of p.documents; trackBy: trackKey" class="d-flex align-items-center justify-content-between gap-2 py-1">
+              <button type="button" class="btn btn-link p-0 text-truncate" (click)="openDoc(k)">{{ docName(k) }}</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="removeDoc(k)" [attr.aria-label]="'Remove ' + docName(k)"><i class="bi bi-x-lg"></i></button>
+            </li>
+          </ul>
+          <small class="text-danger d-block mt-1" *ngIf="docError">{{ docError }}</small>
+        </div>
         <div class="col-6">
           <label class="field-label">Contact person</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic"><mat-icon matPrefix>person_outline</mat-icon><input matInput [(ngModel)]="p.contactName" aria-label="Contact person" /></mat-form-field>

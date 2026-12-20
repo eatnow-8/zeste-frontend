@@ -66,10 +66,23 @@ export class PromoSlotsComponent implements OnInit {
 
   save(c: SlotCard): void {
     if (c.maxItems < 1 || c.maxItems > 5) { c.routeErr = 'Show between 1 and 5 banners at a time.'; return; }
+    // A route typed but not added as a chip would be dropped silently, so add it first (or show why it can't be).
+    if (c.newRoute.trim()) {
+      this.addRoute(c);
+      if (c.routeErr) return;
+    }
     c.routeErr = '';
     c.saving = true;
     this.service.slotSave({ code: c.code, enabled: c.enabled, maxItems: +c.maxItems, routes: c.routes }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: res => { c.saving = false; if (res.success) this.snack.open('Banner space saved', undefined, { duration: 3000 }); this.cdr.markForCheck(); },
+      next: res => {
+        c.saving = false;
+        if (res.success) {
+          // Show what the server saved, not what was typed.
+          if (res.data) Object.assign(c, res.data, { routes: [...(res.data.routes ?? c.routes)] });
+          this.snack.open('Saved. Banners pick this up within a minute.', undefined, { duration: 4000 });
+        }
+        this.cdr.markForCheck();
+      },
       error: () => { c.saving = false; this.cdr.markForCheck(); }
     });
   }

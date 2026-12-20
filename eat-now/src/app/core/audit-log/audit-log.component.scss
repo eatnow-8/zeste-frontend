@@ -40,11 +40,12 @@
 }
 
 tr.detail-row {
-  height: 0;
+  height: auto;
+  min-height: 0;
 
-  &.collapsed td {
-    border-bottom-width: 0;
-    padding: 0;
+  // Global row styles give every row a fixed height, so an empty collapsed row still takes space.
+  &.collapsed {
+    display: none;
   }
 }
 

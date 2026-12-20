@@ -82,7 +82,8 @@ export class PromoService {
   /** Loads (or reuses) the banners for a route and publishes them on `slots$`. Never throws. */
   load(url: string): void {
     const route = url.split('?')[0].split('#')[0];
-    if (!this.eligible || route.includes('/auth')) {
+    // The audit trail records every serve call, so serving promos here would add rows to the page being read.
+    if (!this.eligible || route.includes('/auth') || route.includes('/audit-log')) {
       this.slotsSubject.next({});
       return;
     }
