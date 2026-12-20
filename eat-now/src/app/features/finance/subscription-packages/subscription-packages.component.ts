@@ -489,6 +489,11 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
   }
 
   countIncludedModules(pkg: SubscriptionPackage): number {
-    return pkg.modules.filter((m) => m.included).length;
+    return this.includedItems(pkg).length;
+  }
+
+  /** Extra modules followed by hostel features the plan includes, for the Modules column. */
+  includedItems(pkg: SubscriptionPackage): PackageModule[] {
+    return [...pkg.modules, ...(pkg.features ?? [])].filter((m) => m.included);
   }
 }

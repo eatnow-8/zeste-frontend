@@ -19,6 +19,8 @@ import {
   ExtraWhatsappPack,
   PerBedPricingRule,
   ApiAvailablePlan,
+  HOSTEL_FEATURES,
+  PLAN_MODULES,
   ApiSubscriptionQuoteResponseData,
   cycleToTerm,
   termToCycle
@@ -262,6 +264,17 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
     }
     this.fetchQuotePreview();
     this.cdr.markForCheck();
+  }
+
+  /** Modules and hostel features the chosen plan adds to the core features, by display name. */
+  get selectedPlanExtras(): { modules: string[]; features: string[] } {
+    const row = this.availablePlans.find(p => p.packageId === this.selectedPackageId);
+    const name = (list: ReadonlyArray<{ key: string; label: string }>) =>
+      (k: string) => list.find(x => x.key === k)?.label ?? k;
+    return {
+      modules: (row?.modules ?? []).map(name(PLAN_MODULES)),
+      features: (row?.features ?? []).map(name(HOSTEL_FEATURES))
+    };
   }
 
   get selectedPlanName(): string {

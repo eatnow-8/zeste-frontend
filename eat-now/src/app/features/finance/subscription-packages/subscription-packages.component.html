@@ -168,16 +168,14 @@
 
                     <!-- Modules Column -->
                     <ng-container matColumnDef="modules">
-                        <th mat-header-cell *matHeaderCellDef> MODULES </th>
+                        <th mat-header-cell *matHeaderCellDef> MODULES &amp; FEATURES </th>
                         <td mat-cell *matCellDef="let pkg">
                             <div class="d-flex flex-column py-2">
                                 <span class="f-12-b mb-1">{{ countIncludedModules(pkg) }} Enabled</span>
                                 <div class="d-flex flex-wrap gap-1">
-                                    <ng-container *ngFor="let mod of pkg.modules; let i = index">
-                                        <span class="mini-pill included" *ngIf="mod.included && i < 2">
-                                            {{ mod.label }}
-                                        </span>
-                                    </ng-container>
+                                    <span class="mini-pill included" *ngFor="let mod of includedItems(pkg) | slice: 0 : 2">
+                                        {{ mod.label }}
+                                    </span>
                                     <span class="mini-pill more" *ngIf="countIncludedModules(pkg) > 2">
                                         +{{ countIncludedModules(pkg) - 2 }}
                                     </span>
@@ -267,9 +265,7 @@
                     <div class="mt-2">
                         <span class="f-12-r text-muted d-block mb-1">Modules:</span>
                         <div class="d-flex flex-wrap gap-1">
-                            <ng-container *ngFor="let mod of pkg.modules">
-                                <span class="mini-pill included" *ngIf="mod.included">{{ mod.label }}</span>
-                            </ng-container>
+                            <span class="mini-pill included" *ngFor="let mod of includedItems(pkg)">{{ mod.label }}</span>
                         </div>
                     </div>
                 </div>

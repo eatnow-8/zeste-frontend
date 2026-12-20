@@ -210,6 +210,10 @@ export interface ApiAvailablePlan {
   pricePerBedForTerm: number;
   discountPercentage: number;
   whatsappMessagesPerBed: number | null;
+  /** Extra module keys the plan includes. */
+  modules?: string[] | null;
+  /** Hostel feature keys the plan includes; null on an older plan. */
+  features?: string[] | null;
 }
 
 // ── 2. Price Quote Preview API Interface ──────────────────────────────
@@ -936,7 +940,8 @@ export class SubscriptionService {
       isActive: apiPkg.active ?? false,
       isDefault: apiPkg.defaultFree ?? false,
       modules,
-      featureKeys: apiPkg.features ?? null
+      featureKeys: apiPkg.features ?? null,
+      features: (apiPkg.features ?? []).map(k => ({ key: k, label: HOSTEL_FEATURES.find(f => f.key === k)?.label ?? k, included: true }))
     };
   }
 
@@ -987,7 +992,8 @@ export class SubscriptionService {
       perBedPrice1Year: isPaid && !flat ? numOrNull(uiPkg.perBedPriceAnnual) : null,
       modulesIncluded: (uiPkg.modules || []).filter(m => m.included).map(m => m.key),
       // Always send the full list (empty = none); the backend refuses unknown keys.
-      features: (uiPkg.features || []).filter(m => m.included).map(m => m.key)
+      // A package that was only listed (not edited in the form) re-sends its stored keys; an older plan with none stays unset.
+      features: uiPkg.features ? uiPkg.features.filter(m => m.included).map(m => m.key) : (uiPkg.featureKeys ?? undefined)
     };
   }
 

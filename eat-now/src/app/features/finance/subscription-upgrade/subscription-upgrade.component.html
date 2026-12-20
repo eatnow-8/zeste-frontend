@@ -413,8 +413,8 @@
   <!-- SECTION 5: FEATURES INCLUDED IN ALL PLANS -->
   <mat-card class="case-card mb-4 features-included-card">
     <mat-card-content class="p-4">
-      <h2 class="f-18-b mb-1">Features Included (All Plans)</h2>
-      <p class="f-13-r text-secondary mb-3">Every per-bed subscription plan gives you full access to OneHostel core features.</p>
+      <h2 class="f-18-b mb-1">Core features (all plans)</h2>
+      <p class="f-13-r text-secondary mb-3">Every per-bed subscription plan gives you full access to these OneHostel core features.</p>
 
       <div class="row g-2">
         <div *ngFor="let feat of includedFeatures" class="col-md-6">
@@ -424,6 +424,26 @@
           </div>
         </div>
       </div>
+    
+      <ng-container *ngIf="selectedPlanName">
+        <h2 class="f-18-b mt-4 mb-1">Also in {{ selectedPlanName }}</h2>
+        <p class="f-13-r text-secondary mb-3">Hostel features and extra modules this plan adds. Pick another plan above to compare.</p>
+        <div class="row g-2" *ngIf="selectedPlanExtras as extras">
+          <div *ngFor="let feat of extras.features" class="col-md-6">
+            <div class="feature-checklist-item d-flex align-items-center gap-2 p-2 rounded">
+              <i class="bi bi-check-circle text-success f-16-b"></i>
+              <span class="f-14-m text-dark">{{ feat }}</span>
+            </div>
+          </div>
+          <div *ngFor="let mod of extras.modules" class="col-md-6">
+            <div class="feature-checklist-item d-flex align-items-center gap-2 p-2 rounded">
+              <i class="bi bi-plus-circle text-success f-16-b"></i>
+              <span class="f-14-m text-dark">{{ mod }}</span>
+            </div>
+          </div>
+          <p class="f-13-r text-secondary mb-0" *ngIf="!extras.features.length && !extras.modules.length">No extra hostel features or modules are listed for this plan.</p>
+        </div>
+      </ng-container>
     </mat-card-content>
   </mat-card>
 
