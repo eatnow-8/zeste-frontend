@@ -117,7 +117,6 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.EXPENSES', route: '/core/finance/expenses', icon: 'cash-coin', roles: ['SUPER_ADMIN'], permissions: ['BILLING'] },
         { title: 'NAV.SUBSCRIPTION', route: '/core/finance/subscription-packages', icon: 'box', roles: ['CEO'] },
         { title: 'NAV.PLATFORM_SUBSCRIPTIONS', route: '/core/finance/platform-subscriptions', icon: 'building-check', roles: ['CEO'], permissions: ['SUBSCRIPTION:MANAGE'] },
-        { title: 'NAV.PLATFORM_GATEWAY', route: '/core/finance/platform-gateway', icon: 'credit-card-2-front', roles: ['CEO'], permissions: ['SUBSCRIPTION:MANAGE'] },
         // Same permission lists as the routes in finance-routing.module.ts (v2 guide: menu must match the guard).
         { title: 'NAV.BILLING_HISTORY', route: '/core/finance/subscription-billing-history', icon: 'receipt', roles: ['SUPER_ADMIN'], permissions: ['SUBSCRIPTION:VIEW', 'SUBSCRIPTION:PAY'], hideForRoles: ['CEO', 'ADMIN'] },
         { title: 'NAV.UTILITY_BILLING', route: '/core/utility-billing', icon: 'lightning-charge', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'], permissions: ['BILLING'], feature: 'UTILITY_BILLING' },

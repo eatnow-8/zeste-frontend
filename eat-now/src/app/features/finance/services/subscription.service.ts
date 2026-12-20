@@ -221,6 +221,17 @@ export interface ApiSubscriptionQuoteRequest {
   packageId: string;
   billingCycle: ApiBillingCycle | string;
   bedCount?: number;
+  /** Add-on packs bought with the plan (at most 5, each once). */
+  addOnPackageIds?: string[];
+}
+
+export interface ApiQuoteAddOn {
+  packageId: string;
+  packageName: string;
+  messageCount: number;
+  baseAmount: number;
+  gstAmount: number;
+  totalAmount: number;
 }
 
 export type ApiChangeType = 'NEW' | 'RENEWAL' | 'UPGRADE' | 'DOWNGRADE';
@@ -245,12 +256,17 @@ export interface ApiSubscriptionQuoteResponseData {
   /** What Razorpay will actually charge: totalAmount - creditAmount + GST. */
   payableAmount: number;
   changeType: ApiChangeType | string;
+  /** One line per add-on pack in the cart. */
+  addOns?: ApiQuoteAddOn[];
+  /** Plan plus add-ons with GST: what the single payment charges. */
+  cartTotal?: number;
 }
 
 // ── 3. Create Subscription Self-Service API Interface ──────────────────
 export interface ApiCreateSubscriptionRequest {
   packageId: string;
   billingCycle: ApiBillingCycle | string;
+  addOnPackageIds?: string[];
 }
 
 export interface ApiPaymentInitiation {
@@ -451,7 +467,7 @@ export class SubscriptionService {
 
   // ── 2. Price Quote Preview (POST /subscriptioncore/subscriptions/quote) ────
   /** Without bedCount the backend uses the real bed count, i.e. the amount that will actually be charged. */
-  getSubscriptionQuoteFromApi(packageId: string, billingCycle: string, bedCount?: number): Observable<ApiResponse<ApiSubscriptionQuoteResponseData>> {
+  getSubscriptionQuoteFromApi(packageId: string, billingCycle: string, bedCount?: number, addOnPackageIds: string[] = []): Observable<ApiResponse<ApiSubscriptionQuoteResponseData>> {
     const reqObj: ApiSubscriptionQuoteRequest = {
       packageId,
       billingCycle: billingCycle.toUpperCase()
@@ -459,6 +475,7 @@ export class SubscriptionService {
     if (bedCount && bedCount > 0) {
       reqObj.bedCount = bedCount;
     }
+    if (addOnPackageIds.length) reqObj.addOnPackageIds = addOnPackageIds;
 
     return this.http.post<ApiResponse<ApiSubscriptionQuoteResponseData>>(this.url(APIPath.SUBSCRIPTION_QUOTE), { requestObject: reqObj }, { headers: this.getHeaders() }).pipe(
       catchError(err => this.failure<ApiSubscriptionQuoteResponseData>(err, 'Failed to generate quote', null as any))
@@ -466,11 +483,12 @@ export class SubscriptionService {
   }
 
   // ── 3. Create Subscription (POST /subscriptioncore/subscriptions/create) ──
-  createSubscriptionSelfServiceApi(packageId: string, billingCycle: string): Observable<ApiResponse<ApiCreateSubscriptionResponseData>> {
+  createSubscriptionSelfServiceApi(packageId: string, billingCycle: string, addOnPackageIds: string[] = []): Observable<ApiResponse<ApiCreateSubscriptionResponseData>> {
     const payload: { requestObject: ApiCreateSubscriptionRequest } = {
       requestObject: {
         packageId,
-        billingCycle: billingCycle.toUpperCase()
+        billingCycle: billingCycle.toUpperCase(),
+        ...(addOnPackageIds.length ? { addOnPackageIds } : {})
       }
     };
 

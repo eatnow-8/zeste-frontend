@@ -180,6 +180,25 @@ describe('SystemConfigComponent', () => {
     expect(apiServiceSpy.doPost).not.toHaveBeenCalled();
   });
 
+  it('should save GST with the Business Profile name, GSTIN and address when that tab is saved', () => {
+    component.hasExistingConfig = true;
+    component.businessProfile.legalBusinessName = 'Zeste Pvt Ltd';
+    component.businessProfile.gstin = '29abcde1234f1z5';
+    component.businessProfile.registeredAddress = 'Bengaluru';
+    component.tax = { gstRate: 28, gstInclusive: true, sacCode: '998314' };
+    component.saveSettings(2);
+    const [path, body] = apiServiceSpy.doPost.calls.mostRecent().args as [APIPath, any];
+    expect(path).toBe(APIPath.PLATFORM_BILLING_SAVE);
+    expect(body.requestObject).toEqual({ gstRate: 28, gstInclusive: true, sacCode: '998314', legalName: 'Zeste Pvt Ltd', gstin: '29ABCDE1234F1Z5', address: 'Bengaluru' });
+  });
+
+  it('should block the Business Profile save when the GST rate is out of range', () => {
+    component.tax.gstRate = 60;
+    apiServiceSpy.doPost.calls.reset();
+    component.saveSettings(2);
+    expect(apiServiceSpy.doPost).not.toHaveBeenCalled();
+  });
+
   it('should only accept feature switch keys like show_offers', () => {
     component.newFlagKey = 'Bad Key';
     component.addFlag();

@@ -8,6 +8,7 @@ import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { SystemConfigComponent } from './system-config/system-config.component';
 import { ProductConfigComponent } from './product-config/product-config.component';
 import { PaymentConfigComponent } from './payment-config/payment-config.component';
+import { PlatformGatewayComponent } from '../finance/platform-gateway/platform-gateway.component';
 import { WhatsappConfigComponent } from './whatsapp-config/whatsapp-config.component';
 
 /**
@@ -36,7 +37,8 @@ const routes: Routes = [
     SharedModule,
     MaterialModule,
     NgxMaterialTimepickerModule,
-    SearchFilterDialogComponent
+    SearchFilterDialogComponent,
+    PlatformGatewayComponent
   ]
 })
 export class ConfigModule { }

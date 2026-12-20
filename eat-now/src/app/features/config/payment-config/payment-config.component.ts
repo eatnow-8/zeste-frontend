@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnInit } from '@angular/core';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+import { LoginService } from '../../../auth/login.service';
 import { ApiService } from '../../../common-library/services/api.service';
 
 /** zestecore PaymentGatewayConfig as returned by /payment-gateway/get|create|update (secrets are never returned). */
@@ -57,8 +58,12 @@ export class PaymentConfigComponent implements OnInit {
     private paymentService: PaymentService,
     private apiService: ApiService,
     private cdr: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService
+    private breadcrumbService: BreadcrumbService,
+    private loginService: LoginService
   ) {}
+
+  /** The CEO configures Zeste's own Razorpay keys (plan fees); everyone else configures the hostel's keys (rent). */
+  readonly isCeo = this.loginService.getUserRoles().some(r => r.replace('ROLE_', '').toUpperCase() === 'CEO');
 
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
@@ -66,7 +71,7 @@ export class PaymentConfigComponent implements OnInit {
       { label: 'Configuration', url: '/features/config' },
       { label: 'Payments', url: '/features/config/payment-config' }
     ]);
-    this.loadConfig();
+    if (!this.isCeo) this.loadConfig();
   }
 
   get connected(): boolean {

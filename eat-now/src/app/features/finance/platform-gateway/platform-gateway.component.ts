@@ -26,7 +26,7 @@ interface PlatformGateway {
   source?: 'DATABASE' | 'ENVIRONMENT' | string | null;
 }
 
-/** Zeste's own Razorpay keys, used to charge hostels for their plan. Platform admin (CEO) only. */
+/** Zeste's own Razorpay keys, used to charge hostels for their plan. Platform admin (CEO) only; shown inside Config > Payments. */
 @Component({
   selector: 'app-platform-gateway',
   standalone: true,
@@ -57,8 +57,8 @@ export class PlatformGatewayComponent implements OnInit {
   ngOnInit(): void {
     this.breadcrumbs.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
-      { label: 'Finance', url: '/core/finance' },
-      { label: 'Platform payments', url: '/core/finance/platform-gateway' }
+      { label: 'Configuration', url: '/features/config' },
+      { label: 'Payments', url: '/features/config/payment-config' }
     ]);
     this.load();
   }

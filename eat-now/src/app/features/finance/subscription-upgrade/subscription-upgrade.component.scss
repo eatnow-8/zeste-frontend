@@ -1,6 +1,6 @@
 .per-bed-upgrade-page {
   padding: 24px;
-  max-width: 1100px;
+  max-width: 1440px;
   margin: 0 auto;
 
   @media (max-width: 767.98px) {
@@ -610,3 +610,94 @@
   background: var(--bg-page);
   color: var(--text-secondary);
 }
+
+// Store layout (plan cards, add-ons, sticky order summary)
+.checkout-layout { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 24px; align-items: start; margin-bottom: 24px; }
+// The main column's children join the grid directly, so the summary can span just the heading and plan-card rows and end level with the cards.
+.checkout-main { display: contents; }
+.store-head, .plan-grid, .addon-list, .store-empty { grid-column: 1; min-width: 0; }
+.checkout-summary { grid-column: 2; grid-row: 1 / 3; align-self: stretch; position: static; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; box-shadow: 0 4px 16px rgba(15, 23, 42, .06); }
+.summary-title { font-size: 16px; font-weight: 700; margin: 0 0 14px; }
+.sum-line { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed #e2e8f0; }
+.sum-line small { display: block; color: #64748b; font-size: 12px; }
+.sum-main { font-size: 15px; }
+.sum-total { display: flex; justify-content: space-between; padding: 14px 0 12px; font-size: 20px; font-weight: 700; color: #0f172a; }
+.pay-btn { width: 100%; height: 48px; border: 0; border-radius: 10px; background: #0f766e; color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; }
+.pay-btn:hover:not(:disabled) { background: #0d6660; }
+.pay-btn:disabled { opacity: .6; cursor: not-allowed; }
+.sum-note { margin: 10px 0 0; font-size: 12px; color: #64748b; }
+.sum-note.secure { padding-top: 10px; border-top: 1px solid #f1f5f9; }
+
+.store-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.term-switch { display: inline-flex; padding: 4px; background: #f1f5f9; border-radius: 10px; gap: 2px; }
+.term-switch button { border: 0; background: transparent; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; color: #475569; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.term-switch button.active { background: #fff; color: #0f766e; box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+.save-pill { font-size: 11px; font-weight: 700; background: #dcfce7; color: #15803d; padding: 2px 6px; border-radius: 999px; }
+
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.plan-card { display: flex; flex-direction: column; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 20px; transition: border-color .15s, box-shadow .15s; }
+.plan-card:hover { border-color: #94a3b8; }
+.plan-card.selected { border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15, 118, 110, .12); }
+.plan-card.unavailable { opacity: .6; }
+.plan-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plan-name { font-size: 17px; font-weight: 700; margin: 0; }
+.current-pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #e0f2fe; color: #0369a1; white-space: nowrap; }
+.plan-price { margin-top: 14px; display: flex; align-items: baseline; gap: 4px; }
+.plan-price .cur { font-size: 18px; font-weight: 600; color: #0f766e; }
+.plan-price .amt { font-size: 36px; font-weight: 800; color: #0f766e; line-height: 1; }
+.plan-price .per { font-size: 13px; color: #64748b; margin-left: 2px; }
+.plan-billed { font-size: 12.5px; color: #64748b; margin-top: 6px; }
+.plan-cta { margin-top: 16px; height: 42px; border-radius: 10px; border: 1.5px solid #0f766e; background: #fff; color: #0f766e; font-weight: 700; cursor: pointer; }
+.plan-cta.active { background: #0f766e; color: #fff; }
+.plan-cta:disabled { border-color: #cbd5e1; color: #94a3b8; cursor: not-allowed; }
+.plan-points { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; color: #334155; }
+.plan-points li { display: flex; gap: 8px; align-items: flex-start; }
+.plan-points i { color: #16a34a; margin-top: 2px; }
+.plan-points .more, .plan-points .muted { color: #64748b; font-size: 12.5px; padding-left: 22px; }
+
+.addon-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.addon-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 12px; cursor: pointer; margin: 0; }
+.addon-row.selected { border-color: #0f766e; background: #f0fdfa; }
+.addon-row input { width: 18px; height: 18px; accent-color: #0f766e; }
+.addon-icon { width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: #ecfdf5; color: #0f766e; font-size: 18px; }
+.addon-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.addon-text small { color: #64748b; font-size: 12.5px; }
+.addon-price { font-weight: 700; font-size: 16px; white-space: nowrap; }
+.addon-price small { font-weight: 400; color: #64748b; font-size: 12px; }
+
+@media (max-width: 991px) {
+  .checkout-layout { grid-template-columns: 1fr; }
+  .checkout-summary { grid-column: 1; grid-row: auto; }
+}
+
+// Page bar and compact plan strip
+.page-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.page-title { font-size: 24px; font-weight: 800; margin: 0; }
+.page-sub { margin: 2px 0 0; color: #64748b; font-size: 14px; }
+.plan-strip { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding: 14px 18px; margin-bottom: 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; }
+.strip-label { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #64748b; }
+.strip-name { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+.strip-sub { font-size: 12.5px; color: #64748b; margin-top: 2px; }
+.strip-meters { flex: 1; min-width: 260px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.strip-meter { padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 70%); transition: transform .2s ease, box-shadow .2s ease; animation: meter-in .5s ease both; }
+.strip-meter:nth-child(2) { animation-delay: .08s; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 70%); }
+.strip-meter:nth-child(3) { animation-delay: .16s; background: linear-gradient(135deg, #faf5ff 0%, #ffffff 70%); }
+.strip-meter:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, .08); }
+.strip-meter .meter-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; font-size: 13px; margin-bottom: 10px; }
+.strip-meter .meter-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #0f172a; }
+.strip-meter .meter-label i { width: 26px; height: 26px; margin: 0 !important; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: #ccfbf1; color: #0f766e; font-size: 14px; }
+.strip-meter:nth-child(2) .meter-label i { background: #dbeafe; color: #1d4ed8; }
+.strip-meter:nth-child(3) .meter-label i { background: #f3e8ff; color: #7e22ce; }
+.strip-meter .meter-value { font-weight: 700; color: #334155; white-space: nowrap; }
+.strip-meter .meter-track { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+.strip-meter .meter-fill { height: 100%; min-width: 4px; border-radius: 999px; background: linear-gradient(90deg, #14b8a6, #22c55e); background-size: 200% 100%; transition: width .9s cubic-bezier(.22, 1, .36, 1); animation: meter-grow .9s cubic-bezier(.22, 1, .36, 1) both, meter-shine 2.6s linear infinite; }
+.strip-meter.level-warn .meter-fill { background: linear-gradient(90deg, #f59e0b, #fbbf24); background-size: 200% 100%; }
+.strip-meter.level-danger .meter-fill { background: linear-gradient(90deg, #ef4444, #f97316); background-size: 200% 100%; }
+@keyframes meter-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes meter-grow { from { width: 0; } }
+@keyframes meter-shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .strip-meter, .strip-meter .meter-fill { animation: none; transition: none; } }
+.sum-remove { border: 0; background: transparent; color: #94a3b8; padding: 2px 4px; cursor: pointer; }
+.sum-remove:hover { color: #dc2626; }
+.sum-warn { margin: 10px 0; padding: 8px 10px; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: 12.5px; }
+.pay-btn.secondary { background: #fff; color: #0f766e; border: 1.5px solid #0f766e; height: 42px; font-size: 14px; }

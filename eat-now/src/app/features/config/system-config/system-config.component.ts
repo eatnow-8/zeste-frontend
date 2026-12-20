@@ -129,6 +129,10 @@ export class SystemConfigComponent implements OnInit {
     registeredAddress: ''
   };
 
+  /** Zeste's GST on plan invoices (subscriptioncore billing settings). Invoice name, GSTIN and address are the Business Profile fields. */
+  tax = { gstRate: null as number | null, gstInclusive: false, sacCode: '' };
+  taxSaved: { updatedBy?: string | null; updatedAt?: string | null } | null = null;
+
   businessTypeOptions = [
     { value: 'proprietorship', label: 'Sole Proprietorship' },
     { value: 'partnership', label: 'Partnership' },
@@ -243,6 +247,49 @@ export class SystemConfigComponent implements OnInit {
       this.cdr.markForCheck();
     });
     this.fetchSystemConfig();
+    this.loadTax();
+  }
+
+  loadTax(): void {
+    this.apiService.doPost<any>(APIPath.PLATFORM_BILLING_GET, { requestObject: {} }).subscribe({
+      next: res => {
+        const d = res?.success ? res.data : null;
+        if (!d) return;
+        // Only a saved rate fills the box: copying the server default would save it as the CEO's choice.
+        const saved = d.source === 'DATABASE';
+        this.tax = { gstRate: saved ? d.gstRate ?? null : null, gstInclusive: saved && !!d.gstInclusive, sacCode: d.sacCode ?? '' };
+        this.taxSaved = d.source === 'DATABASE' ? d : null;
+        if (d.source === 'DATABASE') {
+          // Details saved before GST moved here: show them, so saving this tab does not wipe them.
+          const p = this.businessProfile;
+          p.legalBusinessName ||= d.legalName ?? '';
+          p.gstin ||= d.gstin ?? '';
+          p.registeredAddress ||= d.address ?? '';
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {}
+    });
+  }
+
+  /** Runs after the Business Profile tab saved; the next plan quote uses the new rate. */
+  private saveTax(): void {
+    const p = this.businessProfile;
+    const requestObject = {
+      gstRate: this.tax.gstRate, gstInclusive: this.tax.gstInclusive, sacCode: this.tax.sacCode.trim(),
+      legalName: p.legalBusinessName.trim(), gstin: p.gstin.trim().toUpperCase(), address: p.registeredAddress.trim()
+    };
+    this.apiService.doPost<any>(APIPath.PLATFORM_BILLING_SAVE, { requestObject }).subscribe({
+      next: res => {
+        if (res?.success) { this.taxSaved = res.data ?? null; this.apiService.openSnackBar('Business profile and GST saved.', 'SUCCESS'); }
+        else this.apiService.openSnackBar(res?.message || 'Business profile saved, but GST was not saved.', 'ERROR');
+        this.cdr.markForCheck();
+      },
+      error: err => {
+        this.apiService.openSnackBar(err?.error?.message || 'Business profile saved, but GST was not saved.', 'ERROR');
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   /**
@@ -442,6 +489,10 @@ export class SystemConfigComponent implements OnInit {
     for (const k of ['minVersionPwa', 'minVersionAndroid', 'latestVersionAndroid'] as const) {
       if (this.bad(this.release[k], x => SystemConfigComponent.VERSION.test(x))) e[k] = ver;
     }
+    if (this.bad(this.businessProfile.gstin, x => x.length === 15)) e['gstin'] = 'A GSTIN has 15 characters, like 29ABCDE1234F1Z5.';
+    const rate = this.tax.gstRate;
+    if (rate != null && (rate < 0 || rate > 50)) e['gstRate'] = 'Enter a rate from 0 to 50.';
+    if (this.bad(this.tax.sacCode, x => /^\d{4,8}$/.test(x))) e['sacCode'] = 'Use 4 to 8 digits.';
     if (this.maintenance.message.length > 200) e['maintenanceMessage'] = 'Keep the message to 200 characters.';
     return e;
   }
@@ -527,6 +578,7 @@ export class SystemConfigComponent implements OnInit {
           this.hasExistingConfig = true;
           if (res.data?.revision != null) this.revision = res.data.revision;
           this.apiService.openSnackBar(res.message || 'System configuration saved successfully.', 'SUCCESS');
+          if (tab === 2) this.saveTax();
         } else {
           this.apiService.openSnackBar(res?.message || 'Failed to save system configuration.', 'ERROR');
         }
@@ -576,6 +628,7 @@ export class SystemConfigComponent implements OnInit {
 
   /** The fields each tab owns. Saving a tab sends only these, so other tabs are never touched. */
   private static readonly TAB_ERROR_FIELDS: Record<number, string[]> = {
+    2: ['gstin', 'gstRate', 'sacCode'],
     5: ['supportPhone', 'supportWhatsapp', 'website', 'termsUrl', 'privacyUrl'],
     6: ['primaryColor', 'themeColor', 'backgroundColor'],
     7: ['minVersionPwa', 'minVersionAndroid', 'latestVersionAndroid', 'updateUrlAndroid'],

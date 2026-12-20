@@ -114,6 +114,7 @@
                   <mat-icon matPrefix>badge</mat-icon>
                   <input matInput [(ngModel)]="businessProfile.gstin" placeholder="22AAAAA0000A1Z5" maxlength="15">
                 </mat-form-field>
+                <small class="text-danger" *ngIf="errors['gstin']">{{ errors['gstin'] }}</small>
               </div>
               <div class="form-item flex-1">
                 <label class="field-label">PAN</label>
@@ -129,6 +130,35 @@
                 <mat-icon matPrefix>location_on</mat-icon>
                 <textarea matInput rows="3" [(ngModel)]="businessProfile.registeredAddress" placeholder="Building, street, city, state, PIN"></textarea>
               </mat-form-field>
+            </div>
+
+            <h3 class="ob-form-title mt-3">GST on plan invoices</h3>
+            <p class="text-muted small mb-2">
+              Charged to hostels on plans and add-on packs; leave it empty or 0 to charge no GST. A new rate applies from the next order; orders already created keep their GST.
+              The invoice uses the legal name, GSTIN and address above.
+              <ng-container *ngIf="taxSaved?.updatedAt">Last changed by {{ taxSaved?.updatedBy }} on {{ taxSaved?.updatedAt | date:'d MMM y, h:mm a' }}.</ng-container>
+              <ng-container *ngIf="!taxSaved">Not saved yet: no GST is charged or shown to hostels.</ng-container>
+            </p>
+            <div class="form-row">
+              <div class="form-item flex-1">
+                <label class="field-label">GST rate (%)</label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>percent</mat-icon>
+                  <input matInput type="number" min="0" max="50" step="0.01" [(ngModel)]="tax.gstRate" placeholder="18">
+                </mat-form-field>
+                <small class="text-danger" *ngIf="errors['gstRate']">{{ errors['gstRate'] }}</small>
+              </div>
+              <div class="form-item flex-1">
+                <label class="field-label">SAC code</label>
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-icon matPrefix>tag</mat-icon>
+                  <input matInput [(ngModel)]="tax.sacCode" placeholder="998314" maxlength="8">
+                </mat-form-field>
+                <small class="text-danger" *ngIf="errors['sacCode']">{{ errors['sacCode'] }}</small>
+              </div>
+            </div>
+            <div class="form-item">
+              <mat-slide-toggle [(ngModel)]="tax.gstInclusive" color="primary">Plan prices already include GST</mat-slide-toggle>
             </div>
           </div>
         </div>

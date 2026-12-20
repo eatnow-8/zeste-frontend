@@ -1,3 +1,4 @@
+<ng-container *ngIf="!isCeo; else platformKeys">
 <div class="page-container">
 
     <!-- Header Section -->
@@ -214,3 +215,5 @@
         </div>
     </section>
 </div>
+</ng-container>
+<ng-template #platformKeys><app-platform-gateway></app-platform-gateway></ng-template>

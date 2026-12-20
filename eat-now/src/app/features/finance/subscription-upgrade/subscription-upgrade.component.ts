@@ -19,6 +19,7 @@ import {
   ExtraWhatsappPack,
   PerBedPricingRule,
   ApiAvailablePlan,
+  ApiQuoteAddOn,
   HOSTEL_FEATURES,
   PLAN_MODULES,
   ApiSubscriptionQuoteResponseData,
@@ -32,6 +33,18 @@ import {
   subscriptionStatusClass,
   subscriptionStatusLabel
 } from '../services/subscription.models';
+
+interface PlanCard {
+  packageId: string;
+  name: string;
+  perBedMonthly: number | null;
+  termTotal: number | null;
+  months: number;
+  whatsapp: number | null;
+  modules: string[];
+  features: string[];
+  current: boolean;
+}
 
 @Component({
   selector: 'app-subscription-upgrade',
@@ -48,7 +61,12 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
   upgradeSuccess = false;
   /** Set when a payment was authorised but not yet captured (verify returned PENDING). */
   paymentPending = false;
-  purchasingPackId: string | null = null;
+  /** Add-on packs ticked for this order; they are paid together with the plan in one payment. */
+  selectedAddonIds: string[] = [];
+  termOptions: { term: BillingTerm; label: string; save: number }[] = [];
+  planCards: PlanCard[] = [];
+  /** Why the exact price could not be loaded (shown in the order summary with a retry). */
+  quoteError = '';
   showWhatsappDetails = false;
 
   // Live API Quote Data & Available Plans (/plans/available: one row per plan per billing cycle)
@@ -111,6 +129,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(sub => {
         this.activeSubscription = sub;
+        this.buildPlanCards();
         if (sub && sub.planType !== 'free') {
           this.selectedTerm = sub.billingTerm || 'annual';
         }
@@ -135,6 +154,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
           ? current
           : this.planChoices[0].packageId;
         this.selectPlan(initial);
+        this.buildPlanCards();
       } else {
         this.availablePlans = [];
         this.planChoices = [];
@@ -262,6 +282,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
     if (this.perBedRates.length > 0 && !this.perBedRates.some(r => r.term === this.selectedTerm)) {
       this.selectedTerm = this.perBedRates[this.perBedRates.length - 1].term;
     }
+    this.buildPlanCards();
     this.fetchQuotePreview();
     this.cdr.markForCheck();
   }
@@ -275,6 +296,62 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
       modules: (row?.modules ?? []).map(name(PLAN_MODULES)),
       features: (row?.features ?? []).map(name(HOSTEL_FEATURES))
     };
+  }
+
+  get termOptionLabel(): string { return this.termOptions.find(t => t.term === this.selectedTerm)?.label ?? ''; }
+  get selectedCard(): PlanCard | undefined { return this.planCards.find(c => c.packageId === this.selectedPackageId); }
+  get selectedAddons(): ExtraWhatsappPack[] { return this.extraWhatsappPacks.filter(p => this.selectedAddonIds.includes(p.id)); }
+  /** Billed beds: what the server uses; shown only to estimate while the exact price is unavailable. */
+  get bedCount(): number { return this.usage?.meters.find(m => /bed/i.test(m.key))?.used ?? this.activeSubscription?.bedCapacity ?? 0; }
+  get estimatedPlanAmount(): number { const c = this.selectedCard; return c?.termTotal != null ? c.termTotal * this.bedCount : 0; }
+  get addonsBase(): number { return this.selectedAddons.reduce((t, p) => t + (p.price ?? 0), 0); }
+  /** The server answered, but without add-on pricing (older build): paying would leave the packs out. */
+  get addonsMissingFromQuote(): boolean { return this.selectedAddonIds.length > 0 && !!this.liveQuoteData && this.liveQuoteData.cartTotal === undefined; }
+  get quoteAddOns(): ApiQuoteAddOn[] { return this.liveQuoteData?.addOns ?? []; }
+  /** GST is shown only when the CEO saved a rate in System config; the server prices 0% otherwise. */
+  get gstOn(): boolean { return (this.liveQuoteData?.gstRate ?? 0) > 0; }
+
+  /** GST on the plan and on every add-on line. */
+  get cartGst(): number { return (this.liveQuoteData?.gstAmount ?? 0) + this.quoteAddOns.reduce((t, a) => t + a.gstAmount, 0); }
+  get cartTotal(): number { return this.liveQuoteData?.cartTotal ?? this.liveQuoteData?.payableAmount ?? 0; }
+  inCart(pack: ExtraWhatsappPack): boolean { return this.selectedAddonIds.includes(pack.id); }
+  toggleAddon(pack: ExtraWhatsappPack): void {
+    this.selectedAddonIds = this.inCart(pack) ? this.selectedAddonIds.filter(id => id !== pack.id) : [...this.selectedAddonIds, pack.id];
+    this.fetchQuotePreview();
+  }
+  trackPack(_: number, p: ExtraWhatsappPack): string { return p.id; }
+  trackCard(_: number, c: PlanCard): string { return c.packageId; }
+  trackTerm(_: number, t: { term: BillingTerm }): string { return t.term; }
+
+  private termLabel(term: BillingTerm): string {
+    return term === 'monthly' ? 'Monthly' : term === 'six_months' ? '6 months' : 'Yearly';
+  }
+
+  /** Term switcher and one card per plan, priced for the chosen term. Rebuilt when plans, term or add-ons change. */
+  private buildPlanCards(): void {
+    const order: BillingTerm[] = ['monthly', 'six_months', 'annual'];
+    const terms = new Map<BillingTerm, number>();
+    this.availablePlans.forEach(r => {
+      const t = cycleToTerm(String(r.billingCycle));
+      terms.set(t, Math.max(terms.get(t) ?? 0, r.discountPercentage ?? 0));
+    });
+    this.termOptions = order.filter(t => terms.has(t)).map(t => ({ term: t, label: this.termLabel(t), save: Math.round(terms.get(t)!) }));
+    const label = (list: ReadonlyArray<{ key: string; label: string }>) => (k: string) => list.find(x => x.key === k)?.label ?? k;
+    this.planCards = this.planChoices.map(c => {
+      const rows = this.availablePlans.filter(r => r.packageId === c.packageId);
+      const row = rows.find(r => cycleToTerm(String(r.billingCycle)) === this.selectedTerm);
+      return {
+        packageId: c.packageId,
+        name: c.packageName,
+        perBedMonthly: row?.pricePerBedPerMonth ?? null,
+        termTotal: row ? row.pricePerBedForTerm : null,
+        months: row?.termMonths ?? 0,
+        whatsapp: rows[0]?.whatsappMessagesPerBed ?? null,
+        modules: (rows[0]?.modules ?? []).map(label(PLAN_MODULES)),
+        features: (rows[0]?.features ?? []).map(label(HOSTEL_FEATURES)),
+        current: String(this.activeSubscription?.packageId ?? '') === c.packageId
+      };
+    });
   }
 
   get selectedPlanName(): string {
@@ -318,13 +395,15 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
     const pkgId = this.selectedPackageId;
 
     this.isLoadingQuote = true;
+    this.quoteError = '';
     this.cdr.markForCheck();
 
-    this.subscriptionService.getSubscriptionQuoteFromApi(pkgId, cycle).subscribe(res => {
+    this.subscriptionService.getSubscriptionQuoteFromApi(pkgId, cycle, undefined, this.selectedAddonIds).subscribe(res => {
       // Ignore a late answer for a plan/term that is no longer selected.
       if (pkgId !== this.selectedPackageId || cycle !== termToCycle(this.selectedTerm)) return;
       this.isLoadingQuote = false;
       this.liveQuoteData = res && res.success && res.data ? res.data : null;
+      if (!this.liveQuoteData) this.quoteError = res?.message || 'The price could not be loaded.';
       this.cdr.markForCheck();
     });
   }
@@ -359,6 +438,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
 
   setTerm(term: BillingTerm): void {
     this.selectedTerm = term;
+    this.buildPlanCards();
     this.fetchQuotePreview();
     this.cdr.markForCheck();
   }
@@ -370,6 +450,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
 
   private onPlanApplied(message: string): void {
     this.upgradeSuccess = true;
+    this.selectedAddonIds = [];
     this.paymentPending = false;
     this.subscriptionService.invalidatePlanStatus();
     this.featureService.load().subscribe({ error: () => undefined }); // side menu follows the new plan
@@ -398,7 +479,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
     const downgrade = this.isDowngrade;
     const quoteStart = this.liveQuoteData?.billingStartDate || '';
 
-    this.subscriptionService.createSubscriptionSelfServiceApi(pkgId, cycle).subscribe({
+    this.subscriptionService.createSubscriptionSelfServiceApi(pkgId, cycle, this.selectedAddonIds).subscribe({
       next: async (res) => {
         if (!res || !res.success || !res.data) {
           // The global interceptor already shows the backend message for success:false.
@@ -427,7 +508,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
             razorpayKey: paymentData.razorpayKey,
             amount: paymentData.amount,
             currency: paymentData.currency || 'INR',
-            description: `OneHostel ${this.liveQuoteData?.packageName || this.selectedPlanName || 'Subscription'}`
+            description: `OneHostel ${this.liveQuoteData?.packageName || this.selectedPlanName || 'Subscription'}${this.selectedAddonIds.length ? ' + ' + this.selectedAddonIds.length + ' add-on pack(s)' : ''}`
           });
 
           if (paymentResult && paymentResult.status === 'SUCCESS') {
@@ -469,75 +550,6 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.isProcessing = false;
         this.apiService.openSnackBar(err?.error?.message || 'Subscription upgrade failed. Please try again.', 'ERROR');
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
-  onBuyAddonPack(pack: ExtraWhatsappPack): void {
-    if (this.purchasingPackId) return;
-    const targetPackId = pack.id;
-    this.purchasingPackId = targetPackId;
-    this.cdr.markForCheck();
-
-    this.subscriptionService.purchaseAddonPackApi(targetPackId).subscribe({
-      next: async (res) => {
-        if (!res || !res.success || !res.data) {
-          this.purchasingPackId = null;
-          this.apiService.openSnackBar(res?.message || 'This add-on pack could not be purchased.', 'ERROR');
-          this.cdr.markForCheck();
-          return;
-        }
-
-        const paymentData = res.data;
-
-        try {
-          const payResp = await this.paymentService.openRazorpayCheckout({
-            orderId: paymentData.orderId,
-            razorpayKey: paymentData.razorpayKey,
-            amount: paymentData.amount,
-            currency: paymentData.currency || 'INR',
-            description: `Message Add-on: ${pack.name} (+${pack.messages} Messages)`
-          });
-
-          if (payResp && payResp.status === 'SUCCESS') {
-            const verifyRes = await firstValueFrom(this.subscriptionService.verifySubscriptionPaymentApi(
-              payResp.razorpay_order_id || paymentData.orderId,
-              payResp.razorpay_payment_id,
-              payResp.razorpay_signature
-            ));
-
-            const status = (verifyRes?.data?.status || '').toUpperCase();
-            if (verifyRes && verifyRes.success && status === 'PENDING') {
-              this.apiService.openSnackBar(
-                'Payment received and awaiting confirmation. The messages will be added shortly.',
-                'INFO'
-              );
-            } else if (verifyRes && verifyRes.success) {
-              this.loadCurrentPlan();
-              this.loadUsage();
-              this.apiService.openSnackBar(
-                `Purchased ${pack.name} (+${pack.messages.toLocaleString()} messages) successfully!`,
-                'SUCCESS'
-              );
-            } else {
-              this.apiService.openSnackBar(verifyRes?.message || 'Add-on payment verification failed.', 'ERROR');
-            }
-          }
-        } catch (payErr: any) {
-          if (payErr?.status === 'CANCELLED') {
-            this.apiService.openSnackBar('Add-on purchase cancelled.', 'WARN');
-          } else {
-            this.apiService.openSnackBar(payErr?.message || 'Add-on payment process failed.', 'ERROR');
-          }
-        } finally {
-          this.purchasingPackId = null;
-          this.cdr.markForCheck();
-        }
-      },
-      error: (err) => {
-        this.purchasingPackId = null;
-        this.apiService.openSnackBar(err?.error?.message || 'Pack purchase failed. Please try again.', 'ERROR');
         this.cdr.markForCheck();
       }
     });
