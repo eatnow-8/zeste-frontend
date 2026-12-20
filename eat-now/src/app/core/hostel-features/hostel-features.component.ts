@@ -62,6 +62,8 @@ export class HostelFeaturesComponent implements OnInit {
 
   readonly trackRow = trackRow;
   rows: FeatureRow[] = [];
+  locked: { key: string; name: string; help: string }[] = [];
+  planName = '';
   isLoading = true;
   isSaving = false;
 
@@ -79,6 +81,8 @@ export class HostelFeaturesComponent implements OnInit {
       next: res => {
         this.rows = Object.entries(res.data?.available ?? {}).map(([key, name]) =>
           ({ key, name, help: HELP[key] ?? '', on: (res.data.enabled ?? []).includes(key) }));
+        this.locked = Object.entries(res.data?.locked ?? {}).map(([key, name]) => ({ key, name, help: HELP[key] ?? '' }));
+        this.planName = res.data?.planName ?? '';
         this.isLoading = false;
         this.cdr.markForCheck();
       },

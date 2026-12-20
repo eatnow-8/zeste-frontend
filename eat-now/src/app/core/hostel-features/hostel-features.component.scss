@@ -23,3 +23,8 @@
 .feature-open { align-self: flex-start; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--tone); text-decoration: none; }
 .feature-open:hover { text-decoration: underline; }
 .feature-soon { align-self: flex-start; margin-top: 8px; font-size: 12px; color: var(--text-muted, #6b7280); }
+
+.locked-title { font-size: 16px; font-weight: 600; margin: 24px 0 12px; }
+.is-locked { opacity: .65; }
+.is-locked .feature-icon { filter: grayscale(1); }
+.locked-icon { color: var(--text-muted, #6b7280); font-size: 16px; }

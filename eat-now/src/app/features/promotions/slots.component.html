@@ -12,14 +12,19 @@
       </div>
       <mat-slide-toggle [(ngModel)]="c.enabled" color="primary" [attr.aria-label]="c.name + ' on or off'">{{ c.enabled ? 'On' : 'Off' }}</mat-slide-toggle>
     </div>
-    <small class="d-block text-muted mb-2">
-      <ng-container *ngIf="c.updatedAt; else notSaved">Last saved by {{ c.updatedBy }} at {{ c.updatedAt | date: 'dd MMM yyyy, h:mm a' }}</ng-container>
-      <ng-template #notSaved>Not saved yet (using defaults)</ng-template>
-    </small>
-    <p class="small mb-3" *ngIf="c.liveCampaigns?.length; else noLive"><strong>Showing:</strong> {{ c.liveCampaigns!.join(', ') }}</p>
-    <ng-template #noLive>
-      <p class="small text-warning-emphasis mb-3 live-warn"><mat-icon class="warn-icon">warning_amber</mat-icon> No live campaign uses this space, so nothing shows in the app. Place an ACTIVE campaign here.</p>
-    </ng-template>
+    <div class="slot-status" [class.slot-status--warn]="!c.liveCampaigns?.length">
+      <span class="slot-status-item">
+        <mat-icon class="status-icon">history</mat-icon>
+        <ng-container *ngIf="c.updatedAt; else notSaved">Last saved by {{ c.updatedBy }} at {{ c.updatedAt | date: 'dd MMM yyyy, h:mm a' }}</ng-container>
+        <ng-template #notSaved>Not saved yet (using defaults)</ng-template>
+      </span>
+      <span class="slot-status-item" *ngIf="c.liveCampaigns?.length; else noLive">
+        <mat-icon class="status-icon">campaign</mat-icon><span><strong>Showing:</strong> {{ c.liveCampaigns!.join(', ') }}</span>
+      </span>
+      <ng-template #noLive>
+        <span class="slot-status-item slot-status-warn"><mat-icon class="status-icon">warning_amber</mat-icon> No live campaign uses this space, so nothing shows in the app. Place an ACTIVE campaign here.</span>
+      </ng-template>
+    </div>
     <div class="row g-3 align-items-end">
       <div class="col-sm-3">
         <label class="field-label">Banners at a time (1-5)</label>
@@ -47,7 +52,7 @@
       </span>
       <small class="text-muted" *ngIf="!c.routes.length">No routes, so this space shows nowhere.</small>
     </div>
-    <div class="text-end mt-3">
+    <div class="text-end mt-3 pt-3 slot-footer">
       <button type="button" class="btn btn-primary" (click)="save(c)" [disabled]="c.saving">Save</button>
     </div>
   </mat-card-content>

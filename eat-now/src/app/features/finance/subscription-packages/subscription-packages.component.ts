@@ -37,6 +37,10 @@ export interface PackageModule {
  * pricingMode 'flat' maps monthlyPrice to fixedPackagePricing; 'per_bed' uses the per-bed fields.
  */
 export interface SubscriptionPackage {
+  /** Hostel features the plan includes (the form's ticks). */
+  features?: PackageModule[];
+  /** Keys stored on the plan; null = an older plan that allows every hostel feature. */
+  featureKeys?: string[] | null;
   id: number | string;
   apiId?: string;
   name: string;

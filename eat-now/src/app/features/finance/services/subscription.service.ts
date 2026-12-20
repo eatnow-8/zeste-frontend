@@ -87,6 +87,21 @@ export const PLAN_MODULES: ReadonlyArray<{ key: string; label: string }> = [
   { key: 'CUSTOM_TEMPLATES', label: 'Custom Message Templates' }
 ];
 
+/** Hostel features an owner can switch on (zestecore FeatureKeys). Used when the server's checklist can't be loaded. */
+export const HOSTEL_FEATURES: ReadonlyArray<{ key: string; label: string }> = [
+  { key: 'UTILITY_BILLING', label: 'Electricity and water billing' },
+  { key: 'AGREEMENTS', label: 'Rent agreements' },
+  { key: 'VISITORS', label: 'Visitors and gate pass' },
+  { key: 'MESS_ATTENDANCE', label: 'Mess opt-in and attendance' },
+  { key: 'ENQUIRIES', label: 'Enquiries and waitlist' },
+  { key: 'HOUSEKEEPING', label: 'Housekeeping and maintenance' },
+  { key: 'STAFF_ATTENDANCE', label: 'Staff attendance and payroll' },
+  { key: 'GST_INVOICES', label: 'GST rent invoices' },
+  { key: 'FEEDBACK', label: 'Resident feedback and referrals' },
+  { key: 'REMINDERS', label: 'Automatic dues reminders' },
+  { key: 'ROOM_RULES', label: 'Gender and room-type rules' }
+];
+
 // ── Backend API Payload / Response Interfaces ─────────────────────────
 
 /**
@@ -121,6 +136,13 @@ export interface ApiPackageRequestObject {
   perBedPrice1Year?: number | null;
   fixedPackagePricing?: number | null;
   modulesIncluded?: string[];
+  /** Hostel feature keys; null on an older plan means every hostel feature. */
+  features?: string[] | null;
+}
+
+export interface PlanFeatureOptions {
+  modules: { key: string; label: string }[];
+  features: { key: string; label: string }[];
 }
 
 export interface ApiPackageResponseData extends ApiPackageRequestObject {
@@ -496,6 +518,13 @@ export class SubscriptionService {
         this.packagesSubject.next([]);
         return of([]);
       })
+    );
+  }
+
+  // ── API: checklist of modules and hostel features for the plan form (CEO only) ──
+  planFeatureOptions(): Observable<ApiResponse<PlanFeatureOptions>> {
+    return this.http.post<ApiResponse<PlanFeatureOptions>>(this.url(APIPath.PACKAGE_FEATURES_LIST), { requestObject: {} }, { headers: this.getHeaders() }).pipe(
+      catchError(err => this.failure<PlanFeatureOptions>(err, 'Could not load the feature list', null as any))
     );
   }
 
@@ -906,7 +935,8 @@ export class SubscriptionService {
       isPrivate: apiPkg.privateAccess ?? false,
       isActive: apiPkg.active ?? false,
       isDefault: apiPkg.defaultFree ?? false,
-      modules
+      modules,
+      featureKeys: apiPkg.features ?? null
     };
   }
 
@@ -955,7 +985,9 @@ export class SubscriptionService {
       perBedPriceMonthly: isPaid && !flat ? numOrNull(uiPkg.perBedPriceMonthly) : null,
       perBedPrice6Months: isPaid && !flat ? numOrNull(uiPkg.perBedPriceSixMonths) : null,
       perBedPrice1Year: isPaid && !flat ? numOrNull(uiPkg.perBedPriceAnnual) : null,
-      modulesIncluded: (uiPkg.modules || []).filter(m => m.included).map(m => m.key)
+      modulesIncluded: (uiPkg.modules || []).filter(m => m.included).map(m => m.key),
+      // Always send the full list (empty = none); the backend refuses unknown keys.
+      features: (uiPkg.features || []).filter(m => m.included).map(m => m.key)
     };
   }
 

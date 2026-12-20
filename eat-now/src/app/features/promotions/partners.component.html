@@ -24,11 +24,11 @@
 </section>
 
 <ng-template #actionsTpl let-row>
-  <span class="promo-actions">
-    <button type="button" class="btn btn-sm btn-outline-primary" (click)="edit(row)">Edit</button>
-    <button type="button" class="btn btn-sm btn-outline-secondary" *ngIf="row.active" (click)="setActive(row, false)">Archive</button>
-    <button type="button" class="btn btn-sm btn-outline-success" *ngIf="!row.active" (click)="setActive(row, true)">Restore</button>
-  </span>
+  <div class="table-action-icons">
+    <button type="button" class="table-action-btn edit-btn" (click)="edit(row)" title="Edit" aria-label="Edit partner"><i class="bi bi-pencil-square"></i></button>
+    <button type="button" class="table-action-btn delete-btn" *ngIf="row.active" (click)="setActive(row, false)" title="Archive" aria-label="Archive partner"><i class="bi bi-archive"></i></button>
+    <button type="button" class="table-action-btn edit-btn" *ngIf="!row.active" (click)="setActive(row, true)" title="Restore" aria-label="Restore partner"><i class="bi bi-arrow-counterclockwise"></i></button>
+  </div>
 </ng-template>
 
 <ng-template #formDialog>

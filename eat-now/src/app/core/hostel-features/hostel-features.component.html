@@ -14,10 +14,11 @@
 
   <p *ngIf="isLoading" class="text-muted">Loading…</p>
 
-  <p *ngIf="!isLoading && !rows.length" class="text-muted">
+  <p *ngIf="!isLoading && !rows.length && !locked.length" class="text-muted">
     Could not load the feature list from the server. It needs the latest backend (zestecore) to be deployed.
   </p>
 
+  <p class="text-muted" *ngIf="!isLoading && planName">Your plan: <strong>{{ planName }}</strong></p>
   <div class="feature-grid" *ngIf="!isLoading && rows.length">
     <div *ngFor="let row of rows; trackBy: trackRow" class="feature-card" [class.is-on]="row.on" [ngClass]="'tone-' + tone(row.key)">
       <div class="feature-top">
@@ -34,4 +35,19 @@
       </ng-container>
     </div>
   </div>
+
+  <ng-container *ngIf="!isLoading && locked.length">
+    <h2 class="locked-title">Not in your plan</h2>
+    <div class="feature-grid">
+      <div *ngFor="let row of locked; trackBy: trackRow" class="feature-card is-locked">
+        <div class="feature-top">
+          <div class="feature-icon"><i class="bi" [ngClass]="'bi-' + icon(row.key)"></i></div>
+          <i class="bi bi-lock-fill locked-icon" aria-hidden="true"></i>
+        </div>
+        <h2 class="feature-name">{{ row.name }}</h2>
+        <p class="feature-help">{{ row.help }}</p>
+        <a class="feature-open" routerLink="/core/finance/subscription-upgrade">Upgrade plan</a>
+      </div>
+    </div>
+  </ng-container>
 </div>

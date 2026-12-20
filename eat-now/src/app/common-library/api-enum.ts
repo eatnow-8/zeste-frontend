@@ -291,6 +291,7 @@ export enum APIPath {
     PACKAGE_INQUIRY = "/subscriptioncore/packages/inquiry",
     PACKAGE_DELETE = "/subscriptioncore/packages/delete",
     PACKAGE_ALL = "/subscriptioncore/packages/all",
+    PACKAGE_FEATURES_LIST = "/subscriptioncore/packages/features/list",
     PACKAGE_SEARCH = "/subscriptioncore/packages/search",
     PLANS_AVAILABLE = "/subscriptioncore/plans/available",
     SUBSCRIPTION_QUOTE = "/subscriptioncore/subscriptions/quote",

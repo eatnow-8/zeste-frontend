@@ -13,6 +13,9 @@ export interface FeatureState {
   enabled: string[];
   /** Key to display name, in display order. */
   available: Record<string, string>;
+  /** In the product but not in the owner's plan: key to display name. */
+  locked?: Record<string, string>;
+  planName?: string;
 }
 
 /** Which optional modules the signed-in hostel uses. Menus and screens of those modules check it. */

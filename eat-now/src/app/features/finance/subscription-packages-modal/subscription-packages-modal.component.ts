@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -6,7 +6,7 @@ import {
   SubscriptionPackage,
   PlanType,
 } from '../subscription-packages/subscription-packages.component';
-import { PLAN_MODULES, SubscriptionService } from '../services/subscription.service';
+import { HOSTEL_FEATURES, PLAN_MODULES, SubscriptionService } from '../services/subscription.service';
 import { ApiService } from '../../../common-library/services/api.service';
 
 export interface SubscriptionPackagesModalData {
@@ -29,7 +29,8 @@ export class SubscriptionPackagesModalComponent implements OnInit {
     private fb: FormBuilder,
     private router: Router,
     private subscriptionService: SubscriptionService,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private cdr: ChangeDetectorRef
   ) {
     // Read data from router navigation state (set in list component)
     const nav = this.router.getCurrentNavigation();
@@ -79,7 +80,9 @@ export class SubscriptionPackagesModalComponent implements OnInit {
           })
         )
       ),
+      features: this.fb.array([]),
     });
+    this.loadFeatureChecklist();
 
     this.updatePriceFieldState(this.form.get('planType')!.value);
     this.form.get('planType')!.valueChanges.subscribe((val) =>
@@ -89,6 +92,30 @@ export class SubscriptionPackagesModalComponent implements OnInit {
 
   get modulesArray(): FormArray {
     return this.form.get('modules') as FormArray;
+  }
+
+  get featuresArray(): FormArray {
+    return this.form.get('features') as FormArray;
+  }
+
+  /** Hostel feature checklist from the server. An older plan (no list saved) shows every feature ticked, as it allows them all. */
+  private loadFeatureChecklist(): void {
+    this.subscriptionService.planFeatureOptions().subscribe(res => {
+      const fromServer = res?.success ? res.data?.features ?? [] : [];
+      // The server list needs the latest subscriptioncore; until then show the built-in one so the card is never empty.
+      const options = fromServer.length ? fromServer : [...HOSTEL_FEATURES];
+      const saved = this.pkgToEdit?.featureKeys;
+      options.forEach(o => this.featuresArray.push(this.fb.group({
+        key: [o.key],
+        label: [o.label],
+        included: [this.pkgToEdit ? (saved == null || saved.includes(o.key)) : false],
+      })));
+      this.cdr.markForCheck();
+    });
+  }
+
+  toggleAllFeatures(value: boolean): void {
+    this.featuresArray.controls.forEach(c => c.get('included')!.setValue(value));
   }
 
   get isAddon(): boolean {
