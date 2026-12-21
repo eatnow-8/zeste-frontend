@@ -8,6 +8,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ClientOnboardingService } from '../services/client-onboarding.service';
 import { ClientOnboardingResponseData } from '../models/onboarding.models';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { FileService } from '../../../shared/services/file.service';
 
 @Component({
   selector: 'app-client-onboarding-detail',
@@ -29,13 +30,15 @@ export class ClientOnboardingDetailComponent implements OnInit {
   public onboardingData: ClientOnboardingResponseData | null = null;
   public isLoading = false;
   private onboardingId: string | null = null;
+  public photos: string[] = [];
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private onboardingService: ClientOnboardingService,
     private snackBar: MatSnackBar,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private fileService: FileService
   ) { }
 
   ngOnInit(): void {
@@ -58,6 +61,7 @@ export class ClientOnboardingDetailComponent implements OnInit {
       next: (res) => {
         if (res.success && res.data) {
           this.onboardingData = res.data;
+          this.loadPhotos(res.data.hostelPhotos || []);
         } else {
           this.snackBar.open(res.message || 'Failed to fetch details', 'Close', { duration: 3000 });
         }
@@ -70,6 +74,14 @@ export class ClientOnboardingDetailComponent implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  private loadPhotos(keys: string[]): void {
+    this.photos = keys.map(() => '');
+    keys.forEach((key, i) => this.fileService.imageSrc(key).subscribe({
+      next: src => { this.photos = this.photos.map((p, j) => j === i ? src : p); this.cdr.markForCheck(); },
+      error: () => { /* tile stays empty */ }
+    }));
   }
 
   goBack(): void {

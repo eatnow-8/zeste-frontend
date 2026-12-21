@@ -130,9 +130,8 @@ export interface ApiBaseResponse<T> {
 
 /**
  * Client Onboarding Update Request
- * zestecore looks the record up by `id` and only applies ownerFullName, ownerPhone,
- * hostelName, city, state and pincode (ClientOnboardingServiceImpl.update). Owner email
- * cannot change; every other field is ignored, so it is not sent.
+ * zestecore looks the record up by `id` and applies only the fields below
+ * (ClientOnboardingServiceImpl.update). Owner email cannot change.
  */
 export interface ClientOnboardingUpdateRequest {
     requestObject: {
@@ -144,6 +143,13 @@ export interface ClientOnboardingUpdateRequest {
         state?: string;
         pincode?: string;
         doYouHaveBranch?: boolean;
+        addressLine1?: string;
+        hostelType?: string;
+        propertyOwnership?: string;
+        /** '' clears it. */
+        foodLicenseFssai?: string;
+        /** Keys from /files/upload; the full list replaces the saved one. */
+        hostelPhotos?: string[];
     };
 }
 

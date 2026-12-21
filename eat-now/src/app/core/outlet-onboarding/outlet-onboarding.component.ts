@@ -858,8 +858,9 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       ? this.fileService.uploadFiles(photoFiles).pipe(
           map((res: any) => (res?.success && res.data?.length > 0 ? res.data as string[] : [])),
           catchError(() => {
-            console.warn('Photo upload failed, continuing with original names');
-            return of(photoFiles.map(f => f.name));
+            // A file name is not a stored file: save the rest and say the new photos were not added.
+            this.snackBar.open('Photos could not be uploaded; the rest was saved. Try adding them again.', 'Close', { duration: 5000 });
+            return of([] as string[]);
           })
         )
       : of([]);
@@ -894,8 +895,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       // Submit or Update to API
       const request$ = this.isEditMode
         ? this.clientOnboardingService.updateOnboarding({
-            // zestecore looks the record up by `id` and only applies these six fields
-            // (ClientOnboardingServiceImpl.update); everything else would be ignored.
+            // zestecore looks the record up by `id` and applies only these fields (ClientOnboardingServiceImpl.update).
             requestObject: {
               id: this.onboardingRecordId || this.onboardingId!,
               hostelName: this.hostelForm.get('hostelName')?.value,
@@ -904,7 +904,12 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
               pincode: this.hostelForm.get('pincode')?.value,
               doYouHaveBranch: !!this.hostelForm.get('hasBranches')?.value,
               ownerFullName: this.ownerForm.get('fullName')?.value,
-              ownerPhone: this.ownerForm.get('phone')?.value
+              ownerPhone: this.ownerForm.get('phone')?.value,
+              addressLine1: this.hostelForm.get('addressLine1')?.value,
+              hostelType: this.hostelForm.get('hostelType')?.value,
+              propertyOwnership: this.licenseForm.get('propertyType')?.value,
+              foodLicenseFssai: this.licenseForm.get('hasFoodLicense')?.value ? this.licenseForm.get('fssaiNumber')?.value : '',
+              hostelPhotos: allPhotoUrls.filter(k => !!k && !/^data:/.test(k))
             }
           })
         : this.clientOnboardingService.submitOnboarding(onboardingRequest);

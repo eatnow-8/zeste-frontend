@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { ApiService } from '../../common-library/services/api.service';
 import { APIPath } from '../../common-library/api-enum';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
 
 @Injectable({
@@ -35,6 +36,14 @@ export class FileService {
         };
         // Using doPost because the API returns a JSON with base64 content
         return this.apiService.doPost(APIPath.FILE_DOWNLOAD, payload);
+    }
+
+    /** An <img> src for a saved file key (a stored key is not a URL). Emits '' when the file can't be read. */
+    imageSrc(key: string): Observable<string> {
+        if (!key || /^(https?:|data:)/.test(key)) return of(key || '');
+        const ext = (key.split('.').pop() || 'jpeg').toLowerCase().replace('jpg', 'jpeg');
+        return this.downloadFile(key).pipe(map((res: any) =>
+            res?.success && res.data?.content ? `data:image/${ext};base64,${res.data.content}` : ''));
     }
 
     /**

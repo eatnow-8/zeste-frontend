@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, HostListener, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, HostListener, OnInit, inject } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { RoomService } from '../../../shared/services/room.service';
 import { BedsService } from '../../../shared/services/beds.service';
@@ -102,6 +103,12 @@ export class TenantManagementModalComponent implements OnInit {
   isEmailVerified: boolean = false;
   verifyingEmail: boolean = false;
   saving = false;
+  /** The saved ID proof shown inside the form (View), before anyone downloads it. */
+  savedPreview: { url: SafeResourceUrl; raw: string; pdf: boolean } | null = null;
+  /** Remove pressed on the saved ID proof: saving then clears it on the tenant. */
+  removedSavedId = false;
+  private readonly sanitizer = inject(DomSanitizer);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     public dialogRef: MatDialogRef<TenantManagementModalComponent>,
@@ -325,7 +332,7 @@ export class TenantManagementModalComponent implements OnInit {
       }
 
       const result: any = {
-        ...(idProofPath ? { idProofPath } : {}),
+        ...(idProofPath ? { idProofPath } : this.removedSavedId ? { idProofPath: '' } : {}),
         fullName: this.tenant.fullName,
         email: this.tenant.email,
         phone: this.tenant.phone,
@@ -409,6 +416,52 @@ export class TenantManagementModalComponent implements OnInit {
     this.tenant.idProofFile = null;
     this.capturedImageUrl = null;
     this.stopCamera();
+  }
+
+  /** A saved ID proof that is still kept (no new file picked, not removed). */
+  get hasSavedFile(): boolean {
+    return !!this.tenant.idProofPath && !this.removedSavedId && !this.tenant.idProofFile && !this.capturedImageUrl;
+  }
+
+  /** "tenants/<client>/<uuid>_aadhar.pdf" → "aadhar.pdf". */
+  get savedFileName(): string {
+    const name = (this.tenant.idProofPath || '').split('/').pop() || '';
+    return name.replace(/^[0-9a-f-]{36}_/i, '') || 'ID proof';
+  }
+
+  removeSavedFile(): void {
+    this.closePreview();
+    this.removedSavedId = true;
+  }
+
+  async viewSavedFile(): Promise<void> {
+    if (this.savedPreview) { this.closePreview(); return; }
+    const stored = this.tenant.idProofPath || this.tenant.idProofFileName;
+    if (!stored) return;
+    this.isUploading = true;
+    try {
+      const res = await firstValueFrom(this.fileService.downloadFile(stored));
+      const content = res?.success && res.data?.content;
+      if (!content) { this.snackBar.open(res?.message || 'Could not open the file', 'Close', { duration: 3000 }); return; }
+      const ext = (stored.split('.').pop() || '').toLowerCase();
+      const pdf = ext === 'pdf';
+      const type = pdf ? 'application/pdf' : `image/${ext === 'jpg' ? 'jpeg' : ext || 'jpeg'}`;
+      const raw = URL.createObjectURL(new Blob([Uint8Array.from(atob(content), c => c.charCodeAt(0))], { type }));
+      // Blob URL of a file the server accepted only as JPEG/PNG/WebP/PDF; an iframe needs it marked as trusted.
+      this.savedPreview = { raw, pdf, url: this.sanitizer.bypassSecurityTrustResourceUrl(raw) };
+      this.destroyRef.onDestroy(() => this.closePreview());
+    } catch {
+      this.snackBar.open('Could not open the file', 'Close', { duration: 3000 });
+    } finally {
+      this.isUploading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  closePreview(): void {
+    if (this.savedPreview) URL.revokeObjectURL(this.savedPreview.raw);
+    this.savedPreview = null;
+    this.cdr.markForCheck();
   }
 
   async downloadFile(): Promise<void> {

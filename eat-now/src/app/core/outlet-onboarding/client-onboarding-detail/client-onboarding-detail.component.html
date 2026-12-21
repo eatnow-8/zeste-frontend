@@ -128,8 +128,8 @@
                     </mat-card-header>
                     <mat-card-content>
                         <div class="photo-gallery">
-                            <div class="photo-item" *ngFor="let photo of onboardingData.hostelPhotos">
-                                <img [src]="photo" alt="Hostel Photo">
+                            <div class="photo-item" *ngFor="let photo of photos">
+                                <img *ngIf="photo" [src]="photo" alt="Hostel Photo">
                             </div>
                         </div>
                     </mat-card-content>

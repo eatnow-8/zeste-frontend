@@ -64,7 +64,7 @@
       <div class="bv-section" *ngIf="d.hostelPhotos?.length">
         <div class="bv-section-title photos"><i class="bi bi-images"></i>Photos</div>
         <div class="bv-photos">
-          <img *ngFor="let p of d.hostelPhotos" [src]="p" alt="Hostel photo" loading="lazy">
+          <ng-container *ngFor="let p of photos"><img *ngIf="p" [src]="p" alt="Hostel photo"></ng-container>
         </div>
       </div>
     </ng-container>

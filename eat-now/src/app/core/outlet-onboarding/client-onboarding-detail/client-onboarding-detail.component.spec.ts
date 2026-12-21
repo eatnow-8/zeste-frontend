@@ -5,6 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ClientOnboardingService } from '../services/client-onboarding.service';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of, throwError } from 'rxjs';
+import { FileService } from '../../../shared/services/file.service';
 
 describe('ClientOnboardingDetailComponent', () => {
   let component: ClientOnboardingDetailComponent;
@@ -36,7 +37,8 @@ describe('ClientOnboardingDetailComponent', () => {
         },
         { provide: Router, useValue: routerSpy },
         { provide: ClientOnboardingService, useValue: onboardingServiceSpy },
-        { provide: MatSnackBar, useValue: snackBarSpy }
+        { provide: MatSnackBar, useValue: snackBarSpy },
+        { provide: FileService, useValue: { imageSrc: (k: string) => of('data:image/jpeg;base64,' + k) } }
       ]
     }).compileComponents();
 
@@ -100,7 +102,8 @@ describe('ClientOnboardingDetailComponent', () => {
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null }, queryParamMap: { get: () => null } } } },
         { provide: Router, useValue: routerSpy2 },
         { provide: ClientOnboardingService, useValue: svcSpy2 },
-        { provide: MatSnackBar, useValue: snackBarSpy2 }
+        { provide: MatSnackBar, useValue: snackBarSpy2 },
+        { provide: FileService, useValue: { imageSrc: (k: string) => of('data:image/jpeg;base64,' + k) } }
       ]
     }).compileComponents();
     const f = TestBed.createComponent(ClientOnboardingDetailComponent);

@@ -343,12 +343,39 @@
                         {{ tenant.idProofType }} Upload (Optional)
                     </mat-label>
 
-                    <div class="d-flex align-items-center flex-wrap gap-3 mb-2" *ngIf="tenant.idProofPath && !tenant.idProofFile">
-                        <span class="text-success"><i class="bi bi-patch-check me-1"></i>ID proof on file</span>
-                        <button mat-stroked-button type="button" (click)="downloadFile()">
-                            <i class="bi bi-download me-2"></i>View / download
-                        </button>
-                        <small class="text-muted">Upload a new file below to replace it.</small>
+                    <div class="saved-file-card mb-2" *ngIf="hasSavedFile">
+                        <div class="saved-file-name">
+                            <span class="file-tile" [class.pdf]="savedFileName.toLowerCase().endsWith('.pdf')">
+                                <i class="bi" [ngClass]="savedFileName.toLowerCase().endsWith('.pdf') ? 'bi-file-earmark-pdf' : 'bi-file-earmark-image'"></i>
+                            </span>
+                            <div class="file-meta">
+                                <span class="file-title text-truncate" [title]="savedFileName">{{ savedFileName }}</span>
+                                <span class="file-chip"><i class="bi bi-check-circle-fill"></i>On file</span>
+                            </div>
+                        </div>
+                        <div class="saved-file-actions">
+                            <button type="button" class="file-act" (click)="viewSavedFile()" [disabled]="isUploading">
+                                <i class="bi" [ngClass]="savedPreview ? 'bi-eye-slash' : 'bi-eye'"></i>{{ savedPreview ? 'Hide' : 'View' }}
+                            </button>
+                            <button type="button" class="file-act" (click)="downloadFile()" [disabled]="isUploading">
+                                <i class="bi bi-download"></i>Download
+                            </button>
+                            <input #reuploadInput type="file" (change)="onIdFileSelected($event)" accept=".pdf,.jpg,.jpeg,.png" style="display: none" />
+                            <button type="button" class="file-act" (click)="reuploadInput.click()" [disabled]="isUploading">
+                                <i class="bi bi-arrow-repeat"></i>Re-upload
+                            </button>
+                            <button type="button" class="file-act danger" (click)="removeSavedFile()" [disabled]="isUploading">
+                                <i class="bi bi-trash"></i>Remove
+                            </button>
+                        </div>
+                    </div>
+                    <small class="text-muted d-block mb-2" *ngIf="removedSavedId && !tenant.idProofFile && !capturedImageUrl">
+                        The saved ID proof will be removed when you save.
+                        <a href="javascript:void(0)" (click)="removedSavedId = false">Undo</a>
+                    </small>
+                    <div class="saved-file-preview mb-3" *ngIf="savedPreview && hasSavedFile">
+                        <img *ngIf="!savedPreview.pdf" [src]="savedPreview.url" alt="Saved ID proof">
+                        <iframe *ngIf="savedPreview.pdf" [src]="savedPreview.url" title="Saved ID proof"></iframe>
                     </div>
 
                     <!-- Camera Preview -->
@@ -380,7 +407,7 @@
                     </div>
 
                     <!-- Upload Options Container -->
-                    <div class="upload-container" *ngIf="!showCameraPreview">
+                    <div class="upload-container" *ngIf="!showCameraPreview && !hasSavedFile">
                         <!-- No file selected state -->
                         <div *ngIf="!tenant.idProofFile && !capturedImageUrl; else filePreview">
                             <!-- Desktop View - Only File Upload -->
