@@ -1,3 +1,4 @@
+import { SIDE_PANEL_CONFIG } from '../../../shared/utils/form-panel';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -164,7 +165,7 @@ export class StaysComponent implements OnInit {
 
   reserve(bed: BedStay): void {
     this.dialog.open<ReserveBedDialogComponent, ReserveBedDialogData, boolean>(ReserveBedDialogComponent, {
-      width: '560px', maxWidth: '100vw', autoFocus: false, data: { bed }
+      ...SIDE_PANEL_CONFIG, data: { bed }
     }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(ok => { if (ok) this.reload(); });
   }
 

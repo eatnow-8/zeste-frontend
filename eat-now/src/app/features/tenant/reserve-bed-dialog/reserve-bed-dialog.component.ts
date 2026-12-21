@@ -2,6 +2,13 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inje
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { toDate, toIsoDate } from '../../../shared/utils/form-panel';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { StayService } from '../../../shared/services/stay.service';
 import { ApiService } from '../../../common-library/services/api.service';
@@ -17,7 +24,7 @@ const isoOf = (d: Date): string => new Date(d.getTime() - d.getTimezoneOffset() 
 @Component({
   selector: 'app-reserve-bed-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogModule],
+  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatDatepickerModule, MatNativeDateModule],
   templateUrl: './reserve-bed-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -30,25 +37,26 @@ export class ReserveBedDialogComponent {
 
   readonly bed = this.data.bed;
   /** Earliest allowed start: today for a free bed, the resident's check-out date otherwise. */
-  readonly minFrom = this.bed.availableFrom || isoOf(new Date());
+  readonly minFrom = toDate(this.bed.availableFrom || isoOf(new Date()));
   readonly modes = ['CASH', 'UPI', 'BANK_TRANSFER', 'CARD'];
   saving = false;
 
-  readonly form = this.fb.nonNullable.group({
-    fullName: ['', [Validators.required, Validators.maxLength(100)]],
-    phone: ['', [Validators.required, Validators.pattern(/^[0-9+\-\s]{7,15}$/)]],
-    email: ['', [Validators.email, Validators.maxLength(100)]],
-    reservedFrom: [this.minFrom, Validators.required],
-    holdUntil: [''],
-    advanceAmount: [0, [Validators.min(0)]],
-    advanceMode: ['CASH'],
-    notes: ['', Validators.maxLength(1000)]
+  readonly form = this.fb.group({
+    fullName: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(100)]),
+    phone: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(/^[0-9+\-\s]{7,15}$/)]),
+    email: this.fb.nonNullable.control('', [Validators.email, Validators.maxLength(100)]),
+    reservedFrom: this.fb.control<Date | null>(this.minFrom, Validators.required),
+    holdUntil: this.fb.control<Date | null>(null),
+    advanceAmount: this.fb.nonNullable.control(0, [Validators.min(0)]),
+    advanceMode: this.fb.nonNullable.control('CASH'),
+    notes: this.fb.nonNullable.control('', Validators.maxLength(1000))
   });
 
   constructor(private ref: MatDialogRef<ReserveBedDialogComponent, boolean>, @Inject(MAT_DIALOG_DATA) public data: ReserveBedDialogData) { }
 
   save(): void {
-    if (this.form.invalid || this.saving) return;
+    if (this.saving) return;
+    if (this.form.invalid) { this.form.markAllAsTouched(); return; } // shows the red messages under each field
     const v = this.form.getRawValue();
     this.saving = true;
     this.stay.reserve({
@@ -56,8 +64,8 @@ export class ReserveBedDialogComponent {
       fullName: v.fullName.trim(),
       phone: v.phone.trim(),
       email: v.email.trim() || undefined,
-      reservedFrom: v.reservedFrom,
-      holdUntil: v.holdUntil || undefined,
+      reservedFrom: toIsoDate(v.reservedFrom),
+      holdUntil: v.holdUntil ? toIsoDate(v.holdUntil) : undefined,
       advanceAmount: Number(v.advanceAmount) || 0,
       advanceMode: Number(v.advanceAmount) > 0 ? v.advanceMode : undefined,
       notes: v.notes.trim() || undefined

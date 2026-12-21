@@ -1,53 +1,96 @@
-<div class="modal-header">
-  <p class="f-18-m mb-0">Reserve bed</p>
-  <small class="text-muted">Room {{ bed.roomNumber }} · Bed {{ bed.bedNumber }}
-    <ng-container *ngIf="bed.expectedCheckOutDate"> · {{ bed.tenantName }} checks out {{ bed.expectedCheckOutDate | date: 'dd MMM yyyy' }}</ng-container>
-  </small>
-</div>
-<form [formGroup]="form" (ngSubmit)="save()">
-  <div class="modal-body">
+<form class="side-panel" [formGroup]="form" (ngSubmit)="save()">
+  <div class="side-panel-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">Reserve bed</p>
+      <small class="text-muted">Room {{ bed.roomNumber }} · Bed {{ bed.bedNumber }}
+        <ng-container *ngIf="bed.expectedCheckOutDate"> · {{ bed.tenantName }} checks out {{ bed.expectedCheckOutDate | date: 'dd MMM yyyy' }}</ng-container>
+      </small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="cancel()" [disabled]="saving" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+  </div>
+
+  <div class="side-panel-body">
     <div class="row g-3">
-      <div class="col-12 col-md-6">
-        <label class="field-label required" for="rb-name">Name</label>
-        <input id="rb-name" class="form-control" formControlName="fullName" maxlength="100" />
-      </div>
-      <div class="col-12 col-md-6">
-        <label class="field-label required" for="rb-phone">Phone</label>
-        <input id="rb-phone" class="form-control" formControlName="phone" maxlength="15" inputmode="tel" />
+      <div class="col-12">
+        <label class="field-label required">Name</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>person</mat-icon>
+          <input matInput formControlName="fullName" maxlength="100" aria-label="Name" />
+        <mat-error *ngIf="form.controls.fullName.hasError('required')">Name is required</mat-error>
+        </mat-form-field>
       </div>
       <div class="col-12">
-        <label class="field-label" for="rb-email">Email</label>
-        <input id="rb-email" class="form-control" type="email" formControlName="email" maxlength="100" />
-      </div>
-      <div class="col-12 col-md-6">
-        <label class="field-label required" for="rb-from">Reserved from</label>
-        <input id="rb-from" class="form-control" type="date" formControlName="reservedFrom" [min]="minFrom" />
-      </div>
-      <div class="col-12 col-md-6">
-        <label class="field-label" for="rb-hold">Hold until</label>
-        <input id="rb-hold" class="form-control" type="date" formControlName="holdUntil" [min]="form.controls.reservedFrom.value" />
-        <small class="text-muted">Empty: 3 days after the start date. The reservation lapses after this date if the person has not moved in.</small>
-      </div>
-      <div class="col-12 col-md-6">
-        <label class="field-label" for="rb-adv">Advance received (₹)</label>
-        <input id="rb-adv" class="form-control" type="number" min="0" step="0.01" formControlName="advanceAmount" />
-      </div>
-      <div class="col-12 col-md-6" *ngIf="form.controls.advanceAmount.value > 0">
-        <label class="field-label" for="rb-mode">Paid by</label>
-        <select id="rb-mode" class="form-select" formControlName="advanceMode">
-          <option *ngFor="let m of modes" [value]="m">{{ m.replace('_', ' ') }}</option>
-        </select>
+        <label class="field-label required">Phone</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>call</mat-icon>
+          <input matInput formControlName="phone" maxlength="15" inputmode="tel" aria-label="Phone" />
+        <mat-error *ngIf="form.controls.phone.hasError('required')">Phone is required</mat-error>
+          <mat-error *ngIf="form.controls.phone.hasError('pattern')">Enter a valid phone number (7 to 15 digits)</mat-error>
+        </mat-form-field>
       </div>
       <div class="col-12">
-        <label class="field-label" for="rb-notes">Notes</label>
-        <textarea id="rb-notes" class="form-control" rows="2" maxlength="1000" formControlName="notes"></textarea>
+        <label class="field-label">Email</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>mail</mat-icon>
+          <input matInput type="email" formControlName="email" maxlength="100" aria-label="Email" />
+        <mat-error *ngIf="form.controls.email.hasError('email')">Enter a valid email address</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="field-label required">Reserved from</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>event</mat-icon>
+          <input matInput [matDatepicker]="fromPicker" formControlName="reservedFrom" [min]="minFrom" placeholder="Select date" readonly (click)="fromPicker.open()" aria-label="Reserved from" />
+          <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
+          <mat-datepicker #fromPicker></mat-datepicker>
+        <mat-error *ngIf="form.controls.reservedFrom.hasError('required')">Start date is required</mat-error>
+          <mat-error *ngIf="form.controls.reservedFrom.hasError('matDatepickerMin')">Date is before the bed is free</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="field-label">Hold until</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>event_available</mat-icon>
+          <input matInput [matDatepicker]="holdPicker" formControlName="holdUntil" [min]="form.controls.reservedFrom.value" placeholder="Select date" readonly (click)="holdPicker.open()" aria-label="Hold until" />
+          <mat-datepicker-toggle matIconSuffix [for]="holdPicker"></mat-datepicker-toggle>
+          <mat-datepicker #holdPicker></mat-datepicker>
+        <mat-error *ngIf="form.controls.holdUntil.hasError('matDatepickerMin')">Must be on or after the start date</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="col-12">
+        <small class="text-muted">Hold until empty: 3 days after the start date. The reservation lapses after this date if the person has not moved in.</small>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="field-label">Advance received (₹)</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>currency_rupee</mat-icon>
+          <input matInput type="number" min="0" step="0.01" formControlName="advanceAmount" aria-label="Advance received" />
+        <mat-error *ngIf="form.controls.advanceAmount.hasError('min')">Amount cannot be negative</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="col-12 col-md-6" *ngIf="(form.controls.advanceAmount.value ?? 0) > 0">
+        <label class="field-label">Paid by</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-icon matPrefix>payments</mat-icon>
+          <mat-select formControlName="advanceMode" aria-label="Paid by">
+            <mat-option *ngFor="let m of modes" [value]="m">{{ m.replace('_', ' ') }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-12">
+        <label class="field-label">Notes</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <textarea matInput rows="3" maxlength="1000" formControlName="notes" aria-label="Notes"></textarea>
+        </mat-form-field>
       </div>
     </div>
   </div>
-  <div class="modal-footer d-flex justify-content-between gap-3">
-    <button type="button" class="btn-cancel" (click)="cancel()" [disabled]="saving">Cancel</button>
-    <button type="submit" class="btn-save" [disabled]="form.invalid || saving">
-      <span *ngIf="saving" class="spinner-border spinner-border-sm" role="status"></span> Reserve
+
+  <div class="side-panel-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="cancel()" [disabled]="saving"><i class="bi bi-x-lg"></i> Cancel</button>
+    <button type="submit" class="btn-save" [disabled]="saving">
+      <span *ngIf="saving" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!saving" class="bi bi-check-lg"></i> Reserve
     </button>
   </div>
 </form>
