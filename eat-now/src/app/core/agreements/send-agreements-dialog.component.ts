@@ -1,3 +1,4 @@
+import { InrPipe } from '../../shared/pipes/inr.pipe';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -14,7 +15,7 @@ export interface SendAgreementsData { rows: Agreement[]; resend: boolean; }
 @Component({
   selector: 'app-send-agreements-dialog',
   standalone: true,
-  imports: [CommonModule, MatDialogModule],
+  imports: [InrPipe, CommonModule, MatDialogModule],
   templateUrl: './send-agreements-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })

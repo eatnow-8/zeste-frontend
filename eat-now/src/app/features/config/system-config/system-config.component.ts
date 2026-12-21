@@ -609,9 +609,6 @@ export class SystemConfigComponent implements OnInit {
         this.isGeneratingManifest = false;
         if (res && res.success) {
           this.apiService.openSnackBar('PWA Asset Manifest generated successfully!', 'SUCCESS');
-          if (res.data) {
-            console.log('PWA Manifest JSON:', res.data);
-          }
         } else {
           this.apiService.openSnackBar(res?.message || 'Failed to generate PWA Manifest.', 'ERROR');
         }

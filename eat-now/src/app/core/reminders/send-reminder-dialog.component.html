@@ -31,7 +31,7 @@
         <label class="d-flex align-items-center gap-2 px-2 py-1 border-bottom" *ngFor="let a of shown; trackBy: trackRow">
           <input type="checkbox" [checked]="chosen.has(a.tenantId)" (change)="toggle(a.tenantId)" />
           <span class="flex-grow-1">{{ a.tenantName }}<small class="d-block text-muted">{{ a.roomNumber ? 'Room ' + a.roomNumber + ' · ' : '' }}due {{ a.dueDate }}{{ a.canNotify ? '' : ' · no login' }}</small></span>
-          <span>₹{{ a.dueAmount }}</span>
+          <span>{{ a.dueAmount | inr }}</span>
         </label>
       </div>
       <small class="text-muted">{{ chosen.size }} chosen</small>

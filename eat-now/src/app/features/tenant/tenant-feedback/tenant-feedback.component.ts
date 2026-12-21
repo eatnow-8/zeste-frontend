@@ -1,3 +1,4 @@
+import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
 import { tenantBack } from '../tenant-back';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
@@ -16,7 +17,7 @@ import { trackRow } from '../../../common-library/utils/track-by';
 @Component({
   selector: 'app-tenant-feedback',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule],
+  imports: [HumanizePipe, CommonModule, FormsModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule],
   templateUrl: './tenant-feedback.component.html',
   styleUrl: '../tenant-self.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

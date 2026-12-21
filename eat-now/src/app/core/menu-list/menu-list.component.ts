@@ -588,14 +588,12 @@ export class MenuListComponent implements OnInit {
   /** Add new menu item */
   onAddNewMenu(): void {
     // Navigate to add menu form or open modal
-    console.log('Add new menu item');
     // Example: this.router.navigate(['/menu/add']);
     // Or open a dialog/modal
   }
 
   /** Edit menu item */
   onEditMenu(item: MenuItem): void {
-    console.log('Edit menu item:', item);
     // Navigate to edit form or open modal
     // Example: this.router.navigate(['/menu/edit', item.id]);
   }
@@ -610,8 +608,6 @@ export class MenuListComponent implements OnInit {
         if (this.pagedMenuItems.length === 0 && this.currentPage > 1) {
           this.currentPage--;
         }
-
-        console.log('Deleted menu item with id:', id);
       }
     });
   }

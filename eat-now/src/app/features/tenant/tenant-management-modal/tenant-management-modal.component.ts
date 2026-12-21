@@ -448,6 +448,7 @@ export class TenantManagementModalComponent implements OnInit {
       const type = pdf ? 'application/pdf' : `image/${ext === 'jpg' ? 'jpeg' : ext || 'jpeg'}`;
       const raw = URL.createObjectURL(new Blob([Uint8Array.from(atob(content), c => c.charCodeAt(0))], { type }));
       // Blob URL of a file the server accepted only as JPEG/PNG/WebP/PDF; an iframe needs it marked as trusted.
+      // security-ok: blob URL of a JPEG/PNG/WebP/PDF the server already validated
       this.savedPreview = { raw, pdf, url: this.sanitizer.bypassSecurityTrustResourceUrl(raw) };
       this.destroyRef.onDestroy(() => this.closePreview());
     } catch {

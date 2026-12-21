@@ -14,6 +14,11 @@
         "CONFIG": "कॉन्फ़िगरेशन"
     },
     "NAV": {
+        "FEE_LEDGER": "फीस बही",
+        "TEMPLATES": "टेम्पलेट",
+        "VENDOR_DASHBOARD": "डैशबोर्ड",
+        "VENDOR_MY_ORDERS": "मेरे ऑर्डर",
+        "VENDOR_PARTIAL_ORDERS": "आंशिक ऑर्डर",
         "DASHBOARD": "डैशबोर्ड",
         "HOME": "होम",
         "ONBOARDING": "ऑनबोर्डिंग",

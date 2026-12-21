@@ -13,6 +13,7 @@ const NEVER_SAFE = /\/(payments\/receipt|invoices\/download|files\/download|asse
 /** Path of a request URL without host, query or trailing slash. */
 export function pathOf(url: string): string {
   try {
+  // security-ok: dummy base only used to parse a relative path; nothing is requested
     return new URL(url, 'http://local').pathname.replace(/\/+$/, '');
   } catch {
     return url.split('?')[0].replace(/\/+$/, '');

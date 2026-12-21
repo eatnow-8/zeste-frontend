@@ -201,6 +201,7 @@ export class MenuModalComponent implements OnInit {
       const reader = new FileReader();
       reader.onload = (e: ProgressEvent<FileReader>) => {
         if (e.target?.result) {
+          // security-ok: data: URL of an image the user just picked, shown only in <img>
           this.imagePreviewUrl = this.sanitizer.bypassSecurityTrustUrl(e.target.result as string);
         }
         this.cdr.markForCheck();

@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+cd eat-now
+
+echo "▶ 1/3 Type-check (strict templates)"
+npx ngc -p tsconfig.app.json --noEmit 2>&1 | grep -E "error (TS|NG)" | grep -v NG8107 && { echo "✖ Type errors"; exit 1; }
+
+echo "▶ 2/3 Whole-tree security scan"
+node scripts/security-check.mjs --all || exit 1
+
+echo "▶ 3/3 Dependency advisories (new high/critical only)"
+node scripts/audit-gate.mjs || exit 1
+
+echo "✔ Push checks passed"

@@ -40,6 +40,7 @@ export class TenantPaymentHistoryComponent implements OnInit {
   groups: MonthGroup[] = [];
   filter: HistoryFilter = 'ALL';
   loading = false;
+  loadFailed = false;
   hasMore = true;
   downloadingId: string | null = null;
   private page = 0;
@@ -56,6 +57,7 @@ export class TenantPaymentHistoryComponent implements OnInit {
   loadMore(): void {
     if (this.loading || !this.hasMore) return;
     this.loading = true;
+    this.loadFailed = false;
     this.paymentService.getAllPayments(this.page, this.pageSize)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -71,7 +73,7 @@ export class TenantPaymentHistoryComponent implements OnInit {
           this.rebuild();
         },
         // ApiService already shows the backend message.
-        error: () => { this.loading = false; this.cdr.markForCheck(); }
+        error: () => { this.loading = false; this.loadFailed = true; this.cdr.markForCheck(); }
       });
   }
 

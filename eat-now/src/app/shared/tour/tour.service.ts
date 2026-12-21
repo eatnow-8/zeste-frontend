@@ -108,9 +108,12 @@ export class TourService {
 
   private current = 'app';
   private show(id: string, all: TourStep[], min: number): void {
+    if (!this.login.getUsername()) return; // not signed in yet: the "seen" key would not belong to anyone
     const steps = all.filter(s => !s.selector || this.visible(s.selector));
     if (steps.length < min) return;
     this.current = id;
+    // Mark as seen when it opens, not only on Skip/Done: closing the tab or logging out mid-tour must not bring it back.
+    try { localStorage.setItem(this.key(id), '1'); } catch { /* ignore */ }
     this.steps$.next(steps);
   }
 

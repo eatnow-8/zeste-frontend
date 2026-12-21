@@ -10,7 +10,7 @@
 
     <div class="pay-side">
       <strong class="pay-amount">{{ payment.amount | inr }}</strong>
-      <span class="pay-pill" [ngClass]="tone">{{ payment.status }}</span>
+      <span class="pay-pill" [ngClass]="tone">{{ payment.status | humanize }}</span>
     </div>
   </div>
 

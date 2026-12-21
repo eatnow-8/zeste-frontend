@@ -4,11 +4,11 @@
 </div>
 <div class="modal-body">
   <p class="mb-1">Room {{ data.fromRoomNumber }} ({{ data.fromRoomTypeName }}) → Room {{ data.toRoomNumber }} ({{ data.toRoomTypeName }})</p>
-  <p class="mb-2 text-muted">Current rent ₹{{ data.oldRent }} → new rent ₹{{ newRent }}</p>
+  <p class="mb-2 text-muted">Current rent {{ data.oldRent | inr }} → new rent {{ newRent | inr }}</p>
   <label class="field-label">New monthly rent (₹)</label>
   <input class="form-control" type="number" min="0" name="newRent" [(ngModel)]="newRent" />
   <small class="d-block text-muted mt-1">The new rent applies from the next bill. The current bill does not change.</small>
-  <small class="d-block text-muted mt-1" *ngIf="data.oldDeposit !== data.newDeposit">Deposit: old ₹{{ data.oldDeposit }}, new ₹{{ data.newDeposit }} (for information; no money moves automatically)</small>
+  <small class="d-block text-muted mt-1" *ngIf="data.oldDeposit !== data.newDeposit">Deposit: old {{ data.oldDeposit | inr }}, new {{ data.newDeposit | inr }} (for information; no money moves automatically)</small>
   <label class="field-label mt-3">Note (optional)</label>
   <textarea class="form-control" rows="2" maxlength="500" name="note" [(ngModel)]="note"></textarea>
 </div>

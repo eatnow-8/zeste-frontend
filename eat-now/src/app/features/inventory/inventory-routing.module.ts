@@ -1,3 +1,4 @@
+import { roleGuard } from '../../auth/role.guard';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
@@ -21,34 +22,36 @@ import { VendorOrdersComponent } from './vendor-orders/vendor-orders.component';
 import { VendorPartialOrdersComponent } from './vendor-partial-orders/vendor-partial-orders.component';
 
 const routes: Routes = [
-    { path: 'dashboard', component: InventoryDashboardComponent, data: { breadcrumb: 'Inventory Dashboard' } },
-    { path: 'units', component: InventoryUnitsComponent, data: { breadcrumb: 'Units' } },
-    { path: 'items', component: InventoryItemsComponent, data: { breadcrumb: 'Items' } },
-    { path: 'items-categories', component: InventoryItemsCategoriesComponent, data: { breadcrumb: 'Item Types' } },
-    { path: 'stocks', component: InventoryStocksComponent, data: { breadcrumb: 'Stock Management' } },
-    { path: 'movements', component: InventoryMovementsComponent, data: { breadcrumb: 'Stock Movements' } },
-    { path: 'purchase-orders', component: InventoryPurchaseOrdersComponent, data: { breadcrumb: 'Purchase Orders' } },
-    { path: 'suppliers', component: InventorySuppliersComponent, data: { breadcrumb: 'Suppliers' } },
-    { path: 'warehouse', component: InventoryWarehouseComponent, data: { breadcrumb: 'Warehouses' } },
-    { path: 'out-of-stock', component: InventoryOutOfStockComponent, data: { breadcrumb: 'Out of Stock Alerts' } },
-    { path: 'partial-orders', component: InventoryPartialOrdersComponent, data: { breadcrumb: 'Partial Orders' } },
-    { path: 'leftover-orders', component: InventoryLeftoverOrdersComponent, data: { breadcrumb: 'Leftover Orders' } },
-    { path: 'vendor-mapping', component: InventoryVendorMappingComponent, data: { breadcrumb: 'Vendor Mapping' } },
+    { path: 'dashboard', component: InventoryDashboardComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Inventory Dashboard' } },
+    { path: 'units', component: InventoryUnitsComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Units' } },
+    { path: 'items', component: InventoryItemsComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Items' } },
+    { path: 'items-categories', component: InventoryItemsCategoriesComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Item Types' } },
+    { path: 'stocks', component: InventoryStocksComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Stock Management' } },
+    { path: 'movements', component: InventoryMovementsComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Stock Movements' } },
+    { path: 'purchase-orders', component: InventoryPurchaseOrdersComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Purchase Orders' } },
+    { path: 'suppliers', component: InventorySuppliersComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Suppliers' } },
+    { path: 'warehouse', component: InventoryWarehouseComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Warehouses' } },
+    { path: 'out-of-stock', component: InventoryOutOfStockComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Out of Stock Alerts' } },
+    { path: 'partial-orders', component: InventoryPartialOrdersComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Partial Orders' } },
+    { path: 'leftover-orders', component: InventoryLeftoverOrdersComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Leftover Orders' } },
+    { path: 'vendor-mapping', component: InventoryVendorMappingComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Vendor Mapping' } },
     {
         path: 'room-assets',
         loadComponent: () => import('./room-assets/room-assets.component').then(m => m.RoomAssetsComponent),
-        data: { breadcrumb: 'Room Assets' }
+        canActivate: [roleGuard],
+        data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Room Assets' }
     },
     {
         path: 'batches',
         loadComponent: () => import('./inventory-batches/inventory-batches.component').then(m => m.InventoryBatchesComponent),
-        data: { breadcrumb: 'Stock Batches' }
+        canActivate: [roleGuard],
+        data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Stock Batches' }
     },
-    { path: 'reports', component: InventoryReportsComponent, data: { breadcrumb: 'Reports' } },
-    { path: 'settings', component: InventorySettingsComponent, data: { breadcrumb: 'Settings' } },
-    { path: 'vendor-dashboard', component: VendorDashboardComponent, data: { breadcrumb: 'Vendor Dashboard' } },
-    { path: 'vendor-orders', component: VendorOrdersComponent, data: { breadcrumb: 'My Orders' } },
-    { path: 'vendor-partial-orders', component: VendorPartialOrdersComponent, data: { breadcrumb: 'Partial Orders' } },
+    { path: 'reports', component: InventoryReportsComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Reports' } },
+    { path: 'settings', component: InventorySettingsComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['INVENTORY', 'PROCUREMENT'], breadcrumb: 'Settings' } },
+    { path: 'vendor-dashboard', component: VendorDashboardComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['VENDOR_PORTAL'], breadcrumb: 'Vendor Dashboard' } },
+    { path: 'vendor-orders', component: VendorOrdersComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['VENDOR_PORTAL'], breadcrumb: 'My Orders' } },
+    { path: 'vendor-partial-orders', component: VendorPartialOrdersComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['VENDOR_PORTAL'], breadcrumb: 'Partial Orders' } },
     { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
 ];
 

@@ -1,3 +1,4 @@
+import { InrPipe } from '../../shared/pipes/inr.pipe';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -21,7 +22,7 @@ export interface PayrollConfigData { staffId: string; name: string; }
 @Component({
   selector: 'app-payroll-config-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, MatButtonModule, MatCheckboxModule, MatChipsModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
+  imports: [InrPipe, CommonModule, FormsModule, MatDialogModule, MatButtonModule, MatCheckboxModule, MatChipsModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule],
   templateUrl: './payroll-config-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })

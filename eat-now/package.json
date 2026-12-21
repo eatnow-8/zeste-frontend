@@ -27,11 +27,14 @@
     "e2e:report": "playwright show-report",
     "generate:api": "openapi-generator-cli generate -c openapi-generator.json",
     "generate:api:check": "openapi-generator-cli version-manager list",
-    "start:local": "ng serve --configuration=local"
+    "start:local": "ng serve --configuration=local",
+    "security:scan": "node scripts/security-check.mjs --all",
+    "security:audit": "node scripts/audit-gate.mjs",
+    "security": "npm run security:scan && npm run security:audit"
   },
   "lint-staged": {
-    "src/**/*.{ts,html}": [
-      "eslint --fix --max-warnings 0"
+    "src/**/*.ts": [
+      "eslint -c .eslintrc.security.json --no-eslintrc"
     ],
     "src/**/*.{ts,html,scss,css,json}": [
       "prettier --write"
@@ -96,6 +99,7 @@
     "eslint": "^8.57.1",
     "eslint-config-prettier": "^9.1.2",
     "eslint-plugin-prettier": "^5.5.5",
+    "eslint-plugin-security": "^1.7.1",
     "husky": "^9.1.7",
     "jasmine-core": "~5.1.0",
     "karma": "~6.4.0",

@@ -12,11 +12,6 @@
         </div>
       </div>
       <div class="heading-actions d-flex gap-2">
-        <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
-          (click)="onBulkImport()">
-          <i class="bi bi-upload"></i>
-          <span class="f-14-m">Bulk import</span>
-        </button>
         <ng-container *ngIf="(planLimit.state$ | async) as pl">
           <button type="button" *ngIf="pl.beds" class="btn btn-warning d-inline-flex align-items-center gap-2" (click)="planLimit.goUpgrade()">
             <i class="bi bi-rocket-takeoff"></i><span class="f-14-m">Upgrade plan</span>

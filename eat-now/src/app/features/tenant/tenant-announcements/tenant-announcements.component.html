@@ -71,7 +71,7 @@
                     <div class="card-top-row">
                         <span class="priority-pill" [style.background]="getPriorityStyle(announcement.priority).bg"
                             [style.color]="getPriorityStyle(announcement.priority).color">
-                            {{ announcement.priority }}
+                            {{ announcement.priority | humanize }}
                         </span>
                         <span class="card-time">{{ announcement.createdAt | date: 'MMM d' }}</span>
                     </div>
@@ -94,7 +94,7 @@
                 <div class="header-badge" [style.background]="getPriorityStyle(selectedAnnouncement.priority).bg"
                     [style.color]="getPriorityStyle(selectedAnnouncement.priority).color">
                     <i class="bi {{ getPriorityIcon(selectedAnnouncement.priority) }}"></i>
-                    {{ selectedAnnouncement.priority }}
+                    {{ selectedAnnouncement.priority | humanize }}
                 </div>
                 <button class="close-btn" (click)="closeAnnouncementDetail()"><i class="bi bi-x-lg"></i></button>
             </div>

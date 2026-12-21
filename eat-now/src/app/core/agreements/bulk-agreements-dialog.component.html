@@ -17,7 +17,7 @@
     <div *ngIf="who === 'some'" class="border rounded px-3 py-2 mb-3" style="max-height: 200px; overflow-y: auto">
       <div *ngFor="let t of tenants; trackBy: trackRow" class="d-flex align-items-center">
         <mat-checkbox [checked]="selected.has(t.id)" (change)="toggle(t.id)">{{ t.name }}</mat-checkbox>
-        <small class="text-muted ms-auto">₹{{ t.rentAmount }}</small>
+        <small class="text-muted ms-auto">{{ t.rentAmount | inr }}</small>
       </div>
     </div>
 

@@ -5,3 +5,10 @@ add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "DENY" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 add_header Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=(self \"https://api.razorpay.com\")" always;
+# Only honoured over HTTPS (browsers ignore it on plain http), so it is safe behind a TLS terminator.
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+add_header Cross-Origin-Resource-Policy "same-origin" always;
+add_header X-Permitted-Cross-Domain-Policies "none" always;
+# Stricter policy WITHOUT 'unsafe-inline' / unpkg for scripts, in report-only mode: it blocks nothing, it shows
+# what would break in the browser console. Once a full click-through is clean, move this into the enforced policy above.
+add_header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' ${CSP_CONNECT_EXTRA} https://*.ingest.sentry.io https://api.razorpay.com https://lumberjack.razorpay.com; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.razorpay.com; frame-ancestors 'none'" always;

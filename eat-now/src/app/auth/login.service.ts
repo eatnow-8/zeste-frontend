@@ -333,6 +333,8 @@ export class LoginService {
     sessionStorage.removeItem(StorageKeys.CLIENT_ID);
     sessionStorage.removeItem(StorageKeys.CHILD_ID);
     sessionStorage.removeItem(StorageKeys.LOGIN_PWD);
+    // Personal data cached for the profile screens must not outlive the session on a shared device.
+    ['zeste_user_profile', 'zeste_user_profile_avatar', 'loginOtpTarget', 'hostel_onboarding_draft'].forEach(k => localStorage.removeItem(k));
     this.loginPassword = null;
 
     // Update auth state

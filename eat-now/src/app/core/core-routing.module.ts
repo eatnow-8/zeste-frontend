@@ -115,13 +115,13 @@ const routes: Routes = [
     canActivate: [roleGuard],
     data: { roles: ['SUPER_ADMIN'], permissions: ['PROPERTY'], breadcrumb: 'Rooms' }
   },
-  { path: 'outlet-onboarding/:id', loadComponent: () => import('./outlet-onboarding/client-onboarding-detail/client-onboarding-detail.component').then(m => m.ClientOnboardingDetailComponent), data: { breadcrumb: 'Onboarding Detail' } },
+  { path: 'outlet-onboarding/:id', loadComponent: () => import('./outlet-onboarding/client-onboarding-detail/client-onboarding-detail.component').then(m => m.ClientOnboardingDetailComponent), canActivate: [roleGuard], data: { roles: ['ADMIN', 'CEO'], breadcrumb: 'Onboarding Detail' } },
   { path: 'staff-onboarding', component: StaffOnboardingComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['STAFF:CREATE', 'STAFF:EDIT'], breadcrumb: 'Staff Onboarding' } },
   { path: 'staff-onboarding-getAll', component: StaffOnboardingGetAllComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['STAFF'], breadcrumb: 'Staff List' } },
-  { path: 'outlet-getAll', component: OutletsComponent, data: { breadcrumb: 'Outlets' } },
-  { path: 'category', component: CategoryComponent, data: { breadcrumb: 'Category Management' } },
-  { path: 'menu', component: MenuComponent, data: { breadcrumb: 'Menu Management' } },
-  { path: 'menu-list', component: MenuListComponent, data: { breadcrumb: 'Menu List' } },
+  { path: 'outlet-getAll', component: OutletsComponent, canActivate: [roleGuard], data: { roles: ['ADMIN', 'CEO'], breadcrumb: 'Outlets' } },
+  { path: 'category', component: CategoryComponent, canActivate: [roleGuard], data: { roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['FOOD'], breadcrumb: 'Category Management' } },
+  { path: 'menu', component: MenuComponent, canActivate: [roleGuard], data: { roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['FOOD'], breadcrumb: 'Menu Management' } },
+  { path: 'menu-list', component: MenuListComponent, canActivate: [roleGuard], data: { roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['FOOD'], breadcrumb: 'Menu List' } },
 
   // Lazy Loaded Feature Modules
   {

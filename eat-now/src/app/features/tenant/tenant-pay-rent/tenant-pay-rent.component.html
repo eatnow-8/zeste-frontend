@@ -12,7 +12,7 @@
             <div class="amount-title">Total Amount Due</div>
             <div class="amount-value">{{ currentLedger.dueAmount | inr }}</div>
             <div class="status-pill" [class.pending]="currentLedger.status === 'PENDING'">
-                {{ currentLedger.status }}
+                {{ currentLedger.status | humanize }}
             </div>
 
             <div class="due-date">
@@ -139,7 +139,7 @@
 
     <!-- Bottom Action -->
     <div class="bottom-footer" *ngIf="currentLedger">
-        <button class="btn-primary-mobile" (click)="onPayNow()" [disabled]="isProcessing || payableAmount <= 0">
+        <button class="btn-primary-mobile" (click)="onPayNow()" [disabled]="isProcessing || !!payingLedgerId || payableAmount <= 0">
             <span *ngIf="!isProcessing">Proceed to Pay {{ payableAmount | inr }}</span>
             <span *ngIf="isProcessing" class="spinner-border"></span>
         </button>

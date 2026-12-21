@@ -1,3 +1,4 @@
+import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '../../shared/shared.module';
@@ -44,6 +45,7 @@ import { MatNativeDateModule } from '@angular/material/core';
         TenantPayRentComponent
     ],
     imports: [
+        HumanizePipe,
         PromoSlotComponent,
         PaymentRowComponent,
         CommonModule,

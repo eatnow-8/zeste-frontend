@@ -19,9 +19,9 @@
           <button class="btn-latest" (click)="loadDashboard()">Refresh Dashboard</button>
         </div>
         <div class="welcome-illustration">
-          <img src="assets/Images/hostel-illustration.svg"
+          <img #illustration src="assets/Images/hostel-illustration.svg"
                alt="Vendor Illustration" class="illustration-img"
-               onerror="this.style.display='none'">
+               (error)="illustration.style.display = 'none'">
         </div>
       </mat-card-content>
     </mat-card>

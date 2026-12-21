@@ -1,3 +1,4 @@
+import { InrPipe } from '../../shared/pipes/inr.pipe';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -30,7 +31,7 @@ const FIELDS = ['tenantName', 'roomNumber', 'bedNumber', 'monthlyRent', 'deposit
 @Component({
   selector: 'app-bulk-agreements-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatIconModule, MatRadioModule, MatCheckboxModule, MatChipsModule, MatDatepickerModule, MatNativeDateModule],
+  imports: [InrPipe, CommonModule, FormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatIconModule, MatRadioModule, MatCheckboxModule, MatChipsModule, MatDatepickerModule, MatNativeDateModule],
   templateUrl: './bulk-agreements-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })

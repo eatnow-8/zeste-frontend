@@ -1,3 +1,4 @@
+import { InrPipe } from '../../shared/pipes/inr.pipe';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, TemplateRef, ViewChild, ViewEncapsulation, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -23,7 +24,7 @@ import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-tabl
 @Component({
   selector: 'app-agreements',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule, EnCommonTableComponent],
+  imports: [InrPipe, CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule, EnCommonTableComponent],
   templateUrl: './agreements.component.html',
   styleUrl: './agreements.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

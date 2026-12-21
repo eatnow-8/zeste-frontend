@@ -1,3 +1,4 @@
+import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
 import { tenantBack } from '../tenant-back';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
@@ -16,7 +17,7 @@ import { trackRow } from '../../../common-library/utils/track-by';
 @Component({
   selector: 'app-tenant-room-change',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, MatButtonModule],
+  imports: [HumanizePipe, CommonModule, FormsModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, MatButtonModule],
   templateUrl: './tenant-room-change.component.html',
   styleUrls: ['../tenant-self.scss', './tenant-room-change.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

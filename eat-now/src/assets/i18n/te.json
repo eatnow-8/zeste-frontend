@@ -14,6 +14,11 @@
         "CONFIG": "కాన్ఫిగరేషన్"
     },
     "NAV": {
+        "FEE_LEDGER": "ఫీజు లెడ్జర్",
+        "TEMPLATES": "టెంప్లేట్లు",
+        "VENDOR_DASHBOARD": "డ్యాష్‌బోర్డ్",
+        "VENDOR_MY_ORDERS": "నా ఆర్డర్లు",
+        "VENDOR_PARTIAL_ORDERS": "పాక్షిక ఆర్డర్లు",
         "DASHBOARD": "డాష్‌బోర్డ్",
         "HOME": "హోమ్",
         "ONBOARDING": "ఆన్‌బోర్డింగ్",

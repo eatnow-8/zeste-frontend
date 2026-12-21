@@ -69,8 +69,6 @@ submitOtp() {
     }
   };
 
-  console.log('Sending login payload:', userLoginPayload); 
-
   this.postService.doPost(APIPath.OTP_VALIDATE, userLoginPayload)
     .subscribe((res: any) => {
       if (res?.success) {

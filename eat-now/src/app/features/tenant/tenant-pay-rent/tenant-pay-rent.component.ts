@@ -129,6 +129,7 @@ export class TenantPayRentComponent implements OnInit {
 
   /** Pays one electricity / water bill in full (its own order, separate from the rent). */
   payBill(b: MyUtilityBill): void {
+    if (this.isProcessing || this.payingLedgerId) return;
     this.payingLedgerId = b.ledgerId;
     this.cdr.markForCheck();
     this.startPayment(b.ledgerId, b.dueAmount).finally(() => { this.payingLedgerId = null; this.cdr.markForCheck(); });
@@ -157,6 +158,7 @@ export class TenantPayRentComponent implements OnInit {
   }
 
   async onPayNow() {
+    if (this.isProcessing || this.payingLedgerId) return; // one checkout at a time
     if (!this.currentLedger || this.payableAmount <= 0) {
       this.snackBar.open('Please enter a valid amount to pay.', 'Close', { duration: 3000 });
       return;

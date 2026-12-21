@@ -51,10 +51,10 @@
                     <mat-form-field appearance="outline" class="w-100">
                         <mat-icon matPrefix>phone</mat-icon>
                         <input matInput [(ngModel)]="tenant.phone" name="phone" #phone="ngModel" required minlength="10"
-                            maxlength="15" pattern="^[0-9+ ]*$" placeholder="9876543210" />
+                            maxlength="15" pattern="^(\+91[ -]?)?[6-9][0-9]{9}$" placeholder="9876543210" />
                         <mat-error *ngIf="phone.errors?.['required']">Mobile number is required</mat-error>
                         <mat-error *ngIf="phone.errors?.['minlength']">Min 10 digits required</mat-error>
-                        <mat-error *ngIf="phone.errors?.['pattern']">Invalid phone format</mat-error>
+                        <mat-error *ngIf="phone.errors?.['pattern']">Enter a 10-digit mobile number starting with 6-9</mat-error>
                     </mat-form-field>
                 </div>
 

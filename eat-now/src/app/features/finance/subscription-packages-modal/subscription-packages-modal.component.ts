@@ -164,7 +164,10 @@ export class SubscriptionPackagesModalComponent implements OnInit {
     this.router.navigate(['/core/finance/subscription-packages']);
   }
 
+  saving = false;
+
   submit(): void {
+    if (this.saving) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -179,7 +182,9 @@ export class SubscriptionPackagesModalComponent implements OnInit {
     const label = rawData.packageCategory === 'SMS_ADDON' ? 'SMS add-on pack'
       : rawData.packageCategory === 'WHATSAPP_ADDON' ? 'WhatsApp add-on pack' : 'Package';
 
-    this.subscriptionService.savePackage(data).subscribe(res => {
+    this.saving = true;
+    this.subscriptionService.savePackage(data).subscribe({ next: res => {
+      this.saving = false;
       if (res && res.success) {
         const msg = this.mode === 'create'
           ? `${label} "${data.name}" created successfully.`
@@ -189,6 +194,6 @@ export class SubscriptionPackagesModalComponent implements OnInit {
       } else {
         this.apiService.openSnackBar(res?.message || `Failed to save ${label.toLowerCase()}.`, 'ERROR');
       }
-    });
+    }, error: () => { this.saving = false; } });
   }
 }

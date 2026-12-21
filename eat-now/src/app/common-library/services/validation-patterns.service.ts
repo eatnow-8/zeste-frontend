@@ -74,12 +74,12 @@ export class ValidationPatternsService {
      * Name Patterns
      */
     readonly NAME = {
-        // Full name: letters, spaces, dots, apostrophes
-        FULL_NAME: /^[a-zA-Z\s'.]+$/,
+        // Letters of any script (Hindi, Telugu...), so residents' real names are accepted. Full name: letters, spaces, dots, apostrophes
+        FULL_NAME: /^[\p{L}\p{M}\s'.]+$/u,
         // Name without special chars
-        SIMPLE_NAME: /^[a-zA-Z\s]+$/,
+        SIMPLE_NAME: /^[\p{L}\p{M}\s]+$/u,
         // Business name: allows alphanumeric, spaces, some special chars
-        BUSINESS_NAME: /^[a-zA-Z0-9\s&.,'-]+$/
+        BUSINESS_NAME: /^[\p{L}\p{M}0-9\s&.,'-]+$/u
     };
 
     /**

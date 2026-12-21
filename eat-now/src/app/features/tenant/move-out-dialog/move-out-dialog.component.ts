@@ -299,6 +299,14 @@ export class MoveOutDialogComponent implements OnInit {
     return `${d.getFullYear()}-${mm}-${dd}`;
   }
 
+  waiveDues = false;
+
+  /** Unpaid rent that the deductions do not yet cover (capped at the deposit held): staff must deduct it or waive it. */
+  get uncoveredDues(): number {
+    const dues = this.settlement?.unpaidDues ?? 0;
+    return Math.max(0, Math.round((Math.min(dues, this.heldAmount) - this.deductionTotal) * 100) / 100);
+  }
+
   private buildSettleRequest(): DepositSettleRequest {
     const date = this.checkoutForm.controls.checkoutDate.value;
     const note = this.checkoutForm.controls.note.value.trim()
@@ -307,7 +315,7 @@ export class MoveOutDialogComponent implements OnInit {
       reason: g.controls.reason.value.trim(),
       amount: Number(g.controls.amount.value)
     }));
-    return { tenantId: this.tenant.id as string, deductions, ...(note ? { note } : {}) };
+    return { tenantId: this.tenant.id as string, deductions, ...(note ? { note } : {}), ...(this.waiveDues ? { waiveDues: true } : {}) };
   }
 
   confirm(): void {

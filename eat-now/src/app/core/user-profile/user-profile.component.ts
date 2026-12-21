@@ -69,7 +69,7 @@ export class UserProfileComponent implements OnInit {
         this.profileForm = this.fb.group({
             name: [this.user.name, Validators.required],
             email: [this.user.email, [Validators.required]],
-            mobile: [this.user.mobile, Validators.required],
+            mobile: [this.user.mobile, [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)]],
             role: [{ value: this.user.role, disabled: true }, Validators.required]
         });
 

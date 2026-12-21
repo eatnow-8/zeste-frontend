@@ -12,7 +12,7 @@
       <label *ngFor="let d of drafts; trackBy: trackRow" class="d-flex align-items-center gap-2 py-1">
         <input type="checkbox" [checked]="selected.has(d.id!)" (change)="toggle(d.id!)" />
         <span>{{ d.tenantName }}</span>
-        <small class="text-muted ms-auto"><ng-container *ngIf="d.sendCount">Sent {{ d.sendCount }}× · </ng-container>₹{{ d.monthlyRent }}</small>
+        <small class="text-muted ms-auto"><ng-container *ngIf="d.sendCount">Sent {{ d.sendCount }}× · </ng-container>{{ d.monthlyRent | inr }}</small>
       </label>
     </div>
   </ng-container>

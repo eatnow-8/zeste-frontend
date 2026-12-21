@@ -1,3 +1,4 @@
+import { InrPipe } from '../../shared/pipes/inr.pipe';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -18,7 +19,7 @@ function localNow(plusMinutes = 0): string {
 @Component({
   selector: 'app-send-reminder-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule],
+  imports: [InrPipe, CommonModule, FormsModule, MatDialogModule],
   templateUrl: './send-reminder-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })

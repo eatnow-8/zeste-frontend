@@ -46,7 +46,7 @@ export class AgreementDialogComponent {
     tenantId: ['', Validators.required],
     startDate: ['', Validators.required],
     endDate: ['', Validators.required],
-    monthlyRent: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
+    monthlyRent: new FormControl<number | null>(null, [Validators.required, Validators.min(1)]),
     deposit: new FormControl<number | null>(null, Validators.min(0)),
     lockInMonths: new FormControl<number | null>(null, [Validators.min(0), Validators.max(120)]),
     terms: ['', Validators.maxLength(10000)],

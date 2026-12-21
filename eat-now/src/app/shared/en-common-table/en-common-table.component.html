@@ -88,10 +88,10 @@
             <!-- actions -->
             <ng-container *ngSwitchCase="'actions'">
               <div class="table-action-icons">
-                <button class="table-action-btn edit-btn" (click)="onEdit(row); $event.stopPropagation()">
+                <button class="table-action-btn edit-btn" aria-label="Edit" title="Edit" (click)="onEdit(row); $event.stopPropagation()">
                   <i class="bi bi-pencil-square"></i>
                 </button>
-                <button *ngIf="showDeleteAction" class="table-action-btn delete-btn" (click)="onDelete(row); $event.stopPropagation()">
+                <button *ngIf="showDeleteAction" class="table-action-btn delete-btn" aria-label="Delete" title="Delete" (click)="onDelete(row); $event.stopPropagation()">
                   <i [class]="col.deleteIcon || 'bi bi-trash'"></i>
                 </button>
                 <button *ngIf="showMessageAction" class="table-action-btn message-btn" (click)="onMessage(row); $event.stopPropagation()" title="Message">
@@ -195,10 +195,10 @@
 
         <!-- Footer: action buttons -->
         <div *ngIf="hasActionsColumn" class="mobile-card-footer d-flex justify-content-end gap-3">
-          <button type="button" class="icon-btn" (click)="onEdit(row)">
+          <button type="button" class="icon-btn" aria-label="Edit" (click)="onEdit(row)">
             <i class="bi bi-pencil-square"></i>
           </button>
-          <button *ngIf="showDeleteAction" type="button" class="icon-btn" (click)="onDelete(row)">
+          <button *ngIf="showDeleteAction" type="button" class="icon-btn" aria-label="Delete" (click)="onDelete(row)">
             <i class="bi bi-trash text-danger"></i>
           </button>
           <button *ngIf="showMessageAction" type="button" class="icon-btn" (click)="onMessage(row)" title="Message">

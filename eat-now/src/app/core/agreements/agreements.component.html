@@ -101,8 +101,8 @@
       <table class="table table-sm agr-facts">
         <tr><th>Start date</th><td>{{ p.startDate }}</td></tr>
         <tr><th>End date</th><td>{{ p.endDate }}</td></tr>
-        <tr><th>Monthly rent</th><td>₹{{ p.monthlyRent }}</td></tr>
-        <tr><th>Security deposit</th><td>₹{{ p.deposit }}</td></tr>
+        <tr><th>Monthly rent</th><td>{{ p.monthlyRent | inr }}</td></tr>
+        <tr><th>Security deposit</th><td>{{ p.deposit | inr }}</td></tr>
         <tr><th>Lock-in</th><td>{{ p.lockInMonths }} month{{ p.lockInMonths === 1 ? '' : 's' }}</td></tr>
       </table>
       <h3 class="agr-sub">Terms</h3>

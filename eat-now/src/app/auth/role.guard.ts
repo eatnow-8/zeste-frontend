@@ -27,6 +27,16 @@ export const roleGuard: CanActivateFn = (route, state) => {
     const requiredRoles = (route.data['roles'] as string[] | undefined) || [];
     const requiredPermissions = (route.data['permissions'] as string[] | undefined) || [];
 
+    // A resident also holds self-service permissions (BILLING, COMPLAINTS...) that staff pages share, so a
+    // resident-only user may open only routes that name TENANT, plus these staff pages that have no guard data.
+    const rolesOnly = loginService.getUserRoles().map(r => r.replace('ROLE_', '').toUpperCase());
+    const residentOnly = rolesOnly.length > 0 && rolesOnly.every(r => r === 'TENANT');
+    const unguardedStaffPages = /^\/core\/(outlet-onboarding|outlet-getAll|category|menu|menu-list|hostel-details)(\/|\?|$)/;
+    if (residentOnly && (unguardedStaffPages.test(state.url) || (requiredRoles.length + requiredPermissions.length > 0 && !requiredRoles.map(r => r.toUpperCase()).includes('TENANT')))) {
+        router.navigate([loginService.homeRoute()]);
+        return false;
+    }
+
     // 3. If nothing is required, allow access
     if (requiredRoles.length === 0 && requiredPermissions.length === 0) {
         return true;
@@ -42,8 +52,6 @@ export const roleGuard: CanActivateFn = (route, state) => {
     })) {
         return true;
     }
-
-    console.warn(`Access denied to ${state.url}. Required roles: [${requiredRoles.join(', ')}], permissions: [${requiredPermissions.join(', ')}]`);
 
     snackBar.open('Access Denied: You do not have permission to view this page.', 'Close', {
         duration: 5000,

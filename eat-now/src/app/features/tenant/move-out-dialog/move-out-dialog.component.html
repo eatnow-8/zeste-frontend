@@ -102,6 +102,11 @@
           A settlement with these deductions was started. Retry it unchanged to let it finish.
         </div>
 
+        <label class="info-note warn f-12-r mb-3 d-flex gap-2 align-items-start" *ngIf="uncoveredDues > 0 && !deductionsLocked">
+          <input type="checkbox" [checked]="waiveDues" (change)="waiveDues = $any($event.target).checked" />
+          <span>This resident still owes {{ uncoveredDues | inr }} in rent that is not deducted above. Tick to waive it, or use "Use as deductions".</span>
+        </label>
+
         <p *ngIf="!deductionRows.length" class="f-12-r text-muted py-2 mb-2">
           No deductions: the full {{ heldAmount | inr }} will be refunded.
         </p>

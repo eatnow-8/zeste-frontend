@@ -1,3 +1,4 @@
+import { InrPipe } from '../../shared/pipes/inr.pipe';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +11,7 @@ import { ApiService } from '../../common-library/services/api.service';
 @Component({
   selector: 'app-room-change-approve-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [InrPipe, CommonModule, FormsModule],
   templateUrl: './approve-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })

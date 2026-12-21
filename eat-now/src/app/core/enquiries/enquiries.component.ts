@@ -97,7 +97,7 @@ export class EnquiriesComponent implements OnInit {
   closeForm(): void { this.ref?.close(); this.form = null; this.cdr.markForCheck(); }
 
   get canSave(): boolean {
-    return !!this.form && !!this.form.name?.trim() && !!this.form.phone?.trim() && !this.isSaving;
+    return !!this.form && !!this.form.name?.trim() && /^(\+91[ -]?)?[6-9]\d{9}$/.test(this.form.phone?.trim() ?? '') && !this.isSaving;
   }
 
   save(): void {

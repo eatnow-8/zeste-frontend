@@ -861,6 +861,7 @@ export class ProductConfigComponent implements OnInit {
             const reader = new FileReader();
             reader.onload = (e) => {
                 if (e.target?.result) {
+                    // security-ok: data: URL of an image the user just picked, shown only in <img>
                     this.menuImagePreviewUrl = this.sanitizer.bypassSecurityTrustUrl(e.target.result as string);
                 }
                 this.cdr.markForCheck();

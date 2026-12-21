@@ -58,7 +58,7 @@
         </span>
         <strong *ngIf="row.kind !== 'FEEDBACK'">Referred {{ row.referredName }}</strong>
         <small class="muted">{{ row.createdAt | date: 'dd MMM yyyy' }}</small>
-        <span class="badge-status" *ngIf="row.kind === 'REFERRAL'">{{ row.status }}</span>
+        <span class="badge-status" *ngIf="row.kind === 'REFERRAL'">{{ row.status | humanize }}</span>
       </div>
       <div class="muted" *ngIf="row.comment">{{ row.comment }}</div>
     </div>

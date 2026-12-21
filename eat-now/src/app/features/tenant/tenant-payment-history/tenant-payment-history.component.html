@@ -24,7 +24,13 @@
       <p>Loading payments...</p>
     </div>
 
-    <div class="state" *ngIf="!loading && !groups.length">
+    <div class="state" *ngIf="!loading && loadFailed">
+      <i class="bi bi-wifi-off"></i>
+      <p>Could not load your payments.</p>
+      <button type="button" class="link-btn" (click)="loadMore()">Try again</button>
+    </div>
+
+    <div class="state" *ngIf="!loading && !loadFailed && !groups.length">
       <i class="bi bi-receipt"></i>
       <p>{{ items.length ? 'No payments with this status yet.' : 'No payments yet.' }}</p>
       <button type="button" class="link-btn" *ngIf="items.length && filter !== 'ALL'" (click)="setFilter('ALL')">Show all</button>

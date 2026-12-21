@@ -1,3 +1,4 @@
+import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { InrPipe } from '../../../shared/pipes/inr.pipe';
@@ -10,7 +11,7 @@ export const HISTORY_STATUSES: PaymentItem['status'][] = ['SUCCESS', 'REFUNDED',
 @Component({
   selector: 'app-payment-row',
   standalone: true,
-  imports: [CommonModule, InrPipe],
+  imports: [HumanizePipe, CommonModule, InrPipe],
   templateUrl: './payment-row.component.html',
   styleUrls: ['./payment-row.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

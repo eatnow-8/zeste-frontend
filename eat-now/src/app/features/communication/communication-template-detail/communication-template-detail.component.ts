@@ -125,6 +125,7 @@ export class CommunicationTemplateDetailComponent implements OnInit {
         if (body !== this.lastPreviewBody) {
             this.lastPreviewBody = body;
             // Safe to trust: the document only runs inside <iframe sandbox> (no scripts, no same-origin) with a strict CSP.
+            // security-ok: HTML goes only into a sandboxed iframe (no scripts, no same-origin)
             this.previewDoc = this.sanitizer.bypassSecurityTrustHtml(buildPreviewDocument(body, this.sampleData));
         }
     }

@@ -42,4 +42,6 @@ export interface DepositSettleRequest {
   tenantId: string;
   deductions: DepositDeduction[];
   note?: string;
+  /** Staff confirm that unpaid rent is waived (the server refuses to settle over unpaid rent otherwise). */
+  waiveDues?: boolean;
 }

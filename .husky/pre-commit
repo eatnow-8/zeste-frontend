@@ -1,4 +1,12 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
-cd eat-now && npx lint-staged
+cd eat-now
+
+echo "▶ 1/2 Staged files: security lint + formatting"
+npx lint-staged || exit 1
+
+echo "▶ 2/2 Secrets, unsafe code patterns, blocked files"
+node scripts/security-check.mjs --staged || exit 1
+
+echo "✔ Commit checks passed"
