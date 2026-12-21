@@ -32,9 +32,12 @@
 .filter-close-btn {
   background: var(--surface-light, #ffffff);
   border: 1px solid var(--card-border, #e5e7eb);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  flex: 0 0 36px;
+  border-radius: 50% !important;
   padding: 0;
   display: flex;
   align-items: center;

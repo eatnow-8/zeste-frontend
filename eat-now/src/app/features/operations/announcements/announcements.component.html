@@ -113,6 +113,10 @@
         <span class="btn-text f-14-m">Filter</span>
         <span class="filter-badge" *ngIf="hasActiveFilters">{{ (activeFilters | keyvalue).length }}</span>
       </button>
+      <button type="button" class="btn btn-primary new-ann-btn d-lg-none d-inline-flex align-items-center justify-content-center gap-2" (click)="openQuick()">
+        <i class="bi bi-megaphone text-white"></i>
+        <span class="f-14-m text-white">New announcement</span>
+      </button>
     </div>
   </div>
 
@@ -224,9 +228,12 @@
     </div>
 
     <!-- Right: Quick Announcement Panel -->
-    <div class="col-12 col-lg-4">
+    <div class="col-12 col-lg-4 quick-col" #quickCol [class.quick-open]="quickOpen">
       <div class="quick-ann-panel">
-        <h5 class="quick-ann-title">Quick announcement</h5>
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h5 class="quick-ann-title mb-0">Quick announcement</h5>
+          <button type="button" class="dialog-close-btn d-lg-none" (click)="closeQuick()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+        </div>
 
         <div class="quick-form-group">
           <label class="quick-label">Title <span class="required-mark">*</span></label>

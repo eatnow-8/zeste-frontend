@@ -191,7 +191,7 @@ export class PromotionsComponent implements OnInit {
   private blankForm() {
     return {
       title: '', sponsorName: '', priority: 50, weight: 50,
-      ctaType: 'NONE' as PromoCtaType, ctaValue: '', ctaLabel: '',
+      ctaType: 'NONE' as PromoCtaType, ctaValue: '', ctaLabel: '', ctaFallback: '',
       audiences: ['TENANT'] as string[], platforms: ['PWA', 'ANDROID'] as string[], languages: [] as string[], minAppVersion: '',
       startAt: '', endAt: '', perUserPerDay: 3, perUserTotal: 0, totalImpressions: 0, dismissible: true
     };
@@ -232,7 +232,7 @@ export class PromotionsComponent implements OnInit {
     this.editingId = c.id ?? null;
     this.f = {
       title: c.title, sponsorName: c.sponsorName, priority: c.priority, weight: c.weight,
-      ctaType: c.cta?.type ?? 'NONE', ctaValue: c.cta?.value ?? '', ctaLabel: c.cta?.label ?? '',
+      ctaType: c.cta?.type ?? 'NONE', ctaValue: c.cta?.value ?? '', ctaLabel: c.cta?.label ?? '', ctaFallback: c.cta?.fallbackUrl ?? '',
       audiences: [...(c.target?.audiences ?? [])], platforms: [...(c.target?.platforms ?? [])], languages: [...(c.target?.languages ?? [])],
       minAppVersion: c.target?.minAppVersion ?? '',
       startAt: (c.startAt ?? '').slice(0, 16), endAt: (c.endAt ?? '').slice(0, 16),
@@ -252,7 +252,7 @@ export class PromotionsComponent implements OnInit {
 
   private openPanel(): void {
     this.loadPartners();
-    this.ref = this.dialog.open(this.formDialog, { ...SIDE_PANEL_CONFIG, width: '760px' });
+    this.ref = this.dialog.open(this.formDialog, { ...SIDE_PANEL_CONFIG, width: '960px' });
     this.cdr.markForCheck();
   }
   closeForm(): void { this.ref?.close(); this.cdr.markForCheck(); }
@@ -354,7 +354,10 @@ export class PromotionsComponent implements OnInit {
     if (f.ctaType !== 'NONE') {
       if (!f.ctaLabel.trim()) return 'Add the button label.';
       if (f.ctaType === 'URL' && !/^https:\/\/\S+$/i.test(f.ctaValue.trim())) return 'The link must start with https://.';
-      if (f.ctaType !== 'URL' && !/^\+?\d{7,15}$/.test(f.ctaValue.replace(/[\s-]/g, ''))) return 'Enter a phone number with 7 to 15 digits.';
+      if (f.ctaType === 'APP') {
+        if (!/^[a-z][a-z0-9+.-]{2,29}:\/\/\S*$/.test(f.ctaValue.trim()) || /^(https?|javascript|data|file|blob|vbscript|intent|content):/i.test(f.ctaValue.trim())) return 'The app link looks like partnerapp://offers (not a web address).';
+        if (!/^https:\/\/\S+$/i.test(f.ctaFallback.trim())) return 'Add the https address to open when the app is not installed.';
+      } else if (f.ctaType !== 'URL' && !/^\+?\d{7,15}$/.test(f.ctaValue.replace(/[\s-]/g, ''))) return 'Enter a phone number with 7 to 15 digits.';
     }
     if (!f.audiences.length) return 'Choose at least one audience.';
     if (!f.platforms.length) return 'Choose at least one platform.';
@@ -392,7 +395,7 @@ export class PromotionsComponent implements OnInit {
       id: this.editingId ?? undefined, partnerId: this.partnerId, title: f.title.trim(), sponsorName: f.sponsorName.trim(), sponsorLogoKey: this.logo.key || null,
       startAt: f.startAt + ':00', endAt: f.endAt + ':00', priority: +f.priority, weight: +f.weight,
       slots: this.activeSlots, creatives,
-      cta: { type: f.ctaType, value: f.ctaType === 'NONE' ? '' : f.ctaValue.trim(), label: f.ctaType === 'NONE' ? '' : f.ctaLabel.trim() },
+      cta: { type: f.ctaType, value: f.ctaType === 'NONE' ? '' : f.ctaValue.trim(), label: f.ctaType === 'NONE' ? '' : f.ctaLabel.trim(), fallbackUrl: f.ctaType === 'APP' ? f.ctaFallback.trim() : null },
       target: { audiences: f.audiences, platforms: f.platforms, clientIds: this.ids(this.hostelsInclude), excludeClientIds: this.ids(this.hostelsExclude), languages: f.languages, minAppVersion: f.minAppVersion || null, geoAreas: this.geoAreas.map(a => ({ label: a.label.trim(), lat: +a.lat, lng: +a.lng, radiusKm: +a.radiusKm })) },
       caps: { perUserPerDay: +f.perUserPerDay || 0, perUserTotal: +f.perUserTotal || 0, totalImpressions: +f.totalImpressions || 0 },
       dismissible: f.dismissible

@@ -869,3 +869,15 @@
     }
   }
 }
+
+@media (max-width: 991.98px) {
+  .quick-col { display: none; }
+  .quick-col.quick-open {
+    display: block; position: fixed; inset: 0; z-index: 1050; padding: 0; background: var(--card-background);
+    .quick-ann-panel {
+      position: static; height: 100dvh; overflow-y: auto; border: 0; border-radius: 0;
+      padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);
+    }
+  }
+  .new-ann-btn { flex: 1 1 100% !important; width: 100% !important; min-width: 0; height: 44px; white-space: nowrap; }
+}

@@ -3,10 +3,16 @@ import { CommonModule } from '@angular/common';
 import { PromoItem, PromoService, PromoSlotCode } from '../services/promo.service';
 
 /** Builds the link for a CTA, or null when the item is not clickable. Exported for tests. */
-export function ctaHref(cta: PromoItem['cta']): { href: string; newTab: boolean } | null {
+export function ctaHref(cta: PromoItem['cta']): { href: string; newTab: boolean; fallback?: string } | null {
   const v = (cta?.value ?? '').trim();
   if (!cta || !v) return null;
   if (cta.type === 'URL') return /^https:\/\//i.test(v) ? { href: v, newTab: true } : null;
+  if (cta.type === 'APP') {
+    // Deep link into the partner's app; web, script and intent schemes are refused (the server checks too).
+    const ok = /^[a-z][a-z0-9+.-]{2,29}:\/\/\S*$/.test(v) && !/^(https?|javascript|data|file|blob|vbscript|intent|content):/i.test(v);
+    const fb = (cta.fallbackUrl ?? '').trim();
+    return ok && /^https:\/\//i.test(fb) ? { href: v, newTab: false, fallback: fb } : null;
+  }
   if (cta.type === 'PHONE') return { href: 'tel:' + v.replace(/[^\d+]/g, ''), newTab: false };
   if (cta.type === 'WHATSAPP') {
     const digits = v.replace(/\D/g, '');
@@ -88,7 +94,13 @@ export class PromoCreativeComponent implements AfterViewInit, OnDestroy {
     const l = this.link;
     if (!l) return;
     this.promo.record(this.item, this.slot, 'CLICK');
-    if (l.newTab) window.open(l.href, '_blank', 'noopener,noreferrer');
+    if (l.fallback) {
+      // Try the partner app; if the page is still in front a moment later the app is not installed, so open the web fallback.
+      const fb = l.fallback;
+      const t = setTimeout(() => { if (document.visibilityState === 'visible') window.open(fb, '_blank', 'noopener,noreferrer'); }, 1500);
+      document.addEventListener('visibilitychange', () => clearTimeout(t), { once: true });
+      window.location.href = l.href;
+    } else if (l.newTab) window.open(l.href, '_blank', 'noopener,noreferrer');
     else window.location.href = l.href;
   }
 

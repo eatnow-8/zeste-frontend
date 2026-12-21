@@ -6,6 +6,9 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSelectModule } from '@angular/material/select';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -23,12 +26,30 @@ export function routeError(r: string, existing: string[]): string {
   return '';
 }
 
+/** Screens an admin can pick, so nobody has to know or type the address. */
+export const PROMO_SCREENS: { route: string; label: string }[] = [
+  { route: '/core/tenant/home', label: 'Resident home' },
+  { route: '/core/tenant/pay-rent', label: 'Pay rent' },
+  { route: '/core/tenant/payment-history', label: 'Payment history' },
+  { route: '/core/tenant/menu', label: 'Mess menu' },
+  { route: '/core/tenant/mess', label: 'My meals' },
+  { route: '/core/tenant/announcements', label: 'Announcements' },
+  { route: '/core/tenant/notifications', label: 'Notifications' },
+  { route: '/core/tenant/complaints', label: 'Complaints' },
+  { route: '/core/tenant/visitors', label: 'Visitor pass' },
+  { route: '/core/tenant/room-change', label: 'Change room' },
+  { route: '/core/tenant/feedback', label: 'Feedback' },
+  { route: '/core/tenant/profile', label: 'Resident profile' },
+  { route: '/core/dashboard', label: 'Owner dashboard' }
+];
+export const ALL_RESIDENT = '/core/tenant/*';
+
 interface SlotCard extends PromoSlotConfig { newRoute: string; routeErr: string; saving: boolean; }
 
 @Component({
   selector: 'app-promo-slots',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatIconModule, MatSlideToggleModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatIconModule, MatSelectModule, MatChipsModule, MatSlideToggleModule, MatProgressSpinnerModule, MatCheckboxModule],
   templateUrl: './slots.component.html',
   styleUrls: ['./promotions.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -67,6 +88,19 @@ export class PromoSlotsComponent implements OnInit {
       next: res => { this.checking = false; this.checkResult = res.success ? res.data ?? [] : null; this.cdr.markForCheck(); },
       error: () => { this.checking = false; this.cdr.markForCheck(); }
     });
+  }
+
+  readonly screens = PROMO_SCREENS;
+  readonly allResident = ALL_RESIDENT;
+  showAdvanced = false;
+
+  has(c: SlotCard, route: string): boolean { return c.routes.includes(route); }
+  toggle(c: SlotCard, route: string): void {
+    c.routes = this.has(c, route) ? c.routes.filter(x => x !== route) : [...c.routes, route];
+  }
+  /** The friendly name of a saved route, or the route itself when it is a custom one. */
+  label(route: string): string {
+    return route === ALL_RESIDENT ? 'All resident screens' : PROMO_SCREENS.find(s => s.route === route)?.label ?? route;
   }
 
   addRoute(c: SlotCard): void {

@@ -10,7 +10,7 @@ import { AppConfigService } from './app-config.service';
 export type PromoSlotCode = 'TOP_STRIP' | 'BOTTOM_CARD' | 'APP_OPEN_POPUP' | 'HOME_FEED';
 export type PromoEventType = 'IMPRESSION' | 'CLICK' | 'DISMISS' | 'VIDEO_START' | 'VIDEO_Q1' | 'VIDEO_Q2' | 'VIDEO_Q3' | 'VIDEO_COMPLETE';
 
-export interface PromoCta { type: 'URL' | 'PHONE' | 'WHATSAPP' | 'NONE'; value?: string; label?: string }
+export interface PromoCta { type: 'URL' | 'PHONE' | 'WHATSAPP' | 'APP' | 'NONE'; value?: string; label?: string; fallbackUrl?: string }
 
 export interface PromoItem {
   campaignId: string;

@@ -3,6 +3,9 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
   OnInit,
   ViewChild
 } from '@angular/core';
@@ -80,7 +83,7 @@ interface QuickChannels {
   providers: [{ provide: MatPaginatorIntl, useClass: AnnouncementPaginatorIntl }],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AnnouncementsComponent implements OnInit, AfterViewInit {
+export class AnnouncementsComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Reuse row DOM across reloads (see common-library/utils/track-by). */
   readonly trackRow = trackRow;
 
@@ -89,6 +92,7 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
   isLoading: boolean = false;
 
   // Quick announcement form
+  quickOpen = false; // phones: the quick form is a pop-up card opened by the New announcement button
   quickTitle = '';
   quickMessage = '';
   quickPriority: AnnouncementPriority = 'NORMAL';
@@ -138,6 +142,29 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
   ];
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
+  @ViewChild('quickCol') quickCol!: ElementRef<HTMLElement>;
+  private quickAnchor: Comment | null = null;
+
+  /** Phones: the form is moved to <body> while open, so it covers the whole screen (the page's own wrapper clips fixed content). */
+  openQuick(): void {
+    const el = this.quickCol.nativeElement;
+    this.quickAnchor = document.createComment('quick-announcement');
+    el.parentNode?.insertBefore(this.quickAnchor, el);
+    document.body.appendChild(el);
+    this.quickOpen = true;
+  }
+
+  closeQuick(): void {
+    this.quickOpen = false;
+    if (this.quickAnchor?.parentNode) this.quickAnchor.parentNode.replaceChild(this.quickCol.nativeElement, this.quickAnchor);
+    this.quickAnchor = null;
+    this.cdr.markForCheck();
+  }
+
+  @HostListener('window:resize')
+  onResize(): void { if (this.quickOpen && window.innerWidth >= 992) this.closeQuick(); }
+
+  ngOnDestroy(): void { this.quickCol?.nativeElement.remove(); }
 
   private readonly filterFields: FilterField[] = [
     { key: 'title', label: 'Title', type: 'text', placeholder: 'e.g. outage', icon: 'bi-search' },
@@ -435,6 +462,7 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit {
   }
 
   private resetQuickForm(): void {
+    this.closeQuick();
     this.quickTitle = '';
     this.quickMessage = '';
     this.quickPriority = 'NORMAL';

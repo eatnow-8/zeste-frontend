@@ -31,17 +31,17 @@
 
 <ng-template #actionsTpl let-row>
   <span class="promo-actions">
-    <button type="button" class="btn btn-sm btn-outline-primary" *ngIf="!has(row, 'ENDED', 'ARCHIVED')" (click)="edit(row)">Edit</button>
-    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="duplicate(row)">Duplicate</button>
-    <button type="button" class="btn btn-sm btn-primary" *ngIf="has(row, 'DRAFT')" (click)="act(row, 'PUBLISH')">Publish</button>
-    <button type="button" class="btn btn-sm btn-outline-secondary" *ngIf="has(row, 'ACTIVE', 'SCHEDULED')" (click)="act(row, 'PAUSE')">Pause</button>
-    <button type="button" class="btn btn-sm btn-outline-success" *ngIf="has(row, 'PAUSED')" (click)="act(row, 'RESUME')">Resume</button>
-    <button type="button" class="btn btn-sm btn-outline-danger" *ngIf="has(row, 'ACTIVE', 'SCHEDULED', 'PAUSED')" (click)="act(row, 'END')">End</button>
+    <button type="button" class="icon-btn" title="Edit" aria-label="Edit" *ngIf="!has(row, 'ENDED', 'ARCHIVED')" (click)="edit(row)"><i class="bi bi-pencil-square"></i></button>
+    <button type="button" class="icon-btn" title="Duplicate" aria-label="Duplicate" (click)="duplicate(row)"><i class="bi bi-copy"></i></button>
+    <button type="button" class="icon-btn" title="Publish" aria-label="Publish" *ngIf="has(row, 'DRAFT')" (click)="act(row, 'PUBLISH')"><i class="bi bi-send text-primary"></i></button>
+    <button type="button" class="icon-btn" title="Pause" aria-label="Pause" *ngIf="has(row, 'ACTIVE', 'SCHEDULED')" (click)="act(row, 'PAUSE')"><i class="bi bi-pause-circle"></i></button>
+    <button type="button" class="icon-btn" title="Resume" aria-label="Resume" *ngIf="has(row, 'PAUSED')" (click)="act(row, 'RESUME')"><i class="bi bi-play-circle text-success"></i></button>
+    <button type="button" class="icon-btn" title="End" aria-label="End" *ngIf="has(row, 'ACTIVE', 'SCHEDULED', 'PAUSED')" (click)="act(row, 'END')"><i class="bi bi-stop-circle text-danger"></i></button>
   </span>
 </ng-template>
 
 <ng-template #formDialog>
-  <div class="side-panel wide">
+  <div class="side-panel wide promo-panel">
     <div class="side-panel-header d-flex align-items-center justify-content-between">
       <div><p class="f-18-m mb-0">{{ editingId ? 'Edit campaign' : 'New campaign' }}</p><small class="text-muted">Fill in each section, then save as a draft or publish.</small></div>
       <button type="button" class="dialog-close-btn" (click)="closeForm()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
@@ -51,14 +51,14 @@
       <div class="promo-section first">
         <h3><span class="step-no">1</span> Basics</h3>
         <div class="row g-3">
-          <div class="col-12">
+          <div class="col-md-6">
             <label class="field-label required">Campaign title</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
               <mat-icon matPrefix>campaign</mat-icon>
               <input matInput maxlength="80" [(ngModel)]="f.title" aria-label="Campaign title" />
             </mat-form-field>
           </div>
-          <div class="col-12">
+          <div class="col-md-6">
             <label class="field-label">Partner</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
               <mat-icon matPrefix>handshake</mat-icon>
@@ -75,14 +75,14 @@
             </mat-form-field>
             <small class="text-muted d-block mt-1">Picking a partner fills in the sponsor name and logo.</small>
           </div>
-          <div class="col-12">
+          <div class="col-md-6">
             <label class="field-label required">Sponsor name</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
               <mat-icon matPrefix>business</mat-icon>
               <input matInput maxlength="60" [(ngModel)]="f.sponsorName" aria-label="Sponsor name" />
             </mat-form-field>
           </div>
-          <div class="col-12">
+          <div class="col-md-6">
             <label class="field-label">Sponsor logo</label>
             <div class="upload-row">
               <div class="upload-thumb"><img *ngIf="logo.url" [src]="logo.url" alt="Sponsor logo" /><i *ngIf="!logo.url" class="bi bi-image" aria-hidden="true"></i></div>
@@ -91,14 +91,14 @@
                 <small class="text-muted" *ngIf="!partnerId || !logo.url">JPG, PNG or WebP, up to 2 MB.</small>
                 <label class="upload-btn" *ngIf="!partnerId" [class.disabled]="logo.busy">
                   <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onLogo($event)" [disabled]="logo.busy" aria-label="Sponsor logo" />
-                  <mat-spinner *ngIf="logo.busy" diameter="16"></mat-spinner>
+                  <mat-spinner *ngIf="logo.busy" diameter="16"></mat-spinner><i *ngIf="!logo.busy" class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
                   {{ logo.url ? 'Replace logo' : 'Upload logo' }}
                 </label>
               </div>
             </div>
             <small class="text-danger d-block mt-1" *ngIf="logo.error">{{ logo.error }}</small>
           </div>
-          <div class="col-6">
+          <div class="col-md-6">
             <label class="field-label">Priority (1-100)</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
               <mat-icon matPrefix>flag</mat-icon>
@@ -106,7 +106,7 @@
             </mat-form-field>
             <small class="text-muted">Higher shows first.</small>
           </div>
-          <div class="col-6">
+          <div class="col-md-6">
             <label class="field-label">Weight (1-100)</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
               <mat-icon matPrefix>balance</mat-icon>
@@ -133,13 +133,14 @@
             <label class="upload-btn" [class.disabled]="d.busy">
               <input type="file" [accept]="s.video ? 'image/jpeg,image/png,image/webp,video/mp4,video/webm' : 'image/jpeg,image/png,image/webp'"
                 (change)="onMedia(s.code, $event)" [disabled]="d.busy" [attr.aria-label]="s.label + ' file'" />
-              <mat-spinner *ngIf="d.busy" diameter="16"></mat-spinner>
+              <mat-spinner *ngIf="d.busy" diameter="16"></mat-spinner><i *ngIf="!d.busy" class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
               {{ d.mediaKey ? 'Replace file' : 'Choose file' }}
             </label>
             <div *ngIf="d.type === 'VIDEO' && d.mediaKey" class="mt-3">
               <label class="field-label required">Poster image (shown before the video plays)</label>
               <label class="upload-btn" [class.disabled]="d.busy">
                 <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onMedia(s.code, $event, true)" [disabled]="d.busy" aria-label="Poster image" />
+                <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
                 {{ d.posterKey ? 'Replace poster' : 'Choose poster' }}
               </label>
               <small class="text-success ms-2" *ngIf="d.posterKey">Poster added</small>
@@ -170,16 +171,25 @@
                 <mat-option value="URL">Open a web page</mat-option>
                 <mat-option value="PHONE">Call a number</mat-option>
                 <mat-option value="WHATSAPP">Open WhatsApp</mat-option>
+                <mat-option value="APP">Open the partner's app</mat-option>
               </mat-select>
             </mat-form-field>
           </div>
           <ng-container *ngIf="f.ctaType !== 'NONE'">
             <div class="col-md-7">
-              <label class="field-label required">{{ f.ctaType === 'URL' ? 'Web address (https)' : 'Phone number' }}</label>
+              <label class="field-label required">{{ f.ctaType === 'URL' ? 'Web address (https)' : f.ctaType === 'APP' ? 'App link' : 'Phone number' }}</label>
               <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
                 <mat-icon matPrefix>{{ f.ctaType === 'URL' ? 'link' : 'call' }}</mat-icon>
-                <input matInput [(ngModel)]="f.ctaValue" [placeholder]="f.ctaType === 'URL' ? 'https://brand.com/offer' : '+919876543210'" aria-label="Link value" />
+                <input matInput [(ngModel)]="f.ctaValue" [placeholder]="f.ctaType === 'URL' ? 'https://brand.com/offer' : f.ctaType === 'APP' ? 'partnerapp://offers/summer' : '+919876543210'" aria-label="Link value" />
               </mat-form-field>
+            </div>
+            <div class="col-12" *ngIf="f.ctaType === 'APP'">
+              <label class="field-label required">If the app is not installed, open (https)</label>
+              <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                <mat-icon matPrefix>shop</mat-icon>
+                <input matInput [(ngModel)]="f.ctaFallback" placeholder="https://play.google.com/store/apps/details?id=..." aria-label="Fallback web address" />
+              </mat-form-field>
+              <small class="text-muted">Ask the partner for their app link (for example zepto://...) and their Play Store or website address.</small>
             </div>
             <div class="col-12">
               <label class="field-label required">Button label (up to 24 characters)</label>
@@ -195,7 +205,7 @@
       <div class="promo-section">
         <h3><span class="step-no">4</span> Audience and schedule</h3>
         <div class="row g-3">
-          <div class="col-12">
+          <div class="col-md-4">
             <label class="field-label required">Who sees it</label>
             <div class="chk-row chk-box">
               <mat-checkbox [checked]="f.audiences.includes('TENANT')" (change)="toggle(f.audiences, 'TENANT')">Tenants</mat-checkbox>
@@ -203,15 +213,15 @@
               <mat-checkbox [checked]="f.audiences.includes('STAFF')" (change)="toggle(f.audiences, 'STAFF')">Staff</mat-checkbox>
             </div>
           </div>
-          <div class="col-md-6">
+          <div class="col-md-4">
             <label class="field-label required">Where</label>
             <div class="chk-row chk-box">
               <mat-checkbox [checked]="f.platforms.includes('PWA')" (change)="toggle(f.platforms, 'PWA')">Web app</mat-checkbox>
               <mat-checkbox [checked]="f.platforms.includes('ANDROID')" (change)="toggle(f.platforms, 'ANDROID')">Android app</mat-checkbox>
             </div>
           </div>
-          <div class="col-md-6">
-            <label class="field-label">Languages (none selected means all)</label>
+          <div class="col-md-4">
+            <label class="field-label">Languages <span class="text-muted">(none = all)</span></label>
             <div class="chk-row chk-box">
               <mat-checkbox *ngFor="let l of languageOptions" [checked]="f.languages.includes(l.code)" (change)="toggle(f.languages, l.code)">{{ l.name }}</mat-checkbox>
             </div>
@@ -226,13 +236,13 @@
           <div class="col-12">
             <label class="field-label">Only in these areas (none means everywhere)</label>
             <p class="text-muted small mb-2">Residents are matched by their phone's location, so only people who allowed location see an area campaign. Location is rounded to about 1 km.</p>
-            <div class="add-row mb-2" *ngFor="let a of geoAreas; let i = index">
+            <div class="geo-row" *ngFor="let a of geoAreas; let i = index">
               <input class="form-control" [(ngModel)]="a.label" placeholder="Name, e.g. Madhapur" [attr.aria-label]="'Area ' + (i + 1) + ' name'" />
               <input class="form-control" type="number" step="any" [(ngModel)]="a.lat" placeholder="Latitude" [attr.aria-label]="'Area ' + (i + 1) + ' latitude'" />
               <input class="form-control" type="number" step="any" [(ngModel)]="a.lng" placeholder="Longitude" [attr.aria-label]="'Area ' + (i + 1) + ' longitude'" />
               <input class="form-control" type="number" min="0.1" max="500" step="any" [(ngModel)]="a.radiusKm" placeholder="Radius km" [attr.aria-label]="'Area ' + (i + 1) + ' radius in km'" />
-              <button type="button" class="btn btn-outline-primary" (click)="useMyLocation(a)">Use my location</button>
-              <button type="button" class="btn btn-outline-danger" (click)="removeArea(i)" [attr.aria-label]="'Remove area ' + (i + 1)">Remove</button>
+              <span class="geo-row-actions"><button type="button" class="btn btn-outline-primary" (click)="useMyLocation(a)"><i class="bi bi-geo-alt"></i> Use my location</button>
+              <button type="button" class="btn btn-outline-danger" (click)="removeArea(i)" [attr.aria-label]="'Remove area ' + (i + 1)"><i class="bi bi-trash"></i> Remove</button></span>
             </div>
             <button type="button" class="btn btn-outline-primary btn-sm" (click)="addArea()">Add an area</button>
           </div>

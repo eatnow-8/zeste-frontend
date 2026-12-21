@@ -2,10 +2,17 @@
    GLOBAL DIALOG CLOSE BUTTON
    --------------------------------------------------------------- */
 .dialog-close-btn {
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  border-radius: 50%;
+  /* !important: global button rules force 44px heights, which turned this into an egg shape */
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  max-width: 32px !important;
+  max-height: 32px !important;
+  flex: 0 0 32px;
+  line-height: 1 !important;
+  box-sizing: border-box;
+  border-radius: 50% !important;
   background: var(--bg-page);
   border: 1px solid var(--card-border);
   color: var(--text-muted);
@@ -1501,6 +1508,7 @@ html {
 .mdc-floating-label--required::after { color: var(--status-error-color) !important; }
 
 // Header branch switcher: a thin line between each option in the open list.
+.branch-select-panel { min-width: 240px; max-width: calc(100vw - 24px); }
 .branch-select-panel .mat-mdc-option + .mat-mdc-option { border-top: 1px solid var(--card-border, #e2e8f0); }
 
 // Phones: toasts float above the bottom nav (70px + safe area) instead of covering it.
@@ -1509,3 +1517,6 @@ html {
     margin-bottom: calc(80px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* Pop-ups and select lists must open above full-screen phone forms (z-index 1050) */
+.cdk-overlay-container { z-index: 1100; }

@@ -1,36 +1,66 @@
-<section class="case-card mb-3">
-  <p class="mb-1"><strong>What is a route?</strong></p>
-  <p class="text-muted small mb-0">A route is the address of a screen in the app. A banner space only shows on the screens listed here. A * at the end means "everything under this": <code>/core/tenant/*</code> is every tenant screen, and <code>/core/tenant/home</code> is only the home screen.</p>
-</section>
+<mat-card class="mb-3">
+  <mat-card-content class="slots-info">
+    <span class="slot-icon slot-icon--blue"><mat-icon>alt_route</mat-icon></span>
+    <div>
+      <h3 class="f-16-m mb-1">Where do banners show?</h3>
+      <p class="text-muted small mb-0">Tick the screens where each banner space should appear. "All resident screens" also covers resident pages added later.</p>
+    </div>
+  </mat-card-content>
+</mat-card>
 <mat-card class="mb-3">
   <mat-card-content>
-    <h3 class="f-15-m mb-1">Why isn't my banner showing?</h3>
-    <p class="text-muted small">Pick a screen and a kind of user. The server lists every campaign for each banner space and says why it is or is not shown. A draft campaign is never shown: publish it first.</p>
-    <div class="add-row">
-      <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
-        <input matInput [(ngModel)]="checkRoute" (keyup.enter)="check()" placeholder="/core/tenant/home" aria-label="Screen route to check" />
-      </mat-form-field>
-      <select class="form-select w-auto" [(ngModel)]="checkAudience" aria-label="Kind of user">
-        <option value="TENANT">Resident</option><option value="OWNER">Owner</option><option value="STAFF">Staff</option>
-      </select>
-      <button type="button" class="btn btn-outline-primary" (click)="check()" [disabled]="checking">Check</button>
+    <div class="slot-heading mb-3">
+      <span class="slot-icon slot-icon--orange"><mat-icon>troubleshoot</mat-icon></span>
+      <div>
+        <h3 class="f-16-m mb-1">Why isn't my banner showing?</h3>
+        <p class="text-muted small mb-0">Pick a screen and a kind of user. The server lists every campaign for each banner space and says why it is or is not shown. A draft campaign is never shown: publish it first.</p>
+      </div>
     </div>
-    <div class="mt-3" *ngFor="let s of checkResult">
-      <strong>{{ s.name }}</strong> <small class="text-muted">(up to {{ s.maxItems }})</small>
-      <div class="small" *ngFor="let k of s.campaigns">
+    <div class="check-row">
+      <div class="slot-field">
+        <label class="field-label">Screen route</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-icon matPrefix>alt_route</mat-icon>
+          <input matInput [(ngModel)]="checkRoute" (keyup.enter)="check()" placeholder="/core/tenant/home" aria-label="Screen route to check" />
+        </mat-form-field>
+      </div>
+      <div class="slot-field">
+        <label class="field-label">Kind of user</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select [(ngModel)]="checkAudience" aria-label="Kind of user">
+            <mat-option value="TENANT">Resident</mat-option>
+            <mat-option value="OWNER">Owner</mat-option>
+            <mat-option value="STAFF">Staff</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <button type="button" class="btn btn-primary" (click)="check()" [disabled]="checking">Check</button>
+    </div>
+    <div class="check-result" *ngIf="checkResult?.length">
+    <div class="mb-3" *ngFor="let s of checkResult">
+      <div class="check-head"><strong>{{ s.name }}</strong><small class="text-muted">(up to {{ s.maxItems }})</small></div>
+      <div class="small check-line" *ngFor="let k of s.campaigns">
         <span [class.text-success]="k.shows" [class.text-muted]="!k.shows">{{ k.shows ? '&#10003;' : '&#10005;' }} {{ k.title }}</span><span *ngIf="!k.shows"> &mdash; {{ k.reason }}</span>
       </div>
       <div class="small text-muted" *ngIf="!s.campaigns.length">No campaigns yet.</div>
+    </div>
     </div>
   </mat-card-content>
 </mat-card>
 <div class="text-center p-4" *ngIf="isLoading"><mat-spinner diameter="28" class="mx-auto"></mat-spinner></div>
 <mat-card class="mb-3" *ngFor="let c of cards; trackBy: trackCode">
   <mat-card-content>
-    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
-      <div>
-        <h3 class="f-15-m mb-0">{{ c.name }}</h3>
-        <small class="text-muted">{{ c.mount === 'OVERLAY' ? 'Floats over the screen' : 'Sits inside the screen' }} · shape {{ c.aspect }} · {{ c.formats.join(', ') }}</small>
+    <div class="slot-title">
+      <div class="slot-heading">
+        <span class="slot-icon" [class.slot-icon--overlay]="c.mount === 'OVERLAY'"><mat-icon>{{ c.mount === 'OVERLAY' ? 'layers' : 'view_agenda' }}</mat-icon></span>
+        <div>
+          <h3 class="f-16-m mb-1">{{ c.name }}</h3>
+          <div class="slot-meta">
+            <span class="slot-pill pill-blue"><mat-icon>{{ c.mount === 'OVERLAY' ? 'open_in_new' : 'dashboard' }}</mat-icon>{{ c.mount === 'OVERLAY' ? 'Floats over the screen' : 'Sits inside the screen' }}</span>
+            <span class="slot-pill pill-purple"><mat-icon>aspect_ratio</mat-icon>Shape {{ c.aspect }}</span>
+            <span class="slot-pill pill-orange"><mat-icon>image</mat-icon>{{ c.formats.join(', ') }}</span>
+          </div>
+        </div>
       </div>
       <mat-slide-toggle [(ngModel)]="c.enabled" color="primary" [attr.aria-label]="c.name + ' on or off'">{{ c.enabled ? 'On' : 'Off' }}</mat-slide-toggle>
     </div>
@@ -47,18 +77,27 @@
         <span class="slot-status-item slot-status-warn"><mat-icon class="status-icon">warning_amber</mat-icon> No live campaign uses this space, so nothing shows in the app. Place an ACTIVE campaign here.</span>
       </ng-template>
     </div>
-    <div class="row g-3 align-items-end">
-      <div class="col-sm-3">
+    <div class="slot-settings">
+      <div class="slot-field">
         <label class="field-label">Banners at a time (1-5)</label>
-        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-icon matPrefix>view_carousel</mat-icon>
           <input matInput type="number" min="1" max="5" [(ngModel)]="c.maxItems" [attr.aria-label]="c.name + ' banners at a time'" />
         </mat-form-field>
       </div>
-      <div class="col-sm-9">
-        <label class="field-label">Add a route</label>
+      <div class="slot-field w-100">
+        <label class="field-label">Show on these screens</label>
+        <div class="chk-row chk-box">
+          <mat-checkbox [checked]="has(c, allResident)" (change)="toggle(c, allResident)"><strong>All resident screens</strong></mat-checkbox>
+          <mat-checkbox *ngFor="let s of screens" [checked]="has(c, s.route) || (has(c, allResident) && s.route.startsWith('/core/tenant/'))"
+            [disabled]="has(c, allResident) && s.route.startsWith('/core/tenant/')" (change)="toggle(c, s.route)">{{ s.label }}</mat-checkbox>
+        </div>
+        <button type="button" class="btn btn-link btn-sm adv-link" (click)="showAdvanced = !showAdvanced">{{ showAdvanced ? 'Hide' : 'Advanced: type a custom screen address' }}</button>
+      </div>
+      <div class="slot-field slot-field--full" *ngIf="showAdvanced">
+        <label class="field-label">Custom address</label>
         <div class="add-row">
-          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-icon matPrefix>alt_route</mat-icon>
             <input matInput [(ngModel)]="c.newRoute" (keyup.enter)="addRoute(c)" placeholder="/core/tenant/*" [attr.aria-label]="c.name + ' new route'" />
           </mat-form-field>
@@ -67,12 +106,13 @@
       </div>
     </div>
     <small class="text-danger d-block mt-1" *ngIf="c.routeErr">{{ c.routeErr }}</small>
-    <div class="lang-chip-list mt-2">
-      <span class="route-chip" *ngFor="let r of c.routes">
-        <code>{{ r }}</code>
-        <button type="button" (click)="removeRoute(c, r)" [attr.aria-label]="'Remove ' + r"><mat-icon>close</mat-icon></button>
-      </span>
-      <small class="text-muted" *ngIf="!c.routes.length">No routes, so this space shows nowhere.</small>
+    <div class="slot-routes">
+      <mat-chip-set [attr.aria-label]="c.name + ' routes'">
+        <mat-chip *ngFor="let r of c.routes" (removed)="removeRoute(c, r)">{{ label(r) }}
+          <button matChipRemove [attr.aria-label]="'Remove ' + r"><mat-icon>cancel</mat-icon></button>
+        </mat-chip>
+      </mat-chip-set>
+      <small class="text-muted" *ngIf="!c.routes.length">No screens picked, so this space shows nowhere.</small>
     </div>
     <div class="text-end mt-3 pt-3 slot-footer">
       <button type="button" class="btn btn-primary" (click)="save(c)" [disabled]="c.saving">Save</button>

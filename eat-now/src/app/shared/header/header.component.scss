@@ -1605,10 +1605,17 @@ $border-color: var(--card-border);
 
   // Branch switcher shrinks to an icon.
   .app-header .branch-select {
-    width: 44px;
+    width: 40px;
 
     .branch-switch-label { display: none; }
     .mat-mdc-select-arrow-wrapper { display: none; }
+    ::ng-deep {
+      .mdc-notched-outline { display: none; }
+      .mat-mdc-text-field-wrapper { width: 40px; height: 40px; padding: 0; border-radius: 50%; background: var(--brand-primary-light); }
+      .mat-mdc-form-field-infix { width: 40px; min-height: 40px; padding: 0 !important; }
+      .mat-mdc-select, .mat-mdc-select-trigger, .mat-mdc-select-value { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; }
+      .mat-mdc-select-value i { margin: 0; font-size: 18px; color: var(--brand-primary); }
+    }
   }
 
   // 44px touch targets

@@ -1,7 +1,7 @@
 /** Contract for /zestecore/promotions/*. All dates are local date-time strings (yyyy-MM-ddTHH:mm:ss, Asia/Kolkata). */
 export type PromoSlot = 'TOP_STRIP' | 'BOTTOM_CARD' | 'APP_OPEN_POPUP' | 'HOME_FEED';
 export type PromoMediaType = 'IMAGE' | 'VIDEO';
-export type PromoCtaType = 'URL' | 'PHONE' | 'WHATSAPP' | 'NONE';
+export type PromoCtaType = 'URL' | 'PHONE' | 'WHATSAPP' | 'APP' | 'NONE';
 export type PromoStatusAction = 'PUBLISH' | 'PAUSE' | 'RESUME' | 'END' | 'ARCHIVE';
 
 export interface PromoCreative {
@@ -35,7 +35,7 @@ export interface PromoCampaign {
   weight: number;
   slots: PromoSlot[];
   creatives: PromoCreative[];
-  cta: { type: PromoCtaType; value: string; label: string };
+  cta: { type: PromoCtaType; value: string; label: string; fallbackUrl?: string | null };
   target: {
     audiences: string[];
     platforms: string[];
@@ -69,7 +69,7 @@ export const PROMO_SLOTS: { code: PromoSlot; label: string; ratio: string; video
   { code: 'TOP_STRIP', label: 'Top strip', ratio: '6:1', video: false },
   { code: 'BOTTOM_CARD', label: 'Bottom card', ratio: '16:9', video: true },
   { code: 'APP_OPEN_POPUP', label: 'Pop-up when the app opens', ratio: '4:5', video: true },
-  { code: 'HOME_FEED', label: 'Tenant home feed', ratio: '16:9', video: true }
+  { code: 'HOME_FEED', label: 'Home carousel (swipe, top of home)', ratio: '16:9', video: true }
 ];
 
 export const PROMO_STATUS_LABEL: Record<string, string> = {

@@ -60,6 +60,9 @@
 
     <div class="screen-content">
 
+        <!-- Sponsored carousel, first thing under the header like a quick-commerce home (nothing renders when the CEO has none) -->
+        <app-promo-slot code="HOME_FEED"></app-promo-slot>
+
         <!-- Quick Actions -->
         <div class="quick-actions-grid">
             <button class="quick-action" (click)="navigateTo('/core/tenant/pay-rent')">
@@ -91,9 +94,6 @@
                 <span>Receipts</span>
             </button>
         </div>
-
-        <!-- Collab banners (renders nothing when the CEO has none for this slot) -->
-        <app-promo-slot code="HOME_FEED"></app-promo-slot>
 
         <!-- Today's Mess -->
         <div class="section-header-row">
