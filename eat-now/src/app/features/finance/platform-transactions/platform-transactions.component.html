@@ -25,10 +25,9 @@
         </div>
 
         <div class="toolbar-item search-item flex-grow-1">
-          <label class="field-label" for="txn-search">Search</label>
           <div class="search-input-wrapper">
             <i class="bi bi-search search-icon text-muted"></i>
-            <input id="txn-search" type="text" class="custom-search-input f-14-r" placeholder="Search by hostel name..."
+            <input id="txn-search" type="text" class="custom-search-input f-14-r" placeholder="Search by hostel name..." aria-label="Search by hostel name"
               [ngModel]="searchText" (ngModelChange)="onSearchChange($event)" (keyup.enter)="onSearch()">
             <button *ngIf="searchText" type="button" class="clear-btn text-muted" aria-label="Clear search"
               (click)="onSearchChange(''); onSearch()">

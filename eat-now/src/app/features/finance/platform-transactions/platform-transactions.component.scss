@@ -10,7 +10,7 @@
 
 // Buttons line up with the bottom edge of the labelled fields.
 .page-header-actions > .btn { align-self: flex-end !important; margin: 0 !important; }
-.search-item { min-width: 220px; }
+.search-item { min-width: 220px; align-self: flex-end !important; }
 
 .search-note {
   font-size: 13px;
