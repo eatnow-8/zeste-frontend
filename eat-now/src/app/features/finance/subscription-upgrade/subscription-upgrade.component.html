@@ -1,16 +1,21 @@
 <div class="per-bed-upgrade-page">
 
-  <!-- Page bar -->
-  <div class="page-bar">
-    <div>
-      <button type="button" class="back-btn mb-2" (click)="goBack()"><i class="bi bi-arrow-left"></i> Back to Dashboard</button>
-      <h1 class="page-title">Plans &amp; billing</h1>
-      <p class="page-sub">Pick a plan, add extras if you need them, and pay once.</p>
-    </div>
-    <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 subscription-info-btn" (click)="openInfoDialog()">
-      <i class="bi bi-info-circle"></i><span class="f-14-m">Subscription info</span>
-    </button>
-  </div>
+  <!-- Heading card -->
+  <mat-card class="heading-card mb-4">
+    <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3 py-3">
+      <div class="d-flex align-items-center gap-3">
+        <button type="button" class="round-back-btn" (click)="goBack()" aria-label="Back to Dashboard" title="Back to Dashboard"><i class="bi bi-arrow-left"></i></button>
+        <div class="heading-avatar"><i class="bi bi-credit-card-2-front"></i></div>
+        <div class="heading-content">
+          <h1 class="heading-title mb-1">Plans &amp; billing</h1>
+          <p class="heading-subtitle mb-0">Pick a plan, add extras if you need them, and pay once.</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 subscription-info-btn" (click)="openInfoDialog()">
+        <i class="bi bi-info-circle"></i><span class="f-14-m">Subscription info</span>
+      </button>
+    </mat-card-content>
+  </mat-card>
 
   <div class="success-banner" *ngIf="upgradeSuccess"><i class="bi bi-check-circle me-2"></i>Subscription plan updated successfully.</div>
   <div class="current-plan-banner mb-3" *ngIf="paymentPending">

@@ -10,11 +10,16 @@
         <p class="heading-subtitle">Manage your hostel branches, their managers and status.</p>
       </div>
       <div class="heading-actions">
-        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-          (click)="onAddBranch()">
-          <i class="bi bi-plus-lg"></i>
-          <span class="btn-text-primary f-14-m">Add New Branch</span>
-        </button>
+        <ng-container *ngIf="(planLimit.state$ | async) as pl">
+          <button type="button" *ngIf="pl.branches" class="btn btn-warning btn-sm d-inline-flex align-items-center gap-2 me-2" (click)="planLimit.goUpgrade()">
+            <i class="bi bi-rocket-takeoff"></i><span class="f-14-m">Upgrade plan</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+            [disabled]="pl.branches" [title]="pl.branches ? 'Your plan allows no more locations. Upgrade to add a branch.' : ''" (click)="onAddBranch()">
+            <i class="bi bi-plus-lg"></i>
+            <span class="btn-text-primary f-14-m">Add New Branch</span>
+          </button>
+        </ng-container>
       </div>
     </mat-card-content>
   </mat-card>

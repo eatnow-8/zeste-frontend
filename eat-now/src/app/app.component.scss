@@ -53,6 +53,9 @@ $large-desktop-breakpoint: 1536px;
   padding: 12px 16px;
   box-shadow: var(--shadow-md);
   animation: slideDown 0.4s ease-out;
+  flex-wrap: wrap;
+
+  .ios-steps { flex-basis: 100%; margin: 10px 0 0; font-size: 13px; color: var(--text-secondary, #475569); }
 
   @keyframes slideDown {
     from {

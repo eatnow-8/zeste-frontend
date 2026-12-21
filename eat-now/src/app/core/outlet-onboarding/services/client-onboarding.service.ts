@@ -92,8 +92,10 @@ export class ClientOnboardingService {
             headers: this.createHttpHeaders()
         }).pipe(
             tap(response => {
-                if (response.success && response.data) {
+                // Never replace the session of someone already signed in (CEO / owner adding a hostel).
+                if (response.success && response.data && !this.tokenService.getAccessToken()) {
                     const data = response.data;
+                    try {
 
                     // Store the new client ID
                     if (data.clientId) {
@@ -122,6 +124,10 @@ export class ClientOnboardingService {
                                 forcePasswordChange: data.forcePasswordChange ?? false
                             });
                         }
+                    }
+                    } catch (e) {
+                        // The hostel is already created; a session bookkeeping slip must not show as a failure.
+                        console.warn('Onboarding session setup failed', e);
                     }
                 }
             }),

@@ -1,3 +1,14 @@
 .rc-filters { display: flex; gap: 16px; margin-bottom: 16px; }
 .rc-field { display: flex; flex-direction: column; gap: 4px; min-width: 200px; }
 .field-label { font-size: 13px; color: var(--text-muted, var(--slate-500)); }
+
+.rc-actions { display: flex; gap: 8px; }
+.rc-btn {
+  display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 12px;
+  border-radius: 6px; border: 1px solid transparent; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background-color .15s, box-shadow .15s;
+}
+.rc-approve { background: #e8f7ef; color: #15803d; border-color: #bbe5cc; }
+.rc-approve:hover { background: #15803d; color: #fff; }
+.rc-reject { background: #fdecec; color: #b91c1c; border-color: #f5c2c2; }
+.rc-reject:hover { background: #b91c1c; color: #fff; }

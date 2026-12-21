@@ -77,6 +77,8 @@ export interface ClientOnboardingResponseData {
     parentClientId?: string | null;
     childClientId?: string | null;
     doYouHaveBranch?: boolean;
+    emailVerified?: boolean;
+    paymentGatewayEnabled?: boolean;
     active?: boolean;
     createdAt?: string;
     createdBy?: string;

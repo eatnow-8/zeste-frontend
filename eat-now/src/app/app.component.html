@@ -1,5 +1,5 @@
 <!-- PWA Install Banner (Mobile Only) -->
-<div class="install-banner" *ngIf="showInstallButton && isMobile">
+<div class="install-banner" *ngIf="showInstallBanner">
   <div class="banner-content">
     <img src="assets/icons/onehostel-icon.svg" alt="Logo" class="mini-logo">
     <div class="text">
@@ -8,9 +8,13 @@
     </div>
   </div>
   <div class="actions">
-    <button class="ignore-btn" (click)="showInstallButton = false">Not now</button>
-    <button class="install-btn" (click)="installApp()">Download</button>
+    <button class="ignore-btn" (click)="dismissInstall()">Not now</button>
+    <button class="install-btn" (click)="installApp()">{{ isIos ? 'How to install' : 'Download' }}</button>
   </div>
+  <p class="ios-steps" *ngIf="isIos && showIosSteps">
+    Tap the <strong>Share</strong> button <i class="bi bi-box-arrow-up"></i> in Safari, then choose
+    <strong>Add to Home Screen</strong>.
+  </p>
 </div>
 
 <!-- Platform maintenance (CEO excluded): covers the whole app -->
@@ -79,7 +83,7 @@
   </div>
 
   <!-- Mobile Bottom Nav (Show for all roles on mobile) -->
-  <div class="mobile-bottom-nav" *ngIf="showMainLayout && isMobile" [class.nav-hidden]="isNavHidden">
+  <div #bottomNav class="mobile-bottom-nav" *ngIf="showMainLayout && isMobile" [class.nav-hidden]="isNavHidden">
     <!-- Home -->
     <a [routerLink]="isTenantView ? '/core/tenant/home' : '/core/dashboard'" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-item">
       <i class="bi bi-house-door"></i>

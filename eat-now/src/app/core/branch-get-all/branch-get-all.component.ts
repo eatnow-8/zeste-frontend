@@ -1,5 +1,6 @@
+import { PlanLimitService } from '../../shared/services/plan-limit.service';
 import { PageSizeSelectComponent } from '../../shared/page-size-select/page-size-select.component';
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -50,6 +51,7 @@ import {
     ]
 })
 export class BranchGetAllComponent implements OnInit, OnDestroy {
+  readonly planLimit = inject(PlanLimitService);
 
     activeFilters: Record<string, any> = {};
     searchText = '';
@@ -98,6 +100,7 @@ export class BranchGetAllComponent implements OnInit, OnDestroy {
     ) { }
 
     ngOnInit(): void {
+    this.planLimit.refresh();
         this.parentClientId = this.preferenceService.getClientId();
 
         this.searchSubject.pipe(

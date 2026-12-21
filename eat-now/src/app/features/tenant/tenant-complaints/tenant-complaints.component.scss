@@ -197,7 +197,7 @@
     position: fixed;
     left: 16px;
     right: 16px;
-    bottom: calc(var(--bottom-nav-height) + 32px);
+    bottom: calc(var(--bottom-nav-height) + 16px);
     z-index: 99;
 
     .btn-primary-mobile {

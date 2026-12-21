@@ -1,4 +1,6 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { tenantBack } from '../tenant-back';
+import { Location } from '@angular/common';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { LedgerService } from '../../../shared/services/ledger.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
@@ -15,6 +17,7 @@ import { firstValueFrom } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TenantPayRentComponent implements OnInit {
+  private readonly location = inject(Location);
 
   // Current Ledger Data
   currentLedger: TenantFeeLedger | null = null;
@@ -49,7 +52,7 @@ export class TenantPayRentComponent implements OnInit {
   ) { }
 
   goBack(): void {
-    this.router.navigate(['/core/tenant/home']);
+    tenantBack(this.router, this.location);
   }
 
   ngOnInit(): void {

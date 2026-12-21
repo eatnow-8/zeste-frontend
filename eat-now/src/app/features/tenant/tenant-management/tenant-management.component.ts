@@ -1,4 +1,5 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef } from '@angular/core';
+import { PlanLimitService } from '../../../shared/services/plan-limit.service';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef, inject } from '@angular/core';
 import { Subject } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -63,6 +64,7 @@ import { RentRevisionDialogComponent, RentRevisionDialogData } from '../rent-rev
   ]
 })
 export class TenantManagementComponent implements OnInit, OnDestroy {
+  readonly planLimit = inject(PlanLimitService);
   @ViewChild('moneyActionsTpl', { static: true }) moneyActionsTpl!: TemplateRef<unknown>;
 
   // Data
@@ -141,6 +143,7 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
 
 
   ngOnInit(): void {
+    this.planLimit.refresh();
     // Static template query: available here, so the column is complete before the first render.
     this.tableColumns = this.tableColumns.map(col =>
       col.key === 'moveOut' ? { ...col, cellTemplate: this.moneyActionsTpl } : col);

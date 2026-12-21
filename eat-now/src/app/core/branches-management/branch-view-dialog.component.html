@@ -1,0 +1,76 @@
+<div class="side-panel wide">
+  <div class="side-panel-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">{{ detail?.hostelName || 'Branch details' }}</p>
+      <small class="text-muted">Branch details (view only)</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="close()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+  </div>
+
+  <div class="side-panel-body">
+    <div class="text-center py-5" *ngIf="loading"><span class="spinner-border spinner-border-sm"></span></div>
+    <div class="alert alert-warning" *ngIf="failed && !loading">Could not load this branch's details. Close this panel and try again.</div>
+
+    <ng-container *ngIf="detail as d">
+      <div class="bv-hero" [style.border-left-color]="data.color">
+        <div class="bv-badges">
+          <span class="bv-badge"><span class="dot" [class.off]="!d.active"></span> {{ d.active ? 'Active' : 'Inactive' }}</span>
+          <span class="bv-badge">{{ d.hostelType || '—' }}</span>
+          <span class="bv-badge" *ngIf="d.doYouHaveBranch"><i class="bi bi-diagram-3"></i> Has branches</span>
+        </div>
+        <h2 class="bv-title">{{ d.hostelName }}</h2>
+        <p class="bv-sub"><i class="bi bi-geo-alt"></i> {{ d.city || '—' }}{{ d.state ? ', ' + d.state : '' }}</p>
+      </div>
+
+      <div class="bv-section">
+        <div class="bv-section-title"><i class="bi bi-building"></i>Branch details</div>
+        <div class="bv-row"><span class="bv-label">Branch name</span><span class="bv-value">{{ d.hostelName || '—' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Hostel type</span><span class="bv-value">{{ d.hostelType || '—' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Status</span><span class="bv-value">{{ d.active ? 'Active' : 'Inactive' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Property</span><span class="bv-value">{{ d.propertyOwnership || '—' }}</span></div>
+      </div>
+
+      <div class="bv-section">
+        <div class="bv-section-title address"><i class="bi bi-geo-alt"></i>Address</div>
+        <div class="bv-row"><span class="bv-label">Address line 1</span><span class="bv-value">{{ d.addressLine1 || '—' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Address line 2</span><span class="bv-value">{{ d.addressLine2 || '—' }}</span></div>
+        <div class="bv-row"><span class="bv-label">City</span><span class="bv-value">{{ d.city || '—' }}</span></div>
+        <div class="bv-row"><span class="bv-label">State</span><span class="bv-value">{{ d.state || '—' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Pincode</span><span class="bv-value">{{ d.pincode || '—' }}</span></div>
+      </div>
+
+      <div class="bv-section">
+        <div class="bv-section-title manager"><i class="bi bi-person-badge"></i>Manager details</div>
+        <div class="bv-row"><span class="bv-label">Manager name</span><span class="bv-value">{{ d.ownerFullName || '—' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Phone</span><span class="bv-value">{{ d.ownerPhone || '—' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Email</span><span class="bv-value">{{ d.ownerEmail || '—' }}</span></div>
+      </div>
+
+      <div class="bv-section">
+        <div class="bv-section-title docs"><i class="bi bi-shield-check"></i>Agreement and verification</div>
+        <div class="bv-row"><span class="bv-label">Terms accepted</span><span class="bv-value">{{ d.termsAndConditionsAccepted ? 'Yes' : 'No' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Email verified</span><span class="bv-value">{{ d.emailVerified ? 'Yes' : 'No' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Online payments enabled</span><span class="bv-value">{{ d.paymentGatewayEnabled ? 'Yes' : 'No' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Has branches</span><span class="bv-value">{{ d.doYouHaveBranch ? 'Yes' : 'No' }}</span></div>
+      </div>
+
+      <div class="bv-section">
+        <div class="bv-section-title history"><i class="bi bi-clock-history"></i>Record</div>
+        <div class="bv-row"><span class="bv-label">Added on</span><span class="bv-value">{{ d.createdAt ? (d.createdAt | date: 'dd MMM yyyy, hh:mm a') : '—' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Added by</span><span class="bv-value">{{ d.createdBy || '—' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Last updated</span><span class="bv-value">{{ d.updatedAt ? (d.updatedAt | date: 'dd MMM yyyy, hh:mm a') : '—' }}</span></div>
+      </div>
+
+      <div class="bv-section" *ngIf="d.hostelPhotos?.length">
+        <div class="bv-section-title photos"><i class="bi bi-images"></i>Photos</div>
+        <div class="bv-photos">
+          <img *ngFor="let p of d.hostelPhotos" [src]="p" alt="Hostel photo" loading="lazy">
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="side-panel-footer d-flex justify-content-end">
+    <button type="button" class="btn-cancel" (click)="close()"><i class="bi bi-x-lg"></i> Close</button>
+  </div>
+</div>

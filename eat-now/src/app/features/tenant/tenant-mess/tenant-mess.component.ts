@@ -1,5 +1,6 @@
+import { tenantBack } from '../tenant-back';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -16,6 +17,7 @@ import { trackRow } from '../../../common-library/utils/track-by';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TenantMessComponent implements OnInit {
+  private readonly location = inject(Location);
   private readonly service = inject(MessAttendanceService);
   private readonly snack = inject(MatSnackBar);
   private readonly router = inject(Router);
@@ -29,7 +31,7 @@ export class TenantMessComponent implements OnInit {
 
   ngOnInit(): void { this.load(); }
 
-  onBack(): void { this.router.navigate(['/core/tenant/home']); }
+  onBack(): void { tenantBack(this.router, this.location); }
 
   load(): void {
     this.isLoading = true;

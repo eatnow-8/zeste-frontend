@@ -1,5 +1,6 @@
+import { tenantBack } from '../tenant-back';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,6 +28,7 @@ import { trackRow } from '../../../common-library/utils/track-by';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TenantVisitorsComponent implements OnInit {
+  private readonly location = inject(Location);
   private readonly service = inject(VisitorService);
   private readonly snack = inject(MatSnackBar);
   private readonly router = inject(Router);
@@ -49,7 +51,7 @@ export class TenantVisitorsComponent implements OnInit {
 
   onBack(): void {
     if (this.activeView === 'create') { this.activeView = 'list'; this.cdr.markForCheck(); return; }
-    this.router.navigate(['/core/tenant/home']);
+    tenantBack(this.router, this.location);
   }
 
   openCreate(): void {

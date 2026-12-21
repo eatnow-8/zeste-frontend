@@ -1,6 +1,8 @@
 import { PageSizeSelectComponent } from '../../shared/page-size-select/page-size-select.component';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
+import { BranchViewDialogComponent } from '../branches-management/branch-view-dialog.component';
+import { SIDE_PANEL_CONFIG } from '../../shared/utils/form-panel';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
 import { takeUntil, finalize, debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -298,7 +300,13 @@ export class OutletsComponent implements OnInit, OnDestroy {
   }
 
   onViewDetail(item: ClientOnboardingResponseData): void {
-    this.router.navigate(['/core/outlet-onboarding'], { queryParams: { id: item.id, mode: 'view' } });
+    if (!item.id) { this.snackBar.open('Hostel ID not found.', 'Close', { duration: 3000 }); return; }
+    const index = this.filteredOnboardings.indexOf(item);
+    this.dialog.open(BranchViewDialogComponent, {
+      ...SIDE_PANEL_CONFIG,
+      width: '760px',
+      data: { id: item.id, color: this.getCardColor(Math.max(index, 0)) }
+    });
   }
 
   onEditRoom(item: ClientOnboardingResponseData): void {

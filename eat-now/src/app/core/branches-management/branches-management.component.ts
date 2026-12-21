@@ -1,8 +1,11 @@
+import { PlanLimitService } from '../../shared/services/plan-limit.service';
 import { PageSizeSelectComponent } from '../../shared/page-size-select/page-size-select.component';
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { BranchViewDialogComponent } from './branch-view-dialog.component';
+import { SIDE_PANEL_CONFIG } from '../../shared/utils/form-panel';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatButtonModule } from '@angular/material/button';
@@ -48,6 +51,7 @@ import {
     ]
 })
 export class BranchesManagementComponent implements OnInit, OnDestroy {
+  readonly planLimit = inject(PlanLimitService);
 
     activeFilters: Record<string, any> = {};
     searchText = '';
@@ -107,6 +111,7 @@ export class BranchesManagementComponent implements OnInit, OnDestroy {
     ) { }
 
     ngOnInit(): void {
+    this.planLimit.refresh();
         this.parentClientId = this.preferenceService.getClientId();
 
         this.searchSubject.pipe(
@@ -155,6 +160,7 @@ export class BranchesManagementComponent implements OnInit, OnDestroy {
             next: (response) => {
                 if (response.success && response.data && response.data.records && response.data.records.length > 0) {
                     this.branches = response.data.records.map((item: ClientOnboardingResponseData) => ({
+                        id: item.id,
                         childId: item.id || item.clientId || item.childClientId || '',
                         hostelName: item.hostelName || '',
                         hostelType: item.hostelType || 'BOYS',
@@ -355,12 +361,12 @@ export class BranchesManagementComponent implements OnInit, OnDestroy {
     }
 
     onViewBranch(item: BranchData): void {
-        const id = item.childId;
-        if (id) {
-            this.router.navigate(['/core/outlet-onboarding'], { queryParams: { id, mode: 'view', from: 'branches' } });
-        } else {
-            this.snackBar.open('Branch ID not found.', 'Close', { duration: 3000 });
-        }
+        const index = this.filteredBranches.indexOf(item);
+        this.dialog.open(BranchViewDialogComponent, {
+            ...SIDE_PANEL_CONFIG,
+            width: '760px',
+            data: { id: item.id || item.childId, color: this.getCardColor(Math.max(index, 0)) }
+        });
     }
 
     onEditBranch(item: BranchData): void {

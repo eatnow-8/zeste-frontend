@@ -1,6 +1,6 @@
 .pay-rent-page {
     .screen-content {
-        padding-bottom: 150px; // clears the fixed Proceed button and bottom nav
+        padding-bottom: calc(var(--bottom-nav-height) + 100px); // clears the fixed Proceed button and bottom nav
     }
 
     .section {
@@ -20,7 +20,7 @@
         position: fixed;
         left: 16px;
         right: 16px;
-        bottom: calc(var(--bottom-nav-height) + 32px);
+        bottom: calc(var(--bottom-nav-height) + 16px);
         z-index: 99;
     }
 

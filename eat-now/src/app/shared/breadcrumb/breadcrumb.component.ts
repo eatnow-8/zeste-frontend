@@ -108,7 +108,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
    */
   navigateTo(url: string): void {
     if (url) {
-      this.router.navigate([url]);
+      this.router.navigateByUrl(url); // navigate([url]) would encode a '?' in the url and 404
     }
   }
 

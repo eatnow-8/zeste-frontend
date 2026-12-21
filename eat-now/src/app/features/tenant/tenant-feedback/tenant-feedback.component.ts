@@ -1,5 +1,6 @@
+import { tenantBack } from '../tenant-back';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -21,6 +22,7 @@ import { trackRow } from '../../../common-library/utils/track-by';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TenantFeedbackComponent implements OnInit {
+  private readonly location = inject(Location);
   private readonly service = inject(FeedbackService);
   private readonly snack = inject(MatSnackBar);
   private readonly router = inject(Router);
@@ -52,7 +54,7 @@ export class TenantFeedbackComponent implements OnInit {
     return next > new Date() ? next : null;
   }
 
-  onBack(): void { this.router.navigate(['/core/tenant/home']); }
+  onBack(): void { tenantBack(this.router, this.location); }
 
   get canSave(): boolean {
     if (this.isSaving) return false;

@@ -1,8 +1,9 @@
 .announcements-page {
   .search-bar-mobile {
     background: var(--card-background);
-    border-radius: 16px;
-    padding: 12px 16px;
+    border-radius: 4px;
+    height: 48px; /* fixed so the clear button doesn't make the bar taller while searching */
+    padding: 0 16px;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -24,6 +25,23 @@
       &::placeholder {
         color: var(--text-muted);
       }
+    }
+
+    .clear-btn {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+
+      i { font-size: 0.875rem; }
+      &:hover { background: var(--card-border); }
     }
   }
 
@@ -240,7 +258,7 @@
     right: 0;
     bottom: 0;
     background: rgba(0, 0, 0, 0.5);
-    z-index: 1000;
+    z-index: 1100; /* above the bottom nav (1000) so the sheet's buttons are not covered */
     display: flex;
     align-items: flex-end;
   }
@@ -250,6 +268,7 @@
     background: var(--card-background);
     border-radius: 24px 24px 0 0;
     padding: 24px;
+    min-height: 45vh;
     max-height: 85vh;
     overflow-y: auto;
     animation: slideUpSheet 0.3s ease-out;
@@ -311,8 +330,9 @@
 
     .detail-meta {
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px 16px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
       margin-bottom: 20px;
 
       span {

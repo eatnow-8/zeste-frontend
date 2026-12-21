@@ -121,12 +121,14 @@ export class OtpDialogComponent implements OnInit, AfterViewInit {
 
     onPaste(event: ClipboardEvent) {
         event.preventDefault();
-        const data = event.clipboardData?.getData('text');
-        if (data && data.length === 6 && /^[0-9]*$/.test(data)) {
-            for (let i = 0; i < 6; i++) {
-                this.otpForm.get(`digit${i}`)?.setValue(data[i]);
-            }
+        // Accept "123456", "123 456", "123-456" or a pasted sentence; keep digits only.
+        const digits = (event.clipboardData?.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+        if (!digits) return;
+        for (let i = 0; i < 6; i++) {
+            this.otpForm.get(`digit${i}`)?.setValue(digits[i] ?? '');
         }
+        document.getElementById(`otp-input-${Math.min(digits.length, 5)}`)?.focus();
+        this.cdr.markForCheck();
     }
 
     getOtp(): string {

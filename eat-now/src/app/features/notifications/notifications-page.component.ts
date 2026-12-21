@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { ConfirmService } from '../../shared/services/confirm.service';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Subject } from 'rxjs';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { takeUntil } from 'rxjs/operators';
@@ -13,6 +14,7 @@ import { trackRow } from '../../common-library/utils/track-by';
   styleUrls: ['./notifications-page.component.scss']
 })
 export class NotificationsPageComponent implements OnInit, OnDestroy {
+  private readonly confirmService = inject(ConfirmService);
   /** Reuse row DOM across reloads (see common-library/utils/track-by). */
   readonly trackRow = trackRow;
 
@@ -83,9 +85,11 @@ export class NotificationsPageComponent implements OnInit, OnDestroy {
 
   deleteNotification(notification: Notification, event: MouseEvent): void {
     event.stopPropagation();
-    if (notification.id) {
-      this.notificationService.deleteNotificationLocal(notification.id);
-    }
+    const id = notification.id;
+    if (!id) return;
+    this.confirmService.confirmDelete('this notification').subscribe(ok => {
+      if (ok) this.notificationService.deleteNotificationLocal(id);
+    });
   }
 
   getNotificationIcon(type: string): string {

@@ -23,6 +23,8 @@ import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 interface PhotoUpload {
   file: File;
   preview: string;
+  /** Server file key of an already-saved photo (preview is then a data URL loaded from it). */
+  key?: string;
 }
 
 export interface RoomDetails {
@@ -328,23 +330,19 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
    */
   private updateBreadcrumbs(): void {
     const currentStepTitle = this.steps.find(s => s.id === this.activeStep)?.title || '';
-    const moduleTitle = this.isHostelDetailsMode
-      ? 'Hostel Details'
-      : (this.isViewOnly ? 'View Onboarding' : (this.isEditMode ? 'Update Onboarding' : 'Outlet Onboarding'));
+    const from = this.route.snapshot.queryParams['from'];
+    const fromBranches = from === 'branches' || from === 'branches-management';
+    // Opened from the Outlets list (CEO) also uses the "hostel edit" mode, but its parent is Outlets.
+    const fromHostelDetails = this.isHostelDetailsMode && from !== 'list';
 
-    const fromParam = this.route.snapshot.queryParams['from'];
-    const parentLabel = (fromParam === 'branches' || fromParam === 'branches-management')
-      ? 'Branches Management'
-      : (this.isHostelDetailsMode ? 'Hostel Details' : 'Outlets');
+    const [parentLabel, parentUrl] = fromBranches ? ['Branches Management', '/core/branches-management']
+      : fromHostelDetails ? ['Hostel Details', '/core/hostel-details']
+      : ['Outlets', '/core/outlet-getAll'];
 
-    const parentUrl = (fromParam === 'branches' || fromParam === 'branches-management')
-      ? '/core/branches-management'
-      : (this.isHostelDetailsMode ? '/core/hostel-details' : '/core/outlet-getAll');
-
+    // Parent screen, then the current step; a middle "Update Onboarding" crumb is just this same page.
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: parentLabel, url: parentUrl },
-      { label: moduleTitle, url: this.router.url },
       { label: currentStepTitle, url: this.router.url }
     ]);
   }
@@ -586,10 +584,12 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
     // Photos
     if (data.hostelPhotos && data.hostelPhotos.length > 0) {
-      this.hostelPhotos = data.hostelPhotos.map((url: string) => ({
+      this.hostelPhotos = data.hostelPhotos.map((key: string) => ({
         file: null as any,
-        preview: url
+        key,
+        preview: /^(https?:|data:)/.test(key) ? key : ''
       }));
+      this.hostelPhotos.filter(p => !p.preview).forEach(p => this.loadSavedPhoto(p));
     }
   }
 
@@ -673,6 +673,21 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       });
     }
     input.value = '';
+  }
+
+  /** Saved photos are stored as server file keys, not URLs: download each one to show it. */
+  private loadSavedPhoto(photo: PhotoUpload): void {
+    this.fileService.downloadFile(photo.key!).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res: any) => {
+        const content = res?.success && res.data?.content;
+        if (content) {
+          const ext = (photo.key!.split('.').pop() || 'jpeg').toLowerCase().replace('jpg', 'jpeg');
+          photo.preview = `data:image/${ext};base64,${content}`;
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => { /* leave the tile blank; the key is still kept for saving */ }
+    });
   }
 
   removePhoto(index: number): void {
@@ -837,7 +852,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     this.snackBar.open('Uploading documents and submitting...', 'Close', { duration: 2000 });
 
     const photoFiles = this.hostelPhotos.filter(p => !!p.file).map(p => p.file);
-    const existingPhotoUrls = this.hostelPhotos.filter(p => !p.file).map(p => p.preview);
+    const existingPhotoUrls = this.hostelPhotos.filter(p => !p.file).map(p => p.key || p.preview);
 
     const photoUpload$ = photoFiles.length > 0
       ? this.fileService.uploadFiles(photoFiles).pipe(

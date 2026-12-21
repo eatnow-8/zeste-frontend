@@ -1,5 +1,6 @@
 <div class="mobile-screen announcements-page">
     <header class="app-bar">
+        <button class="icon-btn" (click)="onBack()" aria-label="Back"><i class="bi bi-chevron-left"></i></button>
         <h1 class="app-title">Announcements</h1>
         <button class="icon-btn" (click)="refreshAnnouncements()" [disabled]="isLoading">
             <i class="bi bi-arrow-clockwise" [class.spinning]="isLoading"></i>
@@ -100,7 +101,7 @@
             <div class="sheet-body">
                 <h2 class="detail-title">{{ selectedAnnouncement.title }}</h2>
                 <div class="detail-meta">
-                    <span><i class="bi bi-person"></i> {{ selectedAnnouncement.author }}</span>
+                    <span><i class="bi bi-building"></i> Created by: {{ hostelName || selectedAnnouncement.author }}</span>
                     <span><i class="bi bi-calendar"></i> {{ selectedAnnouncement.createdAt | date: 'mediumDate'
                         }}</span>
                     <span><i class="bi bi-people"></i> {{ getAudienceLabel(selectedAnnouncement.targetAudience) }}</span>

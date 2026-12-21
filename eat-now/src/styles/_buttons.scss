@@ -365,3 +365,21 @@ html {
   --mdc-outlined-button-container-shape: var(--oh-control-radius);
   --mdc-text-button-container-shape: var(--oh-control-radius);
 }
+
+// Viewing a single branch is read-only: grey out create/edit/delete/save buttons.
+body.branch-view {
+  .table-action-btn,
+  .btn-add,
+  .add-btn,
+  .btn-create,
+  .btn-save,
+  .hs-btn-save,
+  .add-staff-btn,
+  .btn-danger,
+  .btn-success,
+  .btn-primary:not(.search-btn):not(.filter-btn):not(app-sidenav *):not(app-header *) {
+    opacity: 0.45;
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+}

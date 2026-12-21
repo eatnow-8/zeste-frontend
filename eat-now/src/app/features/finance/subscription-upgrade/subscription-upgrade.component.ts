@@ -1,10 +1,11 @@
+import { PlanLimitService } from '../../../shared/services/plan-limit.service';
 import { FeatureService } from '../../../shared/services/feature.service';
 import { AppConfigService } from '../../../shared/services/app-config.service';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject, firstValueFrom } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { takeUntil, switchMap } from 'rxjs/operators';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { PaymentService } from '../../../shared/services/payment.service';
@@ -53,6 +54,7 @@ interface PlanCard {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
+  private readonly planLimit = inject(PlanLimitService);
   selectedTerm: BillingTerm = 'annual'; // Default 1 Year Plan (Best Offer)
 
   // State
@@ -198,7 +200,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
     this.usageError = false;
     this.cdr.markForCheck();
     this.subscriptionService.getUsage()
-      .pipe(takeUntil(this.destroy$))
+      .pipe(switchMap(view => this.planLimit.withLocations(view)), takeUntil(this.destroy$))
       .subscribe({
         next: view => {
           this.usage = view;

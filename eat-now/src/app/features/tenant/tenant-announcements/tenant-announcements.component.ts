@@ -1,7 +1,11 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Location } from '@angular/common';
+import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { AnnouncementsService } from '../../../shared/services/announcements.service';
+import { TenantService } from '../../../shared/services/tenant.service';
+import { tenantBack } from '../tenant-back';
 
 import { trackRow } from '../../../common-library/utils/track-by';
 interface Announcement {
@@ -53,8 +57,16 @@ export class TenantAnnouncementsComponent implements OnInit, OnDestroy {
   constructor(
     private breadcrumbService: BreadcrumbService,
     private announcementService: AnnouncementsService,
+    private tenantService: TenantService,
+    private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
+
+  private readonly location = inject(Location);
+  /** Shown as the sender in the detail sheet: announcements come from the resident's own hostel. */
+  hostelName = '';
+
+  onBack(): void { tenantBack(this.router, this.location); }
 
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([
@@ -63,6 +75,9 @@ export class TenantAnnouncementsComponent implements OnInit, OnDestroy {
       { label: 'Announcements', url: '/core/tenant/announcements' }
     ]);
     this.loadAnnouncements();
+    this.tenantService.getMyProfile().pipe(takeUntil(this.destroy$)).subscribe(p => {
+      if (p?.hostelName) { this.hostelName = p.hostelName; this.cdr.markForCheck(); }
+    });
   }
 
   ngOnDestroy(): void {

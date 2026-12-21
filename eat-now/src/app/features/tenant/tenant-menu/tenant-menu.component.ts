@@ -1,5 +1,7 @@
+import { tenantBack } from '../tenant-back';
+import { Location } from '@angular/common';
 // tenant-menu.component.ts
-import { ChangeDetectionStrategy, Component, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { Subject, takeUntil, firstValueFrom } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { HostelMenuService } from '../../../core/menu/services/hostel-menu.service';
@@ -41,6 +43,7 @@ interface Menu {
   styleUrls: ['./tenant-menu.component.scss']
 })
 export class TenantMenuComponent implements OnInit, OnDestroy {
+  private readonly location = inject(Location);
   /** Reuse row DOM across reloads (see common-library/utils/track-by). */
   readonly trackRow = trackRow;
 
@@ -97,7 +100,7 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
   ) { }
 
   goBack(): void {
-    this.router.navigate(['/core/tenant/home']);
+    tenantBack(this.router, this.location);
   }
 
   ngOnInit(): void {

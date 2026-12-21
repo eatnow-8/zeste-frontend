@@ -233,7 +233,7 @@
               </div>
               <div class="photo-preview-grid mt-3" *ngIf="hostelPhotos.length > 0">
                 <div class="photo-thumb" *ngFor="let photo of hostelPhotos; let i = index">
-                  <img [src]="photo.preview">
+                  <img *ngIf="photo.preview" [src]="photo.preview" alt="Hostel photo">
                   <button mat-icon-button class="remove-btn" (click)="removePhoto(i)" *ngIf="!isViewOnly">
                     <mat-icon>close</mat-icon>
                   </button>

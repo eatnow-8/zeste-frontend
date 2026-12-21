@@ -1,0 +1,40 @@
+<div class="side-panel">
+  <div class="side-panel-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">Room {{ data.roomNumber }} · Bed {{ data.bedNumber }}</p>
+      <small class="text-muted">Tenant details (view only)</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="close()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+  </div>
+
+  <div class="side-panel-body">
+    <div class="text-center py-5" *ngIf="loading"><span class="spinner-border spinner-border-sm"></span></div>
+    <div class="alert alert-warning" *ngIf="failed">Could not load the tenant. Close this panel and try again.</div>
+    <div class="alert alert-info" *ngIf="!loading && !failed && !tenant">No tenant record found for this bed.</div>
+
+    <ng-container *ngIf="tenant as t">
+      <div class="bv-hero">
+        <h2 class="bv-title">{{ t.fullName }}</h2>
+        <p class="bv-sub"><i class="bi bi-telephone"></i> {{ t.phone || '—' }}</p>
+      </div>
+
+      <div class="bv-section">
+        <div class="bv-section-title"><i class="bi bi-person"></i>Tenant</div>
+        <div class="bv-row"><span class="bv-label">Email</span><span class="bv-value">{{ t.email || '—' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Stay type</span><span class="bv-value">{{ t.stayType || '—' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Checked in</span><span class="bv-value">{{ t.checkInDate ? (t.checkInDate | date:'dd MMM yyyy') : '—' }}</span></div>
+      </div>
+
+      <div class="bv-section">
+        <div class="bv-section-title address"><i class="bi bi-currency-rupee"></i>Rent</div>
+        <div class="bv-row"><span class="bv-label">Rent</span><span class="bv-value">{{ t.rentAmount != null ? ('₹' + (t.rentAmount | number)) : '—' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Security deposit</span><span class="bv-value">{{ t.securityDeposit != null ? ('₹' + (t.securityDeposit | number)) : '—' }}</span></div>
+        <div class="bv-row"><span class="bv-label">Next due date</span><span class="bv-value">{{ t.paymentDueDate ? (t.paymentDueDate | date:'dd MMM yyyy') : '—' }}</span></div>
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="side-panel-footer d-flex justify-content-end">
+    <button type="button" class="btn-cancel" (click)="close()"><i class="bi bi-x-lg"></i> Close</button>
+  </div>
+</div>

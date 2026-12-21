@@ -108,6 +108,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToNotifications();
     this.subscribeToLayoutChanges();
     this.initializePreference();
+    this.syncBranchViewClass();
     this.loadBranchDetails();
 
     this.favoritesService.favorites$
@@ -148,7 +149,13 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  /** A branch is view-only for the owner: styles/_buttons.scss greys out action buttons under body.branch-view. */
+  private syncBranchViewClass(): void {
+    document.body.classList.toggle('branch-view', this.viewingBranch);
+  }
+
   ngOnDestroy(): void {
+    document.body.classList.remove('branch-view');
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -227,6 +234,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.preferenceConfig = { ...this.preferenceConfig, preferenceValue: pref };
     this.cdr.markForCheck();
 
+    this.syncBranchViewClass();
     // Let the sidenav hide or show Branches for the new view.
     window.dispatchEvent(new Event('branchConfigChanged'));
 

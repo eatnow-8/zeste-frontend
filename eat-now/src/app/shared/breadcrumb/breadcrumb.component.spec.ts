@@ -23,7 +23,7 @@ describe('BreadcrumbComponent', () => {
   ];
 
   beforeEach(async () => {
-    routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+    routerSpy = jasmine.createSpyObj('Router', ['navigate', 'navigateByUrl']);
     (routerSpy as any).events = routerEvents$.asObservable();
 
     breadcrumbServiceSpy = jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs', 'clearBreadcrumbs']);
@@ -98,17 +98,17 @@ describe('BreadcrumbComponent', () => {
 
   it('should navigate to the given url when navigateTo() is called with a valid url', () => {
     component.navigateTo('/core/dashboard');
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/dashboard']);
+    expect(routerSpy.navigateByUrl).toHaveBeenCalledWith('/core/dashboard');
   });
 
   it('should not navigate when url is empty', () => {
     component.navigateTo('');
-    expect(routerSpy.navigate).not.toHaveBeenCalled();
+    expect(routerSpy.navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('should not navigate when url is undefined', () => {
     component.navigateTo(undefined as any);
-    expect(routerSpy.navigate).not.toHaveBeenCalled();
+    expect(routerSpy.navigateByUrl).not.toHaveBeenCalled();
   });
 
   // ── shouldShowBreadcrumb ─────────────────────────────────────────────────

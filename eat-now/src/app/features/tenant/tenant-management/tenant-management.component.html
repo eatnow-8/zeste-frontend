@@ -17,11 +17,16 @@
           <i class="bi bi-upload"></i>
           <span class="f-14-m">Bulk import</span>
         </button>
-        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
-          (click)="onAddNewTenant()">
-          <i class="bi bi-plus-lg text-white"></i>
-          <span class="f-14-m text-white">Onboard tenant</span>
-        </button>
+        <ng-container *ngIf="(planLimit.state$ | async) as pl">
+          <button type="button" *ngIf="pl.beds" class="btn btn-warning d-inline-flex align-items-center gap-2" (click)="planLimit.goUpgrade()">
+            <i class="bi bi-rocket-takeoff"></i><span class="f-14-m">Upgrade plan</span>
+          </button>
+          <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
+            [disabled]="pl.beds" [title]="pl.beds ? 'Your plan\'s bed limit is reached. Upgrade to onboard more tenants.' : ''" (click)="onAddNewTenant()">
+            <i class="bi bi-plus-lg text-white"></i>
+            <span class="f-14-m text-white">Onboard tenant</span>
+          </button>
+        </ng-container>
       </div>
     </mat-card-content>
   </mat-card>

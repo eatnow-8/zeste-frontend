@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../../shared/services/confirm.service';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -37,6 +38,7 @@ const MAX_RECIPIENTS = 15;
   ]
 })
 export class ScheduleDialogComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   readonly trackRow = trackRow;
   readonly maxRecipients = MAX_RECIPIENTS;
   readonly separatorKeys = [13, 188]; // Enter, comma
@@ -174,11 +176,15 @@ export class ScheduleDialogComponent implements OnInit {
 
   deleteSchedule(s: ScheduledReport): void {
     if (!s.id) return;
-    this.reportService.deleteSchedule(s.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
-      if (res?.success) {
-        if (this.schedId === s.id) this.schedId = undefined;
-        this.loadSchedules();
-      }
+    const id = s.id;
+    this.confirmService.confirmDelete('this schedule').pipe(takeUntilDestroyed(this.destroyRef)).subscribe(ok => {
+      if (!ok) return;
+      this.reportService.deleteSchedule(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
+        if (res?.success) {
+          if (this.schedId === id) this.schedId = undefined;
+          this.loadSchedules();
+        }
+      });
     });
   }
 

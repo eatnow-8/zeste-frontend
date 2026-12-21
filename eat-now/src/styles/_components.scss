@@ -1499,3 +1499,6 @@ html {
 /* Material's own required marker (inside floating labels) is red like the .field-label.required one */
 .mat-mdc-form-field-required-marker,
 .mdc-floating-label--required::after { color: var(--status-error-color) !important; }
+
+// Header branch switcher: a thin line between each option in the open list.
+.branch-select-panel .mat-mdc-option + .mat-mdc-option { border-top: 1px solid var(--card-border, #e2e8f0); }

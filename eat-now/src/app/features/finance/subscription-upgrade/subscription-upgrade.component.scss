@@ -1,6 +1,6 @@
 .per-bed-upgrade-page {
   padding: 24px;
-  max-width: 1440px;
+  max-width: 1920px;
   margin: 0 auto;
 
   @media (max-width: 767.98px) {
@@ -701,3 +701,5 @@
 .sum-remove:hover { color: #dc2626; }
 .sum-warn { margin: 10px 0; padding: 8px 10px; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: 12.5px; }
 .pay-btn.secondary { background: #fff; color: #0f766e; border: 1.5px solid #0f766e; height: 42px; font-size: 14px; }
+
+.round-back-btn { width: 40px; height: 40px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 18px; cursor: pointer; transition: background .15s ease, border-color .15s ease; &:hover { background: #f1f5f9; border-color: #94a3b8; } }

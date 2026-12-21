@@ -47,8 +47,11 @@
 </ng-template>
 
 <ng-template #actionsTpl let-row>
-  <div class="table-action-icons" *ngIf="row.status === 'PENDING'">
-    <button type="button" class="table-action-btn" title="Approve" aria-label="Approve" (click)="approve(row)"><i class="bi bi-check-lg"></i></button>
-    <button type="button" class="table-action-btn" title="Reject" aria-label="Reject" (click)="reject(row)"><i class="bi bi-x-lg"></i></button>
+  <div class="rc-actions" *ngIf="row.status === 'PENDING'">
+    <button type="button" class="rc-btn rc-approve" (click)="approve(row)"><i class="bi bi-check-lg"></i> Approve</button>
+    <button type="button" class="rc-btn rc-reject" (click)="reject(row)"><i class="bi bi-x-lg"></i> Reject</button>
+  </div>
+  <div class="rc-actions" *ngIf="row.status === 'SCHEDULED'">
+    <button type="button" class="rc-btn rc-reject" (click)="reject(row)" title="Cancel the scheduled move and free the bed"><i class="bi bi-x-lg"></i> Cancel move</button>
   </div>
 </ng-template>

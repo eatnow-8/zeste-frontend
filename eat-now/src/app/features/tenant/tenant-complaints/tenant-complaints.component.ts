@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { tenantBack } from '../tenant-back';
+import { Location } from '@angular/common';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, firstValueFrom } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
@@ -27,6 +29,7 @@ interface Complaint extends GlobalComplaint {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TenantComplaintsComponent implements OnInit, OnDestroy {
+  private readonly location = inject(Location);
   /** Reuse row DOM across reloads (see common-library/utils/track-by). */
   readonly trackRow = trackRow;
 
@@ -81,7 +84,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
   /** Create form goes back to the list; the list goes back to Home. */
   onBack(): void {
     if (this.activeView === 'create') this.showComplaintsList();
-    else this.router.navigate(['/core/tenant/home']);
+    else tenantBack(this.router, this.location);
   }
 
   ngOnInit(): void {

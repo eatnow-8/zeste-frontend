@@ -9,3 +9,9 @@
   .up { color: #c0392b; } .down { color: #1e8e3e; }
   .empty-state { text-align: center; padding: 48px 16px; color: var(--text-muted, #6b7280); .empty-icon { font-size: 3rem; opacity: .3; display: block; margin-bottom: 12px; } }
 }
+
+.room-page {
+  .field-label { font-size: .85rem; font-weight: 600; color: var(--text-color); }
+  .pick-hint { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: .82rem; color: var(--text-muted, #64748b); i { color: var(--brand-primary); } }
+  .pick-state { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-color, #e2e8f0); font-size: .82rem; font-weight: 600; color: var(--text-muted, #64748b); &.on { color: var(--brand-primary); } }
+}

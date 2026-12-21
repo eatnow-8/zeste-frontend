@@ -148,8 +148,8 @@
 
           <div class="room-beds" *ngIf="room.beds.length; else noBeds">
             <div *ngFor="let bed of room.beds; trackBy: trackByBed" class="bed-tile" [ngClass]="'bed--' + bed.state"
-              [class.bed-tile--action]="canOnboard(bed)" [attr.role]="canOnboard(bed) ? 'button' : null"
-              [matTooltip]="canOnboard(bed) ? bedTooltip(bed) + ' · click to onboard a tenant' : bedTooltip(bed)"
+              [class.bed-tile--action]="canOnboard(bed) || bed.state === 'occupied'" [attr.role]="canOnboard(bed) || bed.state === 'occupied' ? 'button' : null"
+              [matTooltip]="canOnboard(bed) ? bedTooltip(bed) + ' · click to onboard a tenant' : (bed.state === 'occupied' ? bedTooltip(bed) + ' · click to see the tenant' : bedTooltip(bed))"
               tabindex="0" [attr.aria-label]="bedTooltip(bed)"
               (click)="onboardToBed(room, bed)" (keydown.enter)="onboardToBed(room, bed)">
               <mat-icon>bed</mat-icon>

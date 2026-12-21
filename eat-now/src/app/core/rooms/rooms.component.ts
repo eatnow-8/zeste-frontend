@@ -19,6 +19,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { Bed, Room } from '../../common-library/model';
+import { BedTenantDialogComponent } from './bed-tenant-dialog.component';
 import { apiErrorStatus } from '../../common-library/services/api.service';
 import { RoomService } from '../../shared/services/room.service';
 import { BedsService } from '../../shared/services/beds.service';
@@ -134,8 +135,18 @@ export class RoomsComponent implements OnInit, OnDestroy {
     return bed.state === 'available' && this.loginService.hasPermission('RESIDENTS', 'CREATE');
   }
 
+  /** An occupied bed opens the resident's details (read only). */
+  viewTenant(room: RoomCard, bed: RoomBed): void {
+    this.dialog.open(BedTenantDialogComponent, {
+      width: '560px', maxWidth: '100vw', height: '100vh', position: { right: '0', top: '0' },
+      panelClass: 'custom-dialog-container', hasBackdrop: true, backdropClass: 'cdk-overlay-dark-backdrop', autoFocus: false,
+      data: { bedId: bed.id, bedNumber: bed.bedNumber, roomNumber: room.roomNumber }
+    });
+  }
+
   /** Opens the tenant onboarding panel with this room and bed already chosen. */
   onboardToBed(room: RoomCard, bed: RoomBed): void {
+    if (bed.state === 'occupied' && bed.id) { this.viewTenant(room, bed); return; }
     if (!this.canOnboard(bed)) return;
     const ref = this.dialog.open(TenantManagementModalComponent, {
       width: '800px',

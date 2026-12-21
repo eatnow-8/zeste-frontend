@@ -762,13 +762,13 @@ export class SubscriptionService {
   }
 
   // ── 10. Usage (POST /subscriptioncore/subscriptions/usage) ────────────
-  getUsage(clientId?: string): Observable<SubscriptionUsageView | null> {
+  getUsage(clientId?: string, silent = false): Observable<SubscriptionUsageView | null> {
     const requestObject = clientId ? { clientId } : {};
     return this.apiService
       .doPost<SubscriptionEnvelope<Record<string, any> | null>>(APIPath.SUBSCRIPTION_USAGE, { requestObject })
       .pipe(map(res => {
         if (!res || !res.success) {
-          this.apiService.openSnackBar(res?.message || 'Failed to load plan usage', 'ERROR');
+          if (!silent) this.apiService.openSnackBar(res?.message || 'Failed to load plan usage', 'ERROR');
           return null;
         }
         return this.toUsageView(res.data || {});

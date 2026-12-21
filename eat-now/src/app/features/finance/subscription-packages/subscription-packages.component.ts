@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ConfirmService } from '../../../shared/services/confirm.service';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
@@ -82,6 +83,7 @@ export interface SubscriptionPackage {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
+  private readonly confirmService = inject(ConfirmService);
   /** Reuse row DOM across reloads (see common-library/utils/track-by). */
   readonly trackRow = trackRow;
 
@@ -468,12 +470,15 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
   deletePackage(pkg: SubscriptionPackage): void {
     if (pkg.isDefault) return;
     const targetId = pkg.apiId || String(pkg.id);
-    this.subscriptionService.deletePackageFromApi(targetId).subscribe(res => {
-      if (res && res.success) {
-        this.api.openSnackBar(res.message || `Package "${pkg.name}" deleted.`, 'SUCCESS');
-      } else {
-        this.api.openSnackBar(res?.message || 'Cannot delete package as it is currently in use.', 'ERROR');
-      }
+    this.confirmService.confirmDelete(`the package "${pkg.name}"`).subscribe(ok => {
+      if (!ok) return;
+      this.subscriptionService.deletePackageFromApi(targetId).subscribe(res => {
+        if (res && res.success) {
+          this.api.openSnackBar(res.message || `Package "${pkg.name}" deleted.`, 'SUCCESS');
+        } else {
+          this.api.openSnackBar(res?.message || 'Cannot delete package as it is currently in use.', 'ERROR');
+        }
+      });
     });
   }
 

@@ -29,7 +29,7 @@ export class RoomChangesComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly statuses: RoomChangeStatus[] = ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'];
+  readonly statuses: RoomChangeStatus[] = ['PENDING', 'SCHEDULED', 'APPROVED', 'REJECTED', 'CANCELLED', 'FAILED'];
   rows: RoomChange[] = [];
   statusFilter: RoomChangeStatus | '' = 'PENDING';
   isLoading = false;
@@ -51,7 +51,8 @@ export class RoomChangesComponent implements OnInit {
 
   ngOnInit(): void {
     const statusClassMap = {
-      Pending: 'status-pending', Approved: 'status-active', Rejected: 'status-inactive', Cancelled: 'status-inactive'
+      Pending: 'status-pending', Scheduled: 'status-pending', Approved: 'status-active', Rejected: 'status-inactive',
+      Cancelled: 'status-inactive', Failed: 'status-inactive'
     };
     const title = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
     this.columns = [
@@ -59,6 +60,7 @@ export class RoomChangesComponent implements OnInit {
       { key: 'room', header: 'Room', valueGetter: (r: RoomChange) => `${r.fromRoomNumber} (${r.fromRoomTypeName}) → ${r.toRoomNumber} (${r.toRoomTypeName})` },
       { key: 'rent', header: 'Rent (₹)', valueGetter: (r: RoomChange) => `${r.oldRent} → ${r.newRent}` },
       { key: 'createdAt', header: 'Requested on', type: 'date', dateFormat: 'dd MMM yyyy' },
+      { key: 'preferredDate', header: 'Move date', type: 'date', dateFormat: 'dd MMM yyyy' },
       { key: 'rentEffectiveFrom', header: 'Rent from' },
       { key: 'status', header: 'Status', type: 'status', statusClassMap, valueGetter: (r: RoomChange) => title(r.status) },
       { key: 'actions', header: 'Actions', type: 'template', cellTemplate: this.actionsTpl, cssClass: 'text-center', headerClass: 'text-center' }

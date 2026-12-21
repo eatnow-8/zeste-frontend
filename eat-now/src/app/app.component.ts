@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, HostListener, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, HostListener, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Subject } from 'rxjs';
@@ -23,6 +23,35 @@ export class AppComponent implements OnInit, OnDestroy {
 
   deferredPrompt: any;
   showInstallButton = false;
+  showIosSteps = false;
+
+  private static readonly INSTALL_DISMISS_KEY = 'oh-install-dismissed-at';
+  private static readonly INSTALL_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+
+  /** iPhone/iPad Safari never fires beforeinstallprompt; installing is Share > Add to Home Screen. */
+  readonly isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  private get installed(): boolean {
+    return window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+  }
+
+  private get installSnoozed(): boolean {
+    const at = Number(localStorage.getItem(AppComponent.INSTALL_DISMISS_KEY) || 0);
+    return Date.now() - at < AppComponent.INSTALL_SNOOZE_MS;
+  }
+
+  /** Android: after the browser offers it. iOS: always (once per snooze), as there is no browser event. */
+  get showInstallBanner(): boolean {
+    if (!this.isMobile || this.installed || this.installSnoozed) return false;
+    return this.isIos ? true : this.showInstallButton;
+  }
+
+  dismissInstall(): void {
+    localStorage.setItem(AppComponent.INSTALL_DISMISS_KEY, String(Date.now()));
+    this.showInstallButton = false;
+    this.showIosSteps = false;
+  }
 
   @HostListener('window:beforeinstallprompt', ['$event'])
   onBeforeInstallPrompt(e: any) {
@@ -32,14 +61,21 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   installApp() {
+    if (this.isIos) {
+      this.showIosSteps = !this.showIosSteps;
+      return;
+    }
     if (this.deferredPrompt) {
       this.deferredPrompt.prompt();
       this.deferredPrompt.userChoice.then((choiceResult: any) => {
         if (choiceResult.outcome === 'accepted') {
           this.snackbar.open('App installed successfully!', 'Close', { duration: 3000 });
+        } else {
+          this.dismissInstall();
         }
         this.deferredPrompt = null;
         this.showInstallButton = false;
+        this.cdr.markForCheck();
       });
     }
   }
@@ -234,7 +270,19 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
 
+  private navObserver?: ResizeObserver;
+
+  /** The nav's real height varies (safe-area inset, label wrapping), so screens with a fixed footer read it from --bottom-nav-height. */
+  @ViewChild('bottomNav') set bottomNav(el: ElementRef<HTMLElement> | undefined) {
+    this.navObserver?.disconnect();
+    const root = document.documentElement.style;
+    if (!el) { root.removeProperty('--bottom-nav-height'); return; }
+    this.navObserver = new ResizeObserver(() => root.setProperty('--bottom-nav-height', `${el.nativeElement.offsetHeight}px`));
+    this.navObserver.observe(el.nativeElement);
+  }
+
   ngOnDestroy(): void {
+    this.navObserver?.disconnect();
     this.destroy$.next();
     this.destroy$.complete();
   }

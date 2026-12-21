@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../shared/services/confirm.service';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -71,6 +72,7 @@ const FINANCIAL_ROLES = ['SUPER_ADMIN', 'ADMIN'];
   providers: [provideCharts(withDefaultRegisterables())]
 })
 export class ReportsComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
 
   reportTypes: ReportTypeOption[] = [
     {
@@ -569,11 +571,15 @@ export class ReportsComponent implements OnInit {
 
   deleteSaved(report: SavedReport): void {
     if (!report.id) return;
-    this.reportService.deleteSavedReport(report.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
-      if (res?.success) {
-        if (this.savedId === report.id) this.savedId = undefined;
-        this.loadSaved();
-      }
+    const id = report.id;
+    this.confirmService.confirmDelete(`the saved report "${report.name ?? ''}"`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(ok => {
+      if (!ok) return;
+      this.reportService.deleteSavedReport(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
+        if (res?.success) {
+          if (this.savedId === id) this.savedId = undefined;
+          this.loadSaved();
+        }
+      });
     });
   }
 

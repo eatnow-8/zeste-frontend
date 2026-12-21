@@ -1,5 +1,6 @@
+import { tenantBack } from '../tenant-back';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -19,6 +20,7 @@ import { trackRow } from '../../../common-library/utils/track-by';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TenantAgreementsComponent implements OnInit {
+  private readonly location = inject(Location);
   private readonly service = inject(AgreementsService);
   private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly dialog = inject(MatDialog);
@@ -28,7 +30,7 @@ export class TenantAgreementsComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly trackRow = trackRow;
-  onBack(): void { this.router.navigate(['/core/tenant/home']); }
+  onBack(): void { tenantBack(this.router, this.location); }
   rows: Agreement[] = [];
   openId: string | null = null;
   isLoading = false;

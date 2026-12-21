@@ -5,7 +5,7 @@
   </header>
 
   <div class="screen-content">
-    <div class="info-banner"><i class="bi bi-info-circle"></i><span>Your new rent starts from your next bill.</span></div>
+    <div class="info-banner"><i class="bi bi-info-circle"></i><span>Choose the date you want to move. Once the owner approves, you are moved on that date and the new rent starts from your next bill after it.</span></div>
 
     <div class="card-block" *ngIf="latest as l">
       <div class="head">
@@ -14,7 +14,9 @@
       </div>
       <div class="line strong"><i class="bi bi-door-open"></i>Room {{ l.fromRoomNumber }} → Room {{ l.toRoomNumber }} ({{ l.toRoomTypeName }})</div>
       <div class="line"><i class="bi bi-currency-rupee"></i>Rent ₹{{ l.oldRent }} → ₹{{ l.newRent }}</div>
+      <div class="line" *ngIf="l.preferredDate"><i class="bi bi-calendar-event"></i>Move date {{ l.preferredDate | date: 'dd MMM yyyy' }}</div>
       <div class="line" *ngIf="l.status === 'PENDING'"><i class="bi bi-hourglass-split"></i>Waiting for the owner to decide.</div>
+      <div class="line" *ngIf="l.status === 'SCHEDULED'"><i class="bi bi-calendar-check"></i>Approved. Bed {{ l.toBedNumber }} is held for you; you move on {{ l.preferredDate | date: 'dd MMM yyyy' }}.</div>
       <div class="line" *ngIf="l.status === 'APPROVED'"><i class="bi bi-check-circle"></i>Moved to bed {{ l.toBedNumber }}. New rent from {{ l.rentEffectiveFrom | date: 'dd MMM yyyy' }}.</div>
       <div class="line" *ngIf="l.decisionNote"><i class="bi bi-chat-left-text"></i>Owner note: {{ l.decisionNote }}</div>
     </div>
@@ -27,27 +29,43 @@
       </div>
 
       <div class="section-label" *ngIf="options.length"><i class="bi bi-door-open"></i>Available rooms</div>
-      <div class="card-block room-card" *ngFor="let o of options; trackBy: trackRow" role="button" tabindex="0"
-        [class.active]="selected?.roomId === o.roomId"
-        (click)="select(o)" (keyup.enter)="select(o)">
-        <div class="head">
-          <strong><i class="bi bi-door-open"></i>Room {{ o.roomNumber }}</strong>
-          <span class="badge-status">{{ o.roomTypeName }}</span>
+      <p class="pick-hint" *ngIf="options.length"><i class="bi bi-hand-index-thumb"></i>Tap a room to select it, then choose your move date below it.</p>
+      <ng-container *ngFor="let o of options; trackBy: trackRow">
+        <div class="card-block room-card" role="button" tabindex="0"
+          [class.active]="selected?.roomId === o.roomId"
+          (click)="select(o)" (keyup.enter)="select(o)">
+          <div class="head">
+            <strong><i class="bi bi-door-open"></i>Room {{ o.roomNumber }}</strong>
+            <span class="badge-status">{{ o.roomTypeName }}</span>
+          </div>
+          <div class="line"><i class="bi bi-grid-3x2-gap"></i>{{ o.vacant }} vacant of {{ o.beds }} beds<span *ngIf="o.floorName"> · {{ o.floorName }}</span></div>
+          <div class="line strong"><i class="bi bi-currency-rupee"></i>₹{{ o.monthlyRent }}/month
+            <strong [class.up]="o.rentDifference > 0" [class.down]="o.rentDifference < 0">({{ diffText(o) }})</strong></div>
+          <div class="pick-state" [class.on]="selected?.roomId === o.roomId">
+            <i class="bi" [ngClass]="selected?.roomId === o.roomId ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+            {{ selected?.roomId === o.roomId ? 'Selected' : 'Tap to select' }}
+          </div>
         </div>
-        <div class="line"><i class="bi bi-grid-3x2-gap"></i>{{ o.vacant }} vacant of {{ o.beds }} beds<span *ngIf="o.floorName"> · {{ o.floorName }}</span></div>
-        <div class="line strong"><i class="bi bi-currency-rupee"></i>₹{{ o.monthlyRent }}/month
-          <strong [class.up]="o.rentDifference > 0" [class.down]="o.rentDifference < 0">({{ diffText(o) }})</strong></div>
-      </div>
 
-      <form class="card-block" *ngIf="selected as s" (ngSubmit)="submit()">
-        <p class="mb-2"><i class="bi bi-arrow-right-circle me-2" style="color: var(--brand-primary)"></i>Move to Room {{ s.roomNumber }} ({{ s.roomTypeName }})</p>
-        <label class="field"><span class="field-label">Reason</span>
-          <textarea class="form-control" name="reason" rows="3" maxlength="500" [(ngModel)]="reason"></textarea></label>
-        <button type="submit" class="primary-btn" [disabled]="isSaving"><i class="bi bi-send me-1"></i>Request room change</button>
-      </form>
+        <form class="card-block" *ngIf="selected?.roomId === o.roomId" (ngSubmit)="submit()">
+          <p class="mb-3 fw-semibold"><i class="bi bi-arrow-right-circle me-2" style="color: var(--brand-primary)"></i>Move to Room {{ o.roomNumber }} ({{ o.roomTypeName }})</p>
+          <label class="field-label">Move date <span class="text-danger">*</span></label>
+          <mat-form-field appearance="outline" class="w-100 mt-1">
+            <input matInput [matDatepicker]="moveDatePicker" name="moveDate" required [min]="minDate" [max]="maxDate" [(ngModel)]="moveDate" placeholder="Choose a date" (click)="moveDatePicker.open()" readonly>
+            <mat-datepicker-toggle matIconSuffix [for]="moveDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #moveDatePicker></mat-datepicker>
+            <mat-hint>Today up to 90 days ahead</mat-hint>
+          </mat-form-field>
+          <label class="field-label mt-3 d-block">Reason (optional)</label>
+          <mat-form-field appearance="outline" class="w-100 mt-1">
+            <textarea matInput name="reason" rows="3" maxlength="500" placeholder="Why do you want to move?" [(ngModel)]="reason"></textarea>
+          </mat-form-field>
+          <button mat-flat-button color="primary" type="submit" class="w-100 mt-2" [disabled]="isSaving || !dateOk"><i class="bi bi-send me-1"></i>Request room change</button>
+        </form>
+      </ng-container>
     </ng-container>
 
-    <div class="info-banner" *ngIf="pending"><i class="bi bi-hourglass-split"></i><span>You have a request waiting for the owner. You can ask again after it is decided or cancelled.</span></div>
+    <div class="info-banner" *ngIf="pending"><i class="bi bi-hourglass-split"></i><span>You have a request waiting or a move scheduled. You can ask again after it is done or cancelled.</span></div>
 
     <div class="section-label" *ngIf="requests.length"><i class="bi bi-clock-history"></i>Past requests</div>
     <div class="card-block" *ngFor="let r of requests; trackBy: trackRow">
@@ -55,8 +73,8 @@
         <strong>Room {{ r.fromRoomNumber }} → {{ r.toRoomNumber }}</strong>
         <span class="badge-status">{{ r.status }}</span>
       </div>
-      <div class="line"><i class="bi bi-calendar-event"></i>{{ r.createdAt | date: 'dd MMM yyyy' }} · ₹{{ r.oldRent }} → ₹{{ r.newRent }}</div>
-      <button type="button" class="link-btn mt-2" *ngIf="r.status === 'PENDING'" (click)="cancel(r)"><i class="bi bi-x-circle me-1"></i>Cancel request</button>
+      <div class="line"><i class="bi bi-calendar-event"></i>{{ r.createdAt | date: 'dd MMM yyyy' }} · ₹{{ r.oldRent }} → ₹{{ r.newRent }}<span *ngIf="r.preferredDate"> · moves {{ r.preferredDate | date: 'dd MMM yyyy' }}</span></div>
+      <button type="button" class="link-btn mt-2" *ngIf="r.status === 'PENDING' || r.status === 'SCHEDULED'" (click)="cancel(r)"><i class="bi bi-x-circle me-1"></i>Cancel request</button>
     </div>
   </div>
 </div>
