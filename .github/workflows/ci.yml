@@ -81,7 +81,7 @@ jobs:
         run: npm run test:ci
 
       - name: Upload coverage report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage-report
@@ -120,7 +120,7 @@ jobs:
         run: npm run build:${{ matrix.env }}
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.env }}
           path: eat-now/dist/
