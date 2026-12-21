@@ -223,7 +223,19 @@
               <input matInput [(ngModel)]="f.minAppVersion" placeholder="1.2.3" aria-label="Minimum app version" />
             </mat-form-field>
           </div>
-          <div class="col-md-6"></div>
+          <div class="col-12">
+            <label class="field-label">Only in these areas (none means everywhere)</label>
+            <p class="text-muted small mb-2">Residents are matched by their phone's location, so only people who allowed location see an area campaign. Location is rounded to about 1 km.</p>
+            <div class="add-row mb-2" *ngFor="let a of geoAreas; let i = index">
+              <input class="form-control" [(ngModel)]="a.label" placeholder="Name, e.g. Madhapur" [attr.aria-label]="'Area ' + (i + 1) + ' name'" />
+              <input class="form-control" type="number" step="any" [(ngModel)]="a.lat" placeholder="Latitude" [attr.aria-label]="'Area ' + (i + 1) + ' latitude'" />
+              <input class="form-control" type="number" step="any" [(ngModel)]="a.lng" placeholder="Longitude" [attr.aria-label]="'Area ' + (i + 1) + ' longitude'" />
+              <input class="form-control" type="number" min="0.1" max="500" step="any" [(ngModel)]="a.radiusKm" placeholder="Radius km" [attr.aria-label]="'Area ' + (i + 1) + ' radius in km'" />
+              <button type="button" class="btn btn-outline-primary" (click)="useMyLocation(a)">Use my location</button>
+              <button type="button" class="btn btn-outline-danger" (click)="removeArea(i)" [attr.aria-label]="'Remove area ' + (i + 1)">Remove</button>
+            </div>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="addArea()">Add an area</button>
+          </div>
           <div class="col-md-6">
             <label class="field-label">Only these hostels (IDs, comma separated)</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">

@@ -7,6 +7,7 @@ import { IsoDatePipe } from '../../../common-library/utils/iso-date.pipe';
 import { PageSizeSelectComponent } from '../../../shared/page-size-select/page-size-select.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
@@ -99,6 +100,9 @@ export class PlatformSubscriptionsComponent implements OnInit {
 
   private readonly search$ = new Subject<string>();
   private readonly load$ = new Subject<void>();
+
+  private readonly router = inject(Router);
+  openTransactions(): void { this.router.navigate(['/core/finance/plan-payments']); }
 
   ngOnInit(): void {
     this.breadcrumbService.setBreadcrumbs([

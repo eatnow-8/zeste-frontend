@@ -3,7 +3,7 @@ import { Observable } from 'rxjs';
 import { ApiService } from '../../common-library/services/api.service';
 import { APIPath } from '../../common-library/api-enum';
 import { ApiResponse } from '../../common-library/models/api-response.model';
-import { PromoCampaign, PromoCsv, PromoListRequest, PromoPage, PromoPartner, PromoPartnerPage, PromoReport, PromoReportRequest, PromoReportSend, PromoSlotConfig, PromoStatusAction, PromoUploaded } from './promotions.models';
+import { PromoCampaign, PromoCsv, PromoListRequest, PromoPage, PromoPartner, PromoPartnerPage, PromoReport, PromoReportRequest, PromoReportSend, PromoSlotCheck, PromoSlotConfig, PromoStatusAction, PromoUploaded } from './promotions.models';
 
 /** Every HTTP call of the Promotions screen. */
 @Injectable({ providedIn: 'root' })
@@ -46,6 +46,9 @@ export class PromotionsAdminService {
   }
   slotSave(s: Pick<PromoSlotConfig, 'code' | 'enabled' | 'maxItems' | 'routes'>): Observable<ApiResponse<PromoSlotConfig>> {
     return this.api.doPost<ApiResponse<PromoSlotConfig>>(APIPath.PROMO_SLOTS_SAVE, { requestObject: s });
+  }
+  slotCheck(route: string, audience: string): Observable<ApiResponse<PromoSlotCheck[]>> {
+    return this.api.doPost<ApiResponse<PromoSlotCheck[]>>(APIPath.PROMO_SLOTS_INQUIRY, { requestObject: { route, audience, platform: 'PWA' } });
   }
   report(req: PromoReportRequest): Observable<ApiResponse<PromoReport>> {
     return this.api.doPost<ApiResponse<PromoReport>>(APIPath.PROMO_REPORTS_SUMMARY, { requestObject: req });

@@ -412,6 +412,9 @@ $room-states: (
 @media (max-width: 767.98px) {
   .bed-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    // an odd last tile fills the row instead of leaving a gap
+    > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   }
 
   .rooms-filter-field {

@@ -279,6 +279,7 @@ export enum APIPath {
     PROMO_PARTNERS_GET = "/zestecore/promotions/partners/get",
     PROMO_SLOTS_LIST = "/zestecore/promotions/slots/list",
     PROMO_SLOTS_SAVE = "/zestecore/promotions/slots/save",
+    PROMO_SLOTS_INQUIRY = "/zestecore/promotions/slots/inquiry",
     PROMO_REPORTS_SUMMARY = "/zestecore/promotions/reports/summary",
     PROMO_REPORTS_EXPORT = "/zestecore/promotions/reports/export",
     PROMO_REPORT_SCHEDULE_SAVE = "/zestecore/promotions/reports/schedule/save",
@@ -466,6 +467,7 @@ export enum APIPath {
     SUBSCRIPTION_EXTEND = "/subscriptioncore/subscriptions/extend",
     SUBSCRIPTION_CANCEL = "/subscriptioncore/subscriptions/cancel",
     SUBSCRIPTION_REVENUE_SUMMARY = "/subscriptioncore/revenue/summary",
+    SUBSCRIPTION_REVENUE_TRANSACTIONS = "/subscriptioncore/revenue/transactions",
 
     // INVENTORY - dashboard widgets
     INV_DASHBOARD_STOCK_MOVEMENTS = "/api/v1/inv/dashboard/stock-movements",

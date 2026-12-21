@@ -122,6 +122,27 @@ export interface CancelSubscriptionRequest {
   reason?: string;
 }
 
+/** One payment a hostel owner made to Zeste (plan or message pack). */
+export interface PlatformTransaction {
+  id: string;
+  clientId: string;
+  childClientId?: string | null;
+  amount: number;
+  currency?: string | null;
+  status: 'INITIATED' | 'SUCCESS' | 'FAILED' | 'EXPIRED';
+  kind: 'PLAN' | 'ADDON';
+  changeType?: string | null;
+  planPackageId?: string | null;
+  billingCycle?: string | null;
+  addOnPackageId?: string | null;
+  invoiceNumber?: string | null;
+  gatewayPaymentId?: string | null;
+  failureReason?: string | null;
+  note?: string | null;
+  createdAt: string;
+  paidAt?: string | null;
+}
+
 export interface RevenueSummaryRequest {
   /** yyyy-MM-dd */
   startDate: string;

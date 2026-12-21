@@ -9,6 +9,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TenantFeeLedger, isPayableRentLedger, PaymentOrder, PaymentVerifyResult } from '../../../shared/models/ledger.model';
 import { MyUtilityBill, UtilityService } from '../../../shared/services/utility.service';
 import { firstValueFrom } from 'rxjs';
+import { PaymentItem } from '../../finance/finance.model';
+import { HISTORY_STATUSES } from '../payment-row/payment-row.component';
 
 @Component({
   selector: 'app-tenant-pay-rent',
@@ -38,6 +40,11 @@ export class TenantPayRentComponent implements OnInit {
   today = new Date();
   /** Electricity / water bills the owner has sent: separate dues, each payable on its own. */
   bills: MyUtilityBill[] = [];
+  /** The resident's own payments, newest first (payments/all is limited to the caller's records). */
+  history: PaymentItem[] = [];
+  historyLoading = false;
+  /** Receipt being downloaded (disables its button). */
+  downloadingId: string | null = null;
   /** The ledger of the bill being paid (disables its button). */
   payingLedgerId: string | null = null;
 
@@ -51,6 +58,13 @@ export class TenantPayRentComponent implements OnInit {
     private cdr: ChangeDetectorRef
   ) { }
 
+  /** How many payments the history card shows before "View all". */
+  readonly recentCount = 3;
+
+  get recentHistory(): PaymentItem[] { return this.history.slice(0, this.recentCount); }
+
+  trackById = (_: number, p: PaymentItem): string => p.id;
+
   goBack(): void {
     tenantBack(this.router, this.location);
   }
@@ -63,6 +77,32 @@ export class TenantPayRentComponent implements OnInit {
     ]);
     this.loadCurrentLedger();
     this.loadBills();
+    this.loadHistory();
+  }
+
+  loadHistory(): void {
+    this.historyLoading = true;
+    this.paymentService.getAllPayments(0, 50).subscribe({
+      next: res => {
+        const rows = res?.success ? res.data?.records ?? [] : [];
+        // Started-but-abandoned orders are noise to a resident.
+        this.history = rows
+          .filter(p => HISTORY_STATUSES.includes(p.status))
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        this.historyLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => { this.historyLoading = false; this.cdr.markForCheck(); }
+    });
+  }
+
+  downloadHistoryReceipt(p: PaymentItem): void {
+    if (!p.receiptNumber || this.downloadingId) return;
+    this.downloadingId = p.id;
+    this.paymentService.saveReceipt(p.id, p.receiptNumber);
+    // saveReceipt shows its own errors; free the button shortly after the request starts.
+    setTimeout(() => { this.downloadingId = null; this.cdr.markForCheck(); }, 1500);
+    this.cdr.markForCheck();
   }
 
   /** This month's rent: totalAmount already includes the balance carried forward (oldDueAmount) and any late fee. */

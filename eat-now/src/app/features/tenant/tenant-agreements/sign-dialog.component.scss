@@ -3,7 +3,7 @@
   aspect-ratio: 3 / 1;
   border: 1px dashed var(--card-border, #94a3b8);
   border-radius: 8px;
-  background: #fff;
+  background: #fff; /* paper: the ink is dark in both themes */
   touch-action: none; /* drawing must not scroll the page */
   cursor: crosshair;
 }

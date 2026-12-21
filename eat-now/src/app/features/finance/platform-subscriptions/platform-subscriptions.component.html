@@ -87,7 +87,7 @@
       <div class="revenue-card">
         <span class="oh-widget-icon oh-widget-icon--warning"><i class="bi bi-receipt"></i></span>
         <div>
-          <div class="rev-label f-12-m">Transactions</div>
+          <div class="rev-label f-12-m">Transactions · <a href="javascript:void(0)" (click)="openTransactions()">view all</a></div>
           <div class="rev-value">{{ (revenue?.transactionCount || 0) | number }}</div>
         </div>
       </div>

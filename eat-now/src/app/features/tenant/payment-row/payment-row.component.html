@@ -1,0 +1,25 @@
+<div class="pay-row">
+  <div class="pay-top">
+    <span class="pay-ico" [ngClass]="tone" aria-hidden="true"><i class="bi" [ngClass]="icon"></i></span>
+
+    <div class="pay-main">
+      <strong class="pay-title">{{ title }}</strong>
+      <span class="pay-meta">{{ payment.createdAt | date:'dd MMM yyyy · h:mm a' }}</span>
+      <span class="pay-meta pay-fail" *ngIf="payment.status === 'FAILED' && payment.failureReason">{{ payment.failureReason }}</span>
+    </div>
+
+    <div class="pay-side">
+      <strong class="pay-amount">{{ payment.amount | inr }}</strong>
+      <span class="pay-pill" [ngClass]="tone">{{ payment.status }}</span>
+    </div>
+  </div>
+
+  <div class="pay-foot" *ngIf="payment.receiptNumber">
+    <span class="pay-rcpt"><span class="pay-rcpt-label">Receipt no.</span>{{ payment.receiptNumber }}</span>
+    <button *ngIf="canDownload" type="button" class="pay-dl" (click)="download.emit(payment)"
+      [disabled]="downloading" aria-label="Download receipt">
+      <i class="bi" [ngClass]="downloading ? 'bi-hourglass-split' : 'bi-download'"></i>
+      {{ downloading ? 'Downloading' : 'Receipt' }}
+    </button>
+  </div>
+</div>

@@ -5,6 +5,9 @@
     <mat-icon>notes</mat-icon>
   </button>
 
+  <!-- Phone app bar: current page name -->
+  <h1 class="mobile-page-title" *ngIf="pageTitle">{{ pageTitle }}</h1>
+
   <!-- Center: global search (renders nothing until search is enabled on the server) -->
   <app-global-search></app-global-search>
 

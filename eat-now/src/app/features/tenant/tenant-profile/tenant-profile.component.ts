@@ -8,6 +8,7 @@ import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { TenantService } from '../../../shared/services/tenant.service';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { LoginService } from '../../../auth/login.service';
+import { ThemeService } from '../../../shared/services/theme.service';
 import { StayService } from '../../../shared/services/stay.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { APIPath } from '../../../common-library/api-enum';
@@ -52,6 +53,7 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
     private paymentService: PaymentService,
     private loginService: LoginService,
     private stayService: StayService,
+    public theme: ThemeService,
     private apiService: ApiService,
     private features: FeatureService,
     private agreements: AgreementsService,
@@ -302,6 +304,11 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
           this.cdr.markForCheck();
         }
       });
+  }
+
+  toggleTheme(): void {
+    this.theme.toggleMode();
+    this.cdr.markForCheck();
   }
 
   navigateTo(path: string): void {

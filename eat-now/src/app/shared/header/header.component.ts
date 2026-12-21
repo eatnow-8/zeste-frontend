@@ -9,11 +9,13 @@ import {
   EventEmitter,
   HostListener,
   ChangeDetectorRef,
+  inject,
   ChangeDetectionStrategy
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, EMPTY } from 'rxjs';
 import { takeUntil, switchMap, map, filter } from 'rxjs/operators';
+import { BreadcrumbService } from '../services/breadcrumb.service';
 import { ThemeService } from '../services/theme.service';
 import { LayoutService } from '../services/layout.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -92,6 +94,10 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.currentLang = this.translate.currentLang || this.translate.defaultLang || 'en';
   }
 
+  /** Current page name shown in the phone app bar (last breadcrumb). */
+  pageTitle = '';
+  private readonly breadcrumbs = inject(BreadcrumbService);
+
   currentLang = 'en';
   currentMode: 'light' | 'dark' = 'light';
 
@@ -105,6 +111,10 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.checkScreenSize();
     this.initializeUser();
     this.initializeTheme();
+    this.breadcrumbs.breadcrumbs.pipe(takeUntil(this.destroy$)).subscribe(items => {
+      this.pageTitle = items.length ? items[items.length - 1].label : '';
+      this.cdr.markForCheck();
+    });
     this.subscribeToNotifications();
     this.subscribeToLayoutChanges();
     this.initializePreference();

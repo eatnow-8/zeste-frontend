@@ -1559,3 +1559,62 @@ $border-color: var(--card-border);
 }
 .branch-tick { margin-right: 8px; }
 .branch-note { padding: 8px 16px; max-width: 260px; font-size: 12px; opacity: .7; }
+
+// ======================================================
+// PHONE APP BAR (< 768px): page title, bell and avatar only
+// ======================================================
+.mobile-page-title {
+  display: none;
+}
+
+@media (max-width: #{$mobile-breakpoint - 1px}) {
+  .app-header {
+    background: var(--card-background) !important;
+    padding-top: env(safe-area-inset-top) !important;
+    height: calc(56px + env(safe-area-inset-top)) !important;
+    max-height: none !important;
+    box-shadow: none !important;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .mobile-page-title {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // Search, favourites and the name / role text move into the menu drawer and profile page.
+  .app-header app-global-search,
+  .app-header .favorites-btn,
+  .app-header .profile-info,
+  .app-header .profile-chevron {
+    display: none !important;
+  }
+
+  .app-header .header-actions {
+    margin-left: auto;
+    gap: 4px;
+  }
+
+  // Branch switcher shrinks to an icon.
+  .app-header .branch-select {
+    width: 44px;
+
+    .branch-switch-label { display: none; }
+    .mat-mdc-select-arrow-wrapper { display: none; }
+  }
+
+  // 44px touch targets
+  .app-header .circle-icon-btn,
+  .app-header .profile-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

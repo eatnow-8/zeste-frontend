@@ -1,0 +1,39 @@
+.range-field {
+  width: 280px;
+  max-width: 100%;
+  margin-bottom: 0 !important; // global form-field spacing would push the buttons up
+
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper { display: none; }
+}
+
+.toolbar-item { min-width: 0; }
+
+// Buttons line up with the bottom edge of the labelled fields.
+.page-header-actions > .btn { align-self: flex-end !important; margin: 0 !important; }
+.search-item { min-width: 220px; }
+
+.search-note {
+  font-size: 13px;
+  color: var(--status-warning-color);
+}
+
+.filter-badge {
+  background: var(--brand-primary);
+  color: var(--on-brand);
+  border-radius: var(--oh-radius-full);
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@media (max-width: 767.98px) {
+  .range-field { width: 100%; }
+  .toolbar-item, .range-item { width: 100%; }
+  .page-header-actions .filter-btn { flex: 1 1 auto; justify-content: center; }
+  // The global 16px input font is wider than Material's 14px sizing mirror, which clips the start date.
+  .range-field ::ng-deep .mat-date-range-input-mirror { font-size: 16px; }
+}

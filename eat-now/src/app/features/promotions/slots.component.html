@@ -2,6 +2,28 @@
   <p class="mb-1"><strong>What is a route?</strong></p>
   <p class="text-muted small mb-0">A route is the address of a screen in the app. A banner space only shows on the screens listed here. A * at the end means "everything under this": <code>/core/tenant/*</code> is every tenant screen, and <code>/core/tenant/home</code> is only the home screen.</p>
 </section>
+<mat-card class="mb-3">
+  <mat-card-content>
+    <h3 class="f-15-m mb-1">Why isn't my banner showing?</h3>
+    <p class="text-muted small">Pick a screen and a kind of user. The server lists every campaign for each banner space and says why it is or is not shown. A draft campaign is never shown: publish it first.</p>
+    <div class="add-row">
+      <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+        <input matInput [(ngModel)]="checkRoute" (keyup.enter)="check()" placeholder="/core/tenant/home" aria-label="Screen route to check" />
+      </mat-form-field>
+      <select class="form-select w-auto" [(ngModel)]="checkAudience" aria-label="Kind of user">
+        <option value="TENANT">Resident</option><option value="OWNER">Owner</option><option value="STAFF">Staff</option>
+      </select>
+      <button type="button" class="btn btn-outline-primary" (click)="check()" [disabled]="checking">Check</button>
+    </div>
+    <div class="mt-3" *ngFor="let s of checkResult">
+      <strong>{{ s.name }}</strong> <small class="text-muted">(up to {{ s.maxItems }})</small>
+      <div class="small" *ngFor="let k of s.campaigns">
+        <span [class.text-success]="k.shows" [class.text-muted]="!k.shows">{{ k.shows ? '&#10003;' : '&#10005;' }} {{ k.title }}</span><span *ngIf="!k.shows"> &mdash; {{ k.reason }}</span>
+      </div>
+      <div class="small text-muted" *ngIf="!s.campaigns.length">No campaigns yet.</div>
+    </div>
+  </mat-card-content>
+</mat-card>
 <div class="text-center p-4" *ngIf="isLoading"><mat-spinner diameter="28" class="mx-auto"></mat-spinner></div>
 <mat-card class="mb-3" *ngFor="let c of cards; trackBy: trackCode">
   <mat-card-content>

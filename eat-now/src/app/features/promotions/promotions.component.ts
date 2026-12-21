@@ -21,7 +21,8 @@ import { ConfirmService } from '../../shared/services/confirm.service';
 import { SIDE_PANEL_CONFIG, TIMEPICKER_THEME, placeTimepickerBeside, toDate, toIsoDate } from '../../shared/utils/form-panel';
 import { PromotionsAdminService } from './promotions-admin.service';
 import {
-  PROMO_SLOTS, PROMO_STATUS_LABEL, PromoCampaign, PromoCreative, PromoCtaType, PromoPartner, PromoSlot, PromoStatusAction
+  PROMO_SLOTS, PROMO_STATUS_LABEL, PromoCampaign, PromoCreative, PromoCtaType, PromoPartner, PromoSlot, PromoStatusAction,
+  PromoGeoArea,
 } from './promotions.models';
 import { MediaMeta, ratioWarning, readMediaMeta } from './media-meta';
 
@@ -203,6 +204,7 @@ export class PromotionsComponent implements OnInit {
     this.logo = { key: '', url: '', busy: false, error: '' };
     this.partnerId = null;
     this.hostelsInclude = this.hostelsExclude = '';
+    this.geoAreas = [];
     this.openPanel();
   }
 
@@ -238,6 +240,7 @@ export class PromotionsComponent implements OnInit {
       dismissible: c.dismissible
     };
     this.hostelsInclude = (c.target?.clientIds ?? []).join(', ');
+    this.geoAreas = (c.target?.geoAreas ?? []).map(a => ({ ...a }));
     this.hostelsExclude = (c.target?.excludeClientIds ?? []).join(', ');
     this.logo = { key: c.sponsorLogoKey ?? '', url: c.sponsorLogoUrl ?? '', busy: false, error: '' };
     this.creatives = this.blankCreatives();
@@ -355,10 +358,26 @@ export class PromotionsComponent implements OnInit {
     }
     if (!f.audiences.length) return 'Choose at least one audience.';
     if (!f.platforms.length) return 'Choose at least one platform.';
+    for (const a of this.geoAreas) {
+      if (!(Math.abs(+a.lat) <= 90 && Math.abs(+a.lng) <= 180) || (!+a.lat && !+a.lng)) return 'Area: latitude is -90 to 90 and longitude -180 to 180.';
+      if (!(+a.radiusKm > 0 && +a.radiusKm <= 500)) return 'Area: radius is more than 0 and up to 500 km.';
+    }
     if (f.minAppVersion && !/^\d+\.\d+\.\d+$/.test(f.minAppVersion)) return 'Minimum app version looks like 1.2.3.';
     if (!f.startAt || !f.endAt) return 'Set the start and end date and time.';
     if (f.endAt <= f.startAt) return 'The end must be after the start.';
     return '';
+  }
+
+  geoAreas: PromoGeoArea[] = [];
+  addArea(): void { this.geoAreas = [...this.geoAreas, { label: '', lat: 0, lng: 0, radiusKm: 10 }]; }
+  removeArea(i: number): void { this.geoAreas = this.geoAreas.filter((_, k) => k !== i); }
+  /** Fills an area from this browser's position (the admin is usually standing in the target city). */
+  useMyLocation(a: PromoGeoArea): void {
+    navigator.geolocation?.getCurrentPosition(p => {
+      a.lat = Math.round(p.coords.latitude * 10000) / 10000;
+      a.lng = Math.round(p.coords.longitude * 10000) / 10000;
+      this.cdr.markForCheck();
+    });
   }
 
   private ids(v: string): string[] { return v.split(',').map(x => x.trim()).filter(Boolean); }
@@ -374,7 +393,7 @@ export class PromotionsComponent implements OnInit {
       startAt: f.startAt + ':00', endAt: f.endAt + ':00', priority: +f.priority, weight: +f.weight,
       slots: this.activeSlots, creatives,
       cta: { type: f.ctaType, value: f.ctaType === 'NONE' ? '' : f.ctaValue.trim(), label: f.ctaType === 'NONE' ? '' : f.ctaLabel.trim() },
-      target: { audiences: f.audiences, platforms: f.platforms, clientIds: this.ids(this.hostelsInclude), excludeClientIds: this.ids(this.hostelsExclude), languages: f.languages, minAppVersion: f.minAppVersion || null },
+      target: { audiences: f.audiences, platforms: f.platforms, clientIds: this.ids(this.hostelsInclude), excludeClientIds: this.ids(this.hostelsExclude), languages: f.languages, minAppVersion: f.minAppVersion || null, geoAreas: this.geoAreas.map(a => ({ label: a.label.trim(), lat: +a.lat, lng: +a.lng, radiusKm: +a.radiusKm })) },
       caps: { perUserPerDay: +f.perUserPerDay || 0, perUserTotal: +f.perUserTotal || 0, totalImpressions: +f.totalImpressions || 0 },
       dismissible: f.dismissible
     };

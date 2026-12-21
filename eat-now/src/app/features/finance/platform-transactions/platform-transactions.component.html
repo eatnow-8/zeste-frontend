@@ -1,0 +1,86 @@
+<div class="page-container">
+  <mat-card class="heading-card mb-3">
+    <mat-card-content class="d-flex align-items-center gap-3">
+      <div class="heading-icon-wrapper"><i class="bi bi-currency-rupee"></i></div>
+      <div class="heading-content">
+        <h1 class="heading-title">Transactions</h1>
+        <p class="heading-subtitle">Plan and message-pack payments from hostel owners.</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <section class="case-card">
+    <div class="page-header d-flex align-items-end flex-wrap gap-3">
+      <div class="page-header-actions d-flex align-items-end flex-wrap gap-2 w-100">
+        <div class="toolbar-item range-item">
+          <label class="field-label">Date range</label>
+          <mat-form-field appearance="outline" class="range-field" subscriptSizing="dynamic">
+            <mat-date-range-input [formGroup]="range" [rangePicker]="picker" [max]="maxDate">
+              <input matStartDate formControlName="start" placeholder="From" aria-label="From date">
+              <input matEndDate formControlName="end" placeholder="To" aria-label="To date" (dateChange)="onRangeChange()">
+            </mat-date-range-input>
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-date-range-picker #picker></mat-date-range-picker>
+          </mat-form-field>
+        </div>
+
+        <div class="toolbar-item search-item flex-grow-1">
+          <label class="field-label" for="txn-search">Search</label>
+          <div class="search-input-wrapper">
+            <i class="bi bi-search search-icon text-muted"></i>
+            <input id="txn-search" type="text" class="custom-search-input f-14-r" placeholder="Search by hostel name..."
+              [ngModel]="searchText" (ngModelChange)="onSearchChange($event)" (keyup.enter)="onSearch()">
+            <button *ngIf="searchText" type="button" class="clear-btn text-muted" aria-label="Clear search"
+              (click)="onSearchChange(''); onSearch()">
+              <i class="bi bi-x-circle"></i>
+            </button>
+          </div>
+        </div>
+
+        <button *ngIf="hasActiveFilters" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+          (click)="onReset()">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="btn-text f-14-m">Reset all filters</span>
+        </button>
+
+        <button *ngIf="searchText" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 search-btn"
+          (click)="onSearch()">
+          <i class="bi bi-search text-white"></i>
+          <span class="f-14-m text-white">Search</span>
+        </button>
+
+        <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
+          [class.active]="activeFilterCount > 0" (click)="onFilter()">
+          <i class="bi bi-funnel"></i>
+          <span class="btn-text f-14-m">Filter</span>
+          <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
+        </button>
+      </div>
+      <p class="search-note w-100 mb-0" *ngIf="searchNote">{{ searchNote }}</p>
+    </div>
+
+    <app-en-common-table
+      [columns]="columns"
+      [data]="rows"
+      [totalItems]="total"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      [currentPage]="currentPage()"
+      [loading]="loading"
+      [hasActiveFilters]="hasActiveFilters"
+      [searchText]="searchText"
+      mobileTitleKey="hostel"
+      mobileStatusKey="status"
+      [mobileStatusClassMap]="statusClassMap"
+      [showDeleteAction]="false"
+      ariaLabel="Plan payments"
+      [noDataTitle]="failed ? 'Transactions could not be loaded.' : 'No plan payments in this period.'"
+      [noDataSubtitle]="failed ? 'Please try again in a moment.' : 'Try a different date range.'"
+      [noDataFilteredTitle]="failed ? 'Transactions could not be loaded.' : 'No results found.'"
+      [noDataFilteredSubtitle]="failed ? 'Please try again in a moment.' : 'Try adjusting your filters or search text to find what you are looking for.'"
+      (pageChanged)="load($event)"
+      (pageSizeChanged)="onPageSizeChange($event)"
+      (reset)="onReset()">
+    </app-en-common-table>
+  </section>
+</div>

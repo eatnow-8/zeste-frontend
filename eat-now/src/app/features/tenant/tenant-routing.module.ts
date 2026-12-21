@@ -68,6 +68,12 @@ const routes: Routes = [
         data: { roles: ['TENANT'], breadcrumb: 'Pay Rent' }
     },
     {
+        path: 'payment-history',
+        loadComponent: () => import('./tenant-payment-history/tenant-payment-history.component').then(m => m.TenantPaymentHistoryComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['TENANT'], breadcrumb: 'Payment history' }
+    },
+    {
         path: 'room-change',
         loadComponent: () => import('./tenant-room-change/tenant-room-change.component').then(m => m.TenantRoomChangeComponent),
         canActivate: [roleGuard],

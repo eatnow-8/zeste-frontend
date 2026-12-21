@@ -1,0 +1,124 @@
+:host { display: block; }
+
+.pay-row {
+  padding: 16px;
+  border-bottom: 1px solid var(--card-border);
+}
+
+:host(:last-child) .pay-row { border-bottom: none; }
+
+.pay-top {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.pay-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  background: var(--card-border);
+  color: var(--text-secondary);
+
+  &.ok { background: var(--status-success-bg); color: var(--status-success-color); }
+  &.bad { background: var(--status-error-bg); color: var(--status-error-color); }
+  &.wait { background: var(--status-warning-bg); color: var(--status-warning-color); }
+}
+
+.pay-main,
+.pay-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pay-side { align-items: flex-end; }
+
+.pay-title { font-size: 0.9375rem; font-weight: 700; line-height: 1.2; color: var(--text-color); }
+.pay-amount { font-size: 1rem; font-weight: 700; line-height: 1.2; color: var(--text-color); white-space: nowrap; }
+
+.pay-meta {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.pay-fail { color: var(--status-error-color); }
+
+.pay-pill {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--card-border);
+  color: var(--text-secondary);
+
+  &.ok { background: var(--status-success-bg); color: var(--status-success-color); }
+  &.bad { background: var(--status-error-bg); color: var(--status-error-color); }
+  &.wait { background: var(--status-warning-bg); color: var(--status-warning-color); }
+}
+
+// Receipt number on the left, download button on the right, under a thin divider.
+.pay-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--card-border);
+}
+
+.pay-rcpt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.pay-rcpt-label {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+// Outlined brand button, same shape as the app's other secondary buttons.
+.pay-dl {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 112px;
+  height: 36px !important; // global buttons force 44px
+  min-height: 36px !important;
+  padding: 0 14px;
+  border: 1px solid var(--brand-primary);
+  border-radius: 4px;
+  background: var(--card-background);
+  color: var(--brand-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover:not(:disabled),
+  &:active:not(:disabled) { background: var(--brand-primary); color: var(--button-text); }
+
+  &:disabled { opacity: 0.6; cursor: default; }
+}

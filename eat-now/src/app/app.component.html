@@ -62,7 +62,7 @@
     <app-header *ngIf="showMainLayout && !isTenantView" 
       [sidebarCollapsed]="sidebarCollapsed"
       (sidebarToggle)="onSidebarToggle()"
-      [class.header-hidden]="isMobile && isHeaderHidden">
+      [class.header-hidden]="isMobile && isHeaderHidden && isTenantView">
     </app-header>
 
     <!-- Breadcrumb -->
@@ -83,7 +83,7 @@
   </div>
 
   <!-- Mobile Bottom Nav (Show for all roles on mobile) -->
-  <div #bottomNav class="mobile-bottom-nav" *ngIf="showMainLayout && isMobile" [class.nav-hidden]="isNavHidden">
+  <div #bottomNav class="mobile-bottom-nav" *ngIf="showMainLayout && isMobile" [class.nav-hidden]="isNavHidden && isTenantView">
     <!-- Home -->
     <a [routerLink]="isTenantView ? '/core/tenant/home' : '/core/dashboard'" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-item">
       <i class="bi bi-house-door"></i>
@@ -100,6 +100,11 @@
         <i class="bi bi-chat-square-dots"></i>
         <span>Complaints</span>
       </a>
+      <!-- Everything else (rooms, billing, reports...) is in the menu drawer -->
+      <button type="button" class="nav-item nav-more" (click)="onSidebarToggle()" aria-label="Open menu">
+        <i class="bi bi-grid"></i>
+        <span>More</span>
+      </button>
     </ng-container>
 
     <ng-container *ngIf="isTenantView">

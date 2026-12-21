@@ -21,7 +21,7 @@ $pure-white: var(--pure-white, #ffffff);
 
 :host {
   display: block;
-  background-color: $pure-white;
+  background-color: var(--card-background);
   color: $text-color;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -29,7 +29,7 @@ $pure-white: var(--pure-white, #ffffff);
 
 .landing-page {
   overflow-x: hidden;
-  background-color: $pure-white;
+  background-color: var(--card-background);
 }
 
 .lp-container {
@@ -43,7 +43,7 @@ $pure-white: var(--pure-white, #ffffff);
 // 1. HEADER & NAVIGATION
 // ==========================================
 .lp-header {
-  background: rgba(255, 255, 255, 0.95);
+  background: color-mix(in srgb, var(--card-background) 95%, transparent);
   backdrop-filter: blur(10px);
   position: sticky;
   top: 0;
@@ -66,7 +66,7 @@ $pure-white: var(--pure-white, #ffffff);
     .logo-text {
       font-size: 20px;
       font-weight: 700;
-      color: $brand-primary-dark;
+      color: $brand-primary;
       letter-spacing: -0.5px;
     }
   }
@@ -143,7 +143,7 @@ $pure-white: var(--pure-white, #ffffff);
 // ==========================================
 .hero-section {
   padding: 80px 0;
-  background-color: $pure-white;
+  background-color: var(--card-background);
 
   .hero-grid {
     display: grid;
@@ -161,7 +161,7 @@ $pure-white: var(--pure-white, #ffffff);
 
   .trust-badge {
     background: $brand-primary-light;
-    color: $brand-primary-dark;
+    color: $brand-primary;
     padding: 6px 14px;
     border-radius: 20px;
     font-size: 12px;
@@ -248,7 +248,7 @@ $pure-white: var(--pure-white, #ffffff);
     }
 
     .btn-hero-secondary {
-      background: $pure-white;
+      background: var(--card-background);
       color: $text-secondary;
       border: 1px solid $card-border;
       padding: 14px 24px;
@@ -307,7 +307,7 @@ $pure-white: var(--pure-white, #ffffff);
   }
 
   .browser-mockup {
-    background: $pure-white;
+    background: var(--card-background);
     border: 1px solid $card-border;
     border-radius: 16px;
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.05);
@@ -485,7 +485,7 @@ $pure-white: var(--pure-white, #ffffff);
     .payment-card {
       bottom: 24px;
       left: -48px;
-      background: $pure-white;
+      background: var(--card-background);
       border: 1px solid $card-border;
       padding: 12px 16px;
       min-width: 240px;
@@ -578,7 +578,7 @@ $pure-white: var(--pure-white, #ffffff);
 // ==========================================
 .features-section {
   padding: 96px 0;
-  background-color: $pure-white;
+  background-color: var(--card-background);
 
   .features-header {
     text-align: center;
@@ -618,7 +618,7 @@ $pure-white: var(--pure-white, #ffffff);
   }
 
   .feature-card {
-    background-color: $pure-white;
+    background-color: var(--card-background);
     border: 1px solid $card-border;
     border-radius: 16px;
     padding: 32px;
@@ -673,7 +673,7 @@ $pure-white: var(--pure-white, #ffffff);
 // ==========================================
 .split-cta-testimonial-section {
   padding: 0 0 96px;
-  background-color: $pure-white;
+  background-color: var(--card-background);
 
   .split-grid {
     display: grid;
@@ -757,7 +757,7 @@ $pure-white: var(--pure-white, #ffffff);
 
   // Right card: CTA Card
   .cta-box-card {
-    background-color: $pure-white;
+    background-color: var(--card-background);
     border: 1px solid $card-border;
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.03);
 
@@ -833,7 +833,7 @@ $pure-white: var(--pure-white, #ffffff);
 // 6. FOOTER
 // ==========================================
 .lp-footer {
-  background-color: $pure-white;
+  background-color: var(--card-background);
   border-top: 1px solid $card-border;
   padding: 80px 0 40px 0;
 
@@ -855,7 +855,7 @@ $pure-white: var(--pure-white, #ffffff);
       gap: 8px;
       font-size: 18px;
       font-weight: 700;
-      color: $brand-primary-dark;
+      color: $brand-primary;
       margin-bottom: 16px;
     }
 
@@ -952,7 +952,7 @@ $pure-white: var(--pure-white, #ffffff);
   top: 72px;
   left: 0;
   width: 100%;
-  background-color: $pure-white;
+  background-color: var(--card-background);
   border-bottom: 1px solid $card-border;
   padding: 0 24px;
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
@@ -1127,4 +1127,18 @@ $pure-white: var(--pure-white, #ffffff);
       gap: 32px;
     }
   }
+}
+// Theme toggle (header + mobile menu)
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--card-border);
+  color: var(--text-color);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
 }

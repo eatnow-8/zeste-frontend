@@ -106,6 +106,24 @@
         </div>
     </div>
 
+    <!-- Payment history: latest few here, everything on its own screen -->
+    <div class="screen-content history-block" *ngIf="history.length || historyLoading">
+        <div class="history-head">
+            <h2 class="section-title">Payment history</h2>
+            <a class="history-all" routerLink="/core/tenant/payment-history" *ngIf="history.length > recentCount">
+                View all <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+        <div class="small text-muted" *ngIf="historyLoading && !history.length">Loading...</div>
+        <div class="history-card" *ngIf="history.length">
+            <app-payment-row *ngFor="let p of recentHistory; trackBy: trackById" [payment]="p"
+                [downloading]="downloadingId === p.id" (download)="downloadHistoryReceipt($event)"></app-payment-row>
+            <a class="history-more" routerLink="/core/tenant/payment-history" *ngIf="history.length > recentCount">
+                View all payments
+            </a>
+        </div>
+    </div>
+
     <!-- Empty State / Loading -->
     <ng-template #noLedger>
         <div class="screen-content empty-state" *ngIf="!isLoading && !bills.length">

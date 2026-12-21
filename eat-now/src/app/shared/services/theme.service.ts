@@ -77,6 +77,15 @@ export class ThemeService {
     }
   }
 
+  isDark(): boolean {
+    return this.state.mode === 'dark';
+  }
+
+  /** Flips light / dark and remembers it (used by the resident screens, which have no header). */
+  toggleMode(): void {
+    this.setMode(this.isDark() ? 'light' : 'dark');
+  }
+
   setMode(mode: ThemeMode, opts?: { silent?: boolean }): void {
     if (mode !== 'light' && mode !== 'dark') return;
     this.state.mode = mode;
@@ -105,6 +114,9 @@ export class ThemeService {
     const root = document.documentElement;
 
     root.setAttribute('data-theme', mode);
+    document.body?.classList.toggle('dark-theme', mode === 'dark');
+    // Phone status bar / browser chrome follows the theme.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#0F172A' : '#0F766E');
     root.setAttribute('data-brand-color', color);
 
     // Dynamic brand colors (SCSS theme owns the rest of the palette).

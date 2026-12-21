@@ -10,7 +10,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { PromotionsAdminService } from './promotions-admin.service';
-import { PromoSlotConfig } from './promotions.models';
+import { PromoSlotCheck, PromoSlotConfig } from './promotions.models';
 
 /** The route rules, same as the server: starts with "/", up to 120 characters, A-Za-z0-9/_-:*. and "*" only at the end. */
 export function routeError(r: string, existing: string[]): string {
@@ -40,6 +40,10 @@ export class PromoSlotsComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   cards: SlotCard[] = [];
+  checkRoute = '/core/tenant/home';
+  checkAudience = 'TENANT';
+  checkResult: PromoSlotCheck[] | null = null;
+  checking = false;
   isLoading = false;
 
   ngOnInit(): void {
@@ -51,6 +55,17 @@ export class PromoSlotsComponent implements OnInit {
         this.cdr.markForCheck();
       },
       error: () => { this.isLoading = false; this.cdr.markForCheck(); }
+    });
+  }
+
+  /** Asks the server why each campaign does or does not show on this screen for this kind of user. */
+  check(): void {
+    const route = this.checkRoute.trim();
+    if (!route.startsWith('/')) return;
+    this.checking = true;
+    this.service.slotCheck(route, this.checkAudience).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: res => { this.checking = false; this.checkResult = res.success ? res.data ?? [] : null; this.cdr.markForCheck(); },
+      error: () => { this.checking = false; this.cdr.markForCheck(); }
     });
   }
 

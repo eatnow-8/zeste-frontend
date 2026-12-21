@@ -15,6 +15,7 @@ import { TenantAnnouncementsComponent } from './tenant-announcements/tenant-anno
 import { TenantComplaintsComponent } from './tenant-complaints/tenant-complaints.component';
 import { TenantNotificationsComponent } from './tenant-notifications/tenant-notifications.component';
 import { TenantMenuComponent } from './tenant-menu/tenant-menu.component';
+import { PaymentRowComponent } from './payment-row/payment-row.component';
 import { TenantPayRentComponent } from './tenant-pay-rent/tenant-pay-rent.component';
 
 import { MatCardModule } from '@angular/material/card';
@@ -44,6 +45,7 @@ import { MatNativeDateModule } from '@angular/material/core';
     ],
     imports: [
         PromoSlotComponent,
+        PaymentRowComponent,
         CommonModule,
         TenantRoutingModule,
         SharedModule,

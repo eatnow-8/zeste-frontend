@@ -110,6 +110,16 @@
             </div>
         </ng-container>
 
+        <!-- Appearance -->
+        <div class="section-title">Appearance</div>
+        <div class="action-list">
+            <button type="button" class="action-row" role="switch" [attr.aria-checked]="theme.isDark()" (click)="toggleTheme()">
+                <i class="bi" [ngClass]="theme.isDark() ? 'bi-moon-stars' : 'bi-sun'"></i>
+                <span>Dark mode</span>
+                <span class="theme-switch" [class.on]="theme.isDark()" aria-hidden="true"><span class="knob"></span></span>
+            </button>
+        </div>
+
         <!-- Quick Links -->
         <div class="section-title">Quick Links</div>
         <div class="action-list">

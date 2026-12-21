@@ -1,3 +1,4 @@
+import { ThemeService } from '../../../shared/services/theme.service';
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, takeUntil, firstValueFrom } from 'rxjs';
@@ -68,6 +69,11 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
   announcements: HomeAnnouncement[] = [];
   isLoadingAnnouncements = false;
 
+  toggleTheme(): void {
+    this.theme.toggleMode();
+    this.cdr.markForCheck();
+  }
+
   constructor(
     private breadcrumbService: BreadcrumbService,
     private ledgerService: LedgerService,
@@ -82,6 +88,7 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
     private features: FeatureService,
     private mess: MessAttendanceService,
     private router: Router,
+    public theme: ThemeService,
     private cdr: ChangeDetectorRef
   ) {}
 

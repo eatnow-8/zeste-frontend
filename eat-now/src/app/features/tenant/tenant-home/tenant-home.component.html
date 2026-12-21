@@ -5,6 +5,10 @@
             <span class="hostel-label">
                 {{ hostelLabel || 'My hostel' }}<ng-container *ngIf="roomNumber">&nbsp;· Room {{ roomNumber }}</ng-container>
             </span>
+            <button class="bell-btn theme-btn" type="button" (click)="toggleTheme()"
+                [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
+                <i class="bi" [ngClass]="theme.isDark() ? 'bi-sun' : 'bi-moon-stars'"></i>
+            </button>
             <button class="bell-btn" (click)="openNotifications()" aria-label="Notifications">
                 <i class="bi bi-bell"></i>
                 <span class="bell-badge" *ngIf="unreadCount > 0">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>

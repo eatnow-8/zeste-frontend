@@ -122,7 +122,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.UTILITY_BILLING', route: '/core/utility-billing', icon: 'lightning-charge', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'], permissions: ['BILLING'], feature: 'UTILITY_BILLING' },
         { title: 'NAV.REMINDERS', route: '/core/reminders', icon: 'bell', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'], permissions: ['BILLING'], feature: 'REMINDERS' },
         { title: 'NAV.GST_INVOICES', route: '/core/gst-invoices', icon: 'receipt-cutoff', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'], permissions: ['BILLING'], feature: 'GST_INVOICES' },
-        { title: 'NAV.FEE_LEDGER', route: '/core/finance/fee-ledger', icon: 'file-earmark-text', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER', 'CEO'], permissions: ['BILLING'] }
+        { title: 'NAV.FEE_LEDGER', route: '/core/finance/fee-ledger', icon: 'file-earmark-text', roles: ['ADMIN', 'SUPER_ADMIN', 'FINANCE_MANAGER'], permissions: ['BILLING'], hideForRoles: ['CEO'] }
       ]
     },
     {

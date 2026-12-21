@@ -29,7 +29,7 @@ export interface PromoItem {
 
 export type PromoSlots = Partial<Record<PromoSlotCode, PromoItem[]>>;
 
-interface ServeData { revision?: string; ttlSeconds?: number; slots?: PromoSlots }
+interface ServeData { revision?: string; ttlSeconds?: number; slots?: PromoSlots; locationWanted?: boolean }
 interface ServeResponse { success?: boolean; data?: ServeData }
 interface PromoEvent { campaignId: string; creativeId: string; slot: string; type: PromoEventType; at: string; sessionId: string }
 
@@ -46,6 +46,9 @@ export class PromoService {
 
   private cache = new Map<string, { slots: PromoSlots; at: number; ttlMs: number }>();
   private backoffUntil = 0;
+  /** Device location rounded to ~1 km, kept for this tab only; null until the user allows it. */
+  private geo: { lat: number; lng: number } | null = null;
+  private geoAsked = false;
   private inFlightRoute = '';
   private dismissed = new Set<string>();
   private impressed = new Set<string>();
@@ -64,6 +67,8 @@ export class PromoService {
       .subscribe(e => this.load(e.urlAfterRedirects));
     this.login.authState$.subscribe(on => {
       this.cache.clear();
+      this.geo = null;
+      this.geoAsked = false;
       this.dismissed.clear();
       this.impressed.clear();
       this.slotsSubject.next({});
@@ -100,19 +105,35 @@ export class PromoService {
     this.inFlightRoute = route;
     this.api
       .doPost<ServeResponse>(APIPath.PROMO_SERVE, {
-        requestObject: { platform: 'PWA', appVersion: APP_VERSION, language: this.language(), route },
+        requestObject: { platform: 'PWA', appVersion: APP_VERSION, language: this.language(), route, ...(this.geo ?? {}) },
       }, true)
       .subscribe({
         next: res => {
           this.inFlightRoute = '';
           const d = res?.data;
           if (!res || res.success === false || !d) { this.fail(); return; }
+          if (d.locationWanted && !this.geo && !this.geoAsked) { this.locate(route); return; }
           const slots = d.slots ?? {};
           this.cache.set(route, { slots, at: Date.now(), ttlMs: (d.ttlSeconds || DEFAULT_TTL_S) * 1000 });
           if (this.currentRoute() === route) this.slotsSubject.next(this.withoutDismissed(slots));
         },
         error: () => { this.inFlightRoute = ''; this.fail(); },
       });
+  }
+
+  /** Asks the browser for the position once per tab, then reloads the banners. A "no" simply keeps area campaigns hidden. */
+  private locate(route: string): void {
+    this.geoAsked = true;
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      p => {
+        // 2 decimals is about 1 km: enough for an area campaign, not a street address.
+        this.geo = { lat: Math.round(p.coords.latitude * 100) / 100, lng: Math.round(p.coords.longitude * 100) / 100 };
+        this.cache.delete(route);
+        this.load(this.router.url);
+      },
+      () => undefined,
+      { maximumAge: 30 * 60 * 1000, timeout: 8000 });
   }
 
   record(item: PromoItem, slot: PromoSlotCode, type: PromoEventType): void {

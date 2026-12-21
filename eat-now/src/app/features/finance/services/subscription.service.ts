@@ -13,6 +13,7 @@ import {
   ExtendSubscriptionRequest,
   HostelRef,
   PagedRecords,
+  PlatformTransaction,
   PlanStatusInfo,
   RevenueSummary,
   RevenueSummaryRequest,
@@ -892,6 +893,13 @@ export class SubscriptionService {
 
   getRevenueSummary(req: RevenueSummaryRequest): Observable<SubscriptionEnvelope<RevenueSummary | null>> {
     return this.apiService.doPost<SubscriptionEnvelope<RevenueSummary | null>>(APIPath.SUBSCRIPTION_REVENUE_SUMMARY, { requestObject: req });
+  }
+
+  /** POST /subscriptioncore/revenue/transactions: the payments behind the revenue total (CEO only). */
+  getPlatformTransactions(req: { startDate: string; endDate: string; status?: string; clientId?: string; page: number; size: number }):
+    Observable<SubscriptionEnvelope<PagedRecords<PlatformTransaction> | null>> {
+    return this.apiService.doPost<SubscriptionEnvelope<PagedRecords<PlatformTransaction> | null>>(
+      APIPath.SUBSCRIPTION_REVENUE_TRANSACTIONS, { requestObject: req });
   }
 
   /** Hostel names for the platform list (zestecore onboarding/all, first 500, silent). */

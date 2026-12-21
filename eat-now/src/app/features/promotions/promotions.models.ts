@@ -19,6 +19,9 @@ export interface PromoCreative {
   posterUrl?: string;
 }
 
+/** Campaign shows only to users whose device location is inside this circle. */
+export interface PromoGeoArea { label: string; lat: number; lng: number; radiusKm: number; }
+
 export interface PromoCampaign {
   id?: string;
   partnerId?: string | null;
@@ -40,6 +43,7 @@ export interface PromoCampaign {
     excludeClientIds: string[];
     languages: string[];
     minAppVersion?: string | null;
+    geoAreas?: PromoGeoArea[];
   };
   caps: { perUserPerDay: number; perUserTotal: number; totalImpressions: number };
   dismissible: boolean;
@@ -88,6 +92,9 @@ export interface PromoPartner {
   campaignCount?: number;
 }
 export interface PromoPartnerPage { records: PromoPartner[]; totalCount: number; page: number; size: number; }
+
+/** One banner space on one screen: every campaign and, when it is not shown, why (POST slots/inquiry). */
+export interface PromoSlotCheck { code: string; name: string; maxItems: number; campaigns: { id: string; title: string; shows: boolean; reason: string | null }[]; }
 
 export interface PromoSlotConfig {
   code: string;

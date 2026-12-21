@@ -262,3 +262,35 @@
     .btn-cancel, .btn { flex: 1; }
   }
 }
+
+/* Small on/off switch. The row's `span { flex: 1 }` rule (.profile-page .action-list .action-row span)
+   would stretch it, so these selectors repeat that chain and add a class to out-rank it. */
+.profile-page .action-list .action-row span.theme-switch {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 20px;
+    margin-left: auto;
+    border-radius: 10px;
+    background: var(--slate-300, #cbd5e1);
+    position: relative;
+    display: block;
+    transition: background 0.2s ease;
+
+    span.knob {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        flex: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.2s ease;
+    }
+
+    &.on {
+        background: var(--brand-primary);
+
+        span.knob { transform: translateX(16px); }
+    }
+}

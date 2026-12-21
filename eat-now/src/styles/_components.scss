@@ -1502,3 +1502,10 @@ html {
 
 // Header branch switcher: a thin line between each option in the open list.
 .branch-select-panel .mat-mdc-option + .mat-mdc-option { border-top: 1px solid var(--card-border, #e2e8f0); }
+
+// Phones: toasts float above the bottom nav (70px + safe area) instead of covering it.
+@media (max-width: 767.98px) {
+  .zeste-toast-panel.mat-mdc-snack-bar-container {
+    margin-bottom: calc(80px + env(safe-area-inset-bottom)) !important;
+  }
+}

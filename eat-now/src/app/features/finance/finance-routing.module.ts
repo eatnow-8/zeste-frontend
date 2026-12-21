@@ -61,6 +61,13 @@ const routes: Routes = [
         data: { roles: ['CEO'], permissions: ['SUBSCRIPTION:MANAGE'], breadcrumb: 'Platform subscriptions' }
     },
     {
+        path: 'plan-payments',
+        loadComponent: () => import('./platform-transactions/platform-transactions.component')
+            .then(m => m.PlatformTransactionsComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['CEO'], permissions: ['SUBSCRIPTION:MANAGE'], breadcrumb: 'Plan payments' }
+    },
+    {
         path: 'platform-gateway',
         redirectTo: '/features/config/payment-config'
     },

@@ -456,3 +456,50 @@
         transform: rotate(360deg);
     }
 }
+
+// Payment history card on the Pay screen (rows come from app-payment-row)
+.pay-rent-page .history-block {
+    .history-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+
+        .section-title { margin: 0 !important; line-height: 1.2; }
+    }
+
+    .history-all,
+    .history-more {
+        color: var(--brand-primary);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .history-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 6px 0;
+        min-height: 0 !important; // global links/buttons force 44px
+        height: auto !important;
+        font-size: 0.8125rem;
+        line-height: 1.2;
+    }
+
+    .history-card {
+        background: var(--card-background);
+        border: 1px solid var(--card-border);
+        border-radius: var(--oh-card-radius);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+
+    .history-more {
+        display: block;
+        padding: 14px;
+        text-align: center;
+        font-size: 0.875rem;
+        border-top: 1px solid var(--card-border);
+        background: var(--bg-page);
+    }
+}

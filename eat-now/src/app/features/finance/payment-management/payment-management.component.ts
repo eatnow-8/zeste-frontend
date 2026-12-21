@@ -119,6 +119,11 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
   }
 
   ngOnInit(): void {
+    // The CEO's Transactions are the plan payments hostel owners make to Zeste, not hostel rent.
+    if (this.loginService.hasAnyRole(['CEO'])) {
+      this.router.navigate(['/core/finance/plan-payments'], { replaceUrl: true });
+      return;
+    }
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Finance', url: '/core/finance' },
