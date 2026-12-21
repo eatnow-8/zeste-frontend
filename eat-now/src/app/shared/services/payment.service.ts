@@ -39,7 +39,9 @@ export class PaymentService {
                 return;
             }
             const script = document.createElement('script');
-            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+            // ngsw-bypass: the Angular service worker answered this request with its own "504 Gateway Timeout"
+            // when its network fetch failed; bypassing it lets the browser load the script directly.
+            script.src = 'https://checkout.razorpay.com/v1/checkout.js?ngsw-bypass=true';
             script.async = true;
             script.onload = () => {
                 this.isScriptLoaded = true;

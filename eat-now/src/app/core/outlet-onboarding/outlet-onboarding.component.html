@@ -212,7 +212,8 @@
               </div>
             </div>
 
-            <div class="branches-toggle-box mt-4">
+            <!-- Only for the main hostel: a branch can't have branches of its own. -->
+            <div class="branches-toggle-box mt-4" *ngIf="!branchRecord">
               <div class="d-flex align-items-center justify-content-between">
                 <div>
                   <h4 class="mb-0">Do you have multiple hostel locations/branches?</h4>

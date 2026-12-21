@@ -526,6 +526,9 @@ export class SystemConfigComponent implements OnInit {
     this.onStepOpened();
   }
 
+  readonly historyColumns = ['revision', 'changedBy', 'changedAt', 'changes'];
+  trackHistory = (_: number, h: { revision: number }): number => h.revision;
+
   navigateToDashboard(): void {
     this.router.navigate(['/dashboard']);
   }

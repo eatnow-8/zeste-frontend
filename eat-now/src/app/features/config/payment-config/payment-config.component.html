@@ -62,82 +62,6 @@
         </mat-card>
     </div>
 
-    <!-- Webhook details (needed in Razorpay Dashboard -> Settings -> Webhooks) -->
-    <section class="case-card mt-4" *ngIf="connected && (config?.webhookUrl || config?.sharedWebhookSecret || newWebhookSecret)">
-        <div class="config-form-header d-flex align-items-center gap-3 mb-3">
-            <div class="heading-avatar">
-                <i class="bi bi-link-45deg"></i>
-            </div>
-            <div>
-                <h2 class="config-title mb-0">Razorpay Webhook</h2>
-                <p class="config-subtitle mb-0">
-                    Optional, but recommended. It lets Razorpay tell oneHostel about payments that finish late, fail or are
-                    refunded, so a tenant's rent stays correct even if they close the app mid-payment.
-                </p>
-            </div>
-        </div>
-
-        <ol class="webhook-steps">
-            <li>Copy the Webhook URL and Webhook Secret below.</li>
-            <li>Open your <strong>Razorpay Dashboard → Settings → Webhooks → Add New Webhook</strong>.</li>
-            <li>Paste the URL and the secret.</li>
-            <li>Tick these events: <em>payment.captured, payment.failed, order.paid, refund.processed, refund.failed</em>, then Save.</li>
-        </ol>
-
-        <div class="webhook-fields">
-            <div class="webhook-field" *ngIf="config?.webhookUrl">
-                <span class="field-label">Webhook URL</span>
-                <div class="copy-row">
-                    <i class="bi bi-link-45deg"></i>
-                    <code>{{ config?.webhookUrl }}</code>
-                    <button type="button" class="copy-btn" title="Copy" aria-label="Copy webhook URL"
-                        (click)="copy(config?.webhookUrl, 'Webhook URL')">
-                        <i class="bi bi-copy"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Shared secret: same for every hostel and always readable, so no "shown once" or rotate. -->
-            <div class="webhook-field" *ngIf="config?.sharedWebhookSecret as shared">
-                <span class="field-label">Webhook Secret</span>
-                <div class="copy-row">
-                    <i class="bi bi-lock"></i>
-                    <code>{{ shared }}</code>
-                    <button type="button" class="copy-btn" title="Copy" aria-label="Copy webhook secret"
-                        (click)="copy(shared, 'Webhook secret')">
-                        <i class="bi bi-copy"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Fallback while the backend has no shared secret: the old one-time secret. -->
-            <ng-container *ngIf="!config?.sharedWebhookSecret">
-                <div class="webhook-field" *ngIf="newWebhookSecret">
-                    <span class="field-label">Webhook Secret</span>
-                    <div class="copy-row">
-                        <i class="bi bi-lock"></i>
-                        <code>{{ newWebhookSecret }}</code>
-                        <button type="button" class="copy-btn" title="Copy" aria-label="Copy webhook secret"
-                            (click)="copy(newWebhookSecret, 'Webhook secret')">
-                            <i class="bi bi-copy"></i>
-                        </button>
-                    </div>
-                    <div class="secret-warning">
-                        <i class="bi bi-exclamation-triangle"></i>
-                        <span>This secret is shown only once. Copy it into Razorpay now; if you lose it, rotate the webhook
-                            secret and update Razorpay with the new one.</span>
-                    </div>
-                    <button type="button" class="action-btn-cancel" (click)="dismissWebhookSecret()">I have copied it</button>
-                </div>
-
-                <small class="verify-sub" *ngIf="!newWebhookSecret">
-                    The webhook secret is shown only when it is created or rotated.
-                    <ng-container *ngIf="config?.webhookSecretConfigured === false"> No webhook secret is set yet.</ng-container>
-                </small>
-            </ng-container>
-        </div>
-    </section>
-
     <!-- Config Form Section -->
     <section class="case-card mt-4" *ngIf="showForm">
 
@@ -214,6 +138,83 @@
             </div>
         </div>
     </section>
+
+    <!-- Webhook details (needed in Razorpay Dashboard -> Settings -> Webhooks) -->
+    <section class="case-card mt-4" *ngIf="connected && (config?.webhookUrl || config?.sharedWebhookSecret || newWebhookSecret)">
+        <div class="config-form-header d-flex align-items-center gap-3 mb-3">
+            <div class="heading-avatar">
+                <i class="bi bi-link-45deg"></i>
+            </div>
+            <div>
+                <h2 class="config-title mb-0">Razorpay Webhook</h2>
+                <p class="config-subtitle mb-0">
+                    Optional, but recommended. It lets Razorpay tell oneHostel about payments that finish late, fail or are
+                    refunded, so a tenant's rent stays correct even if they close the app mid-payment.
+                </p>
+            </div>
+        </div>
+
+        <ol class="webhook-steps">
+            <li>Copy the Webhook URL and Webhook Secret below.</li>
+            <li>Open your <strong>Razorpay Dashboard → Settings → Webhooks → Add New Webhook</strong>.</li>
+            <li>Paste the URL and the secret.</li>
+            <li>Tick these events: <em>payment.captured, payment.failed, order.paid, refund.processed, refund.failed</em>, then Save.</li>
+        </ol>
+
+        <div class="webhook-fields">
+            <div class="webhook-field" *ngIf="config?.webhookUrl">
+                <span class="field-label">Webhook URL</span>
+                <div class="copy-row">
+                    <i class="bi bi-link-45deg"></i>
+                    <code>{{ config?.webhookUrl }}</code>
+                    <button type="button" class="copy-btn" title="Copy" aria-label="Copy webhook URL"
+                        (click)="copy(config?.webhookUrl, 'Webhook URL')">
+                        <i class="bi bi-copy"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Shared secret: same for every hostel and always readable, so no "shown once" or rotate. -->
+            <div class="webhook-field" *ngIf="config?.sharedWebhookSecret as shared">
+                <span class="field-label">Webhook Secret</span>
+                <div class="copy-row">
+                    <i class="bi bi-lock"></i>
+                    <code>{{ shared }}</code>
+                    <button type="button" class="copy-btn" title="Copy" aria-label="Copy webhook secret"
+                        (click)="copy(shared, 'Webhook secret')">
+                        <i class="bi bi-copy"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Fallback while the backend has no shared secret: the old one-time secret. -->
+            <ng-container *ngIf="!config?.sharedWebhookSecret">
+                <div class="webhook-field" *ngIf="newWebhookSecret">
+                    <span class="field-label">Webhook Secret</span>
+                    <div class="copy-row">
+                        <i class="bi bi-lock"></i>
+                        <code>{{ newWebhookSecret }}</code>
+                        <button type="button" class="copy-btn" title="Copy" aria-label="Copy webhook secret"
+                            (click)="copy(newWebhookSecret, 'Webhook secret')">
+                            <i class="bi bi-copy"></i>
+                        </button>
+                    </div>
+                    <div class="secret-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <span>This secret is shown only once. Copy it into Razorpay now; if you lose it, rotate the webhook
+                            secret and update Razorpay with the new one.</span>
+                    </div>
+                    <button type="button" class="action-btn-cancel" (click)="dismissWebhookSecret()">I have copied it</button>
+                </div>
+
+                <small class="verify-sub" *ngIf="!newWebhookSecret">
+                    The webhook secret is shown only when it is created or rotated.
+                    <ng-container *ngIf="config?.webhookSecretConfigured === false"> No webhook secret is set yet.</ng-container>
+                </small>
+            </ng-container>
+        </div>
+    </section>
+
 </div>
 </ng-container>
 <ng-template #platformKeys><app-platform-gateway></app-platform-gateway></ng-template>

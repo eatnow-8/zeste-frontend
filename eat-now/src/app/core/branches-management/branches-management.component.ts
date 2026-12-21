@@ -18,7 +18,7 @@ import { takeUntil, finalize, debounceTime, distinctUntilChanged } from 'rxjs/op
 import { BranchService } from '../../common-library/services/branch.service';
 import { ClientOnboardingService } from '../outlet-onboarding/services/client-onboarding.service';
 import { ClientOnboardingResponseData } from '../outlet-onboarding/models/onboarding.models';
-import { PreferenceService } from '../../common-library/services/preference.service';
+import { PreferenceService, PreferenceType } from '../../common-library/services/preference.service';
 import { BranchData } from '../../common-library/models/branch.models';
 import { ConfirmService } from '../../shared/services/confirm.service';
 import {
@@ -142,8 +142,8 @@ export class BranchesManagementComponent implements OnInit, OnDestroy {
         }
 
         const request$ = (hasFilters || hasSearch)
-            ? this.onboardingService.searchOnboardings(queryFilters, page, this.pageSize)
-            : this.onboardingService.getAllOnboardings({ page, size: this.pageSize });
+            ? this.onboardingService.searchOnboardings(queryFilters, page, this.pageSize, PreferenceType.ALL)
+            : this.onboardingService.getAllOnboardings({ page, size: this.pageSize }, PreferenceType.ALL);
 
         request$.pipe(
             takeUntil(this.destroy$),

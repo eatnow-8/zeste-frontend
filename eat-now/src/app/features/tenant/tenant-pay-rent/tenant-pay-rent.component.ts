@@ -152,8 +152,12 @@ export class TenantPayRentComponent implements OnInit {
         this.snackBar.open('Payment cancelled.', 'Close', { duration: 3000 });
       } else if (error?.status === 'FAILED') {
         this.snackBar.open(`Payment failed: ${error.error?.description || 'please try again.'}`, 'Close', { duration: 5000 });
-      } else if (error?.message?.includes('SDK_LOAD_FAILED') || error?.message?.includes('CONFIG_ERROR')) {
-        this.snackBar.open('Online payment is not available right now. Please try again later.', 'Close', { duration: 5000 });
+      } else if (error?.message?.includes('SDK_LOAD_FAILED')) {
+        // checkout.razorpay.com did not load: no internet, an ad blocker, or a network that blocks it.
+        this.snackBar.open('Could not load the Razorpay payment window. Check your internet connection or ad blocker and try again.', 'Close', { duration: 6000 });
+      } else if (error?.message?.includes('CONFIG_ERROR')) {
+        // The order was created but the response carried no Razorpay key.
+        this.snackBar.open('Online payment is not set up correctly for this hostel. Please contact the hostel.', 'Close', { duration: 6000 });
       } else {
         // HTTP errors are toasted with the backend message by ApiService.
         console.error('Payment error:', error);

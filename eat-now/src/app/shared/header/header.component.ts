@@ -23,6 +23,7 @@ import { NotificationService } from '../services/notification.service';
 import { Notification as AppNotification } from '../models/notification.model';
 import { PreferenceService, PreferenceType, PreferenceConfig, Preference, BRANCH_PREFIX, branchIdOf } from '../../common-library/services/preference.service';
 import { BranchService } from '../../common-library/services/branch.service';
+import { ClientOnboardingService } from '../../core/outlet-onboarding/services/client-onboarding.service';
 import { FileService } from '../services/file.service';
 import { ConfirmService } from '../services/confirm.service';
 import { NavigationEnd } from '@angular/router';
@@ -85,7 +86,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     private confirmService: ConfirmService,
     private readonly cdr: ChangeDetectorRef,
     private readonly tour: TourService,
-    private favoritesService: FavoritesService
+    private favoritesService: FavoritesService,
+    private onboardingService: ClientOnboardingService
   ) {
     this.currentLang = this.translate.currentLang || this.translate.defaultLang || 'en';
   }
@@ -225,12 +227,15 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.preferenceConfig = { ...this.preferenceConfig, preferenceValue: pref };
     this.cdr.markForCheck();
 
-    // Refresh the current route to reload data with new preference
-    const currentUrl = this.router.url;
-    this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-      this.router.navigate([currentUrl]);
-    });
+    // Let the sidenav hide or show Branches for the new view.
+    window.dispatchEvent(new Event('branchConfigChanged'));
+
+    // Switching view always lands on the dashboard (the detour through '/' makes it reload even when already there).
+    this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => this.router.navigateByUrl('/core/dashboard'));
   }
+
+  /** The owner's own hostel, shown in the switcher instead of a generic "Main hostel". */
+  mainHostelName = '';
 
   selectedHostelName = '';
   branchesList: any[] = [];
@@ -247,12 +252,19 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   get viewLabel(): string {
     const pref = this.preferenceConfig.preferenceValue;
     if (pref === PreferenceType.ALL) return 'All branches';
-    if (pref === PreferenceType.YOURS) return 'Main hostel';
+    if (pref === PreferenceType.YOURS) return this.mainHostelName || 'Main hostel';
     const b = this.branchesList.find(x => x.childId === branchIdOf(pref));
     return b ? (b.hostelName || 'Branch') : 'Branch';
   }
 
   private loadBranchDetails(): void {
+    this.onboardingService.getMyOnboarding().pipe(takeUntil(this.destroy$)).subscribe({
+      next: res => {
+        this.mainHostelName = res?.data?.records?.[0]?.hostelName || '';
+        this.cdr.markForCheck();
+      },
+      error: () => { /* keep the generic label */ }
+    });
     const session = this.loginService.getUserSession();
     if (session && session.clientId) {
       this.branchService.getAllBranches(session.clientId, 0, 100)

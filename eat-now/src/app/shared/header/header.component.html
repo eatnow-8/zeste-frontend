@@ -26,7 +26,7 @@
         </button>
         <button mat-menu-item type="button" (click)="onPreferenceChange(PreferenceType.YOURS)">
           <i class="bi bi-check2 branch-tick" [class.invisible]="preferenceConfig.preferenceValue !== PreferenceType.YOURS"></i>
-          <span>Main hostel</span>
+          <span>{{ mainHostelName || 'Main hostel' }}</span>
         </button>
         <mat-divider></mat-divider>
         <button mat-menu-item type="button" *ngFor="let b of branchesList" (click)="onPreferenceChange(branchPref(b.childId))"

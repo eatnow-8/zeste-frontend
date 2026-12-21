@@ -19,7 +19,7 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { LoginService } from '../../auth/login.service';
 import { FeatureService } from '../services/feature.service';
 import { PlanModulesService } from '../services/plan-modules.service';
-import { PreferenceService } from '../../common-library/services/preference.service';
+import { PreferenceService, branchIdOf } from '../../common-library/services/preference.service';
 import { ClientOnboardingService } from '../../core/outlet-onboarding/services/client-onboarding.service';
 
 interface MenuChildItem {
@@ -212,7 +212,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.HOSTEL_FEATURES', route: '/core/hostel-features', icon: 'toggles', roles: ['SUPER_ADMIN'], needsPlanFeatures: true },
         { title: 'NAV.PRODUCT_CONFIG', route: '/features/config/product-config', icon: 'gear', roles: ['SUPER_ADMIN'], permissions: ['PROPERTY', 'COMPLAINTS'] },
         { title: 'NAV.PAYMENT_CONFIG', route: '/features/config/payment-config', icon: 'credit-card', roles: ['SUPER_ADMIN', 'CEO'], permissions: ['SETTINGS'] },
-        { title: 'NAV.WHATSAPP_CONFIG', route: '/features/config/whatsapp-config', icon: 'whatsapp', roles: ['SUPER_ADMIN', 'CEO'], permissions: ['SETTINGS'] },
+        { title: 'NAV.WHATSAPP_CONFIG', route: '/features/config/whatsapp-config', icon: 'whatsapp', roles: ['CEO'], permissions: ['SETTINGS'] },
         { title: 'NAV.PROMOTIONS', route: '/features/promotions', icon: 'megaphone', roles: ['CEO'] },
         { title: 'NAV.SYSTEM_CONFIG', route: '/features/config/system-config', icon: 'sliders', roles: ['CEO'] },
         { title: 'NAV.AUDIT_LOGS', route: '/core/audit-log', icon: 'journal-text', roles: ['SUPER_ADMIN', 'ADMIN', 'CEO'] }
@@ -317,6 +317,8 @@ export class SidenavComponent implements OnInit, OnDestroy {
       ? hasBranchesOverride 
       : (storedVal !== null ? storedVal === 'true' : this.preferenceService.isParentAccount());
 
+    // Looking at one branch: a branch has no branches of its own.
+    const viewingBranch = !!branchIdOf(this.preferenceService.getPreferenceConfig().preferenceValue);
     const roleOnly = userRoles.some(role => ROLE_ONLY_MENU_ROLES.includes(role));
 
     this.visibleSections = this.menuSections.map(section => {
@@ -328,7 +330,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
             const [module, action] = p.split(':');
             return this.loginService.hasPermission(module, action);
           }));
-        const hasBranchAccess = !item.requiresBranches || hasBranches;
+        const hasBranchAccess = !item.requiresBranches || (hasBranches && !viewingBranch);
         const hidden = (item.hideForRoles || []).some(role => userRoles.includes(role));
         const featureOn = (!item.feature || this.featureService.isEnabled(item.feature))
           && (!item.needsPlanFeatures || this.featureService.planHasFeatures);

@@ -225,11 +225,11 @@ export class ClientOnboardingService {
      * @param request - Pagination request (page and size)
      * @returns Observable with paginated onboarding list
      */
-    getAllOnboardings(request: { page: number, size: number }): Observable<GetAllOnboardingResponse> {
+    getAllOnboardings(request: { page: number, size: number }, preference?: string): Observable<GetAllOnboardingResponse> {
         const apiUrl = `${this.getZesteApiBaseUrl()}${APIPath.CLIENT_ONBOARDING_GET_ALL}`;
 
         const requestBody: GetAllOnboardingRequest = {
-            preference: this.preferenceService.getPreferenceValue(),
+            preference: preference ?? this.preferenceService.getPreferenceValue(),
             requestObject: {
                 page: request.page,
                 size: request.size
