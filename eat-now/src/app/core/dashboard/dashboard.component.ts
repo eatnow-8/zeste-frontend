@@ -242,7 +242,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   /** Sum of revenue across the branches shown in the doughnut. */
   get ceoBranchRevenueTotalLabel(): string {
     const rows = this.executive?.revenueByBranch || [];
-    return rows.length ? this.formatCompactCurrency(rows.reduce((t, b) => t + (b.revenue || 0), 0)) : '—';
+    return this.formatCompactCurrency(rows.reduce((t, b) => t + (b.revenue || 0), 0));
   }
 
   get ceoBranchCount(): number {
@@ -540,11 +540,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
     };
 
     const branches = d?.revenueByBranch || [];
+    // No branch revenue: draw one grey ring so the card shows 0 instead of an empty message.
     this.ceoOverviewChartData = {
-      labels: branches.map(b => b.location || b.branchName),
+      labels: branches.length ? branches.map(b => b.location || b.branchName) : ['No revenue yet'],
       datasets: [{
-        data: branches.map(b => b.revenue),
-        backgroundColor: branches.map((_, i) => this.getCssVar(this.BRANCH_COLOR_VARS[i % this.BRANCH_COLOR_VARS.length])),
+        data: branches.length ? branches.map(b => b.revenue) : [1],
+        backgroundColor: branches.length
+          ? branches.map((_, i) => this.getCssVar(this.BRANCH_COLOR_VARS[i % this.BRANCH_COLOR_VARS.length]))
+          : ['#e2e8f0'],
         borderWidth: 0,
         hoverOffset: 4
       }]

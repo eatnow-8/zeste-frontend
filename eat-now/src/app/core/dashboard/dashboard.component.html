@@ -69,9 +69,8 @@
         <span class="card-subtitle">{{ isCeoRole ? (ceoBranchCount ? 'Top ' + ceoBranchCount + ' hostel ' + (ceoBranchCount === 1 ? 'branch' : 'branches') : 'Across all branches') : view.donut?.subtitle }}</span>
       </mat-card-header>
       <mat-card-content>
-        <p class="empty-state-text" *ngIf="isCeoRole && !ceoBranchCount">{{ isSummaryLoading ? 'Loading branch revenue...' : 'No branch revenue for this period.' }}</p>
         <p class="empty-state-text" *ngIf="!isCeoRole && !view.donut">{{ isSummaryLoading ? 'Loading...' : 'Nothing to show yet.' }}</p>
-        <div class="donut-layout" *ngIf="isCeoRole ? ceoBranchCount : view.donut">
+        <div class="donut-layout" *ngIf="isCeoRole || view.donut">
           <div class="donut-chart-wrapper">
             <canvas baseChart
               [type]="overviewChartType"
@@ -95,6 +94,12 @@
 
           <!-- CEO Legend -->
           <div class="donut-legend" *ngIf="isCeoRole">
+            <div class="legend-item" *ngIf="!ceoBranchCount">
+              <span class="dot" style="background-color:#e2e8f0"></span>
+              <span class="label">{{ isSummaryLoading ? 'Loading...' : 'No branch revenue yet' }}</span>
+              <span class="value">₹0</span>
+              <span class="percent">0%</span>
+            </div>
             <div class="legend-item" *ngFor="let hostel of ceoHostelData; trackBy: trackByIndex">
               <span class="dot" [style.background-color]="hostel.color"></span>
               <span class="label">{{ hostel.name }}</span>
