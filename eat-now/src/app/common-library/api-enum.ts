@@ -254,8 +254,6 @@ export enum APIPath {
     // DASHBOARD
     DASHBOARD_SUMMARY = "/zestecore/dashboard/summary",
     DASHBOARD_RECENT_PAYMENTS = "/zestecore/dashboard/recent-payments",
-    EXECUTIVE_DASHBOARD_SUMMARY = "/zestecore/dashboard/executive/summary",
-    EXECUTIVE_DASHBOARD_TRANSACTIONS = "/zestecore/dashboard/executive/transactions",
 
     // WHATSAPP INTEGRATION CONFIG
     WHATSAPP_CONFIG_SAVE = "/zestecore/whatsapp-config/save",

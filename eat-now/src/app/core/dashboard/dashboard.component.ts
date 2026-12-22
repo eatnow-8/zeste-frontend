@@ -12,10 +12,13 @@ import { MatSelectModule } from '@angular/material/select';
 import { BaseChartDirective } from 'ng2-charts';
 
 import { ThemeService } from '../../shared/services/theme.service';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription, forkJoin, map, of, switchMap, catchError } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 import { DashboardService } from './dashboard.service';
-import { DashboardPeriod, DashboardSummary, RecentPayment, ExecutiveSummaryResponse, InventorySummary, InventoryOrder } from './dashboard.model';
+import { DashboardPeriod, DashboardSummary, RecentPayment, InventorySummary, InventoryOrder } from './dashboard.model';
+import { buildPlatformView, monthlyPlanRevenue, PlatformData } from './platform-view';
+import { SubscriptionService } from '../../features/finance/services/subscription.service';
+import { PlatformTransaction, toIsoDate } from '../../features/finance/services/subscription.models';
 import { buildDashboardView, DashboardFocus, DashboardView, formatInr } from './dashboard-view';
 import { InventoryManagementService } from '../../features/inventory/services/inventory-management.service';
 import { RevenueTargetService } from './revenue-target.service';
@@ -49,8 +52,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   /** How many months (ending with the current one) the targets card shows. */
   private readonly TARGET_MONTHS = 3;
   private revenueTargets: RevenueTarget[] = [];
-  /** Executive dashboard revenue per period, used as "actual" for the CEO view. */
-  private executiveRevenueVsTarget: NonNullable<ExecutiveSummaryResponse['revenueVsTarget']> = [];
   targetRows: RevenueTargetRow[] = [];
   isTargetsLoading = false;
   userName = '';
@@ -61,8 +62,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private themeSub?: Subscription;
   private readonly DEFAULT_USER = 'Guest';
 
-  // ── Non-CEO cards ───────────────────────────────────────────────
-  // Same layout for every role; dashboard-view.ts decides what each card shows.
+  // ── Cards ───────────────────────────────────────────────────────
+  // Same layout for every role; dashboard-view.ts (platform-view.ts for the CEO) decides what each shows.
+  private platform: Pick<PlatformData, 'hostels' | 'subscriptions' | 'plans' | 'payments'> =
+    { hostels: undefined, subscriptions: undefined, plans: [], payments: undefined };
+  private readonly subscriptionService = inject(SubscriptionService);
   private inventory: InventorySummary | null = null;
   private inventoryOrders: InventoryOrder[] = [];
   view: DashboardView = buildDashboardView({ focus: 'owner', summary: null, inventory: null, orders: [], payments: [] });
@@ -89,9 +93,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // CSS variables in ngOnInit() before the first chart render.
   // ────────────────────────────────────────────────────────────────
 
-  // Admin's resident-population card has no real trend endpoint to back a
-  // sparkline, so it shows the live total only (see template). The CEO revenue
-  // sparkline shares this type/options and is fed by the executive summary.
   issuedCardsChartType = 'line' as const;
 
   issuedCardsChartOptions: ChartConfiguration<'line'>['options'] = {
@@ -197,158 +198,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return this.loginService.hasAnyRole(['CEO']);
   }
 
-  // ── CEO executive data (POST /dashboard/executive/summary + /transactions) ──
-  // Nothing here is hardcoded: every value is derived from the API response and
-  // falls back to an empty state ('—' / empty list) until it arrives.
-  executive: ExecutiveSummaryResponse | null = null;
-  isTransactionsLoading = false;
-
-  /** Theme tokens cycled through for per-branch colours (legend dot + doughnut slice). */
-  private readonly BRANCH_COLOR_VARS = ['--brand-primary', '--oh-accent', '--badge-coed-color', '--oh-error', '--status-info-color', '--oh-gray-400'];
-
-  private readonly ceoKpiMeta = [
-    { title: 'Revenue (YTD)', icon: 'bi-currency-rupee', color: 'var(--status-success-color)', iconBg: 'var(--status-success-bg)', bgColor: 'var(--status-success-bg)' },
-    { title: 'Occupancy Rate', icon: 'bi-bar-chart', color: 'var(--status-info-color)', iconBg: 'var(--status-info-bg)', bgColor: 'var(--status-info-bg)' },
-    { title: 'Active Branches', icon: 'bi-buildings', color: 'var(--brand-primary)', iconBg: 'var(--sharing-single-bg)', bgColor: 'var(--oh-primary-50)', isHighlight: true },
-    { title: 'Net Profit Margin', icon: 'bi-graph-up-arrow', color: 'var(--badge-coed-color)', iconBg: 'color-mix(in srgb, var(--badge-coed-color) 14%, transparent)', bgColor: 'var(--oh-pastel-purple)' }
-  ];
-
-  get ceoApplicationStatus() {
-    const d = this.executive;
-    const branches = d?.activeBranches?.count;
-    const values = [
-      this.formatCompactCurrency(d?.revenueYtd?.amount),
-      this.formatPercent(d?.occupancyRate?.percentage),
-      branches != null ? `${branches.toLocaleString('en-IN')} ${branches === 1 ? 'Hostel' : 'Hostels'}` : '—',
-      this.formatPercent(d?.netProfitMargin?.percentage)
-    ];
-    return this.ceoKpiMeta.map((meta, i) => ({ ...meta, value: values[i] }));
-  }
-
-  ceoTopHostels: { name: string; occupancy: string; revenue: string; growth: string; growthValue: number | null; status: string; statusKey: string }[] = [];
-  ceoTransactions: { name: string; type: string; scheme: string; status: string; amount: string }[] = [];
-  ceoHostelData: { name: string; revenue: string; color: string; percent: number }[] = [];
-
-  /** Label of the selected period, e.g. "6M", for card titles and subtitles. */
-  get ceoPeriodLabel(): string {
-    return this.periodOptions.find(o => o.value === this.selectedPeriod)?.label ?? '';
-  }
-
-  /** Revenue collected in the selected period. */
-  get ceoPeriodRevenueLabel(): string {
-    return this.formatCompactCurrency(this.executive?.revenue?.amount);
-  }
-
-  /** Sum of revenue across the branches shown in the doughnut. */
-  get ceoBranchRevenueTotalLabel(): string {
-    const rows = this.executive?.revenueByBranch || [];
-    return this.formatCompactCurrency(rows.reduce((t, b) => t + (b.revenue || 0), 0));
-  }
-
-  get ceoBranchCount(): number {
-    return this.executive?.revenueByBranch?.length ?? 0;
-  }
-
-  get hasCeoRevenueVsTarget(): boolean {
-    return !!this.executive?.revenueVsTarget?.length;
-  }
-
-  get hasCeoYtd(): boolean {
-    return !!this.executive?.ytdRevenueVsTarget?.length;
-  }
-
-  /** Footer stats under Revenue vs Target, all computed from revenueVsTarget. */
-  get ceoRevenueFooter() {
-    const rows = this.executive?.revenueVsTarget || [];
-    if (!rows.length) return { total: '—', best: '—', variance: '—', ahead: null as boolean | null };
-    const total = rows.reduce((t, r) => t + (r.revenue || 0), 0);
-    const target = rows.reduce((t, r) => t + (r.target || 0), 0);
-    const best = rows.reduce((a, r) => ((r.revenue || 0) > (a.revenue || 0) ? r : a), rows[0]);
-    const diff = total - target;
-    return {
-      total: this.formatCurrency(total),
-      best: `${best.period} - ${this.formatCurrency(best.revenue)}`,
-      variance: target ? `${this.formatCurrency(Math.abs(diff))} ${diff >= 0 ? 'ahead' : 'behind'}` : '—',
-      ahead: target ? diff >= 0 : null
-    };
-  }
-
-  // ── CEO Charts (colours resolved from theme tokens when data is applied) ─
-
-  ceoRevenueSparklineData: ChartData<'line'> = { labels: [], datasets: [] };
   residentSparklineData: ChartData<'line'> = { labels: [], datasets: [] };
   hasResidentTrend = false;
-  ceoOverviewChartData: ChartData<'doughnut'> = { labels: [], datasets: [] };
-  ceoBarChartData: ChartData<'bar'> = { labels: [], datasets: [] };
-
-  ceoBarChartOptions: ChartConfiguration<'bar'>['options'] = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      tooltip: {
-        callbacks: { label: (ctx) => `${ctx.dataset.label}: ${this.formatCurrency(Number(ctx.parsed.y))}` }
-      },
-      legend: {
-        display: true,
-        position: 'top',
-        align: 'center',
-        labels: {
-          color: '',
-          font: { size: 12, weight: 'bold' },
-          boxWidth: 12,
-          boxHeight: 12,
-          padding: 20
-        }
-      }
-    },
-    scales: {
-      x: {
-        grid: { display: false },
-        ticks: { color: '', font: { size: 11 } }
-      },
-      y: {
-        grid: { color: '' },
-        beginAtZero: true,
-        ticks: { color: '', font: { size: 11 }, callback: (v) => this.formatCompactCurrency(Number(v)) }
-      }
-    }
-  };
-
-  ceoReportsChartData: ChartData<'line'> = { labels: [], datasets: [] };
-
-  ceoReportsChartOptions: ChartConfiguration<'line'>['options'] = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      tooltip: {
-        callbacks: { label: (ctx) => `${ctx.dataset.label}: ${this.formatCurrency(Number(ctx.parsed.y))}` }
-      },
-      legend: {
-        display: true,
-        position: 'top',
-        align: 'center',
-        labels: {
-          color: '',
-          font: { size: 12, weight: 'bold' },
-          usePointStyle: true,
-          pointStyle: 'line',
-          pointStyleWidth: 18,
-          padding: 20
-        }
-      }
-    },
-    scales: {
-      x: {
-        grid: { display: false },
-        ticks: { color: '', font: { size: 11 } }
-      },
-      y: {
-        grid: { color: '' },
-        beginAtZero: true,
-        ticks: { color: '', font: { size: 11 }, callback: (v) => this.formatCompactCurrency(Number(v)) }
-      }
-    }
-  };
 
   quickActions = [
     { title: 'NAV.TENANTS',       icon: 'bi-people',          route: '/core/tenant/management',         module: 'RESIDENTS' },
@@ -381,7 +232,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.syncChartColors();
 
     if (this.isCeoRole) {
-      this.loadExecutiveDashboard();
+      this.loadPlatform();
     } else {
       this.loadRoleDashboard();
     }
@@ -430,169 +281,52 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (period === this.selectedPeriod) return;
     this.selectedPeriod = period;
     if (this.isCeoRole) {
-      this.loadExecutiveDashboard();
+      this.refreshView();
     } else {
       this.loadSummary(period);
     }
   }
 
-  /**
-   * CEO Dashboard Data Loader using single unified Executive Summary & Transactions APIs
-   * API 1: POST /zestecore/dashboard/executive/summary
-   * API 2: POST /zestecore/dashboard/executive/transactions
-   */
-  private loadExecutiveDashboard(): void {
-    this.isSummaryLoading = true;
-    this.isTransactionsLoading = true;
-    this.cdr.markForCheck();
-    const currentYear = new Date().getFullYear();
-    // Executive dashboard periods: TODAY, WEEK, MONTH, QUARTER, SIX_MONTHS, YEAR, CUSTOM (DashboardPeriodFilter).
-    const periodParam = this.selectedPeriod === '6M' ? 'SIX_MONTHS' : this.selectedPeriod;
+  // ── Platform (CEO) data ─────────────────────────────────────────
 
-    this.dashboardService.getExecutiveSummary(periodParam, null, 5, currentYear)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (res) => {
-          this.isSummaryLoading = false;
-          this.applyExecutiveSummary(res?.success && res.data ? res.data : null);
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          this.isSummaryLoading = false;
-          this.applyExecutiveSummary(null);
-          this.cdr.markForCheck();
-        }
+  /** Four independent calls; each card fills as its source arrives and shows '—' if it fails. */
+  private loadPlatform(): void {
+    this.refreshView();
+    const load = <K extends keyof typeof this.platform>(key: K, source: Observable<(typeof this.platform)[K]>, failed: (typeof this.platform)[K]) =>
+      source.pipe(catchError(() => of(failed)), takeUntilDestroyed(this.destroyRef)).subscribe(value => {
+        this.platform = { ...this.platform, [key]: value };
+        this.refreshView();
+        this.buildTargetRows();
+        this.cdr.markForCheck();
       });
 
-    this.dashboardService.getExecutiveTransactions(periodParam, null, 0, 10)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (res) => {
-          this.isTransactionsLoading = false;
-          const items = res?.success && Array.isArray(res.data?.items) ? res.data.items : [];
-          this.ceoTransactions = items.map(t => ({
-            name: t.branchName || t.hostelName || t.name || '—',
-            type: t.type || '—',
-            scheme: t.scheme || '—',
-            status: t.status ? this.titleCaseStatus(t.status) : '—',
-            amount: typeof t.amount === 'number' ? this.formatCurrency(t.amount) : (t.amount || '—')
-          }));
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          this.isTransactionsLoading = false;
-          this.ceoTransactions = [];
-          this.cdr.markForCheck();
-        }
-      });
+    load('hostels', this.dashboardService.getHostels(), null);
+    load('plans', this.subscriptionService.getPlanPackages().pipe(
+      map(list => list.map(p => ({ id: String(p.apiId || p.id), name: p.name })))), []);
+    load('subscriptions', this.subscriptionService.listSubscriptions({ page: 0, size: 500 }).pipe(
+      map(res => (res.success ? res.data.records : null))), null);
+    load('payments', this.loadPlanPayments(), null);
   }
 
-  /** Maps the executive summary onto the CEO tables and charts; null clears them. */
-  private applyExecutiveSummary(d: ExecutiveSummaryResponse | null): void {
-    this.executive = d;
-
-    this.ceoTopHostels = (d?.topPerformingHostels || []).map(h => {
-      const status = h.performanceStatus ? this.titleCaseStatus(h.performanceStatus) : (h.rank != null ? `#${h.rank}` : '—');
-      return {
-        name: h.location ? `${h.hostelName} — ${h.location}` : h.hostelName,
-        occupancy: this.formatPercent(h.occupancyRate),
-        revenue: this.formatCompactCurrency(h.revenue),
-        growth: h.growthPercentage != null ? `${h.growthPercentage >= 0 ? '+' : ''}${h.growthPercentage}%` : '—',
-        growthValue: h.growthPercentage ?? null,
-        status,
-        statusKey: status.toLowerCase()
-      };
-    });
-
-    const branches = d?.revenueByBranch || [];
-    const total = branches.reduce((t, b) => t + (b.revenue || 0), 0);
-    this.ceoHostelData = branches.map((b, i) => ({
-      name: b.location || b.branchName,
-      revenue: this.formatCompactCurrency(b.revenue),
-      color: `var(${this.BRANCH_COLOR_VARS[i % this.BRANCH_COLOR_VARS.length]})`,
-      percent: Math.round(b.percentageContribution ?? (total ? (b.revenue / total) * 100 : 0))
+  /** Every successful plan payment since 13 months ago (the server caps a page at 100). */
+  private loadPlanPayments(): Observable<PlatformTransaction[] | null> {
+    const now = new Date();
+    const range = { startDate: toIsoDate(new Date(now.getFullYear(), now.getMonth() - 12, 1)), endDate: toIsoDate(now) };
+    const page = (n: number) => this.subscriptionService.getPlatformTransactions({ ...range, status: 'SUCCESS', page: n, size: 100 })
+      .pipe(map(res => (res.success && res.data ? res.data : null)));
+    return page(0).pipe(switchMap(first => {
+      if (!first) return of(null);
+      const pages = Math.ceil((first.totalCount || 0) / 100);
+      // shortcut: beyond 5,000 payments a year, show '—' rather than a short total; move the sums to the server then.
+      if (pages > 50) return of(null);
+      if (pages <= 1) return of(first.records);
+      return forkJoin(Array.from({ length: pages - 1 }, (_, i) => page(i + 1))).pipe(
+        map(rest => (rest.every(r => !!r) ? [first, ...rest].flatMap(r => r?.records || []) : null)));
     }));
-
-    this.executiveRevenueVsTarget = d?.revenueVsTarget || [];
-    this.buildTargetRows();
-    this.applyExecutiveCharts();
   }
 
-  /** Rebuilds the CEO charts from `executive` with the current theme colours. */
-  private applyExecutiveCharts(): void {
-    const d = this.executive;
-    const brand = this.getCssVar('--brand-primary') || this.themeService.getState().color;
-    const accent = this.getCssVar('--oh-accent');
-    const brandFill = this.hexToRgba(brand, 0.1);
-
-    const ytd = d?.ytdRevenueVsTarget || [];
-    this.ceoRevenueSparklineData = {
-      labels: ytd.map(p => p.period),
-      datasets: [{
-        data: ytd.map(p => p.revenue),
-        borderColor: brand,
-        backgroundColor: brandFill,
-        fill: true,
-        tension: 0.4,
-        pointRadius: 0,
-        borderWidth: 2
-      }]
-    };
-
-    const branches = d?.revenueByBranch || [];
-    // No branch revenue: draw one grey ring so the card shows 0 instead of an empty message.
-    this.ceoOverviewChartData = {
-      labels: branches.length ? branches.map(b => b.location || b.branchName) : ['No revenue yet'],
-      datasets: [{
-        data: branches.length ? branches.map(b => b.revenue) : [1],
-        backgroundColor: branches.length
-          ? branches.map((_, i) => this.getCssVar(this.BRANCH_COLOR_VARS[i % this.BRANCH_COLOR_VARS.length]))
-          : ['#e2e8f0'],
-        borderWidth: 0,
-        hoverOffset: 4
-      }]
-    };
-
-    const rvt = d?.revenueVsTarget || [];
-    this.ceoBarChartData = {
-      labels: rvt.map(r => r.period),
-      datasets: [
-        { label: 'Revenue', data: rvt.map(r => r.revenue), backgroundColor: brand, borderRadius: 4, barThickness: 20 },
-        { label: 'Target', data: rvt.map(r => r.target), backgroundColor: this.hexToRgba(accent, 0.7), borderRadius: 4, barThickness: 20 }
-      ]
-    };
-
-    this.ceoReportsChartData = {
-      labels: ytd.map(p => p.period),
-      datasets: [
-        {
-          label: 'Revenue',
-          data: ytd.map(p => p.revenue),
-          borderColor: brand,
-          backgroundColor: brandFill,
-          fill: true,
-          tension: 0.4,
-          pointRadius: 3,
-          pointBackgroundColor: brand
-        },
-        {
-          label: 'Target',
-          data: ytd.map(p => p.target),
-          borderColor: accent,
-          backgroundColor: 'transparent',
-          fill: false,
-          tension: 0.4,
-          pointRadius: 2,
-          pointBackgroundColor: accent,
-          borderDash: [5, 5]
-        }
-      ]
-    };
-  }
-
-  /** Tenant Population card (admin): headcount at each month end, same sparkline look as the CEO revenue card. */
-  private buildResidentSparkline(): void {
-    const trend = this.summary?.residentPopulation?.monthlyTrend || [];
+  /** Tenant Population card (admin): headcount at each month end. */
+  private buildResidentSparkline(trend = this.summary?.residentPopulation?.monthlyTrend || []): void {
     this.hasResidentTrend = trend.length > 1;
     const brand = this.getCssVar('--brand-primary') || this.themeService.getState().color;
     this.residentSparklineData = {
@@ -607,6 +341,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
         borderWidth: 2
       }]
     };
+  }
+
+  /** CEO headline card: plan revenue month by month, drawn like the tenant trend. */
+  private buildRevenueSparkline(): void {
+    const payments = this.platform.payments;
+    this.buildResidentSparkline(payments ? monthlyPlanRevenue(payments, new Date()).map(m => ({ label: m.label, amount: m.total })) : []);
   }
 
   private loadSummary(period: DashboardPeriod): void {
@@ -672,9 +412,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // Chart data objects are reassigned (not mutated in place) so BaseChartDirective's
   // ngOnChanges sees a new reference and actually re-renders after the async load.
   private refreshView(): void {
-    const view = buildDashboardView({
-      focus: this.focus, summary: this.summary, inventory: this.inventory, orders: this.inventoryOrders, payments: this.recentTransactions
-    });
+    const view = this.isCeoRole
+      ? buildPlatformView({ ...this.platform, period: this.selectedPeriod, today: new Date() })
+      : buildDashboardView({
+          focus: this.focus, summary: this.summary, inventory: this.inventory, orders: this.inventoryOrders, payments: this.recentTransactions
+        });
+    if (this.isCeoRole) {
+      this.isSummaryLoading = this.platform.subscriptions === undefined;
+      this.buildRevenueSparkline();
+    }
     this.view = view;
     this.applicationStatus = view.kpis.map(k => ({ ...k, ...this.KPI_TONES[k.tone], isHighlight: k.tone === 'primary' }));
 
@@ -780,16 +526,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return `${year}-${String(idx + 1).padStart(2, '0')}`;
   }
 
-  /** Collected revenue for a month, from the owner summary or the executive summary. */
+  /** Collected revenue for a month: hostel collections, or plan revenue for the platform admin. */
   private actualRevenueFor(month: string): number | null {
     for (const point of this.summary?.monthlyRevenue || []) {
       if (this.monthKeyFromLabel(point.label) === month) return point.amount;
     }
-    for (const item of this.executiveRevenueVsTarget) {
-      const key = this.monthKeyFromLabel(item.startDate) || this.monthKeyFromLabel(item.period);
-      if (key === month) return item.revenue;
-    }
-    return null;
+    const payments = this.isCeoRole ? this.platform.payments : null;
+    return payments ? monthlyPlanRevenue(payments, new Date()).find(m => m.key === month)?.total ?? null : null;
   }
 
   private buildTargetRows(): void {
@@ -838,23 +581,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   formatCurrency(amount: number | null | undefined): string {
     return formatInr(amount);
-  }
-
-  /** Short Indian-style amount for tiles and axes: ₹950, ₹12.5K, ₹4.2L, ₹1.25Cr. */
-  formatCompactCurrency(amount: number | null | undefined): string {
-    if (amount == null || isNaN(amount)) return '—';
-    const sign = amount < 0 ? '-' : '';
-    const abs = Math.abs(amount);
-    const trim = (n: number, digits: number) => n.toFixed(digits).replace(/\.?0+$/, '');
-    if (abs >= 1e7) return `${sign}₹${trim(abs / 1e7, 2)}Cr`;
-    if (abs >= 1e5) return `${sign}₹${trim(abs / 1e5, 1)}L`;
-    if (abs >= 1e3) return `${sign}₹${trim(abs / 1e3, 1)}K`;
-    return `${sign}₹${Math.round(abs).toLocaleString('en-IN')}`;
-  }
-
-  formatPercent(value: number | null | undefined): string {
-    if (value == null || isNaN(value)) return '—';
-    return `${Number(value.toFixed(1))}%`;
   }
 
   /** OPEN complaints need attention (red); IN_PROGRESS are already being worked (blue). */
@@ -913,7 +639,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const accent  = this.getCssVar('--oh-accent');
     const gray200 = this.getCssVar('--oh-gray-200');
     const gray400 = this.getCssVar('--oh-gray-400');
-    const gray600 = this.getCssVar('--oh-gray-600');
 
     if (!brand) return;
 
@@ -929,21 +654,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     // Admin: doughnut
     this.overviewChartData.datasets[0].backgroundColor = [brand, accent, gray200];
 
-    // CEO charts take their colours in applyExecutiveCharts().
-
     // Legend text & axis tick/grid colors
-    this.applyLegendColor(this.ceoBarChartOptions,     gray600);
-    this.applyLegendColor(this.ceoReportsChartOptions, gray600);
     this.applyScaleColors(this.projectStatsChartOptions, tickColor, gridColor);
     this.applyScaleColors(this.reportsChartOptions,      tickColor, gridColor);
-    this.applyScaleColors(this.ceoBarChartOptions,       tickColor, gridColor);
-    this.applyScaleColors(this.ceoReportsChartOptions,   tickColor, gridColor);
-  }
-
-  private applyLegendColor(options: any, color: string): void {
-    if (options?.plugins?.legend?.labels) {
-      options.plugins.legend.labels.color = color;
-    }
   }
 
   private applyScaleColors(options: any, tickColor: string, gridColor: string): void {

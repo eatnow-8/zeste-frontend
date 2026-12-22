@@ -1,7 +1,7 @@
 import { DashboardSummary, InventoryOrder, InventorySummary } from './dashboard.model';
 
 /**
- * Content of the non-CEO dashboard cards. The layout is the same for every role: the API returns only
+ * Content of the dashboard cards (the CEO's are in platform-view.ts). The layout is the same for every role: the API returns only
  * the sections the caller may see (null otherwise) and each card shows the best data available.
  */
 export interface ViewCell { text: string; badge?: string; css?: string; }

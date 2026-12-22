@@ -5,6 +5,7 @@ import { DashboardComponent } from './dashboard.component';
 import { DashboardService } from './dashboard.service';
 import { DashboardSummary, RecentPayment } from './dashboard.model';
 import { LoginService } from '../../auth/login.service';
+import { SubscriptionService } from '../../features/finance/services/subscription.service';
 import { InventoryManagementService } from '../../features/inventory/services/inventory-management.service';
 import { ThemeService } from '../../shared/services/theme.service';
 import { Router } from '@angular/router';
@@ -37,6 +38,18 @@ const mockRecentPayments: RecentPayment[] = [
   { resident: 'Ananya Rao', description: 'Rent for Aug 2026', paymentMethod: 'UPI', status: 'SUCCESS', amount: 8500, paymentDate: '2026-08-09T14:22:10' }
 ];
 
+// 150 payments of 10 across two pages of the server's 100.
+function subscriptionSpy() {
+  const spy = jasmine.createSpyObj('SubscriptionService', ['getPlanPackages', 'listSubscriptions', 'getPlatformTransactions']);
+  spy.getPlanPackages.and.returnValue(of([]));
+  spy.listSubscriptions.and.returnValue(of({ success: true, data: { records: [] } }));
+  spy.getPlatformTransactions.and.callFake((req: { page: number }) => of({ success: true, data: {
+    totalCount: 150,
+    records: Array.from({ length: req.page ? 50 : 100 }, () => ({ clientId: 'a', amount: 10, kind: 'PLAN', paidAt: new Date().toISOString() }))
+  } }));
+  return spy;
+}
+
 describe('DashboardComponent', () => {
   let component: DashboardComponent;
   let fixture: ComponentFixture<DashboardComponent>;
@@ -49,13 +62,14 @@ describe('DashboardComponent', () => {
     loginServiceSpy = jasmine.createSpyObj('LoginService', ['getUserSession', 'getUserRoles', 'hasAnyRole', 'hasPermission']);
     themeServiceSpy = jasmine.createSpyObj('ThemeService', ['getState']);
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-    dashboardServiceSpy = jasmine.createSpyObj('DashboardService', ['getSummary', 'getRecentPayments', 'getExecutiveSummary', 'getExecutiveTransactions']);
+    dashboardServiceSpy = jasmine.createSpyObj('DashboardService', ['getSummary', 'getRecentPayments', 'getHostels']);
 
     loginServiceSpy.getUserSession.and.returnValue({ username: 'lokesh@zeste.com' } as any);
     loginServiceSpy.getUserRoles.and.returnValue(['ROLE_ADMIN']);
     loginServiceSpy.hasAnyRole.and.returnValue(false);
     loginServiceSpy.hasPermission.and.returnValue(true);
     themeServiceSpy.getState.and.returnValue({ color: '#002D5C', mode: 'light', fontFamily: 'Inter' });
+    dashboardServiceSpy.getHostels.and.returnValue(of({ total: 2, records: [{ clientId: 'a' }, { clientId: 'b' }] }));
     dashboardServiceSpy.getSummary.and.returnValue(of({ success: true, message: null, data: mockSummary, status: 200 }));
     dashboardServiceSpy.getRecentPayments.and.returnValue(of({ success: true, message: null, data: mockRecentPayments, status: 200 }));
 
@@ -63,6 +77,7 @@ describe('DashboardComponent', () => {
       imports: [DashboardComponent, TranslateModule.forRoot()],
       providers: [
         { provide: LoginService, useValue: loginServiceSpy },
+        { provide: SubscriptionService, useValue: subscriptionSpy() },
         { provide: ThemeService, useValue: themeServiceSpy },
         { provide: InventoryManagementService, useValue: {} },
         { provide: Router, useValue: routerSpy },
@@ -168,62 +183,27 @@ describe('DashboardComponent', () => {
       expect(dashboardServiceSpy.getRecentPayments).not.toHaveBeenCalled();
     });
   });
-  describe('CEO executive dashboard', () => {
-    const executive = {
-      revenue: { amount: 1250000, currency: 'INR' },
-      revenueYtd: { amount: 24000000, currency: 'INR' },
-      occupancyRate: { percentage: 87.456 },
-      activeBranches: { count: 3 },
-      netProfitMargin: { percentage: 21 },
-      revenueByBranch: [
-        { branchName: 'North', location: 'Pune', revenue: 600000, percentageContribution: 60 },
-        { branchName: 'South', revenue: 400000 }
-      ],
-      topPerformingHostels: [
-        { hostelName: 'Sunrise', location: 'Pune', occupancyRate: 92, revenue: 600000, growthPercentage: -1.5, performanceStatus: 'WATCH' }
-      ],
-      revenueVsTarget: [
-        { period: 'Oct', revenue: 300000, target: 250000 },
-        { period: 'Nov', revenue: 200000, target: 300000 }
-      ],
-      ytdRevenueVsTarget: [{ period: 'Jan', revenue: 100000, target: 120000 }]
-    };
-
-    const loadAsCeo = (data: any, items: any[] = []) => {
+  describe('CEO platform dashboard', () => {
+    let subscriptions: any;
+    beforeEach(() => {
+      subscriptions = TestBed.inject(SubscriptionService);
       loginServiceSpy.hasAnyRole.and.returnValue(true);
-      dashboardServiceSpy.getExecutiveSummary.and.returnValue(of({ success: true, message: null, data, status: 200 }) as any);
-      dashboardServiceSpy.getExecutiveTransactions.and.returnValue(of({ success: true, message: null, data: { items, totalCount: items.length, page: 0, size: 10 }, status: 200 }) as any);
       fixture = TestBed.createComponent(DashboardComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-    };
-
-    it('derives KPIs, tables and charts from the executive summary', () => {
-      loadAsCeo(executive, [{ branchName: 'North', type: 'Rent', scheme: 'UPI', status: 'SUCCESS', amount: 8500 }]);
-      expect(component.ceoApplicationStatus.map(k => k.value)).toEqual(['₹2.4Cr', '87.5%', '3 Hostels', '21%']);
-      expect(component.ceoPeriodRevenueLabel).toBe('₹12.5L');
-      expect(component.ceoBranchRevenueTotalLabel).toBe('₹10L');
-      expect(component.ceoHostelData.map(h => [h.name, h.percent])).toEqual([['Pune', 60], ['South', 40]]);
-      expect(component.ceoTopHostels[0]).toEqual(jasmine.objectContaining({ name: 'Sunrise — Pune', growth: '-1.5%', status: 'Watch', statusKey: 'watch' }));
-      expect(component.ceoRevenueFooter).toEqual({ total: '₹5,00,000', best: 'Oct - ₹3,00,000', variance: '₹50,000 behind', ahead: false });
-      expect(component.ceoBarChartData.datasets[0].data).toEqual([300000, 200000]);
-      expect(component.ceoTransactions[0]).toEqual({ name: 'North', type: 'Rent', scheme: 'UPI', status: 'Success', amount: '₹8,500' });
     });
 
-    it('shows empty values instead of sample data when the API returns nothing', () => {
-      loadAsCeo(null);
-      expect(component.ceoApplicationStatus.every(k => k.value === '—')).toBeTrue();
-      expect(component.ceoTopHostels).toEqual([]);
-      expect(component.ceoHostelData).toEqual([]);
-      expect(component.ceoTransactions).toEqual([]);
-      expect(component.ceoBarChartData.labels).toEqual([]);
-      expect(component.ceoRevenueFooter.total).toBe('—');
+    it('builds the cards from platform data, not from the hostel summary', () => {
+      expect(component.view.kpis[0]).toEqual(jasmine.objectContaining({ title: 'Hostels incl. Branches', value: '2' }));
+      expect(component.view.headline.value).toBe('₹1,500');
+      expect(component.hasResidentTrend).toBeTrue();
     });
 
-    it('reloads the executive data for the chosen period', () => {
-      loadAsCeo(executive);
-      component.selectPeriod('YEAR');
-      expect(dashboardServiceSpy.getExecutiveSummary).toHaveBeenCalledWith('YEAR', null, 5, new Date().getFullYear());
+    it('fetches every page of payments, and re-slices them when the period changes', () => {
+      subscriptions.getPlatformTransactions.calls.reset();
+      component.selectPeriod('MONTH');
+      expect(component.view.headline.label).toBe('Plan revenue (this month)');
+      expect(subscriptions.getPlatformTransactions).not.toHaveBeenCalled();
     });
   });
 });

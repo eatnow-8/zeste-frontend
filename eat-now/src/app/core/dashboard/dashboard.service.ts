@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
+import { PlatformData } from './platform-view';
+import { HostelRef } from '../../features/finance/services/subscription.models';
 import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
 import { PreferenceService } from '../../common-library/services/preference.service';
@@ -7,9 +9,7 @@ import { ApiResponse } from '../../common-library/models/api-response.model';
 import {
   DashboardPeriod,
   DashboardSummary,
-  RecentPayment,
-  ExecutiveSummaryResponse,
-  ExecutiveTransactionsResponse
+  RecentPayment
 } from './dashboard.model';
 
 /**
@@ -33,44 +33,15 @@ export class DashboardService {
     return this.apiService.doPost<ApiResponse<RecentPayment[]>>(APIPath.DASHBOARD_RECENT_PAYMENTS, payload);
   }
 
-  /**
-   * CEO / Executive Summary API — POST /zestecore/dashboard/executive/summary
-   * Everything (KPIs, revenue-by-branch, top-performing-hostels, revenue-vs-target, YTD-vs-target) in one call.
-   */
-  getExecutiveSummary(
-    period: string = 'MONTH',
-    branchId: string | null = null,
-    limit: number = 5,
-    year: number = new Date().getFullYear()
-  ): Observable<ApiResponse<ExecutiveSummaryResponse>> {
-    const payload = {
-      requestObject: {
-        period,
-        branchId,
-        limit,
-        year
-      }
-    };
-    return this.apiService.doPost<ApiResponse<ExecutiveSummaryResponse>>(APIPath.EXECUTIVE_DASHBOARD_SUMMARY, payload);
-  }
-
-  /**
-   * CEO / Executive Transactions API — POST /zestecore/dashboard/executive/transactions
-   */
-  getExecutiveTransactions(
-    period: string = 'MONTH',
-    branchId: string | null = null,
-    page: number = 0,
-    size: number = 10
-  ): Observable<ApiResponse<ExecutiveTransactionsResponse>> {
-    const payload = {
-      requestObject: {
-        period,
-        branchId,
-        page,
-        size
-      }
-    };
-    return this.apiService.doPost<ApiResponse<ExecutiveTransactionsResponse>>(APIPath.EXECUTIVE_DASHBOARD_TRANSACTIONS, payload);
+  /** Every hostel and branch, for the platform admin's counts. Null if the call fails. */
+  getHostels(): Observable<PlatformData['hostels']> {
+    return this.apiService.doPost<ApiResponse<HostelRef[] | { records?: HostelRef[]; totalCount?: number }>>(APIPath.CLIENT_ONBOARDING_GET_ALL, { requestObject: { page: 0, size: 500 } }, true).pipe(
+      map(res => {
+        if (!res?.success || !res.data) return null;
+        const paged = Array.isArray(res.data) ? { records: res.data, totalCount: res.data.length } : res.data;
+        const records = paged.records || [];
+        return { total: paged.totalCount ?? records.length, records };
+      })
+    );
   }
 }
