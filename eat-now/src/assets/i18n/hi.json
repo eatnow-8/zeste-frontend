@@ -29,6 +29,7 @@
         "ROLES": "भूमिकाएं",
         "USER_PROFILE": "उपयोगकर्ता प्रोफ़ाइल",
         "STAYS": "चेक-आउट और आरक्षण",
+        "POLICE_VERIFICATION": "पुलिस सत्यापन",
         "ROOMS": "कमरे",
         "FLOORS": "मंजिल",
         "ROOM_TYPES": "कमरे के प्रकार",
@@ -126,6 +127,8 @@
         "CURRENCY": "मुद्रा"
     },
     "DASHBOARD": {
+        "PRIORITY": "प्राथमिकता",
+        "ROOM": "कमरा",
         "GREETING_MORNING": "सुप्रभात",
         "GREETING_AFTERNOON": "नमस्कार",
         "GREETING_EVENING": "शुभ संध्या",

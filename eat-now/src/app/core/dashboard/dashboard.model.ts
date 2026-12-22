@@ -6,10 +6,10 @@ export interface DashboardChartPoint {
 }
 
 export interface DashboardSummary {
-  residentPopulation: {
+  residentPopulation?: {
     total: number;
   };
-  bedOccupancy: {
+  bedOccupancy?: {
     totalBeds: number;
     occupiedBeds: number;
     reservedBeds: number;
@@ -19,26 +19,31 @@ export interface DashboardSummary {
     vacantPercentage: number;
   };
   bookingStatus: {
-    activeResidents: number;
-    pendingCheckIn: number;
-    overdueRentInvoices: number;
-    totalCapacity: number;
+    activeResidents?: number | null;
+    pendingCheckIn?: number | null;
+    overdueRentInvoices?: number | null;
+    totalCapacity?: number | null;
   };
-  serviceRequests: {
+  serviceRequests?: {
     taskName: string;
     category: string | null;
     frequency: string | null;
     status: string;
   }[];
-  revenue: {
+  revenue?: {
     period: DashboardPeriod;
     totalCollected: number;
     averagePerMonth: number;
     bestMonth: { month: string; amount: number } | null;
     pendingAmount: number;
+    monthExpense?: number;
     chart: DashboardChartPoint[];
   };
-  monthlyRevenue: DashboardChartPoint[];
+  monthlyRevenue?: DashboardChartPoint[];
+  complaintStats?: { open: number; inProgress: number; resolvedThisMonth: number; monthly: DashboardChartPoint[] };
+  staffCount?: number | null;
+  policeVerificationPending?: number | null;
+  upcomingCheckIns?: { name: string; roomNumber: string | null; bedNumber: number | null; checkInDate: string }[];
 }
 
 export interface RecentPayment {
@@ -116,4 +121,25 @@ export interface ExecutiveTransactionsResponse {
   totalCount: number;
   page: number;
   size: number;
+}
+
+// ── Inventory roles: POST /api/v1/inv/dashboard/summary ───────────────
+export interface InventorySummary {
+  totalItems: number;
+  totalStockUnits: number;
+  lowStockCount: number;
+  pendingPurchaseOrders: number;
+  activeSuppliers: number;
+  itemsByCategory?: { category: string; itemCount: number }[];
+  purchaseOrdersByStatus?: { status: string; count: number }[];
+  stockMovementTrend?: { labels: string[]; inValues: number[]; outValues: number[] };
+  lowStockAlerts?: { items: { itemName: string; warehouseName?: string; currentQty: number; minCapacity: number }[] };
+}
+
+export interface InventoryOrder {
+  id: string;
+  poNumber?: string;
+  vendorName?: string;
+  items?: unknown[];
+  status: string;
 }

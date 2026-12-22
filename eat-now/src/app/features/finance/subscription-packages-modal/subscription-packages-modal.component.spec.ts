@@ -20,7 +20,8 @@ describe('SubscriptionPackagesModalComponent', () => {
     routerSpy = jasmine.createSpyObj('Router', ['navigate', 'getCurrentNavigation']);
     routerSpy.getCurrentNavigation.and.returnValue(null as any);
     apiSpy = jasmine.createSpyObj('ApiService', ['openSnackBar']);
-    subscriptionSpy = jasmine.createSpyObj('SubscriptionService', ['savePackage']);
+    subscriptionSpy = jasmine.createSpyObj('SubscriptionService', ['savePackage', 'planFeatureOptions']);
+    subscriptionSpy.planFeatureOptions.and.returnValue(of({ success: false } as any));
 
     await TestBed.configureTestingModule({
       declarations: [SubscriptionPackagesModalComponent],
@@ -82,6 +83,13 @@ describe('SubscriptionPackagesModalComponent', () => {
 
   it('should have default modules in modulesArray', () => {
     expect(component.modulesArray.length).toBeGreaterThan(0);
+  });
+
+  it('should tick the Advanced Reports module from the branches prompt', () => {
+    component.form.get('maxBranches')!.setValue(3);
+    component.reportsControl!.setValue(true);
+    const module = component.modulesArray.value.find((m: { key: string }) => m.key === 'ADVANCED_REPORTS');
+    expect(module.included).toBeTrue();
   });
 
   it('should disable price fields when planType is "free"', () => {

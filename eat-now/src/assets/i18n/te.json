@@ -29,6 +29,7 @@
         "ROLES": "పాత్రలు",
         "USER_PROFILE": "వినియోగదారు ప్రొఫైల్",
         "STAYS": "చెక్-అవుట్ & రిజర్వేషన్లు",
+        "POLICE_VERIFICATION": "పోలీస్ ధృవీకరణ",
         "ROOMS": "గదులు",
         "FLOORS": "అంతస్తులు",
         "ROOM_TYPES": "గది రకాలు",
@@ -124,6 +125,8 @@
         "CURRENCY": "కరెన్సీ"
     },
     "DASHBOARD": {
+        "PRIORITY": "ప్రాధాన్యత",
+        "ROOM": "గది",
         "GREETING_MORNING": "శుభోదయం",
         "GREETING_AFTERNOON": "శుభ మధ్యాహ్నం",
         "GREETING_EVENING": "శుభ సాయంత్రం",

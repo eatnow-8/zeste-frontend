@@ -1,9 +1,11 @@
+import { toDate, toIsoDate } from '../../../shared/utils/form-panel';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, HostListener, OnInit, inject } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { RoomService } from '../../../shared/services/room.service';
 import { BedsService } from '../../../shared/services/beds.service';
 import { RoomTypeService } from '../../../shared/services/room-type.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FileService } from '../../../shared/services/file.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { ClientOnboardingService } from '../../../core/outlet-onboarding/services/client-onboarding.service';
@@ -81,7 +83,7 @@ export class TenantManagementModalComponent implements OnInit {
     idProofNumber: '',
     workplace: '',
     vehicleNumber: '',
-    policeVerification: 'NOT_STARTED',
+    nationality: '',
     agreementSigned: false,
     noticePeriodDays: 30,
     lockInMonths: 0
@@ -332,6 +334,7 @@ export class TenantManagementModalComponent implements OnInit {
       }
 
       const result: any = {
+        nationality: this.tenant.nationality,
         ...(idProofPath ? { idProofPath } : this.removedSavedId ? { idProofPath: '' } : {}),
         fullName: this.tenant.fullName,
         email: this.tenant.email,
@@ -354,7 +357,6 @@ export class TenantManagementModalComponent implements OnInit {
         idProofNumber: this.tenant.idProofNumber,
         workplace: this.tenant.workplace,
         vehicleNumber: this.tenant.vehicleNumber,
-        policeVerification: this.tenant.policeVerification,
         agreementSigned: !!this.tenant.agreementSigned,
         noticePeriodDays: Number(this.tenant.noticePeriodDays) || 0,
         lockInMonths: Number(this.tenant.lockInMonths) || 0
@@ -371,6 +373,11 @@ export class TenantManagementModalComponent implements OnInit {
       this.isUploading = false;
       this.cdr.markForCheck();
     }
+  }
+
+  get isForeignNational(): boolean {
+    const nationality = (this.tenant.nationality || '').trim();
+    return !!nationality && !/^(india|indian)$/i.test(nationality);
   }
 
   private formatDate(date: any): string | null {

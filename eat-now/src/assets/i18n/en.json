@@ -24,6 +24,7 @@
         "ROLES": "Roles",
         "USER_PROFILE": "User Profile",
         "STAYS": "Check-outs & reservations",
+        "POLICE_VERIFICATION": "Police verification",
         "ROOMS": "Rooms",
         "FLOORS": "Floors",
         "ROOM_TYPES": "Room Types",
@@ -124,6 +125,8 @@
         "CURRENCY": "Currency"
     },
     "DASHBOARD": {
+        "PRIORITY": "Priority",
+        "ROOM": "Room",
         "GREETING_MORNING": "Good Morning",
         "GREETING_AFTERNOON": "Good Afternoon",
         "GREETING_EVENING": "Good Evening",

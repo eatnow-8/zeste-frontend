@@ -41,8 +41,8 @@
     <!-- Sparkline: Total Tenants (Admin) | Revenue MTD (CEO) -->
     <mat-card class="chart-card issued-cards-card">
       <mat-card-header>
-        <span class="card-title">{{ isCeoRole ? 'Total Revenue (' + ceoPeriodLabel + ')' : ('DASHBOARD.RESIDENT_POPULATION' | translate) }}</span>
-        <h2 class="card-value">{{ isCeoRole ? ceoPeriodRevenueLabel : residentPopulationTotal }}</h2>
+        <span class="card-title">{{ isCeoRole ? 'Total Revenue (' + ceoPeriodLabel + ')' : (view.headline.label | translate) }}</span>
+        <h2 class="card-value">{{ isCeoRole ? ceoPeriodRevenueLabel : view.headline.value }}</h2>
       </mat-card-header>
       <mat-card-content *ngIf="isCeoRole">
         <div class="sparkline-container" *ngIf="hasCeoYtd">
@@ -57,29 +57,30 @@
     <!-- Doughnut: Bed Occupancy (Admin) | Revenue by Hostel (CEO) -->
     <mat-card class="chart-card overview-card">
       <mat-card-header>
-        <span class="card-title">{{ isCeoRole ? 'Revenue by Branch' : 'Bed occupancy' }}</span>
-        <span class="card-subtitle">{{ isCeoRole ? (ceoBranchCount ? 'Top ' + ceoBranchCount + ' hostel ' + (ceoBranchCount === 1 ? 'branch' : 'branches') : 'Across all branches') : 'Across all hostels' }}</span>
+        <span class="card-title">{{ isCeoRole ? 'Revenue by Branch' : (view.donut?.title || 'Overview') }}</span>
+        <span class="card-subtitle">{{ isCeoRole ? (ceoBranchCount ? 'Top ' + ceoBranchCount + ' hostel ' + (ceoBranchCount === 1 ? 'branch' : 'branches') : 'Across all branches') : view.donut?.subtitle }}</span>
       </mat-card-header>
       <mat-card-content>
         <p class="empty-state-text" *ngIf="isCeoRole && !ceoBranchCount">{{ isSummaryLoading ? 'Loading branch revenue...' : 'No branch revenue for this period.' }}</p>
-        <div class="donut-layout" *ngIf="!isCeoRole || ceoBranchCount">
+        <p class="empty-state-text" *ngIf="!isCeoRole && !view.donut">{{ isSummaryLoading ? 'Loading...' : 'Nothing to show yet.' }}</p>
+        <div class="donut-layout" *ngIf="isCeoRole ? ceoBranchCount : view.donut">
           <div class="donut-chart-wrapper">
             <canvas baseChart
               [type]="overviewChartType"
               [data]="isCeoRole ? ceoOverviewChartData : overviewChartData"
               [options]="overviewChartOptions"></canvas>
             <div class="donut-center">
-              <span class="center-label">{{ isCeoRole ? 'total revenue' : 'of ' + bedOccupancyTotalBeds + ' beds' }}</span>
-              <span class="center-value">{{ isCeoRole ? ceoBranchRevenueTotalLabel : bedOccupancyOccupiedBeds }}</span>
+              <span class="center-label">{{ isCeoRole ? 'total revenue' : view.donut?.centerLabel }}</span>
+              <span class="center-value">{{ isCeoRole ? ceoBranchRevenueTotalLabel : view.donut?.centerValue }}</span>
             </div>
           </div>
 
           <!-- Admin Legend -->
           <div class="donut-legend" *ngIf="!isCeoRole">
-            <div class="legend-item" *ngFor="let item of bedOccupancyLegend; trackBy: trackByIndex">
-              <span class="dot" [ngClass]="item.dotClass"></span>
+            <div class="legend-item" *ngFor="let item of view.donut?.slices; let i = index; trackBy: trackByIndex">
+              <span class="dot" [ngClass]="donutDots[i]"></span>
               <span class="label">{{ item.label }}</span>
-              <span class="value">{{ item.value }} beds</span>
+              <span class="value">{{ item.display }}</span>
               <span class="percent">{{ item.percent | number:'1.0-1' }}%</span>
             </div>
           </div>
@@ -128,35 +129,28 @@
     <!-- Service Requests (Admin) | Top Performing Hostels (CEO) -->
     <mat-card class="products-card">
       <mat-card-header>
-        <h3>{{ isCeoRole ? 'Top Performing Hostels' : ('DASHBOARD.SERVICE_REQUESTS' | translate) }}</h3>
+        <h3>{{ isCeoRole ? 'Top Performing Hostels' : (view.table.title | translate) }}</h3>
       </mat-card-header>
       <mat-card-content>
 
-        <!-- Admin: Service Requests Table -->
+        <!-- Non-CEO: rows depend on what the role may see -->
         <div class="table-responsive" *ngIf="!isCeoRole">
-          <table class="products-table" *ngIf="serviceRequests.length">
+          <table class="products-table" *ngIf="view.table.rows.length">
             <thead>
               <tr>
-                <th>{{ 'DASHBOARD.TASK_NAME' | translate }}</th>
-                <th>{{ 'DASHBOARD.CATEGORY' | translate }}</th>
-                <th>{{ 'DASHBOARD.FREQUENCY' | translate }}</th>
-                <th>{{ 'DASHBOARD.STATUS' | translate }}</th>
+                <th *ngFor="let header of view.table.headers; trackBy: trackByIndex">{{ header | translate }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let request of serviceRequests; trackBy: trackByIndex">
-                <td>{{ request.taskName }}</td>
-                <td>{{ request.category || '-' }}</td>
-                <td>{{ request.frequency || '-' }}</td>
-                <td>
-                  <span class="status-badge" [ngClass]="serviceRequestBadgeClass(request.status)">
-                    {{ serviceRequestStatusLabel(request.status) }}
-                  </span>
+              <tr *ngFor="let row of view.table.rows; trackBy: trackByIndex">
+                <td *ngFor="let cell of row; trackBy: trackByIndex" [ngClass]="cell.css">
+                  <span *ngIf="cell.badge; else plain" class="status-badge" [ngClass]="cell.badge">{{ cell.text }}</span>
+                  <ng-template #plain>{{ cell.text }}</ng-template>
                 </td>
               </tr>
             </tbody>
           </table>
-          <p class="empty-state-text" *ngIf="!serviceRequests.length">No open service requests right now.</p>
+          <p class="empty-state-text" *ngIf="!view.table.rows.length">{{ view.table.empty }}</p>
         </div>
 
         <!-- CEO: Top Hostels Table -->
@@ -203,10 +197,10 @@
     <mat-card class="chart-card project-stats-card">
       <mat-card-header class="header-with-action">
         <div class="header-text">
-          <h3>{{ isCeoRole ? 'Revenue vs Target' : 'Revenue collected' }}</h3>
+          <h3>{{ isCeoRole ? 'Revenue vs Target' : view.bar.title }}</h3>
           <span class="card-subtitle" *ngIf="isCeoRole">Collected vs target · {{ ceoPeriodLabel }}</span>
         </div>
-        <div class="time-filter">
+        <div class="time-filter" *ngIf="isCeoRole || view.bar.hasPeriod">
           <span class="filter-item" *ngFor="let opt of periodOptions" [class.active]="selectedPeriod === opt.value"
             (click)="selectPeriod(opt.value)">{{ opt.label }}</span>
         </div>
@@ -219,18 +213,10 @@
             [data]="isCeoRole ? ceoBarChartData : projectStatsChartData"
             [options]="isCeoRole ? ceoBarChartOptions : projectStatsChartOptions"></canvas>
         </div>
-        <div class="chart-footer-stats" *ngIf="!isCeoRole">
-          <div class="footer-stat">
-            <span class="stat-label">Avg / month</span>
-            <span class="stat-value">{{ revenueAvgPerMonthLabel }}</span>
-          </div>
-          <div class="footer-stat">
-            <span class="stat-label">Best month</span>
-            <span class="stat-value">{{ revenueBestMonthLabel }}</span>
-          </div>
-          <div class="footer-stat highlight-red">
-            <span class="stat-label">Pending</span>
-            <span class="stat-value">{{ revenuePendingLabel }}</span>
+        <div class="chart-footer-stats" *ngIf="!isCeoRole && view.bar.footer.length">
+          <div class="footer-stat" *ngFor="let stat of view.bar.footer; trackBy: trackByIndex" [class.highlight-red]="stat.highlight">
+            <span class="stat-label">{{ stat.label }}</span>
+            <span class="stat-value">{{ stat.value }}</span>
           </div>
         </div>
         <div class="chart-footer-stats" *ngIf="isCeoRole">
@@ -257,7 +243,7 @@
     <!-- Reports Chart: Monthly Revenue (Admin) | YTD Revenue + Target (CEO) -->
     <mat-card class="chart-card reports-card">
       <mat-card-header>
-        <h3>{{ isCeoRole ? 'YTD Revenue vs Target' : ('DASHBOARD.MONTHLY_REVENUE' | translate) }}</h3>
+        <h3>{{ isCeoRole ? 'YTD Revenue vs Target' : (view.line.title | translate) }}</h3>
         <span class="card-subtitle" *ngIf="isCeoRole">Year to date · collected vs target</span>
       </mat-card-header>
       <mat-card-content>
@@ -271,17 +257,37 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- Transactions: Recent Payments (Admin) | Executive Summary (CEO) -->
+    <!-- Recent payments / check-ins / stock alerts (non-CEO) | Executive Summary (CEO) -->
     <mat-card class="transactions-card">
-      <mat-card-header>
-        <h3>{{ isCeoRole ? 'Executive Summary' : ('DASHBOARD.RECENT_PAYMENTS' | translate) }}</h3>
+      <mat-card-header [class.feed-head]="!isCeoRole && view.feed.viewAll">
+        <h3>{{ isCeoRole ? 'Executive Summary' : (view.feed.title | translate) }}</h3>
+        <button type="button" class="btn btn-outline-primary btn-sm feed-view-all" *ngIf="!isCeoRole && view.feed.viewAll && view.feed.rows.length"
+          (click)="navigateTo(view.feed.viewAll)">View all</button>
       </mat-card-header>
       <mat-card-content>
-        <div class="table-responsive">
-          <table class="products-table" *ngIf="(isCeoRole ? ceoTransactions : recentTransactions).length">
+        <div class="table-responsive" *ngIf="!isCeoRole">
+          <table class="products-table" *ngIf="view.feed.rows.length">
             <thead>
               <tr>
-                <th>{{ isCeoRole ? 'Branch' : ('DASHBOARD.RESIDENT' | translate) }}</th>
+                <th *ngFor="let header of view.feed.headers; trackBy: trackByIndex">{{ header | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of view.feed.rows; trackBy: trackByIndex">
+                <td *ngFor="let cell of row; trackBy: trackByIndex" [ngClass]="cell.css">
+                  <span *ngIf="cell.badge; else plain" class="status-badge" [ngClass]="cell.badge">{{ cell.text }}</span>
+                  <ng-template #plain>{{ cell.text }}</ng-template>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="empty-state-text" *ngIf="!view.feed.rows.length">{{ view.feed.empty }}</p>
+        </div>
+        <div class="table-responsive" *ngIf="isCeoRole">
+          <table class="products-table" *ngIf="ceoTransactions.length">
+            <thead>
+              <tr>
+                <th>Branch</th>
                 <th>{{ 'DASHBOARD.DESCRIPTION' | translate }}</th>
                 <th>{{ 'DASHBOARD.METHOD' | translate }}</th>
                 <th>{{ 'DASHBOARD.STATUS' | translate }}</th>
@@ -289,7 +295,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let tx of (isCeoRole ? ceoTransactions : recentTransactions); trackBy: trackByIndex">
+              <tr *ngFor="let tx of ceoTransactions; trackBy: trackByIndex">
                 <td class="tx-name">{{ tx.name }}</td>
                 <td>{{ tx.type }}</td>
                 <td>{{ tx.scheme }}</td>
@@ -304,15 +310,14 @@
               </tr>
             </tbody>
           </table>
-          <p class="empty-state-text" *ngIf="!isCeoRole && !recentTransactions.length">No payments recorded yet.</p>
-          <p class="empty-state-text" *ngIf="isCeoRole && !ceoTransactions.length">{{ isTransactionsLoading ? 'Loading transactions...' : 'No transactions for this period.' }}</p>
+          <p class="empty-state-text" *ngIf="!ceoTransactions.length">{{ isTransactionsLoading ? 'Loading transactions...' : 'No transactions for this period.' }}</p>
         </div>
       </mat-card-content>
     </mat-card>
   </div>
 
   <!-- Revenue targets: target vs collected for the recent months (dashboard/targets/list) -->
-  <mat-card class="transactions-card targets-card">
+  <mat-card class="transactions-card targets-card" *ngIf="canViewTargets">
     <mat-card-header class="header-with-action">
       <div class="header-text">
         <h3>Revenue targets</h3>

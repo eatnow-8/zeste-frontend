@@ -1119,3 +1119,9 @@
     max-width: 100% !important;
   }
 }
+
+.transactions-card mat-card-header.feed-head {
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px;
+  h3 { margin: 0 !important; flex: 1 1 auto; text-align: left !important; }
+  .feed-view-all { flex-shrink: 0; white-space: nowrap; height: 36px !important; min-height: 36px !important; }
+}

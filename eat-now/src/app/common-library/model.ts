@@ -268,7 +268,11 @@ export class Tenant {
   idProofNumber?: string;
   emergencyContactName?: string;
   emergencyContactRelation?: string;
-  policeVerification?: 'NOT_STARTED' | 'SUBMITTED' | 'VERIFIED';
+  policeVerification?: PoliceStatus;
+  nationality?: string;
+  policeReferenceNumber?: string;
+  policeSubmittedOn?: string | null;
+  policeAckPath?: string | null;
   agreementSigned?: boolean;
   noticePeriodDays?: number;
   lockInMonths?: number;
@@ -728,3 +732,5 @@ export interface AnnouncementFilter {
   audienceType?: AnnouncementAudienceType;
   [key: string]: unknown;
 }
+
+export type PoliceStatus = 'NOT_STARTED' | 'SUBMITTED' | 'VERIFIED' | 'NEEDS_ACTION';

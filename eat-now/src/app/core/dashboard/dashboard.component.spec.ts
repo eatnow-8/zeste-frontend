@@ -5,6 +5,7 @@ import { DashboardComponent } from './dashboard.component';
 import { DashboardService } from './dashboard.service';
 import { DashboardSummary, RecentPayment } from './dashboard.model';
 import { LoginService } from '../../auth/login.service';
+import { InventoryManagementService } from '../../features/inventory/services/inventory-management.service';
 import { ThemeService } from '../../shared/services/theme.service';
 import { Router } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
@@ -53,6 +54,7 @@ describe('DashboardComponent', () => {
     loginServiceSpy.getUserSession.and.returnValue({ username: 'lokesh@zeste.com' } as any);
     loginServiceSpy.getUserRoles.and.returnValue(['ROLE_ADMIN']);
     loginServiceSpy.hasAnyRole.and.returnValue(false);
+    loginServiceSpy.hasPermission.and.returnValue(true);
     themeServiceSpy.getState.and.returnValue({ color: '#002D5C', mode: 'light', fontFamily: 'Inter' });
     dashboardServiceSpy.getSummary.and.returnValue(of({ success: true, message: null, data: mockSummary, status: 200 }));
     dashboardServiceSpy.getRecentPayments.and.returnValue(of({ success: true, message: null, data: mockRecentPayments, status: 200 }));
@@ -62,6 +64,7 @@ describe('DashboardComponent', () => {
       providers: [
         { provide: LoginService, useValue: loginServiceSpy },
         { provide: ThemeService, useValue: themeServiceSpy },
+        { provide: InventoryManagementService, useValue: {} },
         { provide: Router, useValue: routerSpy },
         { provide: DashboardService, useValue: dashboardServiceSpy },
         { provide: RevenueTargetService, useValue: { list: () => of({ success: true, message: null, data: { records: [] } }), set: () => of({ success: true, message: null, data: true }) } }
@@ -88,8 +91,8 @@ describe('DashboardComponent', () => {
     expect(component.userName).toBe('Guest');
   });
 
-  it('should have applicationStatus with 4 items', () => {
-    expect(component.applicationStatus.length).toBe(4);
+  it('should add collections to the stat boxes when the API returns revenue', () => {
+    expect(component.applicationStatus.length).toBe(5);
   });
 
   it('should have recentTransactions defined', () => {
@@ -139,6 +142,31 @@ describe('DashboardComponent', () => {
     spyOn(window, 'clearInterval');
     component.ngOnDestroy();
     expect(clearInterval).toHaveBeenCalled();
+  });
+  describe('role based loading', () => {
+    const open = (roles: string[], modules: string[]) => {
+      dashboardServiceSpy.getSummary.calls.reset();
+      dashboardServiceSpy.getRecentPayments.calls.reset();
+      loginServiceSpy.hasAnyRole.and.callFake((wanted: string[]) => wanted.some(r => roles.includes(r)));
+      loginServiceSpy.hasPermission.and.callFake((module: string) => modules.includes(module));
+      component = TestBed.createComponent(DashboardComponent).componentInstance;
+      component.ngOnInit();
+    };
+
+    it('asks for no resident or money data for an inventory role', () => {
+      const inventory = TestBed.inject(InventoryManagementService) as any;
+      inventory.getDashboardSummary = () => of({ success: false });
+      inventory.getRecentPurchaseOrdersForDashboard = () => of({ success: false });
+      open(['INVENTORY_MANAGER'], ['INVENTORY']);
+      expect(dashboardServiceSpy.getSummary).not.toHaveBeenCalled();
+      expect(dashboardServiceSpy.getRecentPayments).not.toHaveBeenCalled();
+    });
+
+    it('loads the summary but no payments for staff', () => {
+      open(['STAFF'], ['RESIDENTS', 'PROPERTY', 'COMPLAINTS']);
+      expect(dashboardServiceSpy.getSummary).toHaveBeenCalled();
+      expect(dashboardServiceSpy.getRecentPayments).not.toHaveBeenCalled();
+    });
   });
   describe('CEO executive dashboard', () => {
     const executive = {

@@ -238,8 +238,8 @@ export class AppComponent implements OnInit, OnDestroy {
       : window.location.pathname);
 
     this.isAuthPage = url.includes('/auth/');
-    // management and stays are owner screens under /core/tenant; they keep the full header, breadcrumb and sidenav layout.
-    this.isTenantView = url.includes('/core/tenant/') && !/\/core\/tenant\/(management|stays)/.test(url);
+    // management, stays and police verification are owner screens under /core/tenant; they keep the full header, breadcrumb and sidenav layout.
+    this.isTenantView = url.includes('/core/tenant/') && !/\/core\/tenant\/(management|stays|police-verification)/.test(url);
 
     const isLandingPage = url === '/' || url === '/auth' || url === '' || url.includes('/landing-page');
 

@@ -1,0 +1,103 @@
+<div class="page-container">
+  <mat-card class="heading-card mb-3">
+    <mat-card-content class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="heading-icon-wrapper"><i class="bi bi-shield-check"></i></div>
+        <div class="heading-content">
+          <h1 class="heading-title">Police verification</h1>
+          <p class="heading-subtitle">
+            Who has been submitted to the police, who is verified, and who is still waiting.
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="btn btn-outline-secondary refresh-btn d-inline-flex align-items-center gap-2"
+        (click)="load()"
+        [disabled]="loading"
+      >
+        <i class="bi bi-arrow-clockwise"></i>
+        <span class="btn-text f-14-m">Refresh</span>
+      </button>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="stay-tabs flex-wrap mb-3" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        *ngFor="let tab of tabs"
+        [class.active]="status === tab.status"
+        [attr.aria-selected]="status === tab.status"
+        (click)="setStatus(tab.status)"
+      >
+        {{ tab.label }} ({{ counts[tab.status] ?? 0 }})
+      </button>
+  </div>
+
+  <section class="case-card">
+
+    <div class="page-header-actions d-flex align-items-center flex-wrap gap-3 mb-3">
+      <div class="search-input-wrapper flex-grow-1">
+        <i class="bi bi-search search-icon text-muted" aria-hidden="true"></i>
+        <input type="text" class="custom-search-input f-14-r" placeholder="Search name or phone..." aria-label="Search name or phone"
+          maxlength="60" [(ngModel)]="search" (keyup.enter)="load(1)" />
+        <button type="button" class="clear-btn text-muted" *ngIf="search" (click)="search = ''; load(1)" aria-label="Clear search"><i class="bi bi-x-circle"></i></button>
+      </div>
+      <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="load(1)">
+        <i class="bi bi-search text-white"></i><span class="f-14-m text-white">Search</span>
+      </button>
+      <mat-checkbox color="primary" [checked]="includePast" (change)="includePast = $event.checked; load(1)">
+        Include checked-out tenants
+      </mat-checkbox>
+    </div>
+
+    <app-en-common-table
+      [columns]="columns"
+      [data]="rows"
+      [totalItems]="total"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      [currentPage]="page"
+      [loading]="loading"
+      [showDeleteAction]="false"
+      ariaLabel="Police verification"
+      mobileTitleKey="fullName"
+      noDataTitle="No tenants here"
+      noDataSubtitle="Tenants appear from their check-in date."
+      (pageChanged)="load($event)"
+      (pageSizeChanged)="pageSize = $event; load(1)"
+    ></app-en-common-table>
+  </section>
+</div>
+
+<ng-template #personTpl let-r>
+  {{ r.fullName }}
+  <span class="status-pill status-pending" *ngIf="isForeign(r)">Foreign: Form C</span>
+  <span class="status-pill status-pending" *ngIf="!r.nationality">Nationality not set</span>
+  <span class="status-pill status-pending" *ngIf="!r.active">Checked out</span>
+  <div class="f-12-r text-muted">{{ r.phone }}</div>
+</ng-template>
+
+<ng-template #waitingTpl let-r>
+  <ng-container *ngIf="r.status === 'NOT_STARTED' || r.status === 'NEEDS_ACTION'; else done">
+    {{ daysSinceCheckIn(r) }} days
+    <span class="status-pill status-overdue" *ngIf="isOverdue(r)">Overdue</span>
+  </ng-container>
+  <ng-template #done>-</ng-template>
+</ng-template>
+
+<ng-template #actionTpl let-r>
+  <div class="d-flex gap-2" *ngIf="canEdit(r); else readOnly">
+    <button type="button" class="btn btn-primary btn-sm" (click)="update(r)">Update</button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary btn-sm"
+      (click)="print(r)"
+      [attr.aria-label]="'Print police form for ' + r.fullName"
+    >
+      <i class="bi bi-printer"></i>
+    </button>
+  </div>
+  <ng-template #readOnly><span class="f-12-r text-muted">View only</span></ng-template>
+</ng-template>

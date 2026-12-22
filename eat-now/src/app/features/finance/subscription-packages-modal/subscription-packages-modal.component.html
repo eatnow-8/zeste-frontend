@@ -205,6 +205,13 @@
                                         <input matInput type="number" min="1" formControlName="maxBranches" placeholder="Unlimited" />
                                         <span matSuffix class="me-2 text-muted">Branches</span>
                                     </mat-form-field>
+                                    <!-- Same control as the Advanced Reports module below -->
+                                    <ng-container *ngIf="form.get('maxBranches')?.value && reportsControl as reports">
+                                        <mat-checkbox [formControl]="reports" color="primary">Give these branches Reports</mat-checkbox>
+                                        <p class="f-12-r-07 text-muted mb-0" *ngIf="!reports.value">
+                                            Without it, the owner and branch admins will not see the Reports menu.
+                                        </p>
+                                    </ng-container>
                                 </div>
                             </div>
                             <div class="col-md-4">

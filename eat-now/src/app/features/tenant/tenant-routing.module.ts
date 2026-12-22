@@ -38,6 +38,12 @@ const routes: Routes = [
         data: { roles: ['CEO'], permissions: ['RESIDENTS'], breadcrumb: 'Check-outs & reservations' }
     },
     {
+        path: 'police-verification',
+        loadComponent: () => import('./police-verification/police-verification.component').then(m => m.PoliceVerificationComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['CEO'], permissions: ['RESIDENTS'], breadcrumb: 'Police verification' }
+    },
+    {
         path: 'announcements',
         component: TenantAnnouncementsComponent,
         canActivate: [roleGuard],

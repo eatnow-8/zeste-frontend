@@ -83,6 +83,8 @@ export enum APIPath {
     TENANT_UPDATE = "/zestecore/tenants/update",
     TENANT_SEARCH = "/zestecore/tenants/search",
     TENANT_PROFILE = "/zestecore/tenants/profile",
+    POLICE_VERIFICATION_LIST = "/zestecore/tenants/police-verification/all",
+    POLICE_VERIFICATION_UPDATE = "/zestecore/tenants/police-verification/update",
 
     // STAYS: planned / actual check-out, manual check-in, bed availability, reservations
     STAY_CHECKOUT_REQUEST = "/zestecore/stays/checkout/request",

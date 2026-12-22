@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
   PackageModule,
@@ -92,6 +92,12 @@ export class SubscriptionPackagesModalComponent implements OnInit {
 
   get modulesArray(): FormArray {
     return this.form.get('modules') as FormArray;
+  }
+
+  /** The Advanced Reports module tick, also offered next to Max Branches. */
+  get reportsControl(): FormControl<boolean> | null {
+    const module = this.modulesArray.controls.find(c => c.get('key')!.value === 'ADVANCED_REPORTS');
+    return (module?.get('included') as FormControl<boolean> | undefined) ?? null;
   }
 
   /** An older plan has no feature list: its hostels keep only what they already switched on. */

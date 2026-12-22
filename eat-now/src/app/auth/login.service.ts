@@ -493,7 +493,8 @@ export class LoginService {
 
   /** Landing route for the signed-in user. */
   homeRoute(): string {
-    return this.hasAnyRole(['TENANT']) ? '/core/tenant/home' : '/core/dashboard';
+    if (this.hasAnyRole(['TENANT'])) return '/core/tenant/home';
+    return this.hasAnyRole(['VENDOR']) ? '/core/inventory/vendor-dashboard' : '/core/dashboard';
   }
 
   /**

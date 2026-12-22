@@ -15,7 +15,9 @@ import { ThemeService } from '../../shared/services/theme.service';
 import { Subscription } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 import { DashboardService } from './dashboard.service';
-import { DashboardPeriod, DashboardSummary, RecentPayment, ExecutiveSummaryResponse } from './dashboard.model';
+import { DashboardPeriod, DashboardSummary, RecentPayment, ExecutiveSummaryResponse, InventorySummary, InventoryOrder } from './dashboard.model';
+import { buildDashboardView, DashboardFocus, DashboardView, formatInr } from './dashboard-view';
+import { InventoryManagementService } from '../../features/inventory/services/inventory-management.service';
 import { RevenueTargetService } from './revenue-target.service';
 import { RevenueTarget, RevenueTargetRow } from './revenue-target.models';
 import { SetTargetDialogComponent, SetTargetDialogData } from './set-target-dialog/set-target-dialog.component';
@@ -59,54 +61,24 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private themeSub?: Subscription;
   private readonly DEFAULT_USER = 'Guest';
 
-  // ── Admin Status Cards ──────────────────────────────────────────
-  // Metadata only (icon/colors) — .value is filled in from the real dashboard
-  // summary once it loads, via the `applicationStatus` getter below.
-  private applicationStatusMeta = [
-    {
-      title: 'Active Tenants',
-      icon: 'bi-people',
-      color: 'var(--status-success-color)',
-      iconBg: 'var(--status-success-bg)',
-      bgColor: 'var(--status-success-bg)'
-    },
-    {
-      title: 'Pending Check-In',
-      icon: 'bi-box-arrow-in-right',
-      color: 'var(--status-info-color)',
-      iconBg: 'var(--status-info-bg)',
-      bgColor: 'var(--status-info-bg)'
-    },
-    {
-      title: 'Overdue Rent',
-      icon: 'bi-exclamation-triangle',
-      color: 'var(--status-error-color)',
-      iconBg: 'var(--status-error-bg)',
-      bgColor: 'var(--status-error-bg)'
-    },
-    {
-      title: 'Total Capacity',
-      icon: 'bi-door-closed',
-      color: 'var(--brand-primary)',
-      iconBg: 'var(--sharing-single-bg)',
-      bgColor: 'var(--oh-primary-50)',
-      isHighlight: true
-    }
-  ];
+  // ── Non-CEO cards ───────────────────────────────────────────────
+  // Same layout for every role; dashboard-view.ts decides what each card shows.
+  private inventory: InventorySummary | null = null;
+  private inventoryOrders: InventoryOrder[] = [];
+  view: DashboardView = buildDashboardView({ focus: 'owner', summary: null, inventory: null, orders: [], payments: [] });
 
-  get applicationStatus() {
-    const b = this.summary?.bookingStatus;
-    const values = [
-      b ? `${b.activeResidents.toLocaleString()} Persons` : '—',
-      b ? `${b.pendingCheckIn.toLocaleString()} Persons` : '—',
-      b ? `${b.overdueRentInvoices.toLocaleString()} Invoices` : '—',
-      b ? `${b.totalCapacity.toLocaleString()} Beds` : '—'
-    ];
-    return this.applicationStatusMeta.map((meta, i) => ({ ...meta, value: values[i] }));
-  }
+  private readonly KPI_TONES = {
+    success: { color: 'var(--status-success-color)', iconBg: 'var(--status-success-bg)', bgColor: 'var(--status-success-bg)' },
+    info: { color: 'var(--status-info-color)', iconBg: 'var(--status-info-bg)', bgColor: 'var(--status-info-bg)' },
+    error: { color: 'var(--status-error-color)', iconBg: 'var(--status-error-bg)', bgColor: 'var(--status-error-bg)' },
+    primary: { color: 'var(--brand-primary)', iconBg: 'var(--sharing-single-bg)', bgColor: 'var(--oh-primary-50)' }
+  };
+
+  applicationStatus: { title: string; value: string; icon: string; color: string; iconBg: string; bgColor: string; isHighlight: boolean }[] = [];
+  readonly donutDots = ['occupied', 'reserved', 'vacant'];
 
   // ── Service Requests Table (from dashboard summary) ─────────────
-  serviceRequests: DashboardSummary['serviceRequests'] = [];
+  serviceRequests: NonNullable<DashboardSummary['serviceRequests']> = [];
 
   // ── Recent Payments Table ────────────────────────────────────────
   recentTransactions: { name: string; type: string; scheme: string; status: string; amount: string }[] = [];
@@ -146,40 +118,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     cutout: '75%',
     plugins: { legend: { display: false } }
   };
-
-  get bedOccupancyLegend() {
-    const o = this.summary?.bedOccupancy;
-    return [
-      { label: 'Occupied', dotClass: 'occupied', value: o?.occupiedBeds ?? 0, percent: o?.occupiedPercentage ?? 0 },
-      { label: 'Reserved', dotClass: 'reserved', value: o?.reservedBeds ?? 0, percent: o?.reservedPercentage ?? 0 },
-      { label: 'Vacant', dotClass: 'vacant', value: o?.vacantBeds ?? 0, percent: o?.vacantPercentage ?? 0 }
-    ];
-  }
-
-  get bedOccupancyTotalBeds(): number {
-    return this.summary?.bedOccupancy.totalBeds ?? 0;
-  }
-
-  get bedOccupancyOccupiedBeds(): number {
-    return this.summary?.bedOccupancy.occupiedBeds ?? 0;
-  }
-
-  get residentPopulationTotal(): string {
-    return this.summary ? this.summary.residentPopulation.total.toLocaleString() : '—';
-  }
-
-  get revenueAvgPerMonthLabel(): string {
-    return this.summary ? this.formatCurrency(this.summary.revenue.averagePerMonth) : '—';
-  }
-
-  get revenueBestMonthLabel(): string {
-    const best = this.summary?.revenue.bestMonth;
-    return best ? `${best.month} - ${this.formatCurrency(best.amount)}` : '—';
-  }
-
-  get revenuePendingLabel(): string {
-    return this.summary ? this.formatCurrency(this.summary.revenue.pendingAmount) : '—';
-  }
 
   projectStatsChartType = 'bar' as const;
   projectStatsChartData: ChartData<'bar'> = {
@@ -411,11 +349,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   };
 
   quickActions = [
-    { title: 'NAV.TENANTS',       icon: 'bi-people',          route: '/core/tenant/management',         roles: ['ADMIN', 'SUPER_ADMIN', 'CEO']         },
-    { title: 'NAV.PAYMENTS',      icon: 'bi-currency-rupee',     route: '/core/finance/payments',          roles: ['ADMIN', 'SUPER_ADMIN', 'CEO']         },
-    { title: 'NAV.COMPLAINTS',    icon: 'bi-chat-square-dots', route: '/core/operations/complaints',    roles: ['ADMIN', 'SUPER_ADMIN', 'CEO', 'STAFF'] },
-    { title: 'NAV.MENU',          icon: 'bi-basket',           route: '/core/menu-list',                roles: ['ADMIN', 'SUPER_ADMIN', 'CEO']         },
-    { title: 'NAV.ANNOUNCEMENTS', icon: 'bi-megaphone',        route: '/core/operations/announcements', roles: ['ADMIN', 'SUPER_ADMIN', 'CEO']         },
+    { title: 'NAV.TENANTS',       icon: 'bi-people',          route: '/core/tenant/management',         module: 'RESIDENTS' },
+    { title: 'NAV.PAYMENTS',      icon: 'bi-currency-rupee',     route: '/core/finance/payments',          module: 'BILLING' },
+    { title: 'NAV.COMPLAINTS',    icon: 'bi-chat-square-dots', route: '/core/operations/complaints',    module: 'COMPLAINTS' },
+    { title: 'NAV.MENU',          icon: 'bi-basket',           route: '/core/menu-list',                module: 'FOOD' },
+    { title: 'NAV.ANNOUNCEMENTS', icon: 'bi-megaphone',        route: '/core/operations/announcements', module: 'ANNOUNCEMENTS' },
     { title: 'NAV.PAY_RENT',      icon: 'bi-wallet2',          route: '/core/tenant/pay-rent',          roles: ['TENANT']                              },
     { title: 'NAV.COMPLAINTS',    icon: 'bi-chat-dots',        route: '/core/tenant/complaints',        roles: ['TENANT']                              },
     { title: 'NAV.MENU',          icon: 'bi-egg-fried',        route: '/core/tenant/menu',              roles: ['TENANT']                              }
@@ -431,7 +369,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private themeService: ThemeService,
     private router: Router,
     private dashboardService: DashboardService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private inventoryService: InventoryManagementService
   ) { }
 
   ngOnInit(): void {
@@ -442,16 +381,45 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (this.isCeoRole) {
       this.loadExecutiveDashboard();
     } else {
-      this.loadSummary(this.selectedPeriod);
-      this.loadRecentPayments();
+      this.loadRoleDashboard();
     }
-    this.loadRevenueTargets();
+    if (this.canViewTargets) this.loadRevenueTargets();
 
     this.intervalId = setInterval(() => {
       this.currentDate = new Date();
       this.initializeUser();
       this.setGreeting();
     }, 60000);
+  }
+
+  private focus: DashboardFocus = 'owner';
+
+  private focusOf(): DashboardFocus {
+    const can = (module: string) => this.loginService.hasPermission(module, 'VIEW');
+    const has = (...roles: string[]) => this.loginService.hasAnyRole(roles);
+    if (has('SUPER_ADMIN', 'ADMIN')) return 'owner';
+    if (has('PROPERTY_MANAGER')) return 'manager';
+    if (has('OPERATIONS_MANAGER')) return 'operations';
+    if (has('FINANCE_MANAGER')) return 'finance';
+    if (has('STAFF')) return 'staff';
+    // Custom roles: decide by what they may see.
+    if (can('INVENTORY') && !can('RESIDENTS') && !can('BILLING')) return 'inventory';
+    if (has('INVENTORY_MANAGER')) return 'inventory';
+    return can('BILLING') ? 'owner' : 'staff';
+  }
+
+  private loadRoleDashboard(): void {
+    this.focus = this.focusOf();
+    this.refreshView();
+    if (this.focus === 'inventory') {
+      this.loadInventory();
+      return;
+    }
+    // Vendors and other roles with none of these have nothing to fetch here.
+    const can = (module: string) => this.loginService.hasPermission(module, 'VIEW');
+    if (!['RESIDENTS', 'BILLING', 'PROPERTY', 'COMPLAINTS'].some(can)) return;
+    this.loadSummary(this.selectedPeriod);
+    if (can('BILLING') && this.focus !== 'operations' && this.focus !== 'staff') this.loadRecentPayments();
   }
 
   // ── Dashboard summary / recent payments ─────────────────────────
@@ -619,14 +587,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private loadSummary(period: DashboardPeriod): void {
     this.isSummaryLoading = true;
-    this.dashboardService.getSummary(period).subscribe({
+    this.dashboardService.getSummary(period).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {
         this.isSummaryLoading = false;
         if (res.success && res.data) {
           this.summary = res.data;
           this.serviceRequests = res.data.serviceRequests || [];
-          this.applyBedOccupancyChart(res.data);
-          this.applyRevenueCharts(res.data);
+          this.refreshView();
           this.buildTargetRows();
         }
         this.cdr.markForCheck();
@@ -639,7 +606,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private loadRecentPayments(): void {
-    this.dashboardService.getRecentPayments(10).subscribe({
+    this.dashboardService.getRecentPayments(10).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.recentTransactions = res.data.map((p: RecentPayment) => ({
@@ -649,7 +616,28 @@ export class DashboardComponent implements OnInit, OnDestroy {
             status: this.titleCaseStatus(p.status),
             amount: this.formatCurrency(p.amount)
           }));
+          this.refreshView();
         }
+        this.cdr.markForCheck();
+      },
+      error: () => this.cdr.markForCheck()
+    });
+  }
+
+  /** Stores roles have no resident or billing data: their cards come from the inventory dashboard. */
+  private loadInventory(): void {
+    this.inventoryService.getDashboardSummary('MONTH').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (res) => {
+        this.inventory = res?.success ? res.responseObject : null;
+        this.refreshView();
+        this.cdr.markForCheck();
+      },
+      error: () => this.cdr.markForCheck()
+    });
+    this.inventoryService.getRecentPurchaseOrdersForDashboard(5).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (res) => {
+        this.inventoryOrders = res?.success && Array.isArray(res.responseObject) ? res.responseObject : [];
+        this.refreshView();
         this.cdr.markForCheck();
       },
       error: () => this.cdr.markForCheck()
@@ -658,35 +646,43 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   // Chart data objects are reassigned (not mutated in place) so BaseChartDirective's
   // ngOnChanges sees a new reference and actually re-renders after the async load.
-  private applyBedOccupancyChart(data: DashboardSummary): void {
-    const o = data.bedOccupancy;
+  private refreshView(): void {
+    const view = buildDashboardView({
+      focus: this.focus, summary: this.summary, inventory: this.inventory, orders: this.inventoryOrders, payments: this.recentTransactions
+    });
+    this.view = view;
+    this.applicationStatus = view.kpis.map(k => ({ ...k, ...this.KPI_TONES[k.tone], isHighlight: k.tone === 'primary' }));
+
     this.overviewChartData = {
-      labels: this.overviewChartData.labels,
-      datasets: [{
-        ...this.overviewChartData.datasets[0],
-        data: [o.occupiedBeds, o.reservedBeds, o.vacantBeds]
-      }]
+      labels: view.donut?.slices.map(x => x.label) || [],
+      datasets: [{ ...this.overviewChartData.datasets[0], data: view.donut?.slices.map(x => x.value) || [] }]
     };
-  }
 
-  private applyRevenueCharts(data: DashboardSummary): void {
-    const chart = data.revenue.chart || [];
+    const accent = this.getCssVar('--oh-accent');
+    const bars = view.bar.series;
     this.projectStatsChartData = {
-      labels: chart.map(c => c.label),
-      datasets: [{
+      labels: view.bar.labels,
+      datasets: bars.map((series, i) => ({
         ...this.projectStatsChartData.datasets[0],
-        data: chart.map(c => c.amount),
-        backgroundColor: this.buildRevenueBarColors(chart.length)
-      }]
+        label: series.label,
+        data: series.data,
+        backgroundColor: i ? accent : this.buildRevenueBarColors(series.data.length)
+      }))
     };
 
-    const monthly = data.monthlyRevenue || [];
+    const base = this.reportsChartData.datasets[0];
     this.reportsChartData = {
-      labels: monthly.map(m => m.label),
-      datasets: [{
-        ...this.reportsChartData.datasets[0],
-        data: monthly.map(m => m.amount)
-      }]
+      labels: view.line.labels,
+      datasets: view.line.series.map((series, i) => ({
+        ...base,
+        label: series.label,
+        data: series.data,
+        ...(i ? { borderColor: accent, pointBackgroundColor: accent, fill: false } : {})
+      }))
+    };
+    this.reportsChartOptions = {
+      ...this.reportsChartOptions,
+      plugins: { legend: { display: view.line.series.length > 1 } }
     };
   }
 
@@ -699,9 +695,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   // ── Revenue targets ─────────────────────────────────────────────
 
-  /** Owner / finance only (BILLING:APPROVE; CEO always passes). */
+  // The backend serves /dashboard/targets/** to platform admins only (CEO always passes).
+  get canViewTargets(): boolean {
+    return this.loginService.hasPermission('PLATFORM_ADMIN', 'VIEW');
+  }
+
   get canSetTarget(): boolean {
-    return this.loginService.hasPermission('BILLING', 'APPROVE');
+    return this.loginService.hasPermission('PLATFORM_ADMIN', 'EDIT');
   }
 
   private monthKey(d: Date): string {
@@ -812,8 +812,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   formatCurrency(amount: number | null | undefined): string {
-    if (amount == null) return '₹0';
-    return '₹' + Math.round(amount).toLocaleString('en-IN');
+    return formatInr(amount);
   }
 
   /** Short Indian-style amount for tiles and axes: ₹950, ₹12.5K, ₹4.2L, ₹1.25Cr. */
@@ -844,7 +843,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   get visibleQuickActions() {
     const roles = this.loginService.getUserRoles().map(r => r.replace('ROLE_', '').toUpperCase());
-    return this.quickActions.filter(a => !a.roles || a.roles.some(r => roles.includes(r)));
+    return this.quickActions.filter(a => a.roles
+      ? a.roles.some(r => roles.includes(r))
+      : !roles.includes('TENANT') && this.loginService.hasPermission(a.module ?? '', 'VIEW'));
   }
 
   navigateTo(route: string): void {
