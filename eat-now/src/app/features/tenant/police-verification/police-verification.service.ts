@@ -20,7 +20,7 @@ export interface PoliceRow {
   referenceNumber: string | null;
   submittedOn: string | null;
   ackPath: string | null;
-  canEdit: boolean;
+  canPrint: boolean;
 }
 
 export interface PoliceList {
@@ -30,9 +30,9 @@ export interface PoliceList {
 }
 
 export interface PoliceUpdate {
-  id: string;
+  ids: string[];
   status: PoliceStatus;
-  referenceNumber: string;
+  referenceNumber?: string;
   submittedOn: string | null;
   ackPath?: string;
 }

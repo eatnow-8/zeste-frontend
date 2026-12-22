@@ -23,36 +23,77 @@
   </mat-card>
 
   <div class="stay-tabs flex-wrap mb-3" role="tablist">
-      <button
-        type="button"
-        role="tab"
-        *ngFor="let tab of tabs"
-        [class.active]="status === tab.status"
-        [attr.aria-selected]="status === tab.status"
-        (click)="setStatus(tab.status)"
-      >
-        {{ tab.label }} ({{ counts[tab.status] ?? 0 }})
-      </button>
+    <button
+      type="button"
+      role="tab"
+      *ngFor="let tab of tabs"
+      [class.active]="status === tab.status"
+      [attr.aria-selected]="status === tab.status"
+      (click)="setStatus(tab.status)"
+    >
+      {{ tab.label }} ({{ counts[tab.status] ?? 0 }})
+    </button>
   </div>
 
   <section class="case-card">
-
     <div class="page-header-actions d-flex align-items-center flex-wrap gap-3 mb-3">
       <div class="search-input-wrapper flex-grow-1">
         <i class="bi bi-search search-icon text-muted" aria-hidden="true"></i>
-        <input type="text" class="custom-search-input f-14-r" placeholder="Search name or phone..." aria-label="Search name or phone"
-          maxlength="60" [(ngModel)]="search" (keyup.enter)="load(1)" />
-        <button type="button" class="clear-btn text-muted" *ngIf="search" (click)="search = ''; load(1)" aria-label="Clear search"><i class="bi bi-x-circle"></i></button>
+        <input
+          type="text"
+          class="custom-search-input f-14-r"
+          placeholder="Search name or phone..."
+          aria-label="Search name or phone"
+          maxlength="60"
+          [(ngModel)]="search"
+          (keyup.enter)="load(1)"
+        />
+        <button
+          type="button"
+          class="clear-btn text-muted"
+          *ngIf="search"
+          (click)="search = ''; load(1)"
+          aria-label="Clear search"
+        >
+          <i class="bi bi-x-circle"></i>
+        </button>
       </div>
       <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" (click)="load(1)">
-        <i class="bi bi-search text-white"></i><span class="f-14-m text-white">Search</span>
+        <i class="bi bi-search text-white"></i>
+        <span class="f-14-m text-white">Search</span>
       </button>
       <mat-checkbox color="primary" [checked]="includePast" (change)="includePast = $event.checked; load(1)">
         Include checked-out tenants
       </mat-checkbox>
     </div>
 
+    <div class="bulk-bar" [class.active]="selected.size" *ngIf="canEditResidents && rows.length">
+      <mat-checkbox
+        color="primary"
+        [checked]="allSelected"
+        [indeterminate]="selected.size > 0 && !allSelected"
+        (change)="toggleAll($event.checked)"
+      >
+        {{ selected.size ? selected.size + ' selected' : 'Select all on this page' }}
+      </mat-checkbox>
+      <div class="bulk-actions" *ngIf="selected.size">
+        <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="status !== 'SUBMITTED'" (click)="updateSelected('SUBMITTED')">
+          <i class="bi bi-send-check"></i> Mark submitted
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" *ngIf="status !== 'VERIFIED'" (click)="updateSelected('VERIFIED')">
+          <i class="bi bi-patch-check"></i> Mark verified
+        </button>
+        <button type="button" class="btn btn-outline-warning btn-sm" *ngIf="status !== 'NEEDS_ACTION'" (click)="updateSelected('NEEDS_ACTION')">
+          <i class="bi bi-exclamation-circle"></i> Needs action
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="selected.clear()">
+          <i class="bi bi-x-lg"></i> Clear
+        </button>
+      </div>
+    </div>
+
     <app-en-common-table
+      [mobileCardTemplate]="mobileCard"
       [columns]="columns"
       [data]="rows"
       [totalItems]="total"
@@ -72,9 +113,42 @@
 </div>
 
 <ng-template #personTpl let-r>
-  {{ r.fullName }}
-  <span class="status-pill status-pending" *ngIf="!r.active">Checked out</span>
-  <div class="f-12-r text-muted">{{ r.phone }}</div>
+  <div class="d-flex align-items-start gap-2">
+    <mat-checkbox
+      color="primary"
+      *ngIf="canEditResidents"
+      [checked]="selected.has(r.id)"
+      (change)="toggle(r.id, $event.checked)"
+      [aria-label]="'Select ' + r.fullName"
+    ></mat-checkbox>
+    <div>
+      {{ r.fullName }}
+      <span class="status-pill status-pending" *ngIf="!r.active">Checked out</span>
+      <div class="f-12-r text-muted">{{ r.phone }}</div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #mobileCard let-r>
+  <div class="border rounded p-3 mb-2">
+    <ng-container *ngTemplateOutlet="personTpl; context: { $implicit: r }"></ng-container>
+    <div class="f-14-r my-2">
+      <div *ngIf="columns[1]?.key === 'branch'">Branch: {{ branchName(r) }}</div>
+      <div>Room: {{ r.roomNumber || '-' }}</div>
+      <div>Checked in: {{ r.checkInDate | date: 'dd MMM yyyy' }}</div>
+      <div>
+        Waiting:
+        <ng-container *ngTemplateOutlet="waitingTpl; context: { $implicit: r }"></ng-container>
+      </div>
+      <div *ngIf="r.submittedOn">Submitted on: {{ r.submittedOn | date: 'dd MMM yyyy' }}</div>
+      <div *ngIf="r.referenceNumber">Acknowledgement no.: {{ r.referenceNumber }}</div>
+      <div>
+        Nationality:
+        <ng-container *ngTemplateOutlet="nationalityTpl; context: { $implicit: r }"></ng-container>
+      </div>
+    </div>
+    <ng-container *ngTemplateOutlet="actionTpl; context: { $implicit: r }"></ng-container>
+  </div>
 </ng-template>
 
 <ng-template #nationalityTpl let-r>
@@ -92,9 +166,25 @@
 </ng-template>
 
 <ng-template #actionTpl let-r>
-  <div class="d-flex align-items-center gap-2" *ngIf="canEdit(r); else readOnly">
-    <button type="button" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-2 text-nowrap" (click)="update(r)"><i class="bi bi-pencil-square"></i> Update</button>
-    <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 text-nowrap" [attr.aria-label]="'Print police form for ' + r.fullName" (click)="print(r)"><i class="bi bi-printer"></i> Print</button>
+  <div class="d-flex align-items-center gap-2" *ngIf="canEditResidents; else readOnly">
+    <button
+      type="button"
+      class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-2 text-nowrap"
+      (click)="update(r)"
+    >
+      <i class="bi bi-pencil-square"></i>
+      Update
+    </button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 text-nowrap"
+      *ngIf="r.canPrint"
+      [attr.aria-label]="'Print police form for ' + r.fullName"
+      (click)="print(r)"
+    >
+      <i class="bi bi-printer"></i>
+      Print
+    </button>
   </div>
   <ng-template #readOnly><span class="f-12-r text-muted">View only</span></ng-template>
 </ng-template>

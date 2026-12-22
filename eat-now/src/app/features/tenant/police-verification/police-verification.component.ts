@@ -24,7 +24,7 @@ import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { TenantService } from '../../../shared/services/tenant.service';
 import { ClientOnboardingService } from '../../../core/outlet-onboarding/services/client-onboarding.service';
 import { policeFormHtml, PoliceFormHostel, printHtml } from '../police-form';
-import { PoliceUpdateDialogComponent } from './police-update-dialog.component';
+import { PoliceDialogData, PoliceUpdateDialogComponent } from './police-update-dialog.component';
 import { PoliceRow, PoliceVerificationService } from './police-verification.service';
 
 /** Days after check-in before an unsubmitted tenant is flagged. Our reminder, not a legal limit. */
@@ -48,7 +48,7 @@ export class PoliceVerificationComponent implements OnInit {
   private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly branches = inject(BranchService);
   private readonly login = inject(LoginService);
-  private readonly canEditResidents = this.login.hasPermission('RESIDENTS', 'EDIT');
+  readonly canEditResidents = this.login.hasPermission('RESIDENTS', 'EDIT');
   /** Branch names by id; only an owner with branches gets the column. */
   private branchNames = new Map<string, string>();
   private mainName = 'Main';
@@ -75,6 +75,8 @@ export class PoliceVerificationComponent implements OnInit {
   loading = false;
   rows: PoliceRow[] = [];
   total = 0;
+  /** Ids ticked on the page being shown. */
+  readonly selected = new Set<string>();
   counts: Partial<Record<PoliceStatus, number>> = {};
   private request?: Subscription;
 
@@ -146,6 +148,7 @@ export class PoliceVerificationComponent implements OnInit {
   load(page = this.page): void {
     this.page = page;
     this.loading = true;
+    this.selected.clear();
     this.cdr.markForCheck();
     this.request?.unsubscribe();
     this.request = this.police
@@ -165,6 +168,12 @@ export class PoliceVerificationComponent implements OnInit {
         this.rows = data?.records ?? [];
         this.total = data?.totalCount ?? 0;
         this.counts = data?.counts ?? {};
+        this.selected.clear();
+        // A bulk change can empty the last page: step back to the one that still exists.
+        if (!this.rows.length && this.total && page > 1) {
+          this.load(Math.ceil(this.total / this.pageSize));
+          return;
+        }
         this.loading = false;
         this.cdr.markForCheck();
       });
@@ -185,13 +194,31 @@ export class PoliceVerificationComponent implements OnInit {
     return !!nationality && !/^(india|indian)$/i.test(nationality);
   }
 
-  canEdit(row: PoliceRow): boolean {
-    return this.canEditResidents && row.canEdit;
+  get allSelected(): boolean {
+    return !!this.rows.length && this.selected.size === this.rows.length;
+  }
+
+  toggle(id: string, on: boolean): void {
+    if (on) this.selected.add(id);
+    else this.selected.delete(id);
+  }
+
+  toggleAll(on: boolean): void {
+    this.rows.forEach(r => this.toggle(r.id, on));
   }
 
   update(row: PoliceRow): void {
+    this.openDialog({ rows: [row], status: row.status });
+  }
+
+  updateSelected(status: PoliceStatus): void {
+    const rows = this.rows.filter(r => this.selected.has(r.id));
+    if (rows.length) this.openDialog({ rows, status });
+  }
+
+  private openDialog(data: PoliceDialogData): void {
     this.dialog
-      .open(PoliceUpdateDialogComponent, { ...SIDE_PANEL_CONFIG, data: row })
+      .open(PoliceUpdateDialogComponent, { ...SIDE_PANEL_CONFIG, data })
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(saved => {

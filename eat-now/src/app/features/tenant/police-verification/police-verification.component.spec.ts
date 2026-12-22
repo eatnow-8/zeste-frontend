@@ -17,4 +17,13 @@ describe('PoliceVerificationComponent rules', () => {
     expect(rules.isForeign(row({ nationality: 'Indian' }))).toBeFalse();
     expect(rules.isForeign(row({ nationality: 'Nepali' }))).toBeTrue();
   });
+
+  it('selects and clears the whole page', () => {
+    const page = Object.create(rules) as PoliceVerificationComponent;
+    Object.assign(page, { rows: [row({ id: 'a' }), row({ id: 'b' })], selected: new Set<string>() });
+    page.toggleAll(true);
+    expect(page.allSelected).toBeTrue();
+    page.toggle('a', false);
+    expect([...page.selected]).toEqual(['b']);
+  });
 });

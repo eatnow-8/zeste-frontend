@@ -38,3 +38,37 @@
 
   &:hover:not(:disabled) { background: var(--slate-50); }
 }
+
+/* Bulk-action bar (police verification) */
+.bulk-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 16px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid #e3e8ee;
+  border-radius: 4px;
+
+  &.active {
+    background: #f0f9f7;
+    border-color: #b7ddd6;
+  }
+
+  .bulk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    border-radius: 4px;
+  }
+}
