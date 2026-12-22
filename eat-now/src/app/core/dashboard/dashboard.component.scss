@@ -134,31 +134,18 @@
 }
 
 .dashboard-middle-grid {
+  // Row 1: Booking status as one full-width strip of tiles. Row 2: list card beside the revenue chart.
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   align-items: stretch;
 
-  @media (max-width: 1600px) {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.8fr) minmax(0, 1.2fr);
-  }
+  .status-section { grid-column: 1 / -1; }
 
-  @media (max-width: 1400px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    .project-stats-card {
-      grid-column: span 2;
-    }
-  }
-
-  // iPad (portrait and landscape): the KPI tiles and hostel table each need the full width
+  // iPad and below: one column
   @media (max-width: 1199.98px) {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-
-    .project-stats-card {
-      grid-column: span 1;
-    }
   }
 
   @media (max-width: 767.98px) {
@@ -632,8 +619,12 @@
 
   .status-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 12px;
+
+    @include mobile {
+      grid-template-columns: 1fr 1fr;
+    }
 
     @include mobile {
       gap: 12px;
@@ -649,11 +640,11 @@
     background-color: var(--card-background) !important;
 
     mat-card-content {
-      padding: 24px 16px !important;
+      padding: 18px 12px !important;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       text-align: center;
       background: transparent !important;
     }
@@ -1120,7 +1111,8 @@
   }
 }
 
-.transactions-card mat-card-header.feed-head {
+.transactions-card mat-card-header.feed-head,
+.products-card mat-card-header.feed-head {
   display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px;
   h3 { margin: 0 !important; flex: 1 1 auto; text-align: left !important; }
   .feed-view-all { flex-shrink: 0; white-space: nowrap; height: 36px !important; min-height: 36px !important; }

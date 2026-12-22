@@ -73,10 +73,14 @@
 
 <ng-template #personTpl let-r>
   {{ r.fullName }}
-  <span class="status-pill status-pending" *ngIf="isForeign(r)">Foreign: Form C</span>
-  <span class="status-pill status-pending" *ngIf="!r.nationality">Nationality not set</span>
   <span class="status-pill status-pending" *ngIf="!r.active">Checked out</span>
   <div class="f-12-r text-muted">{{ r.phone }}</div>
+</ng-template>
+
+<ng-template #nationalityTpl let-r>
+  <span *ngIf="r.nationality; else notSet">{{ r.nationality }}</span>
+  <ng-template #notSet><span class="status-pill status-pending">Not set</span></ng-template>
+  <div *ngIf="isForeign(r)"><span class="status-pill status-pending">Foreign: Form C</span></div>
 </ng-template>
 
 <ng-template #waitingTpl let-r>
@@ -88,16 +92,9 @@
 </ng-template>
 
 <ng-template #actionTpl let-r>
-  <div class="d-flex gap-2" *ngIf="canEdit(r); else readOnly">
-    <button type="button" class="btn btn-primary btn-sm" (click)="update(r)">Update</button>
-    <button
-      type="button"
-      class="btn btn-outline-secondary btn-sm"
-      (click)="print(r)"
-      [attr.aria-label]="'Print police form for ' + r.fullName"
-    >
-      <i class="bi bi-printer"></i>
-    </button>
+  <div class="d-flex align-items-center gap-2" *ngIf="canEdit(r); else readOnly">
+    <button type="button" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-2 text-nowrap" (click)="update(r)"><i class="bi bi-pencil-square"></i> Update</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 text-nowrap" [attr.aria-label]="'Print police form for ' + r.fullName" (click)="print(r)"><i class="bi bi-printer"></i> Print</button>
   </div>
   <ng-template #readOnly><span class="f-12-r text-muted">View only</span></ng-template>
 </ng-template>

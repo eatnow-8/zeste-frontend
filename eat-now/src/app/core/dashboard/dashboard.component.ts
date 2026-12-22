@@ -276,6 +276,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // ── CEO Charts (colours resolved from theme tokens when data is applied) ─
 
   ceoRevenueSparklineData: ChartData<'line'> = { labels: [], datasets: [] };
+  residentSparklineData: ChartData<'line'> = { labels: [], datasets: [] };
+  hasResidentTrend = false;
   ceoOverviewChartData: ChartData<'doughnut'> = { labels: [], datasets: [] };
   ceoBarChartData: ChartData<'bar'> = { labels: [], datasets: [] };
 
@@ -585,6 +587,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
     };
   }
 
+  /** Tenant Population card (admin): headcount at each month end, same sparkline look as the CEO revenue card. */
+  private buildResidentSparkline(): void {
+    const trend = this.summary?.residentPopulation?.monthlyTrend || [];
+    this.hasResidentTrend = trend.length > 1;
+    const brand = this.getCssVar('--brand-primary') || this.themeService.getState().color;
+    this.residentSparklineData = {
+      labels: trend.map(p => p.label),
+      datasets: [{
+        data: trend.map(p => p.amount),
+        borderColor: brand,
+        backgroundColor: this.hexToRgba(brand, 0.1),
+        fill: true,
+        tension: 0.4,
+        pointRadius: 0,
+        borderWidth: 2
+      }]
+    };
+  }
+
   private loadSummary(period: DashboardPeriod): void {
     this.isSummaryLoading = true;
     this.dashboardService.getSummary(period).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -593,6 +614,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         if (res.success && res.data) {
           this.summary = res.data;
           this.serviceRequests = res.data.serviceRequests || [];
+          this.buildResidentSparkline();
           this.refreshView();
           this.buildTargetRows();
         }

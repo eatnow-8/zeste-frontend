@@ -1,3 +1,4 @@
+import { SIDE_PANEL_CONFIG } from '../../../shared/utils/form-panel';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -50,9 +51,11 @@ export class PoliceVerificationComponent implements OnInit {
   private readonly canEditResidents = this.login.hasPermission('RESIDENTS', 'EDIT');
   /** Branch names by id; only an owner with branches gets the column. */
   private branchNames = new Map<string, string>();
+  private mainName = 'Main';
 
   @ViewChild('personTpl', { static: true }) personTpl!: TemplateRef<unknown>;
   @ViewChild('waitingTpl', { static: true }) waitingTpl!: TemplateRef<unknown>;
+  @ViewChild('nationalityTpl', { static: true }) nationalityTpl!: TemplateRef<unknown>;
   @ViewChild('actionTpl', { static: true }) actionTpl!: TemplateRef<unknown>;
 
   readonly tabs: { status: PoliceStatus; label: string }[] = [
@@ -78,12 +81,13 @@ export class PoliceVerificationComponent implements OnInit {
   ngOnInit(): void {
     this.columns = [
       { key: 'fullName', header: 'Tenant', type: 'template', cellTemplate: this.personTpl },
+      { key: 'nationality', header: 'Nationality', type: 'template', cellTemplate: this.nationalityTpl },
       { key: 'roomNumber', header: 'Room', type: 'text', valueGetter: (r: PoliceRow) => r.roomNumber || '-' },
       { key: 'checkInDate', header: 'Checked in', type: 'date', dateFormat: 'dd MMM yyyy' },
       { key: 'waiting', header: 'Waiting', type: 'template', cellTemplate: this.waitingTpl },
       {
         key: 'referenceNumber',
-        header: 'Reference',
+        header: 'Acknowledgement no.',
         type: 'text',
         valueGetter: (r: PoliceRow) => r.referenceNumber || '-'
       },
@@ -101,6 +105,16 @@ export class PoliceVerificationComponent implements OnInit {
   private loadBranches(): void {
     const session = this.login.getUserSession();
     if (!session?.clientId || session.childId) return;
+    this.onboarding
+      .getMyOnboarding()
+      .pipe(
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(res => {
+        this.mainName = res?.data?.records?.[0]?.hostelName || this.mainName;
+        this.cdr.markForCheck();
+      });
     this.branches
       .getAllBranches(session.clientId, 0, 100)
       .pipe(
@@ -121,7 +135,7 @@ export class PoliceVerificationComponent implements OnInit {
   }
 
   branchName(row: PoliceRow): string {
-    return row.childClientId ? this.branchNames.get(row.childClientId) || 'Branch' : 'Main';
+    return row.childClientId ? this.branchNames.get(row.childClientId) || 'Branch' : this.mainName;
   }
 
   setStatus(status: PoliceStatus): void {
@@ -177,7 +191,7 @@ export class PoliceVerificationComponent implements OnInit {
 
   update(row: PoliceRow): void {
     this.dialog
-      .open(PoliceUpdateDialogComponent, { width: '440px', maxWidth: '95vw', data: row })
+      .open(PoliceUpdateDialogComponent, { ...SIDE_PANEL_CONFIG, data: row })
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(saved => {

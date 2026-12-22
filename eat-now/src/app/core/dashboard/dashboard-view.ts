@@ -165,11 +165,12 @@ function table(data: DashboardViewData): ViewTable {
   return {
     title: 'DASHBOARD.SERVICE_REQUESTS',
     headers: ['DASHBOARD.TASK_NAME', 'DASHBOARD.PRIORITY', 'DASHBOARD.ROOM', 'DASHBOARD.STATUS'],
-    rows: (s?.serviceRequests || []).map(r => [
+    rows: (s?.serviceRequests || []).slice(0, 4).map(r => [
       { text: r.taskName }, { text: r.category ? titleCase(r.category) : '-' }, { text: r.frequency || '-' },
       { text: titleCase(r.status), badge: r.status === 'IN_PROGRESS' ? 'badge-good' : 'pending' }
     ]),
-    empty: 'No open service requests right now.'
+    empty: 'No open service requests right now.',
+    viewAll: '/core/operations/complaints'
   };
 }
 

@@ -8,6 +8,8 @@ export interface DashboardChartPoint {
 export interface DashboardSummary {
   residentPopulation?: {
     total: number;
+    /** Residents at the end of each of the last months, oldest first (amount = headcount). */
+    monthlyTrend?: { label: string; amount: number }[];
   };
   bedOccupancy?: {
     totalBeds: number;

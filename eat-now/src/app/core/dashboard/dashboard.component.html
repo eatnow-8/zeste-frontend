@@ -52,6 +52,14 @@
             [options]="issuedCardsChartOptions"></canvas>
         </div>
       </mat-card-content>
+      <mat-card-content *ngIf="!isCeoRole && hasResidentTrend">
+        <div class="sparkline-container">
+          <canvas baseChart
+            [type]="issuedCardsChartType"
+            [data]="residentSparklineData"
+            [options]="issuedCardsChartOptions"></canvas>
+        </div>
+      </mat-card-content>
     </mat-card>
 
     <!-- Doughnut: Bed Occupancy (Admin) | Revenue by Hostel (CEO) -->
@@ -128,8 +136,10 @@
 
     <!-- Service Requests (Admin) | Top Performing Hostels (CEO) -->
     <mat-card class="products-card">
-      <mat-card-header>
+      <mat-card-header [class.feed-head]="!isCeoRole && view.table.viewAll">
         <h3>{{ isCeoRole ? 'Top Performing Hostels' : (view.table.title | translate) }}</h3>
+        <button type="button" class="btn btn-outline-primary btn-sm feed-view-all" *ngIf="!isCeoRole && view.table.viewAll && view.table.rows.length"
+          (click)="navigateTo(view.table.viewAll)">View all</button>
       </mat-card-header>
       <mat-card-content>
 
