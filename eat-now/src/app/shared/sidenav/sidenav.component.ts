@@ -291,6 +291,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
 
   private fetchBranchPermissionAndCalculateMenu(): void {
     this.calculateVisibleMenu();
+    if (!this.loginService.hasPermission('BRANCHES', 'VIEW')) return;
 
     this.onboardingService.getMyOnboarding()
       .pipe(takeUntil(this.destroy$))

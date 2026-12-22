@@ -1,3 +1,5 @@
+import { ClientOnboardingService } from '../../core/outlet-onboarding/services/client-onboarding.service';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HeaderComponent } from './header.component';
 import { NavigationEnd, Router, Event as RouterEvent } from '@angular/router';
@@ -100,6 +102,7 @@ describe('HeaderComponent', () => {
 
     loginServiceSpy = jasmine.createSpyObj('LoginService', [
       'getUserSession',
+      'hasPermission',
       'getUserRoles',
       'logout',
       'getUsername',
@@ -149,7 +152,7 @@ describe('HeaderComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [HeaderComponent],
-      imports: [MaskPipe, MatMenuModule, NoopAnimationsModule],
+      imports: [HttpClientTestingModule, MaskPipe, MatMenuModule, NoopAnimationsModule],
       providers: [
         { provide: Router, useValue: routerSpy },
         { provide: ThemeService, useValue: themeServiceSpy },
@@ -598,4 +601,17 @@ describe('HeaderComponent', () => {
       expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/finance/subscription-upgrade']);
     });
   });
+
+  it('asks for hostel records only with BRANCHES:VIEW', () => {
+    const onboarding = TestBed.inject(ClientOnboardingService);
+    const get = spyOn(onboarding, 'getMyOnboarding').and.returnValue(of({ data: { records: [] } } as any));
+    loginServiceSpy.hasPermission.and.returnValue(false);
+    (component as any).loadBranchDetails();
+    expect(get).not.toHaveBeenCalled();
+    loginServiceSpy.hasPermission.and.returnValue(true);
+    loginServiceSpy.getUserSession.and.returnValue(null as any);
+    (component as any).loadBranchDetails();
+    expect(get).toHaveBeenCalledTimes(1);
+  });
 });
+

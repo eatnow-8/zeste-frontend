@@ -86,11 +86,14 @@
     </div>
     <div class="form-box">
 
-      <div *ngIf="successMessage" class="auth-alert success-alert" role="status">
-        <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
-      </div>
-      <div *ngIf="errorMessage" class="auth-alert error-alert" role="alert">
-        <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+      <!-- Zero-height slot: a message appears above the form without moving it. -->
+      <div class="alert-slot">
+        <div *ngIf="successMessage" class="auth-alert success-alert" role="status">
+          <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+        </div>
+        <div *ngIf="errorMessage" class="auth-alert error-alert" role="alert">
+          <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+        </div>
       </div>
 
       <!-- ── LOGIN MODE ── -->

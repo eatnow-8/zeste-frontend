@@ -450,16 +450,27 @@
 
 /* ─── Alert messages ─── */
 
+// Sticky so a message stays in view when a phone user has scrolled down.
+.alert-slot {
+  position: sticky;
+  top: 76px;
+  height: 0;
+  z-index: 5;
+
+  .auth-alert {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+  }
+}
+
 .auth-alert {
   padding: 11px 14px;
   border-radius: 4px;
   font-size: 13px;
-  margin-bottom: 20px;
   display: flex;
   align-items: center;
-  position: sticky;
-  top: 8px;
-  z-index: 5;
   box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
 
   &.success-alert {

@@ -1,3 +1,4 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ClientOnboardingService } from '../../core/outlet-onboarding/services/client-onboarding.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SidenavComponent } from './sidenav.component';
@@ -25,7 +26,7 @@ describe('SidenavComponent', () => {
     (routerSpy as any).url = '/core/dashboard';
     routerSpy.isActive.and.returnValue(false);
 
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getUserRoles', 'logout', 'hasPermission']);
+    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getUserRoles', 'logout', 'hasPermission', 'hasAnyRole', 'getUserSession', 'isUserLoggedIn']);
     loginServiceSpy.hasPermission.and.returnValue(false);
     loginServiceSpy.getUserRoles.and.returnValue(['ROLE_ADMIN']);
     authStateSubject = new BehaviorSubject<boolean>(true);
@@ -33,13 +34,14 @@ describe('SidenavComponent', () => {
 
     prefServiceSpy = jasmine.createSpyObj('PreferenceService', ['isParentAccount', 'getPreferenceConfig']);
     prefServiceSpy.isParentAccount.and.returnValue(false);
+    prefServiceSpy.getPreferenceConfig.and.returnValue({ preferenceValue: 'YOURS' } as any);
 
     const onboardingServiceSpy = jasmine.createSpyObj('ClientOnboardingService', ['getMyOnboarding']);
     onboardingServiceSpy.getMyOnboarding.and.returnValue(of({ success: true, message: '', status: 200, data: { records: [], totalCount: 0, page: 0, size: 1 } }));
 
     await TestBed.configureTestingModule({
       declarations: [SidenavComponent],
-      imports: [TranslateModule.forRoot()],
+      imports: [HttpClientTestingModule, TranslateModule.forRoot()],
       providers: [
         { provide: Router, useValue: routerSpy },
         { provide: LoginService, useValue: loginServiceSpy },
@@ -320,5 +322,15 @@ describe('SidenavComponent', () => {
       expect(routes).toContain('/core/tenant/management');
       expect(component.homeRoute).toBe('/core/dashboard');
     });
+  });
+
+  it('asks for the hostel record only with BRANCHES:VIEW', () => {
+    const onboarding = TestBed.inject(ClientOnboardingService) as jasmine.SpyObj<ClientOnboardingService>;
+    onboarding.getMyOnboarding.calls.reset();
+    component.onBranchConfigChanged();
+    expect(onboarding.getMyOnboarding).not.toHaveBeenCalled();
+    loginServiceSpy.hasPermission.and.returnValue(true);
+    component.onBranchConfigChanged();
+    expect(onboarding.getMyOnboarding).toHaveBeenCalledTimes(1);
   });
 });

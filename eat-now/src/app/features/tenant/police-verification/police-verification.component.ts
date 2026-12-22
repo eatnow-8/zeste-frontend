@@ -106,7 +106,7 @@ export class PoliceVerificationComponent implements OnInit {
 
   private loadBranches(): void {
     const session = this.login.getUserSession();
-    if (!session?.clientId || session.childId) return;
+    if (!session?.clientId || session.childId || !this.login.hasPermission('BRANCHES', 'VIEW')) return;
     this.onboarding
       .getMyOnboarding()
       .pipe(

@@ -276,6 +276,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private loadBranchDetails(): void {
+    // Hostel records are BRANCHES:VIEW; residents and most staff would only get a 403.
+    if (!this.loginService.hasPermission('BRANCHES', 'VIEW')) return;
     this.onboardingService.getMyOnboarding().pipe(takeUntil(this.destroy$)).subscribe({
       next: res => {
         this.mainHostelName = res?.data?.records?.[0]?.hostelName || '';

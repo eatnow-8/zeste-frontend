@@ -69,7 +69,7 @@
                         </div>
                         <div class="img-wrapper">
                             <img *ngIf="item.imageUrl; else noImg" [src]="item.imageUrl" [alt]="item.itemName">
-                            <ng-template #noImg><i class="bi bi-egg-fried"></i></ng-template>
+                            <ng-template #noImg><i class="bi bi-image" aria-hidden="true"></i></ng-template>
                         </div>
                     </div>
                 </div>
