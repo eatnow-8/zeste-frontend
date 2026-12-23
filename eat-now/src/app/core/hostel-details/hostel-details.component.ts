@@ -16,6 +16,7 @@ import { ClientOnboardingService } from '../outlet-onboarding/services/client-on
 import { ClientOnboardingResponseData } from '../outlet-onboarding/models/onboarding.models';
 import { PreferenceService } from '../../common-library/services/preference.service';
 import { LoginService } from '../../auth/login.service';
+import { FileService } from '../../shared/services/file.service';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 
 @Component({
@@ -34,6 +35,8 @@ export class HostelDetailsComponent implements OnInit, OnDestroy {
   hostel: ClientOnboardingResponseData | null = null;
   loading = false;
   error = '';
+  /** Data URLs of the saved hostel photos; '' while one is loading or unreadable. */
+  photos: string[] = [];
 
   private clientId: string | null = null;
   private destroy$ = new Subject<void>();
@@ -44,7 +47,8 @@ export class HostelDetailsComponent implements OnInit, OnDestroy {
     private loginService: LoginService,
     private breadcrumbService: BreadcrumbService,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private files: FileService
   ) {}
 
   ngOnInit(): void {
@@ -82,6 +86,7 @@ export class HostelDetailsComponent implements OnInit, OnDestroy {
           if (res.success && res.data?.records?.length) {
             this.hostel = res.data.records[0];
             this.clientId = this.hostel.clientId || this.clientId;
+            this.loadPhotos();
           } else {
             this.error = res.message || 'No hostel found for this account.';
           }
@@ -107,6 +112,7 @@ export class HostelDetailsComponent implements OnInit, OnDestroy {
         next: (res) => {
           if (res.success && res.data) {
             this.hostel = res.data;
+            this.loadPhotos();
           } else {
             this.error = res.message || 'Failed to load hostel details.';
           }
@@ -119,6 +125,15 @@ export class HostelDetailsComponent implements OnInit, OnDestroy {
           this.cdr.markForCheck();
         }
       });
+  }
+
+  private loadPhotos(): void {
+    const keys = this.hostel?.hostelPhotos || [];
+    this.photos = keys.map(() => '');
+    keys.forEach((key, i) => this.files.imageSrc(key).pipe(takeUntil(this.destroy$)).subscribe({
+      next: src => { this.photos = this.photos.map((p, j) => j === i ? src : p); this.cdr.markForCheck(); },
+      error: () => { /* tile stays empty */ }
+    }));
   }
 
   get isSuperAdmin(): boolean {

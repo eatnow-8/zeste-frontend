@@ -71,6 +71,22 @@
       </div>
     </div>
 
+    <!-- Card: Photos -->
+    <div class="hd-card" *ngIf="photos.length">
+      <div class="hd-card-title">
+        <i class="bi bi-images"></i> Hostel Photos
+      </div>
+      <div class="hd-card-body">
+        <div class="hd-photos">
+          <ng-container *ngFor="let p of photos; let i = index">
+            <a *ngIf="p" [href]="p" [download]="'hostel-photo-' + (i + 1)" [attr.aria-label]="'Download hostel photo ' + (i + 1)">
+              <img [src]="p" [alt]="'Hostel photo ' + (i + 1)">
+            </a>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
     <!-- Card: Owner Details -->
     <div class="hd-card">
       <div class="hd-card-title">
