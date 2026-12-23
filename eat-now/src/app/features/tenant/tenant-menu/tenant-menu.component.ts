@@ -209,6 +209,7 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
           } catch (e) {
             console.warn('Failed to download image', e);
           }
+          if (imageUrl === i.imageUrl) imageUrl = ''; // a storage key would show as a broken image
         }
 
         return {
