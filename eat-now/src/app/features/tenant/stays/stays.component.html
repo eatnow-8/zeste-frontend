@@ -24,7 +24,7 @@
 
   <!-- Check-outs -->
   <app-en-common-table *ngIf="tab === 'CHECKOUTS'"
-    [columns]="checkoutColumns" [data]="pagedCheckouts" [totalItems]="checkouts.length"
+    [columns]="checkoutColumns" [data]="pagedCheckouts" [searchable]="true" [searchText]="search" (searchChanged)="search = $event; page = 1" [totalItems]="filteredCheckouts.length"
     [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="page" [loading]="loading"
     [showDeleteAction]="false" ariaLabel="Planned check-outs" mobileTitleKey="fullName"
     noDataTitle="No planned check-outs" noDataSubtitle="Tenants can set a check-out date from their profile, or you can use Move out on the Tenants screen."
@@ -37,7 +37,7 @@
       Only beds that are free or checking out
     </mat-checkbox>
     <app-en-common-table
-      [columns]="bedColumns" [data]="pagedBeds" [totalItems]="shownBeds.length"
+      [columns]="bedColumns" [data]="pagedBeds" [searchable]="true" [searchText]="search" (searchChanged)="search = $event; page = 1" [totalItems]="filteredBeds.length"
       [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="page" [loading]="loading"
       [showDeleteAction]="false" ariaLabel="Bed availability" mobileTitleKey="room"
       noDataTitle="No beds to show" noDataSubtitle="Try turning off the filter above."
@@ -47,7 +47,7 @@
 
   <!-- Reservations -->
   <app-en-common-table *ngIf="tab === 'RESERVATIONS'"
-    [columns]="reservationColumns" [data]="pagedReservations" [totalItems]="reservations.length"
+    [columns]="reservationColumns" [data]="pagedReservations" [searchable]="true" [searchText]="search" (searchChanged)="search = $event; page = 1" [totalItems]="filteredReservations.length"
     [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="page" [loading]="loading"
     [showDeleteAction]="false" ariaLabel="Bed reservations" mobileTitleKey="fullName"
     noDataTitle="No reservations yet" noDataSubtitle="Reserve a bed from the Bed availability tab."

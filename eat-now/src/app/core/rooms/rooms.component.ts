@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  OnDestroy,
-  OnInit
-} from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
@@ -27,6 +21,8 @@ import { TenantService } from '../../shared/services/tenant.service';
 import { LoginService } from '../../auth/login.service';
 import { TenantManagementModalComponent } from '../../features/tenant/tenant-management-modal/tenant-management-modal.component';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
+import { onSearchParam } from '../../common-library/utils/search-param';
+import { ActivatedRoute } from '@angular/router';
 
 /** Bed availability, normalised from the backend status. */
 export type BedState = 'available' | 'occupied' | 'reserved' | 'maintenance';
@@ -177,7 +173,11 @@ export class RoomsComponent implements OnInit, OnDestroy {
     });
   }
 
+  private readonly searchRoute = inject(ActivatedRoute);
+  private readonly searchDestroy = inject(DestroyRef);
+
   ngOnInit(): void {
+    onSearchParam(this.searchRoute, this.searchDestroy, q => { this.searchText = q; }, () => this.applyFilters());
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Rooms', url: '/core/rooms' }

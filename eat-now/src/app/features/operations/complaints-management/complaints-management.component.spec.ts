@@ -7,7 +7,8 @@ import { ApiService } from '../../../common-library/services/api.service';
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { MatDialog } from '@angular/material/dialog';
 import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
-import { of } from 'rxjs';
+import { of } from 'rxjs';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 
 describe('ComplaintsManagementComponent', () => {
   let component: ComplaintsManagementComponent;
@@ -29,6 +30,7 @@ describe('ComplaintsManagementComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ComplaintsManagementComponent],
       providers: [
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
         { provide: BreadcrumbService, useValue: jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']) },
         { provide: NotificationService, useValue: jasmine.createSpyObj('NotificationService', { sendManualNotification: of({}) }) },
         { provide: ComplaintService, useValue: complaintServiceSpy },

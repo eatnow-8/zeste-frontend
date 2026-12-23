@@ -236,7 +236,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     } else {
       this.loadRoleDashboard();
     }
-    if (this.canViewTargets) this.loadRevenueTargets();
 
     this.intervalId = setInterval(() => {
       this.currentDate = new Date();

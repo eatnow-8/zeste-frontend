@@ -1,3 +1,10 @@
+<div class="search-input-wrapper mx-3 my-2" *ngIf="searchable">
+  <i class="bi bi-search search-icon text-muted" aria-hidden="true"></i>
+  <input type="search" class="custom-search-input f-14-r" maxlength="100" [value]="searchText"
+    (input)="searchText = $any($event.target).value; searchChanged.emit(searchText)"
+    placeholder="Search by any detail" [attr.aria-label]="'Search ' + ariaLabel">
+</div>
+
 <!-- Toolbar Divider -->
 <div class="toolbar-divider d-none d-md-block"></div>
 

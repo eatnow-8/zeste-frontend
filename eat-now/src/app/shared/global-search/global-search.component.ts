@@ -34,21 +34,27 @@ interface TypeMeta {
   label: string;
   icon: string;
   route: string;
+  /** The text that makes the opened screen show this record. */
+  query: (item: GlobalSearchItem) => string | null;
+  /** Permission a signed-in user needs for the screen. */
+  module: string;
 }
 
 const TYPE_META: Record<SearchEntityType, TypeMeta> = {
-  resident: { label: 'Residents', icon: 'bi-person', route: '/core/tenant/management' },
-  room: { label: 'Rooms', icon: 'bi-door-open', route: '/core/hostel-details' },
-  complaint: { label: 'Complaints', icon: 'bi-exclamation-circle', route: '/core/operations/complaints' },
-  payment: { label: 'Payments', icon: 'bi-currency-rupee', route: '/core/finance/payments' },
+  resident: { label: 'Residents', icon: 'bi-person', route: '/core/tenant/management', query: i => i.title, module: 'RESIDENTS' },
+  room: { label: 'Rooms', icon: 'bi-door-open', route: '/core/rooms', query: i => i.ref, module: 'PROPERTY' },
+  complaint: { label: 'Complaints', icon: 'bi-exclamation-circle', route: '/core/operations/complaints', query: i => i.ref, module: 'COMPLAINTS' },
+  payment: { label: 'Payments', icon: 'bi-currency-rupee', route: '/core/finance/payments', query: i => i.title, module: 'BILLING' },
+  staff: { label: 'Staff', icon: 'bi-people', route: '/core/staff-onboarding-getAll', query: i => i.ref, module: 'STAFF' },
+  hostel: { label: 'Hostels', icon: 'bi-buildings', route: '/core/outlet-getAll', query: i => i.title, module: 'BRANCHES' },
 };
 
-const GROUP_ORDER: SearchEntityType[] = ['resident', 'room', 'complaint', 'payment'];
+const GROUP_ORDER: SearchEntityType[] = ['resident', 'room', 'complaint', 'payment', 'staff', 'hostel'];
 const MIN_CHARS = 2;
 const RESULT_SIZE = 20;
 
 /**
- * Header search box (residents, rooms, complaints, payments).
+ * Header search box (residents, rooms, complaints, payments, staff; hostels for the platform).
  * Renders nothing until search is known to be enabled on the server.
  * Shortcuts: Ctrl/Cmd+K or "/" focuses the box; arrows move, Enter opens, Esc closes.
  */
@@ -175,7 +181,7 @@ export class GlobalSearchComponent implements OnInit {
     if (!meta) return;
     this.open = false;
     this.activeIndex = -1;
-    this.router.navigate([meta.route], { queryParams: { focus: item.entityId } });
+    this.router.navigate([meta.route], { queryParams: { q: meta.query(item), at: Date.now() } });
     this.cdr.markForCheck();
   }
 
@@ -208,9 +214,12 @@ export class GlobalSearchComponent implements OnInit {
   trackByGroup = (_: number, g: ResultGroup) => g.type;
   trackByItem = (_: number, i: GlobalSearchItem) => `${i.type}:${i.entityId}`;
 
-  /** Payments are only searched for users who can see billing. */
+  /** The CEO searches hostels; everyone else searches what their screens show. */
   private allowedTypes(): SearchEntityType[] {
-    return GROUP_ORDER.filter(t => t !== 'payment' || this.loginService.hasPermission('BILLING'));
+    if (this.loginService.hasAnyRole(['CEO'])) return ['hostel'];
+    const platform = this.loginService.hasAnyRole(['ADMIN']);
+    return GROUP_ORDER.filter(t =>
+      (t !== 'hostel' || platform) && this.loginService.hasPermission(TYPE_META[t].module));
   }
 
   private setResults(result: GlobalSearchResult | null): void {

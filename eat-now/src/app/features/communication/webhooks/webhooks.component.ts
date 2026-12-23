@@ -20,6 +20,7 @@ import { CommPage, WEBHOOK_DONE_STATUSES, WEBHOOK_FAILED_STATUSES, WebhookEndpoi
 import { WebhookFormSheetComponent, WebhookFormSheetData, WebhookFormSheetResult } from './webhook-form-sheet.component';
 import { WebhookDeliveriesSheetComponent, WebhookDeliveriesSheetData } from './webhook-deliveries-sheet.component';
 import { WebhookSecretDialogComponent, WebhookSecretDialogData } from './webhook-secret-dialog.component';
+import { filterRows } from '../../../common-library/utils/search';
 
 /** Settings > Webhooks: outbound webhook endpoints (paid module WEBHOOKS). */
 @Component({
@@ -88,6 +89,10 @@ export class WebhooksComponent implements OnInit {
         });
         this.load();
     }
+
+    search = '';
+    // The server sends every endpoint in one list, so searching here covers all of them.
+    get shownWebhooks(): WebhookEndpoint[] { return filterRows(this.webhooks, this.search); }
 
     load(): void {
         this.reload$.next();

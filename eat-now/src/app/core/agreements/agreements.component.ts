@@ -18,7 +18,8 @@ import { SIDE_PANEL_CONFIG } from '../../shared/utils/form-panel';
 import { AgreementDialogComponent, AgreementTenant } from './agreement-dialog.component';
 import { BulkAgreementsDialogComponent } from './bulk-agreements-dialog.component';
 import { SendAgreementsDialogComponent } from './send-agreements-dialog.component';
-import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
+import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
+import { filterRows } from '../../common-library/utils/search';
 
 /** Rent agreements per tenant. Signing is recorded by the owner (no e-sign); the preview can be printed. */
 @Component({
@@ -46,8 +47,10 @@ export class AgreementsComponent implements OnInit {
   readonly pageSizeOptions = [5, 10, 25];
   pageSize = 10;
   currentPage = 1;
-  get pagedRows(): Agreement[] { return this.rows.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize); }
-  get totalItems(): number { return this.rows.length; }
+  search = '';
+  get filtered() { return filterRows(this.rows, this.search); }
+  get pagedRows(): Agreement[] { return this.filtered.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize); }
+  get totalItems(): number { return this.filtered.length; }
   goToPage(n: number): void { this.currentPage = n; this.cdr.markForCheck(); }
   onPageSizeChange(n: number): void { this.pageSize = n; this.currentPage = 1; this.cdr.markForCheck(); }
   readonly statuses: AgreementStatus[] = ['DRAFT', 'SENT', 'SIGNED', 'EXPIRED'];

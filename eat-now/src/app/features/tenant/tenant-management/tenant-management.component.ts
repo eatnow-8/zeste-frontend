@@ -1,5 +1,5 @@
 import { PlanLimitService } from '../../../shared/services/plan-limit.service';
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef, inject, DestroyRef } from '@angular/core';
 import { Subject } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -38,6 +38,8 @@ import { MoveOutDialogComponent, MoveOutDialogData } from '../move-out-dialog/mo
 import { TransferDialogComponent, TransferDialogData } from '../transfer-dialog/transfer-dialog.component';
 import { StayDateDialogComponent, StayDateDialogData } from '../stay-date-dialog/stay-date-dialog.component';
 import { RentRevisionDialogComponent, RentRevisionDialogData } from '../rent-revision-dialog/rent-revision-dialog.component';
+import { onSearchParam } from '../../../common-library/utils/search-param';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-tenant-management',
@@ -142,7 +144,11 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
   }
 
 
+  private readonly searchRoute = inject(ActivatedRoute);
+  private readonly searchDestroy = inject(DestroyRef);
+
   ngOnInit(): void {
+    onSearchParam(this.searchRoute, this.searchDestroy, q => { this.searchText = q; this.currentPage = 1; this.activeFilters = {}; this.selectedCaseFilter = 'All'; }, () => this.loadTenants());
     this.planLimit.refresh();
     // Static template query: available here, so the column is complete before the first render.
     this.tableColumns = this.tableColumns.map(col =>
@@ -178,7 +184,7 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
     // /tenants/search filters are literal matches on Tenant fields (zestecore SafeSearch):
     // free text goes to fullName, and the UI "status" maps to the boolean "active" field.
     const filters: Record<string, any> = {
-      ...(hasSearch ? { fullName: this.searchText.trim() } : {}),
+      ...(hasSearch ? { q: this.searchText.trim() } : {}),
       ...(hasStatusFilter ? { status: this.selectedCaseFilter.toUpperCase() } : {}),
       ...this.activeFilters
     };
@@ -280,15 +286,6 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
   // Filter & Pagination Logic
   private applyAllFilters(): void {
     let list = this.applyStatusFilter(this.allTenants, this.selectedCaseFilter);
-    if (this.searchText.trim()) {
-      const q = this.searchText.trim().toLowerCase();
-      list = list.filter(t =>
-        (t.fullName || '').toLowerCase().includes(q) ||
-        (t.email || '').toLowerCase().includes(q) ||
-        (t.phone || '').toLowerCase().includes(q) ||
-        (t.roomNumber || '').toString().toLowerCase().includes(q)
-      );
-    }
     this.filteredTenants = list;
     this.pagedTenants = this.filteredTenants;
   }

@@ -17,7 +17,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { Enquiry, EnquiryService, EnquiryStatus } from '../../shared/services/enquiry.service';
-import { trackRow } from '../../common-library/utils/track-by';
+import { trackRow } from '../../common-library/utils/track-by';
+import { filterRows } from '../../common-library/utils/search';
 
 /** Leads and the waitlist: a filtered list with an inline add/edit form. */
 @Component({
@@ -59,7 +60,9 @@ export class EnquiriesComponent implements OnInit {
     { key: 'actions', header: 'Actions', type: 'actions' }
   ];
 
-  get pagedRows(): Enquiry[] { return this.rows.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize); }
+  search = '';
+  get filtered() { return filterRows(this.rows, this.search); }
+  get pagedRows(): Enquiry[] { return this.filtered.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize); }
   goToPage(page: number): void { this.currentPage = page; this.cdr.markForCheck(); }
   onPageSizeChange(size: number): void { this.pageSize = size; this.currentPage = 1; this.cdr.markForCheck(); }
   readonly statuses: EnquiryStatus[] = ['NEW', 'SITE_VISIT', 'WAITLIST', 'CONVERTED', 'LOST'];

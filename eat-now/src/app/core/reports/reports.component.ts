@@ -29,7 +29,8 @@ import { LoginService } from '../../auth/login.service';
 import { trackRow } from '../../common-library/utils/track-by';
 
 type ReportFormat = 'XLSX' | 'PDF';
-type ZesteReportType = 'EXPENSE' | 'REVENUE' | 'PAYMENT' | 'RESIDENT' | 'OCCUPANCY' | 'SERVICE_REQUEST';
+type ZesteReportType = 'EXPENSE' | 'REVENUE' | 'PAYMENT' | 'RESIDENT' | 'OCCUPANCY' | 'SERVICE_REQUEST'
+  | 'PLAN_REVENUE' | 'SUBSCRIPTION' | 'HOSTEL';
 
 interface ReportTypeOption {
   value: ZesteReportType;
@@ -39,7 +40,19 @@ interface ReportTypeOption {
   /** Which date filter this report type needs. */
   dateMode: 'range-required' | 'range-optional' | 'as-of-optional' | 'none';
   restricted: boolean;
+  /** Shown under optional dates: what leaving them empty gives. */
+  hint?: string;
 }
+
+/** The platform admin's (CEO) organisation reports; the server allows these to that login only. */
+const PLATFORM_REPORT_TYPES: ReportTypeOption[] = [
+  { value: 'PLAN_REVENUE', label: 'Plan Revenue Report', description: 'Plan and add-on payments received from hostel owners.',
+    icon: 'bi-graph-up-arrow', dateMode: 'range-required', restricted: false },
+  { value: 'SUBSCRIPTION', label: 'Subscription Report', description: "Every owner's current plan, status and end date.",
+    icon: 'bi-card-checklist', dateMode: 'none', restricted: false },
+  { value: 'HOSTEL', label: 'Hostel Report', description: 'Hostels and branches on the platform, or those onboarded in a range.',
+    icon: 'bi-buildings', dateMode: 'range-optional', restricted: false, hint: 'Leave both empty to include every hostel and branch.' }
+];
 
 const FINANCIAL_ROLES = ['SUPER_ADMIN', 'ADMIN'];
 
@@ -105,7 +118,8 @@ export class ReportsComponent implements OnInit {
       description: 'Active residents, or residents who checked in during a date range.',
       icon: 'bi-people',
       dateMode: 'range-optional',
-      restricted: false
+      restricted: false,
+      hint: 'Leave both empty to include all currently active tenants.'
     },
     {
       value: 'OCCUPANCY',
@@ -181,6 +195,10 @@ export class ReportsComponent implements OnInit {
 
   ngOnInit(): void {
     this.canAccessFinancialReports = this.loginService.hasAnyRole(FINANCIAL_ROLES);
+    if (this.loginService.hasAnyRole(['CEO'])) {
+      this.reportTypes = PLATFORM_REPORT_TYPES;
+      this.selectedType = PLATFORM_REPORT_TYPES[0];
+    }
     if (this.isLocked(this.selectedType)) {
       const firstUnlocked = this.reportTypes.find(type => !this.isLocked(type));
       if (firstUnlocked) {
@@ -188,7 +206,8 @@ export class ReportsComponent implements OnInit {
       }
     }
     this.reportService.getTemplates().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
-      this.templates = res?.data ?? [];
+      // An older server sends hostel templates to every login: keep the ones this login's reports can open.
+      this.templates = (res?.data ?? []).filter(t => this.reportTypes.some(type => type.value === t.reportType));
       this.cdr.markForCheck();
     });
     this.loadSaved();
@@ -542,7 +561,10 @@ export class ReportsComponent implements OnInit {
 
   openSaved(report: SavedReport): void {
     const type = this.reportTypes.find(t => t.value === report.config['reportType']);
-    if (!type || this.isLocked(type)) return;
+    if (!type || this.isLocked(type)) {
+      this.showNotification('This saved report is not available for your login.');
+      return;
+    }
     this.selectedType = type;
     this.resetView();
     this.applyDefaultDates();

@@ -8,7 +8,8 @@ import { ConfirmService } from '../../shared/services/confirm.service';
 import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
-import { LoginService } from '../../auth/login.service';
+import { LoginService } from '../../auth/login.service';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 
 describe('OutletsComponent', () => {
   let component: OutletsComponent;
@@ -32,6 +33,7 @@ describe('OutletsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [OutletsComponent, NoopAnimationsModule],
       providers: [
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
         { provide: LoginService, useValue: jasmine.createSpyObj('LoginService', { hasAnyRole: false }) },
         { provide: ClientOnboardingService, useValue: onboardingServiceSpy },
         { provide: MatDialog, useValue: dialogSpy },

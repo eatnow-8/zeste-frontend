@@ -15,7 +15,8 @@ import { MoveOutDialogComponent, MoveOutDialogData } from '../move-out-dialog/mo
 import { ReserveBedDialogComponent, ReserveBedDialogData } from '../reserve-bed-dialog/reserve-bed-dialog.component';
 import { EnCommonTableComponent, TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 import { InrPipe } from '../../../shared/pipes/inr.pipe';
-import { Tenant } from '../../../common-library/model';
+import { Tenant } from '../../../common-library/model';
+import { filterRows } from '../../../common-library/utils/search';
 
 type StayTab = 'CHECKOUTS' | 'BEDS' | 'RESERVATIONS';
 
@@ -110,6 +111,7 @@ export class StaysComponent implements OnInit {
 
   setTab(t: StayTab): void {
     this.tab = t;
+    this.search = '';
     this.page = 1;
     this.reload();
   }
@@ -137,9 +139,13 @@ export class StaysComponent implements OnInit {
     }
   }
 
-  get pagedCheckouts(): CheckoutRow[] { return this.slice(this.checkouts); }
-  get pagedBeds(): BedStay[] { return this.slice(this.shownBeds); }
-  get pagedReservations(): BedReservation[] { return this.slice(this.reservations); }
+  search = '';
+  get filteredCheckouts(): CheckoutRow[] { return filterRows(this.checkouts, this.search); }
+  get filteredBeds(): BedStay[] { return filterRows(this.shownBeds, this.search); }
+  get filteredReservations(): BedReservation[] { return filterRows(this.reservations, this.search); }
+  get pagedCheckouts(): CheckoutRow[] { return this.slice(this.filteredCheckouts); }
+  get pagedBeds(): BedStay[] { return this.slice(this.filteredBeds); }
+  get pagedReservations(): BedReservation[] { return this.slice(this.filteredReservations); }
   private slice<T>(rows: T[]): T[] { const i = (this.page - 1) * this.pageSize; return rows.slice(i, i + this.pageSize); }
   goToPage(n: number): void { this.page = n; this.cdr.markForCheck(); }
   onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; this.cdr.markForCheck(); }

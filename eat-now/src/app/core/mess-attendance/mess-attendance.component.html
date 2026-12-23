@@ -52,7 +52,7 @@
     </div>
 
     <app-en-common-table
-      [columns]="columns" [data]="pagedRows" [totalItems]="visibleRows.length"
+      [columns]="columns" [data]="pagedRows" [searchable]="true" [searchText]="search" (searchChanged)="search = $event; page = 1" [totalItems]="visibleRows.length"
       [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="page" [loading]="isLoading"
       [showDeleteAction]="false"
       ariaLabel="Mess attendance" mobileTitleKey="name"

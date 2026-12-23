@@ -12,6 +12,7 @@ import { RoomChange, RoomChangeService, RoomChangeStatus } from '../../shared/se
 import { RoomChangeApproveDialogComponent } from './approve-dialog.component';
 import { RoomChangeRejectDialogComponent } from './reject-dialog.component';
 import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
+import { filterRows } from '../../common-library/utils/search';
 
 /** Staff: review tenant requests to move rooms. */
 @Component({
@@ -40,9 +41,11 @@ export class RoomChangesComponent implements OnInit {
   @ViewChild('tenantTpl', { static: true }) tenantTpl!: TemplateRef<unknown>;
   @ViewChild('actionsTpl', { static: true }) actionsTpl!: TemplateRef<unknown>;
 
+  search = '';
+  get filtered() { return filterRows(this.rows, this.search); }
   get pagedRows(): RoomChange[] {
     const start = (this.currentPage - 1) * this.pageSize;
-    return this.rows.slice(start, start + this.pageSize);
+    return this.filtered.slice(start, start + this.pageSize);
   }
 
   goToPage(page: number): void { this.currentPage = page; this.cdr.markForCheck(); }

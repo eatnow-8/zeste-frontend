@@ -22,7 +22,8 @@ import { VisitorPassDialogComponent } from '../../features/tenant/tenant-visitor
 import { GatePassDialogComponent } from './gate-pass-dialog.component';
 import { TenantService } from '../../shared/services/tenant.service';
 import { Visitor, VisitorService, VisitorStatus } from '../../shared/services/visitor.service';
-import { trackRow } from '../../common-library/utils/track-by';
+import { trackRow } from '../../common-library/utils/track-by';
+import { filterRows } from '../../common-library/utils/search';
 
 /** Gate log: record a visitor coming in, mark them out, filter by status and day. */
 @Component({
@@ -73,7 +74,9 @@ export class VisitorsComponent implements OnInit {
     ];
   }
 
-  get pagedRows(): Visitor[] { return this.rows.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize); }
+  search = '';
+  get filtered() { return filterRows(this.rows, this.search); }
+  get pagedRows(): Visitor[] { return this.filtered.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize); }
   goToPage(page: number): void { this.currentPage = page; this.cdr.markForCheck(); }
   onPageSizeChange(size: number): void { this.pageSize = size; this.currentPage = 1; this.cdr.markForCheck(); }
   /** Cancelled visits cannot be edited (same rule as before). */

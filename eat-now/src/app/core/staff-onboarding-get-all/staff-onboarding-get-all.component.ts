@@ -1,5 +1,5 @@
 import { PageSizeSelectComponent } from '../../shared/page-size-select/page-size-select.component';
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -24,6 +24,8 @@ import {
   SearchFilterDialogData,
   FilterField
 } from '../../shared/search-filter-dialog/search-filter-dialog.component';
+import { onSearchParam } from '../../common-library/utils/search-param';
+import { ActivatedRoute } from '@angular/router';
 
 
 @Component({
@@ -86,7 +88,11 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) { }
 
+  private readonly searchRoute = inject(ActivatedRoute);
+  private readonly searchDestroy = inject(DestroyRef);
+
   ngOnInit(): void {
+    onSearchParam(this.searchRoute, this.searchDestroy, q => { this.searchText = q; this.activeFilters = {}; this.currentPage = 1; }, () => this.loadStaff());
     this.searchSubject.pipe(
       debounceTime(300),
       distinctUntilChanged()
@@ -103,9 +109,10 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
 
   loadStaff(): void {
     this.isLoading = true;
-    const hasFilters = Object.keys(this.activeFilters).length > 0;
-    const request$ = hasFilters
-      ? this.staffService.searchStaff(this.activeFilters, this.currentPage - 1, this.pageSize)
+    const text = this.searchText.trim();
+    const filters = { ...this.activeFilters, ...(text ? { q: text } : {}) };
+    const request$ = Object.keys(filters).length > 0
+      ? this.staffService.searchStaff(filters, this.currentPage - 1, this.pageSize)
       : this.staffService.getAllStaff(this.currentPage - 1, this.pageSize);
 
     request$.subscribe({
@@ -164,14 +171,9 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
   }
 
   /* -------------------  Search  ------------------- */
+  /** The server has already searched: every page of matches, not only the loaded one. */
   get filteredStaff(): StaffMember[] {
-    const q = this.searchText.trim().toLowerCase();
-    if (!q) return this.staffRecords;
-    return this.staffRecords.filter(staff =>
-      (`${staff.firstName} ${staff.lastName}`.toLowerCase().includes(q)) ||
-      (staff.role?.toLowerCase().includes(q)) ||
-      (staff.mobileNumber?.toLowerCase().includes(q))
-    );
+    return this.staffRecords;
   }
 
   onSearchChange(text: string): void {
@@ -180,7 +182,7 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
 
   onSearch(): void {
     this.currentPage = 1;
-    this.cdr.markForCheck();
+    this.loadStaff();
   }
 
   /* -------------------  Filter / Toolbar actions  ------------------- */

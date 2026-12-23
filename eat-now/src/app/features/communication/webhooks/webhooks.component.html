@@ -63,6 +63,14 @@
       <button type="button" class="btn btn-primary btn-sm px-4" (click)="onAddNew()">Add Webhook</button>
     </div>
 
+    <div class="search-input-wrapper mx-3 my-2" *ngIf="!loadError && webhooks.length > 0">
+      <i class="bi bi-search search-icon text-muted" aria-hidden="true"></i>
+      <input type="search" class="custom-search-input f-14-r" maxlength="100" [(ngModel)]="search"
+        placeholder="Search by any detail" aria-label="Search webhooks">
+    </div>
+
+    <p class="text-muted text-center py-4" *ngIf="!isLoading && webhooks.length > 0 && !shownWebhooks.length">No webhooks match your search.</p>
+
     <!-- Table: shown with its header while the first page loads -->
     <ng-container *ngIf="!loadError && (webhooks.length > 0 || isLoading)">
       <!-- Desktop Table View -->
@@ -72,7 +80,7 @@
           <div *ngIf="isLoading && webhooks.length > 0" class="table-refresh-overlay">
             <mat-spinner diameter="36"></mat-spinner>
           </div>
-          <table mat-table [dataSource]="webhooks" [trackBy]="trackById" class="mat-mdc-table" aria-label="Webhooks">
+          <table mat-table [dataSource]="shownWebhooks" [trackBy]="trackById" class="mat-mdc-table" aria-label="Webhooks">
 
             <ng-container matColumnDef="name">
               <th mat-header-cell *matHeaderCellDef>Name</th>
@@ -148,7 +156,7 @@
             <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
 
             <!-- First load: spinner in the table body, under the header row -->
-            <tr class="mat-row" *matNoDataRow>
+            <tr class="mat-row" *matNoDataRow [hidden]="!isLoading">
               <td class="mat-cell text-center py-5" [attr.colspan]="displayedColumns.length">
                 <div class="table-loader">
                   <mat-spinner diameter="36"></mat-spinner>
@@ -162,7 +170,7 @@
 
       <!-- Mobile Card View -->
       <div class="mobile-cards">
-        <div *ngFor="let w of webhooks; trackBy: trackById" class="mobile-card">
+        <div *ngFor="let w of shownWebhooks; trackBy: trackById" class="mobile-card">
           <div class="mobile-card-header d-flex justify-content-between align-items-center gap-2">
             <div class="f-16-m fw-bold text-truncate">{{ w.name }}</div>
             <mat-slide-toggle color="primary" [checked]="w.active" [disabled]="busy.has(w.id)"

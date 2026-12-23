@@ -16,6 +16,8 @@ import { LoginService } from '../../../auth/login.service';
 import { SearchFilterDialogComponent, SearchFilterDialogData } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 import { RefundDialogComponent, RefundDialogData, RefundDialogResult } from '../refund-dialog/refund-dialog.component';
 import { canDownloadReceipt, canRefundPayment, refundedRupees } from '../refund-dialog/refund.utils';
+import { onSearchParam } from '../../../common-library/utils/search-param';
+import { ActivatedRoute } from '@angular/router';
 
 
 @Component({
@@ -118,12 +120,16 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
     this.canApproveRefunds = this.loginService.hasPermission('BILLING', 'APPROVE');
   }
 
+  private readonly searchRoute = inject(ActivatedRoute);
+  private readonly searchDestroy = inject(DestroyRef);
+
   ngOnInit(): void {
     // The CEO's Transactions are the plan payments hostel owners make to Zeste, not hostel rent.
     if (this.loginService.hasAnyRole(['CEO'])) {
       this.router.navigate(['/core/finance/plan-payments'], { replaceUrl: true });
       return;
     }
+    onSearchParam(this.searchRoute, this.searchDestroy, q => { this.searchText.set(q); this.currentPage.set(1); });
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Finance', url: '/core/finance' },

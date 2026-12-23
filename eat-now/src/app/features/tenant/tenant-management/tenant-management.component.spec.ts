@@ -9,6 +9,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('TenantManagementComponent', () => {
   let component: TenantManagementComponent;
@@ -31,12 +34,15 @@ describe('TenantManagementComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TenantManagementComponent, NoopAnimationsModule],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
         { provide: BreadcrumbService, useValue: jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']) },
         { provide: TenantService, useValue: tenantServiceSpy },
         { provide: MatDialog, useValue: dialogSpy },
         { provide: ConfirmService, useValue: confirmSpy },
         { provide: MatSnackBar, useValue: snackBarSpy },
-        { provide: LoginService, useValue: { hasPermission: () => true } }
+        { provide: LoginService, useValue: { hasPermission: () => true, hasAnyRole: () => false } }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

@@ -25,8 +25,8 @@
 
     <app-en-common-table
       [columns]="columns"
-      [data]="pagedRows"
-      [totalItems]="rows.length"
+      [data]="pagedRows" [searchable]="true" [searchText]="search" (searchChanged)="search = $event; currentPage = 1"
+      [totalItems]="filtered.length"
       [pageSize]="pageSize"
       [pageSizeOptions]="[5, 10, 25]"
       [currentPage]="currentPage"

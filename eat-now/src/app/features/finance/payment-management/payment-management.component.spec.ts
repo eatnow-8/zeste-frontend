@@ -12,6 +12,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 
 describe('PaymentManagementComponent', () => {
   let component: PaymentManagementComponent;
@@ -30,11 +31,12 @@ describe('PaymentManagementComponent', () => {
       declarations: [PaymentManagementComponent],
       imports: [NoopAnimationsModule, InrPipe, MatMenuModule],
       providers: [
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
         { provide: PaymentService, useValue: paymentServiceSpy },
         { provide: ConfirmService, useValue: confirmSpy },
         { provide: ExportService, useValue: exportSpy },
         { provide: MatDialog, useValue: dialogSpy },
-        { provide: LoginService, useValue: { hasPermission: () => true } },
+        { provide: LoginService, useValue: { hasPermission: () => true, hasAnyRole: () => false } },
         { provide: BreadcrumbService, useValue: jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']) },
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) }
       ],

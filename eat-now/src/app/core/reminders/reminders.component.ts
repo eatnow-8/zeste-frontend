@@ -13,6 +13,7 @@ import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-tabl
 import { SIDE_PANEL_CONFIG } from '../../shared/utils/form-panel';
 import { ReminderSetupDialogComponent } from './reminder-setup-dialog.component';
 import { SendReminderDialogComponent } from './send-reminder-dialog.component';
+import { filterRows } from '../../common-library/utils/search';
 
 /** Dues reminders: saved setups, and the reminders sent by hand or scheduled. Everything arrives as an in-app notification. */
 @Component({
@@ -83,8 +84,11 @@ export class RemindersComponent implements OnInit {
     });
   }
 
-  get pagedSetups(): ReminderSetup[] { const i = (this.setupPage - 1) * this.pageSize; return this.setups.slice(i, i + this.pageSize); }
-  get pagedSends(): ReminderSend[] { const i = (this.sendPage - 1) * this.pageSize; return this.sends.slice(i, i + this.pageSize); }
+  search = '';
+  get filteredSetups() { return filterRows(this.setups, this.search); }
+  get filteredSends() { return filterRows(this.sends, this.search); }
+  get pagedSetups(): ReminderSetup[] { const i = (this.setupPage - 1) * this.pageSize; return this.filteredSetups.slice(i, i + this.pageSize); }
+  get pagedSends(): ReminderSend[] { const i = (this.sendPage - 1) * this.pageSize; return this.filteredSends.slice(i, i + this.pageSize); }
 
   rules(s: ReminderSetup): string {
     if (!s.enabled) return 'Off';

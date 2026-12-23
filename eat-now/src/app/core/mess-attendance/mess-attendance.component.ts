@@ -15,7 +15,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { Meal, MessAttendanceService, MessRow, MessStatus } from '../../shared/services/mess-attendance.service';
 import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
-import { trackRow } from '../../common-library/utils/track-by';
+import { trackRow } from '../../common-library/utils/track-by';
+import { filterRows } from '../../common-library/utils/search';
 
 interface SheetRow extends MessRow { dirty: boolean; }
 
@@ -100,7 +101,9 @@ export class MessAttendanceComponent implements OnInit {
   }
 
   get mealLabel(): string { return this.meals.find(m => m.value === this.meal)?.label ?? ''; }
-  get visibleRows(): SheetRow[] { return this.rows; }
+  search = '';
+  /** Search narrows what is shown only: counts and Save still cover every row. */
+  get visibleRows(): SheetRow[] { return filterRows(this.rows, this.search); }
   get pagedRows(): SheetRow[] { const i = (this.page - 1) * this.pageSize; return this.visibleRows.slice(i, i + this.pageSize); }
   goToPage(n: number): void { this.page = n; this.cdr.markForCheck(); }
   onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; this.cdr.markForCheck(); }

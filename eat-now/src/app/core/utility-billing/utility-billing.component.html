@@ -69,6 +69,14 @@
       <button type="button" class="btn btn-link p-0 ms-2 align-baseline" (click)="load()">Retry</button>
     </p>
 
+    <div class="search-input-wrapper mb-3" *ngIf="!isLoading && !loadFailed">
+      <i class="bi bi-search search-icon text-muted" aria-hidden="true"></i>
+      <input type="search" class="custom-search-input f-14-r" maxlength="100" [(ngModel)]="search"
+        placeholder="Search by any detail" aria-label="Search meters and bills">
+    </div>
+
+    <p class="text-muted" *ngIf="search && !isLoading && (tab === 'readings' ? rows.length && !shownRows.length : meters.length && !shownMeters.length)">No matches for your search.</p>
+
     <!-- Readings -->
     <ng-container *ngIf="tab === 'readings' && !isLoading && !loadFailed">
       <div class="ub-warning mb-3" *ngIf="unmetered.length">
@@ -100,7 +108,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let row of rows; trackBy: trackRow">
+            <tr *ngFor="let row of shownRows; trackBy: trackRow">
               <td class="f-14-m">{{ row.name }}<small class="d-block text-muted">Room {{ row.roomNumbers.join(', ') }}<span *ngIf="row.meterNumber"> · Meter no. {{ row.meterNumber }}</span></small></td>
               <td class="num">{{ row.residents }}
                 <button type="button" class="btn btn-sm btn-link p-0 d-block ms-auto" (click)="openSplit(row)" [disabled]="isSaving || !row.residents && !row.members.length">{{ splitLabel(row) }}</button>
@@ -155,7 +163,7 @@
             <tr><th>Meter</th><th>Meter no.</th><th>Rooms</th><th class="num">Residents</th><th class="num">Default rate (₹)</th><th class="ub-status">Status</th><th class="num">Actions</th></tr>
           </thead>
           <tbody>
-            <tr *ngFor="let m of meters; trackBy: trackRow">
+            <tr *ngFor="let m of shownMeters; trackBy: trackRow">
               <td class="f-14-m">{{ m.name }}</td>
               <td>{{ m.meterNumber || '–' }}</td>
               <td>{{ m.roomNumbers.join(', ') || '–' }}</td>
@@ -181,7 +189,7 @@
       <table class="case-table align-middle">
         <thead><tr><th>Meter</th><th class="num">Units</th><th class="num">Amount (₹)</th><th>Each resident pays</th><th>Sent</th><th></th></tr></thead>
         <tbody>
-          <tr *ngFor="let b of bills; trackBy: trackRow">
+          <tr *ngFor="let b of shownBills; trackBy: trackRow">
             <td class="f-14-m">{{ b.meterName || 'Room ' + b.roomNumber }}<small class="d-block text-muted" *ngIf="b.meterName">Room {{ b.roomNumber }}</small></td>
             <td class="num">{{ b.unitsUsed }}</td>
             <td class="num">{{ b.amount }}</td>

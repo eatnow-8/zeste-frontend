@@ -1,8 +1,8 @@
 /** Models for global search and the audit trail (zestecore /search/* and /audit/*). */
 
-export type SearchEntityType = 'resident' | 'room' | 'complaint' | 'payment';
+export type SearchEntityType = 'resident' | 'room' | 'complaint' | 'payment' | 'staff' | 'hostel';
 
-export const SEARCH_ENTITY_TYPES: readonly SearchEntityType[] = ['resident', 'room', 'complaint', 'payment'];
+export const SEARCH_ENTITY_TYPES: readonly SearchEntityType[] = ['resident', 'room', 'complaint', 'payment', 'staff', 'hostel'];
 
 /** Server limits. */
 export const SEARCH_MAX_PAGE_SIZE = 50;

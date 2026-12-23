@@ -1,5 +1,5 @@
 import { PageSizeSelectComponent } from '../../shared/page-size-select/page-size-select.component';
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BranchViewDialogComponent } from '../branches-management/branch-view-dialog.component';
 import { SIDE_PANEL_CONFIG } from '../../shared/utils/form-panel';
@@ -26,6 +26,8 @@ import {
   SearchFilterDialogData,
   FilterField
 } from '../../shared/search-filter-dialog/search-filter-dialog.component';
+import { onSearchParam } from '../../common-library/utils/search-param';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-outlets',
@@ -95,7 +97,11 @@ export class OutletsComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) { }
 
+  private readonly searchRoute = inject(ActivatedRoute);
+  private readonly searchDestroy = inject(DestroyRef);
+
   ngOnInit(): void {
+    onSearchParam(this.searchRoute, this.searchDestroy, q => { this.searchText = q; this.currentPage = 1; this.activeFilters = {}; }, () => this.loadOnboardings());
     this.searchSubject.pipe(
       debounceTime(300),
       distinctUntilChanged(),
@@ -125,7 +131,7 @@ export class OutletsComponent implements OnInit, OnDestroy {
     // Prepare filter object for server-side search
     const queryFilters = { ...this.activeFilters };
     if (hasSearch) {
-      queryFilters['search'] = this.searchText.trim();
+      queryFilters['q'] = this.searchText.trim();
     }
 
     const request$ = (hasFilters || hasSearch)
@@ -182,15 +188,9 @@ export class OutletsComponent implements OnInit, OnDestroy {
     });
   }
 
-  /* -------------------  Search (client-side quick filter)  ------------------- */
+  /* -------------------  Search (done by the server)  ------------------- */
   get filteredOnboardings(): ClientOnboardingResponseData[] {
-    const q = this.searchText.trim().toLowerCase();
-    if (!q) return this.onboardings;
-    return this.onboardings.filter(item =>
-      (item.hostelName?.toLowerCase().includes(q)) ||
-      (item.ownerFullName?.toLowerCase().includes(q)) ||
-      (item.city?.toLowerCase().includes(q))
-    );
+    return this.onboardings;
   }
 
   onSearchChange(text: string): void {

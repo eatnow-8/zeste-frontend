@@ -41,8 +41,8 @@
 
     <app-en-common-table
       [columns]="columns"
-      [data]="pagedRows"
-      [totalItems]="tasks.length"
+      [data]="pagedRows" [searchable]="true" [searchText]="search" (searchChanged)="search = $event; currentPage = 1"
+      [totalItems]="filtered.length"
       [pageSize]="pageSize"
       [pageSizeOptions]="pageSizeOptions"
       [currentPage]="currentPage"

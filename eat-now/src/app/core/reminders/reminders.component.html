@@ -28,7 +28,7 @@
     </div>
 
     <app-en-common-table *ngIf="tab === 'setups'"
-      [columns]="setupColumns" [data]="pagedSetups" [totalItems]="setups.length"
+      [columns]="setupColumns" [data]="pagedSetups" [searchable]="true" [searchText]="search" (searchChanged)="search = $event; setupPage = 1; sendPage = 1" [totalItems]="filteredSetups.length"
       [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="setupPage" [loading]="isLoading"
       [showDeleteAction]="false" ariaLabel="Reminder setups" mobileTitleKey="name"
       noDataTitle="No reminder setups yet" noDataSubtitle="Choose Create reminder setup to save your first message."
@@ -36,7 +36,7 @@
     </app-en-common-table>
 
     <app-en-common-table *ngIf="tab === 'sent'"
-      [columns]="sendColumns" [data]="pagedSends" [totalItems]="sends.length"
+      [columns]="sendColumns" [data]="pagedSends" [searchable]="true" [searchText]="search" (searchChanged)="search = $event; setupPage = 1; sendPage = 1" [totalItems]="filteredSends.length"
       [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="sendPage" [loading]="isLoading"
       [showDeleteAction]="false" ariaLabel="Sent and scheduled reminders" mobileTitleKey="message"
       noDataTitle="Nothing sent yet" noDataSubtitle="Reminders you send or schedule appear here."

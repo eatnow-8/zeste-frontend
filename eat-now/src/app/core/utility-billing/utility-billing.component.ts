@@ -18,7 +18,8 @@ import { MeterDialogComponent } from './meter-dialog.component';
 import { SplitDialogComponent, SplitResult } from './split-dialog.component';
 import { SendBillsDialogComponent } from './send-bills-dialog.component';
 import { Meter, MeterEntry, MeterRow, MeterSheet, RoomBill, SplitMode, UtilityService, UtilityType } from '../../shared/services/utility.service';
-import { trackRow } from '../../common-library/utils/track-by';
+import { trackRow } from '../../common-library/utils/track-by';
+import { filterRows } from '../../common-library/utils/search';
 
 /** A meter's row plus what the user typed; `dirty` rows are the ones sent on save. */
 interface SheetRow extends MeterRow {
@@ -60,6 +61,10 @@ export class UtilityBillingComponent implements OnInit {
     const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i);
     return { value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) };
   });
+  search = '';
+  get shownRows(): SheetRow[] { return filterRows(this.rows, this.search); }
+  get shownMeters(): Meter[] { return filterRows(this.meters, this.search); }
+  get shownBills(): RoomBill[] { return filterRows(this.bills, this.search); }
   rows: SheetRow[] = [];
   unmetered: MeterSheet['unmetered'] = [];
   meters: Meter[] = [];

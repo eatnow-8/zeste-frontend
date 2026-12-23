@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef, DestroyRef, inject } from '@angular/core';
 import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { Subject } from 'rxjs';
@@ -15,6 +15,8 @@ import {
   SearchFilterDialogData,
   FilterField
 } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
+import { onSearchParam } from '../../../common-library/utils/search-param';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-complaints-management',
@@ -60,7 +62,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   public activeFilters: Record<string, any> = {};
 
   private readonly filterFields: FilterField[] = [
-    // Complaint search takes a flat field map (contains-match on text fields), so free text goes to `description`.
+    // Complaint search takes a flat field map (contains-match on text fields); `q` searches all of them.
     { key: 'description', label: 'Search Content', type: 'text', placeholder: 'e.g. water leakage', icon: 'bi-search' },
     {
       key: 'status',
@@ -98,7 +100,11 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
     private breadcrumbService: BreadcrumbService
   ) { }
 
+  private readonly searchRoute = inject(ActivatedRoute);
+  private readonly searchDestroy = inject(DestroyRef);
+
   ngOnInit(): void {
+    onSearchParam(this.searchRoute, this.searchDestroy, q => { this.searchText = q; this.activeFilters = {}; this.selectedCaseFilter = 'All'; this.currentPage = 1; }, () => this.loadComplaints());
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Operations', url: '/core/operations' },
@@ -144,7 +150,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
     const call$ = hasSearch || hasStatusFilter || hasActiveFilters
       ? this.complaintService.searchComplaints({
           ...(hasStatusFilter ? { status: this.selectedCaseFilter } : {}),
-          ...(hasSearch ? { description: this.searchText.trim() } : {}),
+          ...(hasSearch ? { q: this.searchText.trim() } : {}),
           ...this.activeFilters,
           page,
           size: this.pageSize

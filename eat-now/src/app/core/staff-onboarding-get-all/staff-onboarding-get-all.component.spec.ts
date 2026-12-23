@@ -6,7 +6,8 @@ import { ConfirmService } from '../../shared/services/confirm.service';
 import { Router } from '@angular/router';
 import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { of } from 'rxjs';
+import { of } from 'rxjs';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 
 describe('StaffOnboardingGetAllComponent', () => {
   let component: StaffOnboardingGetAllComponent;
@@ -28,6 +29,7 @@ describe('StaffOnboardingGetAllComponent', () => {
     await TestBed.configureTestingModule({
       imports: [StaffOnboardingGetAllComponent, NoopAnimationsModule],
       providers: [
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
         { provide: StaffService, useValue: staffServiceSpy },
         { provide: ApiService, useValue: apiSpy },
         { provide: ConfirmService, useValue: confirmSpy },

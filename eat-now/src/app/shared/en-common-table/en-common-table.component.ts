@@ -59,6 +59,9 @@ export class EnCommonTableComponent {
   @Input() loadingText = 'Loading...';
   @Input() hasActiveFilters = false;
   @Input() searchText = '';
+  /** Shows a search box above the table. The parent filters its own rows on searchChanged. */
+  @Input() searchable = false;
+  @Output() searchChanged = new EventEmitter<string>();
   @Input() noDataTitle = 'No records found.';
   @Input() noDataSubtitle = '';
   @Input() noDataFilteredTitle = 'No results found.';

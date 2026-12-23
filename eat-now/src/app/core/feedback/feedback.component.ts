@@ -16,7 +16,8 @@ import { FeedbackEntry, FeedbackKind, FeedbackService, ReferralStatus } from '..
 import { TenantService } from '../../shared/services/tenant.service';
 import { SIDE_PANEL_CONFIG, toDate, toIsoDate } from '../../shared/utils/form-panel';
 import { EnCommonTableComponent, TableColumn } from '../../shared/en-common-table/en-common-table.component';
-import { trackRow } from '../../common-library/utils/track-by';
+import { trackRow } from '../../common-library/utils/track-by';
+import { filterRows } from '../../common-library/utils/search';
 
 interface Option { id: string; label: string; }
 
@@ -52,7 +53,9 @@ export class FeedbackComponent implements OnInit {
   currentPage = 1;
   pageSize = 10;
   readonly pageSizeOptions = [5, 10, 25];
-  get pagedRows(): FeedbackEntry[] { const i = (this.currentPage - 1) * this.pageSize; return this.entries.slice(i, i + this.pageSize); }
+  search = '';
+  get filtered() { return filterRows(this.entries, this.search); }
+  get pagedRows(): FeedbackEntry[] { const i = (this.currentPage - 1) * this.pageSize; return this.filtered.slice(i, i + this.pageSize); }
   goToPage(n: number): void { this.currentPage = n; this.cdr.markForCheck(); }
   onPageSizeChange(n: number): void { this.pageSize = n; this.currentPage = 1; this.cdr.markForCheck(); }
 
