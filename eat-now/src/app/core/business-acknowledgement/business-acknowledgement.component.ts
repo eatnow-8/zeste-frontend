@@ -2,7 +2,15 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormArray, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatListModule } from '@angular/material/list';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { filter, finalize, switchMap } from 'rxjs/operators';
 
 import { ApiService } from '../../common-library/services/api.service';
@@ -19,7 +27,11 @@ const notBlank = (control: AbstractControl): ValidationErrors | null =>
   selector: 'app-business-acknowledgement',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, DatePipe, ReactiveFormsModule],
+  imports: [
+    CommonModule, DatePipe, ReactiveFormsModule,
+    MatButtonModule, MatCardModule, MatDividerModule, MatFormFieldModule,
+    MatIconModule, MatInputModule, MatListModule, MatProgressBarModule
+  ],
   templateUrl: './business-acknowledgement.component.html',
   styleUrls: ['./business-acknowledgement.component.scss']
 })

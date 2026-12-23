@@ -1,89 +1,114 @@
 <div class="ack-page">
-  <header class="ack-head">
-    <div>
+  <section class="ack-head-card">
+    <div class="ack-heading-avatar"><i class="bi bi-file-earmark-check" aria-hidden="true"></i></div>
+    <div class="ack-head-text">
       <h1>Business Acknowledgement</h1>
       <p *ngIf="current">
         Live version {{ current.version }}
         <ng-container *ngIf="current.publishedAt">, published {{ current.publishedAt | date: 'd MMM y' }}</ng-container>
       </p>
     </div>
-  </header>
+  </section>
 
-  <p role="status" *ngIf="loading">Loading…</p>
-  <div role="alert" *ngIf="failed">
-    <p>The acknowledgement could not be loaded.</p>
-    <button type="button" class="btn btn-primary" (click)="load()">Try again</button>
-  </div>
+  <mat-progress-bar mode="indeterminate" role="status" aria-label="Loading" *ngIf="loading"></mat-progress-bar>
+  <mat-card class="ack-error" role="alert" *ngIf="failed">
+    <mat-card-content>
+      <p>The acknowledgement could not be loaded.</p>
+      <button mat-flat-button color="primary" type="button" (click)="load()">Try again</button>
+    </mat-card-content>
+  </mat-card>
 
   <ng-container *ngIf="!loading && !failed">
-    <form class="ack-card" [formGroup]="form" (ngSubmit)="publish()">
-      <label>
-        Title
-        <input type="text" class="form-control" formControlName="title" maxlength="120">
-      </label>
-      <label>
-        Subtitle
-        <input type="text" class="form-control" formControlName="subtitle" maxlength="160">
-      </label>
+    <form class="ack-form" [formGroup]="form" (ngSubmit)="publish()">
+      <mat-card class="ack-card">
+        <mat-card-content>
+          <div class="ack-field">
+            <label class="ack-label" for="ack-title">Title</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <input matInput id="ack-title" formControlName="title" maxlength="120">
+            </mat-form-field>
+          </div>
+          <div class="ack-field">
+            <label class="ack-label" for="ack-subtitle">Subtitle</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <input matInput id="ack-subtitle" formControlName="subtitle" maxlength="160">
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+      </mat-card>
 
       <ng-container formArrayName="sections">
-        <fieldset class="ack-section" *ngFor="let group of sections.controls; let i = index; let last = last" [formGroupName]="i">
-          <legend>
-            <span>Section {{ i + 1 }}</span>
-            <span class="ack-tools">
-              <button type="button" (click)="moveSection(i, -1)" [disabled]="i === 0" [attr.aria-label]="'Move section ' + (i + 1) + ' up'">
-                <i class="bi bi-arrow-up" aria-hidden="true"></i>
-              </button>
-              <button type="button" (click)="moveSection(i, 1)" [disabled]="last" [attr.aria-label]="'Move section ' + (i + 1) + ' down'">
-                <i class="bi bi-arrow-down" aria-hidden="true"></i>
-              </button>
-              <button type="button" (click)="removeSection(i)" [disabled]="sections.length === 1" [attr.aria-label]="'Remove section ' + (i + 1)">
-                <i class="bi bi-trash" aria-hidden="true"></i>
-              </button>
-            </span>
-          </legend>
-          <label>
-            Heading
-            <input type="text" class="form-control" formControlName="heading" maxlength="150">
-          </label>
-          <label>
-            Text
-            <textarea class="form-control" formControlName="body" rows="5" maxlength="5000"></textarea>
-          </label>
-          <small class="text-danger" *ngIf="group.invalid && group.touched">Enter a heading and the text.</small>
-        </fieldset>
+        <mat-card class="ack-card" *ngFor="let group of sections.controls; let i = index; let last = last" [formGroupName]="i">
+          <mat-card-header>
+            <mat-card-title>Section {{ i + 1 }}</mat-card-title>
+            <span class="ack-spacer"></span>
+            <button mat-icon-button type="button" (click)="moveSection(i, -1)" [disabled]="i === 0" [attr.aria-label]="'Move section ' + (i + 1) + ' up'">
+              <mat-icon>arrow_upward</mat-icon>
+            </button>
+            <button mat-icon-button type="button" (click)="moveSection(i, 1)" [disabled]="last" [attr.aria-label]="'Move section ' + (i + 1) + ' down'">
+              <mat-icon>arrow_downward</mat-icon>
+            </button>
+            <button mat-icon-button type="button" color="warn" (click)="removeSection(i)" [disabled]="sections.length === 1" [attr.aria-label]="'Remove section ' + (i + 1)">
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="ack-field">
+              <label class="ack-label" [for]="'ack-heading-' + i">Heading</label>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <input matInput [id]="'ack-heading-' + i" formControlName="heading" maxlength="150">
+              </mat-form-field>
+            </div>
+            <div class="ack-field">
+              <label class="ack-label" [for]="'ack-body-' + i">Text</label>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <textarea matInput [id]="'ack-body-' + i" formControlName="body" rows="5" maxlength="5000"></textarea>
+              </mat-form-field>
+            </div>
+            <mat-error *ngIf="group.invalid && group.touched">Enter a heading and the text.</mat-error>
+          </mat-card-content>
+        </mat-card>
       </ng-container>
 
-      <button type="button" class="btn btn-cancel ack-add" (click)="addSection()" [disabled]="sections.length >= maxSections">
-        Add section
+      <button mat-stroked-button type="button" class="ack-add" (click)="addSection()" [disabled]="sections.length >= maxSections">
+        <mat-icon>add</mat-icon> Add section
       </button>
 
-      <label>
-        Note above the Agree button
-        <textarea class="form-control" formControlName="declaration" rows="2" maxlength="500"></textarea>
-      </label>
-
-      <div class="ack-actions">
-        <button type="button" class="btn btn-cancel" (click)="current && edit(current)">Discard changes</button>
-        <button type="button" class="btn btn-cancel" (click)="preview()">Preview</button>
-        <button type="submit" class="btn btn-primary" [disabled]="form.invalid || publishing">Publish new version</button>
-      </div>
+      <mat-card class="ack-card">
+        <mat-card-content>
+          <div class="ack-field">
+            <label class="ack-label" for="ack-declaration">Note above the Agree button</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <textarea matInput id="ack-declaration" formControlName="declaration" rows="2" maxlength="500"></textarea>
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+        <mat-divider></mat-divider>
+        <mat-card-actions class="ack-actions">
+          <button mat-button type="button" (click)="current && edit(current)">Discard changes</button>
+          <button mat-stroked-button type="button" (click)="preview()">Preview</button>
+          <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || publishing">Publish new version</button>
+        </mat-card-actions>
+      </mat-card>
     </form>
 
-    <section class="ack-card">
-      <h2>Versions</h2>
-      <ul class="ack-versions">
-        <li *ngFor="let v of versions; let first = first">
-          <span>
-            <strong>Version {{ v.version }}</strong><ng-container *ngIf="first"> (live)</ng-container>
-            <small *ngIf="v.publishedAt">{{ v.publishedAt | date: 'd MMM y, h:mm a' }} by {{ v.publishedBy }}</small>
-          </span>
-          <span class="ack-tools">
-            <button type="button" class="btn btn-cancel" (click)="preview(v)">View</button>
-            <button type="button" class="btn btn-cancel" *ngIf="!first" (click)="edit(v)">Copy into editor</button>
-          </span>
-        </li>
-      </ul>
-    </section>
+    <mat-card class="ack-card">
+      <mat-card-header><mat-card-title>Versions</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <mat-list>
+          <ng-container *ngFor="let v of versions; let first = first; let last = last">
+            <mat-list-item lines="2">
+              <span matListItemTitle>Version {{ v.version }}<ng-container *ngIf="first"> (live)</ng-container></span>
+              <span matListItemLine *ngIf="v.publishedAt">{{ v.publishedAt | date: 'd MMM y, h:mm a' }} by {{ v.publishedBy }}</span>
+              <span matListItemMeta class="ack-tools">
+                <button mat-button type="button" (click)="preview(v)">View</button>
+                <button mat-button type="button" *ngIf="!first" (click)="edit(v)">Copy into editor</button>
+              </span>
+            </mat-list-item>
+            <mat-divider *ngIf="!last"></mat-divider>
+          </ng-container>
+        </mat-list>
+      </mat-card-content>
+    </mat-card>
   </ng-container>
 </div>
