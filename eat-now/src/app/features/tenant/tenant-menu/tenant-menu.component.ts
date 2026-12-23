@@ -165,12 +165,13 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
         const scheduled = new Set(records.filter((r: any) => this.todayMenus.some(m => m.id === r.id)).map((r: any) => r.mealTypeId));
         const itemsRes: any = await firstValueFrom(this.menuItemService.listMenuItem(0, 500));
         const byType = new Map<string, MenuItem[]>();
-        for (const i of itemsRes?.data?.records || []) {
-          if (!i.active || !i.available || scheduled.has(i.mealTypeId)) continue;
-          byType.set(i.mealTypeId, [...(byType.get(i.mealTypeId) || []), {
-            id: i.id, itemName: i.itemNameEn, description: i.descriptionEn, itemType: i.itemType, status: 'AVAILABLE'
-          }]);
-        }
+        const unscheduled = (itemsRes?.data?.records || [])
+          .filter((i: any) => i.active && i.available && !scheduled.has(i.mealTypeId));
+        const shown = await Promise.all(unscheduled.map((i: any) => this.toMenuItem(i)));
+        shown.forEach((item, n) => {
+          const typeId = unscheduled[n].mealTypeId;
+          byType.set(typeId, [...(byType.get(typeId) || []), item]);
+        });
         byType.forEach((items, typeId) => this.todayMenus.push({
           id: 'items-' + typeId,
           mealType: allMealTypes.find((t: any) => t.id === typeId)?.name || 'Unknown',
@@ -198,35 +199,43 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
       const allItems = itemsRes?.data?.records || [];
       const filtered = allItems.filter((i: any) => itemIds.includes(i.id));
 
-      const mappedItems = await Promise.all(filtered.map(async (i: any) => {
-        let imageUrl = i.imageUrl;
-        if (imageUrl && !imageUrl.startsWith('data:') && !imageUrl.startsWith('http')) {
-          try {
-            const fileRes: any = await firstValueFrom(this.fileService.downloadFile(imageUrl));
-            if (fileRes?.success && fileRes?.data?.content) {
-              imageUrl = `data:image/png;base64,${fileRes.data.content}`;
-            }
-          } catch (e) {
-            console.warn('Failed to download image', e);
-          }
-          if (imageUrl === i.imageUrl) imageUrl = ''; // a storage key would show as a broken image
-        }
-
-        return {
-          id: i.id,
-          itemName: i.itemNameEn,
-          description: i.descriptionEn,
-          itemType: i.itemType,
-          imageUrl: imageUrl,
-          status: i.available ? 'AVAILABLE' : 'COMPLETED'
-        } as MenuItem;
-      }));
-
-      return mappedItems;
+      return await Promise.all(filtered.map((i: any) => this.toMenuItem(i)));
     } catch (e) {
       console.error('Failed to fetch menu items:', e);
       return [];
     }
+  }
+
+  private async toMenuItem(i: any): Promise<MenuItem> {
+    return {
+      id: i.id,
+      itemName: i.itemNameEn,
+      description: i.descriptionEn,
+      itemType: i.itemType,
+      imageUrl: await this.imageFor(i.imageUrl),
+      status: i.available ? 'AVAILABLE' : 'COMPLETED'
+    };
+  }
+
+  /** One download per photo: the same dish is on several menus, and the gateway limits requests. */
+  private readonly images = new Map<string, Promise<string>>();
+
+  private imageFor(key?: string): Promise<string> {
+    if (!key || /^(data:|https?:)/.test(key)) return Promise.resolve(key || '');
+    let image = this.images.get(key);
+    if (!image) {
+      image = firstValueFrom(this.fileService.downloadFile(key)).then((res: any) =>
+        res?.success && res.data?.content ? `data:image/png;base64,${res.data.content}` : ''
+      ).catch(e => {
+        console.warn('Failed to download image', e);
+        return '';
+      }).then(src => {
+        if (!src) this.images.delete(key); // try again on refresh
+        return src;
+      });
+      this.images.set(key, image);
+    }
+    return image;
   }
 
   private mapDayOfWeekToNumber(day: string): number {

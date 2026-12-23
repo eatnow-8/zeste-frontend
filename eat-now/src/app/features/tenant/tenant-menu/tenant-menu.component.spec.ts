@@ -170,4 +170,20 @@ describe('TenantMenuComponent', () => {
   it('should destroy cleanly', () => {
     expect(() => component.ngOnDestroy()).not.toThrow();
   });
+  it('shows the photo of a dish that has no schedule today, downloading it once', async () => {
+    const files = TestBed.inject(FileService) as jasmine.SpyObj<FileService>;
+    const items = TestBed.inject(MenuItemService) as jasmine.SpyObj<MenuItemService>;
+    files.downloadFile.and.returnValue(of({ success: true, data: { content: 'QUJD' } }));
+    items.listMenuItem.and.returnValue(of({ success: true, data: { records: [
+      { id: 'i9', mealTypeId: 'mt3', itemNameEn: 'Dosa', itemType: 'VEG', imageUrl: 'tenants/c/dosa.jpg', active: true, available: true }
+    ] } }));
+
+    await component.loadTodayMenus();
+    await component.loadTodayMenus();
+
+    const dosa = component.todayMenus.find(m => m.id === 'items-mt3')!.items[0];
+    expect(dosa.imageUrl).toBe('data:image/png;base64,QUJD');
+    expect(files.downloadFile).toHaveBeenCalledTimes(1);
+  });
+
 });
