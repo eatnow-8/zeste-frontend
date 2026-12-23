@@ -15,6 +15,14 @@
       <input type="text" class="custom-search-input f-14-r" [(ngModel)]="search" (keyup.enter)="applyFilter()" (blur)="applyFilter()" placeholder="Search..." aria-label="Search" />
       <button type="button" class="clear-btn text-muted" *ngIf="search" (click)="search = ''; applyFilter()" aria-label="Clear search"><i class="bi bi-x-circle"></i></button>
     </div>
+    <button *ngIf="search" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="search = ''; applyFilter()">
+      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+      <span class="btn-text f-14-m">Clear</span>
+    </button>
+    <button *ngIf="search" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" (click)="applyFilter()">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <span class="f-12-m">Search</span>
+    </button>
     <button type="button" class="btn btn-primary ms-auto d-inline-flex align-items-center gap-2" (click)="openNew()"><i class="bi bi-plus-lg"></i> New partner</button>
   </div>
   <app-en-common-table [columns]="columns" [data]="rows" [totalItems]="totalItems" [pageSize]="pageSize" [pageSizeOptions]="[10, 25, 50]"

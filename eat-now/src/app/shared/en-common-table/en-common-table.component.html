@@ -1,8 +1,20 @@
-<div class="search-input-wrapper mx-3 my-2" *ngIf="searchable">
-  <i class="bi bi-search search-icon text-muted" aria-hidden="true"></i>
-  <input type="search" class="custom-search-input f-14-r" maxlength="100" [value]="searchText"
-    (input)="searchText = $any($event.target).value; searchChanged.emit(searchText)"
-    placeholder="Search by any detail" [attr.aria-label]="'Search ' + ariaLabel">
+<div class="d-flex align-items-center gap-2 mx-3 my-2" *ngIf="searchable">
+  <div class="search-input-wrapper flex-grow-1">
+    <i class="bi bi-search search-icon text-muted" aria-hidden="true"></i>
+    <input type="text" class="custom-search-input f-14-r" maxlength="100" [value]="searchText"
+      (input)="searchText = $any($event.target).value; searchChanged.emit(searchText)"
+      (keyup.enter)="searchChanged.emit(searchText)"
+      placeholder="Search by any detail" [attr.aria-label]="'Search ' + ariaLabel">
+    <button type="button" class="clear-btn text-muted" *ngIf="searchText" (click)="searchText = ''; searchChanged.emit('')" aria-label="Clear search">
+      <i class="bi bi-x-circle"></i>
+    </button>
+  </div>
+  <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" *ngIf="searchText" (click)="searchText = ''; searchChanged.emit('')">
+    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span class="btn-text f-14-m">Clear</span>
+  </button>
+  <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" *ngIf="searchText" (click)="searchChanged.emit(searchText)">
+    <i class="bi bi-search" aria-hidden="true"></i><span class="f-12-m">Search</span>
+  </button>
 </div>
 
 <!-- Toolbar Divider -->

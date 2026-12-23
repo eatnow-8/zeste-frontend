@@ -119,6 +119,10 @@
                     <i class="bi bi-arrow-counterclockwise"></i>
                     <span class="btn-text f-14-m">Reset</span>
                 </button>
+                <button *ngIf="searchTerm" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" (click)="searchTerm = searchTerm.trim()">
+                  <i class="bi bi-search" aria-hidden="true"></i>
+                  <span class="f-12-m">Search</span>
+                </button>
 
                 <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn flex-shrink-0"
                     [class.active]="activeFilterCount > 0" (click)="onFilter()">

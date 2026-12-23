@@ -21,11 +21,25 @@
           </mat-select>
         </mat-form-field>
       </div>
+      <div class="search-input-wrapper flex-grow-1 rc-search">
+        <i class="bi bi-search search-icon text-muted" aria-hidden="true"></i>
+        <input type="text" class="custom-search-input f-14-r" maxlength="100" [ngModel]="search"
+          (ngModelChange)="search = $event; currentPage = 1" placeholder="Search by any detail" aria-label="Search room change requests">
+        <button type="button" class="clear-btn text-muted" *ngIf="search" (click)="search = ''; currentPage = 1" aria-label="Clear search">
+          <i class="bi bi-x-circle"></i>
+        </button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" *ngIf="search" (click)="search = ''; currentPage = 1">
+        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span class="btn-text f-14-m">Clear</span>
+      </button>
+      <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" *ngIf="search" (click)="currentPage = 1">
+        <i class="bi bi-search" aria-hidden="true"></i><span class="f-12-m">Search</span>
+      </button>
     </div>
 
     <app-en-common-table
       [columns]="columns"
-      [data]="pagedRows" [searchable]="true" [searchText]="search" (searchChanged)="search = $event; currentPage = 1"
+      [data]="pagedRows" [searchable]="false"
       [totalItems]="filtered.length"
       [pageSize]="pageSize"
       [pageSizeOptions]="[5, 10, 25]"

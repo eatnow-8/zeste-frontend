@@ -67,7 +67,16 @@
       <i class="bi bi-search search-icon text-muted" aria-hidden="true"></i>
       <input type="search" class="custom-search-input f-14-r" maxlength="100" [(ngModel)]="search"
         placeholder="Search by any detail" aria-label="Search webhooks">
+      <button *ngIf="search" type="button" class="clear-btn text-muted" (click)="search = ''" aria-label="Clear search"><i class="bi bi-x-circle"></i></button>
     </div>
+    <button *ngIf="search" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="search = ''">
+      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+      <span class="btn-text f-14-m">Clear</span>
+    </button>
+    <button *ngIf="search" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" (click)="search = search.trim()">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <span class="f-12-m">Search</span>
+    </button>
 
     <p class="text-muted text-center py-4" *ngIf="!isLoading && webhooks.length > 0 && !shownWebhooks.length">No webhooks match your search.</p>
 

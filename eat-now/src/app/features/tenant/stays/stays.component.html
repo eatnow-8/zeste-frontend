@@ -15,12 +15,13 @@
     </mat-card-content>
   </mat-card>
 
-  <section class="case-card">
   <div class="stay-tabs mb-3" role="tablist">
     <button type="button" role="tab" [class.active]="tab === 'CHECKOUTS'" [attr.aria-selected]="tab === 'CHECKOUTS'" (click)="setTab('CHECKOUTS')"><i class="bi bi-box-arrow-right"></i>Check-outs</button>
     <button type="button" role="tab" [class.active]="tab === 'BEDS'" [attr.aria-selected]="tab === 'BEDS'" (click)="setTab('BEDS')"><i class="bi bi-door-open"></i>Bed availability</button>
     <button type="button" role="tab" [class.active]="tab === 'RESERVATIONS'" [attr.aria-selected]="tab === 'RESERVATIONS'" (click)="setTab('RESERVATIONS')"><i class="bi bi-bookmark-check"></i>Reservations</button>
   </div>
+
+  <section class="case-card">
 
   <!-- Check-outs -->
   <app-en-common-table *ngIf="tab === 'CHECKOUTS'"

@@ -58,6 +58,14 @@
           <i class="bi bi-x-circle"></i>
         </button>
       </div>
+      <button *ngIf="search" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="clearSearch()">
+        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+        <span class="btn-text f-14-m">Clear</span>
+      </button>
+      <button *ngIf="search" type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" (click)="onSearch()">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <span class="f-12-m">Search</span>
+      </button>
       <mat-button-toggle-group class="sa-tabs" [value]="tab" (change)="setTab($event.value)" aria-label="View">
         <mat-button-toggle value="attendance"><mat-icon>fact_check</mat-icon>Attendance</mat-button-toggle>
         <mat-button-toggle value="payroll"><mat-icon>payments</mat-icon>Payroll</mat-button-toggle>
