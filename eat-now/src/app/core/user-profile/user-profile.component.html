@@ -1,29 +1,36 @@
 <div class="profile-settings-page animate__animated animate__fadeIn">
     <div class="container-fluid">
         <!-- Use standard Bootstrap row with gutters for horizontal spacing -->
-        <div class="row g-4 mx-auto">
+        <div class="text-center py-5" *ngIf="!profile">
+            <p class="text-muted" role="status">{{ loadFailed ? 'Your profile could not be loaded.' : 'Loading your profile…' }}</p>
+            <button type="button" class="btn btn-primary" *ngIf="loadFailed" (click)="load()">Try again</button>
+        </div>
+        <div class="row g-4 mx-auto" *ngIf="profile">
 
             <!-- LEFT SIDEBAR: User Card + Nav Menu -->
             <div class="col-lg-3 col-12 profile-sidebar">
                 <!-- User Info Card -->
                 <div class="user-info-card mat-mdc-card">
                     <div class="avatar-section">
-                        <div class="avatar-circle" [class.has-image]="user.avatar">
-                            <img *ngIf="user.avatar" [src]="user.avatar" alt="Profile photo" class="avatar-img" />
-                            <ng-container *ngIf="!user.avatar">{{user.name.charAt(0).toUpperCase()}}</ng-container>
+                        <div class="avatar-circle" [class.has-image]="avatar">
+                            <img *ngIf="avatar" [src]="avatar" alt="Profile photo" class="avatar-img" />
+                            <ng-container *ngIf="!avatar">{{displayName.charAt(0).toUpperCase()}}</ng-container>
                         </div>
                         <input type="file" #avatarInput hidden accept="image/*" (change)="onAvatarSelected($event)" />
                         <!-- Brand color for upload button as requested -->
-                        <button type="button" class="edit-avatar-btn" [disabled]="isUploadingAvatar"
-                            (click)="avatarInput.click()" title="Change photo">
-                            <i class="bi" [ngClass]="isUploadingAvatar ? 'bi-arrow-repeat spin' : 'bi-camera'"></i>
+                        <button type="button" class="edit-avatar-btn" (click)="setActiveTab('general'); avatarInput.click()"
+                            title="Change photo" aria-label="Change photo">
+                            <i class="bi bi-camera"></i>
                         </button>
                     </div>
-                    <h1 class="user-name f-20-b">{{user.name}}</h1>
-                    <p class="user-role f-14-m">{{user.role}}</p>
+                    <button type="button" class="btn btn-link btn-sm" *ngIf="avatar" (click)="pendingAvatar = ''; setActiveTab('general')">
+                        Remove photo
+                    </button>
+                    <h1 class="user-name f-20-b">{{displayName}}</h1>
+                    <p class="user-role f-14-m">{{role}}</p>
                     <div class="status-badge">
                         <span class="status-dot"></span>
-                        {{user.status}} Status
+                        {{profile.active ? 'Active' : 'Inactive'}} Status
                     </div>
                 </div>
 
@@ -61,21 +68,23 @@
                                     <label class="form-label f-14-b">Full Name</label>
                                     <mat-form-field appearance="outline" class="w-100">
                                         <mat-icon matPrefix>person</mat-icon>
-                                        <input matInput formControlName="name" placeholder="Enter full name">
+                                        <input matInput formControlName="name" placeholder="Enter full name" autocomplete="name">
+                                        <mat-error>Enter your name (up to 80 characters).</mat-error>
                                     </mat-form-field>
                                 </div>
                                 <div class="col-md-6 field-item">
                                     <label class="form-label f-14-b">Email Address</label>
                                     <mat-form-field appearance="outline" class="w-100">
                                         <mat-icon matPrefix>mail</mat-icon>
-                                        <input matInput formControlName="email" placeholder="Enter email address" [appMaskInput]="'email'">
+                                        <input matInput formControlName="email" [appMaskInput]="'email'">
                                     </mat-form-field>
                                 </div>
                                 <div class="col-md-6 field-item">
                                     <label class="form-label f-14-b">Phone Number</label>
                                     <mat-form-field appearance="outline" class="w-100">
                                         <mat-icon matPrefix>phone</mat-icon>
-                                        <input matInput formControlName="mobile" placeholder="Enter phone number" [appMaskInput]="'phone'">
+                                        <input matInput formControlName="mobile" type="tel" placeholder="Enter phone number" [appMaskInput]="'phone'">
+                                        <mat-error>Enter a valid 10-digit mobile number.</mat-error>
                                     </mat-form-field>
                                 </div>
                                 <div class="col-md-6 field-item">
@@ -89,10 +98,10 @@
                         </div>
                         <div class="section-footer">
                             <!-- Use common button classes from styles.scss -->
-                            <button class="btn btn-cancel" type="button">Cancel</button>
-                            <button class="btn btn-primary px-4" (click)="onSaveProfile()"
-                                [disabled]="profileForm.invalid || isSavingProfile">
-                                <i class="bi bi-arrow-repeat spin me-1" *ngIf="isSavingProfile"></i>
+                            <button class="btn btn-cancel" type="button" (click)="reset()">Cancel</button>
+                            <button type="button" class="btn btn-primary px-4" (click)="onSaveProfile()"
+                                [disabled]="profileForm.invalid || busy">
+                                <i class="bi bi-arrow-repeat spin me-1" *ngIf="busy"></i>
                                 Save Changes
                             </button>
                         </div>
@@ -128,8 +137,7 @@
                                             <mat-icon>{{hideNew ? 'visibility_off' : 'visibility'}}</mat-icon>
                                         </button>
                                     </mat-form-field>
-                                    <p class="password-hint f-12-r mt-1">Must be at least 8 characters long with 1
-                                        special character.</p>
+                                    <p class="password-hint f-12-r mt-1">10 to 72 characters, with letters and numbers.</p>
                                 </div>
                                 <div class="field-item max-w-400">
                                     <label class="form-label f-14-b">Confirm New Password</label>
@@ -144,24 +152,74 @@
                                     </mat-form-field>
                                 </div>
 
-                                <div class="two-fa-section mt-2">
-                                    <h3 class="f-18-b mb-3">Two-Factor Authentication</h3>
-                                    <div class="two-fa-card">
-                                        <div class="tf-icon-box">
-                                            <i class="bi bi-phone"></i>
-                                        </div>
-                                        <div class="tf-info">
-                                            <h4 class="f-14-b mb-0">Authenticator App</h4>
-                                            <p class="text-muted f-12-r">Secure your account with 2FA</p>
-                                        </div>
-                                        <button class="btn btn-secondary btn-sm" type="button">Setup</button>
-                                    </div>
+                                <p class="text-danger f-12-r" role="alert"
+                                    *ngIf="passwordForm.hasError('mismatch') && passwordForm.controls.confirmPassword.dirty">
+                                    The passwords do not match.
+                                </p>
+                                <div class="field-item max-w-400" *ngIf="profile.twoFactorEnabled">
+                                    <label class="form-label f-14-b">Authentication Code</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <input matInput formControlName="otp" autocomplete="one-time-code">
+                                    </mat-form-field>
                                 </div>
                             </form>
+
+                            <div class="two-fa-section mt-4">
+                                <h3 class="f-18-b mb-3">Two-Factor Authentication</h3>
+                                <div class="two-fa-card">
+                                    <div class="tf-icon-box">
+                                        <i class="bi bi-phone"></i>
+                                    </div>
+                                    <div class="tf-info">
+                                        <h4 class="f-14-b mb-0">Authenticator App</h4>
+                                        <p class="text-muted f-12-r">
+                                            {{ profile.twoFactorEnabled ? 'On: a code is asked at every sign-in' : 'Secure your account with 2FA' }}
+                                        </p>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm" type="button" *ngIf="tfaStep === 'idle'"
+                                        (click)="startTwoFactor()">{{ profile.twoFactorEnabled ? 'Turn off' : 'Setup' }}</button>
+                                </div>
+
+                                <form class="tfa-panel" *ngIf="tfaStep !== 'idle'" [formGroup]="twoFactorForm"
+                                    (ngSubmit)="submitTwoFactor()">
+                                    <ng-container *ngIf="tfaStep === 'scan'">
+                                        <p class="f-13-r">Scan this with Google Authenticator, Microsoft Authenticator or a
+                                            similar app, then enter the 6-digit code it shows.</p>
+                                        <img *ngIf="qrCode" [src]="qrCode" alt="QR code for the authenticator app" width="180" height="180" />
+                                        <p class="f-12-r">Can't scan? Enter this key: <code>{{ secret }}</code></p>
+                                    </ng-container>
+
+                                    <ng-container *ngIf="tfaStep === 'codes'">
+                                        <p class="f-13-r"><strong>Save these recovery codes now.</strong> Each works once if you
+                                            lose your phone. They are not shown again.</p>
+                                        <ul class="recovery-codes">
+                                            <li *ngFor="let code of recoveryCodes"><code>{{ code }}</code></li>
+                                        </ul>
+                                    </ng-container>
+
+                                    <label class="f-13-r" *ngIf="tfaStep === 'password' || tfaStep === 'off'">
+                                        Your password
+                                        <input type="password" class="form-control" formControlName="password" autocomplete="current-password">
+                                    </label>
+                                    <label class="f-13-r" *ngIf="tfaStep === 'scan' || tfaStep === 'off'">
+                                        {{ tfaStep === 'off' ? 'Code from the app, or a recovery code' : 'Code from the app' }}
+                                        <input type="text" class="form-control" formControlName="otp" autocomplete="one-time-code" maxlength="20">
+                                    </label>
+
+                                    <div class="tfa-actions">
+                                        <button type="button" class="btn btn-cancel" (click)="cancelTwoFactor()">
+                                            {{ tfaStep === 'codes' ? 'Done' : 'Cancel' }}
+                                        </button>
+                                        <button type="submit" class="btn btn-primary" *ngIf="tfaStep !== 'codes'" [disabled]="busy">
+                                            {{ tfaStep === 'password' ? 'Continue' : tfaStep === 'scan' ? 'Turn on' : 'Turn off' }}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
                         <div class="section-footer">
-                            <button class="btn btn-primary px-4" (click)="onChangePassword()"
-                                [disabled]="passwordForm.invalid">
+                            <button type="button" class="btn btn-primary px-4" (click)="onChangePassword()"
+                                [disabled]="passwordForm.invalid || busy || (profile.twoFactorEnabled && !passwordForm.controls.otp.value.trim())">
                                 Update Password
                             </button>
                         </div>
@@ -178,39 +236,30 @@
                                 <div class="notification-item">
                                     <div class="ni-info">
                                         <h4 class="f-16-b mb-1">Email Notifications</h4>
-                                        <p class="text-muted f-13-r">Receive updates about email notifications</p>
+                                        <p class="text-muted f-13-r">Complaint updates and announcements by email. Receipts, rent reminders and sign-in emails are always sent.</p>
                                     </div>
-                                    <mat-slide-toggle color="accent"
-                                        formControlName="emailNotifications"></mat-slide-toggle>
+                                    <mat-slide-toggle color="accent" formControlName="emailNotifications" aria-label="Email Notifications"></mat-slide-toggle>
                                 </div>
                                 <div class="notification-item">
                                     <div class="ni-info">
                                         <h4 class="f-16-b mb-1">Push Notifications</h4>
-                                        <p class="text-muted f-13-r">Receive updates about push notifications</p>
+                                        <p class="text-muted f-13-r">Alerts on this device while the app is open.</p>
                                     </div>
-                                    <mat-slide-toggle color="accent"
-                                        formControlName="pushNotifications"></mat-slide-toggle>
-                                </div>
-                                <div class="notification-item">
-                                    <div class="ni-info">
-                                        <h4 class="f-16-b mb-1">Weekly Reports</h4>
-                                        <p class="text-muted f-13-r">Receive updates about weekly reports</p>
-                                    </div>
-                                    <mat-slide-toggle color="accent" formControlName="weeklyReports"></mat-slide-toggle>
+                                    <mat-slide-toggle color="accent" formControlName="pushNotifications" aria-label="Push Notifications"></mat-slide-toggle>
                                 </div>
                                 <div class="notification-item">
                                     <div class="ni-info">
                                         <h4 class="f-16-b mb-1">Security Alerts</h4>
-                                        <p class="text-muted f-13-r">Receive updates about security alerts</p>
+                                        <p class="text-muted f-13-r">An email when your password or two-factor sign-in changes.</p>
                                     </div>
-                                    <mat-slide-toggle color="accent"
-                                        formControlName="securityAlerts"></mat-slide-toggle>
+                                    <mat-slide-toggle color="accent" formControlName="securityAlerts" aria-label="Security Alerts"></mat-slide-toggle>
                                 </div>
                             </div>
                         </div>
                         <div class="section-footer">
-                            <button class="btn btn-primary px-4" (click)="onSaveNotifications()">Save
-                                Preferences</button>
+                            <button type="button" class="btn btn-cancel" (click)="reset()">Cancel</button>
+                            <button type="button" class="btn btn-primary px-4" (click)="onSaveNotifications()"
+                                [disabled]="busy">Save Preferences</button>
                         </div>
                     </ng-container>
                 </div> <!-- CLOSE CONTENT AREA CARD -->

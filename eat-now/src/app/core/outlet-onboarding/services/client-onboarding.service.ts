@@ -319,7 +319,8 @@ export class ClientOnboardingService {
                 foodLicenseFssai: licenseData.hasFoodLicense ? licenseData.fssaiNumber : undefined,
  
                 // Terms
-                termsAndConditionsAccepted: licenseData.termsAccepted
+                termsAndConditionsAccepted: licenseData.termsAccepted,
+                acknowledgementVersion: licenseData.acknowledgementVersion ?? undefined
             }
         };
     }

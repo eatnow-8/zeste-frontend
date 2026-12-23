@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, HostListener, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, HostListener, ChangeDetectorRef, ElementRef, ViewChild, NgZone, inject } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { SwUpdate } from '@angular/service-worker';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { ApiService } from './common-library/services/api.service';
@@ -102,6 +103,9 @@ export class AppComponent implements OnInit, OnDestroy {
   private readonly TABLET_BREAKPOINT = 1200;
 
   private destroy$ = new Subject<void>();
+  private configPoll?: ReturnType<typeof setInterval>;
+  private readonly zone = inject(NgZone);
+  private readonly swUpdate = inject(SwUpdate, { optional: true });
 
   // Mobile UI States
   public isHeaderHidden = false;
@@ -148,7 +152,20 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   get updateAvailable(): boolean {
+    return isVersionHigher(this.appConfig.config.release.latestVersionPwa, APP_VERSION) || this.belowMinimum;
+  }
+
+  /** Only a version older than the oldest allowed one can be forced to refresh. */
+  get updateRequired(): boolean {
+    return !!this.appConfig.config.release.forceUpdate && this.belowMinimum;
+  }
+
+  private get belowMinimum(): boolean {
     return isVersionHigher(this.appConfig.config.release.minVersionPwa, APP_VERSION);
+  }
+
+  signOut(): void {
+    this.loginService.logout();
   }
 
   /** Promo banners: tenant and owner shells only (the service additionally refuses the CEO). */
@@ -164,8 +181,26 @@ export class AppComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  reload(): void {
+  /** Fetch the new build first, or the service worker would serve the old one again. */
+  async reload(): Promise<void> {
+    try {
+      if (this.swUpdate?.isEnabled && await this.swUpdate.checkForUpdate()) await this.swUpdate.activateUpdate();
+    } catch {
+      /* offline or no worker: a plain reload is all that is left */
+    }
     window.location.reload();
+  }
+
+  /**
+   * So that turning maintenance on reaches people already using the app. Outside Angular so the app can still
+   * become stable (the service worker registers then). Five minutes: the gateway limits requests per IP.
+   */
+  private pollConfig(): void {
+    this.zone.runOutsideAngular(() => {
+      this.configPoll = setInterval(() => {
+        if (document.visibilityState === 'visible') void this.zone.run(() => this.appConfig.refresh());
+      }, 5 * 60 * 1000);
+    });
   }
 
   private setupScrollListener(): void {
@@ -192,6 +227,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.pollConfig();
     this.appConfig.config$.pipe(takeUntil(this.destroy$)).subscribe(() => this.cdr.markForCheck());
     this.initializeAuth();           // Setup reactive auth listener
     this.initializeUser();
@@ -282,6 +318,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    clearInterval(this.configPoll);
     this.navObserver?.disconnect();
     this.destroy$.next();
     this.destroy$.complete();

@@ -19,6 +19,9 @@ export class AuthEffects {
       exhaustMap(({ username, password }) =>
         this.loginService.login(username, password).pipe(
           map(response => {
+            if (response.data?.mfaRequired) {
+              return AuthActions.loginFailure({ error: 'Enter your two-factor code on the sign-in screen.' });
+            }
             const session = this.loginService.getUserSession();
             if (session) {
               return AuthActions.loginSuccess({ session });

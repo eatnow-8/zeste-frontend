@@ -418,10 +418,11 @@ describe('BranchOnboardingComponent', () => {
 
   it('should open acknowledgement dialog when terms not yet accepted on onTermsClick()', () => {
     component.isTermsAccepted = false;
-    const ackDialogRef = { afterClosed: () => of(true) } as MatDialogRef<any>;
+    const ackDialogRef = { afterClosed: () => of(3) } as MatDialogRef<any>;
     dialogSpy.open.and.returnValue(ackDialogRef);
     component.onTermsClick();
     expect(dialogSpy.open).toHaveBeenCalled();
+    expect(component.licenseForm.get('acknowledgementVersion')?.value).toBe(3);
   });
 
   // ─── onPhotosSelect ───────────────────────────────────────────────────────────

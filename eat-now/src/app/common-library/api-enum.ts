@@ -17,6 +17,9 @@ export enum APIPath {
     UAM_USERS_SEARCH = "/users/search",
 
     // Client Onboarding - Zeste Core
+    ACKNOWLEDGEMENT_GET = "/zestecore/acknowledgement/get",
+    ACKNOWLEDGEMENT_ALL = "/zestecore/acknowledgement/all",
+    ACKNOWLEDGEMENT_SAVE = "/zestecore/acknowledgement/save",
     CLIENT_ONBOARDING_CREATE = "/zestecore/onboarding/create",
     CLIENT_ONBOARDING_UPDATE = "/zestecore/onboarding/update",
     CLIENT_ONBOARDING_INQUIRY = "/zestecore/onboarding/get",
@@ -265,6 +268,7 @@ export enum APIPath {
     SYSTEM_CONFIG_INQUIRY = "/zestecore/system-config/inquiry",
     SYSTEM_CONFIG_UPDATE = "/zestecore/system-config/update",
     SYSTEM_CONFIG_PWA_MANIFEST = "/zestecore/system-config/pwa/manifest",
+    APP_CONFIG_MANIFEST = "/zestecore/app-config/manifest",
     APP_CONFIG_PUBLIC = "/zestecore/app-config/public",
     PROMO_CAMPAIGNS_SAVE = "/zestecore/promotions/campaigns/save",
     PROMO_CAMPAIGNS_LIST = "/zestecore/promotions/campaigns/list",

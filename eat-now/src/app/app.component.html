@@ -21,10 +21,28 @@
 <div class="maintenance-screen" *ngIf="maintenanceBlocked" role="alert">
   <div class="maintenance-card">
     <img class="brand-logo" *ngIf="appConfig.assetUrl(appConfig.config.logoUrl) as logo" [src]="logo" alt="">
+    <!-- Illustration: a server being repaired -->
+    <svg class="maintenance-art" viewBox="0 0 240 150" aria-hidden="true" focusable="false">
+      <ellipse cx="120" cy="134" rx="100" ry="8" class="art-soft" />
+      <rect x="36" y="42" width="104" height="90" rx="10" class="art-box" />
+      <rect x="48" y="54" width="80" height="18" rx="4" class="art-soft" />
+      <rect x="48" y="78" width="80" height="18" rx="4" class="art-soft" />
+      <rect x="48" y="102" width="80" height="18" rx="4" class="art-soft" />
+      <circle cx="60" cy="63" r="4" class="art-fill" />
+      <circle cx="60" cy="87" r="4" class="art-fill" />
+      <circle cx="60" cy="111" r="4" class="art-warn" />
+      <g class="art-gear">
+        <circle cx="174" cy="54" r="20" class="art-cog" />
+        <circle cx="174" cy="54" r="27" class="art-teeth" />
+      </g>
+      <path d="M182 132 L196 88 H208 L222 132 Z" class="art-warn" />
+      <path d="M191 104 H213 M187 118 H217" class="art-stripe" />
+    </svg>
     <h1>{{ appConfig.config.appName }} is under maintenance</h1>
     <p>{{ appConfig.config.maintenance.message || 'We will be back shortly.' }}</p>
     <p *ngIf="appConfig.config.maintenance.endsAt">Expected back: {{ appConfig.config.maintenance.endsAt | date:'medium' }}</p>
     <button type="button" class="update-btn" [disabled]="maintenanceChecking" (click)="retryConfig()">Try again</button>
+    <button type="button" class="update-btn-plain" (click)="signOut()">Sign out</button>
     <p class="support" *ngIf="appConfig.config.supportEmail || appConfig.config.supportPhone">
       Need help?
       <a *ngIf="appConfig.config.supportEmail" [href]="'mailto:' + appConfig.config.supportEmail">{{ appConfig.config.supportEmail }}</a>
@@ -34,12 +52,12 @@
 </div>
 
 <!-- New version available (soft; blocks only when the CEO forces it) -->
-<div class="update-bar" *ngIf="updateAvailable && !appConfig.config.release.forceUpdate" role="status">
+<div class="update-bar" *ngIf="updateAvailable && !updateRequired" role="status">
   <img class="brand-logo" *ngIf="appConfig.assetUrl(appConfig.config.logoUrl) as logo" [src]="logo" alt="">
   <span>A new version is available. Refresh to update.</span>
   <button type="button" class="update-btn" (click)="reload()">Refresh</button>
 </div>
-<div class="maintenance-screen" *ngIf="updateAvailable && appConfig.config.release.forceUpdate" role="alert">
+<div class="maintenance-screen" *ngIf="updateRequired" role="alert">
   <div class="maintenance-card">
     <h1>Update required</h1>
     <p>A new version is available. Refresh to update.</p>
@@ -48,7 +66,7 @@
 </div>
 
 <!-- Conditional Layout Container -->
-<div [class.app-layout]="showMainLayout" [class.sidenav-collapsed]="sidebarCollapsed && showMainLayout"
+<div [attr.inert]="maintenanceBlocked ? '' : null" [class.app-layout]="showMainLayout" [class.sidenav-collapsed]="sidebarCollapsed && showMainLayout"
   [class.tenant-mode]="isTenantView && showMainLayout">
 
   <!-- Sidenav: menu items follow the user's role (CEO / owner / tenant). On phones the

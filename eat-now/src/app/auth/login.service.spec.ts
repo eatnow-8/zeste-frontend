@@ -795,4 +795,12 @@ describe('LoginService', () => {
     expect(freshRouter.navigate).toHaveBeenCalledWith(['/auth/login']);
     freshHttpMock.verify();
   }));
+
+  it('stores no session and does not fail when a two-factor code is still needed', () => {
+    let needsCode: boolean | undefined;
+    service.login('a@b.com', 'secret').subscribe(r => needsCode = r.data.mfaRequired);
+    httpMock.expectOne(LOGIN_URL).flush({ success: true, status: 200, message: '', data: { mfaRequired: true } });
+    expect(needsCode).toBeTrue();
+    expect(sessionStorage.getItem(StorageKeys.ACCESS_TOKEN)).toBeNull();
+  });
 });

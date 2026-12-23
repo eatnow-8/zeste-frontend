@@ -131,7 +131,14 @@
             </div>
           </div>
 
-          <button type="submit" class="btn-primary-full" [disabled]="loginForm.invalid || isLoading">
+          <div class="field-wrap" *ngIf="mfaStep">
+            <label class="field-lbl" for="login-otp">Authentication code</label>
+            <input id="login-otp" type="text" class="field-input" autocomplete="one-time-code" maxlength="20"
+              placeholder="6-digit code or recovery code" [value]="otp" (input)="otp = $any($event.target).value" />
+          </div>
+
+          <button type="submit" class="btn-primary-full"
+            [disabled]="loginForm.invalid || isLoading || (mfaStep && !otp.trim())">
             <span *ngIf="!isLoading">Sign in</span>
             <span *ngIf="isLoading" class="spinner-border spinner-border-sm"></span>
           </button>

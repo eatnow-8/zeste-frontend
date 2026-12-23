@@ -122,12 +122,16 @@ describe('SystemConfigComponent', () => {
     expect(apiServiceSpy.openSnackBar).toHaveBeenCalledWith('Invalid GSTIN', 'ERROR');
   });
 
-  it('should call the PWA manifest endpoint on generatePwaManifest()', () => {
-    spyOn(console, 'log');
-    component.generatePwaManifest();
-    expect(apiServiceSpy.doPost).toHaveBeenCalledWith(APIPath.SYSTEM_CONFIG_PWA_MANIFEST, { requestObject: {} });
+  it('downloads the manifest and the app icon', async () => {
+    const manifest = new Blob([JSON.stringify({ icons: [{ src: '/zestecore/app-config/asset/icon?v=2' }] })]);
+    const fetchSpy = spyOn(window, 'fetch').and.callFake(async url =>
+      new Response(String(url).includes('manifest') ? manifest : new Blob(['x'], { type: 'image/png' })));
+    const names: string[] = [];
+    spyOn(HTMLAnchorElement.prototype, 'click').and.callFake(function (this: HTMLAnchorElement) { names.push(this.download); });
+    await component.downloadPwaAssets();
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(names).toEqual(['manifest.webmanifest', 'app-icon.png']);
     expect(component.isGeneratingManifest).toBeFalse();
-    expect(apiServiceSpy.openSnackBar).toHaveBeenCalledWith('PWA Asset Manifest generated successfully!', 'SUCCESS');
   });
 
   it('should add a new language', () => {
@@ -200,11 +204,18 @@ describe('SystemConfigComponent', () => {
   });
 
   it('should only accept feature switch keys like show_offers', () => {
-    component.newFlagKey = 'Bad Key';
+    component.newFlagKey = '!!!';
     component.addFlag();
     expect(component.flags.length).toBe(0);
     component.newFlagKey = 'show_offers';
     component.addFlag();
     expect(component.flags).toEqual([{ key: 'show_offers', value: true }]);
   });
+  it('refuses a web version that is not deployed yet', () => {
+    component.release.minVersionPwa = '999.0.0';
+    component.release.latestVersionPwa = '999.0.0';
+    expect(component.errors['minVersionPwa']).toContain('first');
+    expect(component.errors['latestVersionPwa']).toContain('first');
+  });
+
 });

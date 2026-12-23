@@ -75,6 +75,34 @@ describe('AppComponent', () => {
     expect(app.sidebarCollapsed).toBe(!initial);
   });
 
+  it('asks to refresh for a newer web version, and forces it only below the oldest allowed one', () => {
+    const component = TestBed.createComponent(AppComponent).componentInstance;
+    const release = component.appConfig.config.release;
+    release.latestVersionPwa = '99.0.0';
+    release.forceUpdate = true;
+    expect(component.updateAvailable).toBeTrue();
+    expect(component.updateRequired).toBeFalse();
+    release.minVersionPwa = '99.0.0';
+    expect(component.updateRequired).toBeTrue();
+    delete release.latestVersionPwa;
+    delete release.minVersionPwa;
+    release.forceUpdate = false;
+  });
+
+  it('shows maintenance to every signed-in role except the CEO', () => {
+    const component = TestBed.createComponent(AppComponent).componentInstance;
+    const login = TestBed.inject(LoginService) as jasmine.SpyObj<any>;
+    const before = component.appConfig.config.maintenance;
+    component.appConfig.config.maintenance = { enabled: true };
+    login.hasAnyRole = (roles: string[]) => roles.includes(login.role);
+    for (const [role, signedIn, blocked] of [['SUPER_ADMIN', true, true], ['TENANT', true, true], ['CEO', true, false], ['TENANT', false, false]] as const) {
+      login.role = role;
+      component.isAuthenticated = signedIn;
+      expect(component.maintenanceBlocked).withContext(`${role} signed in: ${signedIn}`).toBe(blocked);
+    }
+    component.appConfig.config.maintenance = before;
+  });
+
   it('should destroy cleanly', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;

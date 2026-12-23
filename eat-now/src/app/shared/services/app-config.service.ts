@@ -29,6 +29,7 @@ export interface PublicAppConfig {
   pwaEnabled?: boolean;
   release: {
     minVersionPwa?: string;
+    latestVersionPwa?: string;
     minVersionAndroid?: string;
     latestVersionAndroid?: string;
     updateUrlAndroid?: string;
@@ -113,6 +114,8 @@ export class AppConfigService {
         maintenance: { enabled: false, ...data.maintenance },
         flags: { ...data.flags },
       };
+      // Nothing was saved since the last fetch: leave the title and subscribers alone.
+      if (this.loaded && merged.revision && merged.revision === this.config.revision) return;
       try { localStorage.setItem(APP_CONFIG_STORAGE_KEY, JSON.stringify(merged)); } catch { /* storage full or blocked */ }
       this.loaded = true;
       this.subject.next(merged);

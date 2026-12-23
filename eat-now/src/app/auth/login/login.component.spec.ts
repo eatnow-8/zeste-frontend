@@ -572,4 +572,17 @@ describe('LoginComponent', () => {
     expect(component.envName).toBeDefined();
     expect(typeof component.envName).toBe('string');
   });
+
+  it('asks for the two-factor code, then sends it', () => {
+    loginServiceSpy.login.and.returnValue(of({ success: true, data: { mfaRequired: true } } as any));
+    component.loginForm.setValue({ username: 'a@b.com', password: 'secret' });
+    component.onSubmit();
+    expect(component.mfaStep).toBeTrue();
+    expect(routerSpy.navigate).not.toHaveBeenCalled();
+    component.otp = ' 123456 ';
+    component.onSubmit();
+    expect(loginServiceSpy.login).toHaveBeenCalledWith('a@b.com', 'secret', '123456');
+    component.loginForm.patchValue({ username: 'other@b.com' });
+    expect(component.mfaStep).toBeFalse();
+  });
 });

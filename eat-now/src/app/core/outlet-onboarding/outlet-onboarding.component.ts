@@ -632,7 +632,9 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       hasFoodLicense: [false],
       fssaiNumber: [''],
       fssaiDocument: [''],
-      termsAccepted: [false, Validators.requiredTrue]
+      termsAccepted: [false, Validators.requiredTrue],
+      /** The acknowledgement version accepted just now; sent with the request. */
+      acknowledgementVersion: [null as number | null]
     });
 
     // Enable/disable FSSAI fields based on toggle
@@ -723,6 +725,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     if (this.isTermsAccepted) {
       this.isTermsAccepted = false;
       control.setValue(false);
+      this.licenseForm.get('acknowledgementVersion')?.setValue(null);
       this.cdr.markForCheck();
       this.cdr.detectChanges();
       return;
@@ -737,7 +740,8 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     });
 
     dialogRef.afterClosed().subscribe(result => {
-      if (result === true) {
+      if (typeof result === 'number') {
+        this.licenseForm.get('acknowledgementVersion')?.setValue(result);
         // Toggle both local state and form control for maximum reliability
         // We use a small delay to ensure the dialog overlay is fully detached.
         setTimeout(() => {
@@ -751,6 +755,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       } else {
         // Uncheck on cancel
         this.isTermsAccepted = false;
+        this.licenseForm.get('acknowledgementVersion')?.setValue(null);
         control.setValue(false);
         this.cdr.markForCheck();
         this.cdr.detectChanges();
@@ -909,7 +914,8 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
               hostelType: this.hostelForm.get('hostelType')?.value,
               propertyOwnership: this.licenseForm.get('propertyType')?.value,
               foodLicenseFssai: this.licenseForm.get('hasFoodLicense')?.value ? this.licenseForm.get('fssaiNumber')?.value : '',
-              hostelPhotos: allPhotoUrls.filter(k => !!k && !/^data:/.test(k))
+              hostelPhotos: allPhotoUrls.filter(k => !!k && !/^data:/.test(k)),
+              acknowledgementVersion: this.licenseForm.get('acknowledgementVersion')?.value ?? undefined
             }
           })
         : this.clientOnboardingService.submitOnboarding(onboardingRequest);

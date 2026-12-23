@@ -11,6 +11,7 @@ export interface LoginRequest {
     requestObject: {
         username: string;
         password: string;
+        otp?: string;
     };
 }
 
@@ -22,6 +23,8 @@ export interface LoginResponseData {
     forcePasswordChange: boolean;
     roles: string[] | null;
     token: string;
+    /** Password accepted, two-factor code still needed (no token). */
+    mfaRequired?: boolean;
     /** Effective privileges as MODULE:ACTION strings, e.g. "TENANT:CREATE". */
     permissions?: string[];
     /** Data scope of the user: whole platform, whole hostel, one branch, or own records. */
@@ -106,6 +109,7 @@ export interface ChangePasswordRequest {
         username: string;
         oldPassword: string;
         newPassword: string;
+        otp?: string;
     };
 }
 

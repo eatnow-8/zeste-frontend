@@ -336,7 +336,9 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
       propertyType: ['', Validators.required],
       hasFoodLicense: [false],
       fssaiNumber: [''],
-      termsAccepted: [false, Validators.requiredTrue]
+      termsAccepted: [false, Validators.requiredTrue],
+      /** The acknowledgement version accepted just now; sent with the request. */
+      acknowledgementVersion: [null as number | null]
     });
 
     this.licenseForm.get('hasFoodLicense')?.valueChanges
@@ -370,6 +372,7 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
     if (this.isTermsAccepted) {
       this.isTermsAccepted = false;
       control.setValue(false);
+      this.licenseForm.get('acknowledgementVersion')?.setValue(null);
       this.cdr.markForCheck();
       this.cdr.detectChanges();
       return;
@@ -384,7 +387,8 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
     });
 
     dialogRef.afterClosed().subscribe(result => {
-      if (result === true) {
+      if (typeof result === 'number') {
+        this.licenseForm.get('acknowledgementVersion')?.setValue(result);
         setTimeout(() => {
           this.isTermsAccepted = true;
           control.setValue(true);
@@ -395,6 +399,7 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
         }, 50);
       } else {
         this.isTermsAccepted = false;
+        this.licenseForm.get('acknowledgementVersion')?.setValue(null);
         control.setValue(false);
         this.cdr.markForCheck();
         this.cdr.detectChanges();

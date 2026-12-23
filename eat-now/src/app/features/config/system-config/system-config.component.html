@@ -250,13 +250,12 @@
               </div>
               <div *ngIf="distSettings.pwaEnabled">
                 <p class="text-muted small mb-3">PWA allows users to install the app directly from their browser on any device — no app store required.</p>
-                <button mat-stroked-button color="primary" class="full-width" (click)="generatePwaManifest()" [disabled]="isGeneratingManifest || !hasExistingConfig">
-                  <span class="spinner-border spinner-border-sm me-2" *ngIf="isGeneratingManifest"></span>
+                <button mat-stroked-button color="primary" class="full-width" (click)="downloadPwaAssets()" [disabled]="isGeneratingManifest || !hasExistingConfig">
                   <mat-icon *ngIf="!isGeneratingManifest">download</mat-icon>
-                  <span>{{ isGeneratingManifest ? 'Generating Manifest...' : 'Generate PWA Asset Manifest' }}</span>
+                  <span>{{ isGeneratingManifest ? 'Downloading...' : 'Download PWA assets (manifest and icon)' }}</span>
                 </button>
                 <p class="text-muted small mt-2 mb-0" *ngIf="!hasExistingConfig">Save the App Identity tab first, then save this tab with PWA on.</p>
-                <p class="text-muted small mt-2 mb-0" *ngIf="hasExistingConfig">The manifest is built from what is saved, so press Save changes first if you just turned PWA on.</p>
+                <p class="text-muted small mt-2 mb-0" *ngIf="hasExistingConfig">The files are built from what is saved, so press Save changes first if you just turned PWA on.</p>
               </div>
             </div>
           </div>
@@ -360,6 +359,7 @@
                 <label class="ba-btn" [class.disabled]="assets[a.kind].busy">
                   <input type="file" accept="image/png,image/jpeg,image/webp" (change)="onAsset(a.kind, $event)" [disabled]="assets[a.kind].busy" [attr.aria-label]="a.label + ' file'">
                   <span class="spinner-border spinner-border-sm" *ngIf="assets[a.kind].busy"></span>
+                  <i class="bi bi-cloud-arrow-up" aria-hidden="true" *ngIf="!assets[a.kind].busy"></i>
                   {{ assets[a.kind].url ? 'Replace' : 'Upload' }}
                 </label>
                 <small class="text-danger" *ngIf="assets[a.kind].error">{{ assets[a.kind].error }}</small>
@@ -372,6 +372,17 @@
         <div class="step-view" *ngIf="activeStep === 7">
           <h2 class="ob-form-title">Release</h2>
           <div class="form-grid">
+            <div class="form-row">
+            <div class="form-item flex-1">
+              <label class="field-label">Latest web app version</label>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-icon matPrefix>tag</mat-icon>
+                <input matInput [(ngModel)]="release.latestVersionPwa" name="latestVersionPwa" placeholder="1.1.0">
+              </mat-form-field>
+              <small class="text-danger" *ngIf="errors['latestVersionPwa']">{{ errors['latestVersionPwa'] }}</small>
+              <small class="text-muted d-block">You are running {{ appVersion }}. People on an older version are asked to refresh. Set this only after that version is deployed.</small>
+            </div>
+            </div>
             <div class="form-row">
             <div class="form-item flex-1">
               <label class="field-label">Oldest web app version allowed</label>
@@ -471,20 +482,29 @@
           <h2 class="ob-form-title">Feature switches</h2>
           <div class="form-grid">
             <div class="config-box">
-              <p class="text-muted small">Small on/off switches the apps can read. Use lowercase letters, numbers and underscores.</p>
+              <p class="mb-1"><strong>What is a feature switch?</strong> It turns one part of the app on or off for everyone, without a new release.</p>
+              <ol class="text-muted small ps-3">
+                <li>Your developer builds the feature and tells you its switch name.</li>
+                <li>Add that name below, choose <strong>On</strong> or <strong>Off</strong>, and press <strong>Save changes</strong>.</li>
+              </ol>
+              <p class="text-muted small" role="note">A switch does nothing by itself. No screen in this web app reads a switch yet.
+                What each hostel gets is decided by its subscription plan, not here.</p>
+              <label class="field-label" for="newFlag">Switch name</label>
               <div class="add-lang-row same-height mb-1">
                 <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
                   <mat-icon matPrefix>toggle_on</mat-icon>
-                  <input matInput [(ngModel)]="newFlagKey" name="newFlagKey" maxlength="40" placeholder="e.g. show_offers" (keyup.enter)="addFlag()">
+                  <input matInput id="newFlag" [(ngModel)]="newFlagKey" name="newFlagKey" maxlength="40" placeholder="e.g. Show offers" (keyup.enter)="addFlag()">
                 </mat-form-field>
-                <button mat-flat-button color="primary" type="button" (click)="addFlag()" [disabled]="!newFlagKey.trim() || !!flagKeyError">Add</button>
+                <button mat-flat-button color="primary" type="button" (click)="addFlag()" [disabled]="!flagKey || !!flagKeyError">Add</button>
               </div>
+              <small class="text-muted d-block mb-2" *ngIf="flagKey && !flagKeyError">Will be saved as <code>{{ flagKey }}</code></small>
               <small class="text-danger d-block mb-2" *ngIf="flagKeyError">{{ flagKeyError }}</small>
-              <p class="text-muted small mb-0" *ngIf="!flags.length">No switches yet.</p>
+              <p class="text-muted small mb-0" *ngIf="!flags.length">No switches yet. Nothing needs to be added for the app to work.</p>
               <div class="d-flex align-items-center justify-content-between py-2" *ngFor="let fl of flags">
-                <code>{{ fl.key }}</code>
+                <span>{{ flagLabel(fl.key) }} <code class="ms-2">{{ fl.key }}</code></span>
                 <span class="d-flex align-items-center gap-2">
-                  <mat-slide-toggle [(ngModel)]="fl.value" color="primary" [attr.aria-label]="fl.key"></mat-slide-toggle>
+                  <small class="text-muted">{{ fl.value ? 'On' : 'Off' }}</small>
+                  <mat-slide-toggle [(ngModel)]="fl.value" color="primary" [attr.aria-label]="flagLabel(fl.key)"></mat-slide-toggle>
                   <button type="button" class="lang-chip-remove" (click)="removeFlag(fl.key)" [attr.aria-label]="'Remove ' + fl.key"><mat-icon>close</mat-icon></button>
                 </span>
               </div>

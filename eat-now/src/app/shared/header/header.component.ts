@@ -26,7 +26,7 @@ import { Notification as AppNotification } from '../models/notification.model';
 import { PreferenceService, PreferenceType, PreferenceConfig, Preference, BRANCH_PREFIX, branchIdOf } from '../../common-library/services/preference.service';
 import { BranchService } from '../../common-library/services/branch.service';
 import { ClientOnboardingService } from '../../core/outlet-onboarding/services/client-onboarding.service';
-import { FileService } from '../services/file.service';
+import { Profile, ProfileService } from '../../core/user-profile/profile.service';
 import { ConfirmService } from '../services/confirm.service';
 import { NavigationEnd } from '@angular/router';
 import { MatMenuTrigger } from '@angular/material/menu';
@@ -84,7 +84,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     private notificationService: NotificationService,
     private preferenceService: PreferenceService,
     private branchService: BranchService,
-    private fileService: FileService,
+    private profileService: ProfileService,
     private confirmService: ConfirmService,
     private readonly cdr: ChangeDetectorRef,
     private readonly tour: TourService,
@@ -110,6 +110,11 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     this.checkScreenSize();
     this.initializeUser();
+    this.profileService.profile$.pipe(takeUntil(this.destroy$)).subscribe(profile => {
+      if (!profile) return;
+      this.applyProfile(profile);
+      this.cdr.markForCheck();
+    });
     this.initializeTheme();
     this.breadcrumbs.breadcrumbs.pipe(takeUntil(this.destroy$)).subscribe(items => {
       this.pageTitle = items.length ? items[items.length - 1].label : '';
@@ -140,7 +145,6 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
       });
   }
 
-  @HostListener('window:profileUpdated')
   @HostListener('window:storage')
   onProfileUpdated(): void {
     this.initializeUser();
@@ -195,32 +199,14 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
 
-    const savedProfile = localStorage.getItem('zeste_user_profile');
-    if (savedProfile) {
-      try {
-        const parsed = JSON.parse(savedProfile);
-        if (parsed.name) this.userName = parsed.name;
-        if (parsed.email) this.userEmail = parsed.email;
-      } catch (e) {}
-    }
+    this.profileService.load(session?.token ?? '');
+    this.applyProfile(this.profileService.current);
+  }
 
-    const storedAvatar = localStorage.getItem('zeste_user_profile_avatar');
-    if (storedAvatar) {
-      this.userAvatar = storedAvatar;
-    } else {
-      const savedFileName = localStorage.getItem('zeste_avatar_file_name');
-      if (savedFileName) {
-        this.fileService.downloadFile(savedFileName).subscribe({
-          next: (downloadRes: any) => {
-            if (downloadRes?.success && downloadRes.data?.content) {
-              this.userAvatar = `data:image/png;base64,${downloadRes.data.content}`;
-              localStorage.setItem('zeste_user_profile_avatar', this.userAvatar);
-              this.cdr.markForCheck();
-            }
-          }
-        });
-      }
-    }
+  private applyProfile(profile: Profile | null): void {
+    this.userAvatar = profile?.avatar || null;
+    if (profile?.fullName) this.userName = profile.fullName;
+    if (profile?.email) this.userEmail = profile.email;
   }
 
   private formatUserName(email: string): string {

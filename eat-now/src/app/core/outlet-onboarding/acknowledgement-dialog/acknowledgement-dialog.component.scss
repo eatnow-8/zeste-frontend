@@ -204,3 +204,9 @@
     }
   }
 }
+
+// Keeps the line breaks the CEO typed; text is interpolated, never rendered as HTML.
+.acknowledgement-container .section-body {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

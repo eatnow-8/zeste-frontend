@@ -165,8 +165,14 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
         this.loginService.changePasswordAndSignIn(tempPassword, newPassword)
             .pipe(takeUntil(this.destroy$))
             .subscribe({
-                next: () => {
-                    this.handleSuccess();
+                next: response => {
+                    if (response?.data?.mfaRequired) {
+                        // The code used to sign in cannot be produced here, so a two-factor user signs in again.
+                        this.successMessage = 'Password changed. Sign in with your new password and code.';
+                        setTimeout(() => this.loginService.logout(), 2500);
+                    } else {
+                        this.handleSuccess();
+                    }
                     this.cdr.markForCheck();
                 },
                 error: (error: Error) => {

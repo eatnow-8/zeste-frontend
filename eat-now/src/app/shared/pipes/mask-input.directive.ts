@@ -1,4 +1,5 @@
-import { Directive, ElementRef, HostListener, Input, OnInit, Optional } from '@angular/core';
+import { AfterViewInit, DestroyRef, Directive, ElementRef, HostListener, Input, OnInit, Optional, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgControl } from '@angular/forms';
 
 /**
@@ -10,7 +11,8 @@ import { NgControl } from '@angular/forms';
   selector: '[appMaskInput]',
   standalone: true
 })
-export class MaskInputDirective implements OnInit {
+export class MaskInputDirective implements OnInit, AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
   @Input('appMaskInput') maskType: 'email' | 'phone' | 'aadhar' | 'pan' = 'email';
 
   constructor(
@@ -21,6 +23,13 @@ export class MaskInputDirective implements OnInit {
   ngOnInit() {
     // Initial mask after a short delay to ensure value is loaded
     setTimeout(() => this.applyMask(), 100);
+  }
+
+  ngAfterViewInit() {
+    // A value set from code (load, cancel, save) is shown raw until re-masked.
+    this.control?.valueChanges?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      if (document.activeElement !== this.el.nativeElement) this.applyMask();
+    });
   }
 
   @HostListener('focus') onFocus() {

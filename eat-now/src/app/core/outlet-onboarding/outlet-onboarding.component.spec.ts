@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { OutletOnboardingComponent } from './outlet-onboarding.component';
 import { ClientOnboardingService } from './services/client-onboarding.service';
 import { HostelService } from '../../shared/services/hostel.service';
@@ -59,6 +59,18 @@ describe('OutletOnboardingComponent (create mode)', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
+
+  it('keeps the accepted acknowledgement version while ticked and drops it on untick', fakeAsync(() => {
+    // The component imports MatDialogModule, so it has its own MatDialog.
+    spyOn((component as any).dialog, 'open').and.returnValue({ afterClosed: () => of(4) } as any);
+    component.isViewOnly = false;
+    component.isTermsAccepted = false;
+    component.onTermsClick();
+    tick(50);
+    expect(component.licenseForm.get('acknowledgementVersion')?.value).toBe(4);
+    component.onTermsClick();
+    expect(component.licenseForm.get('acknowledgementVersion')?.value).toBeNull();
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();

@@ -29,6 +29,9 @@ export class LoginComponent implements OnInit, OnDestroy {
   resetUsername: string | null = null;
   successMessage: string | null = null;
   errorMessage: string | null = null;
+  /** Set when the account has two-factor sign-in and the code is being asked for. */
+  mfaStep = false;
+  otp = '';
 
   readonly appVersion = APP_VERSION;
   readonly envName = environment.envName;
@@ -46,6 +49,9 @@ export class LoginComponent implements OnInit, OnDestroy {
       username: ['', [Validators.required, Validators.minLength(3)]],
       password: ['', [Validators.required, Validators.minLength(4)]]
     });
+
+    // A code belongs to one account: ask again only if the server says so for the new one.
+    this.loginForm.get('username')?.valueChanges.subscribe(() => this.mfaStep = false);
 
     // UAM looks users up by username; for new users that is their lowercased email.
     this.forgotForm = this.fb.group({
@@ -109,11 +115,17 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     const { username, password } = this.loginForm.value;
 
-    this.loginService.login(username, password)
+    const attempt = this.mfaStep
+      ? this.loginService.login(username, password, this.otp.trim())
+      : this.loginService.login(username, password);
+    attempt
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: LoginResponse) => {
-          if (response.success) {
+          if (response.data?.mfaRequired) {
+            this.mfaStep = true;
+            this.otp = '';
+          } else if (response.success) {
             this.handleLoginSuccess(response);
           } else {
             this.errorMessage = response.message || 'Login failed. Please try again.';
@@ -243,6 +255,7 @@ export class LoginComponent implements OnInit, OnDestroy {
    */
   setMode(mode: 'login' | 'forgot' | 'reset'): void {
     this.currentMode = mode;
+    this.mfaStep = false;
     this.clearMessages();
     this.cdr.markForCheck();
   }

@@ -48,6 +48,7 @@ export interface ClientOnboardingRequest {
 
         // Terms
         termsAndConditionsAccepted: boolean;
+        acknowledgementVersion?: number;
     };
 }
 
@@ -74,6 +75,7 @@ export interface ClientOnboardingResponseData {
     foodLicenseFssai?: string | null;
     hostelPhotos?: string[];
     termsAndConditionsAccepted?: boolean;
+    acknowledgementVersion?: number;
     parentClientId?: string | null;
     childClientId?: string | null;
     doYouHaveBranch?: boolean;
@@ -148,6 +150,8 @@ export interface ClientOnboardingUpdateRequest {
         propertyOwnership?: string;
         /** '' clears it. */
         foodLicenseFssai?: string;
+        /** Sent only when the box was ticked on this visit. */
+        acknowledgementVersion?: number;
         /** Keys from /files/upload; the full list replaces the saved one. */
         hostelPhotos?: string[];
     };

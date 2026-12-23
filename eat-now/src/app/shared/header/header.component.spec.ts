@@ -22,6 +22,8 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { Notification as AppNotification } from '../models/notification.model';
 
+import { ProfileService } from '../../core/user-profile/profile.service';
+
 describe('HeaderComponent', () => {
   let component: HeaderComponent;
   let fixture: ComponentFixture<HeaderComponent>;
@@ -36,6 +38,7 @@ describe('HeaderComponent', () => {
   let confirmServiceSpy: jasmine.SpyObj<ConfirmService>;
   let branchServiceSpy: jasmine.SpyObj<BranchService>;
   let fileServiceSpy: jasmine.SpyObj<FileService>;
+  let profileSpy: any;
   let routerEvents$: Subject<RouterEvent>;
 
   const collapsed$ = new BehaviorSubject<boolean>(false);
@@ -81,9 +84,7 @@ describe('HeaderComponent', () => {
   };
 
   beforeEach(async () => {
-    localStorage.removeItem('zeste_user_profile');
-    localStorage.removeItem('zeste_user_profile_avatar');
-    localStorage.removeItem('zeste_avatar_file_name');
+    profileSpy = { current: null, load: jasmine.createSpy('load'), profile$: new BehaviorSubject(null) };
     notificationsList$ = new BehaviorSubject<AppNotification[]>([sampleNotification]);
     unreadCount$ = new BehaviorSubject<number>(0);
     routerEvents$ = new Subject<RouterEvent>();
@@ -164,6 +165,7 @@ describe('HeaderComponent', () => {
         { provide: TranslateService, useValue: translateSpy },
         { provide: ConfirmService, useValue: confirmServiceSpy },
         { provide: BranchService, useValue: branchServiceSpy },
+        { provide: ProfileService, useValue: profileSpy },
         { provide: FileService, useValue: fileServiceSpy }
       ],
       schemas: [NO_ERRORS_SCHEMA]
@@ -176,9 +178,7 @@ describe('HeaderComponent', () => {
 
   afterEach(() => {
     fixture.destroy();
-    localStorage.removeItem('zeste_user_profile');
-    localStorage.removeItem('zeste_user_profile_avatar');
-    localStorage.removeItem('zeste_avatar_file_name');
+    profileSpy = { current: null, load: jasmine.createSpy('load'), profile$: new BehaviorSubject(null) };
     sessionStorage.removeItem('active_branch_name');
   });
 
@@ -232,26 +232,12 @@ describe('HeaderComponent', () => {
     expect(component.userRole).toBe('User');
   });
 
-  it('should prefer the saved profile name/email from localStorage', () => {
-    localStorage.setItem('zeste_user_profile', JSON.stringify({ name: 'Johnny', email: 'johnny@example.com' }));
+  it('should show the name, e-mail and photo of the signed-in profile', () => {
+    profileSpy.current = { fullName: 'Johnny', email: 'johnny@example.com', avatar: 'data:image/png;base64,XYZ' };
     component.onProfileUpdated();
     expect(component.userName).toBe('Johnny');
     expect(component.userEmail).toBe('johnny@example.com');
-  });
-
-  it('should use a cached avatar from localStorage', () => {
-    localStorage.setItem('zeste_user_profile_avatar', 'data:image/png;base64,XYZ');
-    component.onProfileUpdated();
     expect(component.userAvatar).toBe('data:image/png;base64,XYZ');
-    expect(fileServiceSpy.downloadFile).not.toHaveBeenCalled();
-  });
-
-  it('should download and cache the avatar when only the file name is stored', () => {
-    localStorage.setItem('zeste_avatar_file_name', 'avatars/me.png');
-    component.onProfileUpdated();
-    expect(fileServiceSpy.downloadFile).toHaveBeenCalledWith('avatars/me.png');
-    expect(component.userAvatar).toBe('data:image/png;base64,QUJD');
-    expect(localStorage.getItem('zeste_user_profile_avatar')).toBe('data:image/png;base64,QUJD');
   });
 
   it('should re-read the user on NavigationEnd', () => {

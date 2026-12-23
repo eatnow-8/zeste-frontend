@@ -1,138 +1,112 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { UserProfileComponent } from './user-profile.component';
-import { ReactiveFormsModule } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { UamService } from '../../uam/services/uam.service';
+import { of, throwError } from 'rxjs';
+
 import { LoginService } from '../../auth/login.service';
 import { ApiService } from '../../common-library/services/api.service';
-import { of, throwError } from 'rxjs';
-import { FileService } from '../../shared/services/file.service';
-import { ChangePasswordResponse } from '../../auth/models/auth.models';
+import { Profile, ProfileService } from './profile.service';
+import { UserProfileComponent } from './user-profile.component';
 
 describe('UserProfileComponent', () => {
-  let component: UserProfileComponent;
-  let fixture: ComponentFixture<UserProfileComponent>;
-  let loginServiceSpy: jasmine.SpyObj<LoginService>;
-  let apiServiceSpy: jasmine.SpyObj<ApiService>;
+    let fixture: ComponentFixture<UserProfileComponent>;
+    let component: UserProfileComponent;
+    let profiles: jasmine.SpyObj<ProfileService>;
+    let login: jasmine.SpyObj<LoginService>;
 
-  beforeEach(async () => {
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getUsername', 'getUserSession', 'changePassword', 'logout']);
-    loginServiceSpy.getUserSession.and.returnValue(null);
-    apiServiceSpy = jasmine.createSpyObj('ApiService', ['openSnackBar']);
-    loginServiceSpy.changePassword.and.returnValue(of({ success: true, message: 'Updated', status: 200, data: null } as ChangePasswordResponse));
+    const profile: Profile = {
+        username: 'ceo@example.com', email: 'ceo@example.com', fullName: 'Asha', phone: '9876543210', avatar: null,
+        roles: ['CEO'], active: true, emailNotifications: true, securityAlerts: true, twoFactorEnabled: false
+    };
+    const ok = <T>(data: T) => of({ success: true, data, message: '', status: 200 });
+    const text = () => fixture.nativeElement.textContent as string;
 
-    await TestBed.configureTestingModule({
-      imports: [UserProfileComponent, ReactiveFormsModule, NoopAnimationsModule],
-      providers: [
-        { provide: UamService, useValue: jasmine.createSpyObj('UamService', ['inquiryUser']) },
-        { provide: LoginService, useValue: loginServiceSpy },
-        { provide: ApiService, useValue: apiServiceSpy },
-        { provide: FileService, useValue: jasmine.createSpyObj('FileService', ['uploadFiles', 'downloadFile']) }
-      ]
-    }).compileComponents();
+    beforeEach(async () => {
+        profiles = jasmine.createSpyObj<ProfileService>('ProfileService',
+            ['get', 'save', 'setupTwoFactor', 'enableTwoFactor', 'disableTwoFactor']);
+        profiles.get.and.returnValue(ok(profile));
+        profiles.save.and.returnValue(ok({ ...profile, fullName: 'Asha K' }));
+        login = jasmine.createSpyObj<LoginService>('LoginService', ['changePassword', 'logout']);
+        login.changePassword.and.returnValue(of({ success: true } as any));
 
-    fixture = TestBed.createComponent(UserProfileComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+        await TestBed.configureTestingModule({
+            imports: [UserProfileComponent, NoopAnimationsModule],
+            providers: [
+                { provide: ProfileService, useValue: profiles },
+                { provide: LoginService, useValue: login },
+                { provide: ApiService, useValue: jasmine.createSpyObj('ApiService', ['openSnackBar']) }
+            ]
+        }).compileComponents();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('should initialize with "general" active tab', () => {
-    expect(component.activeTab).toBe('general');
-  });
-
-  it('should switch active tab', () => {
-    component.setActiveTab('security');
-    expect(component.activeTab).toBe('security');
-    component.setActiveTab('notifications');
-    expect(component.activeTab).toBe('notifications');
-  });
-
-  it('should initialize profileForm with required controls', () => {
-    expect(component.profileForm.contains('name')).toBeTrue();
-    expect(component.profileForm.contains('email')).toBeTrue();
-    expect(component.profileForm.contains('mobile')).toBeTrue();
-    // role is a disabled (read-only) control: present, but excluded by contains()
-    expect(component.profileForm.get('role')?.disabled).toBeTrue();
-  });
-
-  it('should initialize passwordForm with required controls', () => {
-    expect(component.passwordForm.contains('currentPassword')).toBeTrue();
-    expect(component.passwordForm.contains('newPassword')).toBeTrue();
-    expect(component.passwordForm.contains('confirmPassword')).toBeTrue();
-  });
-
-  it('should require name in profileForm', () => {
-    component.profileForm.get('name')?.setValue('');
-    expect(component.profileForm.get('name')?.hasError('required')).toBeTrue();
-  });
-
-  it('should require email in profileForm (email is the username, not format-validated)', () => {
-    component.profileForm.get('email')?.setValue('');
-    expect(component.profileForm.get('email')?.hasError('required')).toBeTrue();
-    component.profileForm.get('email')?.setValue('admin');
-    expect(component.profileForm.get('email')?.valid).toBeTrue();
-  });
-
-  it('should toggle hideCurrent password visibility', () => {
-    expect(component.hideCurrent).toBeTrue();
-    component.togglePassword('current');
-    expect(component.hideCurrent).toBeFalse();
-  });
-
-  it('should toggle hideNew password visibility', () => {
-    component.togglePassword('new');
-    expect(component.hideNew).toBeFalse();
-  });
-
-  it('should toggle hideConfirm password visibility', () => {
-    component.togglePassword('confirm');
-    expect(component.hideConfirm).toBeFalse();
-  });
-
-  it('should call openSnackBar on onSaveProfile when form valid', () => {
-    component.onSaveProfile();
-    expect(apiServiceSpy.openSnackBar).toHaveBeenCalled();
-  });
-
-  it('should call openSnackBar on onSaveNotifications', () => {
-    component.onSaveNotifications();
-    expect(apiServiceSpy.openSnackBar).toHaveBeenCalledWith('Notification preferences saved', 'SUCCESS');
-  });
-
-  it('should call loginService.changePassword when passwordForm is valid', () => {
-    component.passwordForm.setValue({
-      currentPassword: 'OldPass1',
-      newPassword: 'NewPass12',
-      confirmPassword: 'NewPass12'
+        fixture = TestBed.createComponent(UserProfileComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
     });
-    component.onChangePassword();
-    expect(loginServiceSpy.changePassword).toHaveBeenCalledWith('OldPass1', 'NewPass12');
-  });
 
-  it('should show success and log out after a successful password change', () => {
-    component.passwordForm.setValue({ currentPassword: 'OldPass1', newPassword: 'NewPass12', confirmPassword: 'NewPass12' });
-    component.onChangePassword();
-    expect(apiServiceSpy.openSnackBar).toHaveBeenCalledWith('Password updated successfully. Logging out...', 'SUCCESS');
-    expect(loginServiceSpy.logout).toHaveBeenCalled();
-  });
+    it('shows the server profile and keeps e-mail and role locked', () => {
+        expect(component.profileForm.getRawValue())
+            .toEqual({ name: 'Asha', email: 'ceo@example.com', mobile: '9876543210', role: 'CEO' });
+        expect(component.profileForm.controls.email.disabled).toBeTrue();
+        expect(component.profileForm.controls.role.disabled).toBeTrue();
+    });
 
-  it('should show the server message when password change is not successful', () => {
-    loginServiceSpy.changePassword.and.returnValue(of({ success: false, message: 'Wrong password', status: 400, data: null } as ChangePasswordResponse));
-    component.passwordForm.setValue({ currentPassword: 'OldPass1', newPassword: 'NewPass12', confirmPassword: 'NewPass12' });
-    component.onChangePassword();
-    expect(apiServiceSpy.openSnackBar).toHaveBeenCalledWith('Wrong password', 'ERROR');
-    expect(loginServiceSpy.logout).not.toHaveBeenCalled();
-  });
+    it('saves name and phone only, never the e-mail', () => {
+        component.profileForm.patchValue({ name: ' Asha K ' });
+        component.onSaveProfile();
+        expect(profiles.save).toHaveBeenCalledWith({ fullName: 'Asha K', phone: '9876543210' });
+        expect(component.displayName).toBe('Asha K');
+    });
 
-  it('should show the error message when password change fails', () => {
-    loginServiceSpy.changePassword.and.returnValue(throwError(() => new Error('Invalid current password.')));
-    component.passwordForm.setValue({ currentPassword: 'OldPass1', newPassword: 'NewPass12', confirmPassword: 'NewPass12' });
-    component.onChangePassword();
-    expect(apiServiceSpy.openSnackBar).toHaveBeenCalledWith('Invalid current password.', 'ERROR');
-    expect(component.isLoading).toBeFalse();
-  });
+    it('does not save an invalid phone number', () => {
+        component.profileForm.patchValue({ mobile: '123' });
+        component.onSaveProfile();
+        expect(profiles.save).not.toHaveBeenCalled();
+    });
+
+    it('Cancel restores what was loaded', () => {
+        component.profileForm.patchValue({ name: 'Other', mobile: '' });
+        component.pendingAvatar = '';
+        component.reset();
+        expect(component.profileForm.getRawValue().name).toBe('Asha');
+        expect(component.pendingAvatar).toBeNull();
+    });
+
+    it('applies the server password rule and signs out after a change', () => {
+        component.passwordForm.patchValue({ currentPassword: 'old', newPassword: 'short1', confirmPassword: 'short1' });
+        expect(component.passwordForm.invalid).toBeTrue();
+        component.passwordForm.patchValue({ newPassword: 'longenough1', confirmPassword: 'longenough1' });
+        component.onChangePassword();
+        expect(login.changePassword).toHaveBeenCalledWith('old', 'longenough1', undefined);
+        expect(login.logout).toHaveBeenCalled();
+    });
+
+    it('asks for the password before setting up two-factor, and drops the secret on leaving the tab', () => {
+        profiles.setupTwoFactor.and.returnValue(ok({ secret: 'ABC', uri: 'otpauth://totp/x?secret=ABC' }));
+        component.startTwoFactor();
+        component.submitTwoFactor();
+        expect(profiles.setupTwoFactor).not.toHaveBeenCalled();
+        component.twoFactorForm.patchValue({ password: 'pw' });
+        component.submitTwoFactor();
+        expect(component.tfaStep).toBe('scan');
+        component.setActiveTab('general');
+        expect(component.secret).toBe('');
+    });
+
+    it('saves e-mail preferences to the account and has no weekly reports option', () => {
+        component.setActiveTab('notifications');
+        fixture.changeDetectorRef.markForCheck();
+        fixture.detectChanges();
+        expect(text()).not.toContain('Weekly Reports');
+        component.notificationForm.patchValue({ emailNotifications: false, pushNotifications: false });
+        component.onSaveNotifications();
+        expect(profiles.save).toHaveBeenCalledWith({ emailNotifications: false, securityAlerts: true });
+    });
+
+    it('offers a retry when the profile cannot be loaded', () => {
+        profiles.get.and.returnValue(throwError(() => new Error('down')));
+        component.profile = null;
+        component.load();
+        fixture.changeDetectorRef.markForCheck();
+        fixture.detectChanges();
+        expect(text()).toContain('Try again');
+    });
 });

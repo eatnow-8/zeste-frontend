@@ -5,6 +5,7 @@ import { ApiService } from '../../../common-library/services/api.service';
 import { APIPath } from '../../../common-library/api-enum';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { isVersionHigher } from '../../../shared/services/app-config.service';
 import { environment } from '../../../../environments/environment';
 import { readMediaMeta } from '../../promotions/media-meta';
 import { APP_VERSION } from '../../../common-library/constants/app-version';
@@ -54,6 +55,7 @@ export interface ApiSystemConfig {
   themeColor?: string | null;
   backgroundColor?: string | null;
   minVersionPwa?: string | null;
+  latestVersionPwa?: string | null;
   minVersionAndroid?: string | null;
   latestVersionAndroid?: string | null;
   updateUrlAndroid?: string | null;
@@ -180,7 +182,7 @@ export class SystemConfigComponent implements OnInit {
     { key: 'themeColor', label: 'Theme colour', hint: 'Browser bar and app header.' },
     { key: 'backgroundColor', label: 'Background colour', hint: 'Page background and splash screen.' }
   ];
-  release = { minVersionPwa: '', minVersionAndroid: '', latestVersionAndroid: '', updateUrlAndroid: '', forceUpdate: false };
+  release = { minVersionPwa: '', latestVersionPwa: '', minVersionAndroid: '', latestVersionAndroid: '', updateUrlAndroid: '', forceUpdate: false };
   maintenance = { enabled: false, message: '', endsAt: '' };
   // endsAt stays "YYYY-MM-DDTHH:mm" (what save sends); the date picker and time box edit its two halves.
   endDate: Date | null = null;
@@ -206,6 +208,17 @@ export class SystemConfigComponent implements OnInit {
   }
   flags: { key: string; value: boolean }[] = [];
   newFlagKey = '';
+  readonly appVersion = APP_VERSION;
+
+  /** What was typed, as the key the apps read: "Show offers" becomes show_offers. */
+  get flagKey(): string {
+    return this.newFlagKey.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  }
+
+  flagLabel(key: string): string {
+    const words = key.replace(/_+/g, ' ').trim();
+    return words.charAt(0).toUpperCase() + words.slice(1);
+  }
   revision?: number;
 
   // ── Branding images ──
@@ -376,7 +389,7 @@ export class SystemConfigComponent implements OnInit {
     };
     this.branding = { primaryColor: d.primaryColor ?? '', themeColor: d.themeColor ?? '', backgroundColor: d.backgroundColor ?? '' };
     this.release = {
-      minVersionPwa: d.minVersionPwa ?? '', minVersionAndroid: d.minVersionAndroid ?? '', latestVersionAndroid: d.latestVersionAndroid ?? '',
+      minVersionPwa: d.minVersionPwa ?? '', latestVersionPwa: d.latestVersionPwa ?? '', minVersionAndroid: d.minVersionAndroid ?? '', latestVersionAndroid: d.latestVersionAndroid ?? '',
       updateUrlAndroid: d.updateUrlAndroid ?? '', forceUpdate: !!d.forceUpdate
     };
     this.maintenance = { enabled: !!d.maintenanceEnabled, message: d.maintenanceMessage ?? '', endsAt: (d.maintenanceEndsAt ?? '').slice(0, 16) };
@@ -486,8 +499,12 @@ export class SystemConfigComponent implements OnInit {
     for (const k of ['primaryColor', 'themeColor', 'backgroundColor'] as const) {
       if (this.bad(this.branding[k], x => SystemConfigComponent.HEX.test(x))) e[k] = col;
     }
-    for (const k of ['minVersionPwa', 'minVersionAndroid', 'latestVersionAndroid'] as const) {
+    for (const k of ['minVersionPwa', 'latestVersionPwa', 'minVersionAndroid', 'latestVersionAndroid'] as const) {
       if (this.bad(this.release[k], x => SystemConfigComponent.VERSION.test(x))) e[k] = ver;
+    }
+    // A web version nobody has deployed would block or nag everyone, the CEO included.
+    for (const k of ['minVersionPwa', 'latestVersionPwa'] as const) {
+      if (!e[k] && isVersionHigher(this.release[k], APP_VERSION)) e[k] = `Deploy and open version ${this.release[k]} first. This one is ${APP_VERSION}.`;
     }
     if (this.bad(this.businessProfile.gstin, x => x.length === 15)) e['gstin'] = 'A GSTIN has 15 characters, like 29ABCDE1234F1Z5.';
     const rate = this.tax.gstRate;
@@ -502,14 +519,14 @@ export class SystemConfigComponent implements OnInit {
   hexOr(v: string): string { return SystemConfigComponent.HEX.test(v) ? v : '#000000'; }
 
   get flagKeyError(): string {
-    const k = this.newFlagKey.trim();
-    if (!k) return '';
-    if (!SystemConfigComponent.FLAG_KEY.test(k)) return 'Use lowercase letters, numbers and underscores, up to 40 characters.';
+    const k = this.flagKey;
+    if (!k) return this.newFlagKey.trim() ? 'Use English letters and numbers, up to 40 characters.' : '';
+    if (!SystemConfigComponent.FLAG_KEY.test(k)) return 'Use English letters and numbers, up to 40 characters.';
     return this.flags.some(f => f.key === k) ? 'That switch already exists.' : '';
   }
 
   addFlag(): void {
-    const key = this.newFlagKey.trim();
+    const key = this.flagKey;
     if (!key || this.flagKeyError) return;
     this.flags = [...this.flags, { key, value: true }];
     this.newFlagKey = '';
@@ -596,34 +613,43 @@ export class SystemConfigComponent implements OnInit {
     });
   }
 
-  /**
-   * API 3: Generate PWA Asset Manifest (POST /zestecore/system-config/pwa/manifest)
-   */
-  generatePwaManifest(): void {
+  /** Saves the web app manifest, and the app icon when one is uploaded, to the device. */
+  async downloadPwaAssets(): Promise<void> {
     this.isGeneratingManifest = true;
     this.cdr.markForCheck();
-
-    const payload = { requestObject: {} };
-    this.apiService.doPost<any>(APIPath.SYSTEM_CONFIG_PWA_MANIFEST, payload).subscribe({
-      next: (res) => {
-        this.isGeneratingManifest = false;
-        if (res && res.success) {
-          this.apiService.openSnackBar('PWA Asset Manifest generated successfully!', 'SUCCESS');
-        } else {
-          this.apiService.openSnackBar(res?.message || 'Failed to generate PWA Manifest.', 'ERROR');
-        }
-        this.cdr.markForCheck();
-      },
-      error: (err) => {
-        this.isGeneratingManifest = false;
-        const status = err?.status;
-        const why = err?.error?.message
-          || (status === 403 || status === 404 ? 'The server does not have this feature yet. Deploy the latest backend.' : '')
-          || 'Failed to generate PWA Manifest.';
-        this.apiService.openSnackBar(why, 'ERROR');
-        this.cdr.markForCheck();
+    try {
+      const manifest = await this.fetchFile(APIPath.APP_CONFIG_MANIFEST);
+      this.saveFile(manifest, 'manifest.webmanifest');
+      const icon: string | undefined = JSON.parse(await manifest.text()).icons?.[0]?.src;
+      if (icon) {
+        const image = await this.fetchFile(icon);
+        this.saveFile(image, `app-icon.${image.type.split('/')[1] || 'png'}`);
+        this.apiService.openSnackBar('Manifest and app icon downloaded', 'SUCCESS');
+      } else {
+        this.apiService.openSnackBar('Manifest downloaded. Upload an app icon in Branding to include it.', 'WARN');
       }
-    });
+    } catch {
+      this.apiService.openSnackBar('Could not download the PWA assets. Check the connection and try again.', 'ERROR');
+    } finally {
+      this.isGeneratingManifest = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  /** Both files are public, so no token is sent. */
+  private async fetchFile(path: string): Promise<Blob> {
+    const response = await fetch(environment.apiBaseUrl + path, { cache: 'no-store' });
+    if (!response.ok) throw new Error(String(response.status));
+    return response.blob();
+  }
+
+  private saveFile(content: Blob, name: string): void {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(content);
+    link.download = name;
+    link.click();
+    // Revoking at once can cancel the download in some browsers.
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
   }
 
   /** The fields each tab owns. Saving a tab sends only these, so other tabs are never touched. */
@@ -631,7 +657,7 @@ export class SystemConfigComponent implements OnInit {
     2: ['gstin', 'gstRate', 'sacCode'],
     5: ['supportPhone', 'supportWhatsapp', 'website', 'termsUrl', 'privacyUrl'],
     6: ['primaryColor', 'themeColor', 'backgroundColor'],
-    7: ['minVersionPwa', 'minVersionAndroid', 'latestVersionAndroid', 'updateUrlAndroid'],
+    7: ['minVersionPwa', 'latestVersionPwa', 'minVersionAndroid', 'latestVersionAndroid', 'updateUrlAndroid'],
     8: ['maintenanceMessage']
   };
 
@@ -684,7 +710,7 @@ export class SystemConfigComponent implements OnInit {
         for (const k of ['primaryColor', 'themeColor', 'backgroundColor'] as const) this.text(o, k, this.branding[k]);
         break;
       case 7:
-        for (const k of ['minVersionPwa', 'minVersionAndroid', 'latestVersionAndroid', 'updateUrlAndroid'] as const) this.text(o, k, this.release[k]);
+        for (const k of ['minVersionPwa', 'latestVersionPwa', 'minVersionAndroid', 'latestVersionAndroid', 'updateUrlAndroid'] as const) this.text(o, k, this.release[k]);
         o.forceUpdate = this.release.forceUpdate;
         break;
       case 8:

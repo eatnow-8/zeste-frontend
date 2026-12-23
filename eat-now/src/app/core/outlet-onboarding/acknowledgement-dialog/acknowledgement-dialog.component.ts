@@ -1,8 +1,9 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { AcknowledgementContent, AcknowledgementService } from '../../business-acknowledgement/acknowledgement.service';
 
 @Component({
   selector: 'app-acknowledgement-dialog',
@@ -12,11 +13,46 @@ import { MatIconModule } from '@angular/material/icon';
   templateUrl: './acknowledgement-dialog.component.html',
   styleUrls: ['./acknowledgement-dialog.component.scss']
 })
-export class AcknowledgementDialogComponent {
+export class AcknowledgementDialogComponent implements OnInit {
+  private readonly acknowledgements = inject(AcknowledgementService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly preview = inject<{ preview?: AcknowledgementContent } | null>(MAT_DIALOG_DATA, { optional: true })?.preview;
+
+  /** A preview or an old version: nothing to agree to. */
+  readonly readOnly = !!this.preview;
+  content: AcknowledgementContent | null = this.preview ?? null;
+  /** Set only once the server's text is on screen; this is what gets accepted. */
+  version: number | null = null;
+  failed = false;
+
   constructor(public dialogRef: MatDialogRef<AcknowledgementDialogComponent>) {}
 
+  ngOnInit(): void {
+    if (!this.readOnly) this.load();
+  }
+
+  load(): void {
+    this.failed = false;
+    this.acknowledgements.current().subscribe({
+      next: response => {
+        if (response?.success && response.data) {
+          this.content = response.data;
+          this.version = response.data.version;
+        } else {
+          this.failed = true;
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.failed = true;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  /** Closes with the accepted version number. */
   onAgree(): void {
-    this.dialogRef.close(true);
+    if (this.version !== null) this.dialogRef.close(this.version);
   }
 
   onCancel(): void {

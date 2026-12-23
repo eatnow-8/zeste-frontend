@@ -10,6 +10,7 @@ import { ProductConfigComponent } from './product-config/product-config.componen
 import { PaymentConfigComponent } from './payment-config/payment-config.component';
 import { PlatformGatewayComponent } from '../finance/platform-gateway/platform-gateway.component';
 import { WhatsappConfigComponent } from './whatsapp-config/whatsapp-config.component';
+import { BusinessAcknowledgementComponent } from '../../core/business-acknowledgement/business-acknowledgement.component';
 
 /**
  * Admin configuration screens. Lazy-loaded from `features/config` so the ~200 kB of
@@ -21,6 +22,7 @@ const routes: Routes = [
   { path: 'product-config', component: ProductConfigComponent, data: { roles: ['CEO'], permissions: ['PROPERTY', 'COMPLAINTS'], breadcrumb: 'Product' } },
   { path: 'payment-config', component: PaymentConfigComponent, data: { roles: ['CEO'], permissions: ['SETTINGS'], breadcrumb: 'Payments' } },
   { path: 'whatsapp-config', component: WhatsappConfigComponent, data: { roles: ['CEO'], permissions: ['SETTINGS'], breadcrumb: 'WhatsApp' } },
+  { path: 'business-acknowledgement', component: BusinessAcknowledgementComponent, data: { roles: ['CEO'], breadcrumb: 'Business Acknowledgement' } },
   { path: '', redirectTo: 'product-config', pathMatch: 'full' }
 ];
 

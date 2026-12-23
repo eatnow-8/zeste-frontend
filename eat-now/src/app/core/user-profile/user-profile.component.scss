@@ -354,6 +354,36 @@
                 }
             }
 
+            .tfa-panel {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                margin-top: 12px;
+                max-width: 360px;
+                color: var(--text-color);
+
+                img {
+                    align-self: flex-start;
+                }
+
+                code {
+                    word-break: break-all;
+                }
+
+                .recovery-codes {
+                    display: grid;
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 6px;
+                    padding: 0;
+                    list-style: none;
+                }
+
+                .tfa-actions {
+                    display: flex;
+                    gap: 10px;
+                }
+            }
+
             /* Notifications */
             .notification-list {
                 .notification-item {

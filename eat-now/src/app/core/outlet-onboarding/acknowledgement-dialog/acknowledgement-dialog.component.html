@@ -4,39 +4,38 @@
             <mat-icon>verified_user</mat-icon>
         </div>
         <div class="title-box">
-            <h2 class="main-title">Business Acknowledgement</h2>
-            <p class="subtitle">Terms of Service & Data Privacy Declaration</p>
+            <h2 class="main-title">{{ content?.title || 'Business Acknowledgement' }}</h2>
+            <p class="subtitle" *ngIf="content?.subtitle">{{ content?.subtitle }}</p>
         </div>
-        <button mat-icon-button (click)="onCancel()" class="close-btn">
+        <button mat-icon-button (click)="onCancel()" class="close-btn" aria-label="Close">
             <mat-icon>close</mat-icon>
         </button>
     </div>
 
     <mat-dialog-content class="content-scroll">
-        <section class="section">
-            <h3 class="section-title">1. Compliance & Authenticity</h3>
-            <p>I hereby declare that all information provided regarding the hostel facility, locations, ownership, and certifications (including FSSAI and Property ownership) is accurate and legally binding. I understand that misrepresentation may lead to immediate suspension from the oneHostel platform.</p>
-        </section>
-
-        <section class="section">
-            <h3 class="section-title">2. Operational Commitment</h3>
-            <p>By registering on oneHostel, I agree to maintain high standards of hygiene, safety, and service for all tenants as outlined in the oneHostel Quality Assurance manual. Any structural changes to the property must be reported to the platform immediately.</p>
-        </section>
-
-        <section class="section">
-            <h3 class="section-title">3. Data Privacy & Financials</h3>
-            <p>I acknowledge that oneHostel will securely process tenant and payment data on behalf of my hostel. Financial settlements will be handled according to the pre-agreed service fee structure. I have reviewed and accepted the full <a href="javascript:void(0)">Terms & Conditions</a>.</p>
-        </section>
-
-        <div class="declaration-banner">
-            <mat-icon>info</mat-icon>
-            <span>Clicking 'Agree & Proceed' constitutes an electronic signature on this business declaration.</span>
+        <p role="status" *ngIf="!content && !failed">Loading…</p>
+        <div role="alert" *ngIf="failed">
+            <p>The acknowledgement could not be loaded.</p>
+            <button mat-stroked-button type="button" (click)="load()">Try again</button>
         </div>
+
+        <ng-container *ngIf="content">
+            <section class="section" *ngFor="let section of content.sections; let i = index">
+                <h3 class="section-title">{{ i + 1 }}. {{ section.heading }}</h3>
+                <p class="section-body">{{ section.body }}</p>
+            </section>
+
+            <div class="declaration-banner" *ngIf="content.declaration">
+                <mat-icon>info</mat-icon>
+                <span>{{ content.declaration }}</span>
+            </div>
+        </ng-container>
     </mat-dialog-content>
 
     <mat-dialog-actions align="end" class="actions-footer">
-        <button mat-button (click)="onCancel()" class="btn-cancel">Cancel</button>
-        <button mat-flat-button color="primary" (click)="onAgree()" class="btn-agree">
+        <button mat-button (click)="onCancel()" class="btn-cancel">{{ readOnly ? 'Close' : 'Cancel' }}</button>
+        <button mat-flat-button color="primary" (click)="onAgree()" class="btn-agree" *ngIf="!readOnly"
+            [disabled]="version === null">
             Agree & Proceed <mat-icon>chevron_right</mat-icon>
         </button>
     </mat-dialog-actions>

@@ -73,11 +73,12 @@ export class LoginService {
    * @param password - User's password
    * @returns Observable with login response
    */
-  login(username: string, password: string): Observable<LoginResponse> {
+  login(username: string, password: string, otp?: string): Observable<LoginResponse> {
     const loginRequest: LoginRequest = {
       requestObject: {
         username: username,
-        password: password
+        password: password,
+        ...(otp ? { otp } : {})
       }
     };
 
@@ -91,6 +92,8 @@ export class LoginService {
       tap(response => {
         this.loadingSubject.next(false);
         // The backend reports wrong credentials / lockout as HTTP 200 with success:false.
+        // Two-factor account: the password is right but no token exists until a code is sent too.
+        if (response?.success && response.data?.mfaRequired) return;
         if (!response?.success || !response.data?.token) {
           throw new Error(response?.message || 'Invalid username or password.');
         }
@@ -334,7 +337,7 @@ export class LoginService {
     sessionStorage.removeItem(StorageKeys.CHILD_ID);
     sessionStorage.removeItem(StorageKeys.LOGIN_PWD);
     // Personal data cached for the profile screens must not outlive the session on a shared device.
-    ['zeste_user_profile', 'zeste_user_profile_avatar', 'loginOtpTarget', 'hostel_onboarding_draft'].forEach(k => localStorage.removeItem(k));
+    ['zeste_user_profile', 'zeste_user_profile_avatar', 'zeste_avatar_file_name', 'loginOtpTarget', 'hostel_onboarding_draft'].forEach(k => localStorage.removeItem(k));
     this.loginPassword = null;
 
     // Update auth state
@@ -435,7 +438,7 @@ export class LoginService {
    * @param newPassword - New password to set
    * @returns Observable with change password response
    */
-  changePassword(oldPassword: string, newPassword: string): Observable<ChangePasswordResponse> {
+  changePassword(oldPassword: string, newPassword: string, otp?: string): Observable<ChangePasswordResponse> {
     const username = this.getUsername();
 
     if (!username) {
@@ -446,7 +449,8 @@ export class LoginService {
       requestObject: {
         username: username,
         oldPassword: oldPassword,
-        newPassword: newPassword
+        newPassword: newPassword,
+        ...(otp ? { otp } : {})
       }
     };
 

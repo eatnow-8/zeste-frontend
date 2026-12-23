@@ -7,6 +7,9 @@ import { Notification, NotificationRequest } from '../models/notification.model'
 import { environment } from '../../../environments/environment';
 import { resolveWsUrl } from '../../../environments/runtime-config';
 
+/** Set on this device when the user turns off push alerts on the profile screen. */
+export const SYSTEM_ALERTS_OFF = 'oh-system-alerts-off';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -161,6 +164,7 @@ export class NotificationService implements OnDestroy {
   /** OS-level notification when the app is open but in the background / screen on another tab. Not a push: nothing arrives once the app is closed. */
   private showSystemNotification(title: string, body: string): void {
     if (!('Notification' in window) || Notification.permission !== 'granted' || !document.hidden) return;
+    if (localStorage.getItem(SYSTEM_ALERTS_OFF)) return;
     const opts = { body, icon: 'assets/icons/onehostel-icon.svg', tag: 'onehostel-notification' };
     navigator.serviceWorker?.getRegistration().then(reg => reg ? reg.showNotification(title, opts) : void new Notification(title, opts))
       .catch(() => undefined);
