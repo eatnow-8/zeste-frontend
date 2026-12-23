@@ -176,7 +176,7 @@
                                             {{ profile.twoFactorEnabled ? 'On: a code is asked at every sign-in' : 'Secure your account with 2FA' }}
                                         </p>
                                     </div>
-                                    <button class="btn btn-secondary btn-sm" type="button" *ngIf="tfaStep === 'idle'"
+                                    <button mat-stroked-button type="button" *ngIf="tfaStep === 'idle'"
                                         (click)="startTwoFactor()">{{ profile.twoFactorEnabled ? 'Turn off' : 'Setup' }}</button>
                                 </div>
 
@@ -197,20 +197,24 @@
                                         </ul>
                                     </ng-container>
 
-                                    <label class="f-13-r" *ngIf="tfaStep === 'password' || tfaStep === 'off'">
-                                        Your password
-                                        <input type="password" class="form-control" formControlName="password" autocomplete="current-password">
-                                    </label>
-                                    <label class="f-13-r" *ngIf="tfaStep === 'scan' || tfaStep === 'off'">
-                                        {{ tfaStep === 'off' ? 'Code from the app, or a recovery code' : 'Code from the app' }}
-                                        <input type="text" class="form-control" formControlName="otp" autocomplete="one-time-code" maxlength="20">
-                                    </label>
+                                    <div class="field-item max-w-400" *ngIf="tfaStep === 'password' || tfaStep === 'off'">
+                                    <label class="form-label f-14-b">Your password</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <input matInput type="password" formControlName="password" autocomplete="current-password">
+                                    </mat-form-field>
+                                    </div>
+                                    <div class="field-item max-w-400" *ngIf="tfaStep === 'scan' || tfaStep === 'off'">
+                                    <label class="form-label f-14-b">{{ tfaStep === 'off' ? 'Code from the app, or a recovery code' : 'Code from the app' }}</label>
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <input matInput type="text" formControlName="otp" autocomplete="one-time-code" maxlength="20">
+                                    </mat-form-field>
+                                    </div>
 
                                     <div class="tfa-actions">
-                                        <button type="button" class="btn btn-cancel" (click)="cancelTwoFactor()">
+                                        <button mat-stroked-button type="button" (click)="cancelTwoFactor()">
                                             {{ tfaStep === 'codes' ? 'Done' : 'Cancel' }}
                                         </button>
-                                        <button type="submit" class="btn btn-primary" *ngIf="tfaStep !== 'codes'" [disabled]="busy">
+                                        <button mat-flat-button color="primary" type="submit" *ngIf="tfaStep !== 'codes'" [disabled]="busy">
                                             {{ tfaStep === 'password' ? 'Continue' : tfaStep === 'scan' ? 'Turn on' : 'Turn off' }}
                                         </button>
                                     </div>
