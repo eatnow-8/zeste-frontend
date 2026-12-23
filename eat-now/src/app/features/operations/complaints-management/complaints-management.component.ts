@@ -343,7 +343,8 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
         const createPayload = {
           complaintTypeId: result.complaintTypeId,
           priority: result.priority,
-          description: result.description
+          description: result.description,
+          attachmentNames: result.attachmentNames
         };
 
         this.complaintService.createComplaint(createPayload).subscribe({

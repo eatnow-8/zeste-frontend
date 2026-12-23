@@ -547,7 +547,7 @@ describe('UsersComponent', () => {
   describe('onAddNewUser()', () => {
     it('should navigate to /uam/user-details', () => {
       component.onAddNewUser();
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/uam/user-details']);
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/access/user-details']);
     });
   });
 
@@ -555,7 +555,7 @@ describe('UsersComponent', () => {
     it('should navigate to /uam/user-details with user id as query param', () => {
       component.onEditUser(mockUser);
       expect(routerSpy.navigate).toHaveBeenCalledWith(
-        ['/uam/user-details'],
+        ['/access/user-details'],
         { queryParams: { id: 'user-001' } }
       );
     });

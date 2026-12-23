@@ -1,3 +1,4 @@
+import { LegalLinkComponent } from '../../shared/legal-link/legal-link.component';
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -39,6 +40,7 @@ interface PhotoUpload {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LegalLinkComponent,
     CommonModule,
     ReactiveFormsModule,
     MatCardModule,

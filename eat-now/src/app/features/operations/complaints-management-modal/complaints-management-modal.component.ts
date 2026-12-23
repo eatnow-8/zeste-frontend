@@ -62,6 +62,20 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.checkScreenSize();
     this.loadComplaintTypes();
+    this.loadSavedPhoto();
+  }
+
+  /** A saved photo is a file key: fetch it so the preview has something to show. */
+  private loadSavedPhoto(): void {
+    const key = this.issue.attachmentNames?.[0];
+    if (!this.issue.id || !key) return;
+    this.fileService.imageSrc(key).subscribe({
+      next: src => {
+        this.issue.imagePreview = src;
+        this.cdr.markForCheck();
+      },
+      error: () => { /* the download button still works */ }
+    });
   }
 
   loadComplaintTypes() {

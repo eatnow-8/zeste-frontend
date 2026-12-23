@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Subject, of } from 'rxjs';
 
@@ -23,7 +24,7 @@ describe('BusinessAcknowledgementComponent', () => {
     service.versions.and.returnValue(of(ok([live])));
     service.publish.and.returnValue(of(ok({ ...live, version: 3 })));
     await TestBed.configureTestingModule({
-      imports: [BusinessAcknowledgementComponent],
+      imports: [BusinessAcknowledgementComponent, NoopAnimationsModule],
       providers: [
         { provide: AcknowledgementService, useValue: service },
         { provide: ConfirmService, useValue: { confirm: () => of(true) } },

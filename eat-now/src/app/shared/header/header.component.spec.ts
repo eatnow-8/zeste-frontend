@@ -23,6 +23,7 @@ import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { Notification as AppNotification } from '../models/notification.model';
 
 import { ProfileService } from '../../core/user-profile/profile.service';
+import { BreadcrumbService } from '../services/breadcrumb.service';
 
 describe('HeaderComponent', () => {
   let component: HeaderComponent;
@@ -110,6 +111,7 @@ describe('HeaderComponent', () => {
       'hasAnyRole'
     ]);
     loginServiceSpy.getUserSession.and.returnValue(baseSession());
+    loginServiceSpy.hasPermission.and.returnValue(true);
     loginServiceSpy.getUserRoles.and.returnValue(['ROLE_ADMIN']);
     loginServiceSpy.getUsername.and.returnValue('john.doe@example.com');
     loginServiceSpy.hasAnyRole.and.callFake((roles: string[]) => roles.includes('ADMIN'));
@@ -166,7 +168,10 @@ describe('HeaderComponent', () => {
         { provide: ConfirmService, useValue: confirmServiceSpy },
         { provide: BranchService, useValue: branchServiceSpy },
         { provide: ProfileService, useValue: profileSpy },
-        { provide: FileService, useValue: fileServiceSpy }
+        { provide: FileService, useValue: fileServiceSpy },
+        // The real one reads Router.routerState from a timer, which the Router spy does not have.
+        { provide: BreadcrumbService, useValue: { breadcrumbs: of([]) } },
+        { provide: ClientOnboardingService, useValue: { getMyOnboarding: () => of({ success: true, data: { records: [] } }) } }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -524,7 +529,7 @@ describe('HeaderComponent', () => {
     expect(routerSpy.navigateByUrl).toHaveBeenCalledWith('/', { skipLocationChange: true });
     await Promise.resolve();
     await Promise.resolve();
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/dashboard']);
+    expect(routerSpy.navigateByUrl).toHaveBeenCalledWith('/core/dashboard');
   });
 
   // ── Logout ────────────────────────────────────────────────────────────────

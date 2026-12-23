@@ -293,13 +293,13 @@ export class LoginComponent implements OnInit, OnDestroy {
    * Auto clear error message after delay
    */
   private autoClearError(delay: number = 8000): void {
-    setTimeout(() => this.errorMessage = null, delay);
+    setTimeout(() => { this.errorMessage = null; this.cdr.markForCheck(); }, delay);
   }
 
   /**
    * Auto clear success message after delay
    */
   private autoClearSuccess(delay: number = 5000): void {
-    setTimeout(() => this.successMessage = null, delay);
+    setTimeout(() => { this.successMessage = null; this.cdr.markForCheck(); }, delay);
   }
 }

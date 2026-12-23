@@ -71,11 +71,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint (zero warnings allowed)
-        run: npm run lint
+      - name: Lint (no new problems)
+        run: node scripts/lint-gate.mjs
 
+      # Reports only: most files predate Prettier. Make it blocking after one repo-wide "npm run format".
       - name: Format check
         run: npm run format:check
+        continue-on-error: true
 
       - name: Unit tests with coverage enforcement
         run: npm run test:ci

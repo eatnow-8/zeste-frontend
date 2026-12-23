@@ -6,6 +6,7 @@ import { SubscriptionPackagesComponent, SubscriptionPackage } from './subscripti
 import { Router } from '@angular/router';
 import { ApiService } from '../../../common-library/services/api.service';
 import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 
 describe('SubscriptionPackagesComponent', () => {
   let component: SubscriptionPackagesComponent;
@@ -40,7 +41,8 @@ describe('SubscriptionPackagesComponent', () => {
         { provide: BreadcrumbService, useValue: jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']) },
         { provide: Router, useValue: routerSpy },
         { provide: ApiService, useValue: apiSpy },
-        ChangeDetectorRef
+        ChangeDetectorRef,
+        { provide: ConfirmService, useValue: { confirmDelete: () => of(true) } }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

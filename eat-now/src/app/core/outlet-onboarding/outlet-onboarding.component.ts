@@ -1,3 +1,4 @@
+import { LegalLinkComponent } from '../../shared/legal-link/legal-link.component';
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -60,6 +61,7 @@ import { MaskInputDirective } from '../../shared/pipes/mask-input.directive';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LegalLinkComponent,
     CommonModule,
     ReactiveFormsModule,
     MatCardModule,
@@ -987,12 +989,4 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     this.router.navigate(['/dashboard']);
   }
 
-  // Terms & Privacy
-  openTerms(): void {
-    window.open('/terms-and-conditions', '_blank');
-  }
-
-  openPrivacy(): void {
-    window.open('/privacy-policy', '_blank');
-  }
 }

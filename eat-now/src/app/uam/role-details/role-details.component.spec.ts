@@ -317,7 +317,7 @@ describe('RoleDetailsComponent', () => {
       component.permissionsSelection.add('P001');
       uamServiceSpy.createRole = jasmine.createSpy().and.returnValue(of({ success: true, message: 'Created', status: 201, data: mockRole } as any));
       component.onSave();
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/uam/roles']);
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/access/roles']);
     });
 
     it('should show success snackbar on create success', () => {
@@ -383,7 +383,7 @@ describe('RoleDetailsComponent', () => {
     it('should navigate to /uam/roles on successful update', () => {
       uamServiceSpy.updateRole = jasmine.createSpy().and.returnValue(of({ success: true, message: 'Updated', status: 200, data: mockRole } as any));
       component.onSave();
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/uam/roles']);
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/access/roles']);
     });
   });
 
@@ -392,7 +392,7 @@ describe('RoleDetailsComponent', () => {
   describe('onCancel()', () => {
     it('should navigate to /uam/roles', () => {
       component.onCancel();
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/uam/roles']);
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/access/roles']);
     });
   });
 

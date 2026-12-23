@@ -15,6 +15,8 @@ import {
   GetAllOnboardingResponse
 } from '../outlet-onboarding/models/onboarding.models';
 
+import { PlanLimitService } from '../../shared/services/plan-limit.service';
+
 describe('BranchGetAllComponent', () => {
   let component: BranchGetAllComponent;
   let fixture: ComponentFixture<BranchGetAllComponent>;
@@ -74,7 +76,8 @@ describe('BranchGetAllComponent', () => {
         { provide: ClientOnboardingService, useValue: onboardingServiceSpy },
         { provide: PreferenceService, useValue: preferenceServiceSpy },
         { provide: ConfirmService, useValue: confirmServiceSpy },
-        { provide: MatSnackBar, useValue: snackBarSpy }
+        { provide: MatSnackBar, useValue: snackBarSpy },
+        { provide: PlanLimitService, useValue: { state$: of({ branches: false, beds: false }), refresh: () => {}, goUpgrade: () => {} } }
       ]
     })
       .overrideProvider(MatDialog, { useValue: dialogSpy })

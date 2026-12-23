@@ -10,6 +10,8 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { LedgerListResponse, PaymentOrder, TenantFeeLedger } from '../../../shared/models/ledger.model';
 import { InrPipe } from '../../../shared/pipes/inr.pipe';
+import { UtilityService } from '../../../shared/services/utility.service';
+import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
 
 describe('TenantPayRentComponent', () => {
   let component: TenantPayRentComponent;
@@ -44,7 +46,7 @@ describe('TenantPayRentComponent', () => {
   beforeEach(async () => {
     ledgerServiceSpy = jasmine.createSpyObj('LedgerService', ['getLedgerAll']);
     paymentServiceSpy = jasmine.createSpyObj('PaymentService', [
-      'initiatePayment', 'openRazorpayCheckout', 'verifyPayment', 'getPaymentInquiry', 'saveReceipt'
+      'initiatePayment', 'openRazorpayCheckout', 'verifyPayment', 'getPaymentInquiry', 'saveReceipt', 'getAllPayments'
     ]);
     snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
     breadcrumbSpy = jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']);
@@ -52,15 +54,18 @@ describe('TenantPayRentComponent', () => {
 
     ledgerServiceSpy.getLedgerAll.and.returnValue(of(listResponse([olderLedger, mockLedger, paidLedger, depositLedger])));
 
+    paymentServiceSpy.getAllPayments.and.returnValue(of({ success: true, data: { records: [] } } as any));
+
     await TestBed.configureTestingModule({
       declarations: [TenantPayRentComponent],
-      imports: [NoopAnimationsModule, InrPipe],
+      imports: [NoopAnimationsModule, InrPipe, HumanizePipe],
       providers: [
         { provide: LedgerService, useValue: ledgerServiceSpy },
         { provide: PaymentService, useValue: paymentServiceSpy },
         { provide: MatSnackBar, useValue: snackBarSpy },
         { provide: BreadcrumbService, useValue: breadcrumbSpy },
-        { provide: Router, useValue: routerSpy }
+        { provide: Router, useValue: routerSpy },
+        { provide: UtilityService, useValue: { myBills: () => of({ success: true, data: [] }) } }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

@@ -58,7 +58,7 @@ describe('CategoryComponent', () => {
 
   it('should set first breadcrumb to Home with correct link', () => {
     expect(component.breadCrumb[0].name).toBe('Home');
-    expect(component.breadCrumb[0].link).toBe('/uam/users');
+    expect(component.breadCrumb[0].link).toBe('/access/users');
   });
 
   it('should set second breadcrumb to Outlet with correct link', () => {

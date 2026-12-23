@@ -15,6 +15,10 @@ import {
   GetAllOnboardingResponse
 } from '../outlet-onboarding/models/onboarding.models';
 
+import { PlanLimitService } from '../../shared/services/plan-limit.service';
+import { BranchViewDialogComponent } from './branch-view-dialog.component';
+import { PreferenceType } from '../../common-library/services/preference.service';
+
 describe('BranchesManagementComponent', () => {
   let component: BranchesManagementComponent;
   let fixture: ComponentFixture<BranchesManagementComponent>;
@@ -74,7 +78,8 @@ describe('BranchesManagementComponent', () => {
         { provide: ClientOnboardingService, useValue: onboardingServiceSpy },
         { provide: PreferenceService, useValue: preferenceServiceSpy },
         { provide: ConfirmService, useValue: confirmServiceSpy },
-        { provide: MatSnackBar, useValue: snackBarSpy }
+        { provide: MatSnackBar, useValue: snackBarSpy },
+        { provide: PlanLimitService, useValue: { state$: of({ branches: false, beds: false }), refresh: () => {}, goUpgrade: () => {} } }
       ]
     })
       .overrideProvider(MatDialog, { useValue: dialogSpy })
@@ -102,7 +107,7 @@ describe('BranchesManagementComponent', () => {
   });
 
   it('should load onboardings (page 0, size 5) on init when no filters/search are active', () => {
-    expect(onboardingServiceSpy.getAllOnboardings).toHaveBeenCalledWith({ page: 0, size: 5 });
+    expect(onboardingServiceSpy.getAllOnboardings).toHaveBeenCalledWith({ page: 0, size: 5 }, PreferenceType.ALL);
     expect(onboardingServiceSpy.searchOnboardings).not.toHaveBeenCalled();
     expect(branchServiceSpy.getAllBranches).not.toHaveBeenCalled();
   });
@@ -169,7 +174,7 @@ describe('BranchesManagementComponent', () => {
   it('should use searchOnboardings when filters are active', () => {
     component.activeFilters = { status: 'active' };
     component.loadBranches();
-    expect(onboardingServiceSpy.searchOnboardings).toHaveBeenCalledWith({ status: 'active' }, 0, 5);
+    expect(onboardingServiceSpy.searchOnboardings).toHaveBeenCalledWith({ status: 'active' }, 0, 5, PreferenceType.ALL);
   });
 
   // ─── Default State ────────────────────────────────────────────────────────────
@@ -257,7 +262,7 @@ describe('BranchesManagementComponent', () => {
     tick(300);
     expect(component.searchText).toBe('test search');
     expect(component.currentPage).toBe(1);
-    expect(onboardingServiceSpy.searchOnboardings).toHaveBeenCalledWith({ search: 'test search' }, 0, 5);
+    expect(onboardingServiceSpy.searchOnboardings).toHaveBeenCalledWith({ search: 'test search' }, 0, 5, PreferenceType.ALL);
   }));
 
   // ─── onFilter ────────────────────────────────────────────────────────────────
@@ -457,17 +462,17 @@ describe('BranchesManagementComponent', () => {
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/branch-onboarding']);
   });
 
-  it('should navigate to outlet-onboarding in view mode on onViewBranch()', () => {
-    component.onViewBranch({ childId: 'b1', hostelName: 'Branch Alpha' } as BranchData);
-    expect(routerSpy.navigate).toHaveBeenCalledWith(
-      ['/core/outlet-onboarding'],
-      { queryParams: { id: 'b1', mode: 'view', from: 'branches' } }
-    );
+  it('should open the branch details dialog on onViewBranch()', () => {
+    component.onViewBranch({ id: 'onb-1', childId: 'b1', hostelName: 'Branch Alpha' } as BranchData);
+    const [dialog, config] = dialogSpy.open.calls.mostRecent().args as [unknown, any];
+    expect(dialog).toBe(BranchViewDialogComponent);
+    expect(config.data).toEqual({ id: 'onb-1', color: component.getCardColor(0) });
+    expect(routerSpy.navigate).not.toHaveBeenCalled();
   });
 
-  it('should show a snackbar on onViewBranch() when the item has no id', () => {
+  it('should open the details dialog with an empty id when the item has none (the dialog shows the failure)', () => {
     component.onViewBranch({ childId: '', hostelName: 'X' } as BranchData);
-    expect(snackBarSpy.open).toHaveBeenCalledWith('Branch ID not found.', 'Close', { duration: 3000 });
+    expect((dialogSpy.open.calls.mostRecent().args[1] as any).data.id).toBe('');
   });
 
   it('should call confirmService.confirmDelete on onDeleteBranch()', () => {

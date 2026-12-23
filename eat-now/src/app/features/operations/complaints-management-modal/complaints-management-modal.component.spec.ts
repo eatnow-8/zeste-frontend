@@ -129,5 +129,14 @@ describe('ComplaintsManagementModalComponent (edit mode)', () => {
 
   it('should offer the current status plus the allowed transitions', () => {
     expect(component.statuses).toEqual(['IN_PROGRESS', 'RESOLVED']);
+  });
+  it('loads the photo of a saved complaint for its preview', () => {
+    const imageSrc = jasmine.createSpy('imageSrc').and.returnValue(of('data:image/png;base64,QUJD'));
+    (component as any).fileService = { imageSrc };
+    component.issue = { ...component.issue, id: 'c1', attachmentNames: ['tenants/c/a.png'] } as any;
+    component.ngOnInit();
+    expect(imageSrc).toHaveBeenCalledWith('tenants/c/a.png');
+    expect(component.issue.imagePreview).toBe('data:image/png;base64,QUJD');
   });
+
 });

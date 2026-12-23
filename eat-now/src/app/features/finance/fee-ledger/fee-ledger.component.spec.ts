@@ -10,6 +10,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
+import { LoginService } from '../../../auth/login.service';
 
 describe('FeeLedgerComponent', () => {
   let component: FeeLedgerComponent;
@@ -50,7 +51,8 @@ describe('FeeLedgerComponent', () => {
         { provide: PaymentService, useValue: paymentServiceSpy },
         { provide: MatSnackBar, useValue: snackBarSpy },
         { provide: MatDialog, useValue: dialogSpy },
-        { provide: BreadcrumbService, useValue: breadcrumbSpy }
+        { provide: BreadcrumbService, useValue: breadcrumbSpy },
+        { provide: LoginService, useValue: { getUserSession: () => ({ roles: ['SUPER_ADMIN'] }), hasPermission: () => true } }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

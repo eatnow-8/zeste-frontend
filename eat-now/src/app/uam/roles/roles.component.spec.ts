@@ -383,7 +383,7 @@ describe('RolesComponent', () => {
   describe('onAddNewRole()', () => {
     it('should navigate to /uam/role-details', () => {
       component.onAddNewRole();
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/uam/role-details']);
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/access/role-details']);
     });
   });
 
@@ -391,7 +391,7 @@ describe('RolesComponent', () => {
     it('should navigate to /uam/role-details with role id as query param', () => {
       component.onEditRole(mockRole);
       expect(routerSpy.navigate).toHaveBeenCalledWith(
-        ['/uam/role-details'],
+        ['/access/role-details'],
         { queryParams: { id: 'role-001' } }
       );
     });

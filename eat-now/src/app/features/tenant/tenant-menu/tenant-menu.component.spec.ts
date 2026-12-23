@@ -72,11 +72,8 @@ describe('TenantMenuComponent', () => {
     expect(component.selectedMealFilter).toBe('all');
   });
 
-  it('should have 5 meal types', () => {
-    expect(component.mealTypes.length).toBe(5);
-    expect(component.mealTypes).toContain('all');
-    expect(component.mealTypes).toContain('Breakfast');
-    expect(component.mealTypes).toContain('Dinner');
+  it("should build the meal filter from the hostel's own meal types", () => {
+    expect(component.mealTypes).toEqual(['all', 'Breakfast', 'Lunch']);
   });
 
   it('should have 7 days of week', () => {

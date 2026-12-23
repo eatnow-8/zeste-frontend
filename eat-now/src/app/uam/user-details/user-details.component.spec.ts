@@ -354,7 +354,7 @@ describe('UserDetailsComponent', () => {
       component.roles[0].selected = true;
       uamServiceSpy.createUser.and.returnValue(of({ success: true, message: 'Created', status: 201, data: mockUser } as any));
       component.onSaveUser();
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/uam/users']);
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/access/users']);
     });
 
     it('should show success snackbar on create success', () => {
@@ -414,7 +414,7 @@ describe('UserDetailsComponent', () => {
     it('should navigate to /uam/users on successful update', () => {
       uamServiceSpy.updateUser.and.returnValue(of({ success: true, message: 'Updated', status: 200, data: mockUser } as any));
       component.onSaveUser();
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/uam/users']);
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/access/users']);
     });
   });
 
@@ -423,7 +423,7 @@ describe('UserDetailsComponent', () => {
   describe('onCancel()', () => {
     it('should navigate to /uam/users', () => {
       component.onCancel();
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/uam/users']);
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/access/users']);
     });
   });
 
@@ -432,7 +432,7 @@ describe('UserDetailsComponent', () => {
   describe('onAddNewRole()', () => {
     it('should navigate to /uam/role-details', () => {
       component.onAddNewRole();
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/uam/role-details']);
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/access/role-details']);
     });
   });
 });

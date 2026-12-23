@@ -1,3 +1,4 @@
+import { LegalLinkComponent } from '../shared/legal-link/legal-link.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -20,6 +21,7 @@ import { LoginOtpComponent } from './login-otp/login-otp.component';
     LoginOtpComponent
   ],
   imports: [
+    LegalLinkComponent,
     CommonModule,
     AuthRoutingModule,
     MaterialModule,

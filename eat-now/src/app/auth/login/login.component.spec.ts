@@ -423,8 +423,12 @@ describe('LoginComponent', () => {
     component.loginForm.setValue(validLoginForm);
     component.onSubmit();
     expect(component.errorMessage).toBe('Bad creds');
-    tick(5000);
+    const markForCheck = spyOn((component as any).cdr, 'markForCheck');
+    tick(7999);
+    expect(component.errorMessage).toBe('Bad creds');
+    tick(1);
     expect(component.errorMessage).toBeNull();
+    expect(markForCheck).toHaveBeenCalled();
   }));
 
   // ─── onForgotSubmit ──────────────────────────────────────────────────────────

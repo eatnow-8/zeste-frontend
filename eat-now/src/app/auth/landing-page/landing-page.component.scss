@@ -890,6 +890,16 @@ $pure-white: var(--pure-white, #ffffff);
       gap: 12px;
     }
 
+    li app-legal-link {
+      font-size: 13px;
+      color: $text-secondary;
+
+      ::ng-deep a {
+        color: inherit;
+        text-decoration: none;
+      }
+    }
+
     li a {
       font-size: 13px;
       color: $text-secondary;

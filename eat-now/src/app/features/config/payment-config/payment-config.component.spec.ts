@@ -11,6 +11,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { of, throwError } from 'rxjs';
+import { LoginService } from '../../../auth/login.service';
 
 describe('PaymentConfigComponent', () => {
   let component: PaymentConfigComponent;
@@ -39,7 +40,8 @@ describe('PaymentConfigComponent', () => {
       providers: [
         { provide: PaymentService, useValue: paymentServiceSpy },
         { provide: ApiService, useValue: apiServiceSpy },
-        { provide: BreadcrumbService, useValue: breadcrumbSpy }
+        { provide: BreadcrumbService, useValue: breadcrumbSpy },
+        { provide: LoginService, useValue: { getUserRoles: () => ['SUPER_ADMIN'] } }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

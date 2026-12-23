@@ -128,7 +128,6 @@ describe('SidenavComponent', () => {
       '/core/hostel-details',
       '/features/config/product-config',
       '/features/config/payment-config',
-      '/features/config/whatsapp-config',
       '/core/audit-log'
     ]);
   });
@@ -147,7 +146,7 @@ describe('SidenavComponent', () => {
     (component as any).calculateVisibleMenu();
 
     const uamSection = component.visibleSections.find(s => s.title === 'USER MANAGEMENT');
-    expect(uamSection?.items.map(i => i.route)).toEqual(['/uam/users', '/uam/roles']);
+    expect(uamSection?.items.map(i => i.route)).toEqual(['/access/users', '/access/roles']);
   });
 
   it('should show system-config and payment-config for CEO role', () => {
@@ -199,8 +198,8 @@ describe('SidenavComponent', () => {
     const uamSection = component.visibleSections.find(s => s.title === 'USER MANAGEMENT');
     expect(uamSection).toBeTruthy();
     const routes = uamSection?.items.map(i => i.route);
-    expect(routes).toContain('/uam/users');
-    expect(routes).toContain('/uam/roles');
+    expect(routes).toContain('/access/users');
+    expect(routes).toContain('/access/roles');
     expect(uamSection?.items[0].title).toBe('NAV.USERS');
     expect(uamSection?.items[1].title).toBe('NAV.ROLES');
   });
@@ -210,7 +209,7 @@ describe('SidenavComponent', () => {
     (component as any).calculateVisibleMenu();
 
     const uamSection = component.visibleSections.find(s => s.title === 'USER MANAGEMENT');
-    expect(uamSection?.items.map(i => i.route)).toEqual(['/uam/users', '/uam/roles']);
+    expect(uamSection?.items.map(i => i.route)).toEqual(['/access/users', '/access/roles']);
   });
 
   it('should not show USER MANAGEMENT section for ADMIN role', () => {
@@ -281,7 +280,7 @@ describe('SidenavComponent', () => {
       expect(routes).toContain('/core/finance/platform-subscriptions');
       expect(routes).toContain('/features/config/system-config');
       expect(routes).toContain('/features/promotions');
-      expect(routes).toContain('/uam/users');
+      expect(routes).toContain('/access/users');
       expect(routes).not.toContain('/core/staff-onboarding-getAll');
       expect(routes).not.toContain('/core/rooms');
       expect(routes).not.toContain('/core/tenant/management');
@@ -312,7 +311,8 @@ describe('SidenavComponent', () => {
         '/core/tenant/announcements',
         '/core/tenant/complaints',
         '/core/tenant/menu',
-        '/core/tenant/pay-rent'
+        '/core/tenant/pay-rent',
+        '/core/tenant/room-change'
       ]);
       expect(component.homeRoute).toBe('/core/tenant/home');
     });

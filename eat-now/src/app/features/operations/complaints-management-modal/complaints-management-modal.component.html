@@ -96,7 +96,8 @@
           </div>
 
           <!-- Upload Options Container -->
-          <div class="upload-container" *ngIf="!showCameraPreview">
+          <!-- an update saves status and action only, so photos can be added or changed while raising it -->
+          <div class="upload-container" *ngIf="!showCameraPreview && (!issue.id || hasImage)">
             <!-- No image selected state -->
             <div *ngIf="!hasImage; else imagePreviewBlock">
               <!-- Desktop View - Only File Upload -->
@@ -210,14 +211,14 @@
                     <button mat-icon-button color="primary" type="button" (click)="downloadImage()">
                       <i class="bi bi-download"></i>
                     </button>
-                    <button mat-icon-button color="warn" type="button" (click)="removeImage()">
+                    <button mat-icon-button color="warn" type="button" (click)="removeImage()" *ngIf="!issue.id">
                       <i class="bi bi-trash"></i>
                     </button>
                   </div>
                 </div>
 
                 <!-- Re-upload/Re-capture Options for Mobile -->
-                <div class="retake-options" *ngIf="isMobileOrTablet">
+                <div class="retake-options" *ngIf="isMobileOrTablet && !issue.id">
                   <button mat-stroked-button color="primary" type="button" (click)="mobileRetakeInput.click()">
                     <i class="bi bi-upload me-1"></i>
                     Re-upload

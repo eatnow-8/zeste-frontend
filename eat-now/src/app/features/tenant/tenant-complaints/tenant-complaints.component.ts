@@ -217,16 +217,21 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       let attachmentNames: string[] = [];
       if (this.newComplaint.imageFile) {
         const uploadRes = await firstValueFrom(this.fileService.uploadFiles([this.newComplaint.imageFile]));
-        if (uploadRes.success && uploadRes.data) {
-          attachmentNames = uploadRes.data;
+        if (!uploadRes.success || !uploadRes.data) {
+          // the interceptor already showed why; don't file the complaint without the photo the resident chose
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+          return;
         }
+        attachmentNames = uploadRes.data;
       }
 
       // Step 2: Create Complaint via API
       const payload = {
         complaintTypeId: this.newComplaint.complaintTypeId,
         description: this.newComplaint.description,
-        priority: this.newComplaint.priority
+        priority: this.newComplaint.priority,
+        attachmentNames
       };
 
       this.complaintService.createComplaint(payload).subscribe({
