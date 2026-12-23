@@ -94,7 +94,8 @@
           <a *ngIf="!item.children?.length" class="menu-item"
             [class.active]="isRouteActive(item.route)" [attr.href]="item.route"
             (click)="onLinkClick($event, item.route)">
-            <i class="bi" [ngClass]="'bi-' + item.icon" [class.icon-flip-x]="item.iconFlipX"></i>
+            <mat-icon *ngIf="item.matIcon; else biIcon" class="menu-mat-icon" aria-hidden="true">{{ item.matIcon }}</mat-icon>
+            <ng-template #biIcon><i class="bi" [ngClass]="'bi-' + item.icon" [class.icon-flip-x]="item.iconFlipX"></i></ng-template>
             <span *ngIf="!isCollapsed || isMobile">{{ item.title | translate }}</span>
             <ng-container *ngTemplateOutlet="favStar; context: { $implicit: item.route, title: item.title }"></ng-container>
           </a>

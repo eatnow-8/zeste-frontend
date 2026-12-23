@@ -45,6 +45,8 @@ interface MenuItem {
   needsPlanFeatures?: boolean;
   /** Plan module the backend gates (403 PLAN_UPGRADE_REQUIRED): hidden when the hostel's plan lacks it. */
   planModule?: string;
+  /** Material Symbols name; used instead of `icon` when the Bootstrap set has no outlined version. */
+  matIcon?: string;
   iconFlipX?: boolean;
   children?: MenuChildItem[];
 }
@@ -94,7 +96,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
         { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'person-vcard', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
         { title: 'NAV.ROOM_CHANGES', route: '/core/room-changes', icon: 'arrow-left-right', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
         { title: 'NAV.STAYS', route: '/core/tenant/stays', icon: 'calendar-check', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
-        { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'egg', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['FOOD'] },
+        { title: 'NAV.MENU_LIST', route: '/core/menu-list', icon: 'fork-knife', matIcon: 'restaurant', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['FOOD'] },
         { title: 'NAV.ANNOUNCEMENTS', route: '/core/operations/announcements', icon: 'megaphone', iconFlipX: true, roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['ANNOUNCEMENTS'] },
         { title: 'NAV.COMPLAINTS', route: '/core/operations/complaints', icon: 'chat-left', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['COMPLAINTS'] },
         { title: 'NAV.ENQUIRIES', route: '/core/enquiries', icon: 'person-lines-fill', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'], feature: 'ENQUIRIES' },

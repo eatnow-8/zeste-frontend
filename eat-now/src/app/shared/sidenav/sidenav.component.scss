@@ -319,6 +319,14 @@ $transition-speed: 0.3s;
     color: inherit;
   }
 
+  .menu-mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    margin: 0 -1px; // the glyph is 2px wider than the 18px Bootstrap icons
+    color: inherit;
+  }
+
   span {
     font-size: 14px;
     font-weight: 500;
