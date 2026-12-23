@@ -43,7 +43,7 @@ jobs:
         run: npm run security:audit
 
       - name: Secret scan of the full git history
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Organisation repos also need GITLEAKS_LICENSE (free key from gitleaks.io).
