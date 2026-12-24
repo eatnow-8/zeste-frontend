@@ -1,0 +1,32 @@
+.mapping {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+
+  label span {
+    display: block;
+    font-size: 12px;
+  }
+}
+
+.rows {
+  max-height: 40vh;
+  overflow: auto;
+  margin-bottom: 8px;
+}
+
+// Breathing room between the title, the notes and the buttons.
+mat-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 20px !important;
+  padding-bottom: 24px !important;
+
+  p { margin: 0; line-height: 1.6; }
+  .small { font-size: 13px; }
+
+  .import-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 4px 0 0; }
+  mat-progress-bar { margin: 0; }
+}

@@ -57,10 +57,12 @@ export class UserProfileComponent implements OnInit {
     hideCurrent = true;
     hideNew = true;
     hideConfirm = true;
+    hideTfaPassword = true;
 
     tfaStep: 'idle' | 'password' | 'scan' | 'codes' | 'off' = 'idle';
     qrCode = '';
     secret = '';
+    keyCopied = false;
     recoveryCodes: string[] = [];
 
     readonly pushSupported = typeof window !== 'undefined' && 'Notification' in window;
@@ -281,10 +283,22 @@ export class UserProfileComponent implements OnInit {
         });
     }
 
-    togglePassword(field: 'current' | 'new' | 'confirm'): void {
+    copyKey(): void {
+        navigator.clipboard.writeText(this.secret).then(
+            () => {
+                this.keyCopied = true;
+                this.cdr.markForCheck();
+                setTimeout(() => { this.keyCopied = false; this.cdr.markForCheck(); }, 2000);
+            },
+            () => this.apiService.openSnackBar('Could not copy. Select the key and copy it manually.', 'WARN')
+        );
+    }
+
+    togglePassword(field: 'current' | 'new' | 'confirm' | 'tfa'): void {
         if (field === 'current') this.hideCurrent = !this.hideCurrent;
         if (field === 'new') this.hideNew = !this.hideNew;
         if (field === 'confirm') this.hideConfirm = !this.hideConfirm;
+        if (field === 'tfa') this.hideTfaPassword = !this.hideTfaPassword;
     }
 
     private show(profile: Profile): void {

@@ -1,0 +1,96 @@
+<h2 mat-dialog-title>Import from Excel</h2>
+
+<mat-dialog-content>
+  <p class="text-muted">
+    Bring in your floors, rooms and residents. Use our sample sheet, or upload the Excel you already have and match its
+    columns. Nothing is saved until you press Import.
+  </p>
+  <p class="text-muted small">
+    Rooms and residents go into the hostel you signed in to (owners: the main hostel; branch admins: their branch).
+    No past bills are made. "Pending Dues" is billed as overdue from yesterday, so your reminder and late fee rules
+    apply to it.
+  </p>
+
+  <div class="import-actions">
+    <button mat-stroked-button type="button" (click)="downloadSample()">
+      <i class="bi bi-download me-1"></i>Download sample sheet
+    </button>
+    <button mat-flat-button color="primary" type="button" [disabled]="busy" (click)="picker.click()">
+      <i class="bi bi-file-earmark-arrow-up me-1"></i>Choose Excel file
+    </button>
+    <input #picker type="file" accept=".xlsx,.xls" hidden (change)="onFile($event)">
+    <span class="align-self-center" *ngIf="fileName">{{ fileName }}</span>
+  </div>
+  <p class="text-danger" role="alert" *ngIf="fileError">{{ fileError }}</p>
+  <mat-progress-bar mode="indeterminate" *ngIf="busy" aria-label="Working"></mat-progress-bar>
+
+  <ng-container *ngIf="result">
+    <details [open]="!!result.problem || result.ready + result.vacant + result.skipped === 0">
+      <summary>Columns: check what we matched</summary>
+      <div class="mapping">
+        <label *ngFor="let f of result.fields; trackBy: trackRow">
+          <span>{{ f.label }}{{ f.required ? ' *' : '' }}</span>
+          <select class="form-select form-select-sm" [disabled]="busy || finished"
+            [ngModel]="mapping[f.key] ?? -1" (ngModelChange)="setColumn(f.key, +$event)">
+            <option [ngValue]="-1">Not in my sheet</option>
+            <option *ngFor="let h of result.headers; let i = index" [ngValue]="i">{{ h || 'Column ' + (i + 1) }}</option>
+          </select>
+        </label>
+      </div>
+    </details>
+
+    <p class="alert alert-danger" role="alert" *ngIf="result.problem">{{ result.problem }}</p>
+    <p class="summary" role="status" *ngIf="!finished">
+      <strong>{{ result.ready }}</strong> residents ready,
+      <strong>{{ result.newRooms }}</strong> new rooms ({{ result.newBeds }} beds),
+      {{ result.skipped }} already in the app,
+      <span [class.text-danger]="result.errors">{{ result.errors }} with problems</span>
+    </p>
+    <p class="alert alert-success" role="status" *ngIf="finished">
+      Added {{ added }} residents<span *ngIf="logins"> and emailed {{ logins }} app logins</span>.
+      <span *ngIf="result.errors">Fix the {{ result.errors }} rows below in your sheet and upload it again: rows already
+        added are skipped.</span>
+    </p>
+    <p class="text-danger" role="alert" *ngIf="!finished && !busy && result.remaining">
+      {{ result.remaining }} rows are still to do. Press Import again.
+    </p>
+
+    <div class="rows" *ngIf="result.rows.length">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr>
+            <th>Row</th><th>Result</th><th>Floor / Room / Bed</th><th>Name</th><th>Joined</th><th>Rent</th><th>Deposit</th><th>Dues</th>
+            <th>Next rent</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of result.rows; trackBy: trackRow">
+            <td>{{ r.row }}</td>
+            <td [class.text-danger]="r.status === 'ERROR'" [class.text-success]="r.status === 'IMPORTED'">
+              {{ r.status === 'ERROR' ? 'Problem' : r.status === 'IMPORTED' ? 'Added' : r.status === 'SKIPPED' ? 'Skip' : 'Ready' }}
+              <small class="d-block" *ngIf="r.message">{{ r.message }}</small>
+            </td>
+            <td>{{ r.floor }} / {{ r.room }}<span *ngIf="r.bed"> / {{ r.bed }}</span></td>
+            <td>{{ r.name || '-' }}</td>
+            <td class="text-nowrap">{{ r.joined ? (r.joined | date: 'd MMM y') : '' }}</td>
+            <td>{{ r.rent | number }}</td>
+            <td>{{ r.deposit | number }}</td>
+            <td>{{ r.dues | number }}</td>
+            <td class="text-nowrap">{{ r.nextDue ? (r.nextDue | date: 'd MMM y') : '' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <mat-checkbox [(ngModel)]="sendLogins" [disabled]="busy || finished">
+      Email app logins to residents who have an email address
+    </mat-checkbox>
+  </ng-container>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [disabled]="busy" (click)="close()">{{ finished ? 'Done' : 'Cancel' }}</button>
+  <button mat-flat-button color="primary" type="button" *ngIf="result && !finished" [disabled]="!canImport" (click)="import()">
+    Import{{ result.ready ? ' ' + result.ready + (result.ready === 1 ? ' resident' : ' residents') : '' }}
+  </button>
+</mat-dialog-actions>

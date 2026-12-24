@@ -4,6 +4,7 @@ import { Subject } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
+import { TenantImportDialogComponent } from '../tenant-import/tenant-import-dialog.component';
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { TenantManagementModalComponent } from '../tenant-management-modal/tenant-management-modal.component';
 import { SelectionModel } from '@angular/cdk/collections';
@@ -71,6 +72,7 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
 
   // Data
   private allTenants: Tenant[] = [];
+  canImport = false;
 
   private searchSubject = new Subject<string>();
   public filteredTenants: Tenant[] = [];
@@ -141,6 +143,7 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
     private loginService: LoginService
   ) {
     this.canMoveOut = this.loginService.hasPermission('TENANT', 'UPDATE');
+    this.canImport = this.loginService.hasPermission('RESIDENTS', 'CREATE');
   }
 
 
@@ -424,6 +427,19 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
   }
 
   // Tenant Actions
+  onImport(): void {
+    this.dialog.open<TenantImportDialogComponent, void, boolean>(TenantImportDialogComponent, {
+      width: '860px',
+      maxWidth: '100vw',
+      disableClose: true
+    }).afterClosed().subscribe(changed => {
+      if (changed) {
+        this.planLimit.refresh();
+        this.loadTenants();
+      }
+    });
+  }
+
   onAddNewTenant(): void {
     const dialogRef = this.dialog.open(TenantManagementModalComponent, {
       width: '800px',

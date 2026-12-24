@@ -12,11 +12,11 @@
           <span class="logo-text">oneHostel</span>
         </div>
         <nav class="header-nav">
-          <a href="#product" class="nav-item">Product</a>
-          <a href="#pricing" class="nav-item">Pricing</a>
-          <a href="#for-owners" class="nav-item">For owners</a>
-          <a href="#customers" class="nav-item">Customers</a>
-          <a href="#help" class="nav-item">Help</a>
+          <a href="#product" class="nav-item" (click)="scrollTo('product', $event)">Product</a>
+          <a href="#pricing" class="nav-item" (click)="scrollTo('pricing', $event)">Pricing</a>
+          <a href="#for-owners" class="nav-item" (click)="scrollTo('for-owners', $event)">For owners</a>
+          <a href="#customers" class="nav-item" (click)="scrollTo('customers', $event)">Customers</a>
+          <a href="#help" class="nav-item" (click)="scrollTo('help', $event)">Help</a>
         </nav>
         <div class="header-actions">
           <button type="button" class="theme-toggle" (click)="toggleTheme()"
@@ -36,11 +36,11 @@
       </div>
       <!-- Mobile nav overlay -->
       <div class="mobile-nav" [class.open]="mobileMenuOpen">
-        <a href="#product" class="mobile-nav-link" (click)="mobileMenuOpen = false">Product</a>
-        <a href="#pricing" class="mobile-nav-link" (click)="mobileMenuOpen = false">Pricing</a>
-        <a href="#for-owners" class="mobile-nav-link" (click)="mobileMenuOpen = false">For owners</a>
-        <a href="#customers" class="mobile-nav-link" (click)="mobileMenuOpen = false">Customers</a>
-        <a href="#help" class="mobile-nav-link" (click)="mobileMenuOpen = false">Help</a>
+        <a href="#product" class="mobile-nav-link" (click)="scrollTo('product', $event); mobileMenuOpen = false">Product</a>
+        <a href="#pricing" class="mobile-nav-link" (click)="scrollTo('pricing', $event); mobileMenuOpen = false">Pricing</a>
+        <a href="#for-owners" class="mobile-nav-link" (click)="scrollTo('for-owners', $event); mobileMenuOpen = false">For owners</a>
+        <a href="#customers" class="mobile-nav-link" (click)="scrollTo('customers', $event); mobileMenuOpen = false">Customers</a>
+        <a href="#help" class="mobile-nav-link" (click)="scrollTo('help', $event); mobileMenuOpen = false">Help</a>
         <div class="mobile-nav-actions">
           <a class="btn-signin" (click)="navigateToLogin(); mobileMenuOpen = false">Sign in</a>
           <button type="button" class="btn-signup" (click)="navigateToLogin(); mobileMenuOpen = false">Start free trial</button>
@@ -55,7 +55,7 @@
       <div class="lp-container">
         <div class="hero-grid">
           <!-- HERO LEFT -->
-          <div class="hero-left">
+          <div class="hero-left lp-rise">
             <div class="trust-badge">
               <span class="badge-dot"></span>
               Trusted by 430+ hostels across India
@@ -132,7 +132,7 @@
                       </linearGradient>
                     </defs>
                     <path d="M 0 95 C 40 90, 60 75, 80 80 C 100 85, 120 70, 140 65 C 160 60, 180 50, 200 55 C 220 60, 240 40, 260 42 C 280 44, 300 25, 320 20 L 320 120 L 0 120 Z" fill="url(#chart-grad)" />
-                    <path d="M 0 95 C 40 90, 60 75, 80 80 C 100 85, 120 70, 140 65 C 160 60, 180 50, 200 55 C 220 60, 240 40, 260 42 C 280 44, 300 25, 320 20" stroke="var(--oh-success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <path class="chart-line" pathLength="1" d="M 0 95 C 40 90, 60 75, 80 80 C 100 85, 120 70, 140 65 C 160 60, 180 50, 200 55 C 220 60, 240 40, 260 42 C 280 44, 300 25, 320 20" stroke="var(--oh-success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </div>
 
@@ -191,19 +191,19 @@
     <section class="stats-banner-section">
       <div class="lp-container">
         <div class="stats-banner-grid">
-          <div class="banner-stat-item">
+          <div class="banner-stat-item reveal">
             <span class="stat-big">12,400+</span>
             <span class="stat-label">beds managed</span>
           </div>
-          <div class="banner-stat-item">
+          <div class="banner-stat-item reveal">
             <span class="stat-big">₹8.2 Cr</span>
             <span class="stat-label">rent collected / mo</span>
           </div>
-          <div class="banner-stat-item">
+          <div class="banner-stat-item reveal">
             <span class="stat-big">97.4%</span>
             <span class="stat-label">on-time payment rate</span>
           </div>
-          <div class="banner-stat-item">
+          <div class="banner-stat-item reveal">
             <span class="stat-big">430+</span>
             <span class="stat-label">hostels onboarded</span>
           </div>
@@ -214,7 +214,7 @@
     <!-- FEATURES LIST SECTION -->
     <section id="product" class="features-section">
       <div class="lp-container">
-        <div class="features-header">
+        <div class="features-header reveal">
           <span class="section-tag">EVERYTHING YOU NEED</span>
           <h2 class="section-title">One login. Every workflow.</h2>
           <p class="section-desc">
@@ -224,7 +224,7 @@
 
         <div class="features-grid-3x2">
           <!-- CARD 1 -->
-          <div class="feature-card">
+          <div class="feature-card reveal">
             <div class="icon-wrapper">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M15.8333 4.16666H4.16666C3.24583 4.16666 2.5 4.91249 2.5 5.83333V14.1667C2.5 15.0875 3.24583 15.8333 4.16666 15.8333H15.8333C16.7542 15.8333 17.5 15.0875 17.5 14.1667V5.83333C17.5 4.91249 16.7542 4.16666 15.8333 4.16666ZM15.8333 14.1667H4.16666V5.83333H15.8333V14.1667Z" fill="var(--brand-primary)" />
@@ -239,7 +239,7 @@
           </div>
 
           <!-- CARD 2 -->
-          <div class="feature-card">
+          <div class="feature-card reveal">
             <div class="icon-wrapper">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M16.6667 3.33334H3.33333C2.41 3.33334 1.66667 4.07667 1.66667 5V15C1.66667 15.9233 2.41 16.6667 3.33333 16.6667H16.6667C17.59 16.6667 18.3333 15.9233 18.3333 15V5C18.3333 4.07667 17.59 3.33334 16.6667 3.33334ZM16.6667 15H3.33333V8.33334H16.6667V15ZM16.6667 5.83334H3.33333V5H16.6667V5.83334Z" fill="var(--brand-primary)" />
@@ -252,7 +252,7 @@
           </div>
 
           <!-- CARD 3 -->
-          <div class="feature-card">
+          <div class="feature-card reveal">
             <div class="icon-wrapper">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="12" cy="12" r="10" stroke="var(--brand-primary)" stroke-width="2" />
@@ -267,7 +267,7 @@
           </div>
 
           <!-- CARD 4 -->
-          <div class="feature-card">
+          <div class="feature-card reveal">
             <div class="icon-wrapper">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M10 1.66666L2.5 5.83333L10 10L17.5 5.83333L10 1.66666Z" stroke="var(--brand-primary)" stroke-width="1.6" stroke-linejoin="round" />
@@ -282,7 +282,7 @@
           </div>
 
           <!-- CARD 5 -->
-          <div class="feature-card">
+          <div class="feature-card reveal">
             <div class="icon-wrapper">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M16.6667 10.8333C17.5834 10.8333 18.3334 10.0833 18.3334 9.16666C18.3334 8.24999 17.5834 7.49999 16.6667 7.49999C15.75 7.49999 15 8.24999 15 9.16666C15 10.0833 15.75 10.8333 16.6667 10.8333Z" fill="var(--brand-primary)" />
@@ -297,7 +297,7 @@
           </div>
 
           <!-- CARD 6 -->
-          <div class="feature-card">
+          <div class="feature-card reveal">
             <div class="icon-wrapper">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M10 2.5L3.33333 5.5V10C3.33333 14.125 6.18333 17.95 10 18.9167C13.8167 17.95 16.6667 14.125 16.6667 10V5.5L10 2.5ZM10 10.75H15C14.5417 13.8167 12.55 16.4833 10 17.2917V10.75H5V6.625L10 4.375V10.75Z" fill="var(--brand-primary)" />
@@ -308,6 +308,281 @@
               Owner, manager, warden, accountant, cook — every action gated by role.
             </p>
           </div>
+
+          <div class="feature-card reveal">
+            <div class="icon-wrapper"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></div>
+            <h3 class="card-title">Rooms, beds & room changes</h3>
+            <p class="card-desc">
+              Live bed availability, check-outs and reservations, and tenant room-change requests you approve in one click.
+            </p>
+          </div>
+          <div class="feature-card reveal">
+            <div class="icon-wrapper"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></div>
+            <h3 class="card-title">Reports your accountant will love</h3>
+            <p class="card-desc">
+              Build a report, save it, download Excel or PDF, or have it e-mailed to you on a schedule.
+            </p>
+          </div>
+          <div class="feature-card reveal">
+            <div class="icon-wrapper"><i class="bi bi-receipt" aria-hidden="true"></i></div>
+            <h3 class="card-title">GST invoices & utility billing</h3>
+            <p class="card-desc">
+              Raise GST invoices from rent bills, and bill electricity and water from meter readings.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- WORKS WITH -->
+    <section class="tools-strip" aria-label="Works with the tools you already use">
+      <p class="tools-label">Works with the tools you already use</p>
+      <div class="tools-track">
+        <div class="tools-row"><span class="tool-chip"><i class="bi bi-credit-card-2-front" aria-hidden="true"></i>Razorpay</span><span class="tool-chip"><i class="bi bi-phone" aria-hidden="true"></i>UPI</span><span class="tool-chip"><i class="bi bi-whatsapp" aria-hidden="true"></i>WhatsApp</span><span class="tool-chip"><i class="bi bi-envelope" aria-hidden="true"></i>E-mail</span><span class="tool-chip"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i>Excel</span><span class="tool-chip"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>PDF</span><span class="tool-chip"><i class="bi bi-receipt" aria-hidden="true"></i>GST invoices</span><span class="tool-chip"><i class="bi bi-translate" aria-hidden="true"></i>Hindi & Telugu</span></div>
+        <div class="tools-row" aria-hidden="true"><span class="tool-chip"><i class="bi bi-credit-card-2-front" aria-hidden="true"></i>Razorpay</span><span class="tool-chip"><i class="bi bi-phone" aria-hidden="true"></i>UPI</span><span class="tool-chip"><i class="bi bi-whatsapp" aria-hidden="true"></i>WhatsApp</span><span class="tool-chip"><i class="bi bi-envelope" aria-hidden="true"></i>E-mail</span><span class="tool-chip"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i>Excel</span><span class="tool-chip"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>PDF</span><span class="tool-chip"><i class="bi bi-receipt" aria-hidden="true"></i>GST invoices</span><span class="tool-chip"><i class="bi bi-translate" aria-hidden="true"></i>Hindi & Telugu</span></div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how-it-works" class="lp-section how-section">
+      <div class="lp-container">
+        <div class="features-header reveal">
+          <span class="section-tag">GET STARTED</span>
+          <h2 class="section-title">Live in three simple steps</h2>
+          <p class="section-desc">No installation, no hardware. Open it in your browser and start.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="lp-card reveal">
+            <span class="step-num">1</span>
+            <h3 class="card-title">Add your hostel</h3>
+            <p class="card-desc">Create your property, floors, rooms and beds, and set rent and deposit for each room.</p>
+          </div>
+          <div class="lp-card reveal" style="--d: 120ms">
+            <span class="step-num">2</span>
+            <h3 class="card-title">Bring your tenants</h3>
+            <p class="card-desc">Add tenants one by one or bring your spreadsheet. Everyone gets their own login.</p>
+          </div>
+          <div class="lp-card reveal" style="--d: 240ms">
+            <span class="step-num">3</span>
+            <h3 class="card-title">Collect and relax</h3>
+            <p class="card-desc">Rent bills, reminders, receipts and reports run on their own. You only handle exceptions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOR OWNERS -->
+    <section id="for-owners" class="lp-section owners-section">
+      <div class="lp-container">
+        <div class="features-header reveal">
+          <span class="section-tag">FOR OWNERS</span>
+          <h2 class="section-title">See every rupee and every room, from your phone</h2>
+          <p class="section-desc">
+            Stop calling the warden for numbers. Your dashboard shows rent collected, dues, occupancy and open complaints across all your hostels.
+          </p>
+        </div>
+
+        <div class="owners-layout">
+          <div class="owners-cards">
+          <div class="lp-card reveal">
+            <div class="icon-wrapper"><i class="bi bi-credit-card-2-front" aria-hidden="true"></i></div>
+            <h3 class="card-title">Online rent collection</h3>
+            <p class="card-desc">Tenants pay with UPI or card through your own Razorpay account. The money goes straight to you.</p>
+          </div>
+          <div class="lp-card reveal" style="--d: 80ms">
+            <div class="icon-wrapper"><i class="bi bi-bell" aria-hidden="true"></i></div>
+            <h3 class="card-title">Automatic reminders</h3>
+            <p class="card-desc">Rent reminders go out by e-mail and WhatsApp, so you stop chasing people.</p>
+          </div>
+          <div class="lp-card reveal" style="--d: 160ms">
+            <div class="icon-wrapper"><i class="bi bi-person-lock" aria-hidden="true"></i></div>
+            <h3 class="card-title">Roles for your team</h3>
+            <p class="card-desc">Manager, warden, accountant, cook: each person sees only their own screens.</p>
+          </div>
+          <div class="lp-card reveal" style="--d: 240ms">
+            <div class="icon-wrapper"><i class="bi bi-calendar-check" aria-hidden="true"></i></div>
+            <h3 class="card-title">Staff attendance</h3>
+            <p class="card-desc">See who came in today, in one list.</p>
+          </div>
+          <div class="lp-card reveal" style="--d: 320ms">
+            <div class="icon-wrapper"><i class="bi bi-clock-history" aria-hidden="true"></i></div>
+            <h3 class="card-title">Audit trail</h3>
+            <p class="card-desc">Every change is recorded with who made it and when.</p>
+          </div>
+          <div class="lp-card reveal" style="--d: 400ms">
+            <div class="icon-wrapper"><i class="bi bi-translate" aria-hidden="true"></i></div>
+            <h3 class="card-title">In your language</h3>
+            <p class="card-desc">English, Hindi and Telugu, in light or dark mode.</p>
+          </div>
+          </div>
+
+          <div class="owners-visual reveal" style="--d: 150ms">
+            <div class="iphone" role="img" aria-label="The tenant app on a phone: rent due, today's menu and complaints">
+              <span class="iphone-btn btn-action"></span>
+              <span class="iphone-btn btn-vol-up"></span>
+              <span class="iphone-btn btn-vol-down"></span>
+              <span class="iphone-btn btn-power"></span>
+              <div class="iphone-screen">
+                <div class="island"></div>
+                <div class="status-bar">
+                  <span class="status-time">9:41</span>
+                  <span class="status-icons">
+                    <i class="bi bi-reception-4" aria-hidden="true"></i>
+                    <i class="bi bi-wifi" aria-hidden="true"></i>
+                    <i class="bi bi-battery-full" aria-hidden="true"></i>
+                  </span>
+                </div>
+                <div class="app-content">
+                  <div class="app-hello">
+                    <div>
+                      <small>Good morning</small>
+                      <strong>Surya Kumar</strong>
+                    </div>
+                    <span class="app-avatar">SK</span>
+                  </div>
+                  <div class="app-due">
+                    <small>Rent due on 5 May · Room 204</small>
+                    <strong>₹12,500</strong>
+                    <span class="app-pay">Pay now</span>
+                  </div>
+                  <div class="app-row"><i class="bi bi-egg-fried" aria-hidden="true"></i><span>Today's menu<small>Dosa + Idly</small></span></div>
+                  <div class="app-row"><i class="bi bi-tools" aria-hidden="true"></i><span>Complaint #118<small>In progress</small></span></div>
+                  <div class="app-row"><i class="bi bi-megaphone" aria-hidden="true"></i><span>Announcement<small>Water supply off 2–4 PM</small></span></div>
+                  <div class="app-row"><i class="bi bi-receipt" aria-hidden="true"></i><span>April receipt<small>₹12,500 paid</small></span></div>
+                </div>
+                <div class="tab-bar">
+                  <span class="active"><i class="bi bi-house-door-fill" aria-hidden="true"></i>Home</span>
+                  <span><i class="bi bi-wallet2" aria-hidden="true"></i>Pay</span>
+                  <span><i class="bi bi-cup-hot" aria-hidden="true"></i>Menu</span>
+                  <span><i class="bi bi-chat-dots" aria-hidden="true"></i>Help</span>
+                </div>
+                <div class="home-bar"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-cta reveal">
+          <button type="button" class="btn-hero-primary" (click)="navigateToLogin()">
+            Start free trial <span class="arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="lp-section pricing-section">
+      <div class="lp-container">
+        <div class="features-header reveal">
+          <span class="section-tag">PRICING</span>
+          <h2 class="section-title">Pay for the beds you manage</h2>
+          <p class="section-desc">Simple per-bed pricing that grows with you. Start free, and see the live plan prices when you sign in.</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="lp-card price-card reveal">
+            <h3>Free trial</h3>
+            <p class="price-sub">14 days, no credit card</p>
+            <ul>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Try the full product with your own data</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Help moving your spreadsheet in</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Cancel any time</li>
+            </ul>
+            <button type="button" class="price-btn" (click)="navigateToLogin()">Start free trial</button>
+          </div>
+          <div class="lp-card price-card featured reveal" style="--d: 120ms">
+            <span class="price-ribbon">Most popular</span>
+            <h3>Starter</h3>
+            <p class="price-sub">For a single PG, up to 50 beds</p>
+            <ul>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Rooms, tenants and rent ledger</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Online rent payments and receipts</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Complaints, announcements, mess menu</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Tenant app for every resident</li>
+            </ul>
+            <button type="button" class="price-btn primary" (click)="navigateToLogin()">Get started</button>
+          </div>
+          <div class="lp-card price-card reveal" style="--d: 240ms">
+            <h3>Growth plans</h3>
+            <p class="price-sub">More beds, more hostels</p>
+            <ul>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Everything in Starter</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Inventory and purchase orders</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Reports with Excel, PDF and e-mail schedules</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Multiple hostels under one login</li>
+            </ul>
+            <button type="button" class="price-btn" (click)="navigateToLogin()">See plans</button>
+          </div>
+        </div>
+        <p class="price-foot reveal">Longer billing terms can include a discount. Sign in as an owner to see the current plans and prices.</p>
+      </div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section id="customers" class="lp-section customers-section">
+      <div class="lp-container">
+        <div class="features-header reveal">
+          <span class="section-tag">WHO USES ONEHOSTEL</span>
+          <h2 class="section-title">Built for every kind of hostel</h2>
+          <p class="section-desc">From one PG near a college to a chain of co-living houses.</p>
+        </div>
+        <div class="segments-grid">
+          <div class="lp-card reveal">
+            <div class="icon-wrapper"><i class="bi bi-mortarboard" aria-hidden="true"></i></div>
+            <h3 class="card-title">Student PGs</h3>
+            <p class="card-desc">Mess menus, parent-friendly receipts and simple check-in and check-out around semesters.</p>
+          </div>
+          <div class="lp-card reveal" style="--d: 100ms">
+            <div class="icon-wrapper"><i class="bi bi-briefcase" aria-hidden="true"></i></div>
+            <h3 class="card-title">Working-professional hostels</h3>
+            <p class="card-desc">Monthly rent cycles, notice periods and room changes handled without phone calls.</p>
+          </div>
+          <div class="lp-card reveal" style="--d: 200ms">
+            <div class="icon-wrapper"><i class="bi bi-buildings" aria-hidden="true"></i></div>
+            <h3 class="card-title">Multi-property owners</h3>
+            <p class="card-desc">One console for every branch, with per-branch staff, menus, payments and reports.</p>
+          </div>
+          <div class="lp-card reveal" style="--d: 300ms">
+            <div class="icon-wrapper"><i class="bi bi-people" aria-hidden="true"></i></div>
+            <h3 class="card-title">Wardens & managers</h3>
+            <p class="card-desc">Daily work in one place: attendance, complaints, check-outs and stock.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HELP / FAQ -->
+    <section id="help" class="lp-section help-section">
+      <div class="lp-container narrow">
+        <div class="features-header reveal">
+          <span class="section-tag">HELP</span>
+          <h2 class="section-title">Questions, answered</h2>
+        </div>
+        <div class="faq-list reveal">
+          <details>
+            <summary>How do I move my existing tenants in?</summary>
+            <p>Add them in the app, or bring your spreadsheet and we help you import it. Most hostels are set up within a day.</p>
+          </details>
+          <details>
+            <summary>How do tenants pay rent?</summary>
+            <p>Tenants pay online from their app. You connect your own Razorpay account, so payments go directly to you. Cash and bank payments can be recorded by your staff.</p>
+          </details>
+          <details>
+            <summary>Can my staff use it without seeing everything?</summary>
+            <p>Yes. Each person gets a role, such as manager, warden, accountant or cook, and only sees the screens and actions that role allows.</p>
+          </details>
+          <details>
+            <summary>Do tenants need to install an app?</summary>
+            <p>Tenants sign in on their phone and use the tenant screens to pay, see the menu, raise complaints and read announcements.</p>
+          </details>
+          <details>
+            <summary>Which languages does it support?</summary>
+            <p>English, Hindi and Telugu.</p>
+          </details>
+          <details>
+            <summary>What does it cost to try?</summary>
+            <p>Nothing. The 14-day trial needs no credit card.</p>
+          </details>
         </div>
       </div>
     </section>
@@ -317,7 +592,7 @@
       <div class="lp-container">
         <div class="split-grid">
           <!-- LEFT CARD: Testimonial -->
-          <div class="split-card testimonial-card">
+          <div class="split-card testimonial-card reveal">
             <div class="quote-mark">“</div>
             <blockquote class="testimonial-text">
               We replaced four spreadsheets, two WhatsApp groups, and a register full of pen-marks. Rent collection went from a 3-day job to 20 minutes.
@@ -332,7 +607,7 @@
           </div>
 
           <!-- RIGHT CARD: CTA -->
-          <div class="split-card cta-box-card">
+          <div class="split-card cta-box-card reveal" style="--d: 150ms">
             <h3 class="cta-box-title">Ready to ditch the register?</h3>
             <p class="cta-box-desc">
               Migrate your existing tenant list, rent schedule, and staff in under a day. White-glove onboarding included.
@@ -367,9 +642,9 @@
         <div class="footer-col">
           <h5>Product</h5>
           <ul>
-            <li><a href="#product">Features</a></li>
-            <li><a href="#pricing">Pricing</a></li>
-            <li><a href="#customers">Customers</a></li>
+            <li><a href="#product" (click)="scrollTo('product', $event)">Features</a></li>
+            <li><a href="#pricing" (click)="scrollTo('pricing', $event)">Pricing</a></li>
+            <li><a href="#customers" (click)="scrollTo('customers', $event)">Customers</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -383,7 +658,7 @@
         <div class="footer-col">
           <h5>Resources</h5>
           <ul>
-            <li><a href="#">Help Center</a></li>
+            <li><a href="#help" (click)="scrollTo('help', $event)">Help Center</a></li>
             <li><app-legal-link kind="privacy">Privacy Policy</app-legal-link></li>
             <li><app-legal-link kind="terms">Terms of Service</app-legal-link></li>
           </ul>

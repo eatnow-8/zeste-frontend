@@ -137,7 +137,7 @@
                                             <mat-icon>{{hideNew ? 'visibility_off' : 'visibility'}}</mat-icon>
                                         </button>
                                     </mat-form-field>
-                                    <p class="password-hint f-12-r mt-1">10 to 72 characters, with letters and numbers.</p>
+                                    <p class="password-hint f-14-r mt-1">10 to 72 characters, with letters and numbers.</p>
                                 </div>
                                 <div class="field-item max-w-400">
                                     <label class="form-label f-14-b">Confirm New Password</label>
@@ -183,10 +183,16 @@
                                 <form class="tfa-panel" *ngIf="tfaStep !== 'idle'" [formGroup]="twoFactorForm"
                                     (ngSubmit)="submitTwoFactor()">
                                     <ng-container *ngIf="tfaStep === 'scan'">
-                                        <p class="f-13-r">Scan this with Google Authenticator, Microsoft Authenticator or a
+                                        <p class="f-14-r">Scan this with Google Authenticator, Microsoft Authenticator or a
                                             similar app, then enter the 6-digit code it shows.</p>
                                         <img *ngIf="qrCode" [src]="qrCode" alt="QR code for the authenticator app" width="180" height="180" />
-                                        <p class="f-12-r">Can't scan? Enter this key: <code>{{ secret }}</code></p>
+                                        <p class="f-14-r setup-key">Can't scan? Enter this key:
+                                            <code>{{ secret }}</code>
+                                            <button type="button" mat-icon-button class="copy-key-btn" (click)="copyKey()"
+                                                [attr.aria-label]="keyCopied ? 'Key copied' : 'Copy key'">
+                                                <mat-icon>{{ keyCopied ? 'check' : 'content_copy' }}</mat-icon>
+                                            </button>
+                                        </p>
                                     </ng-container>
 
                                     <ng-container *ngIf="tfaStep === 'codes'">
@@ -200,8 +206,15 @@
                                     <div class="field-item max-w-400" *ngIf="tfaStep === 'password' || tfaStep === 'off'">
                                     <label class="form-label f-14-b">Your password</label>
                                     <mat-form-field appearance="outline" class="w-100">
-                                        <input matInput type="password" formControlName="password" autocomplete="current-password">
+                                        <mat-icon matPrefix>lock</mat-icon>
+                                        <input matInput [type]="hideTfaPassword ? 'password' : 'text'" formControlName="password"
+                                            autocomplete="current-password" placeholder="Enter your account password">
+                                        <button mat-icon-button matSuffix type="button" (click)="togglePassword('tfa')"
+                                            [attr.aria-label]="hideTfaPassword ? 'Show password' : 'Hide password'">
+                                            <mat-icon>{{hideTfaPassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+                                        </button>
                                     </mat-form-field>
+                                    <p class="password-hint f-14-r mt-1">Enter the password you use to sign in to OneHostel, to confirm it is you.</p>
                                     </div>
                                     <div class="field-item max-w-400" *ngIf="tfaStep === 'scan' || tfaStep === 'off'">
                                     <label class="form-label f-14-b">{{ tfaStep === 'off' ? 'Code from the app, or a recovery code' : 'Code from the app' }}</label>
