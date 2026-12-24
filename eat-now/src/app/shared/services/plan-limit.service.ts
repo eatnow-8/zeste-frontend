@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, forkJoin, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { LoginService } from '../../auth/login.service';
 import { SubscriptionService } from '../../features/finance/services/subscription.service';
@@ -48,6 +48,25 @@ export class PlanLimitService {
         return { ...view, meters: view.meters.map(m => m === meter ? { ...m, used: locations, percent, level } : m) };
       }),
       catchError(() => of(view))
+    );
+  }
+
+  /**
+   * Whether the Branches screens are worth showing: the plan allows a second location, or one already exists
+   * (a downgraded owner keeps their branches). Unknown plan = show; the server still enforces the limit.
+   */
+  showBranches(): Observable<boolean> {
+    const locations$ = this.onboarding.getAllOnboardings({ page: 0, size: 1 }, PreferenceType.ALL).pipe(
+      map(res => (res?.success ? res.data?.totalCount ?? 0 : 0)),
+      catchError(() => of(0))
+    );
+    if (!this.login.hasAnyRole(['SUPER_ADMIN'])) return locations$.pipe(map(count => count > 1));
+    const usage$ = this.subscriptions.getUsage(undefined, true).pipe(catchError(() => of(null)));
+    return forkJoin([locations$, usage$]).pipe(
+      map(([count, view]) => {
+        const limit = view?.meters.find(m => m.key === 'branches')?.limit;
+        return count > 1 || limit === null || limit === undefined || limit > 1;
+      })
     );
   }
 

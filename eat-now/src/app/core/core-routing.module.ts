@@ -19,6 +19,7 @@ import { planModuleGuard } from '../shared/services/plan-module.guard';
 
 const routes: Routes = [
   { path: 'dashboard', component: DashboardComponent, data: { breadcrumb: 'Dashboard', icon: 'dashboard' } },
+  { path: 'hostel-applications', loadComponent: () => import('./hostel-applications/hostel-applications.component').then(m => m.HostelApplicationsComponent), canActivate: [roleGuard], data: { roles: ['CEO'], breadcrumb: 'Applications' } },
   { path: 'outlet-onboarding', component: OutletOnboardingComponent, data: { breadcrumb: 'Outlet Onboarding' } },
   {
     path: 'hostel-details',

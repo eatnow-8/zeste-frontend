@@ -48,4 +48,9 @@ export class LandingPageComponent implements AfterViewInit, OnDestroy {
   navigateToLogin(): void {
     this.router.navigate(['/auth/login']);
   }
+
+  /** Owners sign up from the website; the sign-in page also links there. */
+  navigateToRegister(): void {
+    this.router.navigate(['/auth/register']);
+  }
 }

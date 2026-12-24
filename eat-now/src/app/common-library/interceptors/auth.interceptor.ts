@@ -40,7 +40,8 @@ export class AuthInterceptor implements HttpInterceptor {
     private readonly PUBLIC_ENDPOINTS = [
         '/auth/login',
         '/auth/change-password',
-        '/auth/forgot-password'
+        '/auth/forgot-password',
+        '/zestecore/signup/'
     ];
 
     constructor(

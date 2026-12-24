@@ -20,7 +20,7 @@ import { LoginService } from '../../auth/login.service';
 import { FeatureService } from '../services/feature.service';
 import { PlanModulesService } from '../services/plan-modules.service';
 import { PreferenceService, branchIdOf } from '../../common-library/services/preference.service';
-import { ClientOnboardingService } from '../../core/outlet-onboarding/services/client-onboarding.service';
+import { PlanLimitService } from '../services/plan-limit.service';
 
 interface MenuChildItem {
   title: string;
@@ -92,6 +92,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
       title: 'CORE',
       items: [
         { title: 'NAV.CLIENTS', route: '/core/outlet-getAll', icon: 'buildings', roles: ['ADMIN', 'CEO'] },
+        { title: 'NAV.APPLICATIONS', route: '/core/hostel-applications', icon: 'person-check', roles: ['CEO'] },
         { title: 'NAV.ROOMS', route: '/core/rooms', icon: 'door-open', roles: ['SUPER_ADMIN'], permissions: ['PROPERTY'] },
         { title: 'NAV.TENANTS', route: '/core/tenant/management', icon: 'person-vcard', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
         { title: 'NAV.ROOM_CHANGES', route: '/core/room-changes', icon: 'arrow-left-right', roles: ['ADMIN', 'SUPER_ADMIN'], permissions: ['RESIDENTS'] },
@@ -245,7 +246,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
     private router: Router,
     private loginService: LoginService,
     private preferenceService: PreferenceService,
-    private onboardingService: ClientOnboardingService,
+    private planLimits: PlanLimitService,
     private cdr: ChangeDetectorRef,
     private translate: TranslateService,
     private favoritesService: FavoritesService,
@@ -296,21 +297,19 @@ export class SidenavComponent implements OnInit, OnDestroy {
     this.calculateVisibleMenu();
     if (!this.loginService.hasPermission('BRANCHES', 'VIEW')) return;
 
-    this.onboardingService.getMyOnboarding()
+    // a branch login never manages branches
+    if (this.preferenceService.getChildId()) {
+      sessionStorage.setItem('zeste_do_you_have_branch', 'false');
+      this.calculateVisibleMenu(false);
+      return;
+    }
+
+    this.planLimits.showBranches()
       .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (res) => {
-          if (res.success && res.data && res.data.records && res.data.records.length > 0) {
-            const myOnboarding = res.data.records[0];
-            const hasBranch = !!myOnboarding.doYouHaveBranch;
-            sessionStorage.setItem('zeste_do_you_have_branch', hasBranch ? 'true' : 'false');
-            this.calculateVisibleMenu(hasBranch);
-            this.cdr.markForCheck();
-          }
-        },
-        error: (err) => {
-          console.warn('Error fetching onboarding status for sidenav:', err);
-        }
+      .subscribe(hasBranch => {
+        sessionStorage.setItem('zeste_do_you_have_branch', hasBranch ? 'true' : 'false');
+        this.calculateVisibleMenu(hasBranch);
+        this.cdr.markForCheck();
       });
   }
 

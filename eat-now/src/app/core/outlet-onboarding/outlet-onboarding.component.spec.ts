@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { OutletOnboardingComponent } from './outlet-onboarding.component';
+import { SignupService } from '../../shared/services/signup.service';
 import { ClientOnboardingService } from './services/client-onboarding.service';
 import { HostelService } from '../../shared/services/hostel.service';
 import { FileService } from '../../shared/services/file.service';
@@ -46,6 +47,7 @@ describe('OutletOnboardingComponent (create mode)', () => {
         { provide: FileService, useValue: fileServiceSpy },
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: SignupService, useValue: jasmine.createSpyObj('SignupService', ['sendOtp', 'validateOtp', 'apply']) },
         { provide: MatSnackBar, useValue: jasmine.createSpyObj('MatSnackBar', ['open']) },
         { provide: MatDialog, useValue: jasmine.createSpyObj('MatDialog', ['open']) },
         ValidationPatternsService,
@@ -134,10 +136,6 @@ describe('OutletOnboardingComponent (create mode)', () => {
     expect(component.licenseForm.get('propertyType')).toBeTruthy();
     expect(component.licenseForm.get('hasFoodLicense')).toBeTruthy();
     expect(component.licenseForm.get('termsAccepted')).toBeTruthy();
-  });
-
-  it('should initialize hasBranches to false', () => {
-    expect(component.hostelForm.get('hasBranches')?.value).toBeFalse();
   });
 
   it('should initialize hasFoodLicense to false', () => {
@@ -300,6 +298,7 @@ describe('OutletOnboardingComponent (edit mode)', () => {
         { provide: FileService, useValue: fileServiceSpy },
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: SignupService, useValue: jasmine.createSpyObj('SignupService', ['sendOtp', 'validateOtp', 'apply']) },
         { provide: MatSnackBar, useValue: jasmine.createSpyObj('MatSnackBar', ['open']) },
         { provide: MatDialog, useValue: jasmine.createSpyObj('MatDialog', ['open']) },
         ValidationPatternsService,

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { OtpDialogComponent } from './otp-dialog.component';
+import { SignupService } from '../../../shared/services/signup.service';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ClientOnboardingService } from '../services/client-onboarding.service';
@@ -26,6 +27,7 @@ describe('OtpDialogComponent', () => {
         { provide: MatDialogRef, useValue: dialogRefSpy },
         { provide: MAT_DIALOG_DATA, useValue: { email: 'test@example.com', purpose: 'EMAIL_VERIFY' } },
         { provide: ClientOnboardingService, useValue: onboardingServiceSpy },
+        { provide: SignupService, useValue: jasmine.createSpyObj('SignupService', ['sendOtp', 'validateOtp', 'apply']) },
         { provide: MatSnackBar, useValue: snackBarSpy }
       ]
     }).compileComponents();

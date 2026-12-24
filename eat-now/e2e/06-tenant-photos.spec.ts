@@ -20,7 +20,9 @@ async function asTenant(page: Page): Promise<Record<string, any>> {
     sessionStorage.setItem('zeste_user_session', JSON.stringify({
       username: 't@example.com', token, roles: ['TENANT'], clientId: 'CLI-1', permissions: [], expiresAt: new Date(Date.now() + 3_600_000)
     }));
-    localStorage.setItem('oh-tour-done:t@example.com:app', '1');
+    // every guided tour counts as seen, so none covers the buttons
+    const read = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) { return key.startsWith('oh-tour-done:') ? '1' : read.call(this, key); };
   }, TOKEN);
 
   await page.routeWebSocket(/onehostel\.in/, () => {}); // keep the live server out of it

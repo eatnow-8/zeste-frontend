@@ -12,6 +12,12 @@ const routes: Routes = [
 
   { path: '', component: LandingPageComponent },
   { path: 'login', component: LoginComponent, canActivate: [loginGuard] },
+  {
+    path: 'register',
+    canActivate: [loginGuard],
+    data: { selfSignup: true },
+    loadComponent: () => import('../core/outlet-onboarding/outlet-onboarding.component').then(m => m.OutletOnboardingComponent)
+  },
   { path: 'change-password', component: ChangePasswordComponent, canActivate: [passwordChangeGuard] },
   { path: 'otp-validate', component: OtpValidateComponent },
   { path: 'login-otp', component: LoginOtpComponent },

@@ -105,14 +105,6 @@
           <span class="hd-field-label">Phone</span>
           <span class="hd-field-value">{{ hostel.ownerPhone || '—' }}</span>
         </div>
-        <div class="hd-field" *ngIf="hostel.aadharNumber">
-          <span class="hd-field-label">Aadhar</span>
-          <span class="hd-field-value hd-masked">XXXX XXXX {{ hostel.aadharNumber | slice:-4 }}</span>
-        </div>
-        <div class="hd-field" *ngIf="hostel.panNumber">
-          <span class="hd-field-label">PAN</span>
-          <span class="hd-field-value">{{ hostel.panNumber }}</span>
-        </div>
       </div>
     </div>
 

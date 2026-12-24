@@ -312,9 +312,7 @@ export class BranchOnboardingComponent implements OnInit, OnDestroy {
     this.ownerForm = this.fb.group({
       fullName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(this.validationPatterns.NAME.FULL_NAME)]],
       email: ['', [Validators.required, Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]],
-      phone: ['', [Validators.required, Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
-      aadharNumber: ['', [Validators.pattern(this.validationPatterns.IDENTITY.AADHAR_PLAIN)]],
-      panNumber: ['', [Validators.pattern(this.validationPatterns.IDENTITY.PAN)]]
+      phone: ['', [Validators.required, Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]]
     });
 
     // Branch Details Form

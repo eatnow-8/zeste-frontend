@@ -1,0 +1,72 @@
+<div class="page-container">
+  <mat-card class="heading-card mb-3">
+    <mat-card-content class="d-flex align-items-center gap-3">
+      <div class="heading-icon-wrapper"><i class="bi bi-building-check"></i></div>
+      <div class="heading-content">
+        <h1 class="heading-title">Hostel applications</h1>
+        <p class="heading-subtitle">Owners who registered on their own. Approving creates the account and emails their password.</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="app-tabs mb-3" role="tablist" aria-label="Status">
+    <button type="button" role="tab" *ngFor="let s of statuses" [class.active]="status === s.value"
+      [attr.aria-selected]="status === s.value" (click)="load(s.value)">
+      <i class="bi" [ngClass]="s.icon" aria-hidden="true"></i>{{ s.label }}
+    </button>
+  </div>
+
+  <section class="case-card">
+    <mat-progress-bar mode="indeterminate" *ngIf="loading" aria-label="Loading"></mat-progress-bar>
+
+    <div class="empty-state" *ngIf="!loading && !items.length">
+      <i class="bi bi-inbox" aria-hidden="true"></i>
+      <h2>No applications here</h2>
+      <p>New sign-ups with this status will appear on this tab.</p>
+    </div>
+
+    <article class="app-card" *ngFor="let a of items; trackBy: trackRow">
+      <header class="app-head">
+        <div>
+          <h2>{{ value(a, 'hostelName') }} <small>{{ value(a, 'city') }}</small></h2>
+          <p>{{ a.email }} <span class="verified"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>verified</span>
+            · sent {{ a.submittedAt | date: 'd MMM y, h:mm a' }}</p>
+        </div>
+        <span class="status-pill" [ngClass]="'st-' + a.status.toLowerCase()">{{ a.status === 'PENDING' ? 'Waiting' : a.status | titlecase }}</span>
+      </header>
+
+      <details>
+        <summary>Review profile</summary>
+        <dl>
+          <ng-container *ngFor="let f of fields">
+            <dt>{{ f[1] }}</dt>
+            <dd>{{ value(a, f[0]) }}</dd>
+          </ng-container>
+        </dl>
+      </details>
+
+      <p class="reject-note" *ngIf="a.rejectReason"><i class="bi bi-x-octagon" aria-hidden="true"></i> Rejected: {{ a.rejectReason }}</p>
+
+      <ng-container *ngIf="a.status === 'PENDING'">
+        <div class="app-actions" *ngIf="rejectingId !== a.id">
+          <button mat-flat-button color="primary" type="button" [disabled]="!!busyId" (click)="approve(a)">
+            {{ busyId === a.id ? 'Working…' : 'Approve' }}
+          </button>
+          <button mat-stroked-button type="button" [disabled]="!!busyId" (click)="startReject(a)">Reject</button>
+        </div>
+        <div class="reject-box" *ngIf="rejectingId === a.id">
+          <label class="field-label" [for]="'reason-' + a.id">Reason (emailed to the owner)</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <textarea matInput rows="2" maxlength="500" [id]="'reason-' + a.id" [(ngModel)]="reason"></textarea>
+          </mat-form-field>
+          <div class="app-actions">
+            <button mat-flat-button color="warn" type="button" [disabled]="!reason.trim() || !!busyId" (click)="reject(a)">
+              Send rejection
+            </button>
+            <button mat-stroked-button type="button" (click)="rejectingId = ''">Cancel</button>
+          </div>
+        </div>
+      </ng-container>
+    </article>
+  </section>
+</div>

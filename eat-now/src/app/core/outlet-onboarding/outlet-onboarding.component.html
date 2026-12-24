@@ -1,4 +1,12 @@
-<div class="ob-page">
+<div class="ob-page ob-done" *ngIf="submitted" role="status">
+  <mat-icon>mark_email_read</mat-icon>
+  <h1>Application sent</h1>
+  <p>We will review your hostel. Once it is approved, your sign-in password is emailed to
+    <strong>{{ ownerForm.getRawValue().email }}</strong>.</p>
+  <button mat-flat-button color="primary" type="button" (click)="router.navigate(['/auth/login'])">Back to sign in</button>
+</div>
+
+<div class="ob-page" *ngIf="!submitted && !selfSignup">
 
   <!-- ── Top Bar ── -->
   <div class="ob-topbar">
@@ -7,7 +15,7 @@
         <mat-icon>business</mat-icon>
       </div>
       <div class="ob-title-block">
-        <h1 class="ob-title">Hostel Onboarding</h1>
+        <h1 class="ob-title">{{ selfSignup ? 'Register your hostel' : 'Hostel Onboarding' }}</h1>
         <p class="ob-subtitle">Step {{activeStep}} of {{steps.length}} &middot; {{steps[activeStep - 1].title}}</p>
       </div>
     </div>
@@ -15,11 +23,16 @@
       <button class="btn-topbar-cancel" (click)="router.navigate([backRoute])" [disabled]="saving">
         {{ isViewOnly ? 'Back' : 'Cancel' }}
       </button>
-      <button *ngIf="!isViewOnly && !isHostelDetailsMode" class="btn-topbar-save" (click)="router.navigate([backRoute])" [disabled]="saving">
+      <button *ngIf="!isViewOnly && !isHostelDetailsMode && !selfSignup" class="btn-topbar-save" (click)="router.navigate([backRoute])" [disabled]="saving">
         Save draft
       </button>
     </div>
   </div>
+
+  <p class="ob-owners-only" *ngIf="selfSignup">
+    <strong>For hostel owners only.</strong> Staying in a hostel? Your hostel gives you the login.
+    <a routerLink="/auth/login">Sign in</a>
+  </p>
 
   <!-- ── Body ── -->
   <div class="ob-body">
@@ -55,6 +68,116 @@
 
     <!-- Main Content -->
     <main class="ob-content">
+      <ng-container *ngTemplateOutlet="stepsBody"></ng-container>
+
+      <!-- ── Footer ── -->
+      <ng-container *ngTemplateOutlet="footerBar"></ng-container>
+    </main>
+
+  </div>
+</div>
+
+<!-- ── Public sign-up: brand panel + a centred form ── -->
+<div class="su-page" *ngIf="!submitted && selfSignup">
+  <aside class="su-brand">
+    <a class="su-logo" routerLink="/auth/landing-page" aria-label="oneHostel home">
+      <svg width="30" height="30" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect width="28" height="28" rx="6" fill="#fff" />
+        <path d="M14 6L7 12V21H12V16H16V21H21V12L14 6Z" fill="var(--brand-primary)" />
+      </svg>
+      <span>oneHostel</span>
+    </a>
+
+    <div class="su-pitch">
+      <h1>Run your hostel like a five-star hotel</h1>
+      <p>Create your owner account in three short steps. We review every application before your account goes live.</p>
+    </div>
+
+    <div class="su-preview" aria-hidden="true">
+      <div class="su-window">
+        <div class="su-window-bar"><span></span><span></span><span></span></div>
+        <div class="su-window-body">
+          <div class="su-metric">
+            <div>
+              <small>Rent collected · Apr</small>
+              <strong>₹4,82,500</strong>
+            </div>
+            <span class="su-badge">+18% MoM</span>
+          </div>
+          <svg viewBox="0 0 320 90" preserveAspectRatio="none" class="su-chart">
+            <defs>
+              <linearGradient id="su-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f766e" stop-opacity="0.25" />
+                <stop offset="100%" stop-color="#0f766e" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path d="M0 70 C40 66 60 52 80 56 C100 60 120 48 140 44 C160 40 180 32 200 36 C220 40 240 24 260 26 C280 28 300 14 320 10 L320 90 L0 90 Z" fill="url(#su-grad)" />
+            <path class="su-chart-line" pathLength="1" d="M0 70 C40 66 60 52 80 56 C100 60 120 48 140 44 C160 40 180 32 200 36 C220 40 240 24 260 26 C280 28 300 14 320 10" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+          <div class="su-stats">
+            <div><small>Occupancy</small><strong>94%</strong></div>
+            <div><small>On-time</small><strong>97%</strong></div>
+            <div><small>Complaints</small><strong class="warn">3 open</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="su-chip"><span class="su-avatar">SK</span><span><strong>Surya Kumar · 204</strong><small>Rent ₹12,500 paid</small></span><i class="bi bi-check-circle-fill" aria-hidden="true"></i></div>
+      <p class="su-caption">Sample dashboard</p>
+    </div>
+
+    <ol class="su-next">
+      <li><span>1</span>Apply</li>
+      <li><span>2</span>We review</li>
+      <li><span>3</span>Get your password by e-mail</li>
+    </ol>
+
+    <p class="su-brand-foot">Already running on oneHostel? <a routerLink="/auth/login">Sign in</a></p>
+  </aside>
+
+  <main class="su-main">
+    <header class="su-top">
+      <a class="su-mobile-logo" routerLink="/auth/landing-page">oneHostel</a>
+      <span class="su-signin">Already have an account? <a routerLink="/auth/login">Sign in</a></span>
+    </header>
+
+    <div class="su-card">
+      <ol class="su-stepper" aria-label="Sign-up progress">
+        <li *ngFor="let step of steps; let last = last" [class.active]="activeStep === step.id"
+          [class.done]="step.status === 'completed'" [attr.aria-current]="activeStep === step.id ? 'step' : null">
+          <span class="su-dot">
+            <mat-icon *ngIf="step.status === 'completed'">check</mat-icon>
+            <ng-container *ngIf="step.status !== 'completed'">{{ step.id }}</ng-container>
+          </span>
+          <span class="su-step-name">{{ step.title }}</span>
+          <span class="su-line" *ngIf="!last"></span>
+        </li>
+      </ol>
+
+      <ng-container [ngSwitch]="activeStep">
+        <div class="su-heading" *ngSwitchCase="1">
+          <h2>Create your owner account</h2>
+          <p>We use this to set up your login. Verify your e-mail to continue.</p>
+        </div>
+        <div class="su-heading" *ngSwitchCase="2">
+          <h2>Tell us about your hostel</h2>
+          <p>The basics: name, type and where it is.</p>
+        </div>
+        <div class="su-heading" *ngSwitchCase="3">
+          <h2>Almost done</h2>
+          <p>Property and licence details, then we send your application for approval.</p>
+        </div>
+      </ng-container>
+
+      <ng-container *ngTemplateOutlet="stepsBody"></ng-container>
+      <ng-container *ngTemplateOutlet="footerBar"></ng-container>
+
+      <p class="su-note"><i class="bi bi-shield-lock" aria-hidden="true"></i>
+        For hostel owners only. Staying in a hostel? Your hostel gives you the login.</p>
+    </div>
+  </main>
+</div>
+
+<ng-template #stepsBody>
       <div class="ob-form-body">
 
         <!-- Step 1: Owner Details -->
@@ -102,25 +225,6 @@
               </div>
             </div>
 
-            <div class="form-row">
-              <div class="form-item flex-1">
-                <label class="field-label">Aadhar Number</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-icon matPrefix>vignette</mat-icon>
-                  <input matInput formControlName="aadharNumber" placeholder="Enter 12-digit Aadhar" maxlength="12" [appMaskInput]="'aadhar'">
-                  <mat-error *ngIf="ownerForm.get('aadharNumber')?.hasError('pattern')">Invalid Aadhar format. Use 12 digits.</mat-error>
-                </mat-form-field>
-              </div>
-              <div class="form-item flex-1">
-                <label class="field-label">PAN Number</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-icon matPrefix>badge</mat-icon>
-                  <input matInput formControlName="panNumber" placeholder="ABCDE1234F" maxlength="10"
-                    style="text-transform: uppercase;" [appMaskInput]="'pan'">
-                  <mat-error *ngIf="ownerForm.get('panNumber')?.hasError('pattern')">Invalid PAN format (e.g. ABCDE1234F)</mat-error>
-                </mat-form-field>
-              </div>
-            </div>
           </form>
         </div>
 
@@ -213,17 +317,7 @@
             </div>
 
             <!-- Only for the main hostel: a branch can't have branches of its own. -->
-            <div class="branches-toggle-box mt-4" *ngIf="!branchRecord">
-              <div class="d-flex align-items-center justify-content-between">
-                <div>
-                  <h4 class="mb-0">Do you have multiple hostel locations/branches?</h4>
-                  <p class="text-muted small mb-0">Enable this if you operate more than one hostel location</p>
-                </div>
-                <mat-slide-toggle formControlName="hasBranches" color="primary"></mat-slide-toggle>
-              </div>
-            </div>
-
-            <div class="photo-upload-section">
+            <div class="photo-upload-section" *ngIf="!selfSignup">
               <label class="field-label">Hostel Photos</label>
               <div class="upload-area" (click)="photoInput.click()" matRipple *ngIf="!isViewOnly">
                 <input type="file" #photoInput accept="image/*" multiple (change)="onPhotosSelect($event)" hidden>
@@ -279,7 +373,7 @@
                       <mat-error *ngIf="licenseForm.get('fssaiNumber')?.hasError('pattern') || licenseForm.get('fssaiNumber')?.hasError('minlength')">{{ errorMessages.FORMAT.FSSAI }}</mat-error>
                     </mat-form-field>
                   </div>
-                  <div class="form-item flex-1" *ngIf="!isViewOnly">
+                  <div class="form-item flex-1" *ngIf="!isViewOnly && !selfSignup">
                     <label class="field-label">Upload Certificate</label>
                     <div class="file-upload-row">
                       <input type="file" #fssaiInput accept=".pdf,.jpg,.jpeg,.png" (change)="onFssaiDocSelect($event)" hidden>
@@ -305,13 +399,14 @@
         </div>
 
       </div>
+</ng-template>
 
-      <!-- ── Footer ── -->
+<ng-template #footerBar>
       <div class="ob-footer">
         <button class="btn-back" (click)="prevStep()" [disabled]="activeStep === 1 || saving">
           <mat-icon>chevron_left</mat-icon> Back
         </button>
-        <span class="ob-autosave" *ngIf="!isViewOnly">Auto-save enabled</span>
+        <span class="ob-autosave" *ngIf="!isViewOnly && !selfSignup">Auto-save enabled</span>
         <button class="btn-continue" (click)="nextStep()"
           [disabled]="saving || (!isRestrictedEdit && !isViewOnly && (
             (activeStep === 1 && (ownerForm.invalid || !isEmailVerified)) ||
@@ -319,14 +414,11 @@
             (activeStep === 3 && licenseForm.invalid)
           ))">
           <span *ngIf="!saving">
-            {{ activeStep === steps.length ? (isViewOnly ? 'Close' : (isHostelDetailsMode ? 'Save Changes' : (isEditMode ? 'Update Onboarding' : 'Submit Onboarding'))) : 'Continue' }}
+            {{ activeStep === steps.length ? (isViewOnly ? 'Close' : (isHostelDetailsMode ? 'Save Changes' : (isEditMode ? 'Update Onboarding' : (selfSignup ? 'Send for approval' : 'Submit Onboarding')))) : 'Continue' }}
           </span>
           <span *ngIf="saving">Submitting...</span>
           <mat-icon *ngIf="!saving">chevron_right</mat-icon>
           <mat-spinner diameter="18" *ngIf="saving" class="ms-2 spinner-white"></mat-spinner>
         </button>
       </div>
-    </main>
-
-  </div>
-</div>
+</ng-template>

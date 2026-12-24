@@ -296,8 +296,6 @@ export class ClientOnboardingService {
                 ownerFullName: ownerData.fullName,
                 ownerEmail: ownerData.email,
                 ownerPhone: ownerData.phone,
-                aadharNumber: ownerData.aadharNumber?.replace(/\s/g, ''), // Remove spaces
-                panNumber: ownerData.panNumber?.toUpperCase(),
  
                 // Hostel Details
                 hostelName: hostelData.hostelName,
@@ -307,9 +305,6 @@ export class ClientOnboardingService {
                 state: hostelData.state,
                 pincode: hostelData.pincode,
                 hostelPhotos: photoUrls,
-
-                // Branch
-                doYouHaveBranch: !!hostelData.hasBranches,
 
                 // Parent Account (for branches)
                 parentClientId: parentClientId,

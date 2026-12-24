@@ -456,6 +456,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
     this.paymentPending = false;
     this.subscriptionService.invalidatePlanStatus();
     this.featureService.load().subscribe({ error: () => undefined }); // side menu follows the new plan
+    window.dispatchEvent(new Event('branchConfigChanged')); // the Branches menu follows its location limit
     this.loadCurrentPlan();
     this.loadUsage();
     this.fetchQuotePreview();

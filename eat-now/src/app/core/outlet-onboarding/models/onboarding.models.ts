@@ -23,8 +23,6 @@ export interface ClientOnboardingRequest {
         ownerFullName: string;
         ownerEmail: string;
         ownerPhone: string;
-        aadharNumber?: string;
-        panNumber?: string;
 
         // Hostel Details
         hostelName: string;
@@ -40,7 +38,6 @@ export interface ClientOnboardingRequest {
         parentClientId?: string;
 
         // Branch
-        doYouHaveBranch: boolean;
 
         // Property & License
         propertyOwnership: PropertyOwnership;
@@ -64,8 +61,6 @@ export interface ClientOnboardingResponseData {
     ownerFullName?: string;
     ownerEmail?: string;
     ownerPhone?: string;
-    aadharNumber?: string;
-    panNumber?: string;
     addressLine1?: string;
     addressLine2?: string;
     city?: string;
@@ -78,7 +73,6 @@ export interface ClientOnboardingResponseData {
     acknowledgementVersion?: number;
     parentClientId?: string | null;
     childClientId?: string | null;
-    doYouHaveBranch?: boolean;
     emailVerified?: boolean;
     paymentGatewayEnabled?: boolean;
     active?: boolean;
@@ -144,7 +138,6 @@ export interface ClientOnboardingUpdateRequest {
         city?: string;
         state?: string;
         pincode?: string;
-        doYouHaveBranch?: boolean;
         addressLine1?: string;
         hostelType?: string;
         propertyOwnership?: string;

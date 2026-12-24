@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ClientOnboardingService } from '../../core/outlet-onboarding/services/client-onboarding.service';
+import { PlanLimitService } from '../services/plan-limit.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SidenavComponent } from './sidenav.component';
 import { Router, NavigationEnd } from '@angular/router';
@@ -18,7 +18,10 @@ describe('SidenavComponent', () => {
   const routerEvents$ = new Subject<any>();
   let authStateSubject: BehaviorSubject<boolean>;
 
+  afterEach(() => sessionStorage.removeItem('zeste_do_you_have_branch'));
+
   beforeEach(async () => {
+    sessionStorage.removeItem('zeste_do_you_have_branch');
     // Other specs override window.innerWidth; start every test from a desktop width.
     Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true });
     routerSpy = jasmine.createSpyObj('Router', ['navigate', 'isActive']);
@@ -32,12 +35,12 @@ describe('SidenavComponent', () => {
     authStateSubject = new BehaviorSubject<boolean>(true);
     (loginServiceSpy as any).authState$ = authStateSubject.asObservable();
 
-    prefServiceSpy = jasmine.createSpyObj('PreferenceService', ['isParentAccount', 'getPreferenceConfig']);
+    prefServiceSpy = jasmine.createSpyObj('PreferenceService', ['isParentAccount', 'getPreferenceConfig', 'getChildId']);
     prefServiceSpy.isParentAccount.and.returnValue(false);
     prefServiceSpy.getPreferenceConfig.and.returnValue({ preferenceValue: 'YOURS' } as any);
 
-    const onboardingServiceSpy = jasmine.createSpyObj('ClientOnboardingService', ['getMyOnboarding']);
-    onboardingServiceSpy.getMyOnboarding.and.returnValue(of({ success: true, message: '', status: 200, data: { records: [], totalCount: 0, page: 0, size: 1 } }));
+    const planLimitSpy = jasmine.createSpyObj('PlanLimitService', ['showBranches']);
+    planLimitSpy.showBranches.and.returnValue(of(false));
 
     await TestBed.configureTestingModule({
       declarations: [SidenavComponent],
@@ -46,7 +49,7 @@ describe('SidenavComponent', () => {
         { provide: Router, useValue: routerSpy },
         { provide: LoginService, useValue: loginServiceSpy },
         { provide: PreferenceService, useValue: prefServiceSpy },
-        { provide: ClientOnboardingService, useValue: onboardingServiceSpy }
+        { provide: PlanLimitService, useValue: planLimitSpy }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -325,12 +328,12 @@ describe('SidenavComponent', () => {
   });
 
   it('asks for the hostel record only with BRANCHES:VIEW', () => {
-    const onboarding = TestBed.inject(ClientOnboardingService) as jasmine.SpyObj<ClientOnboardingService>;
-    onboarding.getMyOnboarding.calls.reset();
+    const plan = TestBed.inject(PlanLimitService) as jasmine.SpyObj<PlanLimitService>;
+    plan.showBranches.calls.reset();
     component.onBranchConfigChanged();
-    expect(onboarding.getMyOnboarding).not.toHaveBeenCalled();
+    expect(plan.showBranches).not.toHaveBeenCalled();
     loginServiceSpy.hasPermission.and.returnValue(true);
     component.onBranchConfigChanged();
-    expect(onboarding.getMyOnboarding).toHaveBeenCalledTimes(1);
+    expect(plan.showBranches).toHaveBeenCalledTimes(1);
   });
 });

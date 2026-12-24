@@ -16,7 +16,6 @@
         <div class="bv-badges">
           <span class="bv-badge"><span class="dot" [class.off]="!d.active"></span> {{ d.active ? 'Active' : 'Inactive' }}</span>
           <span class="bv-badge">{{ d.hostelType || '—' }}</span>
-          <span class="bv-badge" *ngIf="d.doYouHaveBranch"><i class="bi bi-diagram-3"></i> Has branches</span>
         </div>
         <h2 class="bv-title">{{ d.hostelName }}</h2>
         <p class="bv-sub"><i class="bi bi-geo-alt"></i> {{ d.city || '—' }}{{ d.state ? ', ' + d.state : '' }}</p>
@@ -51,7 +50,6 @@
         <div class="bv-row"><span class="bv-label">Terms accepted</span><span class="bv-value">{{ d.termsAndConditionsAccepted ? 'Yes' : 'No' }}</span></div>
         <div class="bv-row"><span class="bv-label">Email verified</span><span class="bv-value">{{ d.emailVerified ? 'Yes' : 'No' }}</span></div>
         <div class="bv-row"><span class="bv-label">Online payments enabled</span><span class="bv-value">{{ d.paymentGatewayEnabled ? 'Yes' : 'No' }}</span></div>
-        <div class="bv-row"><span class="bv-label">Has branches</span><span class="bv-value">{{ d.doYouHaveBranch ? 'Yes' : 'No' }}</span></div>
       </div>
 
       <div class="bv-section">

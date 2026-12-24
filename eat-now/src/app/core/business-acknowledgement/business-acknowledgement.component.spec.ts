@@ -5,6 +5,7 @@ import { Subject, of } from 'rxjs';
 
 import { ApiService } from '../../common-library/services/api.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import { SignupService } from '../../shared/services/signup.service';
 import { AcknowledgementDialogComponent } from '../outlet-onboarding/acknowledgement-dialog/acknowledgement-dialog.component';
 import { Acknowledgement, AcknowledgementService } from './acknowledgement.service';
 import { BusinessAcknowledgementComponent } from './business-acknowledgement.component';
@@ -59,6 +60,7 @@ describe('AcknowledgementDialogComponent', () => {
       imports: [AcknowledgementDialogComponent],
       providers: [
         { provide: AcknowledgementService, useValue: { current: () => current } },
+        { provide: SignupService, useValue: {} },
         { provide: MatDialogRef, useValue: ref },
         { provide: MAT_DIALOG_DATA, useValue: data }
       ]

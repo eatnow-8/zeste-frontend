@@ -1,4 +1,5 @@
-import { Component, Inject, OnInit, AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { inject, Component, Inject, OnInit, AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { SignupService } from '../../../shared/services/signup.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
@@ -29,6 +30,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
     ]
 })
 export class OtpDialogComponent implements OnInit, AfterViewInit {
+    private readonly signup = inject(SignupService);
     otpForm: FormGroup;
     loading = false;
     resending = false;
@@ -41,7 +43,7 @@ export class OtpDialogComponent implements OnInit, AfterViewInit {
         private onboardingService: ClientOnboardingService,
         private snackBar: MatSnackBar,
         public dialogRef: MatDialogRef<OtpDialogComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: { email: string, purpose: string },
+        @Inject(MAT_DIALOG_DATA) public data: { email: string, purpose: string, selfSignup?: boolean },
         private cdr: ChangeDetectorRef
     ) {
         this.otpForm = this.fb.group({
@@ -155,7 +157,10 @@ export class OtpDialogComponent implements OnInit, AfterViewInit {
         this.loading = true;
         const otp = this.getOtp();
 
-        this.onboardingService.validateOtp(this.data.email, otp, this.data.purpose).subscribe({
+        const check$ = this.data.selfSignup
+            ? this.signup.validateOtp(this.data.email, otp)
+            : this.onboardingService.validateOtp(this.data.email, otp, this.data.purpose);
+        check$.subscribe({
             next: (res) => {
                 this.loading = false;
                 if (res.success) {
@@ -177,7 +182,10 @@ export class OtpDialogComponent implements OnInit, AfterViewInit {
         if (this.timer > 0) return;
 
         this.resending = true;
-        this.onboardingService.sendOtp(this.data.email, this.data.purpose).subscribe({
+        const send$ = this.data.selfSignup
+            ? this.signup.sendOtp(this.data.email)
+            : this.onboardingService.sendOtp(this.data.email, this.data.purpose);
+        send$.subscribe({
             next: (res) => {
                 this.resending = false;
                 if (res.success) {

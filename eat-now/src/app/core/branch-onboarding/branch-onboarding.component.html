@@ -89,25 +89,6 @@
               </div>
             </div>
 
-            <div class="form-row">
-              <div class="form-item flex-1">
-                <label class="field-label">Aadhar Number</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-icon matPrefix>vignette</mat-icon>
-                  <input matInput formControlName="aadharNumber" placeholder="Enter 12-digit Aadhar" maxlength="12" [appMaskInput]="'aadhar'">
-                  <mat-error *ngIf="ownerForm.get('aadharNumber')?.hasError('pattern')">Invalid Aadhar format. Use 12 digits.</mat-error>
-                </mat-form-field>
-              </div>
-              <div class="form-item flex-1">
-                <label class="field-label">PAN Number</label>
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-icon matPrefix>badge</mat-icon>
-                  <input matInput formControlName="panNumber" placeholder="ABCDE1234F" maxlength="10"
-                    style="text-transform: uppercase;" [appMaskInput]="'pan'">
-                  <mat-error *ngIf="ownerForm.get('panNumber')?.hasError('pattern')">Invalid PAN format (e.g. ABCDE1234F)</mat-error>
-                </mat-form-field>
-              </div>
-            </div>
           </form>
         </div>
 

@@ -1,9 +1,10 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, inject } from '@angular/core';
+import { SignupService } from '../../../shared/services/signup.service';
 import { CommonModule } from '@angular/common';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { AcknowledgementContent, AcknowledgementService } from '../../business-acknowledgement/acknowledgement.service';
+import { Acknowledgement, AcknowledgementContent, AcknowledgementService } from '../../business-acknowledgement/acknowledgement.service';
 
 @Component({
   selector: 'app-acknowledgement-dialog',
@@ -16,7 +17,10 @@ import { AcknowledgementContent, AcknowledgementService } from '../../business-a
 export class AcknowledgementDialogComponent implements OnInit {
   private readonly acknowledgements = inject(AcknowledgementService);
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly preview = inject<{ preview?: AcknowledgementContent } | null>(MAT_DIALOG_DATA, { optional: true })?.preview;
+  private readonly data = inject<{ preview?: AcknowledgementContent; selfSignup?: boolean } | null>(MAT_DIALOG_DATA,
+    { optional: true });
+  private readonly preview = this.data?.preview;
+  private readonly signup = inject(SignupService);
 
   /** A preview or an old version: nothing to agree to. */
   readonly readOnly = !!this.preview;
@@ -33,7 +37,10 @@ export class AcknowledgementDialogComponent implements OnInit {
 
   load(): void {
     this.failed = false;
-    this.acknowledgements.current().subscribe({
+    const current$ = this.data?.selfSignup
+      ? this.signup.acknowledgement<Acknowledgement>()
+      : this.acknowledgements.current();
+    current$.subscribe({
       next: response => {
         if (response?.success && response.data) {
           this.content = response.data;

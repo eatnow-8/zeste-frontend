@@ -1,8 +1,9 @@
+import { SignupService } from '../../shared/services/signup.service';
 import { LegalLinkComponent } from '../../shared/legal-link/legal-link.component';
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Subject, forkJoin, of } from 'rxjs';
 import { takeUntil, take, map, catchError } from 'rxjs/operators';
@@ -62,6 +63,7 @@ import { MaskInputDirective } from '../../shared/pipes/mask-input.directive';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     LegalLinkComponent,
+    RouterLink,
     CommonModule,
     ReactiveFormsModule,
     MatCardModule,
@@ -95,6 +97,10 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   licenseForm!: FormGroup;
 
   saving = false;
+  /** Opened from the login page by a hostel owner who has no account yet. */
+  selfSignup = false;
+  /** The application was sent: show what happens next. */
+  submitted = false;
   isEmailVerified = false;
   /** Mongo record id of the loaded onboarding (zestecore /onboarding/update looks up by id). */
   private onboardingRecordId: string | null = null;
@@ -104,8 +110,6 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
   // Edit Mode Properties
   isEditMode = false;
-  /** The loaded record is a branch (it cannot have branches of its own). */
-  branchRecord = false;
   isViewOnly = false;
   isHostelDetailsMode = false;
   onboardingId: string | null = null;
@@ -139,6 +143,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     public errorMessages: ErrorMessagesService,
     private loginService: LoginService,
     private breadcrumbService: BreadcrumbService,
+    private signupService: SignupService,
     private cdr: ChangeDetectorRef
 
   ) { }
@@ -201,7 +206,10 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
     this.verifyingEmail = true;
     this.cdr.markForCheck();
-    this.clientOnboardingService.sendOtp(email, 'EMAIL_VERIFY').subscribe({
+    const send$ = this.selfSignup
+      ? this.signupService.sendOtp(email)
+      : this.clientOnboardingService.sendOtp(email, 'EMAIL_VERIFY');
+    send$.subscribe({
       next: (res) => {
         this.verifyingEmail = false;
         if (res.success) {
@@ -209,7 +217,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
             width: '500px',
             maxWidth: '98vw',
             disableClose: true,
-            data: { email: email, purpose: 'EMAIL_VERIFY' }
+            data: { email: email, purpose: 'EMAIL_VERIFY', selfSignup: this.selfSignup }
           });
 
           dialogRef.afterClosed().subscribe(result => {
@@ -331,6 +339,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
    * Update breadcrumbs to show current module and step
    */
   private updateBreadcrumbs(): void {
+    if (this.selfSignup) return;
     const currentStepTitle = this.steps.find(s => s.id === this.activeStep)?.title || '';
     const from = this.route.snapshot.queryParams['from'];
     const fromBranches = from === 'branches' || from === 'branches-management';
@@ -395,6 +404,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initForms();
+    this.selfSignup = !!this.route.snapshot.data?.['selfSignup'];
 
     // Check for Edit Mode / View Mode
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
@@ -421,7 +431,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
           this.isHostelDetailsMode = false;
         }
         this.loadOnboardingData(this.onboardingId);
-      } else {
+      } else if (!this.selfSignup) {
         this.loadDraft();
       }
       this.updateBreadcrumbs();
@@ -448,6 +458,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   }
 
     get backRoute(): string {
+    if (this.selfSignup) return '/auth/login';
     const fromParam = this.route.snapshot.queryParams['from'];
     if (fromParam === 'branches' || fromParam === 'branches-management') {
       return '/core/branches-management';
@@ -477,7 +488,6 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
   /** The owner can turn branches on from their own hostel details (a branch record keeps it locked). */
   private enableBranchToggle(): void {
-    if (!this.branchRecord) this.hostelForm.get('hasBranches')?.enable({ emitEvent: false });
   }
 
   private disableAllForms(): void {
@@ -547,14 +557,11 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   private patchOnboardingData(data: any): void {
     // The update API needs the record id; the route param may be a clientId (fallback lookup).
     this.onboardingRecordId = data?.id || null;
-    this.branchRecord = !!data?.childClientId;
     // Owner Form
     this.ownerForm.patchValue({
       fullName: data.ownerFullName,
       email: data.ownerEmail,
-      phone: data.ownerPhone,
-      aadharNumber: data.aadharNumber,
-      panNumber: data.panNumber
+      phone: data.ownerPhone
     });
 
     // Hostel Form
@@ -567,10 +574,8 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       state: data.state,
       pincode: data.pincode,
       // a branch record never has branches of its own
-      hasBranches: !!data.doYouHaveBranch
     });
     if (data.childClientId) {
-      this.hostelForm.get('hasBranches')?.disable({ emitEvent: false });
     }
 
     // License Form
@@ -601,9 +606,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       fullName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(this.validationPatterns.NAME.FULL_NAME)]],
       email: ['', [Validators.required, Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]],
       phone: ['', [Validators.required, Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
-      alternatePhone: ['', [Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
-      aadharNumber: ['', [Validators.pattern(this.validationPatterns.IDENTITY.AADHAR_PLAIN)]],
-      panNumber: ['', [Validators.pattern(this.validationPatterns.IDENTITY.PAN)]]
+      alternatePhone: ['', [Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]]
     });
 
     // Hostel Form - Using common validation patterns
@@ -617,8 +620,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       state: ['', Validators.required],
       pincode: ['', [Validators.required, Validators.pattern(this.validationPatterns.ADDRESS.PINCODE)]],
       googleMapsLink: ['', [Validators.pattern(this.validationPatterns.URL.GOOGLE_MAPS)]],
-      contactEmail: ['', [Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]],
-      hasBranches: [false] // Does this client have multiple hostel locations
+      contactEmail: ['', [Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]]
     });
 
     // Reset verification if email changes
@@ -738,7 +740,8 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       width: '600px',
       maxWidth: '95vw',
       disableClose: true,
-      panelClass: 'acknowledgement-dialog-panel'
+      panelClass: 'acknowledgement-dialog-panel',
+      data: { selfSignup: this.selfSignup }
     });
 
     dialogRef.afterClosed().subscribe(result => {
@@ -855,6 +858,11 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.selfSignup) {
+      this.sendApplication();
+      return;
+    }
+
     this.saving = true;
     this.snackBar.open('Uploading documents and submitting...', 'Close', { duration: 2000 });
 
@@ -909,7 +917,6 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
               city: this.hostelForm.get('city')?.value,
               state: this.hostelForm.get('state')?.value,
               pincode: this.hostelForm.get('pincode')?.value,
-              doYouHaveBranch: !!this.hostelForm.get('hasBranches')?.value,
               ownerFullName: this.ownerForm.get('fullName')?.value,
               ownerPhone: this.ownerForm.get('phone')?.value,
               addressLine1: this.hostelForm.get('addressLine1')?.value,
@@ -931,10 +938,6 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
           next: (response: any) => {
             this.saving = false;
             if (response.success) {
-              // the menu, the branch switcher and the preference service read this flag from the session
-              if (this.isEditMode && !this.isCeo && !this.branchRecord) {
-                sessionStorage.setItem('zeste_do_you_have_branch', this.hostelForm.get('hasBranches')?.value ? 'true' : 'false');
-              }
               window.dispatchEvent(new Event('branchConfigChanged'));
               const successMsg = this.isEditMode ? 'Hostel updated successfully!' : this.errorMessages.SUCCESS.SUBMIT;
               this.snackBar.open(successMsg, 'Close', {
@@ -959,6 +962,25 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
             this.cdr.markForCheck();
           }
         });
+    });
+  }
+
+  /** No files and no account yet: the hostel is created when the platform admin approves. */
+  private sendApplication(): void {
+    this.saving = true;
+    const { requestObject } = this.clientOnboardingService.buildOnboardingRequest(
+      this.ownerForm.getRawValue(), this.hostelForm.getRawValue(), this.licenseForm.getRawValue(), []);
+    this.signupService.apply(requestObject).pipe(takeUntil(this.destroy$)).subscribe({
+      next: res => {
+        this.saving = false;
+        this.submitted = !!res.success;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        // the interceptor shows the reason
+        this.saving = false;
+        this.cdr.markForCheck();
+      }
     });
   }
 
