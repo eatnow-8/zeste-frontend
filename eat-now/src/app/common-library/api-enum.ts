@@ -108,6 +108,8 @@ export enum APIPath {
     RESERVATION_CREATE = "/zestecore/reservations/create",
     RESERVATION_LIST = "/zestecore/reservations/list",
     RESERVATION_CLOSE = "/zestecore/reservations/close",
+    RESERVATION_ASSIGN = "/zestecore/reservations/assign",
+    STAY_GUEST_CHECKIN = "/zestecore/stays/guest/check-in",
 
     // COMMUNICATION TEMPLATES
     SAVE_COMMUNICATION = "/communication/templates/save",

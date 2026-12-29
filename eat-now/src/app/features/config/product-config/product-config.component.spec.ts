@@ -149,4 +149,11 @@ describe('ProductConfigComponent', () => {
     component.removeWiFiZone(0);
     expect(component.wifiZonesControls.length).toBe(count - 1);
   });
+
+  it('starts a new room on the automatic daily price, also after the form was used', () => {
+    component.quickAddForm.patchValue({ dailyMode: 'own', dailyRent: 350 });
+    component.resetForm();
+    expect(component.quickAddForm.getRawValue().dailyMode).toBe('auto');
+    expect(component.quickAddForm.getRawValue().dailyRent).toBeFalsy();
+  });
 });

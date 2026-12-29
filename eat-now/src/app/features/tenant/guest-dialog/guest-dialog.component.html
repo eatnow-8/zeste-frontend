@@ -1,0 +1,103 @@
+<form class="side-panel" [formGroup]="form" (ngSubmit)="save()">
+  <div class="side-panel-header d-flex align-items-center justify-content-between">
+    <div>
+      <p class="f-18-m mb-0">{{ title }}</p>
+      <small class="text-muted" *ngIf="data.mode === 'CHECKIN'">Room {{ data.bed.roomNumber }} · Bed {{ data.bed.bedNumber }} · {{ data.bed.nightlyRate | inr }} a day
+        <ng-container *ngIf="data.bed.reservedFrom"> · booked from {{ data.bed.reservedFrom | date: 'dd MMM' }}</ng-container>
+      </small>
+      <small class="text-muted" *ngIf="data.mode !== 'CHECKIN'">{{ data.name }}</small>
+    </div>
+    <button type="button" class="dialog-close-btn" (click)="cancel()" [disabled]="saving" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+  </div>
+
+  <div class="side-panel-body">
+    <div class="row g-3">
+      <ng-container *ngIf="data.mode === 'CHECKIN'">
+      <div class="col-12">
+        <label class="field-label required">Name</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput formControlName="fullName" maxlength="100" aria-label="Name" />
+          <mat-error>Name is required</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="field-label required">Phone</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput formControlName="phone" maxlength="15" inputmode="tel" aria-label="Phone" />
+          <mat-error>Enter a valid phone number (7 to 15 digits)</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="field-label required">Gender</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-select formControlName="gender" aria-label="Gender">
+            <mat-option value="MALE">Male</mat-option>
+            <mat-option value="FEMALE">Female</mat-option>
+            <mat-option value="OTHER">Other</mat-option>
+          </mat-select>
+          <mat-error>Gender is required</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="field-label required">ID proof</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <mat-select formControlName="idProofType" aria-label="ID proof">
+            <mat-option *ngFor="let t of idTypes" [value]="t">{{ t.replace('_', ' ') }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="field-label required">ID number</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput formControlName="idProofNumber" maxlength="30" aria-label="ID number" />
+          <mat-error>ID number is required</mat-error>
+        </mat-form-field>
+      </div>
+      </ng-container>
+
+      <div class="col-12" *ngIf="data.mode !== 'COLLECT'">
+        <label class="field-label required">{{ data.mode === 'EXTEND' ? 'Extra days' : 'Days' }}</label>
+        <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+          <input matInput type="number" min="1" max="90" formControlName="days" aria-label="Days" />
+          <mat-error>Enter 1 to 90 days</mat-error>
+        </mat-form-field>
+        <small class="text-muted">Leaves on {{ leaves | date: 'dd MMM yyyy' }}</small>
+      </div>
+
+      <div class="col-12" *ngIf="amount !== null">
+        <p class="f-18-m mb-0">To collect: {{ amount | inr }}</p>
+      </div>
+
+      <ng-container *ngIf="takesPayment">
+        <div class="col-12 col-md-6">
+          <label class="field-label">Paid by</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-select formControlName="paymentChannel" aria-label="Paid by">
+              <mat-option *ngFor="let m of modes" [value]="m">{{ m.replace('_', ' ') }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-12 col-md-6" *ngIf="form.controls.paymentChannel.value !== 'CASH'">
+          <label class="field-label required">Reference number</label>
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <input matInput formControlName="referenceNumber" maxlength="100" aria-label="Reference number" />
+          </mat-form-field>
+        </div>
+      </ng-container>
+      <div class="col-12" *ngIf="data.mode === 'EXTEND'">
+        <small class="text-muted">The amount for the extra days is shown next.</small>
+      </div>
+      <div class="col-12" *ngIf="!canCollect">
+        <small class="text-muted">You cannot record payments. Ask the owner to record it in Rent &amp; payments.</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="side-panel-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn-cancel" (click)="cancel()" [disabled]="saving"><i class="bi bi-x-lg"></i> Cancel</button>
+    <button type="submit" class="btn-save" [disabled]="saving">
+      <span *ngIf="saving" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!saving" class="bi bi-check-lg"></i> {{ data.mode === 'EXTEND' ? 'Extend' : canCollect ? 'Save and collect' : 'Save' }}
+    </button>
+  </div>
+</form>

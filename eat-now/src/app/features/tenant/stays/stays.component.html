@@ -47,11 +47,14 @@
   </ng-container>
 
   <!-- Reservations -->
+  <div class="d-flex justify-content-end p-2" *ngIf="tab === 'RESERVATIONS' && canCreate">
+    <button type="button" class="btn btn-primary btn-sm" (click)="bookWithoutBed()">Book without a bed</button>
+  </div>
   <app-en-common-table *ngIf="tab === 'RESERVATIONS'"
     [columns]="reservationColumns" [data]="pagedReservations" [searchable]="true" [searchText]="search" (searchChanged)="search = $event; page = 1" [totalItems]="filteredReservations.length"
     [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="page" [loading]="loading"
     [showDeleteAction]="false" ariaLabel="Bed reservations" mobileTitleKey="fullName"
-    noDataTitle="No reservations yet" noDataSubtitle="Reserve a bed from the Bed availability tab."
+    noDataTitle="No reservations yet" noDataSubtitle="Reserve a bed from the Bed availability tab, or book without a bed."
     (pageChanged)="goToPage($event)" (pageSizeChanged)="onPageSizeChange($event)">
   </app-en-common-table>
   </section>
@@ -72,7 +75,11 @@
 </ng-template>
 
 <ng-template #checkoutActionTpl let-r>
-  <button type="button" class="btn btn-primary btn-sm" *ngIf="canEdit" (click)="checkOut(r)">Check out</button>
+  <button type="button" class="btn btn-primary btn-sm" *ngIf="canEdit && !r.guest" (click)="checkOut(r)">Check out</button>
+  <div class="d-flex flex-wrap gap-1 justify-content-center" *ngIf="canEdit && r.guest">
+    <button type="button" class="btn btn-primary btn-sm" (click)="guestOut(r)">Check out</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="extend(r)">Extend</button>
+  </div>
 </ng-template>
 
 <ng-template #bedStatusTpl let-b>
@@ -88,7 +95,10 @@
 </ng-template>
 
 <ng-template #bedActionTpl let-b>
-  <button type="button" class="btn btn-primary btn-sm" *ngIf="canCreate && b.reservable" (click)="reserve(b)">Reserve</button>
+  <div class="d-flex flex-wrap gap-1 justify-content-center" *ngIf="canCreate">
+    <button type="button" class="btn btn-primary btn-sm" *ngIf="b.status === 'AVAILABLE'" (click)="addGuest(b)">Add guest</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="b.reservable" (click)="reserve(b)">Reserve</button>
+  </div>
 </ng-template>
 
 <ng-template #advanceTpl let-r>
@@ -99,7 +109,8 @@
 
 <ng-template #reservationActionTpl let-r>
   <div class="d-flex flex-wrap gap-1 justify-content-center" *ngIf="canEdit && isOpen(r)">
-    <button type="button" class="btn btn-primary btn-sm" (click)="close(r, 'CHECKED_IN')">Moved in</button>
+    <button type="button" class="btn btn-primary btn-sm" *ngIf="r.bedId" (click)="close(r, 'CHECKED_IN')">Moved in</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="r.status !== 'EXPIRED'" (click)="assignBed(r)">{{ r.bedId ? 'Change bed' : 'Assign bed' }}</button>
     <button type="button" class="btn btn-outline-secondary btn-sm" (click)="close(r, 'CANCELLED_REFUND')">Cancel, refund</button>
     <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="r.advanceAmount" (click)="close(r, 'CANCELLED_FORFEIT')">Cancel, keep advance</button>
   </div>

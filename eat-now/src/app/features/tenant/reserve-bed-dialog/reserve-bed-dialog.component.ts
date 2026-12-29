@@ -15,7 +15,8 @@ import { ApiService } from '../../../common-library/services/api.service';
 import { BedStay } from '../../../shared/services/stay.models';
 
 export interface ReserveBedDialogData {
-  bed: BedStay;
+  /** Leave out to book before a bed is known. */
+  bed?: BedStay;
 }
 
 const isoOf = (d: Date): string => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -37,7 +38,7 @@ export class ReserveBedDialogComponent {
 
   readonly bed = this.data.bed;
   /** Earliest allowed start: today for a free bed, the resident's check-out date otherwise. */
-  readonly minFrom = toDate(this.bed.availableFrom || isoOf(new Date()));
+  readonly minFrom = toDate(this.bed?.availableFrom || isoOf(new Date()));
   readonly modes = ['CASH', 'UPI', 'BANK_TRANSFER', 'CARD'];
   saving = false;
 
@@ -60,7 +61,7 @@ export class ReserveBedDialogComponent {
     const v = this.form.getRawValue();
     this.saving = true;
     this.stay.reserve({
-      bedId: this.bed.bedId,
+      bedId: this.bed?.bedId,
       fullName: v.fullName.trim(),
       phone: v.phone.trim(),
       email: v.email.trim() || undefined,
@@ -73,7 +74,7 @@ export class ReserveBedDialogComponent {
       next: res => {
         this.saving = false;
         if (res?.success) {
-          this.api.openSnackBar('Bed reserved.', 'SUCCESS');
+          this.api.openSnackBar(this.bed ? 'Bed reserved.' : 'Booked. Assign a bed when one is known.', 'SUCCESS');
           this.ref.close(true);
         }
         this.cdr.markForCheck();

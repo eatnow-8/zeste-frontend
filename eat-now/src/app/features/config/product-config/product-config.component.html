@@ -977,6 +977,16 @@
                                     </div>
                                 </div>
 
+                                <p class="f-14-m mb-1 text-dark" id="dailyRentLabel">Daily rent (short guests)</p>
+                                <mat-radio-group class="d-flex flex-column mb-2" formControlName="dailyMode" aria-labelledby="dailyRentLabel">
+                                    <mat-radio-button value="auto">Automatic: monthly rent ÷ days in the month</mat-radio-button>
+                                    <mat-radio-button value="own">My own price per day</mat-radio-button>
+                                </mat-radio-group>
+                                <mat-form-field appearance="outline" class="w-100 mb-3" *ngIf="quickAddForm.get('dailyMode')?.value === 'own'">
+                                    <mat-icon matPrefix>currency_rupee</mat-icon>
+                                    <input matInput type="number" min="1" formControlName="dailyRent" placeholder="350" aria-label="Daily price">
+                                </mat-form-field>
+
                                 <!-- New rooms always start AVAILABLE (backend); status can only be changed on edit -->
                                 <p class="f-14-m mb-2 text-dark" *ngIf="isEditMode">Status <span class="text-danger">*</span></p>
                                 <mat-form-field appearance="outline" class="w-100 mb-3" *ngIf="isEditMode">

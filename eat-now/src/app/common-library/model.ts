@@ -186,6 +186,8 @@ export class Room {
   beds!: number;
   monthlyRent!: number;
   securityDeposit!: number;
+  /** Price of one night for a short guest; 0 = automatic (monthly rent / days in the month). */
+  dailyRent?: number;
   amenityIds!: string[];
   description?: string;
   status?: string;

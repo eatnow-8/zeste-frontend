@@ -218,7 +218,7 @@ export class ProductConfigComponent implements OnInit {
             name: ['', Validators.required], description: [''], extra: [''],
             roomNumber: [''], floor: [''], type: [''],
             beds: [{ value: '', disabled: true }],
-            monthlyRent: [''], securityDeposit: [''],
+            monthlyRent: [''], securityDeposit: [''], dailyMode: ['auto'], dailyRent: [''],
             status: ['Available'], amenities: [[]],
             wifiSSID: [''], wifiPassword: [''],
             wifiZones: this.fb.array([]), wifiZoneId: [''],
@@ -255,7 +255,7 @@ export class ProductConfigComponent implements OnInit {
         this.isEditMode = false;
         this.editingId = null;
         this.wifiZonesControls.clear();
-        this.quickAddForm.patchValue({ extra: '', status: 'Available', amenities: [], wifiZoneId: '', isAvailable: null, itemType: '', mealTypeId: '', itemName: '', imageUrl: '' });
+        this.quickAddForm.patchValue({ extra: '', status: 'Available', dailyMode: 'auto', amenities: [], wifiZoneId: '', isAvailable: null, itemType: '', mealTypeId: '', itemName: '', imageUrl: '' });
         this.menuImagePreviewUrl = null;
         this.menuImageFile = undefined;
         if (this.menuItemImageInput) this.menuItemImageInput.nativeElement.value = '';
@@ -648,7 +648,7 @@ export class ProductConfigComponent implements OnInit {
         if (this.selectedSubItem === 'room-management') {
             const st = (item.status || 'AVAILABLE').toString().toLowerCase();
             const keys = item.secretkeys || {};
-            this.quickAddForm.patchValue({ roomNumber: item.roomNumber, floor: item.floorId, type: item.roomTypeId, beds: item.beds, monthlyRent: item.monthlyRent, securityDeposit: item.securityDeposit, status: st.charAt(0).toUpperCase() + st.slice(1), amenities: item.amenityIds || [], description: item.description, wifiSSID: keys['wifiSSID'] || '', wifiPassword: keys['wifiPassword'] || '', wifiZoneId: '' });
+            this.quickAddForm.patchValue({ roomNumber: item.roomNumber, floor: item.floorId, type: item.roomTypeId, beds: item.beds, monthlyRent: item.monthlyRent, securityDeposit: item.securityDeposit, dailyMode: item.dailyRent ? 'own' : 'auto', dailyRent: item.dailyRent || '', status: st.charAt(0).toUpperCase() + st.slice(1), amenities: item.amenityIds || [], description: item.description, wifiSSID: keys['wifiSSID'] || '', wifiPassword: keys['wifiPassword'] || '', wifiZoneId: '' });
             // zestecore room update ignores floor, room type, room number and amenities: show them read-only.
             this.roomLockedControls.forEach(c => this.quickAddForm.get(c)?.disable({ emitEvent: false }));
         } else if (this.selectedSubItem === 'meal-type-management') {
@@ -710,13 +710,17 @@ export class ProductConfigComponent implements OnInit {
 
         const v = this.quickAddForm.getRawValue();
         const id = this.isEditMode && this.editingId ? this.editingId : undefined;
+        if (this.selectedSubItem === 'room-management' && v.dailyMode === 'own' && !(+v.dailyRent > 0)) {
+            this.data.apiService.openSnackBar('Enter your daily price, or choose Automatic.', 'ERROR');
+            return;
+        }
 
         const saveMap: Record<string, () => any> = {
             'floors-management':    () => this.data.saveFloor({ id, floorName: v.name, description: v.description, wifiSSID: v.wifiSSID, wifiPassword: v.wifiPassword, wifiZones: v.wifiZones } as Floor, !!id),
             'room-type-management': () => this.data.saveRoomType({ id, roomTypeName: v.name, noOfBeds: +v.extra || 0, description: v.description } as RoomType, !!id),
             'amenities-management': () => this.data.saveAmenity({ id, amenityName: v.name, description: v.description } as Amenity, !!id),
             'complaints-category':  () => this.data.saveComplaintType({ id, name: v.name, description: v.description } as ComplaintType, !!id),
-            'room-management':      () => this.data.saveRoom({ id, floorId: v.floor, roomTypeId: v.type, roomNumber: v.roomNumber, beds: +v.beds || 0, monthlyRent: +v.monthlyRent || 0, securityDeposit: +v.securityDeposit || 0, amenityIds: v.amenities || [], description: v.description, status: id ? v.status?.toUpperCase() : undefined, secretkeys: this.roomSecretKeys(v) }, !!id),
+            'room-management':      () => this.data.saveRoom({ id, floorId: v.floor, roomTypeId: v.type, roomNumber: v.roomNumber, beds: +v.beds || 0, monthlyRent: +v.monthlyRent || 0, securityDeposit: +v.securityDeposit || 0, dailyRent: v.dailyMode === 'own' ? +v.dailyRent : 0, amenityIds: v.amenities || [], description: v.description, status: id ? v.status?.toUpperCase() : undefined, secretkeys: this.roomSecretKeys(v) }, !!id),
         };
 
         const obs = saveMap[this.selectedSubItem];

@@ -1,8 +1,9 @@
 <form class="side-panel" [formGroup]="form" (ngSubmit)="save()">
   <div class="side-panel-header d-flex align-items-center justify-content-between">
     <div>
-      <p class="f-18-m mb-0">Reserve bed</p>
-      <small class="text-muted">Room {{ bed.roomNumber }} · Bed {{ bed.bedNumber }}
+      <p class="f-18-m mb-0">{{ bed ? 'Reserve bed' : 'Book without a bed' }}</p>
+      <small class="text-muted" *ngIf="!bed">Assign the bed later. Allowed only while a bed is expected to be free.</small>
+      <small class="text-muted" *ngIf="bed">Room {{ bed.roomNumber }} · Bed {{ bed.bedNumber }}
         <ng-container *ngIf="bed.expectedCheckOutDate"> · {{ bed.tenantName }} checks out {{ bed.expectedCheckOutDate | date: 'dd MMM yyyy' }}</ng-container>
       </small>
     </div>

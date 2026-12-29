@@ -115,9 +115,10 @@
                         <mat-select [(ngModel)]="tenant.stayType" name="stayType" required
                             placeholder="Select stay type" (selectionChange)="onStayTypeChange()">
                             <mat-option value="MONTHLY">Monthly</mat-option>
-                            <mat-option value="DAILY">Daily</mat-option>
+                            <mat-option value="DAILY" *ngIf="tenant.stayType === 'DAILY'">Daily</mat-option>
                         </mat-select>
                     </mat-form-field>
+                    <small class="text-muted">For a few days, use Guest in Check-outs &amp; reservations.</small>
                 </div>
 
                 <!-- Monthly/Daily Rent -->

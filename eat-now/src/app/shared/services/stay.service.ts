@@ -4,7 +4,7 @@ import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
 import { ApiResponse } from '../../common-library/models/api-response.model';
 import {
-  BedReservation, BedStay, CheckoutPlanResult, CheckoutRow, Paged, ReservationCloseOutcome, ReserveBedRequest
+  BedReservation, BedStay, CheckoutPlanResult, GuestBill, GuestCheckInRequest, CheckoutRow, Paged, ReservationCloseOutcome, ReserveBedRequest
 } from './stay.models';
 
 /** Check-in / check-out and bed reservations (zestecore /stays/* and /reservations/*). */
@@ -13,8 +13,8 @@ export class StayService {
   constructor(private api: ApiService) { }
 
   /** Resident: own record (tenantId ignored by the server). Staff: pass the resident's id. */
-  requestCheckout(body: { tenantId?: string; expectedCheckOutDate: string; reason?: string }): Observable<ApiResponse<CheckoutPlanResult>> {
-    return this.api.doPost<ApiResponse<CheckoutPlanResult>>(APIPath.STAY_CHECKOUT_REQUEST, { requestObject: body });
+  requestCheckout(body: { tenantId?: string; expectedCheckOutDate: string; reason?: string }): Observable<ApiResponse<CheckoutPlanResult & GuestBill>> {
+    return this.api.doPost<ApiResponse<CheckoutPlanResult & GuestBill>>(APIPath.STAY_CHECKOUT_REQUEST, { requestObject: body });
   }
 
   cancelCheckout(tenantId?: string): Observable<ApiResponse<{ tenantId: string }>> {
@@ -22,8 +22,8 @@ export class StayService {
   }
 
   /** Staff: actual check-out. Deactivates the resident and frees the bed. */
-  completeCheckout(body: { tenantId: string; checkOutDate: string; reason?: string; noticeServed?: boolean; notes?: string }): Observable<ApiResponse<{ tenantId: string }>> {
-    return this.api.doPost<ApiResponse<{ tenantId: string }>>(APIPath.STAY_CHECKOUT_COMPLETE, { requestObject: body });
+  completeCheckout(body: { tenantId: string; checkOutDate: string; reason?: string; noticeServed?: boolean; notes?: string }): Observable<ApiResponse<GuestBill>> {
+    return this.api.doPost<ApiResponse<GuestBill>>(APIPath.STAY_CHECKOUT_COMPLETE, { requestObject: body });
   }
 
   listCheckouts(page = 0, size = 100, preference?: string): Observable<ApiResponse<Paged<CheckoutRow>>> {
@@ -41,6 +41,15 @@ export class StayService {
 
   reserve(body: ReserveBedRequest): Observable<ApiResponse<BedReservation>> {
     return this.api.doPost<ApiResponse<BedReservation>>(APIPath.RESERVATION_CREATE, { requestObject: body });
+  }
+
+  guestCheckIn(body: GuestCheckInRequest): Observable<ApiResponse<GuestBill>> {
+    return this.api.doPost<ApiResponse<GuestBill>>(APIPath.STAY_GUEST_CHECKIN, { requestObject: body });
+  }
+
+  /** Gives a waiting booking its bed, or moves a booking to another bed. */
+  assignBed(id: string, bedId: string): Observable<ApiResponse<BedReservation>> {
+    return this.api.doPost<ApiResponse<BedReservation>>(APIPath.RESERVATION_ASSIGN, { requestObject: { id, bedId } });
   }
 
   listReservations(status?: string, page = 0, size = 100, preference?: string): Observable<ApiResponse<Paged<BedReservation>>> {

@@ -36,6 +36,7 @@ export class RoomService {
                 beds: room.beds,
                 monthlyRent: room.monthlyRent,
                 securityDeposit: room.securityDeposit,
+                dailyRent: room.dailyRent,
                 amenityIds: room.amenityIds,
                 description: room.description,
                 secretkeys: room.secretkeys && Object.keys(room.secretkeys).length ? room.secretkeys : undefined
@@ -59,6 +60,7 @@ export class RoomService {
                 status: room.status,
                 monthlyRent: room.monthlyRent,
                 securityDeposit: room.securityDeposit,
+                dailyRent: room.dailyRent,
                 description: room.description,
                 secretkeys: room.secretkeys && Object.keys(room.secretkeys).length ? room.secretkeys : undefined
             }

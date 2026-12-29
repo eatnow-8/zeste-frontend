@@ -10,12 +10,15 @@ import { StayService } from '../../../shared/services/stay.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { LoginService } from '../../../auth/login.service';
 import { trackRow } from '../../../common-library/utils/track-by';
-import { BedReservation, BedStay, CheckoutRow, ReservationCloseOutcome } from '../../../shared/services/stay.models';
+import { BedReservation, BedStay, CheckoutRow, GuestBill, ReservationCloseOutcome } from '../../../shared/services/stay.models';
 import { MoveOutDialogComponent, MoveOutDialogData } from '../move-out-dialog/move-out-dialog.component';
 import { ReserveBedDialogComponent, ReserveBedDialogData } from '../reserve-bed-dialog/reserve-bed-dialog.component';
 import { EnCommonTableComponent, TableColumn } from '../../../shared/en-common-table/en-common-table.component';
+import { GuestDialogComponent, GuestDialogData } from '../guest-dialog/guest-dialog.component';
+import { AssignBedDialogComponent } from '../assign-bed-dialog/assign-bed-dialog.component';
+import { toIsoDate } from '../../../shared/utils/form-panel';
 import { InrPipe } from '../../../shared/pipes/inr.pipe';
-import { Tenant } from '../../../common-library/model';
+import { Tenant } from '../../../common-library/model';
 import { filterRows } from '../../../common-library/utils/search';
 
 type StayTab = 'CHECKOUTS' | 'BEDS' | 'RESERVATIONS';
@@ -75,7 +78,7 @@ export class StaysComponent implements OnInit {
   onlyReservable = true;
 
   ngOnInit(): void {
-    const room = (r: { roomNumber?: string; bedNumber?: string }): string => `${r.roomNumber} / ${r.bedNumber}`;
+    const room = (r: { roomNumber?: string; bedNumber?: string | number }): string => `${r.roomNumber} / ${r.bedNumber}`;
     this.checkoutColumns = [
       { key: 'fullName', header: 'Tenant', type: 'template', cellTemplate: this.personTpl },
       { key: 'room', header: 'Room / bed', type: 'text', valueGetter: room },
@@ -84,23 +87,24 @@ export class StaysComponent implements OnInit {
       { key: 'reason', header: 'Reason', type: 'text', valueGetter: (r: CheckoutRow) => r.reason || '-' },
       { key: 'flags', header: 'Flags', type: 'template', cellTemplate: this.flagsTpl, showInMobile: false },
       { key: 'next', header: 'Next on this bed', type: 'text', valueGetter: (r: CheckoutRow) => r.reservedFor ? `${r.reservedFor} from ${this.shortDate(r.reservedFrom)}` : '-' },
-      { key: 'action', header: '', type: 'template', cellTemplate: this.checkoutActionTpl, showInMobile: false }
+      { key: 'action', header: '', type: 'template', cellTemplate: this.checkoutActionTpl }
     ];
     this.bedColumns = [
       { key: 'room', header: 'Room / bed', type: 'text', valueGetter: room },
       { key: 'status', header: 'Status', type: 'template', cellTemplate: this.bedStatusTpl },
       { key: 'free', header: 'Free from', type: 'template', cellTemplate: this.bedFreeTpl },
       { key: 'reserved', header: 'Reserved', type: 'template', cellTemplate: this.bedReservedTpl },
-      { key: 'action', header: '', type: 'template', cellTemplate: this.bedActionTpl, showInMobile: false }
+      { key: 'earned', header: 'Guest earnings', type: 'text', valueGetter: (b: BedStay) => b.guestRent ? `₹${b.guestRent.toLocaleString('en-IN')}` : '-' },
+      { key: 'action', header: '', type: 'template', cellTemplate: this.bedActionTpl }
     ];
     this.reservationColumns = [
       { key: 'fullName', header: 'For', type: 'template', cellTemplate: this.personTpl },
-      { key: 'room', header: 'Room / bed', type: 'text', valueGetter: room },
+      { key: 'room', header: 'Room / bed', type: 'text', valueGetter: (r: BedReservation) => r.bedId ? room(r) : 'Waiting for bed' },
       { key: 'reservedFrom', header: 'From', type: 'date', dateFormat: 'dd MMM yyyy' },
       { key: 'holdUntil', header: 'Hold until', type: 'date', dateFormat: 'dd MMM yyyy' },
       { key: 'advance', header: 'Advance', type: 'template', cellTemplate: this.advanceTpl },
       { key: 'status', header: 'Status', type: 'template', cellTemplate: this.reservationStatusTpl },
-      { key: 'action', header: '', type: 'template', cellTemplate: this.reservationActionTpl, showInMobile: false }
+      { key: 'action', header: '', type: 'template', cellTemplate: this.reservationActionTpl }
     ];
     this.breadcrumbs.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
@@ -175,6 +179,52 @@ export class StaysComponent implements OnInit {
     }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(ok => { if (ok) this.reload(); });
   }
 
+  addGuest(bed: BedStay): void {
+    this.openGuest({ mode: 'CHECKIN', bed });
+  }
+
+  extend(row: CheckoutRow): void {
+    this.openGuest({ mode: 'EXTEND', tenantId: row.tenantId, name: row.fullName, leaves: row.expectedCheckOutDate });
+  }
+
+  /** One tap: the guest leaves today. Extra nights, if any, are billed by the server and collected next. */
+  guestOut(row: CheckoutRow): void {
+    if (!confirm(`Check out ${row.fullName} today?`)) return;
+    this.stay.completeCheckout({ tenantId: row.tenantId, checkOutDate: toIsoDate(new Date()) })
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
+        if (!res?.success) return;
+        this.api.openSnackBar('Guest checked out. The bed is free.', 'SUCCESS');
+        if (res.data?.ledgerId && res.data.amount) {
+          this.openGuest({ mode: 'COLLECT', name: row.fullName, bill: res.data });
+        }
+        this.reload();
+      });
+  }
+
+  private openGuest(data: GuestDialogData): void {
+    this.dialog.open<GuestDialogComponent, GuestDialogData, boolean | GuestBill>(GuestDialogComponent, { ...SIDE_PANEL_CONFIG, data })
+      .afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(done => {
+        if (!done) return;
+        // An extension is saved first; its amount is shown before any money is recorded.
+        if (data.mode === 'EXTEND' && typeof done !== 'boolean') {
+          this.openGuest({ mode: 'COLLECT', name: data.name, bill: done });
+        }
+        this.reload();
+      });
+  }
+
+  bookWithoutBed(): void {
+    this.dialog.open<ReserveBedDialogComponent, ReserveBedDialogData, boolean>(ReserveBedDialogComponent, {
+      ...SIDE_PANEL_CONFIG, data: {}
+    }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(ok => { if (ok) this.reload(); });
+  }
+
+  assignBed(r: BedReservation): void {
+    this.dialog.open<AssignBedDialogComponent, BedReservation, boolean>(AssignBedDialogComponent, {
+      width: '420px', maxWidth: '95vw', data: r
+    }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(ok => { if (ok) this.reload(); });
+  }
+
   close(r: BedReservation, outcome: ReservationCloseOutcome): void {
     if (outcome === 'CANCELLED_FORFEIT' && !confirm(`Keep the advance of ₹${r.advanceAmount} from ${r.fullName}?`)) return;
     this.stay.closeReservation(r.id, outcome).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
@@ -186,12 +236,12 @@ export class StaysComponent implements OnInit {
   }
 
   isOpen(r: BedReservation): boolean {
-    return r.status === 'ACTIVE' || r.status === 'EXPIRED';
+    return r.status === 'WAITING' || r.status === 'ACTIVE' || r.status === 'EXPIRED';
   }
 
   /** Pill class from the shared status styles. */
   reservationPill(r: BedReservation): string {
     return r.status === 'ACTIVE' ? 'status-active' : r.status === 'EXPIRED' ? 'status-overdue'
-      : r.status === 'CHECKED_IN' ? 'status-paid' : 'status-inactive';
+      : r.status === 'CHECKED_IN' ? 'status-paid' : r.status === 'WAITING' ? 'status-pending' : 'status-inactive';
   }
 }

@@ -1,6 +1,8 @@
 /** zestecore /stays/* and /reservations/* shapes (dates are ISO yyyy-MM-dd). */
 
 export interface CheckoutRow {
+  /** A short guest (billed per night). */
+  guest?: boolean;
   tenantId: string;
   fullName: string;
   phone?: string;
@@ -37,15 +39,20 @@ export interface BedStay {
   reservedFrom?: string;
   holdUntil?: string;
   advanceAmount: number;
+  /** Billed to short guests on this bed so far. */
+  guestRent?: number;
+  /** Price of one night for a guest arriving today. */
+  nightlyRate?: number;
 }
 
-export type ReservationStatus = 'ACTIVE' | 'CHECKED_IN' | 'CANCELLED' | 'EXPIRED';
+export type ReservationStatus = 'WAITING' | 'ACTIVE' | 'CHECKED_IN' | 'CANCELLED' | 'EXPIRED';
 export type AdvanceOutcome = 'HELD' | 'ADJUSTED' | 'REFUNDED' | 'FORFEITED';
 export type ReservationCloseOutcome = 'CHECKED_IN' | 'CANCELLED_REFUND' | 'CANCELLED_FORFEIT';
 
 export interface BedReservation {
   id: string;
-  bedId: string;
+  /** Missing while the booking waits for a bed. */
+  bedId?: string;
   roomNumber?: string;
   bedNumber: number;
   fullName: string;
@@ -61,8 +68,26 @@ export interface BedReservation {
   notes?: string;
 }
 
-export interface ReserveBedRequest {
+export interface GuestCheckInRequest {
   bedId: string;
+  fullName: string;
+  phone: string;
+  gender: string;
+  idProofType: string;
+  idProofNumber: string;
+  checkOutDate: string;
+}
+
+/** A guest bill to collect money on. */
+export interface GuestBill {
+  tenantId?: string;
+  ledgerId?: string;
+  amount?: number;
+}
+
+export interface ReserveBedRequest {
+  /** Leave out to book before a bed is known. */
+  bedId?: string;
   fullName: string;
   phone: string;
   email?: string;
