@@ -47,11 +47,27 @@
   </ng-container>
 
   <!-- Reservations -->
-  <div class="d-flex justify-content-end p-2" *ngIf="tab === 'RESERVATIONS' && canCreate">
-    <button type="button" class="btn btn-primary btn-sm" (click)="bookWithoutBed()">Book without a bed</button>
+  <div class="d-flex flex-wrap align-items-center gap-2 mx-3 my-2" *ngIf="tab === 'RESERVATIONS'">
+    <div class="search-input-wrapper flex-grow-1">
+      <i class="bi bi-search search-icon text-muted" aria-hidden="true"></i>
+      <input type="text" class="custom-search-input f-14-r" maxlength="100" [ngModel]="search"
+        (ngModelChange)="search = $event; page = 1" placeholder="Search by any detail" aria-label="Search bed reservations">
+      <button type="button" class="clear-btn text-muted" *ngIf="search" (click)="search = ''; page = 1" aria-label="Clear search">
+        <i class="bi bi-x-circle"></i>
+      </button>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" *ngIf="search" (click)="search = ''; page = 1">
+      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span class="btn-text f-14-m">Clear</span>
+    </button>
+    <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" *ngIf="search" (click)="page = 1">
+      <i class="bi bi-search" aria-hidden="true"></i><span class="f-12-m">Search</span>
+    </button>
+    <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" *ngIf="canCreate" (click)="bookWithoutBed()">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>Book without a bed
+    </button>
   </div>
   <app-en-common-table *ngIf="tab === 'RESERVATIONS'"
-    [columns]="reservationColumns" [data]="pagedReservations" [searchable]="true" [searchText]="search" (searchChanged)="search = $event; page = 1" [totalItems]="filteredReservations.length"
+    [columns]="reservationColumns" [data]="pagedReservations" [searchable]="false" [totalItems]="filteredReservations.length"
     [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="page" [loading]="loading"
     [showDeleteAction]="false" ariaLabel="Bed reservations" mobileTitleKey="fullName"
     noDataTitle="No reservations yet" noDataSubtitle="Reserve a bed from the Bed availability tab, or book without a bed."

@@ -1,5 +1,6 @@
 import { SIDE_PANEL_CONFIG } from '../../../shared/utils/form-panel';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -30,7 +31,7 @@ type StayTab = 'CHECKOUTS' | 'BEDS' | 'RESERVATIONS';
 @Component({
   selector: 'app-stays',
   standalone: true,
-  imports: [CommonModule, MatCardModule, MatCheckboxModule, MatDialogModule, InrPipe, EnCommonTableComponent],
+  imports: [CommonModule, FormsModule, MatCardModule, MatCheckboxModule, MatDialogModule, InrPipe, EnCommonTableComponent],
   templateUrl: './stays.component.html',
   styleUrl: './stays.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
