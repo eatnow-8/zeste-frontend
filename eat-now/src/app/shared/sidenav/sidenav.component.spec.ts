@@ -304,7 +304,7 @@ describe('SidenavComponent', () => {
       expect(routes).not.toContain('/core/outlet-getAll');
       expect(routes).not.toContain('/core/finance/platform-subscriptions');
       expect(routes).not.toContain('/features/config/system-config');
-      expect(routes).not.toContain('/communication/templates');
+      expect(routes).not.toContain('/messaging/templates');
       expect(routes).not.toContain('/core/tenant/pay-rent');
     });
 

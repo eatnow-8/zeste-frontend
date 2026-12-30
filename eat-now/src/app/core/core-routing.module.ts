@@ -4,6 +4,7 @@ import { OutletOnboardingComponent } from './outlet-onboarding/outlet-onboarding
 import { StaffOnboardingComponent } from './staff-onboarding/staff-onboarding.component';
 import { StaffOnboardingGetAllComponent } from './staff-onboarding-get-all/staff-onboarding-get-all.component';
 import { OutletsComponent } from './outlets/outlets.component';
+import { leaveGuard } from './outlet-onboarding/leave.guard';
 
 
 import { MenuComponent } from './menu/menu.component';
@@ -20,7 +21,7 @@ import { planModuleGuard } from '../shared/services/plan-module.guard';
 const routes: Routes = [
   { path: 'dashboard', component: DashboardComponent, data: { breadcrumb: 'Dashboard', icon: 'dashboard' } },
   { path: 'hostel-applications', loadComponent: () => import('./hostel-applications/hostel-applications.component').then(m => m.HostelApplicationsComponent), canActivate: [roleGuard], data: { roles: ['CEO'], breadcrumb: 'Applications' } },
-  { path: 'outlet-onboarding', component: OutletOnboardingComponent, data: { breadcrumb: 'Outlet Onboarding' } },
+  { path: 'outlet-onboarding', component: OutletOnboardingComponent, canDeactivate: [leaveGuard], data: { breadcrumb: 'Hostel Onboarding' } },
   {
     path: 'hostel-details',
     loadComponent: () => import('./hostel-details/hostel-details.component').then(m => m.HostelDetailsComponent),
@@ -119,7 +120,7 @@ const routes: Routes = [
   { path: 'outlet-onboarding/:id', loadComponent: () => import('./outlet-onboarding/client-onboarding-detail/client-onboarding-detail.component').then(m => m.ClientOnboardingDetailComponent), canActivate: [roleGuard], data: { roles: ['ADMIN', 'CEO'], breadcrumb: 'Onboarding Detail' } },
   { path: 'staff-onboarding', component: StaffOnboardingComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['STAFF:CREATE', 'STAFF:EDIT'], breadcrumb: 'Staff Onboarding' } },
   { path: 'staff-onboarding-getAll', component: StaffOnboardingGetAllComponent, canActivate: [roleGuard], data: { roles: ['CEO'], permissions: ['STAFF'], breadcrumb: 'Staff List' } },
-  { path: 'outlet-getAll', component: OutletsComponent, canActivate: [roleGuard], data: { roles: ['ADMIN', 'CEO'], breadcrumb: 'Outlets' } },
+  { path: 'outlet-getAll', component: OutletsComponent, canActivate: [roleGuard], data: { roles: ['ADMIN', 'CEO'], breadcrumb: 'Hostels' } },
   { path: 'category', component: CategoryComponent, canActivate: [roleGuard], data: { roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['FOOD'], breadcrumb: 'Category Management' } },
   { path: 'menu', component: MenuComponent, canActivate: [roleGuard], data: { roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['FOOD'], breadcrumb: 'Menu Management' } },
   { path: 'menu-list', component: MenuListComponent, canActivate: [roleGuard], data: { roles: ['ADMIN', 'SUPER_ADMIN', 'CEO'], permissions: ['FOOD'], breadcrumb: 'Menu List' } },

@@ -55,6 +55,8 @@
           <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
         </button>
       </div>
+      <p class="text-danger f-12-r w-100 mb-0" role="alert"
+        *ngIf="range.controls.start.value && range.controls.end.value && range.controls.end.value < range.controls.start.value">End date must be after start date.</p>
       <p class="search-note w-100 mb-0" *ngIf="searchNote">{{ searchNote }}</p>
     </div>
 

@@ -1,3 +1,4 @@
+import { leaveGuard } from '../core/outlet-onboarding/leave.guard';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { LoginComponent } from './login/login.component';
@@ -16,6 +17,7 @@ const routes: Routes = [
     path: 'register',
     canActivate: [loginGuard],
     data: { selfSignup: true },
+    canDeactivate: [leaveGuard],
     loadComponent: () => import('../core/outlet-onboarding/outlet-onboarding.component').then(m => m.OutletOnboardingComponent)
   },
   { path: 'change-password', component: ChangePasswordComponent, canActivate: [passwordChangeGuard] },

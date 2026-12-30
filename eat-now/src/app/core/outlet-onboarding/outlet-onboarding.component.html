@@ -23,9 +23,6 @@
       <button class="btn-topbar-cancel" (click)="router.navigate([backRoute])" [disabled]="saving">
         {{ isViewOnly ? 'Back' : 'Cancel' }}
       </button>
-      <button *ngIf="!isViewOnly && !isHostelDetailsMode && !selfSignup" class="btn-topbar-save" (click)="router.navigate([backRoute])" [disabled]="saving">
-        Save draft
-      </button>
     </div>
   </div>
 
@@ -387,7 +384,7 @@
             </div>
 
             <div class="terms-acceptance mt-5" (click)="onTermsClick($event)" [style.cursor]="(isRestrictedEdit || isViewOnly) ? 'default' : 'pointer'" style="position: relative;">
-              <mat-checkbox [checked]="isTermsAccepted" color="primary"
+              <mat-checkbox [checked]="licenseForm.get('termsAccepted')?.value" color="primary"
                 style="pointer-events: none;" [disabled]="isRestrictedEdit || isViewOnly">
                 <span class="f-14-r">I agree to the <app-legal-link kind="terms">Terms & Conditions</app-legal-link> and <app-legal-link kind="privacy">Privacy Policy</app-legal-link></span>
               </mat-checkbox>
@@ -406,7 +403,6 @@
         <button class="btn-back" (click)="prevStep()" [disabled]="activeStep === 1 || saving">
           <mat-icon>chevron_left</mat-icon> Back
         </button>
-        <span class="ob-autosave" *ngIf="!isViewOnly && !selfSignup">Auto-save enabled</span>
         <button class="btn-continue" (click)="nextStep()"
           [disabled]="saving || (!isRestrictedEdit && !isViewOnly && (
             (activeStep === 1 && (ownerForm.invalid || !isEmailVerified)) ||

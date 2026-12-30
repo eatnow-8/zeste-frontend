@@ -12,7 +12,7 @@ import { MatDialog, MatDialogConfig, MatDialogModule } from '@angular/material/d
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ApiService } from '../../../common-library/services/api.service';
+import { ApiService, ApiError } from '../../../common-library/services/api.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { ALL_EVENTS, WebhookService } from '../services/webhook.service';
@@ -40,7 +40,8 @@ export class WebhooksComponent implements OnInit {
 
     webhooks: WebhookEndpoint[] = [];
     isLoading = false;
-    loadError = false;
+    /** 'plan' = the server refused because the plan lacks webhooks; 'server' = any other failure. */
+    loadError: '' | 'plan' | 'server' = '';
     busy = new Set<string>();
 
     pageSizeOptions = [10, 20, 50];
@@ -62,18 +63,21 @@ export class WebhooksComponent implements OnInit {
     ngOnInit(): void {
         this.breadcrumbService.setBreadcrumbs([
             { label: 'Home', url: '/core/dashboard' },
-            { label: 'Communication', url: '/communication/templates' },
-            { label: 'Webhooks', url: '/communication/webhooks' }
+            { label: 'Communication', url: '/messaging/templates' },
+            { label: 'Webhooks', url: '/messaging/webhooks' }
         ]);
 
         this.reload$.pipe(
             tap(() => {
                 this.isLoading = true;
-                this.loadError = false;
+                this.loadError = '';
                 this.cdr.markForCheck();
             }),
             switchMap(() => this.webhookService.list(this.currentPage, this.pageSize)
-                .pipe(catchError(() => of<CommPage<WebhookEndpoint> | null>(null)))),
+                .pipe(catchError((err: unknown) => {
+                    this.loadError = err instanceof ApiError && err.code === 'PLAN_UPGRADE_REQUIRED' ? 'plan' : 'server';
+                    return of<CommPage<WebhookEndpoint> | null>(null);
+                }))),
             takeUntilDestroyed(this.destroyRef)
         ).subscribe(res => {
             this.isLoading = false;
@@ -83,7 +87,7 @@ export class WebhooksComponent implements OnInit {
             } else {
                 this.webhooks = [];
                 this.totalCount = 0;
-                this.loadError = true;
+                this.loadError ||= 'server';
             }
             this.cdr.markForCheck();
         });

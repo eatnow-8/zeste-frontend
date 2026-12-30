@@ -87,7 +87,7 @@ export class BranchesManagementComponent implements OnInit, OnDestroy {
             options: [
                 { value: 'BOYS', label: 'Boys' },
                 { value: 'GIRLS', label: 'Girls' },
-                { value: 'COED', label: 'Co-Ed' }
+                { value: 'CO_ED', label: 'Co-Living' }
             ]
         },
         {

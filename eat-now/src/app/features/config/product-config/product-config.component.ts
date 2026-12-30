@@ -1,3 +1,4 @@
+import { Sort } from '@angular/material/sort';
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
@@ -10,7 +11,7 @@ import { ProductConfigDataService } from './product-config-data.service';
 import { MealType, MealTypeService } from '../../../core/menu/services/meal-type.service';
 import { FileService } from '../../../shared/services/file.service';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { firstValueFrom } from 'rxjs';
+import { finalize, firstValueFrom } from 'rxjs';
 import {
     SearchFilterDialogComponent,
     SearchFilterDialogData,
@@ -43,7 +44,13 @@ export class ProductConfigComponent implements OnInit {
     isEditMode = false;
     editingId: string | null = null;
     isLoading = false;
+    /** A save is on the wire: the save button stays disabled so a double-click cannot create twice. */
+    isSaving = false;
+    /** Search/filter text behind the rows now shown ('' = unfiltered). */
+    appliedQuery = '';
+    private unfilteredTotal = 0;
     noDataMessage = 'No records found';
+    loadFailed = false;
     searchQuery = '';
     showForm = false;
     activeFilters: Record<string, any> = {};
@@ -321,6 +328,9 @@ export class ProductConfigComponent implements OnInit {
         this.selectedSubItem = itemId;
         this.currentPage = 1;
         this.searchQuery = '';
+        this.appliedQuery = '';
+        this.unfilteredTotal = 0;
+        this.noDataMessage = 'No records found';
         this.setValidators(itemId);
         if (itemId === 'beds-management') {
             this.loadBedsLayout();
@@ -444,7 +454,7 @@ export class ProductConfigComponent implements OnInit {
             page = 0;
             size = 1000;
         }
-        const p = { page, size, query: this.searchQuery };
+        const p = { page, size, query: this.searchQuery, sort: this.roomSortParams() };
 
         const serverSections: Record<string, () => any> = {
             'floors-management':    () => this.data.loadFloors(p),
@@ -466,11 +476,13 @@ export class ProductConfigComponent implements OnInit {
             },
         };
 
+        this.loadFailed = false;
         if (serverSections[itemId]) {
             this.isLoading = true;
+            const query = this.searchQuery.trim();
             serverSections[itemId]().subscribe({
-                next: (res: any) => this.handleSectionResponse(itemId, res),
-                error: (err: any) => this.handleSectionError(itemId, err)
+                next: (res: any) => this.handleSectionResponse(itemId, res, query),
+                error: (err: any) => this.handleSectionError(itemId, err, query)
             });
         } else {
             // Local-cache sections
@@ -483,13 +495,16 @@ export class ProductConfigComponent implements OnInit {
         }
     }
 
-    private handleSectionResponse(itemId: string, res: any): void {
+    private handleSectionResponse(itemId: string, res: any, query: string): void {
         this.isLoading = false;
+        this.loadFailed = !res.success;
+        this.appliedQuery = query;
         if (res.success && (res.data?.records || res.data)) {
             this.serverSideTotal = res.data?.totalCount ?? res.data?.totalElements ?? 0;
             this.masterData[itemId] = (res.data.records ?? res.data).map((r: any) =>
                 this.mapRecord(itemId, r));
-            this.noDataMessage = 'No records found';
+            if (!query) this.unfilteredTotal = this.serverSideTotal;
+            this.noDataMessage = query ? 'No results found' : 'No records found';
             this.data.persistToCache(itemId, this.masterData[itemId]);
         } else {
             this.masterData[itemId] = [];
@@ -503,8 +518,10 @@ export class ProductConfigComponent implements OnInit {
         this.cdr.markForCheck();
     }
 
-    private handleSectionError(itemId: string, err: any): void {
+    private handleSectionError(itemId: string, err: any, query: string): void {
         this.isLoading = false;
+        this.loadFailed = true;
+        this.appliedQuery = query;
         this.masterData[itemId] = [];
         this.serverSideTotal = 0;
         this.noDataMessage = err.error?.message ?? err.message ?? 'Failed to load data';
@@ -610,6 +627,20 @@ export class ProductConfigComponent implements OnInit {
         });
     }
 
+    /** Room Details column sorting; the server sorts the whole list, not just this page. */
+    roomSort: Sort = { active: '', direction: '' };
+
+    onSortChange(sort: Sort): void {
+        this.roomSort = sort;
+        this.currentPage = 1;
+        this.fetchSection(this.selectedSubItem!);
+    }
+
+    private roomSortParams(): { sortBy?: string; sortDir?: string } {
+        const column = this.roomSort.active === 'floor' ? 'floorName' : this.roomSort.active;
+        return this.roomSort.direction ? { sortBy: column, sortDir: this.roomSort.direction } : {};
+    }
+
     onPageSizeChange(size: number): void { this.pageSize = +size; this.currentPage = 1; this.fetchSection(this.selectedSubItem!); }
     goToPage(page: number): void { if (page < 1 || page > this.totalPages) return; this.currentPage = page; this.fetchSection(this.selectedSubItem!); }
     prevPage(): void { this.goToPage(this.currentPage - 1); }
@@ -632,6 +663,10 @@ export class ProductConfigComponent implements OnInit {
         }
         const serverSide = ['floors-management','room-type-management','amenities-management','complaints-category','room-management','beds-management','meal-type-management'];
         return serverSide.includes(this.selectedSubItem!) ? this.serverSideTotal : (this.masterData[this.selectedSubItem!]?.length ?? 0);
+    }
+    /** All records of the section, whatever the search; `totalItems` is what the search matched. */
+    get recordCount(): number {
+        return this.appliedQuery ? this.unfilteredTotal : this.totalItems;
     }
     get totalPages(): number { return Math.max(1, Math.ceil(this.totalItems / this.pageSize)); }
     get showingFrom(): number { return this.totalItems === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1; }
@@ -657,6 +692,10 @@ export class ProductConfigComponent implements OnInit {
             this.menuImageFile = undefined;
             if (item.imageUrl) this.loadMenuImagePreview(item.imageUrl);
         } else {
+            // An older room type may hold more than 20 beds; it stays editable while the number is unchanged.
+            if (this.selectedSubItem === 'room-type-management' && +item.extra > 20) {
+                this.quickAddForm.get('extra')?.setValidators([Validators.required, Validators.max(+item.extra), Validators.pattern(/^\d+$/)]);
+            }
             this.quickAddForm.patchValue({ name: item.name, description: item.description, extra: item.extra, wifiSSID: item.wifiSSID || '', wifiPassword: item.wifiPassword || '', wifiZoneId: item.wifiZoneId || '' });
             if (this.selectedSubItem === 'floors-management') {
                 this.wifiZonesControls.clear();
@@ -664,6 +703,8 @@ export class ProductConfigComponent implements OnInit {
                     this.wifiZonesControls.push(this.fb.group({ id: [zone.id], zoneName: [zone.zoneName, Validators.required], ssid: [zone.ssid, Validators.required], password: [zone.password] })));
             }
         }
+        // Older records can already hold a refused value: show why Save is disabled.
+        this.quickAddForm.markAllAsTouched();
     }
 
     /** Hides delete actions for sections the backend cannot delete from. */
@@ -701,7 +742,7 @@ export class ProductConfigComponent implements OnInit {
     // ─── Save ─────────────────────────────────────────────────────────────────
 
     async onSave(): Promise<void> {
-        if (!this.quickAddForm.valid || !this.selectedSubItem) return;
+        if (this.isSaving || !this.quickAddForm.valid || !this.selectedSubItem) return;
 
         if (this.selectedSubItem === 'meal-type-management') {
             await this.saveMenuItemWithImage();
@@ -709,6 +750,8 @@ export class ProductConfigComponent implements OnInit {
         }
 
         const v = this.quickAddForm.getRawValue();
+        v.name = v.name?.trim();
+        v.roomNumber = v.roomNumber?.trim();
         const id = this.isEditMode && this.editingId ? this.editingId : undefined;
         if (this.selectedSubItem === 'room-management' && v.dailyMode === 'own' && !(+v.dailyRent > 0)) {
             this.data.apiService.openSnackBar('Enter your daily price, or choose Automatic.', 'ERROR');
@@ -725,10 +768,17 @@ export class ProductConfigComponent implements OnInit {
 
         const obs = saveMap[this.selectedSubItem];
         if (obs) {
-            obs().subscribe({
+            this.isSaving = true;
+            obs().pipe(finalize(() => { this.isSaving = false; this.cdr.markForCheck(); })).subscribe({
                 next: (res: any) => {
                     this.data.apiService.openSnackBar(res.success ? (res.message || 'Saved') : (res.message || 'Failed'), res.success ? 'SUCCESS' : 'ERROR');
-                    if (res.success) { this.fetchSection(this.selectedSubItem!); this.resetForm(); }
+                    if (res.success) {
+                        if (!id && this.appliedQuery) this.unfilteredTotal++;
+                        // Rooms change the bed usage shown in the sidenav.
+                        if (this.selectedSubItem === 'room-management') window.dispatchEvent(new Event('branchConfigChanged'));
+                        this.fetchSection(this.selectedSubItem!);
+                        this.resetForm();
+                    }
                     this.cdr.markForCheck();
                 },
                 error: (err: any) => {
@@ -902,6 +952,7 @@ export class ProductConfigComponent implements OnInit {
         const v = this.quickAddForm.getRawValue();
         const id = this.isEditMode && this.editingId ? this.editingId : undefined;
         this.isLoading = true;
+        this.isSaving = true;
 
         let imageUrl = v.imageUrl || '';
         if (this.menuImageFile) {
@@ -911,9 +962,12 @@ export class ProductConfigComponent implements OnInit {
             } catch { }
         }
 
-        this.data.saveMenuItem({ id, itemNameEn: v.itemName, descriptionEn: v.description, mealTypeId: v.mealTypeId, itemType: v.itemType, imageUrl }, !!id).subscribe({
+        this.data.saveMenuItem({ id, itemNameEn: v.itemName, descriptionEn: v.description, mealTypeId: v.mealTypeId, itemType: v.itemType, imageUrl }, !!id).pipe(
+            finalize(() => { this.isSaving = false; this.cdr.markForCheck(); })
+        ).subscribe({
             next: (res: any) => {
                 this.isLoading = false;
+                if (res.success && !id && this.appliedQuery) this.unfilteredTotal++;
                 this.data.apiService.openSnackBar(res.success ? (res.message || 'Saved') : (res.message || 'Failed'), res.success ? 'SUCCESS' : 'ERROR');
                 if (res.success) { this.fetchSection(this.selectedSubItem!); this.resetForm(); }
                 this.cdr.markForCheck();
@@ -1057,19 +1111,25 @@ export class ProductConfigComponent implements OnInit {
 
     private setValidators(itemId: string): void {
         const c = (n: string) => this.quickAddForm.get(n);
-        ['name','roomNumber','floor','type','monthlyRent','itemName','mealTypeId','itemType'].forEach(n => c(n)?.clearValidators());
+        const fields = ['name','roomNumber','floor','type','monthlyRent','securityDeposit','extra','itemName','mealTypeId','itemType'];
+        const notBlank = Validators.pattern(/\S/);
+        // Same limits as zestecore InputLimits.
+        const whole = (min: number, max: number) => [Validators.min(min), Validators.max(max), Validators.pattern(/^\d+$/)];
+        fields.forEach(n => c(n)?.clearValidators());
         if (itemId === 'room-management') {
-            c('roomNumber')?.setValidators([Validators.required]);
+            c('roomNumber')?.setValidators([Validators.required, notBlank]);
             c('floor')?.setValidators([Validators.required]);
             c('type')?.setValidators([Validators.required]);
-            c('monthlyRent')?.setValidators([Validators.required, Validators.min(0)]);
+            c('monthlyRent')?.setValidators([Validators.required, ...whole(1, 1_000_000)]);
+            c('securityDeposit')?.setValidators(whole(0, 1_000_000));
         } else if (itemId === 'meal-type-management') {
             c('itemName')?.setValidators([Validators.required]);
             c('mealTypeId')?.setValidators([Validators.required]);
             c('itemType')?.setValidators([Validators.required]);
         } else if (itemId !== 'beds-management') {
-            c('name')?.setValidators([Validators.required]);
+            c('name')?.setValidators([Validators.required, notBlank]);
+            if (itemId === 'room-type-management') c('extra')?.setValidators([Validators.required, ...whole(1, 20)]);
         }
-        ['name','roomNumber','floor','type','monthlyRent','itemName','mealTypeId','itemType'].forEach(n => c(n)?.updateValueAndValidity());
+        fields.forEach(n => c(n)?.updateValueAndValidity());
     }
 }

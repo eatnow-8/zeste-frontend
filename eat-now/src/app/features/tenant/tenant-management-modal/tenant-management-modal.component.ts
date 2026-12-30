@@ -215,7 +215,10 @@ export class TenantManagementModalComponent implements OnInit {
     this.roomService.searchRooms({ roomTypeName: '', page: 0, size: 100 }).subscribe({
       next: (res) => {
         if (res.success) {
-          this.rooms = (res.data.records || []).filter((r: any) => r.roomTypeId === roomTypeId);
+          // Rooms under maintenance take nobody new (the resident's own room stays listed when editing).
+          const closed = ['MAINTENANCE', 'UNDER_MAINTENANCE', 'BLOCKED', 'INACTIVE'];
+          this.rooms = (res.data.records || []).filter((r: any) => r.roomTypeId === roomTypeId &&
+            (!closed.includes(String(r.status).toUpperCase()) || r.id === this.data?.tenant?.roomId));
           if (this.tenant.roomId) {
             this.selectedRoom = this.rooms.find((r: any) => r.id === this.tenant.roomId);
           }

@@ -38,7 +38,7 @@
                 </button>
                 <div class="heading-content m-0">
                     <h1 class="heading-title f-18-m text-dark m-0 fw-bold">Manage {{currentSubItemLabel}}</h1>
-                    <p class="heading-subtitle f-12-r text-muted m-0 mt-1">{{ totalItems }} {{currentSubItemLabel?.toLowerCase()}}</p>
+                    <p class="heading-subtitle f-12-r text-muted m-0 mt-1">{{ recordCount }} {{currentSubItemLabel?.toLowerCase()}}</p>
                 </div>
             </div>
             <div class="heading-actions d-flex gap-2" *ngIf="selectedSubItem !== 'beds-management'">
@@ -203,7 +203,7 @@
                                     </div>
                                     <div class="sum-details">
                                         <p class="f-12-r text-muted mb-0">Total {{currentSubItemLabel}}</p>
-                                        <h4 class="f-20-b mb-0">{{totalItems}}</h4>
+                                        <h4 class="f-20-b mb-0">{{recordCount}}</h4>
                                     </div>
                                 </div>
                             </mat-card-content>
@@ -329,13 +329,14 @@
                                 <!-- Empty State -->
                                 <div *ngIf="pagedData.length === 0 && !isLoading" class="no-records-container text-center py-5 text-muted">
                                     <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
-                                    <p class="f-16-m mb-0 text-high-contrast">No room types found</p>
+                                    <p class="f-16-m mb-0 text-high-contrast">{{ appliedQuery ? 'No results found' : 'No room types found' }}</p>
                                 </div>
                             </div>
 
                             <ng-container *ngIf="selectedSubItem !== 'room-type-management' || viewMode !== 'grid'">
                                 <div class="table-container mat-elevation-z0 desktop-view">
-                                <table mat-table [dataSource]="pagedData" class="w-100 mat-mdc-table custom-staff-table">
+                                <table mat-table [dataSource]="pagedData" class="w-100 mat-mdc-table custom-staff-table"
+                                    matSort [matSortActive]="roomSort.active" [matSortDirection]="roomSort.direction" (matSortChange)="onSortChange($event)">
                                 <!-- Generic Columns -->
                                 <ng-container matColumnDef="name">
                                     <th mat-header-cell *matHeaderCellDef>NAME</th>
@@ -357,7 +358,7 @@
 
                                 <!-- Room Specific Columns -->
                                 <ng-container matColumnDef="roomNumber">
-                                    <th mat-header-cell *matHeaderCellDef>ROOM NO</th>
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="selectedSubItem !== 'room-management'">ROOM NO</th>
                                     <td mat-cell *matCellDef="let element" class="f-14-r">{{element.roomNumber}}</td>
                                 </ng-container>
 
@@ -372,11 +373,11 @@
                                     <td mat-cell *matCellDef="let element" class="f-14-r">{{element.type}}</td>
                                 </ng-container>
                                 <ng-container matColumnDef="floor">
-                                    <th mat-header-cell *matHeaderCellDef>FLOOR</th>
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="selectedSubItem !== 'room-management'">FLOOR</th>
                                     <td mat-cell *matCellDef="let element" class="f-14-r">{{element.floor}}</td>
                                 </ng-container>
                                 <ng-container matColumnDef="monthlyRent">
-                                    <th mat-header-cell *matHeaderCellDef>MONTHLY RENT</th>
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="selectedSubItem !== 'room-management'">MONTHLY RENT</th>
                                     <td mat-cell *matCellDef="let element" class="f-14-r">₹{{element.monthlyRent}}</td>
                                 </ng-container>
                                 <ng-container matColumnDef="status">
@@ -444,8 +445,8 @@
                                         <div *ngIf="!isLoading" class="no-records-container py-4">
                                             <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
                                             <p class="f-16-m mb-1 text-high-contrast">{{ noDataMessage }}</p>
-                                            <p class="f-12-r text-muted">Awaiting your first {{currentSubItemLabel}}
-                                                entry.</p>
+                                            <p class="f-12-r text-muted">{{ loadFailed ? 'Please try again in a moment.' : appliedQuery ? 'Try a different search or filter.' : 'Awaiting your first ' + currentSubItemLabel + ' entry.' }}</p>
+                                            <button *ngIf="loadFailed" type="button" class="btn btn-secondary btn-sm px-4" (click)="onSearch(searchQuery)">Try again</button>
                                         </div>
                                     </td>
                                 </tr>
@@ -520,7 +521,7 @@
                             </div>
                             <div *ngIf="pagedData.length === 0 && !isLoading" class="no-records-container text-center py-5 text-muted">
                                 <img src="assets/icons/nodata.png" alt="" class="no-data-img mb-3" />
-                                <p class="f-16-m mb-0 text-high-contrast">No records found</p>
+                                <p class="f-16-m mb-0 text-high-contrast">{{ noDataMessage }}</p>
                             </div>
                         </div>
                             </ng-container>
@@ -811,6 +812,7 @@
                                         <mat-icon matPrefix>label</mat-icon>
                                         <input matInput formControlName="name"
                                             [placeholder]="'e.g. ' + currentSubItemLabel + ' name...'">
+                                        <mat-error>Enter a name</mat-error>
                                     </mat-form-field>
 
                                     <p class="f-14-m mb-2 text-dark">Description</p>
@@ -912,10 +914,11 @@
                                 </div> -->
 
                                 <div *ngIf="selectedSubItem === 'room-type-management'">
-                                    <p class="f-14-m mb-2 text-dark">Number of Beds</p>
+                                    <p class="f-14-m mb-2 text-dark">Number of Beds <span class="text-danger">*</span></p>
                                     <mat-form-field appearance="outline" class="w-100 mb-3">
                                         <mat-icon matPrefix>bed</mat-icon>
-                                        <input matInput type="number" formControlName="extra" placeholder="e.g. 2">
+                                        <input matInput type="number" formControlName="extra" placeholder="e.g. 2" min="1" max="20" step="1">
+                                        <mat-error>Enter a whole number from 1 to 20</mat-error>
                                     </mat-form-field>
                                 </div>
                             </div>
@@ -929,6 +932,7 @@
                                 <mat-form-field appearance="outline" class="w-100 mb-3">
                                     <mat-icon matPrefix>meeting_room</mat-icon>
                                     <input matInput formControlName="roomNumber" placeholder="e.g. 101" required>
+                                    <mat-error>Enter a room number</mat-error>
                                 </mat-form-field>
 
                                 <p class="f-14-m mb-2 text-dark">Floor <span class="text-danger">*</span></p>
@@ -965,6 +969,7 @@
                                             <mat-icon matPrefix>currency_rupee</mat-icon>
                                             <input matInput type="number" formControlName="monthlyRent"
                                                 placeholder="8000" required>
+                                            <mat-error>Whole amount, 1 to 10,00,000</mat-error>
                                         </mat-form-field>
                                     </div>
                                     <div class="col-6">
@@ -973,6 +978,7 @@
                                             <mat-icon matPrefix>currency_rupee</mat-icon>
                                             <input matInput type="number" formControlName="securityDeposit"
                                                 placeholder="16000">
+                                            <mat-error>Whole amount, 0 to 10,00,000</mat-error>
                                         </mat-form-field>
                                     </div>
                                 </div>
@@ -1063,7 +1069,7 @@
                             Cancel
                         </button>
                         <button type="button" class="btn-save" (click)="onSave()"
-                            [disabled]="selectedSubItem === 'meal-type-management' ? !isMenuItemFormValid : quickAddForm.invalid">
+                            [disabled]="isSaving || (selectedSubItem === 'meal-type-management' ? !isMenuItemFormValid : quickAddForm.invalid)">
                             <i class="bi" [ngClass]="isEditMode ? 'bi-check2' : 'bi-plus-lg'"></i>
                             {{ isEditMode ? 'Update ' + currentSubItemLabel : 'Save ' + currentSubItemLabel }}
                         </button>

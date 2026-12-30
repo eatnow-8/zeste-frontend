@@ -15,13 +15,18 @@ import { isSafeReadPath } from '../interceptors/request-classifier';
  * HTTP status and the backend error code so screens can react to e.g. 400 "search not enabled",
  * 404, or 409 "stale record — reload".
  */
+const friendlyHttpMessage = (status: number): string =>
+  status === 0 || status >= 500
+    ? 'The server is not responding. Please try again in a moment.'
+    : 'Something went wrong. Please try again.';
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code?: string;
   readonly body: unknown;
 
-  constructor(response: HttpErrorResponse) {
-    super(response.error?.message || response.message);
+  constructor(response: HttpErrorResponse, message?: string) {
+    super(message || response.error?.message || friendlyHttpMessage(response.status));
     this.name = 'ApiError';
     this.status = response.status;
     this.code = response.error?.code;
@@ -120,7 +125,7 @@ export class ApiService {
       })
       .pipe(
         catchError(async (err: HttpErrorResponse) => {
-          let message = err.message;
+          let message = friendlyHttpMessage(err.status);
           try {
             message = JSON.parse(await (err.error as Blob).text()).message || message;
           } catch {
@@ -180,21 +185,26 @@ export class ApiService {
 
     if (!silent && !handledByInterceptor) {
       let errorMessage = 'An unexpected error occurred';
-      if (httpErrorResponse.status === 0 && !isSafeReadPath(_endPath)) {
+      // 502-504: the gateway lost the reply, so a write may still have gone through.
+      const replyLost = [0, 502, 503, 504].includes(httpErrorResponse.status) && !httpErrorResponse.error?.message;
+      if (replyLost && !isSafeReadPath(_endPath)) {
         // The server may have saved it even though the reply was lost: do not invite a blind retry.
-        errorMessage = 'We could not confirm the save. Please check the list before trying again.';
+        errorMessage = 'The server did not reply. If you were saving, check whether it was saved before trying again.';
       } else if (httpErrorResponse.status === 0) {
         errorMessage = 'Unable to reach the server. Please try again.';
       } else if (httpErrorResponse.status === 403) {
         errorMessage = 'You do not have permission to do this.';
       } else if (httpErrorResponse.error && httpErrorResponse.error.message) {
         errorMessage = httpErrorResponse.error.message;
-      } else if (httpErrorResponse.message) {
-        errorMessage = httpErrorResponse.message;
+      } else {
+        errorMessage = friendlyHttpMessage(httpErrorResponse.status);
       }
       this.openSnackBar(errorMessage, 'ERROR');
     }
-    return throwError(() => new ApiError(httpErrorResponse));
+    const lost = [0, 502, 503, 504].includes(httpErrorResponse.status) && !httpErrorResponse.error?.message;
+    return throwError(() => new ApiError(httpErrorResponse, lost && !isSafeReadPath(_endPath)
+      ? 'The server did not reply. If you were saving, check whether it was saved before trying again.'
+      : undefined));
   }
 
   /** Shows the shared toast (bottom centre, 5 s; see shared/toast/toast-config). */

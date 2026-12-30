@@ -84,8 +84,8 @@ export class DeliveryLogComponent implements OnInit {
     ngOnInit(): void {
         this.breadcrumbService.setBreadcrumbs([
             { label: 'Home', url: '/core/dashboard' },
-            { label: 'Communication', url: '/communication/templates' },
-            { label: 'Delivery log', url: '/communication/deliveries' }
+            { label: 'Communication', url: '/messaging/templates' },
+            { label: 'Delivery log', url: '/messaging/deliveries' }
         ]);
 
         const debouncedRecipient$ = this.recipient$.pipe(

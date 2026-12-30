@@ -36,7 +36,7 @@
                             <i class="bi bi-box-seam text-primary"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 class="f-18-b mb-1">{{ stats.total }}</h3>
+                            <h3 class="f-18-b mb-1">{{ packagesError ? '–' : stats.total }}</h3>
                             <p class="f-12-r text-muted mb-0">Total Packages</p>
                         </div>
                     </div>
@@ -51,7 +51,7 @@
                             <i class="bi bi-check-circle text-success"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 class="f-18-b mb-1">{{ stats.active }}</h3>
+                            <h3 class="f-18-b mb-1">{{ packagesError ? '–' : stats.active }}</h3>
                             <p class="f-12-r text-muted mb-0">Active Plans</p>
                         </div>
                     </div>
@@ -66,7 +66,7 @@
                             <i class="bi bi-star text-warning"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 class="f-18-b mb-1">{{ stats.premium }}</h3>
+                            <h3 class="f-18-b mb-1">{{ packagesError ? '–' : stats.premium }}</h3>
                             <p class="f-12-r text-muted mb-0">Paid Plans</p>
                         </div>
                     </div>
@@ -81,7 +81,7 @@
                             <i class="bi bi-gift text-info"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 class="f-18-b mb-1">{{ stats.free }}</h3>
+                            <h3 class="f-18-b mb-1">{{ packagesError ? '–' : stats.free }}</h3>
                             <p class="f-12-r text-muted mb-0">Free Plans</p>
                         </div>
                     </div>
@@ -226,7 +226,8 @@
                                 <mat-spinner diameter="36"></mat-spinner>
                                 <span class="table-loader-text">Loading packages...</span>
                             </div>
-                            <div *ngIf="!isLoadingPackages" class="no-records-container">
+                            <ng-container *ngIf="!isLoadingPackages && packagesError" [ngTemplateOutlet]="packagesFailed"></ng-container>
+                            <div *ngIf="!isLoadingPackages && !packagesError" class="no-records-container">
                                 <div class="no-records-icon-shell">
                                     <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                                 </div>
@@ -245,7 +246,8 @@
                 <mat-spinner diameter="36"></mat-spinner>
                 <span class="table-loader-text">Loading packages...</span>
             </div>
-            <div *ngIf="!isLoadingPackages && filteredPackages.length === 0" class="no-records-container text-center">
+            <ng-container *ngIf="!isLoadingPackages && packagesError" [ngTemplateOutlet]="packagesFailed"></ng-container>
+            <div *ngIf="!isLoadingPackages && !packagesError && filteredPackages.length === 0" class="no-records-container text-center">
                 <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
                 <p class="no-records-title">No subscription packages found.</p>
             </div>
@@ -384,7 +386,8 @@
                                 <mat-spinner diameter="36"></mat-spinner>
                                 <span class="table-loader-text">Loading subscriptions...</span>
                             </div>
-                            <div *ngIf="!isLoadingSubscriptions" class="no-records-container">
+                            <ng-container *ngIf="!isLoadingSubscriptions && subscriptionsError" [ngTemplateOutlet]="subscriptionsFailed"></ng-container>
+                            <div *ngIf="!isLoadingSubscriptions && !subscriptionsError" class="no-records-container">
                                 <div class="no-records-icon-shell">
                                     <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                                 </div>
@@ -429,7 +432,8 @@
                 <mat-spinner diameter="36"></mat-spinner>
                 <span class="table-loader-text">Loading subscriptions...</span>
             </div>
-            <div *ngIf="!isLoadingSubscriptions && paginatedSubscriptions.length === 0" class="no-records-container text-center">
+            <ng-container *ngIf="!isLoadingSubscriptions && subscriptionsError" [ngTemplateOutlet]="subscriptionsFailed"></ng-container>
+            <div *ngIf="!isLoadingSubscriptions && !subscriptionsError && paginatedSubscriptions.length === 0" class="no-records-container text-center">
                 <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
                 <p class="no-records-title">{{ (searchTerm || activeFilterCount > 0) ? 'No results found.' : 'No subscriptions found.' }}</p>
             </div>
@@ -491,6 +495,7 @@
             </p>
 
             <!-- Payment Terms -->
+            <p class="f-12-r text-secondary mb-2" *ngIf="ratesPlan">Rates of the {{ ratesPlan.name }} plan.</p>
             <h3 class="info-section-title">Payment Terms (Monthly / 6 Months / 1 Year)</h3>
             <div class="table-responsive mb-2">
                 <table class="table table-bordered align-middle mb-0 info-table">
@@ -509,6 +514,9 @@
                             <td>₹{{ rate.pricePerBedMonthly * rate.months }} / bed for {{ rate.months }} {{ rate.months === 1 ? 'month' : 'months' }}</td>
                             <td>{{ rate.discountText }}</td>
                         </tr>
+                        <tr *ngIf="perBedRates.length === 0">
+                            <td colspan="4" class="text-center text-muted">No active paid per-bed plan yet.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -519,22 +527,23 @@
 
             <!-- Example Pricing by Bed Capacity -->
             <h3 class="info-section-title">Example Pricing by Bed Capacity</h3>
+            <p class="f-12-r text-secondary mb-2">A plan with a bed limit is billed for its whole limit, even with fewer beds.</p>
             <div class="table-responsive mb-4">
                 <table class="table table-bordered align-middle mb-0 info-table">
                     <thead class="table-light">
                         <tr>
                             <th>Beds</th>
-                            <th>Monthly Plan (₹{{ (perBedRates[0]?.pricePerBedMonthly || 25) }}/bed)</th>
-                            <th>6 Months Plan (₹{{ (perBedRates[1]?.pricePerBedMonthly || 22) }}/bed)</th>
-                            <th>1 Year Plan (₹{{ (perBedRates[2]?.pricePerBedMonthly || 20) }}/bed)</th>
+                            <th>Monthly Plan (₹{{ rateFor('monthly') ?? '–' }}/bed)</th>
+                            <th>6 Months Plan (₹{{ rateFor('six_months') ?? '–' }}/bed)</th>
+                            <th>1 Year Plan (₹{{ rateFor('annual') ?? '–' }}/bed)</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr *ngFor="let beds of exampleBedCapacities">
                             <td class="font-weight-bold">{{ beds }} Beds</td>
-                            <td>₹{{ priceForBeds(beds, 'monthly') | number }}/month</td>
-                            <td>₹{{ priceForBeds(beds, 'six_months') | number }}/month</td>
-                            <td>₹{{ priceForBeds(beds, 'annual') | number }}/month</td>
+                            <td>{{ rateFor('monthly') === null ? '–' : '₹' + (priceForBeds(beds, 'monthly') | number) + '/month' }}</td>
+                            <td>{{ rateFor('six_months') === null ? '–' : '₹' + (priceForBeds(beds, 'six_months') | number) + '/month' }}</td>
+                            <td>{{ rateFor('annual') === null ? '–' : '₹' + (priceForBeds(beds, 'annual') | number) + '/month' }}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -590,6 +599,9 @@
                             <td>{{ pack.messages | number }} messages</td>
                             <td>₹{{ pack.price | number }}</td>
                         </tr>
+                        <tr *ngIf="extraWhatsappPacks.length === 0">
+                            <td colspan="3" class="text-center text-muted">No active WhatsApp packs yet.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -616,7 +628,7 @@
             <div class="info-recommendation-box">
                 <h3 class="info-section-title">Final Recommendation</h3>
                 <p class="f-13-r mb-0">
-                    The per-bed pricing model (₹{{ (perBedRates[0]?.pricePerBedMonthly || 25) }} per bed monthly / ₹{{ (perBedRates[1]?.pricePerBedMonthly || 22) }} per bed for 6 months / ₹{{ (perBedRates[2]?.pricePerBedMonthly || 20) }} per bed yearly)
+                    The per-bed pricing model (₹{{ rateFor('monthly') ?? '–' }} per bed monthly / ₹{{ rateFor('six_months') ?? '–' }} per bed for 6 months / ₹{{ rateFor('annual') ?? '–' }} per bed yearly)
                     with {{ whatsappMessagesPerBed }} WhatsApp messages per bed provides a competitive advantage against competitors charging ₹30 per bed.
                     This pricing approach ensures OneHostel remains profitable while offering strong value to hostel owners.
                 </p>
@@ -626,5 +638,20 @@
         <div class="modal-footer">
             <button type="button" class="btn-cancel" (click)="closeInfoDialog()">Close</button>
         </div>
+    </div>
+</ng-template>
+
+<ng-template #packagesFailed>
+    <div class="no-records-container text-center" role="alert">
+        <p class="no-records-title">Could not load the packages.</p>
+        <p class="no-records-subtitle">Check your connection and try again.</p>
+        <button type="button" class="btn btn-secondary btn-sm px-4" (click)="loadPackages()">Try again</button>
+    </div>
+</ng-template>
+
+<ng-template #subscriptionsFailed>
+    <div class="no-records-container text-center" role="alert">
+        <p class="no-records-title">Could not load the client subscriptions.</p>
+        <button type="button" class="btn btn-secondary btn-sm px-4" (click)="loadAllSubscriptions()">Try again</button>
     </div>
 </ng-template>

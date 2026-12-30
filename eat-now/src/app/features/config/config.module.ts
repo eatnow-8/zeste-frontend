@@ -18,7 +18,7 @@ import { BusinessAcknowledgementComponent } from '../../core/business-acknowledg
  * Guards (authGuard / roleGuard) stay on the parent route in AppRoutingModule.
  */
 const routes: Routes = [
-  { path: 'system-config', component: SystemConfigComponent, data: { roles: ['CEO'], permissions: ['SETTINGS'], breadcrumb: 'System' } },
+  { path: 'system-config', component: SystemConfigComponent, data: { roles: ['CEO'], breadcrumb: 'System' } },
   { path: 'product-config', component: ProductConfigComponent, data: { roles: ['CEO'], permissions: ['PROPERTY', 'COMPLAINTS'], breadcrumb: 'Product' } },
   { path: 'payment-config', component: PaymentConfigComponent, data: { roles: ['CEO'], permissions: ['SETTINGS'], breadcrumb: 'Payments' } },
   { path: 'whatsapp-config', component: WhatsappConfigComponent, data: { roles: ['CEO'], permissions: ['SETTINGS'], breadcrumb: 'WhatsApp' } },

@@ -61,6 +61,8 @@ export class OutletsComponent implements OnInit, OnDestroy {
   public currentPage = 1;
   public totalItems = 0;
   public totalPages = 0;
+  /** Bed totals of every matching hostel, from the server; null when it sends none. */
+  public bedTotals: { total: number; occupied: number } | null = null;
 
   // Data
   public onboardings: ClientOnboardingResponseData[] = [];
@@ -81,7 +83,7 @@ export class OutletsComponent implements OnInit, OnDestroy {
       options: [
         { value: 'BOYS', label: 'Boys' },
         { value: 'GIRLS', label: 'Girls' },
-        { value: 'COED', label: 'Co-Ed' }
+        { value: 'CO_ED', label: 'Co-Living' }
       ]
     },
     { key: 'city', label: 'City', type: 'text', placeholder: 'e.g. Hyderabad', icon: 'bi-geo-alt' }
@@ -147,23 +149,15 @@ export class OutletsComponent implements OnInit, OnDestroy {
     ).subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          this.onboardings = (response.data.records || []).map((item: any) => {
-            const total = item.totalBeds || (100 + (Math.floor(Math.random() * 50)));
-            const occupied = item.occupiedBeds || Math.floor(Math.random() * total);
-            const occupancyPercent = total > 0 ? (occupied / total) * 100 : 0;
-            const revVal = item.revenue || (Math.random() * 15 + 2).toFixed(1);
-            return {
-              ...item,
-              simulatedOccupancy: `${occupied}/${total}`,
-              simulatedOccupancyPercent: occupancyPercent,
-              simulatedRevenue: `₹${revVal}L`
-            };
-          });
+          this.onboardings = response.data.records || [];
+          const { totalBeds, occupiedBeds } = response.data;
+          this.bedTotals = totalBeds == null ? null : { total: totalBeds, occupied: occupiedBeds ?? 0 };
           this.totalItems = response.data.totalCount || 0;
           this.totalPages = Math.ceil(this.totalItems / this.pageSize) || 1;
         } else {
           // Handle "No data found" or other non-success responses without snackbar if searching
           this.onboardings = [];
+          this.bedTotals = null;
           this.totalItems = 0;
           this.totalPages = 1;
           
@@ -180,6 +174,7 @@ export class OutletsComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.onboardings = [];
+        this.bedTotals = null;
         this.totalItems = 0;
         this.totalPages = 1;
         this.snackBar.open('Error loading hostels. Please try again.', 'Close', { duration: 3000 });
@@ -336,32 +331,6 @@ export class OutletsComponent implements OnInit, OnDestroy {
   /* -------------------  Grid View Helpers  ------------------- */
   getCardColor(index: number): string {
     return this.cardColors[index % this.cardColors.length];
-  }
-
-  getOccupancy(item: any): string {
-    return item.simulatedOccupancy || '0/100';
-  }
-
-  getOccupancyPercent(item: any): number {
-    return item.simulatedOccupancyPercent || 0;
-  }
-
-  getRevenue(item: any): string {
-    return item.simulatedRevenue || '₹0L';
-  }
-
-  get totalBedsCount(): number {
-    return this.onboardings.reduce((sum, item: any) => {
-      const parts = (item.simulatedOccupancy || '0/0').split('/');
-      return sum + (parseInt(parts[1]) || 0);
-    }, 0);
-  }
-
-  get occupiedBedsCount(): number {
-    return this.onboardings.reduce((sum, item: any) => {
-      const parts = (item.simulatedOccupancy || '0/0').split('/');
-      return sum + (parseInt(parts[0]) || 0);
-    }, 0);
   }
 
   toggleViewMode(mode: 'grid' | 'list'): void {

@@ -83,9 +83,6 @@ export interface ClientOnboardingResponseData {
     forcePasswordChange?: boolean;
     status?: string | number;
     message?: string;
-    simulatedOccupancy?: string;
-    simulatedOccupancyPercent?: number;
-    simulatedRevenue?: string;
 }
 
 /**
@@ -105,6 +102,9 @@ export interface GetAllOnboardingRequest {
 export interface GetAllOnboardingResponseData {
     records: ClientOnboardingResponseData[];
     totalCount: number;
+    /** Over every matching hostel, not only this page. */
+    totalBeds?: number;
+    occupiedBeds?: number;
     page: number;
     size: number;
     totalPages?: number;

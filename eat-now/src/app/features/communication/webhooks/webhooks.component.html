@@ -42,12 +42,11 @@
       <span class="table-loader-text">Loading webhooks...</span>
     </div>
 
-    <!-- Error (includes the paid-module case: 403 PLAN_UPGRADE_REQUIRED is announced globally) -->
-    <div *ngIf="!isLoading && loadError" class="no-records-container text-center py-5">
+    <div *ngIf="!isLoading && loadError" class="no-records-container text-center py-5" role="alert">
       <div class="no-records-icon-shell"><i class="bi bi-exclamation-triangle"></i></div>
-      <p class="no-records-title">Webhooks could not be loaded.</p>
+      <p class="no-records-title">{{ loadError === 'plan' ? 'Webhooks are not in your plan.' : 'Could not reach the server.' }}</p>
       <p class="no-records-subtitle">
-        Webhooks are a paid module. If your plan does not include them, upgrade from Plan &amp; billing.
+        {{ loadError === 'plan' ? 'Upgrade from Plan & billing to use webhooks.' : 'Webhooks could not be loaded. Please try again.' }}
       </p>
       <button type="button" class="btn btn-secondary btn-sm px-4" (click)="load()">Try again</button>
     </div>
@@ -58,7 +57,6 @@
       <p class="no-records-title">No webhooks yet.</p>
       <p class="no-records-subtitle">
         Add an endpoint to push events to your accounting tool or other systems.
-        Webhooks are a paid module; if your plan does not include them, upgrade from Plan &amp; billing.
       </p>
       <button type="button" class="btn btn-primary btn-sm px-4" (click)="onAddNew()">Add Webhook</button>
     </div>

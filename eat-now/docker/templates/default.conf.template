@@ -71,6 +71,9 @@ server {
     location ^~ /subscriptioncore/quota/                 { return 404; }
     location = /subscriptioncore/subscriptions/provision-free { return 404; }
 
+    # Old bookmarks of the Communication screens (the API only has longer paths under these).
+    location ~ ^/communication/(templates|webhooks|deliveries)/?$ { return 302 /messaging/$1; }
+
     # ── REST API → gateway ─────────────────────────────────────────────────────
     location ~ ^/(uam|zestecore|subscriptioncore|communication|api/v1/inv)/ {
         proxy_pass ${API_UPSTREAM_SCHEME}://zeste_api;

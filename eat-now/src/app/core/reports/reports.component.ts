@@ -639,7 +639,7 @@ export class ReportsComponent implements OnInit {
       if (this.selectedType.dateMode === 'range-required' && (!this.fromDate || !this.toDate)) {
         this.showNotification('From and To dates are required for this report.');
       } else if (this.isDateRangeInvalid) {
-        this.showNotification('From date must be before To date.');
+        this.showNotification('End date must be after start date.');
       } else if (this.isDateRangeIncomplete) {
         this.showNotification('Provide both From and To dates, or leave both empty.');
       }

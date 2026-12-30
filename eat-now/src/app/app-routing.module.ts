@@ -42,8 +42,10 @@ const routes: Routes = [
     canActivateChild: [roleGuard],
     loadChildren: () => import('./features/promotions/promotions.routes').then(m => m.PROMOTIONS_ROUTES)
   },
+  { path: 'communication', redirectTo: 'messaging' },
   {
-    path: 'communication',
+    // not 'communication': that prefix belongs to the server, so a refresh on such a page showed its 401 reply
+    path: 'messaging',
     loadChildren: () => import('./features/communication/communication.module').then(m => m.CommunicationModule),
     canActivate: [authGuard, roleGuard],
     data: { roles: ['CEO'], permissions: ['SETTINGS'], breadcrumb: 'Communication' }

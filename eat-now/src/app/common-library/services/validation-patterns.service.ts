@@ -54,8 +54,8 @@ export class ValidationPatternsService {
      * Address Patterns
      */
     readonly ADDRESS = {
-        // Indian Pincode: 6 digits
-        PINCODE: /^\d{6}$/,
+        // Indian Pincode: 6 digits, the first is never 0
+        PINCODE: /^[1-9]\d{5}$/,
         // US Zip Code
         ZIP_CODE: /^\d{5}(-\d{4})?$/
     };

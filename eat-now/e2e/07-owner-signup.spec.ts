@@ -49,8 +49,15 @@ test('a new owner registers and is told the password follows approval', async ({
 
   await field('propertyType').click();
   await page.getByRole('option').first().click();
+  const terms = page.getByRole('checkbox', { name: /I agree to the/ });
+  const submit = page.getByRole('button', { name: 'Send for approval' });
+  await expect(terms).not.toBeChecked();
+  await expect(submit).toBeDisabled();
   await page.locator('.terms-acceptance').click({ position: { x: 10, y: 10 } });
   await page.locator('mat-dialog-container').getByRole('button', { name: /agree/i }).click();
+  await expect(terms).toBeChecked(); // the box and the button agree
+  await expect(submit).toBeEnabled();
+  await page.locator('.terms-acceptance').screenshot({ path: 'test-results/terms-ticked.png' });
   await page.getByRole('button', { name: 'Send for approval' }).click();
 
   await expect(page.getByText('Application sent')).toBeVisible();

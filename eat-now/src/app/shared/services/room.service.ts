@@ -74,12 +74,13 @@ export class RoomService {
      * @param size - records per page
      * @returns Observable of API response
      */
-    getRooms(page: number, size: number): Observable<any> {
+    getRooms(page: number, size: number, sort: { sortBy?: string; sortDir?: string } = {}): Observable<any> {
         const payload = {
             preference: this.preferenceService.getPreferenceValue(),
             requestObject: {
                 page,
-                size
+                size,
+                ...sort
             }
         };
         return this.apiService.doPost(APIPath.ROOM_GET_ALL, payload);
@@ -90,7 +91,7 @@ export class RoomService {
      * @param criteria - Search criteria (roomNumber, floorName, roomTypeName, status, page, size)
      * @returns Observable of API response
      */
-    searchRooms(criteria: { roomNumber?: string, floorName?: string, roomTypeName?: string, status?: string, page: number, size: number }): Observable<any> {
+    searchRooms(criteria: { roomNumber?: string, floorName?: string, roomTypeName?: string, status?: string, page: number, size: number, sortBy?: string, sortDir?: string }): Observable<any> {
         const payload = {
             preference: this.preferenceService.getPreferenceValue(),
             requestObject: criteria

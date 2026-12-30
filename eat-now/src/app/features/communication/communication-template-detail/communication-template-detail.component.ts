@@ -70,9 +70,9 @@ export class CommunicationTemplateDetailComponent implements OnInit {
     ngOnInit(): void {
         this.breadcrumbService.setBreadcrumbs([
             { label: 'Home', url: '/core/dashboard' },
-            { label: 'Communication', url: '/communication/templates' },
-            { label: 'Templates', url: '/communication/templates' },
-            { label: 'Template Detail', url: '/communication/templates/detail' }
+            { label: 'Communication', url: '/messaging/templates' },
+            { label: 'Templates', url: '/messaging/templates' },
+            { label: 'Template Detail', url: '/messaging/templates/detail' }
         ]);
         this.templateId = this.route.snapshot.paramMap.get('id');
         this.returnType = this.route.snapshot.queryParamMap.get('type');
@@ -139,7 +139,7 @@ export class CommunicationTemplateDetailComponent implements OnInit {
     openExisting(): void {
         if (!this.existingTemplate) return;
         const queryParams = this.returnType ? { type: this.returnType } : {};
-        this.router.navigate(['/communication/templates', this.existingTemplate.id], { queryParams }).then(() => {
+        this.router.navigate(['/messaging/templates', this.existingTemplate.id], { queryParams }).then(() => {
             // Same route, new id: reload in place.
             this.templateId = this.existingTemplate!.id;
             this.isEditMode = true;
@@ -188,7 +188,7 @@ export class CommunicationTemplateDetailComponent implements OnInit {
                 if (!res?.success) { this.cdr.markForCheck(); return; }
                 this.apiService.openSnackBar('Template saved', 'SUCCESS');
                 const queryParams = this.returnType ? { type: this.returnType } : {};
-                this.router.navigate(['/communication/templates'], { queryParams });
+                this.router.navigate(['/messaging/templates'], { queryParams });
                 this.cdr.markForCheck();
             },
             error: () => this.cdr.markForCheck()
@@ -219,6 +219,6 @@ export class CommunicationTemplateDetailComponent implements OnInit {
 
     onCancel(): void {
         const queryParams = this.returnType ? { type: this.returnType } : {};
-        this.router.navigate(['/communication/templates'], { queryParams });
+        this.router.navigate(['/messaging/templates'], { queryParams });
     }
 }

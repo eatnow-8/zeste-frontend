@@ -8,10 +8,10 @@ import { ApiService } from '../../../common-library/services/api.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import {
   SubscriptionService,
-  PER_BED_RATES,
   MINIMUM_BILLING_MONTHLY,
   WHATSAPP_MESSAGES_PER_BED,
-  EXTRA_WHATSAPP_PACKS,
+  PerBedPricingRule,
+  ExtraWhatsappPack,
   WHATSAPP_USAGE_BREAKDOWN,
   ALL_INCLUDED_FEATURES,
   BillingTerm,
@@ -102,12 +102,16 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
   allSubscriptions: ApiAllSubscriptionItem[] = [];
   isLoadingPackages = false;
   isLoadingSubscriptions = false;
+  packagesError = false;
+  subscriptionsError = false;
 
   // Per-Bed Subscription Info (matches the official pricing model document)
-  perBedRates = PER_BED_RATES;
+  perBedRates: PerBedPricingRule[] = [];
+  /** The plan whose rates the info panel shows. */
+  ratesPlan?: SubscriptionPackage;
   minimumBillingMonthly = MINIMUM_BILLING_MONTHLY;
   whatsappMessagesPerBed = WHATSAPP_MESSAGES_PER_BED;
-  extraWhatsappPacks = EXTRA_WHATSAPP_PACKS;
+  extraWhatsappPacks: ExtraWhatsappPack[] = [];
   whatsappBreakdown = WHATSAPP_USAGE_BREAKDOWN;
   includedFeatures = ALL_INCLUDED_FEATURES;
   exampleBedCapacities = [50, 100, 150, 300, 500];
@@ -140,15 +144,22 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
       .subscribe(pkgs => {
         this.packages = pkgs;
         this.calculateStats();
+        this.buildInfoTables();
         this.cdr.markForCheck();
       });
 
     // CEO screen: /packages/all is platform-only (the service also guards on the CEO role).
+    this.loadPackages();
+    this.loadAllSubscriptions();
+  }
+
+  loadPackages(): void {
     this.isLoadingPackages = true;
+    this.packagesError = false;
+    this.cdr.markForCheck();
     this.subscriptionService.fetchPackagesFromApi()
       .pipe(finalize(() => { this.isLoadingPackages = false; this.cdr.markForCheck(); }))
-      .subscribe();
-    this.loadAllSubscriptions();
+      .subscribe({ error: () => { this.packagesError = true; this.packages = []; this.calculateStats(); } });
   }
 
   ngOnDestroy(): void {
@@ -159,6 +170,7 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
 
   loadAllSubscriptions(): void {
     this.isLoadingSubscriptions = true;
+    this.subscriptionsError = false;
     this.cdr.markForCheck();
 
     this.subscriptionService.fetchAllSubscriptionsFromApi().subscribe(res => {
@@ -167,6 +179,7 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
         this.allSubscriptions = res.data;
       } else {
         this.allSubscriptions = [];
+        this.subscriptionsError = !res?.success;
       }
       this.cdr.markForCheck();
     });
@@ -175,8 +188,38 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
   calculateStats(): void {
     this.stats.total = this.packages.length;
     this.stats.active = this.packages.filter(p => p.isActive).length;
-    this.stats.premium = this.packages.filter(p => p.planType === 'paid').length;
-    this.stats.free = this.packages.filter(p => p.planType === 'free').length;
+    // Paid/Free count plans only: message packs are neither.
+    const plans = this.packages.filter(p => this.isPlan(p));
+    this.stats.premium = plans.filter(p => p.planType === 'paid').length;
+    this.stats.free = plans.filter(p => p.planType === 'free').length;
+  }
+
+  private isPlan(p: SubscriptionPackage): boolean {
+    return (p.packageCategory || 'SUBSCRIPTION_PLAN') === 'SUBSCRIPTION_PLAN';
+  }
+
+  /** Info panel tables come from the live catalogue: one paid per-bed plan's rates and the WhatsApp packs. */
+  private buildInfoTables(): void {
+    const active = this.packages.filter(p => p.isActive);
+    const perBed = active.filter(p => this.isPlan(p) && p.planType === 'paid' && p.pricingMode !== 'flat' && !!p.perBedPriceMonthly);
+    this.ratesPlan = perBed.find(p => p.recommended) ?? perBed[0];
+    const plan = this.ratesPlan;
+    this.minimumBillingMonthly = plan ? (plan.minMonthlyBilling ?? 0) : MINIMUM_BILLING_MONTHLY;
+    const monthly = plan?.perBedPriceMonthly ?? 0;
+    const terms: [BillingTerm, string, number, number | null | undefined][] = [
+      ['monthly', 'Monthly Plan', 1, plan?.perBedPriceMonthly],
+      ['six_months', '6 Months Plan', 6, plan?.perBedPriceSixMonths],
+      ['annual', '1 Year Plan', 12, plan?.perBedPriceAnnual]
+    ];
+    this.perBedRates = terms
+      .filter(([, , , price]) => !!price)
+      .map(([term, label, months, price]) => {
+        const save = monthly ? Math.round((1 - price! / monthly) * 100) : 0;
+        return { term, label, months, pricePerBedMonthly: price!, discountText: save > 0 ? `Save ~${save}%` : 'Standard pricing' };
+      });
+    this.extraWhatsappPacks = active
+      .filter(p => p.packageCategory === 'WHATSAPP_ADDON')
+      .map(p => ({ id: String(p.id), name: p.name, messages: p.addOnMessageCount ?? 0, price: p.addOnPrice ?? 0 }));
   }
 
   get filteredPackages(): SubscriptionPackage[] {
@@ -185,7 +228,7 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
     return this.packages.filter(p =>
       (!term || p.name.toLowerCase().includes(term) || String(p.id).includes(term)) &&
       (!status || (status === 'active') === p.isActive) &&
-      (!planType || p.planType === planType) &&
+      (!planType || (this.isPlan(p) && p.planType === planType)) &&
       (!category || (p.packageCategory || 'SUBSCRIPTION_PLAN') === category)
     );
   }
@@ -451,19 +494,23 @@ export class SubscriptionPackagesComponent implements OnInit, OnDestroy {
   }
 
   /** Monthly price for a given bed count under a given billing term — same formula behind the pricing table. */
-  priceForBeds(beds: number, term: BillingTerm): number {
-    return this.subscriptionService.calculatePerBedPrice(beds, term).effectiveMonthly;
+  priceForBeds(beds: number, term: BillingTerm): number | null {
+    const price = this.rateFor(term);
+    return price === null ? null : Math.max(this.minimumBillingMonthly, beds * price);
+  }
+
+  /** Null when the shown plan does not offer that term. */
+  rateFor(term: BillingTerm): number | null {
+    return this.perBedRates.find(r => r.term === term)?.pricePerBedMonthly ?? null;
   }
 
   openCreateModal(): void {
-    this.router.navigate(['/core/finance/subscription-packages-modal'], {
-      state: { mode: 'create' },
-    });
+    this.router.navigate(['/core/finance/subscription-packages-modal']);
   }
 
   openEditModal(pkg: SubscriptionPackage): void {
     this.router.navigate(['/core/finance/subscription-packages-modal'], {
-      state: { mode: 'edit', value: pkg },
+      queryParams: { id: pkg.apiId || String(pkg.id) },
     });
   }
 

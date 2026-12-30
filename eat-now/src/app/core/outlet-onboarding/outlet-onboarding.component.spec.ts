@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { OutletOnboardingComponent } from './outlet-onboarding.component';
 import { SignupService } from '../../shared/services/signup.service';
 import { ClientOnboardingService } from './services/client-onboarding.service';
-import { HostelService } from '../../shared/services/hostel.service';
 import { FileService } from '../../shared/services/file.service';
 import { ValidationPatternsService } from '../../common-library/services/validation-patterns.service';
 import { ErrorMessagesService } from '../../common-library/services/error-messages.service';
@@ -19,7 +18,6 @@ describe('OutletOnboardingComponent (create mode)', () => {
   let component: OutletOnboardingComponent;
   let fixture: ComponentFixture<OutletOnboardingComponent>;
   let clientOnboardingServiceSpy: jasmine.SpyObj<ClientOnboardingService>;
-  let hostelServiceSpy: jasmine.SpyObj<HostelService>;
 
   const mockActivatedRoute = {
     queryParams: of({}),
@@ -33,9 +31,6 @@ describe('OutletOnboardingComponent (create mode)', () => {
     ]);
     const fileServiceSpy = jasmine.createSpyObj('FileService', ['uploadFiles', 'downloadFile']);
     fileServiceSpy.uploadFiles.and.returnValue(of({ success: true, data: [] }));
-    hostelServiceSpy = jasmine.createSpyObj('HostelService', ['saveDraft', 'getDraft']);
-    hostelServiceSpy.getDraft.and.returnValue(of(null));
-    hostelServiceSpy.saveDraft.and.returnValue(of({ success: true }));
 
     await TestBed.configureTestingModule({
       imports: [OutletOnboardingComponent, NoopAnimationsModule],
@@ -43,7 +38,6 @@ describe('OutletOnboardingComponent (create mode)', () => {
         { provide: LoginService, useValue: jasmine.createSpyObj('LoginService', { hasAnyRole: false }) },
         { provide: BreadcrumbService, useValue: jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']) },
         { provide: ClientOnboardingService, useValue: clientOnboardingServiceSpy },
-        { provide: HostelService, useValue: hostelServiceSpy },
         { provide: FileService, useValue: fileServiceSpy },
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
@@ -66,7 +60,6 @@ describe('OutletOnboardingComponent (create mode)', () => {
     // The component imports MatDialogModule, so it has its own MatDialog.
     spyOn((component as any).dialog, 'open').and.returnValue({ afterClosed: () => of(4) } as any);
     component.isViewOnly = false;
-    component.isTermsAccepted = false;
     component.onTermsClick();
     tick(50);
     expect(component.licenseForm.get('acknowledgementVersion')?.value).toBe(4);
@@ -244,8 +237,13 @@ describe('OutletOnboardingComponent (create mode)', () => {
     expect(() => component.ngOnDestroy()).not.toThrow();
   });
 
-  it('should call hostelService.getDraft on init in create mode', () => {
-    expect(hostelServiceSpy.getDraft).toHaveBeenCalled();
+  it('asks before leaving only when something was typed and not sent', () => {
+    spyOn((component as any).tokenService, 'getAccessToken').and.returnValue('token');
+    const confirm = spyOn((component as any).confirmService, 'confirm').and.returnValue(of(false));
+    expect(component.canLeave()).toBeTrue();
+    component.ownerForm.markAsDirty();
+    component.canLeave();
+    expect(confirm).toHaveBeenCalled();
   });
 });
 
@@ -285,8 +283,6 @@ describe('OutletOnboardingComponent (edit mode)', () => {
       status: 200
     }));
 
-    const hostelServiceSpy = jasmine.createSpyObj('HostelService', ['getDraft', 'saveDraft']);
-    hostelServiceSpy.getDraft.and.returnValue(of(null));
 
     await TestBed.configureTestingModule({
       imports: [OutletOnboardingComponent, NoopAnimationsModule],
@@ -294,7 +290,6 @@ describe('OutletOnboardingComponent (edit mode)', () => {
         { provide: LoginService, useValue: jasmine.createSpyObj('LoginService', { hasAnyRole: false }) },
         { provide: BreadcrumbService, useValue: jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']) },
         { provide: ClientOnboardingService, useValue: clientOnboardingServiceSpy },
-        { provide: HostelService, useValue: hostelServiceSpy },
         { provide: FileService, useValue: fileServiceSpy },
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },

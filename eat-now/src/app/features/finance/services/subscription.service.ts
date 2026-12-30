@@ -376,8 +376,6 @@ export const PER_BED_RATES: PerBedPricingRule[] = [];
 export const MINIMUM_BILLING_MONTHLY = 500;
 export const WHATSAPP_MESSAGES_PER_BED = 20;
 
-export const EXTRA_WHATSAPP_PACKS: ExtraWhatsappPack[] = [];
-
 export const WHATSAPP_USAGE_BREAKDOWN = [
   { type: 'Before Due Reminders', count: 3, note: '3 messages per tenant' },
   { type: 'Due Date Reminder', count: 1, note: '1 message per tenant' },
@@ -523,6 +521,7 @@ export class SubscriptionService {
   }
 
   // ── API: List Packages (POST /subscriptioncore/packages/all) — CEO (platform) only ─────────
+  /** Errors on a failed call, so a screen can tell "could not load" from "no packages". */
   fetchPackagesFromApi(): Observable<SubscriptionPackage[]> {
     if (!this.loginService.hasRole('CEO')) {
       // Owners use /plans/available; calling /packages/all would always be rejected.
@@ -531,15 +530,10 @@ export class SubscriptionService {
     }
     return this.http.post<ApiResponse<ApiPackageResponseData[]>>(this.url(APIPath.PACKAGE_ALL), { requestObject: {} }, { headers: this.getHeaders() }).pipe(
       map(res => {
-        const mapped = res && res.success && Array.isArray(res.data)
-          ? res.data.map(p => this.mapApiPackageToUi(p))
-          : [];
+        if (!res?.success || !Array.isArray(res.data)) throw new Error(res?.message || 'Failed to load packages');
+        const mapped = res.data.map(p => this.mapApiPackageToUi(p));
         this.packagesSubject.next(mapped);
         return mapped;
-      }),
-      catchError(() => {
-        this.packagesSubject.next([]);
-        return of([]);
       })
     );
   }
@@ -558,7 +552,7 @@ export class SubscriptionService {
     return this.http.post<ApiResponse<ApiPackageResponseData>>(this.url(APIPath.PACKAGE_SAVE), payload, { headers: this.getHeaders() }).pipe(
       tap(res => {
         if (res && res.success) {
-          this.fetchPackagesFromApi().subscribe();
+          this.fetchPackagesFromApi().subscribe({ error: () => undefined });
         }
       }),
       catchError(err => this.failure<ApiPackageResponseData>(err, 'Failed to save package', null as any))
@@ -573,7 +567,7 @@ export class SubscriptionService {
     return this.http.post<ApiResponse<ApiPackageResponseData>>(this.url(APIPath.PACKAGE_UPDATE), payload, { headers: this.getHeaders() }).pipe(
       tap(res => {
         if (res && res.success) {
-          this.fetchPackagesFromApi().subscribe();
+          this.fetchPackagesFromApi().subscribe({ error: () => undefined });
         }
       }),
       catchError(err => this.failure<ApiPackageResponseData>(err, 'Package not found — nothing to update', null as any))
@@ -592,7 +586,7 @@ export class SubscriptionService {
     return this.http.post<ApiResponse<null>>(this.url(APIPath.PACKAGE_DELETE), { requestObject: { id } }, { headers: this.getHeaders() }).pipe(
       tap(res => {
         if (res && res.success) {
-          this.fetchPackagesFromApi().subscribe();
+          this.fetchPackagesFromApi().subscribe({ error: () => undefined });
         }
       }),
       catchError(err => this.failure<null>(err, 'Cannot delete — this package is in use.', null))
@@ -918,7 +912,8 @@ export class SubscriptionService {
   /** Subscription plans (not add-ons) for platform pickers. CEO only. */
   getPlanPackages(): Observable<SubscriptionPackage[]> {
     return this.fetchPackagesFromApi().pipe(
-      map(list => list.filter(p => (p.packageCategory || 'SUBSCRIPTION_PLAN') === 'SUBSCRIPTION_PLAN'))
+      map(list => list.filter(p => (p.packageCategory || 'SUBSCRIPTION_PLAN') === 'SUBSCRIPTION_PLAN')),
+      catchError(() => of([] as SubscriptionPackage[]))
     );
   }
 

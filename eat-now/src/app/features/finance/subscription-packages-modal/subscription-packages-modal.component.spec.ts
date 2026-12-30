@@ -5,7 +5,7 @@ import { ApiService } from '../../../common-library/services/api.service';
 import { SubscriptionService } from '../services/subscription.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SubscriptionPackagesModalComponent } from './subscription-packages-modal.component';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 
@@ -17,8 +17,7 @@ describe('SubscriptionPackagesModalComponent', () => {
   let subscriptionSpy: jasmine.SpyObj<SubscriptionService>;
 
   beforeEach(async () => {
-    routerSpy = jasmine.createSpyObj('Router', ['navigate', 'getCurrentNavigation']);
-    routerSpy.getCurrentNavigation.and.returnValue(null as any);
+    routerSpy = jasmine.createSpyObj('Router', ['navigate']);
     apiSpy = jasmine.createSpyObj('ApiService', ['openSnackBar']);
     subscriptionSpy = jasmine.createSpyObj('SubscriptionService', ['savePackage', 'planFeatureOptions']);
     subscriptionSpy.planFeatureOptions.and.returnValue(of({ success: false } as any));
@@ -29,7 +28,8 @@ describe('SubscriptionPackagesModalComponent', () => {
       providers: [
         { provide: ApiService, useValue: apiSpy },
         { provide: SubscriptionService, useValue: subscriptionSpy },
-        { provide: Router, useValue: routerSpy }
+        { provide: Router, useValue: routerSpy },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -114,6 +114,22 @@ describe('SubscriptionPackagesModalComponent', () => {
     component.toggleAllModules(false);
     const allExcluded = component.modulesArray.controls.every(c => c.get('included')!.value === false);
     expect(allExcluded).toBeTrue();
+  });
+
+  it('should require a price above 0 for a paid plan but not for a free one', () => {
+    const prices = (monthly: number | null, rest: number | null) => component.form.patchValue(
+      { perBedPriceMonthly: monthly, perBedPriceSixMonths: rest, perBedPriceAnnual: rest });
+    for (const [monthly, rest] of [[null, null], [0, 22], [-1, 22]]) {
+      prices(monthly, rest);
+      expect(component.form.hasError('paidPrice')).withContext(`${monthly}/${rest}`).toBeTrue();
+    }
+    prices(25, null);
+    expect(component.form.hasError('paidPrice')).toBeFalse();
+    prices(null, null);
+    component.form.get('planType')!.setValue('free');
+    expect(component.form.hasError('paidPrice')).toBeFalse();
+    component.form.patchValue({ packageCategory: 'SMS_ADDON', addOnPrice: 0 });
+    expect(component.form.hasError('paidPrice')).toBeTrue();
   });
 
   it('should navigate back on goBack()', () => {

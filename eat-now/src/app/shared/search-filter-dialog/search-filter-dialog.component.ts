@@ -45,6 +45,11 @@ export class SearchFilterDialogComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    // Backdrop and Escape would close with `undefined`; callers only expect filters or null (cancel).
+    this.dialogRef.disableClose = true;
+    this.dialogRef.backdropClick().subscribe(() => this.onCancel());
+    this.dialogRef.keydownEvents().subscribe(e => { if (e.key === 'Escape') this.onCancel(); });
+
     const controls: Record<string, any> = {};
     this.data.fields.forEach(field => {
       controls[field.key] = [this.data.currentFilters?.[field.key] ?? ''];

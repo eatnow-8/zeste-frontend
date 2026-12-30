@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { FormControl, FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { AbstractControl, FormControl, FormArray, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   PackageModule,
   SubscriptionPackage,
@@ -9,9 +10,16 @@ import {
 import { HOSTEL_FEATURES, PLAN_MODULES, SubscriptionService } from '../services/subscription.service';
 import { ApiService } from '../../../common-library/services/api.service';
 
-export interface SubscriptionPackagesModalData {
-  mode: 'create' | 'edit';
-  value?: SubscriptionPackage;
+/** A paid plan or message pack needs a price above 0; per-bed plans need the monthly one, longer terms may stay empty. */
+export function paidPriceValidator(group: AbstractControl): ValidationErrors | null {
+  const v = (group as FormGroup).getRawValue();
+  const addon = v.packageCategory === 'WHATSAPP_ADDON' || v.packageCategory === 'SMS_ADDON';
+  if (!addon && v.planType !== 'paid') return null;
+  const prices: unknown[] = addon ? [v.addOnPrice]
+    : v.pricingMode === 'flat' ? [v.monthlyPrice]
+    : [v.perBedPriceMonthly, v.perBedPriceSixMonths, v.perBedPriceAnnual];
+  const optional = prices.slice(1).filter(p => p !== null && p !== undefined && p !== '');
+  return [prices[0], ...optional].every(p => Number(p) > 0) ? null : { paidPrice: true };
 }
 
 @Component({
@@ -24,23 +32,45 @@ export class SubscriptionPackagesModalComponent implements OnInit {
   form!: FormGroup;
   mode: 'create' | 'edit' = 'create';
   private pkgToEdit?: SubscriptionPackage;
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private fb: FormBuilder,
     private router: Router,
+    private route: ActivatedRoute,
     private subscriptionService: SubscriptionService,
     private apiService: ApiService,
     private cdr: ChangeDetectorRef
-  ) {
-    // Read data from router navigation state (set in list component)
-    const nav = this.router.getCurrentNavigation();
-    const state = (nav?.extras?.state || {}) as SubscriptionPackagesModalData;
+  ) {}
 
-    if (state.mode) this.mode = state.mode;
-    if (state.value) this.pkgToEdit = state.value;
+  /** The address alone decides: ?id= edits that plan (also after a refresh), no id is an empty Add form. */
+  ngOnInit(): void {
+    const id = this.route.snapshot.queryParamMap.get('id');
+    if (!id) {
+      this.buildForm();
+      return;
+    }
+    this.mode = 'edit';
+    this.subscriptionService.fetchPackagesFromApi().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: packages => {
+        this.pkgToEdit = packages.find(p => p.apiId === id || String(p.id) === id);
+        if (this.pkgToEdit) {
+          this.buildForm();
+          this.cdr.markForCheck();
+        } else {
+          this.leaveWithError('This package no longer exists.');
+        }
+      },
+      error: () => this.leaveWithError('Could not load the package.')
+    });
   }
 
-  ngOnInit(): void {
+  private leaveWithError(message: string): void {
+    this.apiService.openSnackBar(message, 'ERROR');
+    this.goBack();
+  }
+
+  private buildForm(): void {
     const pkg = this.pkgToEdit;
 
     // Limits: an empty field is sent as null, which the backend treats as "unlimited".
@@ -81,7 +111,7 @@ export class SubscriptionPackagesModalComponent implements OnInit {
         )
       ),
       features: this.fb.array([]),
-    });
+    }, { validators: paidPriceValidator });
     this.loadFeatureChecklist();
 
     this.updatePriceFieldState(this.form.get('planType')!.value);

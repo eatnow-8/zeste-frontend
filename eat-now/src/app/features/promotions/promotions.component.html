@@ -306,6 +306,9 @@
               <ngx-material-timepicker #endClock [format]="24" [theme]="timeTheme" (opened)="placeBeside(endTime)"></ngx-material-timepicker>
             </mat-form-field>
           </div>
+          <div class="col-12" *ngIf="f.startAt && f.endAt && f.endAt <= f.startAt" role="alert">
+            <small class="text-danger">End date must be after start date.</small>
+          </div>
           <div class="col-md-4">
             <label class="field-label">Views per person per day</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">

@@ -167,6 +167,7 @@ export class TenantImportDialogComponent {
       this.mapping = { ...data.mapping };
       if (!dryRun) {
         this.changed = true;
+        window.dispatchEvent(new Event('branchConfigChanged')); // the import can add rooms: refresh bed usage
         this.added += data.residentsAdded;
         this.logins += data.loginsSent;
         // The server works in short turns; carry on while each turn gets further.

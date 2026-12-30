@@ -6,7 +6,6 @@ import { Subject } from 'rxjs';
 import { takeUntil, finalize } from 'rxjs/operators';
 import { UamService } from '../services/uam.service';
 import { UamRole } from '../models/uam.models';
-import { ConfirmService } from '../../shared/services/confirm.service';
 import {
   SearchFilterDialogComponent,
   SearchFilterDialogData,
@@ -52,7 +51,6 @@ export class RolesComponent implements OnInit, OnDestroy {
     private snackBar: MatSnackBar,
     private dialog: MatDialog,
     public router: Router,
-    private confirmService: ConfirmService,
     private cdr: ChangeDetectorRef
   ) { }
 
@@ -213,14 +211,5 @@ export class RolesComponent implements OnInit, OnDestroy {
   onEditRole(role: UamRole): void {
     const roleId = role.id;
     this.router.navigate(['/access/role-details'], { queryParams: { id: roleId } });
-  }
-
-  onDeleteRole(role: UamRole): void {
-    this.confirmService.confirmDelete(role.roleName).subscribe(confirmed => {
-      if (confirmed) {
-        // API call to delete coming soon
-        this.snackBar.open('Delete functionality coming soon', 'Close', { duration: 2000 });
-      }
-    });
   }
 }

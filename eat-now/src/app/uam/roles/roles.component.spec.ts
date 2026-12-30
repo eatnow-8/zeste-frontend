@@ -4,7 +4,6 @@ import { UamService } from '../services/uam.service';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
-import { ConfirmService } from '../../shared/services/confirm.service';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { of, throwError, Subject } from 'rxjs';
 import { UamRole } from '../models/uam.models';
@@ -37,17 +36,14 @@ describe('RolesComponent', () => {
   let snackBarSpy: jasmine.SpyObj<MatSnackBar>;
   let dialogSpy: jasmine.SpyObj<MatDialog>;
   let routerSpy: jasmine.SpyObj<Router>;
-  let confirmSpy: jasmine.SpyObj<ConfirmService>;
 
   beforeEach(async () => {
     uamServiceSpy = jasmine.createSpyObj('UamService', ['getAllRoles', 'deleteRole']);
     snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
     dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-    confirmSpy = jasmine.createSpyObj('ConfirmService', ['confirmDelete']);
 
     uamServiceSpy.getAllRoles.and.returnValue(of(mockRolesPage() as any));
-    confirmSpy.confirmDelete.and.returnValue(of(false));
 
     await TestBed.configureTestingModule({
       declarations: [RolesComponent],
@@ -56,7 +52,6 @@ describe('RolesComponent', () => {
         { provide: MatSnackBar, useValue: snackBarSpy },
         { provide: MatDialog, useValue: dialogSpy },
         { provide: Router, useValue: routerSpy },
-        { provide: ConfirmService, useValue: confirmSpy }
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -397,29 +392,6 @@ describe('RolesComponent', () => {
     });
   });
 
-  describe('onDeleteRole()', () => {
-    it('should call confirmService.confirmDelete with role name', () => {
-      confirmSpy.confirmDelete.and.returnValue(of(false));
-      component.onDeleteRole(mockRole);
-      expect(confirmSpy.confirmDelete).toHaveBeenCalledWith('ADMIN');
-    });
-
-    it('should show snackbar with coming soon message when confirmed', () => {
-      confirmSpy.confirmDelete.and.returnValue(of(true));
-      component.onDeleteRole(mockRole);
-      expect(snackBarSpy.open).toHaveBeenCalledWith(
-        'Delete functionality coming soon',
-        'Close',
-        { duration: 2000 }
-      );
-    });
-
-    it('should not show snackbar when user cancels', () => {
-      confirmSpy.confirmDelete.and.returnValue(of(false));
-      component.onDeleteRole(mockRole);
-      expect(snackBarSpy.open).not.toHaveBeenCalled();
-    });
-  });
 
   // ─── trackByRoleId ───────────────────────────────────────────────────────────
 

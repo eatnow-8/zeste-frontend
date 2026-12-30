@@ -361,6 +361,11 @@ export class RoomsComponent implements OnInit, OnDestroy {
         roomBeds.push({ id: undefined, bedNumber: String(i + 1), state: 'available', monthlyRent: room.monthlyRent });
       }
 
+      // Nobody new can go into a room under maintenance: its free beds are not available.
+      if (this.toBedState(room.status) === 'maintenance') {
+        roomBeds.filter(b => b.state === 'available').forEach(b => { b.state = 'maintenance'; });
+      }
+
       const occupied = roomBeds.filter(b => b.state === 'occupied').length;
       const reserved = roomBeds.filter(b => b.state === 'reserved').length;
       const available = roomBeds.filter(b => b.state === 'available').length;

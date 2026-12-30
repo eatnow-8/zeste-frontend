@@ -490,6 +490,7 @@ export class SystemConfigComponent implements OnInit {
     const url = 'The address must start with https://.';
     const col = 'Use a colour like #1A2B3C.';
     const ver = 'Use a version like 1.2.3.';
+    if ((this.identitySettings.appName ?? '').trim().length < 3) e['appName'] = 'Enter an application name of at least 3 characters.';
     if (this.bad(this.contact.supportPhone, this.phoneOk)) e['supportPhone'] = phone;
     if (this.bad(this.contact.supportWhatsapp, this.phoneOk)) e['supportWhatsapp'] = phone;
     if (this.bad(this.contact.website, this.httpsOk)) e['website'] = url;
@@ -654,6 +655,7 @@ export class SystemConfigComponent implements OnInit {
 
   /** The fields each tab owns. Saving a tab sends only these, so other tabs are never touched. */
   private static readonly TAB_ERROR_FIELDS: Record<number, string[]> = {
+    1: ['appName'],
     2: ['gstin', 'gstRate', 'sacCode'],
     5: ['supportPhone', 'supportWhatsapp', 'website', 'termsUrl', 'privacyUrl'],
     6: ['primaryColor', 'themeColor', 'backgroundColor'],

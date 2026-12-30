@@ -162,9 +162,9 @@ export class SidenavComponent implements OnInit, OnDestroy {
     {
       title: 'COMMUNICATION',
       items: [
-        { title: 'NAV.COMMUNICATION', route: '/communication/templates', icon: 'chat-left-dots', roles: ['ADMIN', 'CEO'], permissions: ['SETTINGS'] },
-        { title: 'NAV.WEBHOOKS', route: '/communication/webhooks', icon: 'plug', roles: ['ADMIN', 'CEO'], permissions: ['SETTINGS'] },
-        { title: 'NAV.DELIVERY_LOG', route: '/communication/deliveries', icon: 'send-check', roles: ['ADMIN', 'CEO'], permissions: ['SETTINGS'] }
+        { title: 'NAV.COMMUNICATION', route: '/messaging/templates', icon: 'chat-left-dots', roles: ['ADMIN', 'CEO'], permissions: ['SETTINGS'] },
+        { title: 'NAV.WEBHOOKS', route: '/messaging/webhooks', icon: 'plug', roles: ['ADMIN', 'CEO'], permissions: ['SETTINGS'] },
+        { title: 'NAV.DELIVERY_LOG', route: '/messaging/deliveries', icon: 'send-check', roles: ['ADMIN', 'CEO'], permissions: ['SETTINGS'] }
       ]
     },
     {
@@ -290,6 +290,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
   /** Fired after the "has branches" switch is saved, so the menu and the branch switcher update without a re-login. */
   @HostListener('window:branchConfigChanged')
   onBranchConfigChanged(): void {
+    this.planModules.load().subscribe(); // bed usage on the plan card
     this.fetchBranchPermissionAndCalculateMenu();
   }
 

@@ -433,9 +433,14 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
   }
 
   /** Monthly price for a given bed count under a given billing term of the selected plan (before minimum billing and GST). */
-  priceForBeds(beds: number, term: BillingTerm): number {
-    const rate = this.perBedRates.find(r => r.term === term);
-    return rate ? beds * rate.pricePerBedMonthly : this.subscriptionService.calculatePerBedPrice(beds, term).effectiveMonthly;
+  priceForBeds(beds: number, term: BillingTerm): number | null {
+    const price = this.rateFor(term);
+    return price === null ? null : beds * price;
+  }
+
+  /** Null when the selected plan does not offer that term. */
+  rateFor(term: BillingTerm): number | null {
+    return this.perBedRates.find(r => r.term === term)?.pricePerBedMonthly ?? null;
   }
 
   setTerm(term: BillingTerm): void {

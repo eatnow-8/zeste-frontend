@@ -14,7 +14,7 @@ import { ComplaintTypeService } from '../../../shared/services/complaint-type.se
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { MealTypeService } from '../../../core/menu/services/meal-type.service';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { FileService } from '../../../shared/services/file.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { MenuItemService } from '../../../core/menu/services/menu-item.service';
@@ -155,5 +155,30 @@ describe('ProductConfigComponent', () => {
     component.resetForm();
     expect(component.quickAddForm.getRawValue().dailyMode).toBe('auto');
     expect(component.quickAddForm.getRawValue().dailyRent).toBeFalsy();
+  });
+
+  it('should keep the real total and say "No results found" when a search matches nothing', () => {
+    const floors = TestBed.inject(FloorService) as jasmine.SpyObj<FloorService>;
+    floors.getFloors.and.returnValue(of({ success: true, data: { records: [{ id: 'f1', floorName: 'Ground' }], totalCount: 1 } }) as any);
+    floors.searchFloors.and.returnValue(of({ success: true, data: { records: [], totalCount: 0 } }) as any);
+    component.selectSubItem('floors-management');
+    component.onSearch('zzz');
+    expect(component.recordCount).toBe(1);
+    expect(component.totalItems).toBe(0);
+    expect(component.noDataMessage).toBe('No results found');
+  });
+
+  it('should save once on a double click and reject blank names', () => {
+    const floors = TestBed.inject(FloorService) as jasmine.SpyObj<FloorService>;
+    floors.getFloors.and.returnValue(of({ success: true, data: { records: [], totalCount: 0 } }) as any);
+    floors.createFloor.and.returnValue(new Subject<any>());
+    component.selectSubItem('floors-management');
+    component.quickAddForm.patchValue({ name: '   ' });
+    component.onSave();
+    expect(floors.createFloor).not.toHaveBeenCalled();
+    component.quickAddForm.patchValue({ name: ' Ground ' });
+    component.onSave();
+    component.onSave();
+    expect(floors.createFloor).toHaveBeenCalledTimes(1);
   });
 });

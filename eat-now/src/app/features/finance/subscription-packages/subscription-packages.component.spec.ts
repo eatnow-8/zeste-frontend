@@ -75,6 +75,11 @@ describe('SubscriptionPackagesComponent', () => {
     expect(component.allSubscriptions).toEqual([]);
   });
 
+  it('should not count message packs as free or paid plans', () => {
+    packages$.next([...mockPackages, { ...pkg('4', 'SMS 1000', 'free'), packageCategory: 'SMS_ADDON' }]);
+    expect(component.stats).toEqual({ total: 4, active: 4, premium: 2, free: 1 });
+  });
+
   it('should recalculate stats when the package stream emits', () => {
     packages$.next([mockPackages[1]]);
     expect(component.stats).toEqual({ total: 1, active: 1, premium: 1, free: 0 });
@@ -120,10 +125,7 @@ describe('SubscriptionPackagesComponent', () => {
 
   it('should navigate to create modal on openCreateModal()', () => {
     component.openCreateModal();
-    expect(routerSpy.navigate).toHaveBeenCalledWith(
-      ['/core/finance/subscription-packages-modal'],
-      { state: { mode: 'create' } }
-    );
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/core/finance/subscription-packages-modal']);
   });
 
   it('should navigate to edit modal on openEditModal()', () => {
@@ -131,7 +133,7 @@ describe('SubscriptionPackagesComponent', () => {
     component.openEditModal(pkg);
     expect(routerSpy.navigate).toHaveBeenCalledWith(
       ['/core/finance/subscription-packages-modal'],
-      { state: { mode: 'edit', value: pkg } }
+      { queryParams: { id: pkg.apiId } }
     );
   });
 

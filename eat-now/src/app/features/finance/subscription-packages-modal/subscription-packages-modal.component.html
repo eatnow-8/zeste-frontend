@@ -1,4 +1,4 @@
-<div class="page-container package-edit-page">
+<div class="page-container package-edit-page" *ngIf="form">
     <!-- Header -->
     <mat-card class="top-card mb-4">
         <mat-card-content>
@@ -89,10 +89,8 @@
                                     <mat-form-field appearance="outline" class="w-100">
                                         <span matPrefix class="ms-2 me-1">₹</span>
                                         <input matInput type="number" min="0" formControlName="addOnPrice" placeholder="199" />
-                                        <mat-error *ngIf="form.get('addOnPrice')?.hasError('min')">
-                                            Cannot be negative
-                                        </mat-error>
                                     </mat-form-field>
+                                    <p class="text-danger f-12-r" role="alert" *ngIf="form.hasError('paidPrice')">Enter a price greater than 0.</p>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -310,6 +308,8 @@
                             </div>
                         </div>
 
+                        <p class="text-danger f-12-r" role="alert" *ngIf="form.hasError('paidPrice')">Enter a monthly price above 0. Longer terms may stay empty, but not 0.</p>
+
                         <div class="row">
                             <ng-container *ngIf="form.get('pricingMode')?.value === 'flat'">
                             <div class="col-md-4">
@@ -330,6 +330,7 @@
                                         <span matPrefix class="ms-2 me-1">₹</span>
                                         <input matInput type="number" min="0" formControlName="minMonthlyBilling" placeholder="None" />
                                         <span matSuffix class="me-2 text-muted">/mo</span>
+                                        <mat-error *ngIf="form.get('minMonthlyBilling')?.hasError('min')">Cannot be negative</mat-error>
                                     </mat-form-field>
                                 </div>
                             </div>

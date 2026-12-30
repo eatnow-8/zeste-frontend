@@ -128,8 +128,8 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         this.breadcrumbService.setBreadcrumbs([
             { label: 'Home', url: '/core/dashboard' },
-            { label: 'Communication', url: '/communication/templates' },
-            { label: 'Templates', url: '/communication/templates' }
+            { label: 'Communication', url: '/messaging/templates' },
+            { label: 'Templates', url: '/messaging/templates' }
         ]);
         this.searchSubject.pipe(
             debounceTime(300),
@@ -287,12 +287,12 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
 
     onAddNewTemplate(): void {
         const queryParams = this.selectedType ? { type: this.selectedType.id } : {};
-        this.router.navigate(['/communication/templates/new'], { queryParams });
+        this.router.navigate(['/messaging/templates/new'], { queryParams });
     }
 
     onEditTemplate(template: any): void {
         const queryParams = this.selectedType ? { type: this.selectedType.id } : {};
-        this.router.navigate(['/communication/templates', template.id], { queryParams });
+        this.router.navigate(['/messaging/templates', template.id], { queryParams });
     }
 
     onReset(): void {

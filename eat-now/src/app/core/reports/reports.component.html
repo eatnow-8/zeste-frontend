@@ -94,6 +94,7 @@
     </div>
 
     <div class="report-filters">
+      <p class="text-danger f-12-r w-100 mb-0" role="alert" *ngIf="isDateRangeInvalid && (selectedType.dateMode === 'range-required' || selectedType.dateMode === 'range-optional')">End date must be after start date.</p>
       <ng-container [ngSwitch]="selectedType.dateMode">
 
         <ng-container *ngSwitchCase="'range-required'">

@@ -80,7 +80,7 @@ export class ErrorMessagesService {
         ADDRESS: 'Please enter the complete address',
         CITY: 'Please enter the city name',
         STATE: 'Please select the state',
-        PINCODE: 'Please enter a valid 6-digit pincode',
+        PINCODE: 'Please enter a valid 6-digit pincode (it cannot start with 0)',
         PROPERTY_TYPE: 'Please select property ownership type'
     };
 

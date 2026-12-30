@@ -90,7 +90,7 @@
       <div class="store-head">
         <div>
           <h2 class="f-20-b mb-1">Choose your plan</h2>
-          <p class="f-13-r text-secondary mb-0">Billed on the actual number of beds in your hostel. Pay for a longer term and save.</p>
+          <p class="f-13-r text-secondary mb-0">A plan with a bed limit is billed for its whole limit, even if your hostel has fewer beds; other plans are billed for your actual beds. Some plans also have a minimum monthly amount. Pay for a longer term and save.</p>
         </div>
         <div class="term-switch" role="group" aria-label="Billing term" *ngIf="termOptions.length">
           <button type="button" *ngFor="let t of termOptions; trackBy: trackTerm" [class.active]="selectedTerm === t.term" (click)="setTerm(t.term)">
@@ -163,6 +163,7 @@
           <div>
             <strong>{{ card.name }}</strong>
             <small>{{ liveQuoteData?.bedCount ?? bedCount }} beds · {{ selectedRate?.label || termOptionLabel }}</small>
+            <small class="d-block" *ngIf="liveQuoteData && bedCount > 0 && liveQuoteData.bedCount > bedCount">This plan is billed for its full limit of {{ liveQuoteData.bedCount }} beds; your hostel has {{ bedCount }}.</small>
           </div>
           <span *ngIf="liveQuoteData as q; else estPlan">₹{{ q.totalAmount | number:'1.0-2' }}</span>
           <ng-template #estPlan><span class="text-muted">~₹{{ estimatedPlanAmount | number:'1.0-0' }}</span></ng-template>
@@ -290,6 +291,9 @@
                             <td>₹{{ rate.pricePerBedMonthly * rate.months }} / bed for {{ rate.months }} {{ rate.months === 1 ? 'month' : 'months' }}</td>
                             <td>{{ rate.discountText }}</td>
                         </tr>
+                        <tr *ngIf="perBedRates.length === 0">
+                            <td colspan="4" class="text-center text-muted">No plan rates are available right now.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -300,22 +304,23 @@
 
             <!-- Example Pricing by Bed Capacity -->
             <h3 class="info-section-title">Example Pricing by Bed Capacity</h3>
+            <p class="f-12-r text-secondary mb-2">A plan with a bed limit is billed for its whole limit, even with fewer beds.</p>
             <div class="table-responsive mb-4">
                 <table class="table table-bordered align-middle mb-0 info-table">
                     <thead class="table-light">
                         <tr>
                             <th>Beds</th>
-                            <th>Monthly Plan (₹{{ (perBedRates[0]?.pricePerBedMonthly || 25) }}/bed)</th>
-                            <th>6 Months Plan (₹{{ (perBedRates[1]?.pricePerBedMonthly || 22) }}/bed)</th>
-                            <th>1 Year Plan (₹{{ (perBedRates[2]?.pricePerBedMonthly || 20) }}/bed)</th>
+                            <th>Monthly Plan (₹{{ rateFor('monthly') ?? '–' }}/bed)</th>
+                            <th>6 Months Plan (₹{{ rateFor('six_months') ?? '–' }}/bed)</th>
+                            <th>1 Year Plan (₹{{ rateFor('annual') ?? '–' }}/bed)</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr *ngFor="let beds of exampleBedCapacities">
                             <td class="font-weight-bold">{{ beds }} Beds</td>
-                            <td>₹{{ priceForBeds(beds, 'monthly') | number }}/month</td>
-                            <td>₹{{ priceForBeds(beds, 'six_months') | number }}/month</td>
-                            <td>₹{{ priceForBeds(beds, 'annual') | number }}/month</td>
+                            <td>{{ rateFor('monthly') === null ? '–' : '₹' + (priceForBeds(beds, 'monthly') | number) + '/month' }}</td>
+                            <td>{{ rateFor('six_months') === null ? '–' : '₹' + (priceForBeds(beds, 'six_months') | number) + '/month' }}</td>
+                            <td>{{ rateFor('annual') === null ? '–' : '₹' + (priceForBeds(beds, 'annual') | number) + '/month' }}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -371,6 +376,9 @@
                             <td>{{ pack.messages | number }} messages</td>
                             <td>₹{{ pack.price | number }}</td>
                         </tr>
+                        <tr *ngIf="extraWhatsappPacks.length === 0">
+                            <td colspan="3" class="text-center text-muted">No add-on packs are available right now.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -397,7 +405,7 @@
             <div class="info-recommendation-box">
                 <h3 class="info-section-title">Final Recommendation</h3>
                 <p class="f-13-r mb-0">
-                    The per-bed pricing model (₹{{ (perBedRates[0]?.pricePerBedMonthly || 25) }} per bed monthly / ₹{{ (perBedRates[1]?.pricePerBedMonthly || 22) }} per bed for 6 months / ₹{{ (perBedRates[2]?.pricePerBedMonthly || 20) }} per bed yearly)
+                    The per-bed pricing model (₹{{ rateFor('monthly') ?? '–' }} per bed monthly / ₹{{ rateFor('six_months') ?? '–' }} per bed for 6 months / ₹{{ rateFor('annual') ?? '–' }} per bed yearly)
                     with {{ whatsappMessagesPerBed }} WhatsApp messages per bed provides a competitive advantage against competitors charging ₹30 per bed.
                     This pricing approach ensures OneHostel remains profitable while offering strong value to hostel owners.
                 </p>

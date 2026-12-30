@@ -315,6 +315,14 @@ describe('ApiService', () => {
     req.flush({ success: true });
   });
 
+  it('does not invite a blind retry when the gateway loses the reply to a save', () => {
+    let message = '';
+    service.doPost(APIPath.ROOM_CREATE, {}).subscribe({ error: (e: ApiError) => (message = e.message) });
+    httpMock.expectOne(environment.apiBaseUrl + APIPath.ROOM_CREATE).flush('', { status: 502, statusText: 'Bad Gateway' });
+    expect(message).toContain('check whether it was saved');
+    expect(lastToastData(snackBarSpy).message).toBe(message);
+  });
+
   // ─── createHttpOptions (private — tested indirectly) ─────────────────────────
 
   it('createHttpOptions without auth should set Content-Type but no Authorization', () => {

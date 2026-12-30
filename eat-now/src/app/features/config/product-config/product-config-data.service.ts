@@ -12,7 +12,7 @@ import { Floor, RoomType, Amenity, ComplaintType } from '../../../common-library
 import { MealTypeService } from '../../../core/menu/services/meal-type.service';
 import { MenuItemService, MenuItemRequest } from '../../../core/menu/services/menu-item.service';
 
-export interface SectionPage { page: number; size: number; query: string; }
+export interface SectionPage { page: number; size: number; query: string; sort?: { sortBy?: string; sortDir?: string }; }
 
 @Injectable({ providedIn: 'root' })
 export class ProductConfigDataService {
@@ -58,8 +58,8 @@ export class ProductConfigDataService {
 
     loadRooms(p: SectionPage): Observable<any> {
         return p.query.trim()
-            ? this.roomApiService.searchRooms({ roomNumber: p.query, floorName: p.query, roomTypeName: p.query, page: p.page, size: p.size })
-            : this.roomApiService.getRooms(p.page, p.size);
+            ? this.roomApiService.searchRooms({ roomNumber: p.query, floorName: p.query, roomTypeName: p.query, page: p.page, size: p.size, ...p.sort })
+            : this.roomApiService.getRooms(p.page, p.size, p.sort);
     }
 
     loadBeds(p: SectionPage): Observable<any> {

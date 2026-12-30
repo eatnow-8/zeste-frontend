@@ -1,13 +1,14 @@
 import { SignupService } from '../../shared/services/signup.service';
 import { LegalLinkComponent } from '../../shared/legal-link/legal-link.component';
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { Subject, forkJoin, of } from 'rxjs';
+import { Observable, Subject, forkJoin, of } from 'rxjs';
 import { takeUntil, take, map, catchError } from 'rxjs/operators';
-import { HostelService } from '../../shared/services/hostel.service';
+import { ConfirmService } from '../../shared/services/confirm.service';
+import { TokenService } from '../../common-library/services/token.service';
 import { FileService } from '../../shared/services/file.service';
 import { ClientOnboardingService } from './services/client-onboarding.service';
 import { ClientOnboardingRequest, ClientOnboardingResponse } from './models/onboarding.models';
@@ -45,7 +46,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatCheckbox, MatCheckboxModule } from '@angular/material/checkbox';
+import { MAT_CHECKBOX_DEFAULT_OPTIONS, MatCheckboxModule } from '@angular/material/checkbox';
 import { MatRippleModule } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -61,6 +62,8 @@ import { MaskInputDirective } from '../../shared/pipes/mask-input.directive';
   styleUrl: './outlet-onboarding.component.scss',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // 'noop': a click or Space never ticks the box by itself, only the accepted acknowledgement does.
+  providers: [{ provide: MAT_CHECKBOX_DEFAULT_OPTIONS, useValue: { clickAction: 'noop' } }],
   imports: [
     LegalLinkComponent,
     RouterLink,
@@ -84,8 +87,6 @@ import { MaskInputDirective } from '../../shared/pipes/mask-input.directive';
 export class OutletOnboardingComponent implements OnInit, OnDestroy {
   activeStep: number = 1;
 
-  isTermsAccepted = false;
-
   steps = [
     { id: 1, title: 'Owner Details', subtitle: 'Personal information', icon: 'bi bi-person', status: 'active' },
     { id: 2, title: 'Hostel Details', subtitle: 'Basic hostel info', icon: 'bi bi-building', status: 'pending' },
@@ -97,6 +98,11 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
   licenseForm!: FormGroup;
 
   saving = false;
+  private readonly confirmService = inject(ConfirmService);
+  private readonly tokenService = inject(TokenService);
+  /** The form reached the server: leaving loses nothing. */
+  private saved = false;
+  private photosChanged = false;
   /** Opened from the login page by a hostel owner who has no account yet. */
   selfSignup = false;
   /** The application was sent: show what happens next. */
@@ -136,7 +142,6 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
     public router: Router,
     private route: ActivatedRoute,
-    private hostelService: HostelService,
     private fileService: FileService,
     private clientOnboardingService: ClientOnboardingService,
     public validationPatterns: ValidationPatternsService,
@@ -343,12 +348,12 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     const currentStepTitle = this.steps.find(s => s.id === this.activeStep)?.title || '';
     const from = this.route.snapshot.queryParams['from'];
     const fromBranches = from === 'branches' || from === 'branches-management';
-    // Opened from the Outlets list (CEO) also uses the "hostel edit" mode, but its parent is Outlets.
+    // Opened from the Hostels list (CEO) also uses the "hostel edit" mode, but its parent is that list.
     const fromHostelDetails = this.isHostelDetailsMode && from !== 'list';
 
     const [parentLabel, parentUrl] = fromBranches ? ['Branches Management', '/core/branches-management']
       : fromHostelDetails ? ['Hostel Details', '/core/hostel-details']
-      : ['Outlets', '/core/outlet-getAll'];
+      : ['Hostels', '/core/outlet-getAll'];
 
     // Parent screen, then the current step; a middle "Update Onboarding" crumb is just this same page.
     this.breadcrumbService.setBreadcrumbs([
@@ -431,8 +436,6 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
           this.isHostelDetailsMode = false;
         }
         this.loadOnboardingData(this.onboardingId);
-      } else if (!this.selfSignup) {
-        this.loadDraft();
       }
       this.updateBreadcrumbs();
       this.cdr.markForCheck();
@@ -585,9 +588,6 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       fssaiNumber: data.foodLicenseFssai,
       termsAccepted: data.termsAndConditionsAccepted
     });
-    
-    // Sync local checkbox property
-    this.isTermsAccepted = !!data.termsAndConditionsAccepted;
 
     // Photos
     if (data.hostelPhotos && data.hostelPhotos.length > 0) {
@@ -672,6 +672,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
               file: file,
               preview: e.target?.result as string
             });
+            this.photosChanged = true;
             this.cdr.markForCheck();
           };
           reader.readAsDataURL(file);
@@ -698,6 +699,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
 
   removePhoto(index: number): void {
     this.hostelPhotos.splice(index, 1);
+    this.photosChanged = true;
   }
 
   // FSSAI Document Upload
@@ -726,9 +728,9 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
     if (!control) return;
 
     // IF ATTEMPTING TO UNCHECK: toggle immediately
-    if (this.isTermsAccepted) {
-      this.isTermsAccepted = false;
+    if (control.value) {
       control.setValue(false);
+      control.markAsDirty();
       this.licenseForm.get('acknowledgementVersion')?.setValue(null);
       this.cdr.markForCheck();
       this.cdr.detectChanges();
@@ -750,7 +752,6 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
         // Toggle both local state and form control for maximum reliability
         // We use a small delay to ensure the dialog overlay is fully detached.
         setTimeout(() => {
-          this.isTermsAccepted = true;
           control.setValue(true);
           control.markAsDirty();
           control.markAsTouched();
@@ -759,7 +760,6 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
         }, 50);
       } else {
         // Uncheck on cancel
-        this.isTermsAccepted = false;
         this.licenseForm.get('acknowledgementVersion')?.setValue(null);
         control.setValue(false);
         this.cdr.markForCheck();
@@ -778,57 +778,22 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
       this.licenseForm.valid;
   }
 
-  // Save Draft
-  saveDraft(): void {
-    this.saving = true;
-    const draftData = this.collectFormData();
-    draftData.status = 'Draft';
-
-    this.hostelService.saveDraft(draftData).subscribe({
-      next: () => {
-        this.snackBar.open('Draft saved successfully!', 'Close', {
-          duration: 3000,
-          panelClass: ['success-snackbar']
-        });
-        this.saving = false;
-        this.cdr.markForCheck();
-      },
-      error: (error: any) => {
-        this.snackBar.open('Failed to save draft. Please try again.', 'Close', {
-          duration: 3000,
-          panelClass: ['error-snackbar']
-        });
-        this.saving = false;
-        this.cdr.markForCheck();
-      }
-    });
+  /** Nothing is kept in the browser (ID numbers must not be), so warn before typed input is lost. */
+  private get hasUnsavedInput(): boolean {
+    return !this.saved && !this.submitted && !this.isViewOnly
+      && (this.ownerForm.dirty || this.hostelForm.dirty || this.licenseForm.dirty || this.photosChanged);
   }
 
-  // Load Draft
-  loadDraft(): void {
-    this.hostelService.getDraft().subscribe({
-      next: (draft: any) => {
-        if (draft) {
-          this.populateForms(draft);
-        }
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        // No draft found, continue with empty form
-      }
-    });
+  canLeave(): boolean | Observable<boolean> {
+    // A signed-out user is being sent to the login page: a question could not keep their input.
+    if (!this.hasUnsavedInput || (!this.selfSignup && !this.tokenService.getAccessToken())) return true;
+    return this.confirmService.confirm('Leave this page?', 'What you entered is not saved and will be lost.',
+      { confirmText: 'Leave', cancelText: 'Stay', type: 'danger' });
   }
 
-  private populateForms(data: any): void {
-    if (data.ownerDetails) {
-      this.ownerForm.patchValue(data.ownerDetails);
-    }
-    if (data.hostelDetails) {
-      this.hostelForm.patchValue(data.hostelDetails);
-    }
-    if (data.licenseDetails) {
-      this.licenseForm.patchValue(data.licenseDetails);
-    }
+  @HostListener('window:beforeunload', ['$event'])
+  warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedInput) event.preventDefault();
   }
 
   /**
@@ -938,6 +903,7 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
           next: (response: any) => {
             this.saving = false;
             if (response.success) {
+              this.saved = true;
               window.dispatchEvent(new Event('branchConfigChanged'));
               const successMsg = this.isEditMode ? 'Hostel updated successfully!' : this.errorMessages.SUCCESS.SUBMIT;
               this.snackBar.open(successMsg, 'Close', {
@@ -982,20 +948,6 @@ export class OutletOnboardingComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       }
     });
-  }
-
-  private collectFormData(): any {
-    return {
-      ownerDetails: this.ownerForm.value,
-      hostelDetails: this.hostelForm.value,
-      licenseDetails: {
-        propertyType: this.licenseForm.get('propertyType')?.value,
-        hasFoodLicense: this.licenseForm.get('hasFoodLicense')?.value,
-        fssaiNumber: this.licenseForm.get('fssaiNumber')?.value
-      },
-      termsAccepted: this.licenseForm.get('termsAccepted')?.value,
-      status: 'Draft'
-    };
   }
 
   private showSuccessDialog(): void {
