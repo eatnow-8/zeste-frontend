@@ -79,7 +79,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   };
 
   applicationStatus: { title: string; value: string; icon: string; color: string; iconBg: string; bgColor: string; isHighlight: boolean }[] = [];
-  readonly donutDots = ['occupied', 'reserved', 'vacant'];
+  readonly donutDots = ['occupied', 'reserved', 'vacant', 'maintenance'];
 
   // ── Service Requests Table (from dashboard summary) ─────────────
   serviceRequests: NonNullable<DashboardSummary['serviceRequests']> = [];
@@ -107,7 +107,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     labels: ['Occupied', 'Reserved', 'Vacant'],
     datasets: [{
       data: [0, 0, 0],
-      backgroundColor: ['', '', ''],
+      backgroundColor: ['', '', '', ''],
       borderWidth: 0,
       hoverOffset: 4
     }]
@@ -651,7 +651,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.reportsChartData.datasets[0].pointBackgroundColor  = brand;
 
     // Admin: doughnut
-    this.overviewChartData.datasets[0].backgroundColor = [brand, accent, gray200];
+    this.overviewChartData.datasets[0].backgroundColor = [brand, accent, gray200, gray400];
 
     // Legend text & axis tick/grid colors
     this.applyScaleColors(this.projectStatsChartOptions, tickColor, gridColor);

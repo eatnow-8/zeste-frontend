@@ -13,6 +13,7 @@
     <div class="tiles">
       <div class="tile"><span class="label">Occupancy</span><strong>{{ d.occupancyPercent }}%</strong><small>{{ d.occupiedBeds }} of {{ d.totalBeds }} beds</small></div>
       <div class="tile"><span class="label">Vacant beds</span><strong>{{ d.vacantBeds }}</strong></div>
+      <div class="tile"><span class="label">Maintenance beds</span><strong>{{ d.maintenanceBeds ?? 0 }}</strong></div>
       <div class="tile"><span class="label">Collection efficiency</span><strong>{{ d.collectionEfficiencyPercent }}%</strong><small>{{ d.rentCollected | number:'1.0-0' }} of {{ d.rentBilled | number:'1.0-0' }}</small></div>
       <div class="tile"><span class="label">Overdue</span><strong>{{ d.overdueTotal | number:'1.0-0' }}</strong><small>{{ d.overdueCount }} bills</small></div>
     </div>

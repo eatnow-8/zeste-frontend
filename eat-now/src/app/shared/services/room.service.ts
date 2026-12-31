@@ -56,10 +56,12 @@ export class RoomService {
             // and secretkeys; floor, room type, room number and amenities cannot be changed.
             requestObject: {
                 id: room.id,
+                updatedAt: room.updatedAt,
                 beds: room.beds,
                 status: room.status,
                 monthlyRent: room.monthlyRent,
                 securityDeposit: room.securityDeposit,
+                clearSecurityDeposit: room.securityDeposit === 0,
                 dailyRent: room.dailyRent,
                 description: room.description,
                 secretkeys: room.secretkeys && Object.keys(room.secretkeys).length ? room.secretkeys : undefined

@@ -43,6 +43,8 @@ export class ProductConfigComponent implements OnInit {
     selectedSubItem: string | null = null;
     isEditMode = false;
     editingId: string | null = null;
+    /** When the edited room was last saved, so the server can refuse to overwrite a newer change. */
+    private editingUpdatedAt?: string;
     isLoading = false;
     /** A save is on the wire: the save button stays disabled so a double-click cannot create twice. */
     isSaving = false;
@@ -685,14 +687,17 @@ export class ProductConfigComponent implements OnInit {
     onEdit(item: any): void {
         this.isEditMode = true;
         this.editingId = item.id;
+        this.editingUpdatedAt = item.updatedAt;
         this.showForm = true;
         this.openQuickAddDialog();
         if (this.selectedSubItem === 'room-management') {
             const st = (item.status || 'AVAILABLE').toString().toLowerCase();
+            this.statusOptions = st === 'occupied' ? ['Available', 'Occupied', 'Maintenance'] : ['Available', 'Maintenance'];
             const keys = item.secretkeys || {};
             this.quickAddForm.patchValue({ roomNumber: item.roomNumber, floor: item.floorId, type: item.roomTypeId, beds: item.beds, monthlyRent: item.monthlyRent, securityDeposit: item.securityDeposit, dailyMode: item.dailyRent ? 'own' : 'auto', dailyRent: item.dailyRent || '', status: st.charAt(0).toUpperCase() + st.slice(1), amenities: item.amenityIds || [], description: item.description, wifiSSID: keys['wifiSSID'] || '', wifiPassword: keys['wifiPassword'] || '', wifiZoneId: '' });
             // zestecore room update ignores floor, room type, room number and amenities: show them read-only.
             this.roomLockedControls.forEach(c => this.quickAddForm.get(c)?.disable({ emitEvent: false }));
+            this.offerOccupied(item.id);
         } else if (this.selectedSubItem === 'meal-type-management') {
             this.quickAddForm.patchValue({ itemName: item.itemName, description: item.description, mealTypeId: item.mealTypeId, itemType: item.itemType, isAvailable: item.isAvailable, imageUrl: item.imageUrl || '' });
             this.menuImagePreviewUrl = null;
@@ -746,6 +751,17 @@ export class ProductConfigComponent implements OnInit {
         });
     }
 
+    /** "Occupied" is offered only for a room that has a resident. A failed lookup changes nothing. */
+    private offerOccupied(roomId: string): void {
+        this.data.roomHasResident(roomId).subscribe(has => {
+            if (has === null || this.editingId !== roomId) return;
+            this.statusOptions = has ? ['Available', 'Occupied', 'Maintenance'] : ['Available', 'Maintenance'];
+            const status = this.quickAddForm.get('status');
+            if (!has && status?.value === 'Occupied') status.setValue('Available');
+            this.cdr.markForCheck();
+        });
+    }
+
     // ─── Save ─────────────────────────────────────────────────────────────────
 
     async onSave(): Promise<void> {
@@ -770,7 +786,7 @@ export class ProductConfigComponent implements OnInit {
             'room-type-management': () => this.data.saveRoomType({ id, roomTypeName: v.name, noOfBeds: +v.extra || 0, description: v.description } as RoomType, !!id),
             'amenities-management': () => this.data.saveAmenity({ id, amenityName: v.name, description: v.description } as Amenity, !!id),
             'complaints-category':  () => this.data.saveComplaintType({ id, name: v.name, description: v.description } as ComplaintType, !!id),
-            'room-management':      () => this.data.saveRoom({ id, floorId: v.floor, roomTypeId: v.type, roomNumber: v.roomNumber, beds: +v.beds || 0, monthlyRent: +v.monthlyRent || 0, securityDeposit: +v.securityDeposit || 0, dailyRent: v.dailyMode === 'own' ? +v.dailyRent : 0, amenityIds: v.amenities || [], description: v.description, status: id ? v.status?.toUpperCase() : undefined, secretkeys: this.roomSecretKeys(v) }, !!id),
+            'room-management':      () => this.data.saveRoom({ id, updatedAt: id ? this.editingUpdatedAt : undefined, floorId: v.floor, roomTypeId: v.type, roomNumber: v.roomNumber, beds: +v.beds || 0, monthlyRent: +v.monthlyRent || 0, securityDeposit: +v.securityDeposit || 0, dailyRent: v.dailyMode === 'own' ? +v.dailyRent : 0, amenityIds: v.amenities || [], description: v.description, status: id ? v.status?.toUpperCase() : undefined, secretkeys: this.roomSecretKeys(v, !!id) }, !!id),
         };
 
         const obs = saveMap[this.selectedSubItem];
@@ -879,10 +895,14 @@ export class ProductConfigComponent implements OnInit {
     }
 
     /** Room WiFi credentials go to zestecore Room.secretkeys (the only free key/value field). */
-    private roomSecretKeys(v: any): Record<string, string> | undefined {
+    private roomSecretKeys(v: any, isEdit: boolean): Record<string, string> | undefined {
         const keys: Record<string, string> = {};
-        if (v.wifiSSID?.trim()) keys['wifiSSID'] = v.wifiSSID.trim();
-        if (v.wifiPassword) keys['wifiPassword'] = v.wifiPassword;
+        // On edit a blank value removes the saved one, so send a blank only for a field the user cleared.
+        const send = (name: string, value: string) => {
+            if (value || (isEdit && this.quickAddForm.get(name)?.dirty)) keys[name] = value;
+        };
+        send('wifiSSID', v.wifiSSID?.trim() ?? '');
+        send('wifiPassword', v.wifiPassword ?? '');
         return Object.keys(keys).length ? keys : undefined;
     }
 

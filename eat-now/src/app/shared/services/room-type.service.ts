@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable, shareReplay, tap } from 'rxjs';
 import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
 import { RoomType } from '../../common-library/model';
@@ -60,7 +60,7 @@ export class RoomTypeService {
                 description: roomType.description
             }
         };
-        return this.apiService.doPost(APIPath.ROOM_TYPE_CREATE, payload);
+        return this.apiService.doPost(APIPath.ROOM_TYPE_CREATE, payload).pipe(tap(() => this.clearRoomTypesCache()));
     }
 
     /**
@@ -77,7 +77,7 @@ export class RoomTypeService {
                 description: roomType.description
             }
         };
-        return this.apiService.doPost(APIPath.ROOM_TYPE_UPDATE, payload);
+        return this.apiService.doPost(APIPath.ROOM_TYPE_UPDATE, payload).pipe(tap(() => this.clearRoomTypesCache()));
     }
 
     /**

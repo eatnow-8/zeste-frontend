@@ -1,3 +1,4 @@
+import { ServerNoticeService } from '../services/server-notice.service';
 import { TestBed } from '@angular/core/testing';
 import {
   HttpClientTestingModule,
@@ -39,7 +40,8 @@ describe('AuthInterceptor', () => {
           multi: true
         },
         { provide: TokenService, useValue: tokenServiceSpy },
-        { provide: Router, useValue: routerSpy }
+        { provide: Router, useValue: routerSpy },
+        { provide: ServerNoticeService, useValue: jasmine.createSpyObj('ServerNoticeService', ['warn', 'error', 'shouldSuppressGeneric']) }
       ]
     });
 
@@ -149,6 +151,7 @@ describe('AuthInterceptor', () => {
     req.flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
 
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/auth/login']);
+    expect(TestBed.inject(ServerNoticeService).warn).toHaveBeenCalledWith('Your session has ended. Please sign in again.');
   });
 
   it('should re-throw the original error after handling 401', () => {

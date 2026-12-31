@@ -8,7 +8,7 @@ import { TenantImportDialogComponent } from '../tenant-import/tenant-import-dial
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { TenantManagementModalComponent } from '../tenant-management-modal/tenant-management-modal.component';
 import { SelectionModel } from '@angular/cdk/collections';
-import { TenantService } from '../../../shared/services/tenant.service';
+import { TenantService, TenantSummary } from '../../../shared/services/tenant.service';
 import { Tenant } from '../../../common-library/model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
@@ -68,6 +68,8 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class TenantManagementComponent implements OnInit, OnDestroy {
   readonly planLimit = inject(PlanLimitService);
+  /** Only the owner can change the plan. */
+  get isOwner(): boolean { return this.loginService.hasAnyRole(['SUPER_ADMIN']); }
   @ViewChild('moneyActionsTpl', { static: true }) moneyActionsTpl!: TemplateRef<unknown>;
 
   // Data
@@ -90,13 +92,18 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
     { key: 'checkInDate', header: 'Check-in', type: 'date', dateFormat: 'MMM d, y', cssClass: 'f-14-r' },
     { key: 'rentAmount', header: 'Rent', type: 'currency-inr', cssClass: 'f-14-r' },
     { key: 'kyc', header: 'ID proof', type: 'text', cssClass: 'f-14-r', showInMobile: false },
-    { key: 'status', header: 'Enable/Disable', type: 'toggle' },
+    { key: 'enabled', header: 'Enable/Disable', type: 'toggle' },
     { key: 'actions', header: 'Actions', type: 'actions' },
     { key: 'moveOut', header: 'Deposit / exit', type: 'template', cssClass: 'text-center', headerClass: 'text-center', showInMobile: false }
   ];
 
   /** Move-out = deposits/settle + tenants/update, so it needs the right to update residents. */
   public readonly canMoveOut: boolean;
+  public readonly canDelete: boolean;
+
+  /** Tile numbers for the whole hostel; null while unknown (shown as a dash, never as 0). */
+  public summary: TenantSummary | null = null;
+  public loadError = '';
 
   // Filter: Fixed typo — "Inactive Chine" → "Inactive"
   public selectedCaseFilter: 'All' | 'Active' | 'Inactive' | 'Pending' = 'All';
@@ -142,7 +149,8 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
     private breadcrumbService: BreadcrumbService,
     private loginService: LoginService
   ) {
-    this.canMoveOut = this.loginService.hasPermission('TENANT', 'UPDATE');
+    this.canMoveOut = this.loginService.hasPermission('RESIDENTS', 'EDIT');
+    this.canDelete = this.loginService.hasPermission('RESIDENTS', 'DELETE');
     this.canImport = this.loginService.hasPermission('RESIDENTS', 'CREATE');
   }
 
@@ -152,7 +160,6 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     onSearchParam(this.searchRoute, this.searchDestroy, q => { this.searchText = q; this.currentPage = 1; this.activeFilters = {}; this.selectedCaseFilter = 'All'; }, () => this.loadTenants());
-    this.planLimit.refresh();
     // Static template query: available here, so the column is complete before the first render.
     this.tableColumns = this.tableColumns.map(col =>
       col.key === 'moveOut' ? { ...col, cellTemplate: this.moneyActionsTpl } : col);
@@ -177,8 +184,17 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
     this.searchSubject.complete();
   }
 
+  private loadSummary(): void {
+    this.tenantService.getSummary().subscribe({
+      next: res => { this.summary = res.success && res.data ? res.data : null; this.cdr.markForCheck(); },
+      error: () => { this.summary = null; this.cdr.markForCheck(); }
+    });
+  }
+
   loadTenants(): void {
     this.loading = true;
+    this.loadError = '';
+    this.loadSummary();
     const page = this.currentPage - 1;
     const hasSearch = this.searchText.trim().length > 0;
     const hasStatusFilter = this.selectedCaseFilter !== 'All';
@@ -191,13 +207,6 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
       ...(hasStatusFilter ? { status: this.selectedCaseFilter.toUpperCase() } : {}),
       ...this.activeFilters
     };
-    if ('status' in filters) {
-      const st = String(filters['status'] || '').toUpperCase();
-      delete filters['status'];
-      if (st === 'ACTIVE') filters['active'] = true;
-      else if (st === 'INACTIVE') filters['active'] = false;
-    }
-
     const call$ = hasSearch || hasStatusFilter || hasActiveFilters
       ? this.tenantService.searchTenants(filters, page, this.pageSize)
       : this.tenantService.getTenants(page, this.pageSize);
@@ -207,7 +216,8 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
         if (res.success && res.data?.records) {
           this.allTenants = res.data.records.map((t: any) => ({
             ...t,
-            status: t.active ? 'Active' : 'Inactive',
+            status: t.status === 'INACTIVE' || !t.active ? 'Inactive' : t.status === 'PENDING' ? 'Pending' : 'Active',
+            enabled: t.status !== 'INACTIVE' && t.active !== false,
             kyc: t.idProofPath ? 'On file' : 'Pending'
           }));
           this.totalCount = res.data.totalCount;
@@ -219,6 +229,7 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
           this.pagedTenants = [];
           this.totalCount = 0;
           this.noDataMessage = res.message || 'No matching tenants found';
+          if (!res.success) this.loadError = res.message || 'Could not load tenants.';
         }
         this.loading = false;
         this.cdr.markForCheck();
@@ -228,7 +239,7 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
         this.filteredTenants = [];
         this.pagedTenants = [];
         this.totalCount = 0;
-        this.noDataMessage = err.error?.message || err.message || 'No matching tenants found';
+        this.loadError = err.error?.message || err.message || 'Could not load tenants.';
         this.cdr.markForCheck();
       }
     });
@@ -237,28 +248,6 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
   // Pagination Getters
   get totalItems(): number {
     return this.totalCount;
-  }
-
-  get paidCount(): number {
-    return this.allTenants.filter(t => t.active === true).length;
-  }
-
-  get overdueCount(): number {
-    const today = new Date();
-    return this.allTenants.filter(t => {
-      if (!t.paymentDueDate || !t.active) return false;
-      return new Date(t.paymentDueDate) < today;
-    }).length;
-  }
-
-  get checkingOutCount(): number {
-    const today = new Date();
-    const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
-    return this.allTenants.filter(t => {
-      if (!t.checkOutDate) return false;
-      const d = new Date(t.checkOutDate);
-      return d >= today && d <= nextWeek;
-    }).length;
   }
 
   get totalPages(): number {
@@ -434,7 +423,6 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
       disableClose: true
     }).afterClosed().subscribe(changed => {
       if (changed) {
-        this.planLimit.refresh();
         this.loadTenants();
       }
     });
@@ -454,23 +442,9 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
       data: { tenant: null }
     });
 
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.loading = true;
-        this.tenantService.createTenant(result).subscribe({
-          next: (res: any) => {
-            if (res.success) {
-              this.snackBar.open('Tenant onboarded successfully', 'Close', { duration: 3000 });
-              this.loadTenants();
-            }
-            this.loading = false;
-          },
-          error: (err: any) => {
-            console.error('Error creating tenant', err);
-            this.loading = false;
-            this.snackBar.open('Failed to onboard tenant', 'Close', { duration: 3000 });
-          }
-        });
+    dialogRef.afterClosed().subscribe(saved => {
+      if (saved) {
+        this.loadTenants();
       }
     });
   }
@@ -487,24 +461,8 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
       data: { tenant }
     });
 
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.loading = true;
-        this.tenantService.updateTenant(result).subscribe({
-          next: (res: any) => {
-            if (res.success) {
-              this.snackBar.open('Tenant updated successfully', 'Close', { duration: 3000 });
-              this.loadTenants();
-            }
-            this.loading = false;
-          },
-          error: (err: any) => {
-            console.error('Error updating tenant', err);
-            this.loading = false;
-            this.snackBar.open('Failed to update tenant', 'Close', { duration: 3000 });
-          }
-        });
-      }
+    dialogRef.afterClosed().subscribe(saved => {
+      if (saved) this.loadTenants();
     });
   }
 
@@ -583,11 +541,39 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
   }
 
   onDeleteTenant(tenant: Tenant): void {
+    if (!tenant.id) return;
     this.confirmService.confirmDelete(tenant.fullName).subscribe(confirmed => {
-      if (confirmed) {
-        this.allTenants = this.allTenants.filter(t => t.id !== tenant.id);
-        this.applyAllFilters();
+      if (!confirmed) return;
+      // A refusal (money received) is shown by the global handler with the server's reason.
+      this.tenantService.deleteTenant(tenant.id!).subscribe(res => {
+        if (res.success) {
+          this.snackBar.open('Tenant deleted', 'Close', { duration: 3000 });
+          this.loadTenants();
+        }
+      });
+    });
+  }
+
+  /** Disable = the tenant can no longer sign in; bed and rent stay until Move out. */
+  onToggleStatus(tenant: Tenant & { enabled?: boolean }): void {
+    if (!tenant.id) return;
+    const enable = !tenant.enabled;
+    const message = enable
+      ? `Enable ${tenant.fullName}? They can sign in again.`
+      : `Disable ${tenant.fullName}? They can no longer sign in. Their bed and rent stay until you use Move out.`;
+    this.confirmService.confirm(enable ? 'Enable tenant' : 'Disable tenant', message,
+      { confirmText: enable ? 'Enable' : 'Disable' }).subscribe(confirmed => {
+      if (!confirmed) {
+        this.loadTenants(); // redraws the rows, so the switch goes back
+        return;
       }
+      this.tenantService.updateTenant({ id: tenant.id!, status: enable ? 'ACTIVE' : 'INACTIVE' }).subscribe({
+        next: res => {
+          if (res.success) this.snackBar.open(enable ? 'Tenant enabled' : 'Tenant disabled', 'Close', { duration: 3000 });
+          this.loadTenants();
+        },
+        error: () => this.loadTenants()
+      });
     });
   }
 

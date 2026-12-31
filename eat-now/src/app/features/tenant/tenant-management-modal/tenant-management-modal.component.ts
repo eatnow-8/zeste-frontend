@@ -2,6 +2,7 @@ import { toDate, toIsoDate } from '../../../shared/utils/form-panel';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, HostListener, OnInit, inject } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
+import { TenantService } from '../../../shared/services/tenant.service';
 import { RoomService } from '../../../shared/services/room.service';
 import { BedsService } from '../../../shared/services/beds.service';
 import { RoomTypeService } from '../../../shared/services/room-type.service';
@@ -105,6 +106,7 @@ export class TenantManagementModalComponent implements OnInit {
   isEmailVerified: boolean = false;
   verifyingEmail: boolean = false;
   saving = false;
+  readonly earliestCheckIn = new Date(2000, 0, 1);
   /** The saved ID proof shown inside the form (View), before anyone downloads it. */
   savedPreview: { url: SafeResourceUrl; raw: string; pdf: boolean } | null = null;
   /** Remove pressed on the saved ID proof: saving then clears it on the tenant. */
@@ -123,7 +125,8 @@ export class TenantManagementModalComponent implements OnInit {
     private clientOnboardingService: ClientOnboardingService,
     private dialog: MatDialog,
     private snackBar: MatSnackBar,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private tenantService: TenantService
   ) {
     if (data?.tenant) {
       this.tenant = { ...this.tenant, ...data.tenant };
@@ -221,6 +224,7 @@ export class TenantManagementModalComponent implements OnInit {
             (!closed.includes(String(r.status).toUpperCase()) || r.id === this.data?.tenant?.roomId));
           if (this.tenant.roomId) {
             this.selectedRoom = this.rooms.find((r: any) => r.id === this.tenant.roomId);
+            if (!this.tenant.id) this.calculateRentAndDeposit(); // opened from a free bed: show the room's rent
           }
           this.cdr.markForCheck();
         }
@@ -320,8 +324,20 @@ export class TenantManagementModalComponent implements OnInit {
     this.dialogRef.close();
   }
 
+  /** Why the emergency number cannot be used, or '' when it can. */
+  get emergencyContactProblem(): string {
+    const last10 = (v: string) => (v || '').replace(/\D/g, '').slice(-10);
+    const contact = last10(this.tenant.emergencyContact);
+    if (contact.length < 10) return '';
+    if (/^(\d)\1+$/.test(contact)) return 'Enter a real phone number';
+    return contact === last10(this.tenant.phone) ? "Cannot be the tenant's own number" : '';
+  }
+
   async onSave(): Promise<void> {
+    if (this.saving) return;
+    this.saving = true;
     this.isUploading = true;
+    this.cdr.markForCheck();
 
     try {
       // Upload a newly picked / captured ID first, then save its key as idProofPath. With no new file the
@@ -330,7 +346,7 @@ export class TenantManagementModalComponent implements OnInit {
       if (this.tenant.idProofFile) {
         const uploadRes = await firstValueFrom(this.fileService.uploadFiles([this.tenant.idProofFile]));
         if (!uploadRes?.success || !uploadRes.data?.length) {
-          this.apiService.openSnackBar('Could not upload the ID proof. Try again.', 'ERROR');
+          this.apiService.openSnackBar(uploadRes?.message || 'Could not upload the ID proof. Try again.', 'ERROR');
           return;
         }
         idProofPath = uploadRes.data[0];
@@ -365,14 +381,23 @@ export class TenantManagementModalComponent implements OnInit {
         lockInMonths: Number(this.tenant.lockInMonths) || 0
       };
 
-      if (this.tenant.id) result.id = this.tenant.id;
+      if (this.tenant.id) {
+        result.id = this.tenant.id;
+        result.status = String(this.tenant.status || 'Active').toUpperCase();
+      }
 
+      // The form stays open until the server answers, so nothing is lost and nobody saves twice.
+      const res = await firstValueFrom(result.id
+        ? this.tenantService.updateTenant(result)
+        : this.tenantService.createTenant(result));
+      if (!res?.success) return; // the server's reason is already on screen
       this.stopCamera();
-      this.dialogRef.close(result);
+      this.snackBar.open(result.id ? 'Tenant updated successfully' : 'Tenant onboarded successfully', 'Close', { duration: 3000 });
+      this.dialogRef.close(true);
     } catch (error) {
-      console.error('Save error:', error);
-      this.apiService.openSnackBar('Failed to save tenant. Please check your connection.', 'ERROR');
+      console.error('Save error:', error); // the reason was already shown by the API layer
     } finally {
+      this.saving = false;
       this.isUploading = false;
       this.cdr.markForCheck();
     }
@@ -399,16 +424,23 @@ export class TenantManagementModalComponent implements OnInit {
     this.stopCamera();
   }
 
+  /** Refuse at once what the server would refuse after the click. */
+  private acceptIdFile(file: File): boolean {
+    const problem = !/\.(pdf|jpe?g|png)$/i.test(file.name) ? 'Only PDF, JPG or PNG files can be used'
+      : file.size === 0 ? 'This file is empty'
+      : file.size > 5 * 1024 * 1024 ? 'File size must be under 5MB' : '';
+    if (problem) this.apiService.openSnackBar(problem, 'WARN');
+    return !problem;
+  }
+
   onIdFileSelected(event: any): void {
     const file = event.target.files[0];
-    if (file && file.size <= 5 * 1024 * 1024) {
+    if (file && this.acceptIdFile(file)) {
       this.tenant.idProofFile = file;
       this.capturedImageUrl = null;
       if (file.type.startsWith('image/')) {
         this.createImagePreview(file);
       }
-    } else if (file) {
-      this.apiService.openSnackBar('File size must be under 5MB', 'WARN');
     }
     event.target.value = '';
   }
@@ -482,7 +514,7 @@ export class TenantManagementModalComponent implements OnInit {
       try {
         const res = await firstValueFrom(this.fileService.downloadFile(stored));
         if (res.success && res.data && res.data.content) {
-          this.fileService.triggerDownloadFromBase64Blob(res.data.content, res.data.fileName || stored);
+          this.fileService.triggerDownloadFromBase64Blob(res.data.content, this.savedFileName);
         }
       } catch (error) {
         console.error('Download error:', error);
@@ -576,13 +608,9 @@ export class TenantManagementModalComponent implements OnInit {
 
   onNativeCameraCapture(event: any): void {
     const file = event.target.files[0];
-    if (file) {
-      if (file.size <= 5 * 1024 * 1024) {
-        this.tenant.idProofFile = file;
-        this.createImagePreview(file);
-      } else {
-        this.apiService.openSnackBar('File size must be under 5MB', 'WARN');
-      }
+    if (file && this.acceptIdFile(file)) {
+      this.tenant.idProofFile = file;
+      this.createImagePreview(file);
     }
     event.target.value = '';
   }

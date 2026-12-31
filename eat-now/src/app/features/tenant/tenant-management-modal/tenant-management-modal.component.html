@@ -18,8 +18,10 @@
                     <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
                         <mat-icon matPrefix>person</mat-icon>
                         <input matInput [(ngModel)]="tenant.fullName" name="fullName" #fullName="ngModel" required
-                            minlength="3" maxlength="50" pattern="^[a-zA-Z ]*$" placeholder="John Doe" />
+                            minlength="3" maxlength="50" pattern="^\s*[A-Za-z][A-Za-z .'\-]*$" placeholder="John Doe" />
                         <mat-error *ngIf="fullName.errors?.['required']">Full name is required</mat-error>
+                        <mat-error *ngIf="fullName.errors?.['minlength']">Enter at least 3 letters</mat-error>
+                        <mat-error *ngIf="fullName.errors?.['pattern']">Use letters, spaces, . ' or - only</mat-error>
                     </mat-form-field>
                 </div>
 
@@ -64,7 +66,7 @@
                     <mat-form-field appearance="outline" class="w-100">
                         <mat-icon matPrefix>meeting_room</mat-icon>
                         <mat-select [(ngModel)]="tenant.roomTypeId" name="roomTypeId" #roomTypeId="ngModel" required
-                            (selectionChange)="onRoomTypeChange($event.value)" placeholder="Select Room Type">
+                            (selectionChange)="onRoomTypeChange($event.value)" placeholder="Select Room Type" [disabled]="!!tenant.id">
                             <mat-option *ngFor="let type of roomTypes" [value]="type.id">
                                 {{ type.roomTypeName }}
                             </mat-option>
@@ -80,7 +82,7 @@
                         <mat-icon matPrefix>meeting_room</mat-icon>
                         <mat-select [(ngModel)]="tenant.roomId" name="roomId" required
                             (selectionChange)="onRoomChange($event.value)" placeholder="Select Room"
-                            [disabled]="!tenant.roomTypeId">
+                            [disabled]="!!tenant.id || !tenant.roomTypeId">
                             <mat-option *ngFor="let room of rooms; trackBy: trackRow" [value]="room.id">
                                 {{ room.roomNumber }}
                             </mat-option>
@@ -97,9 +99,9 @@
                         <mat-icon matPrefix>bed</mat-icon>
                         <mat-select [(ngModel)]="tenant.bedId" name="bedId" required
                             (selectionChange)="onBedChange($event.value)" placeholder="Select Bed"
-                            [disabled]="!tenant.roomId">
+                            [disabled]="!!tenant.id || !tenant.roomId">
                             <mat-option *ngFor="let bed of filteredBeds; trackBy: trackRow" [value]="bed.id">
-                                Bed {{ bed.bedNumber }}
+                                Bed {{ bed.bedNumber }}<span *ngIf="bed.reservedFrom"> (held for {{ bed.reservedFor }} from {{ bed.reservedFrom | date: 'dd MMM' }})</span>
                             </mat-option>
                             <mat-option *ngIf="filteredBeds.length === 0 && tenant.roomId" disabled>No beds
                                 available</mat-option>
@@ -113,7 +115,7 @@
                     <mat-form-field appearance="outline" class="w-100">
                         <mat-icon matPrefix>hotel</mat-icon>
                         <mat-select [(ngModel)]="tenant.stayType" name="stayType" required
-                            placeholder="Select stay type" (selectionChange)="onStayTypeChange()">
+                            placeholder="Select stay type" (selectionChange)="onStayTypeChange()" [disabled]="!!tenant.id">
                             <mat-option value="MONTHLY">Monthly</mat-option>
                             <mat-option value="DAILY" *ngIf="tenant.stayType === 'DAILY'">Daily</mat-option>
                         </mat-select>
@@ -129,9 +131,8 @@
                     <mat-form-field appearance="outline" class="w-100">
                         <span matTextPrefix>₹&nbsp;</span>
                         <input matInput [(ngModel)]="tenant.rentAmount" name="rentAmount" #rentAmount="ngModel"
-                            type="number" required min="0" placeholder="8000" />
-                        <mat-error *ngIf="rentAmount.errors?.['required']">Rent amount is required</mat-error>
-                        <mat-error *ngIf="rentAmount.errors?.['min']">Amount cannot be negative</mat-error>
+                            type="number" readonly placeholder="Set by the room" />
+                                                <mat-hint>{{ tenant.id ? 'To change it, use Revise rent. To move beds, use Transfer bed.' : 'Comes from the room' }}</mat-hint>
                     </mat-form-field>
                 </div>
 
@@ -140,8 +141,8 @@
                     <mat-label>Security Deposit</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
                         <span matTextPrefix>₹&nbsp;</span>
-                        <input matInput [(ngModel)]="tenant.securityDeposit" name="securityDeposit" type="number"
-                            min="0" placeholder="16000" />
+                        <input matInput [(ngModel)]="tenant.securityDeposit" name="securityDeposit" type="number" readonly
+                            placeholder="Set by the room" />
                     </mat-form-field>
                 </div>
 
@@ -151,8 +152,9 @@
                     <mat-form-field appearance="outline" class="w-100">
                         <mat-icon matPrefix>calendar_today</mat-icon>
                         <input matInput [matDatepicker]="checkinPicker" [(ngModel)]="tenant.checkInDate"
-                            name="checkInDate" required (dateChange)="onCheckInDateChange()" />
-                        <mat-datepicker-toggle matIconSuffix [for]="checkinPicker"></mat-datepicker-toggle>
+                            name="checkInDate" required (dateChange)="onCheckInDateChange()"
+                            [min]="tenant.id ? null : earliestCheckIn" [disabled]="!!tenant.id" />
+                        <mat-datepicker-toggle matIconSuffix [for]="checkinPicker" [disabled]="!!tenant.id"></mat-datepicker-toggle>
                         <mat-datepicker #checkinPicker></mat-datepicker>
                     </mat-form-field>
                 </div>
@@ -163,7 +165,7 @@
                     <mat-form-field appearance="outline" class="w-100">
                         <mat-icon matPrefix>calendar_today</mat-icon>
                         <input matInput [matDatepicker]="duePicker" [(ngModel)]="tenant.paymentDueDate"
-                            name="paymentDueDate" required placeholder="Select due date" />
+                            name="paymentDueDate" required placeholder="Select due date" [min]="tenant.id ? null : tenant.checkInDate" />
                         <mat-datepicker-toggle matIconSuffix [for]="duePicker"></mat-datepicker-toggle>
                         <mat-datepicker #duePicker></mat-datepicker>
                     </mat-form-field>
@@ -185,7 +187,7 @@
                 </div>
 
                 <!-- Status -->
-                <div class="col-12 col-md-6">
+                <div class="col-12 col-md-6" *ngIf="tenant.id">
                     <mat-label class="required">Status</mat-label>
                     <mat-form-field appearance="outline" class="w-100">
                         <mat-icon matPrefix>flag</mat-icon>
@@ -245,6 +247,7 @@
                         <mat-error *ngIf="emergencyContact.errors?.['minlength']">Min 10 digits required</mat-error>
                         <mat-error *ngIf="emergencyContact.errors?.['pattern']">Invalid phone format</mat-error>
                     </mat-form-field>
+                    <small class="text-danger d-block" *ngIf="emergencyContactProblem" role="alert">{{ emergencyContactProblem }}</small>
                 </div>
 
                 <!-- Emergency contact person -->
@@ -568,8 +571,9 @@
             Cancel
         </button>
         <button type="button" class="btn-save" (click)="onSave()"
-            [disabled]="!tenantForm.valid || !isEmailVerified || isUploading">
-            <i class="bi bi-check2"></i>
+            [disabled]="!tenantForm.valid || !isEmailVerified || isUploading || saving || !!emergencyContactProblem">
+            <mat-spinner diameter="16" *ngIf="saving" class="d-inline-block me-1"></mat-spinner>
+            <i class="bi bi-check2" *ngIf="!saving"></i>
             {{ data?.tenant?.id ? 'Update' : 'Onboard' }} Tenant
         </button>
     </div>

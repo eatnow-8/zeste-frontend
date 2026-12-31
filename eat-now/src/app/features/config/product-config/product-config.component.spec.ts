@@ -55,6 +55,13 @@ describe('ProductConfigComponent', () => {
     fixture.detectChanges();
   });
 
+  it('sends a blank WiFi value only for a field the user cleared', () => {
+    const keys = (v: object) => (component as any).roomSecretKeys(v, true);
+    expect(keys({ wifiSSID: '', wifiPassword: '' })).toBeUndefined();
+    component.quickAddForm.get('wifiSSID')?.markAsDirty();
+    expect(keys({ wifiSSID: '', wifiPassword: '' })).toEqual({ wifiSSID: '' });
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });

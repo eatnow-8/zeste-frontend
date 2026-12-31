@@ -130,7 +130,8 @@ function donut(s: DashboardSummary | null, inv: InventorySummary | null): Dashbo
       slices: [
         { label: 'Occupied', value: beds.occupiedBeds, display: `${beds.occupiedBeds} beds`, percent: beds.occupiedPercentage },
         { label: 'Reserved', value: beds.reservedBeds, display: `${beds.reservedBeds} beds`, percent: beds.reservedPercentage },
-        { label: 'Vacant', value: beds.vacantBeds, display: `${beds.vacantBeds} beds`, percent: beds.vacantPercentage }
+        { label: 'Vacant', value: beds.vacantBeds, display: `${beds.vacantBeds} beds`, percent: beds.vacantPercentage },
+        { label: 'Maintenance', value: beds.maintenanceBeds ?? 0, display: `${beds.maintenanceBeds ?? 0} beds`, percent: beds.maintenancePercentage ?? 0 }
       ]
     };
   }

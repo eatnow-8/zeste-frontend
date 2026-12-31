@@ -9,6 +9,7 @@ export interface InsightsSummary {
   totalBeds: number;
   occupiedBeds: number;
   vacantBeds: number;
+  maintenanceBeds?: number;
   occupancyPercent: number;
   rentBilled: number;
   rentCollected: number;

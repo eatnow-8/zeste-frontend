@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, DestroyRef, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -14,10 +14,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { Bed, Room } from '../../common-library/model';
 import { BedTenantDialogComponent } from './bed-tenant-dialog.component';
-import { apiErrorStatus } from '../../common-library/services/api.service';
 import { RoomService } from '../../shared/services/room.service';
 import { BedsService } from '../../shared/services/beds.service';
-import { TenantService } from '../../shared/services/tenant.service';
 import { LoginService } from '../../auth/login.service';
 import { TenantManagementModalComponent } from '../../features/tenant/tenant-management-modal/tenant-management-modal.component';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
@@ -35,6 +33,8 @@ export interface RoomBed {
   bedNumber: string;
   state: BedState;
   monthlyRent?: number;
+  /** "Held for Asha from 10 Jan 2027", for a bed with an active booking. */
+  held?: string;
 }
 
 export interface RoomCard {
@@ -121,14 +121,14 @@ export class RoomsComponent implements OnInit, OnDestroy {
     private router: Router,
     private dialog: MatDialog,
     private snackBar: MatSnackBar,
-    private tenantService: TenantService,
     private loginService: LoginService,
     private cdr: ChangeDetectorRef
   ) {}
 
   /** Only an empty bed can take a new resident, and only users who may create tenants. */
   canOnboard(bed: RoomBed): boolean {
-    return bed.state === 'available' && this.loginService.hasPermission('RESIDENTS', 'CREATE');
+    // A held bed opens too: the server lets only the person who booked it move in.
+    return (bed.state === 'available' || !!bed.held) && this.loginService.hasPermission('RESIDENTS', 'CREATE');
   }
 
   /** An occupied bed opens the resident's details (read only). */
@@ -155,22 +155,9 @@ export class RoomsComponent implements OnInit, OnDestroy {
       autoFocus: false,
       data: { tenant: { roomTypeId: room.roomTypeId, roomId: room.id, roomNumber: room.roomNumber, bedId: bed.id, bedNumber: bed.bedNumber } }
     });
-    ref.afterClosed().pipe(takeUntil(this.destroy$)).subscribe(result => {
-      if (!result) return;
-      this.tenantService.createTenant(result).pipe(takeUntil(this.destroy$)).subscribe({
-        next: (res: any) => {
-          if (res.success) {
-            this.snackBar.open('Tenant onboarded successfully', 'Close', { duration: 3000 });
-            this.load();
-          }
-        },
-        error: (err: unknown) => {
-          // A lost reply may still have saved: reload so the bed shows its real state.
-          if (apiErrorStatus(err) === 0) this.load();
-          else this.snackBar.open('Failed to onboard tenant', 'Close', { duration: 3000 });
-        }
-      });
-    });
+    // The form saves by itself and closes with true. It also closes without a value after a lost reply,
+    // so always reload to show the bed's real state.
+    ref.afterClosed().pipe(takeUntil(this.destroy$)).subscribe(() => this.load());
   }
 
   private readonly searchRoute = inject(ActivatedRoute);
@@ -299,7 +286,7 @@ export class RoomsComponent implements OnInit, OnDestroy {
 
   bedTooltip(bed: RoomBed): string {
     const rent = bed.monthlyRent ? ` · ₹${bed.monthlyRent.toLocaleString('en-IN')}/month` : '';
-    return `Bed ${bed.bedNumber}: ${this.bedStateLabel(bed.state)}${rent}`;
+    return `Bed ${bed.bedNumber}: ${this.bedStateLabel(bed.state)}${rent}${bed.held ? ` · ${bed.held}` : ''}`;
   }
 
   occupancyPercent(room: RoomCard): number {
@@ -346,13 +333,15 @@ export class RoomsComponent implements OnInit, OnDestroy {
     }
 
     return rooms.map(room => {
-      const roomBeds = (bedsByRoom.get(room.id ?? '') ?? bedsByRoom.get(`#${room.roomNumber}`) ?? [])
+      const roomBeds: RoomBed[] = (bedsByRoom.get(room.id ?? '') ?? bedsByRoom.get(`#${room.roomNumber}`) ?? [])
         // bedNumber arrives as a number from the beds API; beds carry no rent, so use the room's.
         .map(b => ({
           id: b.id,
           bedNumber: String(b.bedNumber ?? ''),
-          state: this.toBedState(b.status),
-          monthlyRent: b.monthlyRent ?? room.monthlyRent
+          // A booking holds a bed without changing its stored status.
+          state: b.reservedFrom && this.toBedState(b.status) === 'available' ? 'reserved' as BedState : this.toBedState(b.status),
+          monthlyRent: b.monthlyRent ?? room.monthlyRent,
+          held: b.reservedFrom ? `Held for ${b.reservedFor} from ${formatDate(b.reservedFrom, 'dd MMM yyyy', 'en-IN')}` : undefined
         }))
         .sort((a, b) => a.bedNumber.localeCompare(b.bedNumber, undefined, { numeric: true }));
 

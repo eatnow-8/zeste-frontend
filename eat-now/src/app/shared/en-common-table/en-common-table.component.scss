@@ -73,3 +73,6 @@ img {
 // }
 .sortable-header { cursor: pointer; user-select: none; }
 .sort-icon { margin-left: 4px; font-size: 12px; }
+
+/* Wide tables scroll sideways. The global .table-container rules use overflow: hidden !important, which cut the last columns. */
+:host .table-container { overflow-x: auto !important; }

@@ -56,7 +56,8 @@ export class AmenityService {
     createAmenity(amenity: Amenity): Observable<ApiResponse<any>> {
         const payload = {
             requestObject: {
-                amenityName: amenity.amenityName
+                amenityName: amenity.amenityName,
+                description: amenity.description
             }
         };
         return this.apiService.doPost<ApiResponse<any>>(APIPath.AMENITY_CREATE, payload);
@@ -71,7 +72,8 @@ export class AmenityService {
         const payload = {
             requestObject: {
                 id: amenity.id,
-                amenityName: amenity.amenityName
+                amenityName: amenity.amenityName,
+                description: amenity.description
             }
         };
         return this.apiService.doPost<ApiResponse<any>>(APIPath.AMENITY_UPDATE, payload);

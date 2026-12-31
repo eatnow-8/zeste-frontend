@@ -8,26 +8,27 @@
         </div>
         <div class="heading-content">
           <h1 class="heading-title">Tenant management</h1>
-          <p class="heading-subtitle">{{ totalItems }} tenants · {{ paidCount }} paid · {{ overdueCount }} overdue this cycle</p>
+          <p class="heading-subtitle">{{ summary?.total ?? '–' }} tenants · {{ summary?.paid ?? '–' }} paid · {{ summary?.overdue ?? '–' }} overdue this cycle</p>
         </div>
       </div>
       <div class="heading-actions d-flex gap-2">
         <button type="button" *ngIf="canImport" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2" (click)="onImport()">
           <i class="bi bi-file-earmark-arrow-up"></i><span class="f-14-m">Import from Excel</span>
         </button>
-        <ng-container *ngIf="(planLimit.state$ | async) as pl">
-          <button type="button" *ngIf="pl.beds" class="btn btn-warning d-inline-flex align-items-center gap-2" (click)="planLimit.goUpgrade()">
-            <i class="bi bi-rocket-takeoff"></i><span class="f-14-m">Upgrade plan</span>
-          </button>
-          <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
-            [disabled]="pl.beds" [title]="pl.beds ? 'Your plan\'s bed limit is reached. Upgrade to onboard more tenants.' : ''" (click)="onAddNewTenant()">
-            <i class="bi bi-plus-lg text-white"></i>
-            <span class="f-14-m text-white">Onboard tenant</span>
-          </button>
-        </ng-container>
+        <button type="button" *ngIf="summary?.planFull && isOwner" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2" (click)="planLimit.goUpgrade()">
+          <i class="bi bi-rocket-takeoff"></i><span class="f-14-m">Upgrade plan</span>
+        </button>
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2"
+          (click)="onAddNewTenant()" [disabled]="!!summary?.planFull"
+          [attr.aria-describedby]="summary?.planFull ? 'plan-full' : null">
+          <i class="bi bi-plus-lg text-white"></i>
+          <span class="f-14-m text-white">Onboard tenant</span>
+        </button>
       </div>
     </mat-card-content>
   </mat-card>
+
+  <div class="alert alert-warning f-14-r" role="status" id="plan-full" *ngIf="summary?.planFull as planFull">{{ planFull }}</div>
 
   <!-- Widget Stats Row -->
   <div class="row g-3 mb-3">
@@ -38,7 +39,7 @@
         </div>
         <div class="tenant-stat-info">
           <p class="tenant-stat-label">Total tenants</p>
-          <h3 class="tenant-stat-value">{{ totalItems }}</h3>
+          <h3 class="tenant-stat-value">{{ summary?.total ?? '–' }}</h3>
         </div>
       </div>
     </div>
@@ -49,7 +50,7 @@
         </div>
         <div class="tenant-stat-info">
           <p class="tenant-stat-label">Paid this cycle</p>
-          <h3 class="tenant-stat-value">{{ paidCount }}</h3>
+          <h3 class="tenant-stat-value">{{ summary?.paid ?? '–' }}</h3>
         </div>
       </div>
     </div>
@@ -60,7 +61,7 @@
         </div>
         <div class="tenant-stat-info">
           <p class="tenant-stat-label">Overdue</p>
-          <h3 class="tenant-stat-value">{{ overdueCount }}</h3>
+          <h3 class="tenant-stat-value">{{ summary?.overdue ?? '–' }}</h3>
         </div>
       </div>
     </div>
@@ -71,7 +72,7 @@
         </div>
         <div class="tenant-stat-info">
           <p class="tenant-stat-label">Checking out</p>
-          <h3 class="tenant-stat-value">{{ checkingOutCount }}</h3>
+          <h3 class="tenant-stat-value">{{ summary?.checkingOut ?? '–' }}</h3>
         </div>
       </div>
     </div>
@@ -112,7 +113,12 @@
       </div>
     </div>
 
-    <app-en-common-table
+    <div *ngIf="loadError && !loading" class="alert alert-danger d-flex align-items-center justify-content-between gap-3 m-3" role="alert">
+      <span>{{ loadError }}</span>
+      <button type="button" class="btn btn-outline-danger btn-sm" (click)="loadTenants()">Try again</button>
+    </div>
+
+    <app-en-common-table *ngIf="!loadError"
       [columns]="tableColumns"
       [data]="pagedTenants"
       [totalItems]="totalItems"
@@ -133,6 +139,8 @@
       (pageChanged)="goToPage($event)"
       (pageSizeChanged)="onPageSizeChange($event)"
       (editRow)="onEditTenant($event)"
+      [showDeleteAction]="canDelete"
+      (toggleChanged)="onToggleStatus($event.row)"
       (deleteRow)="onDeleteTenant($event)"
       (messageRow)="onMessageTenant($event)"
       (reset)="onReset()">
@@ -177,7 +185,7 @@
   <div class="mobile-card">
     <div class="mobile-card-header d-flex justify-content-between align-items-start">
       <div class="room-title f-16-m fw-semibold">{{ row.fullName }}</div>
-      <span class="status-pill" [ngClass]="row.active ? 'status-active' : 'status-inactive'">
+      <span class="status-pill" [ngClass]="'status-' + row.status.toLowerCase()">
         <span class="status-dot"></span>{{ row.status }}
       </span>
     </div>

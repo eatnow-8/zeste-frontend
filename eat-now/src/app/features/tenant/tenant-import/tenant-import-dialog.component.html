@@ -2,8 +2,8 @@
 
 <mat-dialog-content>
   <p class="text-muted">
-    Bring in your floors, rooms and residents. Use our sample sheet, or upload the Excel you already have and match its
-    columns. Nothing is saved until you press Import.
+    Bring in your floors, rooms and residents with our sample sheet: download it, fill the Residents sheet and upload it.
+    The file must match the sample, with the same columns in the same order. Nothing is saved until you press Import.
   </p>
   <p class="text-muted small">
     Rooms and residents go into the hostel you signed in to (owners: the main hostel; branch admins: their branch).
@@ -25,22 +25,8 @@
   <mat-progress-bar mode="indeterminate" *ngIf="busy" aria-label="Working"></mat-progress-bar>
 
   <ng-container *ngIf="result">
-    <details [open]="!!result.problem || result.ready + result.vacant + result.skipped === 0">
-      <summary>Columns: check what we matched</summary>
-      <div class="mapping">
-        <label *ngFor="let f of result.fields; trackBy: trackRow">
-          <span>{{ f.label }}{{ f.required ? ' *' : '' }}</span>
-          <select class="form-select form-select-sm" [disabled]="busy || finished"
-            [ngModel]="mapping[f.key] ?? -1" (ngModelChange)="setColumn(f.key, +$event)">
-            <option [ngValue]="-1">Not in my sheet</option>
-            <option *ngFor="let h of result.headers; let i = index" [ngValue]="i">{{ h || 'Column ' + (i + 1) }}</option>
-          </select>
-        </label>
-      </div>
-    </details>
-
     <p class="alert alert-danger" role="alert" *ngIf="result.problem">{{ result.problem }}</p>
-    <p class="summary" role="status" *ngIf="!finished">
+    <p class="summary" role="status" *ngIf="!finished && (result.rows.length || !result.problem)">
       <strong>{{ result.ready }}</strong> residents ready,
       <strong>{{ result.newRooms }}</strong> new rooms ({{ result.newBeds }} beds),
       {{ result.skipped }} already in the app,
@@ -82,7 +68,7 @@
       </table>
     </div>
 
-    <mat-checkbox [(ngModel)]="sendLogins" [disabled]="busy || finished">
+    <mat-checkbox *ngIf="result.rows.length" [(ngModel)]="sendLogins" [disabled]="busy || finished">
       Email app logins to residents who have an email address
     </mat-checkbox>
   </ng-container>

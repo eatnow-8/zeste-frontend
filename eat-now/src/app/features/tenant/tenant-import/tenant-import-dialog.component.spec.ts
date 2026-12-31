@@ -8,7 +8,6 @@ import { FileService } from '../../../shared/services/file.service';
 import { ImportResult, TenantImportDialogComponent } from './tenant-import-dialog.component';
 
 const result = (over: Partial<ImportResult>): ImportResult => ({
-  headers: ['Floor'], fields: [{ key: 'FLOOR', label: 'Floor', required: true }], mapping: { FLOOR: 0 },
   rows: [], ready: 1, vacant: 0, skipped: 0, errors: 0, newRooms: 1, newBeds: 2, problem: null,
   residentsAdded: 0, loginsSent: 0, remaining: 0, ...over
 });
@@ -40,7 +39,7 @@ describe('TenantImportDialogComponent', () => {
     api.doPost.and.returnValue(of({ success: true, data: result({}) } as any));
     component.load('QUJD');
     fixture.detectChanges();
-    expect(body(0)).toEqual({ content: 'QUJD', mapping: null, dryRun: true, sendLogins: false, loginsFrom: 0 });
+    expect(body(0)).toEqual({ content: 'QUJD', dryRun: true, sendLogins: false, loginsFrom: 0 });
     expect(component.canImport).toBeTrue();
     component.close();
     expect(close).toHaveBeenCalledWith(false);
@@ -62,9 +61,12 @@ describe('TenantImportDialogComponent', () => {
     expect(close).toHaveBeenCalledWith(true);
   });
 
-  it('does not offer import when the columns are not matched', () => {
-    api.doPost.and.returnValue(of({ success: true, data: result({ problem: 'Pick the columns' }) } as any));
+  it('says why a file was refused and keeps Import disabled', () => {
+    const problem = 'This file does not match the sample sheet. Download the sample and try again.';
+    api.doPost.and.returnValue(of({ success: true, data: result({ problem, ready: 0 }) } as any));
     component.load('QUJD');
+    fixture.detectChanges();
     expect(component.canImport).toBeFalse();
+    expect(fixture.nativeElement.textContent).toContain(problem);
   });
 });

@@ -474,6 +474,10 @@
         &.vacant {
           background-color: var(--oh-gray-200);
         }
+
+        &.maintenance {
+          background-color: var(--oh-gray-400);
+        }
       }
 
       .label {

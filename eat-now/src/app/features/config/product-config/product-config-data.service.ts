@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { FloorService } from '../../../shared/services/floor.service';
 import { RoomTypeService } from '../../../shared/services/room-type.service';
 import { AmenityService } from '../../../shared/services/amenity.service';
@@ -106,6 +106,15 @@ export class ProductConfigDataService {
 
     saveComplaintType(data: ComplaintType, isEdit: boolean): Observable<any> {
         return isEdit ? this.complaintTypeService.updateComplaintType(data) : this.complaintTypeService.createComplaintType(data);
+    }
+
+    /** null = could not tell. */
+    roomHasResident(roomId: string): Observable<boolean | null> {
+        return this.bedsService.searchBeds({ roomId, page: 0, size: 100 }).pipe(
+            map(res => res?.success
+                ? !!res.data?.records?.some((b: { status?: string }) => b.status?.toUpperCase() === 'OCCUPIED')
+                : null)
+        );
     }
 
     saveRoom(data: any, isEdit: boolean): Observable<any> {

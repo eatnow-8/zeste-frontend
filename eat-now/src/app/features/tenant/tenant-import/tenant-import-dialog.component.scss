@@ -1,16 +1,10 @@
-.mapping {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 8px;
-  margin-top: 8px;
-
-  label span {
-    display: block;
-    font-size: 12px;
-  }
+// The theme forces brand colours on primary buttons with !important, so disabled ones need their own cue.
+button:disabled {
+  opacity: 0.5;
 }
 
 .rows {
+  flex: none; // the flex column must not squeeze the results away
   max-height: 40vh;
   overflow: auto;
   margin-bottom: 8px;

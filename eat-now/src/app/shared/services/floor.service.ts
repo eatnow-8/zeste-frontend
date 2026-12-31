@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable, shareReplay, tap } from 'rxjs';
 import { APIPath } from '../../common-library/api-enum';
 import { ApiService } from '../../common-library/services/api.service';
 import { Floor } from '../../common-library/model';
@@ -51,7 +51,7 @@ export class FloorService {
                 description: floor.description
             }
         };
-        return this.apiService.doPost(APIPath.CREATE_FLOOR, payload);
+        return this.apiService.doPost(APIPath.CREATE_FLOOR, payload).pipe(tap(() => this.clearFloorsCache()));
     }
 
     /**
@@ -67,7 +67,7 @@ export class FloorService {
                 description: floor.description
             }
         };
-        return this.apiService.doPost(APIPath.UPDATE_FLOOR, payload);
+        return this.apiService.doPost(APIPath.UPDATE_FLOOR, payload).pipe(tap(() => this.clearFloorsCache()));
     }
 
     /**

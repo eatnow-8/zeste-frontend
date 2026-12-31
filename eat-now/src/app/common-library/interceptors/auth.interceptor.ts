@@ -139,6 +139,9 @@ export class AuthInterceptor implements HttpInterceptor {
     private handleUnauthorizedError(): void {
         this.dialog.closeAll();
         this.tokenService.clearAllTokens();
+        if (!this.router.url?.startsWith('/auth/')) {
+            this.notice.warn('Your session has ended. Please sign in again.');
+        }
         this.router.navigate(['/auth/login']);
     }
 }

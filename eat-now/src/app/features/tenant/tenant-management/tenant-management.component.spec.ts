@@ -20,10 +20,18 @@ describe('TenantManagementComponent', () => {
   let dialogSpy: jasmine.SpyObj<MatDialog>;
 
   beforeEach(async () => {
-    tenantServiceSpy = jasmine.createSpyObj('TenantService', ['getTenants', 'searchTenants', 'createTenant', 'updateTenant']);
+    tenantServiceSpy = jasmine.createSpyObj('TenantService', ['getTenants', 'searchTenants', 'createTenant', 'updateTenant', 'deleteTenant', 'getSummary']);
     dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
-    const confirmSpy = jasmine.createSpyObj('ConfirmService', ['confirmDelete']);
+    const confirmSpy = jasmine.createSpyObj('ConfirmService', ['confirmDelete', 'confirm']);
     const snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
+
+    tenantServiceSpy.getSummary.and.returnValue(of({
+      success: true, data: { total: 14, paid: 9, overdue: 2, checkingOut: 0 }, message: ''
+    } as any));
+    confirmSpy.confirm.and.returnValue(of(true));
+    confirmSpy.confirmDelete.and.returnValue(of(true));
+    tenantServiceSpy.deleteTenant.and.returnValue(of({ success: true } as any));
+    tenantServiceSpy.updateTenant.and.returnValue(of({ success: true } as any));
 
     tenantServiceSpy.getTenants.and.returnValue(of({
       success: true,
@@ -138,6 +146,34 @@ describe('TenantManagementComponent', () => {
   it('should trackByTenantId using id or fullName', () => {
     const tenant: any = { id: 't1', fullName: 'Alice' };
     expect(component.trackByTenantId(0, tenant)).toBe('t1');
+  });
+
+  it('shows the hostel totals from the server, not a count of the page', () => {
+    expect(component.summary?.paid).toBe(9);
+  });
+
+  it('deletes on the server, and saves the Enable/Disable switch', () => {
+    component.onDeleteTenant({ id: 't1', fullName: 'Asha' } as any);
+    expect(tenantServiceSpy.deleteTenant).toHaveBeenCalledWith('t1');
+
+    component.onToggleStatus({ id: 't1', fullName: 'Asha', enabled: true } as any);
+    expect(tenantServiceSpy.updateTenant).toHaveBeenCalledWith({ id: 't1', status: 'INACTIVE' });
+  });
+
+  it('switches Onboard tenant off, with the reason, only when the plan is full', () => {
+    const button = () => Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('button'))
+      .find(b => b.textContent?.includes('Onboard tenant'))!;
+    expect(button().disabled).toBeFalse();
+
+    tenantServiceSpy.getSummary.and.returnValue(of({
+      success: true, data: { total: 20, paid: 0, overdue: 0, checkingOut: 0, planFull: 'All 20 are used.' }, message: ''
+    } as any));
+    component.loadTenants();
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    expect(button().disabled).toBeTrue();
+    expect(fixture.nativeElement.textContent).toContain('All 20 are used.');
   });
 
   it('should destroy cleanly', () => {

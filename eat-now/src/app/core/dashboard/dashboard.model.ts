@@ -16,9 +16,11 @@ export interface DashboardSummary {
     occupiedBeds: number;
     reservedBeds: number;
     vacantBeds: number;
+    maintenanceBeds?: number;
     occupiedPercentage: number;
     reservedPercentage: number;
     vacantPercentage: number;
+    maintenancePercentage?: number;
   };
   bookingStatus: {
     activeResidents?: number | null;

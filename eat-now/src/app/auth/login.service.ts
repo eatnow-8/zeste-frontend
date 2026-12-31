@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject, Injector } from '@angular/core';
+import { ServerNoticeService } from '../common-library/services/server-notice.service';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Observable, throwError, BehaviorSubject, of } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
@@ -27,6 +28,7 @@ import { MatDialog } from '@angular/material/dialog';
   providedIn: 'root'
 })
 export class LoginService {
+  private readonly injector = inject(Injector);
 
   // Authentication state observable
   private authStateSubject = new BehaviorSubject<boolean>(this.hasValidToken());
@@ -371,6 +373,7 @@ export class LoginService {
       // Set timer to logout exactly when token expires
       this.expirationTimer = setTimeout(() => {
         console.warn('Session expired. Logging out automatically.');
+        this.injector.get(ServerNoticeService).warn('Your session has ended. Please sign in again.');
         this.logout();
       }, delay);
     } else {

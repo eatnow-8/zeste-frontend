@@ -40,11 +40,24 @@ export class TenantService {
      * @param tenant - Updated tenant data (must include id)
      * @returns Observable of API response
      */
-    updateTenant(tenant: Partial<Tenant> & { id: string }): Observable<ApiResponse> {
+    updateTenant(tenant: Omit<Partial<Tenant>, 'status'> & { id: string; status?: string }): Observable<ApiResponse> {
         const payload = {
             requestObject: tenant
         };
         return this.apiService.doPost(APIPath.TENANT_UPDATE, payload);
+    }
+
+    /** Removes an entry made by mistake; the server refuses once money has been received. */
+    deleteTenant(id: string): Observable<ApiResponse> {
+        return this.apiService.doPost(APIPath.TENANT_DELETE, { requestObject: { id } });
+    }
+
+    /** Hostel-wide tile numbers, independent of the page and search on screen. */
+    getSummary(): Observable<ApiResponse<TenantSummary>> {
+        return this.apiService.doPost(APIPath.TENANT_SUMMARY, {
+            preference: this.preferenceService.getPreferenceValue(),
+            requestObject: {}
+        }, true);
     }
 
     /**
@@ -113,6 +126,10 @@ export class TenantService {
         return this.apiService.doPost<TenantProfile>(APIPath.TENANT_PROFILE, { requestObject: {} }, silent);
     }
 }
+
+export interface TenantSummary { total: number; paid: number; overdue: number; checkingOut: number;
+  /** Why no more residents fit the plan (absent while there is room). */
+  planFull?: string; }
 
 /** zestecore dto TenantProfileResponse. */
 export interface TenantProfile {

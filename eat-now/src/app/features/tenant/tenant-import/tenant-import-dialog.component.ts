@@ -29,9 +29,6 @@ export interface ImportRow {
 }
 
 export interface ImportResult {
-  headers: string[];
-  fields: { key: string; label: string; required: boolean }[];
-  mapping: Record<string, number>;
   rows: ImportRow[];
   ready: number;
   vacant: number;
@@ -68,7 +65,6 @@ export class TenantImportDialogComponent {
   fileName = '';
   fileError = '';
   result: ImportResult | null = null;
-  mapping: Record<string, number> = {};
   sendLogins = false;
   busy = false;
   finished = false;
@@ -110,21 +106,14 @@ export class TenantImportDialogComponent {
   /** Check the file without saving anything. */
   load(content: string): void {
     this.content = content;
-    this.mapping = {};
-    this.send(true, false);
-  }
-
-  setColumn(field: string, column: number): void {
-    if (column < 0) delete this.mapping[field];
-    else this.mapping[field] = column;
-    this.send(true, true);
+    this.send(true);
   }
 
   import(): void {
     this.added = 0;
     this.logins = 0;
     this.loginsFrom = 0;
-    this.send(false, true);
+    this.send(false);
   }
 
   get canImport(): boolean {
@@ -137,13 +126,12 @@ export class TenantImportDialogComponent {
     this.dialogRef.close(this.changed);
   }
 
-  private send(dryRun: boolean, useMapping: boolean): void {
+  private send(dryRun: boolean): void {
     this.busy = true;
     this.cdr.markForCheck();
     this.api.doPost<ApiResponse<ImportResult>>(APIPath.TENANT_IMPORT_RUN, {
       requestObject: {
         content: this.content,
-        mapping: useMapping ? this.mapping : null,
         dryRun,
         sendLogins: this.sendLogins,
         loginsFrom: dryRun ? 0 : this.loginsFrom
@@ -164,7 +152,6 @@ export class TenantImportDialogComponent {
     const data = res.data;
     if (res.success && data) {
       this.result = data;
-      this.mapping = { ...data.mapping };
       if (!dryRun) {
         this.changed = true;
         window.dispatchEvent(new Event('branchConfigChanged')); // the import can add rooms: refresh bed usage
@@ -175,7 +162,7 @@ export class TenantImportDialogComponent {
         const progressed = data.residentsAdded > 0 || checked > this.loginsFrom || data.rows.some(r => r.status === 'IMPORTED');
         this.loginsFrom = checked;
         if (data.remaining > 0 && progressed) {
-          this.send(false, true);
+          this.send(false);
           return;
         }
         this.finished = data.remaining === 0;

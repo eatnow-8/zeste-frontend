@@ -85,6 +85,8 @@ export enum APIPath {
     TENANT_LIST = "/zestecore/tenants/list",
     TENANT_UPDATE = "/zestecore/tenants/update",
     TENANT_SEARCH = "/zestecore/tenants/search",
+    TENANT_DELETE = "/zestecore/tenants/delete",
+    TENANT_SUMMARY = "/zestecore/tenants/summary",
     TENANT_PROFILE = "/zestecore/tenants/profile",
     SIGNUP_OTP_SEND = "/zestecore/signup/otp/send",
     SIGNUP_OTP_VERIFY = "/zestecore/signup/otp/verify",
