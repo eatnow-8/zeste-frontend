@@ -241,7 +241,7 @@
                                 </button>
                             </div>
                             
-                            <button *ngIf="searchQuery" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onClearSearch()">
+                            <button *ngIf="searchQuery || (activeFilters | keyvalue).length" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2" (click)="onClearSearch()">
                                 <i class="bi bi-arrow-counterclockwise"></i>
                                 <span class="btn-text f-14-m">Reset all filters</span>
                             </button>

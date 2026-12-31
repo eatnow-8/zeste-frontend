@@ -91,7 +91,7 @@ export class RoomService {
      * @param criteria - Search criteria (roomNumber, floorName, roomTypeName, status, page, size)
      * @returns Observable of API response
      */
-    searchRooms(criteria: { roomNumber?: string, floorName?: string, roomTypeName?: string, status?: string, page: number, size: number, sortBy?: string, sortDir?: string }): Observable<any> {
+    searchRooms(criteria: { q?: string, roomNumber?: string, floorName?: string, roomTypeName?: string, status?: string, page: number, size: number, sortBy?: string, sortDir?: string }): Observable<any> {
         const payload = {
             preference: this.preferenceService.getPreferenceValue(),
             requestObject: criteria

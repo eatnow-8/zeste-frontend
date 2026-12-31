@@ -328,6 +328,7 @@ export class ProductConfigComponent implements OnInit {
         this.selectedSubItem = itemId;
         this.currentPage = 1;
         this.searchQuery = '';
+        this.activeFilters = {};
         this.appliedQuery = '';
         this.unfilteredTotal = 0;
         this.noDataMessage = 'No records found';
@@ -454,7 +455,10 @@ export class ProductConfigComponent implements OnInit {
             page = 0;
             size = 1000;
         }
-        const p = { page, size, query: this.searchQuery, sort: this.roomSortParams() };
+        const filters = itemId === 'room-management'
+            ? { status: this.activeFilters['status'], roomTypeName: this.activeFilters['type'] }
+            : undefined;
+        const p = { page, size, query: this.searchQuery, sort: this.roomSortParams(), filters };
 
         const serverSections: Record<string, () => any> = {
             'floors-management':    () => this.data.loadFloors(p),
@@ -479,7 +483,8 @@ export class ProductConfigComponent implements OnInit {
         this.loadFailed = false;
         if (serverSections[itemId]) {
             this.isLoading = true;
-            const query = this.searchQuery.trim();
+            // Only used to tell "no results" from "nothing added yet", so a filter counts too.
+            const query = this.searchQuery.trim() || Object.values(filters ?? {}).filter(Boolean).join(' ');
             serverSections[itemId]().subscribe({
                 next: (res: any) => this.handleSectionResponse(itemId, res, query),
                 error: (err: any) => this.handleSectionError(itemId, err, query)
@@ -617,7 +622,9 @@ export class ProductConfigComponent implements OnInit {
             this.currentPage = 1;
             
             const filterKeys = Object.keys(result);
-            if (filterKeys.length > 0) {
+            if (this.selectedSubItem === 'room-management') {
+                // sent as their own fields; the search box keeps what was typed
+            } else if (filterKeys.length > 0) {
                 const firstVal = result[filterKeys[0]];
                 this.searchQuery = firstVal ? String(firstVal) : '';
             } else {
