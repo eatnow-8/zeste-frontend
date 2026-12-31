@@ -81,11 +81,27 @@ export interface ActiveSubscription {
  * Plan modules beyond the always-included core (SubscriptionEnums.MODULE_*).
  * These keys are sent as-is in Package.modulesIncluded.
  */
-export const PLAN_MODULES: ReadonlyArray<{ key: string; label: string }> = [
-  { key: 'INVENTORY', label: 'Inventory' },
-  { key: 'ADVANCED_REPORTS', label: 'Advanced Reports' },
-  { key: 'WEBHOOKS', label: 'Webhooks' },
-  { key: 'CUSTOM_TEMPLATES', label: 'Custom Message Templates' }
+export const PLAN_MODULES: ReadonlyArray<{ key: string; label: string; screens: string[] }> = [
+  {
+    key: 'INVENTORY', label: 'Inventory',
+    screens: ['Inventory dashboard', 'Warehouses', 'Item types', 'Items', 'Vendors', 'Vendor mapping', 'Stock level',
+      'Out of stock', 'Purchase orders', 'Partial orders', 'Leftover orders', 'Stock movement', 'Stock batches',
+      'Room assets', 'Inventory reports', 'Vendor portal']
+  },
+  { key: 'ADVANCED_REPORTS', label: 'Advanced Reports', screens: ['Reports', 'Saved and scheduled reports', 'Excel and PDF download'] }
+];
+
+/** Still known to the server, but hostel owners have no such screens: never shown, and dropped when a plan is saved. */
+export const RETIRED_MODULES: ReadonlyArray<string> = ['WEBHOOKS', 'CUSTOM_TEMPLATES'];
+
+/** Always part of every plan, so shown but not editable. Keep in step with the sidebar menu. */
+export const CORE_MODULES: ReadonlyArray<{ label: string; screens: string[] }> = [
+  { label: 'Rooms and beds', screens: ['Rooms', 'Property config', 'Room changes', 'Hostel details'] },
+  { label: 'Tenants', screens: ['Tenants', 'Check-outs and reservations', 'Police verification'] },
+  { label: 'Money', screens: ['Transactions', 'Fee ledger', 'Expenses', 'Billing history', 'Payment setup'] },
+  { label: 'Daily work', screens: ['Menu schedule', 'Announcements', 'Complaints', 'Staff'] },
+  { label: 'Access and records', screens: ['Dashboard', 'Users', 'Roles', 'Audit logs'] },
+  { label: 'Tenant app', screens: ['Pay rent', 'Menu', 'Announcements', 'Complaints', 'Room change'] }
 ];
 
 /** Hostel features an owner can switch on (zestecore FeatureKeys). Used when the server's checklist can't be loaded. */
@@ -921,7 +937,7 @@ export class SubscriptionService {
 
   mapApiPackageToUi(apiPkg: ApiPackageResponseData): SubscriptionPackage {
     const isPaid = (apiPkg.planType || '').toUpperCase() === 'PAID';
-    const included = apiPkg.modulesIncluded || [];
+    const included = (apiPkg.modulesIncluded || []).filter(k => !RETIRED_MODULES.includes(k));
 
     const modules: PackageModule[] = PLAN_MODULES.map(m => ({ key: m.key, label: m.label, included: included.includes(m.key) }));
     // Keep any module key the backend has that this UI does not know, so an update does not drop it.

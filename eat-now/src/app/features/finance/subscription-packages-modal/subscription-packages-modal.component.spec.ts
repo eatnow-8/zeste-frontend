@@ -159,4 +159,13 @@ describe('SubscriptionPackagesModalComponent', () => {
     expect(apiSpy.openSnackBar).toHaveBeenCalledWith('Name already used', 'ERROR');
     expect(routerSpy.navigate).not.toHaveBeenCalled();
   });
+
+  it('shows the core modules read-only and lists what Inventory contains', () => {
+    const page: HTMLElement = fixture.nativeElement;
+    const core = page.querySelectorAll('.core-modules mat-checkbox input');
+    expect(core.length).toBeGreaterThan(0);
+    core.forEach(box => expect((box as HTMLInputElement).disabled).toBeTrue());
+    expect(page.textContent).toContain('Purchase orders');
+    expect(page.textContent).not.toContain('Webhooks');
+  });
 });

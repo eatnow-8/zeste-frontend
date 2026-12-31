@@ -22,7 +22,7 @@ import {
   ApiAvailablePlan,
   ApiQuoteAddOn,
   HOSTEL_FEATURES,
-  PLAN_MODULES,
+  PLAN_MODULES, RETIRED_MODULES,
   ApiSubscriptionQuoteResponseData,
   cycleToTerm,
   termToCycle
@@ -295,7 +295,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
     const name = (list: ReadonlyArray<{ key: string; label: string }>) =>
       (k: string) => list.find(x => x.key === k)?.label ?? k;
     return {
-      modules: (row?.modules ?? []).map(name(PLAN_MODULES)),
+      modules: (row?.modules ?? []).filter(k => !RETIRED_MODULES.includes(k)).map(name(PLAN_MODULES)),
       features: (row?.features ?? []).map(name(HOSTEL_FEATURES))
     };
   }
@@ -349,7 +349,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
         termTotal: row ? row.pricePerBedForTerm : null,
         months: row?.termMonths ?? 0,
         whatsapp: rows[0]?.whatsappMessagesPerBed ?? null,
-        modules: (rows[0]?.modules ?? []).map(label(PLAN_MODULES)),
+        modules: (rows[0]?.modules ?? []).filter(k => !RETIRED_MODULES.includes(k)).map(label(PLAN_MODULES)),
         features: (rows[0]?.features ?? []).map(label(HOSTEL_FEATURES)),
         current: String(this.activeSubscription?.packageId ?? '') === c.packageId
       };

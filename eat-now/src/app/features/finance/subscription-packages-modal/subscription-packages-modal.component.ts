@@ -7,7 +7,7 @@ import {
   SubscriptionPackage,
   PlanType,
 } from '../subscription-packages/subscription-packages.component';
-import { HOSTEL_FEATURES, PLAN_MODULES, SubscriptionService } from '../services/subscription.service';
+import { CORE_MODULES, HOSTEL_FEATURES, PLAN_MODULES, SubscriptionService } from '../services/subscription.service';
 import { ApiService } from '../../../common-library/services/api.service';
 
 /** A paid plan or message pack needs a price above 0; per-bed plans need the monthly one, longer terms may stay empty. */
@@ -30,6 +30,7 @@ export function paidPriceValidator(group: AbstractControl): ValidationErrors | n
 })
 export class SubscriptionPackagesModalComponent implements OnInit {
   form!: FormGroup;
+  readonly coreModules = CORE_MODULES;
   mode: 'create' | 'edit' = 'create';
   private pkgToEdit?: SubscriptionPackage;
   private readonly destroyRef = inject(DestroyRef);
@@ -175,7 +176,11 @@ export class SubscriptionPackagesModalComponent implements OnInit {
     }
   }
 
-  /** Backend modules (INVENTORY, ADVANCED_REPORTS, WEBHOOKS, CUSTOM_TEMPLATES) plus any unknown keys already on the package. */
+  screensOf(key: string): string {
+    return PLAN_MODULES.find(m => m.key === key)?.screens.join(', ') ?? '';
+  }
+
+  /** Backend modules (INVENTORY, ADVANCED_REPORTS) plus any unknown keys already on the package. */
   private getMergedModules(existingModules?: PackageModule[]): PackageModule[] {
     const defaults: PackageModule[] = PLAN_MODULES.map(m => ({ key: m.key, label: m.label, included: false }));
     if (!existingModules || existingModules.length === 0) {

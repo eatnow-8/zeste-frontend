@@ -48,7 +48,7 @@ const routes: Routes = [
     path: 'messaging',
     loadChildren: () => import('./features/communication/communication.module').then(m => m.CommunicationModule),
     canActivate: [authGuard, roleGuard],
-    data: { roles: ['CEO'], permissions: ['SETTINGS'], breadcrumb: 'Communication' }
+    data: { roles: ['CEO', 'ADMIN'], breadcrumb: 'Communication' }
   },
   {
     path: 'notifications',
