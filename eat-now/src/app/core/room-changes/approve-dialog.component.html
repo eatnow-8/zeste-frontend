@@ -6,7 +6,8 @@
   <p class="mb-1">Room {{ data.fromRoomNumber }} ({{ data.fromRoomTypeName }}) → Room {{ data.toRoomNumber }} ({{ data.toRoomTypeName }})</p>
   <p class="mb-2 text-muted">Current rent {{ data.oldRent | inr }} → new rent {{ newRent | inr }}</p>
   <label class="field-label">New monthly rent (₹)</label>
-  <input class="form-control" type="number" min="0" name="newRent" [(ngModel)]="newRent" />
+  <input class="form-control" type="number" min="1" name="newRent" [(ngModel)]="newRent" aria-label="New monthly rent" />
+  <small class="d-block text-danger mt-1" role="alert" *ngIf="!valid">The rent must be more than 0.</small>
   <small class="d-block text-muted mt-1">The new rent applies from the next bill. The current bill does not change.</small>
   <small class="d-block text-muted mt-1" *ngIf="data.oldDeposit !== data.newDeposit">Deposit: old {{ data.oldDeposit | inr }}, new {{ data.newDeposit | inr }} (for information; no money moves automatically)</small>
   <label class="field-label mt-3">Note (optional)</label>

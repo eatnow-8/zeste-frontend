@@ -21,6 +21,8 @@ export class RoomChangeRejectDialogComponent {
 
   note = '';
   saving = false;
+  /** Calling off an approved, scheduled move is a cancellation, not a refusal. */
+  get cancelling(): boolean { return this.data.status === 'SCHEDULED'; }
 
   constructor(private ref: MatDialogRef<RoomChangeRejectDialogComponent, boolean>, @Inject(MAT_DIALOG_DATA) public data: RoomChange) {}
 
@@ -30,7 +32,7 @@ export class RoomChangeRejectDialogComponent {
     this.service.reject(this.data.id, this.note.trim()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => {
         this.saving = false;
-        if (res.success) { this.api.openSnackBar('Room change rejected.', 'SUCCESS'); this.ref.close(true); }
+        if (res.success) { this.api.openSnackBar(this.cancelling ? 'Planned move cancelled.' : 'Room change rejected.', 'SUCCESS'); this.ref.close(true); }
         this.cdr.markForCheck();
       },
       error: () => { this.saving = false; this.cdr.markForCheck(); }

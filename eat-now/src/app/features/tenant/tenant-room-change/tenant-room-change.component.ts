@@ -47,6 +47,8 @@ export class TenantRoomChangeComponent implements OnInit {
   onBack(): void { tenantBack(this.router, this.location); }
 
   get latest(): RoomChange | null { return this.requests[0] ?? null; }
+  /** The latest request has its own card above. */
+  get past(): RoomChange[] { return this.requests.slice(1); }
   get pending(): RoomChange | null { return this.requests.find(r => r.status === 'PENDING' || r.status === 'SCHEDULED') ?? null; }
 
   get dateOk(): boolean { return !!this.moveDate && this.moveDate >= this.minDate && this.moveDate <= this.maxDate; }

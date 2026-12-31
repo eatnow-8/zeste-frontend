@@ -11,12 +11,10 @@ import { PreferenceType } from '../../common-library/services/preference.service
 export interface PlanLimitState {
   /** Main hostel + branches already fill the plan's location limit. */
   branches: boolean;
-  /** Beds used have reached the plan's bed limit, so no more residents can be onboarded. */
-  beds: boolean;
 }
 
 /**
- * Tells screens when to disable "Add branch" / "Onboard tenant" and offer an upgrade. The server enforces the
+ * Tells screens when to disable "Add branch" and offer an upgrade. The server enforces the
  * same limits (PlanLimits.java) and counts the main hostel as one location, so a plan of 2 allows one branch.
  * Only the owner is limited; platform users and any lookup failure leave everything enabled.
  */
@@ -26,7 +24,7 @@ export class PlanLimitService {
   private readonly onboarding = inject(ClientOnboardingService);
   private readonly login = inject(LoginService);
   private readonly router = inject(Router);
-  private readonly subject = new BehaviorSubject<PlanLimitState>({ branches: false, beds: false });
+  private readonly subject = new BehaviorSubject<PlanLimitState>({ branches: false });
   readonly state$ = this.subject.asObservable();
 
   goUpgrade(): void { this.router.navigate(['/core/finance/subscription-upgrade']); }
@@ -76,14 +74,12 @@ export class PlanLimitService {
       next: raw => this.withLocations(raw).subscribe(view => {
         const meter = (key: string) => view?.meters.find(m => m.key === key);
         const branches = meter('branches');
-        const beds = meter('beds');
         this.subject.next({
           // the main hostel is already inside "used" now, so the limit is reached when it equals the limit
-          branches: !!branches && branches.limit !== null && branches.used >= branches.limit,
-          beds: !!beds && beds.limit !== null && beds.used >= beds.limit
+          branches: !!branches && branches.limit !== null && branches.used >= branches.limit
         });
       }),
-      error: () => this.subject.next({ branches: false, beds: false })
+      error: () => this.subject.next({ branches: false })
     });
   }
 }

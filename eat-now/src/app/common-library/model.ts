@@ -204,6 +204,9 @@ export class Room {
 }
 
 export class Bed {
+  /** Set while an active booking holds the bed. */
+  reservedFrom?: string;
+  reservedFor?: string;
   id?: string;
   clientId?: string;
   roomId!: string;

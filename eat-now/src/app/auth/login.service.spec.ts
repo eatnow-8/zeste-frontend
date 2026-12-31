@@ -1,3 +1,4 @@
+import { ServerNoticeService } from '../common-library/services/server-notice.service';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import {
   HttpClientTestingModule,
@@ -764,7 +765,7 @@ describe('LoginService', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, RouterTestingModule, MatDialogModule],
-      providers: [LoginService]
+      providers: [LoginService, { provide: ServerNoticeService, useValue: jasmine.createSpyObj('ServerNoticeService', ['warn']) }]
     });
     const freshService = TestBed.inject(LoginService);
     const freshRouter = TestBed.inject(Router);

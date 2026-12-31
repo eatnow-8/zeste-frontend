@@ -19,6 +19,7 @@
       <div class="line" *ngIf="l.status === 'SCHEDULED'"><i class="bi bi-calendar-check"></i>Approved. Bed {{ l.toBedNumber }} is held for you; you move on {{ l.preferredDate | date: 'dd MMM yyyy' }}.</div>
       <div class="line" *ngIf="l.status === 'APPROVED'"><i class="bi bi-check-circle"></i>Moved to bed {{ l.toBedNumber }}. New rent from {{ l.rentEffectiveFrom | date: 'dd MMM yyyy' }}.</div>
       <div class="line" *ngIf="l.decisionNote"><i class="bi bi-chat-left-text"></i>Owner note: {{ l.decisionNote }}</div>
+      <button type="button" class="link-btn mt-2" *ngIf="l.status === 'PENDING' || l.status === 'SCHEDULED'" (click)="cancel(l)"><i class="bi bi-x-circle me-1"></i>Cancel request</button>
     </div>
 
     <ng-container *ngIf="!pending">
@@ -61,20 +62,20 @@
             <textarea matInput name="reason" rows="3" maxlength="500" placeholder="Why do you want to move?" [(ngModel)]="reason"></textarea>
           </mat-form-field>
           <button mat-flat-button color="primary" type="submit" class="w-100 mt-2" [disabled]="isSaving || !dateOk"><i class="bi bi-send me-1"></i>Request room change</button>
+          <p class="pick-hint text-center mb-0 mt-2" *ngIf="!dateOk">Choose your move date to continue.</p>
         </form>
       </ng-container>
     </ng-container>
 
     <div class="info-banner" *ngIf="pending"><i class="bi bi-hourglass-split"></i><span>You have a request waiting or a move scheduled. You can ask again after it is done or cancelled.</span></div>
 
-    <div class="section-label" *ngIf="requests.length"><i class="bi bi-clock-history"></i>Past requests</div>
-    <div class="card-block" *ngFor="let r of requests; trackBy: trackRow">
+    <div class="section-label" *ngIf="past.length"><i class="bi bi-clock-history"></i>Past requests</div>
+    <div class="card-block" *ngFor="let r of past; trackBy: trackRow">
       <div class="head">
         <strong>Room {{ r.fromRoomNumber }} → {{ r.toRoomNumber }}</strong>
         <span class="badge-status">{{ r.status | humanize }}</span>
       </div>
       <div class="line"><i class="bi bi-calendar-event"></i>{{ r.createdAt | date: 'dd MMM yyyy' }} · ₹{{ r.oldRent }} → ₹{{ r.newRent }}<span *ngIf="r.preferredDate"> · moves {{ r.preferredDate | date: 'dd MMM yyyy' }}</span></div>
-      <button type="button" class="link-btn mt-2" *ngIf="r.status === 'PENDING' || r.status === 'SCHEDULED'" (click)="cancel(r)"><i class="bi bi-x-circle me-1"></i>Cancel request</button>
     </div>
   </div>
 </div>

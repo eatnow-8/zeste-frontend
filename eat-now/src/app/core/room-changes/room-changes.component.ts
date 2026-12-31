@@ -64,7 +64,7 @@ export class RoomChangesComponent implements OnInit {
       { key: 'rent', header: 'Rent (₹)', valueGetter: (r: RoomChange) => `${r.oldRent} → ${r.newRent}` },
       { key: 'createdAt', header: 'Requested on', type: 'date', dateFormat: 'dd MMM yyyy' },
       { key: 'preferredDate', header: 'Move date', type: 'date', dateFormat: 'dd MMM yyyy' },
-      { key: 'rentEffectiveFrom', header: 'Rent from' },
+      { key: 'rentEffectiveFrom', header: 'Rent from', type: 'date', dateFormat: 'dd MMM yyyy' },
       { key: 'status', header: 'Status', type: 'status', statusClassMap, valueGetter: (r: RoomChange) => title(r.status) },
       { key: 'actions', header: 'Actions', type: 'template', cellTemplate: this.actionsTpl, cssClass: 'text-center', headerClass: 'text-center' }
     ];

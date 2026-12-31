@@ -22,4 +22,10 @@ describe('filterRows', () => {
     expect(filterRows(rows, 'ravi99')).toEqual([]);
     expect(filterRows(rows, '  ')).toBe(rows);
   });
+
+  it('finds a date the way the table shows it', () => {
+    const rows = [{ preferredDate: '2027-01-10' }, { preferredDate: '2026-12-31' }];
+    expect(filterRows(rows, '10 Jan')).toEqual([rows[0]]);
+    expect(filterRows(rows, '31 Dec 2026')).toEqual([rows[1]]);
+  });
 });

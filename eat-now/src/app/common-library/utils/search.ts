@@ -1,8 +1,16 @@
 /** Keys that hold ids or files: matching them would return rows for no visible reason. */
 const HIDDEN_KEY = /^_?id$|Ids?$|[Tt]humb|photo|picture|signature|base64|^terms$/;
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** An ISO date is also searchable the way tables show it, e.g. "05 Jan 2027". */
+function shownDate(value: string): string {
+  const [, y, m, d] = /^(\d{4})-(\d{2})-(\d{2})/.exec(value) ?? [];
+  return y ? ` ${d} ${MONTHS[Number(m) - 1]} ${y}` : '';
+}
+
 function textOf(value: unknown): string {
-  if (typeof value === 'string') return value.replace(/_/g, ' ');
+  if (typeof value === 'string') return value.replace(/_/g, ' ') + shownDate(value);
   if (typeof value === 'number') return String(value);
   if (!value || typeof value !== 'object') return '';
   return Object.entries(value)

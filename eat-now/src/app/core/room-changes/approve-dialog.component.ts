@@ -29,7 +29,7 @@ export class RoomChangeApproveDialogComponent {
     this.newRent = data.newRent;
   }
 
-  get valid(): boolean { return this.newRent !== null && Number(this.newRent) >= 0; }
+  get valid(): boolean { return this.newRent !== null && Number(this.newRent) > 0; }
 
   save(): void {
     if (!this.valid || this.saving) return;

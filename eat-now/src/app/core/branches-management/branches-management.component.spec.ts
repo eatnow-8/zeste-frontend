@@ -79,7 +79,7 @@ describe('BranchesManagementComponent', () => {
         { provide: PreferenceService, useValue: preferenceServiceSpy },
         { provide: ConfirmService, useValue: confirmServiceSpy },
         { provide: MatSnackBar, useValue: snackBarSpy },
-        { provide: PlanLimitService, useValue: { state$: of({ branches: false, beds: false }), refresh: () => {}, goUpgrade: () => {} } }
+        { provide: PlanLimitService, useValue: { state$: of({ branches: false }), refresh: () => {}, goUpgrade: () => {} } }
       ]
     })
       .overrideProvider(MatDialog, { useValue: dialogSpy })
