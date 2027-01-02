@@ -169,7 +169,7 @@ mat-card.stat-card-modern {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-width: 220px;
+  max-width: 180px;
 }
 
 .complaint-title {
@@ -389,4 +389,23 @@ mat-card.stat-card-modern {
   max-width: 100%;
 
   .tab-btn { flex-shrink: 0; }
+}
+
+/* Eight columns must fit next to the side menu at 1280px. */
+@media (min-width: 769px) and (max-width: 1440px) {
+  :host ::ng-deep .mat-mdc-table .mat-mdc-header-cell,
+  :host ::ng-deep .mat-mdc-table .mat-mdc-cell {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+  .type-badge { overflow-wrap: anywhere; }
+  .complaint-cell { max-width: 140px; }
+}
+
+.resident-name {
+  display: block;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

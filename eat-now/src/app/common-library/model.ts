@@ -316,6 +316,8 @@ export class Complaint {
   bedNumber?: number;
   raisedByUserId?: string;
   raisedByUsername?: string;
+  raisedByName?: string;
+  actionByName?: string;
   raisedByEmail?: string;
   assignedUserIds?: string[];
   assignedUsernames?: string[];
@@ -720,6 +722,7 @@ export interface Announcement {
   createdByUsername?: string;
   createdAt: string;
   updatedAt?: string | null;
+  read?: boolean; // for the signed-in user
 }
 
 export interface AnnouncementDashboard {

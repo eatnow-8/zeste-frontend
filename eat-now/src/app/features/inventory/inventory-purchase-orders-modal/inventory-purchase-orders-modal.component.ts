@@ -40,6 +40,8 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
     narration: ''
   };
   createItems: { warehouseId: string; vendorId: string; itemId: string; ordQty: number }[] = [];
+  /** Vendors mapped to the picked item + store; null = not looked up (the server then resolves it). */
+  vendorOptions: { id: string; name: string }[] | null = null;
 
   // For update mode
   updateForm = {
@@ -193,13 +195,42 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
-  getItemLabel(id: string): string { return this.items.find(i => i.id === id)?.label || id; }
-  getWarehouseLabel(id: string): string { return this.warehouses.find(w => w.id === id)?.label || id; }
+  getItemLabel(id: string): string { return this.items.find(i => i.id === id)?.label || 'Unknown item'; }
+  getWarehouseLabel(id: string): string { return this.warehouses.find(w => w.id === id)?.label || 'Unknown store'; }
+
+  /** The order goes to a vendor: take the only one mapped to this item and store, else ask. */
+  onLinePicked(): void {
+    const { selectedItemId: itemId, selectedWarehouseId: warehouseId } = this.createForm;
+    this.createForm.selectedVendorId = '';
+    this.vendorOptions = null;
+    if (!itemId || !warehouseId) return;
+    this.inventoryService.searchVendorMappings([
+      { field: 'itemId', operator: 'EQUALS', value: itemId },
+      { field: 'warehouseId', operator: 'EQUALS', value: warehouseId }
+    ], 0, 50).subscribe({
+      next: (res: any) => {
+        const stale = itemId !== this.createForm.selectedItemId || warehouseId !== this.createForm.selectedWarehouseId;
+        if (stale || !res?.success) return;
+        const byId = new Map<string, string>((res.responseObject || []).map((m: any) => [m.vendorId, m.vendorName || '-']));
+        this.vendorOptions = [...byId].filter(([id]) => !!id).map(([id, name]) => ({ id, name }));
+        if (this.vendorOptions.length === 1) this.createForm.selectedVendorId = this.vendorOptions[0].id;
+        this.cdr.markForCheck();
+      },
+      error: () => { /* the server picks the vendor, or says why it cannot */ }
+    });
+  }
+
+  get canAddLine(): boolean {
+    const f = this.createForm;
+    return !!f.selectedItemId && !!f.selectedWarehouseId && f.ordQty > 0
+      && (this.vendorOptions === null || !!f.selectedVendorId);
+  }
 
   addCreateItem(): void {
-    if (!this.createForm.selectedItemId || !this.createForm.selectedWarehouseId || this.createForm.ordQty <= 0) return;
+    if (!this.canAddLine) return;
     const existing = this.createItems.findIndex(
       i => i.itemId === this.createForm.selectedItemId && i.warehouseId === this.createForm.selectedWarehouseId
+        && i.vendorId === this.createForm.selectedVendorId
     );
     if (existing >= 0) {
       this.createItems[existing].ordQty += this.createForm.ordQty;
@@ -213,6 +244,8 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
     }
     this.createForm.selectedItemId = '';
     this.createForm.selectedWarehouseId = '';
+    this.createForm.selectedVendorId = '';
+    this.vendorOptions = null;
     this.createForm.ordQty = 1;
     this.cdr.markForCheck();
   }
@@ -275,7 +308,7 @@ export class InventoryPurchaseOrdersModalComponent implements OnInit {
         const badLine = this.updateForm.items.find(i =>
           i.receivedQty == null || Number(i.receivedQty) < 0 || Number(i.receivedQty) > i.orderedQty);
         if (badLine) {
-          this.apiService.openSnackBar(`Received quantity for ${badLine.itemName || badLine.itemId} must be between 0 and ${badLine.orderedQty}.`, 'WARN');
+          this.apiService.openSnackBar(`Received quantity for ${badLine.itemName || 'an item'} must be between 0 and ${badLine.orderedQty}.`, 'WARN');
           this.isSaving = false;
           return;
         }

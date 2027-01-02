@@ -20,6 +20,7 @@ import { AssignBedDialogComponent } from '../assign-bed-dialog/assign-bed-dialog
 import { toIsoDate } from '../../../shared/utils/form-panel';
 import { InrPipe } from '../../../shared/pipes/inr.pipe';
 import { Tenant } from '../../../common-library/model';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 import { filterRows } from '../../../common-library/utils/search';
 
 type StayTab = 'CHECKOUTS' | 'BEDS' | 'RESERVATIONS';
@@ -42,6 +43,7 @@ export class StaysComponent implements OnInit {
   private readonly stay = inject(StayService);
   private readonly dialog = inject(MatDialog);
   private readonly api = inject(ApiService);
+  private readonly confirmService = inject(ConfirmService);
   private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly login = inject(LoginService);
 
@@ -86,7 +88,7 @@ export class StaysComponent implements OnInit {
       { key: 'expectedCheckOutDate', header: 'Checks out', type: 'date', dateFormat: 'dd MMM yyyy' },
       { key: 'notice', header: 'Notice given', type: 'template', cellTemplate: this.noticeTpl },
       { key: 'reason', header: 'Reason', type: 'text', valueGetter: (r: CheckoutRow) => r.reason || '-' },
-      { key: 'flags', header: 'Flags', type: 'template', cellTemplate: this.flagsTpl, showInMobile: false },
+      { key: 'flags', header: 'Flags', type: 'template', cellTemplate: this.flagsTpl },
       { key: 'next', header: 'Next on this bed', type: 'text', valueGetter: (r: CheckoutRow) => r.reservedFor ? `${r.reservedFor} from ${this.shortDate(r.reservedFrom)}` : '-' },
       { key: 'action', header: '', type: 'template', cellTemplate: this.checkoutActionTpl }
     ];
@@ -125,25 +127,51 @@ export class StaysComponent implements OnInit {
     this.page = 1;
     this.loading = true;
     this.cdr.markForCheck();
+    this.loadError = '';
     const done = (): void => { this.loading = false; this.cdr.markForCheck(); };
+    const fail = (message?: string | null): void => { this.loadError = message || 'Could not load this list.'; done(); };
     if (this.tab === 'CHECKOUTS') {
       this.stay.listCheckouts().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: res => { this.checkouts = res?.success ? res.data?.records || [] : []; done(); },
-        error: done
+        // flagText makes the flags searchable as they are shown.
+        next: res => {
+          if (!res?.success) { fail(res?.message); return; }
+          this.checkouts = (res.data?.records || []).map(r => ({ ...r, flagText: this.flagText(r) }));
+          done();
+        },
+        error: (e: Error) => fail(e?.message)
       });
     } else if (this.tab === 'BEDS') {
       this.stay.beds().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: res => { this.beds = res?.success ? res.data || [] : []; done(); },
-        error: done
+        next: res => {
+          if (!res?.success) { fail(res?.message); return; }
+          this.beds = (res.data || []).map(b => ({ ...b, freeText: b.availableFrom ? '' : 'Unknown' }));
+          done();
+        },
+        error: (e: Error) => fail(e?.message)
       });
     } else {
       this.stay.listReservations().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: res => { this.reservations = res?.success ? res.data?.records || [] : []; done(); },
-        error: done
+        next: res => {
+          if (!res?.success) { fail(res?.message); return; }
+          this.reservations = (res.data?.records || []).map(r => ({ ...r, waitingText: r.bedId ? '' : 'Waiting for bed' }));
+          done();
+        },
+        error: (e: Error) => fail(e?.message)
       });
     }
   }
 
+  /** The bed is promised to someone else for a day this resident is still expected to be in it. */
+  isClash(r: CheckoutRow): boolean {
+    return !!r.reservedFrom && (r.reservedFrom < r.expectedCheckOutDate || (r.overdue && r.reservedFrom <= toIsoDate(new Date())));
+  }
+
+  private flagText(r: CheckoutRow): string {
+    return [r.overdue && 'Overdue', r.shortNotice && 'Short notice', r.withinLockIn && 'In lock-in', this.isClash(r) && 'Booked before they leave']
+      .filter(Boolean).join(' ');
+  }
+
+  loadError = '';
   search = '';
   get filteredCheckouts(): CheckoutRow[] { return filterRows(this.checkouts, this.search); }
   get filteredBeds(): BedStay[] { return filterRows(this.shownBeds, this.search); }
@@ -227,7 +255,20 @@ export class StaysComponent implements OnInit {
   }
 
   close(r: BedReservation, outcome: ReservationCloseOutcome): void {
-    if (outcome === 'CANCELLED_FORFEIT' && !confirm(`Keep the advance of ₹${r.advanceAmount} from ${r.fullName}?`)) return;
+    if (outcome === 'CHECKED_IN') {
+      this.sendClose(r, outcome);
+      return;
+    }
+    const advance = `₹${(r.advanceAmount || 0).toLocaleString('en-IN')}`;
+    const money = !r.advanceAmount ? 'No advance was paid.'
+      : outcome === 'CANCELLED_FORFEIT' ? `The advance of ${advance} is kept.` : `The advance of ${advance} is marked refunded.`;
+    this.confirmService.confirm('Cancel reservation', `Cancel the reservation of ${r.fullName}? ${money} This cannot be undone.`,
+      { confirmText: 'Cancel reservation', cancelText: 'Keep it', type: 'danger' })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(ok => { if (ok) this.sendClose(r, outcome); });
+  }
+
+  private sendClose(r: BedReservation, outcome: ReservationCloseOutcome): void {
     this.stay.closeReservation(r.id, outcome).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
       if (res?.success) {
         this.api.openSnackBar('Reservation updated.', 'SUCCESS');

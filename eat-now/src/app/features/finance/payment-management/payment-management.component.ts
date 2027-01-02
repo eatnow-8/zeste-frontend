@@ -3,15 +3,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
-import { Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { Observable, Subscription, firstValueFrom } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { PaymentManagementModalComponent } from '../payment-management-modal/payment-management-modal.component';
-import { PaymentService } from '../../../shared/services/payment.service';
+import { PaymentService, PaymentSummary } from '../../../shared/services/payment.service';
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { ExportService, ExportColumn } from '../../../shared/services/export.service';
 import { PaymentItem, PaymentResponse, SinglePaymentResponse } from '../finance.model';
-import { HttpErrorResponse } from '@angular/common/http';
 import { LoginService } from '../../../auth/login.service';
 import { SearchFilterDialogComponent, SearchFilterDialogData } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 import { RefundDialogComponent, RefundDialogData, RefundDialogResult } from '../refund-dialog/refund-dialog.component';
@@ -38,29 +37,22 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
   public selectedStatusFilter = signal<string>('All');
   public searchText = signal<string>('');
 
-  private searchSubject = new Subject<string>();
-
   // Pagination (Signals)
   public pageSizeOptions: number[] = [5, 10, 25];
   public pageSize = signal<number>(10);
   public currentPage = signal<number>(1);
   public totalCount = signal<number>(0);
-  public noDataMessage = signal<string>('No payments found.');
+  /** The list could not be loaded: an error with Try again stays on the page. */
+  public loadFailed = signal<boolean>(false);
   public isLoading = signal<boolean>(false);
   public selectedModeFilter = signal<string>('');
   public hasActiveFilters = computed(() => this.selectedStatusFilter() !== 'All' || this.selectedModeFilter() !== '' || this.searchText() !== '');
   public activeFilterCount = computed(() => (this.selectedStatusFilter() !== 'All' ? 1 : 0) + (this.selectedModeFilter() ? 1 : 0));
+  private listSub?: Subscription;
+  private readonly snackBar = inject(MatSnackBar);
 
   // Data
   public pagedPayments = signal<PaymentItem[]>([]);
-  /** The loaded page after the Filter popup (the list API only filters by search text). */
-  public visiblePayments = computed(() => {
-    const status = this.selectedStatusFilter();
-    const mode = this.selectedModeFilter();
-    return this.pagedPayments().filter(p =>
-      (status === 'All' || p.status === status) &&
-      (!mode || (p.paymentMode || '').toLowerCase() === mode));
-  });
   public displayedColumns: string[] = ['tenantName', 'amount', 'paymentChannel', 'paymentMode', 'createdAt', 'status', 'actions'];
 
   public tableColumns = signal<TableColumn[]>([
@@ -79,33 +71,16 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
 
   // Widget stat computeds
   public currentMonth = new Date().toLocaleString('default', { month: 'short' });
-  public collectedAmount = computed(() =>
-    this.pagedPayments()
-      .filter(p => p.status === 'SUCCESS')
-      .reduce((sum, p) => sum + (p.amount || 0), 0)
-  );
-  public pendingAmount = computed(() =>
-    this.pagedPayments()
-      .filter(p => p.status === 'PENDING')
-      .reduce((sum, p) => sum + (p.amount || 0), 0)
-  );
-  public pendingCount = computed(() =>
-    this.pagedPayments().filter(p => p.status === 'PENDING').length
-  );
+  /** Server totals; null until loaded (or when they could not be). */
+  public summary = signal<PaymentSummary | null>(null);
 
   // Automatically re-fetch when relevant state changes
   // This centralizes state logic and eliminates manual subscribe calls for filtering/pagination
   private dataRefresher = effect(() => {
-    // These calls register dependencies
-    const page = this.currentPage();
-    const size = this.pageSize();
-    const search = this.searchText();
-    const status = this.selectedStatusFilter();
-    
     // Perform fetch (untracked to avoid circular dependencies if we were writing to signals here)
     // fetchPayments() writes the isLoading signal; without allowSignalWrites Angular throws NG0600
     // and the list never loads.
-    this.fetchPayments();
+    this.fetchPayments(); // reads page, size, search and filters, so any change fetches again
   }, { allowSignalWrites: true });
 
   constructor(
@@ -129,6 +104,7 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
       this.router.navigate(['/core/finance/plan-payments'], { replaceUrl: true });
       return;
     }
+    this.loadSummary();
     onSearchParam(this.searchRoute, this.searchDestroy, q => { this.searchText.set(q); this.currentPage.set(1); });
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
@@ -174,39 +150,52 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
     return 'mode-default';
   }
 
+  /** Status and payment channel are filtered by the server, over all rows. */
+  private query(page: number, size: number): Observable<PaymentResponse> {
+    const search = this.searchText();
+    const filters: Record<string, string> = {};
+    if (this.selectedStatusFilter() !== 'All') filters['status'] = this.selectedStatusFilter();
+    if (this.selectedModeFilter()) filters['paymentChannel'] = this.selectedModeFilter();
+    if (!Object.keys(filters).length) return this.paymentService.getAllPayments(page, size, search);
+    if (search.trim()) filters['tenantName'] = search.trim();
+    return this.paymentService.searchPayments(filters, page, size);
+  }
+
   fetchPayments(): void {
     this.isLoading.set(true);
-    // API call remains an Observable, which is fine, but result is piped directly into Signals
-    this.paymentService.getAllPayments(
-      this.currentPage() - 1, 
-      this.pageSize(), 
-      this.searchText()
-    ).subscribe({
+    this.loadFailed.set(false);
+    this.listSub?.unsubscribe(); // an older, slower answer must not replace a newer one
+    this.listSub = this.query(this.currentPage() - 1, this.pageSize()).subscribe({
       next: (response: PaymentResponse) => {
-        if (response.success && response.data?.records) {
-          this.pagedPayments.set(response.data.records);
-          this.totalCount.set(response.data.totalCount);
-          this.noDataMessage.set('No payments found.');
-        } else {
-          this.pagedPayments.set([]);
-          this.totalCount.set(0);
-          this.noDataMessage.set(response.message || 'No matching payments found');
-        }
+        const ok = !!response.success && !!response.data?.records;
+        this.pagedPayments.set(ok ? response.data!.records : []);
+        this.totalCount.set(ok ? response.data!.totalCount : 0);
+        this.loadFailed.set(!ok);
         this.isLoading.set(false);
       },
-      error: (err: HttpErrorResponse) => {
+      error: () => {
         this.isLoading.set(false);
         this.pagedPayments.set([]);
         this.totalCount.set(0);
-        this.noDataMessage.set(err.error?.message || err.message || 'Error loading payments');
+        this.loadFailed.set(true);
       }
     });
   }
 
+  loadSummary(): void {
+    this.paymentService.getPaymentSummary().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: res => this.summary.set(res?.success && res.data ? res.data : null),
+      error: () => this.summary.set(null)
+    });
+  }
+
+  reload(): void {
+    this.fetchPayments();
+    this.loadSummary();
+  }
+
   /* ------------------- Pagination & Derived State ------------------- */
   public totalItems = computed(() => this.totalCount());
-  /** Header count: cancelled payments (only those on the loaded page are known) are not transactions. */
-  public transactionCount = computed(() => this.totalCount() - this.pagedPayments().filter(p => p.status === 'CANCELLED').length);
   public totalPages = computed(() => Math.max(1, Math.ceil(this.totalCount() / this.pageSize())));
   public showingFrom = computed(() => this.totalCount() === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1);
   public showingTo = computed(() => Math.min(this.currentPage() * this.pageSize(), this.totalCount()));
@@ -219,7 +208,8 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
   });
   
   onSearchChange(text: string): void { 
-    this.searchText.set(text); 
+    this.searchText.set(text);
+    this.currentPage.set(1);
   }
 
   onSearch(): void {
@@ -240,7 +230,7 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
           options: [['PENDING', 'Pending'], ['SUCCESS', 'Success'], ['FAILED', 'Failed'], ['REFUNDED', 'Refunded']]
             .map(([value, label]) => ({ value, label })) },
         { key: 'mode', label: 'Payment mode', type: 'select', icon: 'bi-wallet2',
-          options: [['upi', 'UPI'], ['online', 'Online'], ['card', 'Card'], ['neft', 'NEFT'], ['cash', 'Cash'], ['cheque', 'Cheque']]
+          options: [['CASH', 'Cash'], ['UPI', 'UPI'], ['BANK_TRANSFER', 'Bank transfer'], ['QR', 'QR'], ['RAZORPAY', 'Online (Razorpay)']]
             .map(([value, label]) => ({ value, label })) }
       ],
       currentFilters: {
@@ -265,6 +255,7 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
   }
 
   onReset(): void {
+    this.searchText.set('');
     this.selectedStatusFilter.set('All');
     this.selectedModeFilter.set('');
     this.pageSize.set(10);
@@ -338,7 +329,7 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
             autoFocus: false,
             data: { payment: response.data }
           }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((changed?: boolean) => {
-            if (changed) this.fetchPayments();
+            if (changed) this.reload();
           });
         },
         error: () => { /* ApiService already showed the message */ }
@@ -363,7 +354,7 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
       autoFocus: false,
       data: { payment }
     }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
-      if (result) this.fetchPayments();
+      if (result) this.reload();
     });
   }
 
@@ -381,8 +372,16 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
     ];
   }
 
-  private prepareExportData(): Record<string, any>[] {
-    return this.pagedPayments().map(p => ({
+  /** Every payment matching the search and filter, not just the open page (the server caps a page at 500). */
+  private async exportRows(): Promise<Record<string, any>[]> {
+    const all: PaymentItem[] = [];
+    for (let page = 0; ; page++) {
+      const res = await firstValueFrom(this.query(page, 500));
+      if (!res?.success || !res.data) throw new Error('Export failed'); // the interceptor already showed why
+      all.push(...res.data.records);
+      if (!res.data.records.length || all.length >= res.data.totalCount) break;
+    }
+    return all.map(p => ({
       tenantName: p.tenantName || '',
       amount: p.amount,
       paymentChannel: p.paymentChannel,
@@ -394,15 +393,23 @@ export class PaymentManagementComponent implements OnInit, AfterViewInit, OnDest
     }));
   }
 
-  onExportCsv(): void {
-    this.exportService.exportCsv(this.prepareExportData(), this.exportColumns, 'payments');
+  private async export(write: (rows: Record<string, any>[]) => void): Promise<void> {
+    try {
+      const rows = await this.exportRows();
+      if (rows.length) write(rows);
+      else this.snackBar.open('There is nothing to export.', 'Close', { duration: 3000 });
+    } catch { /* ApiService already showed the message */ }
   }
 
-  onExportExcel(): void {
-    this.exportService.exportExcel(this.prepareExportData(), this.exportColumns, 'payments');
+  onExportCsv(): Promise<void> {
+    return this.export(rows => this.exportService.exportCsv(rows, this.exportColumns, 'payments'));
   }
 
-  onExportPdf(): void {
-    this.exportService.exportPdf(this.prepareExportData(), this.exportColumns, 'payments', 'Payment Report');
+  onExportExcel(): Promise<void> {
+    return this.export(rows => this.exportService.exportExcel(rows, this.exportColumns, 'payments'));
+  }
+
+  onExportPdf(): Promise<void> {
+    return this.export(rows => this.exportService.exportPdf(rows, this.exportColumns, 'payments', 'Payment Report'));
   }
 }

@@ -1,3 +1,4 @@
+import { Subscription } from 'rxjs';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef, DestroyRef, inject } from '@angular/core';
 import { TableColumn } from '../../../shared/en-common-table/en-common-table.component';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
@@ -9,7 +10,6 @@ import { ComplaintService } from '../../../shared/services/complaint.service';
 import { Complaint, ComplaintStatus, COMPLAINT_STATUS_TRANSITIONS } from '../../../common-library/model';
 import { ApiService } from '../../../common-library/services/api.service';
 import { ConfirmService } from '../../../shared/services/confirm.service';
-import { NotificationService } from '../../../shared/services/notification.service';
 import {
   SearchFilterDialogComponent,
   SearchFilterDialogData,
@@ -51,6 +51,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
   public totalItems = 0;
   public noDataMessage: string = 'No complaints found.';
   public isLoading = false;
+  public loadError = false;
 
   public complaints: Complaint[] = [];
   public pagedCases: Complaint[] = [];
@@ -95,16 +96,17 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
     private complaintService: ComplaintService,
     private apiService: ApiService,
     private confirmService: ConfirmService,
-    private notificationService: NotificationService,
     private cdr: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService
   ) { }
 
   private readonly searchRoute = inject(ActivatedRoute);
   private readonly searchDestroy = inject(DestroyRef);
+  /** Complaint to open once the list has loaded (`?open=`, from a notification). */
+  private openNumber: string | null = null;
 
   ngOnInit(): void {
-    onSearchParam(this.searchRoute, this.searchDestroy, q => { this.searchText = q; this.activeFilters = {}; this.selectedCaseFilter = 'All'; this.currentPage = 1; }, () => this.loadComplaints());
+    onSearchParam(this.searchRoute, this.searchDestroy, q => { this.openNumber = this.searchRoute.snapshot?.queryParamMap.get('open') ?? null; this.searchText = q; this.activeFilters = {}; this.selectedCaseFilter = 'All'; this.currentPage = 1; }, () => this.loadComplaints());
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Operations', url: '/core/operations' },
@@ -122,7 +124,13 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
         statusClassMap: { 'OPEN': 'status-open', 'IN PROGRESS': 'status-progress', 'RESOLVED': 'status-closed', 'CLOSED': 'status-closed', 'REJECTED': 'status-hold' } },
       { key: 'createdAt', header: 'SLA', type: 'template', cellTemplate: this.slaTpl },
       // The second action button advances the complaint to its next allowed status.
-      { key: 'actions', header: 'Action', type: 'actions', deleteIcon: 'bi bi-arrow-right-circle' }
+      {
+        key: 'actions', header: 'Action', type: 'actions', deleteIcon: 'bi bi-arrow-right-circle',
+        deleteLabel: (r: Complaint) => {
+          const next = this.getNextStatus(r.status);
+          return next ? `Mark ${this.statusLabel(next)}` : '';
+        }
+      }
     ];
 
     this.searchSubject.pipe(
@@ -140,7 +148,11 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
     this.searchSubject.complete();
   }
 
+  private loadSub?: Subscription;
+
   loadComplaints(): void {
+    // Typing searches again: a slow earlier answer must not overwrite the newer one.
+    this.loadSub?.unsubscribe();
     const hasSearch = this.searchText.trim().length > 0;
     const hasStatusFilter = this.selectedCaseFilter !== 'All';
     const hasActiveFilters = Object.keys(this.activeFilters).length > 0;
@@ -158,13 +170,16 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
       : this.complaintService.getComplaints(page, this.pageSize);
 
     this.isLoading = true;
-    call$.subscribe({
+    this.loadError = false;
+    this.loadSub = call$.subscribe({
       next: (res: any) => {
         if (res.success && res.data?.records) {
           this.pagedCases = res.data.records;
           this.totalItems = res.data.totalCount;
           this.noDataMessage = 'No complaints found.';
-          this.computePageStats(res.data.records);
+          const target = this.pagedCases.find(c => c.complaintNumber === this.openNumber);
+          this.openNumber = null;
+          if (target) this.onEdit(target);
         } else {
           this.pagedCases = [];
           this.totalItems = 0;
@@ -175,6 +190,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
       },
       error: (err: any) => {
         this.isLoading = false;
+        this.loadError = true;
         this.pagedCases = [];
         this.totalItems = 0;
         this.noDataMessage = err.error?.message || err.message || 'No matching complaints found';
@@ -194,18 +210,18 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
         this.complaintStats.open = count('OPEN');
         this.complaintStats.inProgress = count('IN_PROGRESS');
         this.complaintStats.resolvedTotal = count('RESOLVED');
+        this.computeTimings(records);
         this.cdr.markForCheck();
       }
     });
   }
 
-  private computePageStats(records: Complaint[]): void {
+  /** Avg resolution and SLA breaches over all complaints, not just the open page. */
+  private computeTimings(records: Complaint[]): void {
     const closed = records.filter(c => (c.status === 'RESOLVED' || c.status === 'CLOSED') && c.actionAt && c.createdAt);
-    if (closed.length > 0) {
-      const avgMs = closed.reduce((sum, c) => sum + (new Date(c.actionAt!).getTime() - new Date(c.createdAt!).getTime()), 0) / closed.length;
-      this.complaintStats.avgResolutionHours = (avgMs / (1000 * 60 * 60)).toFixed(1);
-    }
-    this.complaintStats.slaBreaches = records.filter(c => c.priority === 'HIGH' && (c.status === 'OPEN' || c.status === 'IN_PROGRESS')).length;
+    const totalMs = closed.reduce((sum, c) => sum + (new Date(c.actionAt!).getTime() - new Date(c.createdAt!).getTime()), 0);
+    this.complaintStats.avgResolutionHours = closed.length ? (totalMs / closed.length / 3_600_000).toFixed(1) : '0';
+    this.complaintStats.slaBreaches = records.filter(c => this.getSlaInfo(c).label === 'Overdue').length;
   }
 
   // Pagination Getters
@@ -266,7 +282,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
     });
 
     dialogRef.afterClosed().subscribe((result: Record<string, any> | null) => {
-      if (result === null) return; // cancelled
+      if (!result) return; // cancelled, also by a click outside (undefined)
       this.activeFilters = result;
 
       if (result['status']) {
@@ -282,6 +298,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
 
   onSelectCasesChange(value: any): void {
     this.selectedCaseFilter = value;
+    delete this.activeFilters['status']; // the tab is the status filter now
     this.currentPage = 1;
     this.loadComplaints();
   }
@@ -297,6 +314,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
 
   onRefresh(): void {
     this.loadComplaints();
+    this.loadStats();
     this.apiService.openSnackBar('Refreshing complaints...', 'INFO');
   }
 
@@ -352,20 +370,8 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
             if (res.success) {
               this.apiService.openSnackBar('Complaint created successfully', 'SUCCESS');
               
-              // Trigger WebSocket Notifications for Assigned Admins/Owners
-              if (res.data && res.data.assignedUsernames) {
-                res.data.assignedUsernames.forEach((receiver: string) => {
-                  this.notificationService.sendManualNotification({
-                    clientId: res.data.clientId,
-                    receiverId: receiver.toLowerCase(),
-                    title: 'New Complaint Reported',
-                    message: `New complaint #${res.data.complaintNumber} reported by ${res.data.raisedByUsername} for room ${res.data.roomNumber}`,
-                    type: 'info'
-                  }).subscribe();
-                });
-              }
-
               this.loadComplaints();
+              this.loadStats();
             } else {
               this.apiService.openSnackBar(res.message || 'Failed to create complaint', 'ERROR');
             }
@@ -411,6 +417,7 @@ export class ComplaintsManagementComponent implements OnInit, OnDestroy {
                   if (updateRes.success) {
                     this.apiService.openSnackBar('Complaint updated successfully', 'SUCCESS');
                     this.loadComplaints();
+                    this.loadStats();
                   }
                 },
                 error: (err) => {

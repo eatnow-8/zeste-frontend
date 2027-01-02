@@ -45,6 +45,8 @@ export class TenantProfileComponent implements OnInit, OnDestroy {
   checkoutDate: Date | null = null;
   checkoutReason = '';
   readonly minDate = new Date();
+  /** One year ahead, as the server allows. */
+  readonly maxDate = new Date(Date.now() + 365 * 86400000);
   readonly todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   constructor(

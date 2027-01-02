@@ -6,7 +6,8 @@
   <div class="modal-body">
     <label class="field-label required" for="stay-date">{{ isCheckin ? 'Checked in on' : 'Leaving on' }}</label>
     <input id="stay-date" type="date" class="form-control" formControlName="date"
-      [min]="isCheckin ? null : today" [max]="isCheckin ? today : null" />
+      [min]="isCheckin ? null : today" [max]="isCheckin ? today : latest" aria-describedby="stay-date-hint" />
+    <small id="stay-date-hint" class="text-muted d-block">{{ isCheckin ? 'Today or an earlier date.' : 'Today or later, up to one year ahead.' }}</small>
     <ng-container *ngIf="!isCheckin">
       <label class="field-label mt-3" for="stay-reason">Reason (optional)</label>
       <textarea id="stay-reason" class="form-control" rows="2" maxlength="500" formControlName="reason"></textarea>

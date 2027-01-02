@@ -40,8 +40,16 @@
             <div class="spinner"></div>
         </div>
 
+        <div class="text-center text-muted py-5" *ngIf="!isLoading && loadFailed" role="alert">
+            <p class="mb-2">Could not load the menu.</p>
+            <button type="button" class="btn btn-primary btn-sm" (click)="refreshMenus()">Try again</button>
+        </div>
+
         <!-- Today's List -->
-        <div class="today-menu-list" *ngIf="!isLoading && viewMode === 'today'">
+        <div class="today-menu-list" *ngIf="!isLoading && !loadFailed && viewMode === 'today'">
+            <p class="text-center text-muted py-5" *ngIf="!getFilteredMenus(todayMenus).length">
+                {{ todayMenus.length ? 'No dishes match this filter' : 'No menu published for today' }}
+            </p>
             <div *ngFor="let menu of getFilteredMenus(todayMenus); trackBy: trackByMenuId" class="mobile-menu-card"
                 [class.serving]="isMenuServing(menu)">
                 <div class="card-header">
@@ -77,7 +85,7 @@
         </div>
 
         <!-- Weekly View (Accordion style for mobile) -->
-        <div class="weekly-accordion" *ngIf="!isLoading && viewMode === 'week'">
+        <div class="weekly-accordion" *ngIf="!isLoading && !loadFailed && viewMode === 'week'">
             <div *ngFor="let day of daysOfWeek" class="day-row" [class.today]="day.value === currentDayOfWeek">
                 <div class="day-header" (click)="day.expanded = !day.expanded">
                     <span class="day-name">{{ day.label }} <span class="badge"
@@ -85,6 +93,7 @@
                     <i class="bi" [class]="day.expanded ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
                 </div>
                 <div class="day-content" *ngIf="day.expanded">
+                    <p class="text-muted small mb-0" *ngIf="!getMenusForDay(day.value).length">Nothing planned</p>
                     <div *ngFor="let menu of getMenusForDay(day.value); trackBy: trackRow" class="mini-menu-row">
                         <span class="meal">{{ menu.mealType }}</span>
                         <div class="items">

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, HostListener, DestroyRef, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, HostListener, DestroyRef, ViewChildren, QueryList, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -185,6 +185,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // ── Dashboard summary / recent payments (real API data) ─────────
   summary: DashboardSummary | null = null;
   isSummaryLoading = false;
+  // A failed load says so, with Try again, instead of looking like an empty hostel.
+  summaryFailed = false;
+  paymentsFailed = false;
+  inventoryFailed = false;
+  @ViewChildren(BaseChartDirective) private charts?: QueryList<BaseChartDirective>;
+  private resizeTimer?: ReturnType<typeof setTimeout>;
   selectedPeriod: DashboardPeriod = '6M';
   periodOptions: { value: DashboardPeriod; label: string }[] = [
     { value: 'WEEK', label: 'Week' },
@@ -215,6 +221,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
   @HostListener('window:resize')
   onResize() {
     this.isMobileView = window.innerWidth < 768;
+    // Chart.js can keep the old canvas size when the layout shrinks: resize once the new layout has settled.
+    clearTimeout(this.resizeTimer);
+    this.resizeTimer = setTimeout(() => this.charts?.forEach(c => c.chart?.resize()), 200);
+  }
+
+  get loadFailed(): boolean {
+    return this.summaryFailed || this.inventoryFailed;
+  }
+
+  /** The payments card has its own request; the other feeds come with the summary. */
+  get feedFailed(): boolean {
+    return this.view.feed.viewAll === '/core/finance/payments' ? this.paymentsFailed : this.loadFailed;
+  }
+
+  retry(): void {
+    this.loadRoleDashboard();
   }
 
   constructor(
@@ -350,9 +372,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private loadSummary(period: DashboardPeriod): void {
     this.isSummaryLoading = true;
+    this.summaryFailed = false;
     this.dashboardService.getSummary(period).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {
         this.isSummaryLoading = false;
+        this.summaryFailed = !res.success;
         if (res.success && res.data) {
           this.summary = res.data;
           this.serviceRequests = res.data.serviceRequests || [];
@@ -364,14 +388,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.isSummaryLoading = false;
+        this.summaryFailed = true;
         this.cdr.markForCheck();
       }
     });
   }
 
   private loadRecentPayments(): void {
+    this.paymentsFailed = false;
     this.dashboardService.getRecentPayments(10).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {
+        this.paymentsFailed = !res.success;
         if (res.success && res.data) {
           this.recentTransactions = res.data.map((p: RecentPayment) => ({
             name: p.resident,
@@ -384,27 +411,37 @@ export class DashboardComponent implements OnInit, OnDestroy {
         }
         this.cdr.markForCheck();
       },
-      error: () => this.cdr.markForCheck()
+      error: () => {
+        this.paymentsFailed = true;
+        this.cdr.markForCheck();
+      }
     });
   }
 
   /** Stores roles have no resident or billing data: their cards come from the inventory dashboard. */
   private loadInventory(): void {
+    this.inventoryFailed = false;
+    const failed = () => {
+      this.inventoryFailed = true;
+      this.cdr.markForCheck();
+    };
     this.inventoryService.getDashboardSummary('MONTH').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {
+        this.inventoryFailed ||= !res?.success;
         this.inventory = res?.success ? res.responseObject : null;
         this.refreshView();
         this.cdr.markForCheck();
       },
-      error: () => this.cdr.markForCheck()
+      error: failed
     });
     this.inventoryService.getRecentPurchaseOrdersForDashboard(5).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {
+        this.inventoryFailed ||= !res?.success;
         this.inventoryOrders = res?.success && Array.isArray(res.responseObject) ? res.responseObject : [];
         this.refreshView();
         this.cdr.markForCheck();
       },
-      error: () => this.cdr.markForCheck()
+      error: failed
     });
   }
 
@@ -605,6 +642,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.intervalId) clearInterval(this.intervalId);
     this.themeSub?.unsubscribe();
+    clearTimeout(this.resizeTimer);
   }
 
   private initializeUser(): void {

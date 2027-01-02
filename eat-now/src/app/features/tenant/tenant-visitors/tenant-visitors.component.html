@@ -28,7 +28,7 @@
           <span class="status-badge" [ngClass]="statusClass(row)">{{ statusLabel(row) }}</span>
         </div>
         <div class="when"><i class="bi bi-box-arrow-in-right"></i> In: {{ row.inTime | date: 'dd MMM yyyy, hh:mm a' }}</div>
-        <div class="when"><i class="bi bi-box-arrow-right"></i> Out: {{ row.outTime ? (row.outTime | date: 'dd MMM yyyy, hh:mm a') : 'Not left yet' }}</div>
+        <div class="when" *ngIf="row.outTime || row.status === 'IN'"><i class="bi bi-box-arrow-right"></i> Out: {{ row.outTime ? (row.outTime | date: 'dd MMM yyyy, hh:mm a') : 'Not left yet' }}</div>
         <div class="purpose" *ngIf="row.purpose"><i class="bi bi-chat-left-text"></i> {{ row.purpose }}</div>
         <div class="actions" *ngIf="row.status === 'EXPECTED'">
           <button type="button" class="card-btn" *ngIf="row.passCode" (click)="showPass(row)"><i class="bi bi-qr-code"></i> Show pass</button>
@@ -36,7 +36,12 @@
         </div>
       </div>
 
-      <div class="empty-state text-center" *ngIf="!isLoading && !rows.length">
+      <div class="empty-state text-center" *ngIf="!isLoading && loadError">
+        <p class="f-16-m mb-3">Could not load your visitors.</p>
+        <button type="button" class="add-btn add-btn-inline" (click)="load()">Try again</button>
+      </div>
+
+      <div class="empty-state text-center" *ngIf="!isLoading && !loadError && !rows.length">
         <i class="bi bi-person-badge empty-icon"></i>
         <p class="f-16-m mb-1">No visitors yet</p>
         <p class="f-12-r text-muted mb-4">Add a guest and share their pass to let them in at the gate.</p>
@@ -55,14 +60,15 @@
       <label class="field-label">Guest phone</label>
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
         <mat-icon matPrefix>phone</mat-icon>
-        <input matInput type="tel" name="phone" [(ngModel)]="form.phone" maxlength="15" placeholder="Phone number" />
+        <input matInput type="tel" name="phone" [(ngModel)]="form.phone" maxlength="15" placeholder="10 digit mobile number" />
       </mat-form-field>
+      <p class="text-danger small mb-2" role="alert" *ngIf="phoneInvalid">Enter a 10 digit mobile number.</p>
 
       <label class="field-label required">Visit date</label>
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
         <mat-icon matPrefix>event</mat-icon>
         <input matInput [matDatepicker]="datePicker" [min]="today" name="visitDate" readonly (click)="datePicker.open()"
-          [ngModel]="toDate(form.inTime)" (ngModelChange)="setDateTime($event, timePart(form.inTime))" placeholder="Select date" />
+          [(ngModel)]="visitDate" placeholder="Select date" />
         <mat-datepicker-toggle matIconSuffix [for]="datePicker"></mat-datepicker-toggle>
         <mat-datepicker #datePicker></mat-datepicker>
       </mat-form-field>
@@ -71,34 +77,17 @@
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
         <mat-icon matPrefix>schedule</mat-icon>
         <input matInput [ngxTimepicker]="timePicker" [format]="24" name="visitTime" readonly placeholder="Select time"
-          [ngModel]="timePart(form.inTime)" (ngModelChange)="setDateTime(toDate(form.inTime), $event)" />
+          [(ngModel)]="visitTime" />
         <mat-icon matSuffix class="clock-open" (click)="timePicker.open()">expand_more</mat-icon>
         <ngx-material-timepicker #timePicker [format]="24" [theme]="timeTheme"></ngx-material-timepicker>
       </mat-form-field>
 
-      <label class="field-label">Out date</label>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
-        <mat-icon matPrefix>event_available</mat-icon>
-        <input matInput [matDatepicker]="outPicker" [min]="toDate(form.inTime) || today" name="outDate" readonly (click)="outPicker.open()"
-          [ngModel]="toDate(form.outTime)" (ngModelChange)="setOutDateTime($event, timePart(form.outTime))" placeholder="Select date" />
-        <mat-datepicker-toggle matIconSuffix [for]="outPicker"></mat-datepicker-toggle>
-        <mat-datepicker #outPicker></mat-datepicker>
-      </mat-form-field>
-
-      <label class="field-label">Out time</label>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
-        <mat-icon matPrefix>schedule</mat-icon>
-        <input matInput [ngxTimepicker]="outTimePicker" [format]="24" name="outTime" readonly placeholder="Select time"
-          [ngModel]="timePart(form.outTime)" (ngModelChange)="setOutDateTime(toDate(form.outTime), $event)" />
-        <mat-icon matSuffix class="clock-open" (click)="outTimePicker.open()">expand_more</mat-icon>
-        <ngx-material-timepicker #outTimePicker [format]="24" [theme]="timeTheme"></ngx-material-timepicker>
-      </mat-form-field>
-      <p class="text-danger small mt-1 mb-0" *ngIf="outBeforeIn">Out time must be after the visit time.</p>
+      <p class="text-danger small mt-1 mb-2" role="alert" *ngIf="inPast">That time is over. Choose a later time.</p>
 
       <label class="field-label">Purpose</label>
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
         <mat-icon matPrefix>edit_note</mat-icon>
-        <input matInput name="purpose" [(ngModel)]="form.purpose" placeholder="e.g. Family visit" />
+        <input matInput name="purpose" [(ngModel)]="form.purpose" maxlength="100" placeholder="e.g. Family visit" />
       </mat-form-field>
     </form>
   </div>

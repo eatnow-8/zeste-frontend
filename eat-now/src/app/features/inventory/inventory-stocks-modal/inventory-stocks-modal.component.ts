@@ -3,6 +3,7 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { InventoryManagementService } from '../services/inventory-management.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { InventoryStock } from '../inventory-stocks/inventory-stocks.component';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 import { newIdempotencyKey } from '../services/idempotency';
 import { StockMovementRequest } from '../services/inventory.models';
 
@@ -65,7 +66,8 @@ export class InventoryStocksModalComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) public data: { stock: InventoryStock | null; viewMode?: boolean },
     private inventoryService: InventoryManagementService,
     private apiService: ApiService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private confirmService: ConfirmService
   ) {
     this.isEditMode = !!data?.stock?.id;
   }
@@ -156,6 +158,8 @@ export class InventoryStocksModalComponent implements OnInit {
 
   onCancel(): void { this.dialogRef.close(false); }
 
+  private overMaxConfirmed = false;
+
   onSave(): void {
     if (this.isSaving) return;
     if (!this.form.itemId || !this.form.warehouseId) {
@@ -179,6 +183,22 @@ export class InventoryStocksModalComponent implements OnInit {
     }
     if (this.isEditMode && !this.original) {
       this.apiService.openSnackBar('Could not load the current stock; please reopen and try again.', 'WARN');
+      return;
+    }
+    // Over the maximum is allowed (a delivery can exceed it) but never silently.
+    const max = Number(this.form.maxCapacity) || 0;
+    const qty = Number(this.form.availableQty) || 0;
+    if (max > 0 && qty > max && !this.overMaxConfirmed) {
+      this.confirmService.confirm('Above maximum stock',
+        `Available quantity ${qty} is above the maximum of ${max}. Save anyway?`,
+        { confirmText: 'Save anyway', type: 'warning' }
+      ).subscribe(ok => {
+        if (!ok) return;
+        this.overMaxConfirmed = true;
+        this.onSave();
+        this.overMaxConfirmed = false;
+        this.cdr.markForCheck();
+      });
       return;
     }
     this.isSaving = true;

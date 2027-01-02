@@ -46,8 +46,9 @@ export class VisitorPassDialogComponent implements OnInit {
     const payload = ['OneHostel visitor pass', `Code: ${this.visitor.passCode}`, `Visitor: ${this.visitor.visitorName}`,
       `Visiting: ${[this.visitor.tenantName, this.place].filter(Boolean).join(', ') || 'a resident'}`, `On: ${this.when}`].join('\n');
     QRCode.toDataURL(payload, { width: 400, margin: 1, errorCorrectionLevel: 'M' }).then(url => { this.qr = url; this.cdr.markForCheck(); });
-    // The resident's profile carries the hostel name; for staff it fails quietly and the card just omits it.
-    this.tenants.getMyProfile().subscribe({
+    this.hostel = [this.visitor.hostelName, this.visitor.hostelCity].filter(Boolean).join(', ');
+    // Older server responses have no hostel name: the resident's own profile carries it.
+    if (!this.hostel) this.tenants.getMyProfile().subscribe({
       next: p => { this.hostel = [p?.hostelName, p?.hostelCity].filter(Boolean).join(', '); this.cdr.markForCheck(); },
       error: () => undefined
     });

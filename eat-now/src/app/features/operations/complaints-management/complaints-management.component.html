@@ -54,11 +54,11 @@
   <!-- Cell templates for the common table -->
   <ng-template #residentTpl let-row>
     <div class="resident-cell">
-      <div class="resident-avatar" [ngClass]="getAvatarClass(row.raisedByUsername)">
-        {{ getInitials(row.raisedByUsername) }}
+      <div class="resident-avatar" [ngClass]="getAvatarClass(row.raisedByName || row.raisedByUsername)">
+        {{ getInitials(row.raisedByName || row.raisedByUsername) }}
       </div>
       <div class="resident-info">
-        <span class="resident-name f-13-m">{{ row.raisedByUsername || '—' }}</span>
+        <span class="resident-name f-13-m" [title]="row.raisedByName || row.raisedByUsername || ''">{{ row.raisedByName || row.raisedByUsername || '—' }}</span>
         <span class="resident-room f-11-r">Room {{ row.roomNumber || '—' }}</span>
       </div>
     </div>
@@ -66,7 +66,7 @@
 
   <ng-template #complaintTpl let-row>
     <div class="complaint-cell">
-      <span class="complaint-title f-13-m">{{ row.description || '—' }}</span>
+      <span class="complaint-title f-13-m" [title]="row.description || ''">{{ row.description || '—' }}</span>
       <span class="complaint-time f-11-r">{{ getRelativeTime(row.createdAt) }}</span>
     </div>
   </ng-template>
@@ -88,7 +88,7 @@
         <div class="search-input-wrapper flex-grow-1">
           <i class="bi bi-search search-icon text-muted"></i>
           <input type="text" class="custom-search-input f-14-r" placeholder="Search complaints..."
-            [(ngModel)]="searchText" (keyup.enter)="onSearch()">
+            [(ngModel)]="searchText" (keyup.enter)="onSearch()" (appLiveSearch)="onSearch()">
           <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
             <i class="bi bi-x-circle"></i>
           </button>
@@ -121,7 +121,13 @@
       </div>
     </div>
 
+    <div *ngIf="!isLoading && loadError" class="no-records-container text-center py-5">
+      <p class="no-records-title">Could not load complaints.</p>
+      <button type="button" class="btn btn-secondary btn-sm px-4" (click)="loadComplaints(); loadStats()">Try again</button>
+    </div>
+
     <app-en-common-table
+      *ngIf="!loadError"
       [columns]="tableColumns"
       [data]="pagedCases"
       [totalItems]="totalItems"

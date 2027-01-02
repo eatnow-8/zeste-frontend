@@ -66,6 +66,8 @@
     </div>
 
     <!-- Desktop Table -->
+    <app-load-error *ngIf="loadError && !isLoading" message="Could not load orders." (retry)="loadOrders()"></app-load-error>
+    <div [class.d-none]="loadError && !isLoading">
     <div class="desktop-view">
       <div class="table-container mat-elevation-z0 position-relative">
         <!-- Refresh with rows already shown: dim the rows, keep them in place -->
@@ -240,6 +242,7 @@
         </ul>
       </nav>
     </div>
+    </div>
   </section>
 </div>
 
@@ -263,7 +266,7 @@
       <div class="mb-3" *ngIf="activeDialog === 'partial'">
         <div *ngFor="let item of partialItems; let idx = index" class="row g-2 align-items-center mb-2">
           <div class="col-7">
-            <strong>{{ item.itemName || item.itemId }}</strong>
+            <strong>{{ item.itemName || 'Unnamed item' }}</strong>
             <small class="text-muted ms-2">Ordered: {{ item.orderedQty }}</small>
           </div>
           <div class="col-5">

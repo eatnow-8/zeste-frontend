@@ -22,6 +22,7 @@ import {
   InvCriteria,
   QrDecodedPayload,
   ROOM_ASSET_STATUS_OPTIONS,
+  assetPlacement,
   RoomAsset,
   RoomAssetListResponse,
   isAssetDisposed,
@@ -336,7 +337,7 @@ export class RoomAssetsComponent implements OnInit {
   }
 
   private openForm(asset: RoomAsset | null, resetPage: boolean): void {
-    const data: RoomAssetFormDialogData = { asset: asset ? { ...asset } : null };
+    const data: RoomAssetFormDialogData = { asset: asset ? this.withRoomNumber(asset) : null };
     this.dialog.open(RoomAssetFormDialogComponent, { ...SIDE_SHEET_CONFIG(), data })
       .afterClosed().pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(saved => {
@@ -347,7 +348,7 @@ export class RoomAssetsComponent implements OnInit {
   }
 
   onAction(asset: RoomAsset, action: RoomAssetAction): void {
-    const data: RoomAssetActionDialogData = { asset: { ...asset }, action };
+    const data: RoomAssetActionDialogData = { asset: this.withRoomNumber(asset), action };
     this.dialog.open(RoomAssetActionDialogComponent, { ...SIDE_SHEET_CONFIG('600px'), data })
       .afterClosed().pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(changed => { if (changed) this.loadAssets(); });
@@ -413,8 +414,12 @@ export class RoomAssetsComponent implements OnInit {
   // ---------- display helpers ----------
 
   placementLabel(a: RoomAsset): string {
-    if (a.roomNumber) return `Room ${a.roomNumber}${a.bedNumber ? ' / Bed ' + a.bedNumber : ''}`;
-    return a.location || 'Store';
+    return assetPlacement(this.withRoomNumber(a));
+  }
+
+  /** Older records carry only the room id. */
+  private withRoomNumber(a: RoomAsset): RoomAsset {
+    return a.roomNumber || !a.roomId ? { ...a } : { ...a, roomNumber: this.rooms.find(r => r.id === a.roomId)?.roomNumber };
   }
 
   statusLabel(status?: string): string {

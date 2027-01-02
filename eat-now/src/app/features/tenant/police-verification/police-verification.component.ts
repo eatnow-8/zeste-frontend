@@ -23,9 +23,11 @@ import { EnCommonTableComponent, TableColumn } from '../../../shared/en-common-t
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { TenantService } from '../../../shared/services/tenant.service';
 import { ClientOnboardingService } from '../../../core/outlet-onboarding/services/client-onboarding.service';
-import { policeFormHtml, PoliceFormHostel, printHtml } from '../police-form';
+import { missingDetails, policeFormHtml, PoliceFormHostel, printHtml } from '../police-form';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 import { PoliceDialogData, PoliceUpdateDialogComponent } from './police-update-dialog.component';
 import { PoliceRow, PoliceVerificationService } from './police-verification.service';
+import { LiveSearchDirective } from '../../../common-library/directives/live-search.directive';
 
 /** Days after check-in before an unsubmitted tenant is flagged. Our reminder, not a legal limit. */
 const OVERDUE_AFTER_DAYS = 7;
@@ -33,7 +35,7 @@ const OVERDUE_AFTER_DAYS = 7;
 @Component({
   selector: 'app-police-verification',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatCheckboxModule, MatDialogModule, EnCommonTableComponent],
+  imports: [LiveSearchDirective, CommonModule, FormsModule, MatCardModule, MatCheckboxModule, MatDialogModule, EnCommonTableComponent],
   templateUrl: './police-verification.component.html',
   styleUrl: '../stays/stays.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -45,6 +47,7 @@ export class PoliceVerificationComponent implements OnInit {
   private readonly tenants = inject(TenantService);
   private readonly onboarding = inject(ClientOnboardingService);
   private readonly dialog = inject(MatDialog);
+  private readonly confirm = inject(ConfirmService);
   private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly branches = inject(BranchService);
   private readonly login = inject(LoginService);
@@ -73,6 +76,7 @@ export class PoliceVerificationComponent implements OnInit {
   page = 1;
   pageSize = 10;
   loading = false;
+  loadFailed = false;
   rows: PoliceRow[] = [];
   total = 0;
   /** Ids ticked on the page being shown. */
@@ -148,6 +152,7 @@ export class PoliceVerificationComponent implements OnInit {
   load(page = this.page): void {
     this.page = page;
     this.loading = true;
+    this.loadFailed = false;
     this.selected.clear();
     this.cdr.markForCheck();
     this.request?.unsubscribe();
@@ -165,6 +170,7 @@ export class PoliceVerificationComponent implements OnInit {
       )
       .subscribe(res => {
         const data = res?.success ? res.data : null;
+        this.loadFailed = !data;
         this.rows = data?.records ?? [];
         this.total = data?.totalCount ?? 0;
         this.counts = data?.counts ?? {};
@@ -234,22 +240,40 @@ export class PoliceVerificationComponent implements OnInit {
       .subscribe(res => {
         const tenant: Tenant | null | undefined = res?.success ? res.data : null;
         if (!tenant) return;
-        this.onboarding
-          .inquiryOnboardingByClientId(row.childClientId || row.clientId)
-          .pipe(
-            catchError(() => of(null)),
-            takeUntilDestroyed(this.destroyRef)
+        const missing = missingDetails(tenant);
+        if (!missing.length) {
+          this.printForm(row, tenant);
+          return;
+        }
+        this.confirm
+          .confirm(
+            'Details are missing',
+            `${row.fullName} has no ${missing.join(', ')}. These will be empty on the form.`,
+            { confirmText: 'Print anyway' }
           )
-          .subscribe(found => {
-            const h = found?.success ? found.data : null;
-            const hostel: PoliceFormHostel = h
-              ? {
-                  hostelName: h.hostelName,
-                  address: [h.addressLine1, h.addressLine2, h.city, h.state, h.pincode].filter(Boolean).join(', ')
-                }
-              : {};
-            printHtml(policeFormHtml(tenant, hostel));
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(ok => {
+            if (ok) this.printForm(row, tenant);
           });
+      });
+  }
+
+  private printForm(row: PoliceRow, tenant: Tenant): void {
+    this.onboarding
+      .inquiryOnboardingByClientId(row.childClientId || row.clientId)
+      .pipe(
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(found => {
+        const h = found?.success ? found.data : null;
+        const hostel: PoliceFormHostel = h
+          ? {
+              hostelName: h.hostelName,
+              address: [h.addressLine1, h.addressLine2, h.city, h.state, h.pincode].filter(Boolean).join(', ')
+            }
+          : {};
+        printHtml(policeFormHtml(tenant, hostel));
       });
   }
 }

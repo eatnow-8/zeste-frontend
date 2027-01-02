@@ -25,6 +25,7 @@ import {
   PromoGeoArea,
 } from './promotions.models';
 import { MediaMeta, ratioWarning, readMediaMeta } from './media-meta';
+import { LiveSearchDirective } from '../../common-library/directives/live-search.directive';
 
 interface CreativeDraft {
   type: 'IMAGE' | 'VIDEO';
@@ -50,7 +51,7 @@ const emptyDraft = (): CreativeDraft => ({ type: 'IMAGE', mediaKey: '', posterKe
 @Component({
   selector: 'app-promotions',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatCheckboxModule,
+  imports: [LiveSearchDirective, CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatCheckboxModule,
     MatSlideToggleModule, MatProgressSpinnerModule, MatDialogModule, MatDatepickerModule, NgxMaterialTimepickerModule, EnCommonTableComponent],
   templateUrl: './promotions.component.html',
   styleUrls: ['./promotions.component.scss'],

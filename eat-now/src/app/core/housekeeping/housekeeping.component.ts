@@ -54,12 +54,29 @@ export class HousekeepingComponent implements OnInit {
   readonly toIsoDate = toIsoDate;
   @ViewChild('taskTpl', { static: true }) taskTpl!: TemplateRef<unknown>;
   @ViewChild('damageTpl', { static: true }) damageTpl!: TemplateRef<unknown>;
+  @ViewChild('dueTpl', { static: true }) dueTpl!: TemplateRef<unknown>;
   columns: TableColumn[] = [];
   currentPage = 1;
   pageSize = 10;
   readonly pageSizeOptions = [5, 10, 25];
   search = '';
-  get filtered() { return filterRows(this.tasks, this.search); }
+  /** Searches only what the list shows. */
+  get filtered(): HousekeepingTask[] {
+    return this.tasks.filter(t => filterRows([{
+      title: t.title, notes: t.notes, type: this.pretty(t.type), room: t.roomLabel, assignedTo: t.assignedTo,
+      due: t.dueDate, status: this.pretty(t.status), damage: [t.damageCharge, this.money(t.damageCharge)], tenant: t.tenantName
+    }], this.search).length);
+  }
+  money(v: number | null | undefined): string {
+    return v == null ? '–' : v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  isPast(day: string | null | undefined): boolean { return !!day && day < toIsoDate(new Date()); }
+  isOverdue(t: HousekeepingTask): boolean { return t.status !== 'DONE' && this.isPast(t.dueDate); }
+  get damageInvalid(): boolean {
+    const v = this.form?.damageCharge;
+    return v != null && String(v) !== '' && (!/^\d+(\.\d{1,2})?$/.test(String(v)) || Number(v) > 10_000_000);
+  }
+  loadError = false;
   get pagedRows(): HousekeepingTask[] { const i = (this.currentPage - 1) * this.pageSize; return this.filtered.slice(i, i + this.pageSize); }
   goToPage(n: number): void { this.currentPage = n; this.cdr.markForCheck(); }
   onPageSizeChange(n: number): void { this.pageSize = n; this.currentPage = 1; this.cdr.markForCheck(); }
@@ -83,7 +100,7 @@ export class HousekeepingComponent implements OnInit {
       { key: 'type', header: 'Type', type: 'text', cssClass: 'f-14-r', valueGetter: (r: HousekeepingTask) => this.pretty(r.type) },
       { key: 'roomLabel', header: 'Room', type: 'text', cssClass: 'f-14-r' },
       { key: 'assignedTo', header: 'Assigned to', type: 'text', cssClass: 'f-14-r' },
-      { key: 'dueDate', header: 'Due', type: 'date', cssClass: 'f-14-r' },
+      { key: 'dueDate', header: 'Due', type: 'template', cellTemplate: this.dueTpl, cssClass: 'f-14-r' },
       { key: 'status', header: 'Status', type: 'status', valueGetter: (r: HousekeepingTask) => this.pretty(r.status),
         statusClassMap: { Open: 'status-pending', 'In progress': 'status-pending', Done: 'status-active' } },
       { key: 'damageCharge', header: 'Damage (₹)', type: 'template', cellTemplate: this.damageTpl },
@@ -124,9 +141,10 @@ export class HousekeepingComponent implements OnInit {
   load(): void {
     this.currentPage = 1;
     this.isLoading = true;
+    this.loadError = false;
     this.service.list({ status: this.filterStatus, type: this.filterType }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: res => { this.tasks = res.data ?? []; this.isLoading = false; this.cdr.markForCheck(); },
-      error: () => { this.tasks = []; this.isLoading = false; this.cdr.markForCheck(); }
+      next: res => { this.tasks = res.data ?? []; this.loadError = res.success === false; this.isLoading = false; this.cdr.markForCheck(); },
+      error: () => { this.tasks = []; this.loadError = true; this.isLoading = false; this.cdr.markForCheck(); }
     });
   }
 
@@ -142,12 +160,14 @@ export class HousekeepingComponent implements OnInit {
   closeForm(): void { this.ref?.close(); this.form = null; this.cdr.markForCheck(); }
 
   private open(): void {
-    this.ref = this.dialog.open(this.formDialog, SIDE_PANEL_CONFIG);
-    // backdrop/Esc close also clears the form state
+    // a click outside must not throw away what was typed
+    this.ref = this.dialog.open(this.formDialog, { ...SIDE_PANEL_CONFIG, disableClose: true });
     this.ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => { this.form = null; this.cdr.markForCheck(); });
   }
 
-  get canSave(): boolean { return !!this.form?.title?.trim() && !!this.form.type && !this.isSaving; }
+  get canSave(): boolean {
+    return !!this.form?.title?.trim() && !!this.form.type && !this.isSaving && !this.damageInvalid;
+  }
 
   save(): void {
     if (!this.form || !this.canSave) return;

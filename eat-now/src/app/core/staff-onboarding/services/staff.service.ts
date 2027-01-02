@@ -18,6 +18,10 @@ export interface StaffMember {
   role: string;
   shiftType: 'DAY' | 'NIGHT';
   salary: number;
+  paymentType?: string;
+  active?: boolean | null;
+  emailVerified?: boolean;
+  hostelName?: string;
   bankName?: string;
   accountNumber?: string;
   ifscCode?: string;

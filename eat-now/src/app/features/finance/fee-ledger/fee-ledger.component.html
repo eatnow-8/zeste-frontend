@@ -35,7 +35,7 @@
             <div class="page-header-actions d-flex align-items-center flex-wrap gap-2 w-100">
                 <div class="search-input-wrapper flex-grow-1">
                     <i class="bi bi-search search-icon text-muted"></i>
-                    <input type="text" class="custom-search-input f-14-r" placeholder="Search this page by status or date..."
+                    <input type="text" class="custom-search-input f-14-r" placeholder="Search by tenant, room, status or date..." maxlength="100" aria-label="Search fee ledger"
                         [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)">
                     <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearchChange('')">
                         <i class="bi bi-x-circle"></i>
@@ -54,13 +54,27 @@
 
         <div class="toolbar-divider"></div>
 
+        <div *ngIf="loadFailed" class="text-center py-5" role="alert">
+            <p class="f-14-m mb-2">The fee ledger could not be loaded.</p>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadLedgers()">Try again</button>
+        </div>
+
+        <ng-container *ngIf="!loadFailed">
         <!-- Desktop Table -->
         <div class="desktop-view">
             <div class="table-container mat-elevation-z0 position-relative">
                 <div *ngIf="isLoading && ledgers.length > 0" class="table-refresh-overlay">
                     <mat-spinner diameter="36"></mat-spinner>
                 </div>
-                <table mat-table [dataSource]="dataSource" class="mat-mdc-table">
+                <table mat-table [dataSource]="ledgers" class="mat-mdc-table">
+
+                    <ng-container matColumnDef="tenantName">
+                        <th mat-header-cell *matHeaderCellDef>Tenant</th>
+                        <td mat-cell *matCellDef="let row" class="f-14-m">
+                            {{ row.tenantName || 'Unknown' }}
+                            <span class="d-block f-12-r text-muted" *ngIf="row.roomNumber">Room {{ row.roomNumber }}</span>
+                        </td>
+                    </ng-container>
 
                     <ng-container matColumnDef="dueDate">
                         <th mat-header-cell *matHeaderCellDef>Due Date</th>
@@ -113,7 +127,7 @@
                     <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
 
                     <tr class="mat-row" *matNoDataRow>
-                        <td class="mat-cell text-center py-5" colspan="6">
+                        <td class="mat-cell text-center py-5" colspan="7">
                             <div *ngIf="isLoading && ledgers.length === 0" class="table-loader">
                                 <mat-spinner diameter="36"></mat-spinner>
                                 <span class="table-loader-text">Loading fee ledger...</span>
@@ -134,6 +148,7 @@
             <div *ngFor="let row of ledgers; trackBy: trackRow" class="mobile-card">
                 <div class="mobile-card-header">
                     <div>
+                        <div class="f-14-m">{{ row.tenantName || 'Unknown' }}</div>
                         <div class="f-12-r text-muted mb-1">Due Date</div>
                         <div class="f-16-m fw-bold">{{row.dueDate | date:'dd MMM yyyy'}}</div>
                     </div>
@@ -181,32 +196,29 @@
             </div>
         </div>
 
-        <mat-paginator #paginator [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions"
-            (page)="onMatPageChange($event)" style="display: none;"></mat-paginator>
-
         <!-- Custom Pagination Footer -->
         <div class="table-footer">
             <div class="footer-left d-flex align-items-center gap-3">
-                <div class="f-12-r text-muted text-high-contrast">{{ getCustomRangeLabel(paginator) }}</div>
+                <div class="f-12-r text-muted text-high-contrast">{{ rangeLabel }}</div>
                 <div class="d-inline-flex align-items-center gap-2">
                     <span class="f-12-r text-muted">Rows per page:</span>
-                    <app-page-size-select [pageSize]="paginator?.pageSize" [options]="pageSizeOptions"
-              (pageSizeChange)="onCustomPageSizeChange(paginator, $event)"></app-page-size-select>
+                    <app-page-size-select [pageSize]="pageSize" [options]="pageSizeOptions"
+                        (pageSizeChange)="onPageSizeChange($event)"></app-page-size-select>
                 </div>
             </div>
             <nav aria-label="Table pagination">
                 <ul class="pagination pagination-sm mb-0">
-                    <li class="page-item" [class.disabled]="!hasPreviousPage(paginator)">
-                        <button type="button" class="page-link" (click)="goToPreviousPage(paginator)" [disabled]="!hasPreviousPage(paginator)">
+                    <li class="page-item" [class.disabled]="currentPage === 0">
+                        <button type="button" class="page-link" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 0">
                             <i class="bi bi-chevron-left"></i>
                             <span class="prev-next-text">Previous</span>
                         </button>
                     </li>
-                    <li class="page-item" *ngFor="let page of getPageNumbers(paginator)" [class.active]="page === paginator?.pageIndex">
-                        <button type="button" class="page-link" (click)="goToPage(paginator, page)">{{ page + 1 }}</button>
+                    <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPage">
+                        <button type="button" class="page-link" (click)="goToPage(page)">{{ page + 1 }}</button>
                     </li>
-                    <li class="page-item" [class.disabled]="!hasNextPage(paginator)">
-                        <button type="button" class="page-link" (click)="goToNextPage(paginator)" [disabled]="!hasNextPage(paginator)">
+                    <li class="page-item" [class.disabled]="currentPage >= pageNumbers.length - 1">
+                        <button type="button" class="page-link" (click)="goToPage(currentPage + 1)" [disabled]="currentPage >= pageNumbers.length - 1">
                             <span class="prev-next-text">Next</span>
                             <i class="bi bi-chevron-right"></i>
                         </button>
@@ -214,6 +226,7 @@
                 </ul>
             </nav>
         </div>
+        </ng-container>
     </section>
 </div>
 
@@ -244,17 +257,15 @@
                 </div>
             </div>
             <div class="heading-actions d-flex gap-2">
-                <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
+                    (click)="downloadStatement()" [disabled]="isLoading || getStatementEntries().length === 0">
                     <i class="bi bi-download"></i>
                     <span class="f-14-m">Statement</span>
                 </button>
-                <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                <button *ngIf="canSendReminder" type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
+                    (click)="sendReminder()" [disabled]="isSendingReminder">
                     <i class="bi bi-chat-left"></i>
                     <span class="f-14-m">Send reminder</span>
-                </button>
-                <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-plus-lg text-white"></i>
-                    <span class="f-14-m text-white">Add charge</span>
                 </button>
             </div>
         </mat-card-content>
@@ -262,31 +273,26 @@
 
     <!-- Stat Cards -->
     <div class="row g-3 mb-3">
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-md-4">
             <div class="ledger-stat-card">
                 <p class="ledger-stat-label">Outstanding</p>
                 <h3 class="ledger-stat-value lsv-danger">{{ detailOutstanding | inr }}</h3>
             </div>
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-md-4">
             <div class="ledger-stat-card">
                 <p class="ledger-stat-label">Lifetime paid</p>
                 <h3 class="ledger-stat-value lsv-success">{{ detailLifetimePaid | inr }}</h3>
             </div>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="ledger-stat-card">
-                <p class="ledger-stat-label">Avg payment</p>
-                <h3 class="ledger-stat-value lsv-teal">-- days</h3>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
+        <div class="col-12 col-md-4">
             <div class="ledger-stat-card">
                 <p class="ledger-stat-label">Security deposit</p>
                 <h3 class="ledger-stat-value lsv-blue">
                     <ng-container *ngIf="depositHeld != null">{{ depositHeld | inr }}</ng-container>
                     <ng-container *ngIf="depositHeld == null">--</ng-container>
                 </h3>
+                <p class="f-12-r text-danger mb-0" *ngIf="depositDue > 0">{{ depositDue | inr }} not paid yet</p>
             </div>
         </div>
     </div>
@@ -297,16 +303,12 @@
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
             <div class="ledger-tabs">
                 <button type="button" class="tab-btn" [class.active]="activeTab === 'ledger'" (click)="activeTab = 'ledger'">Ledger</button>
-                <button type="button" class="tab-btn" [class.active]="activeTab === 'invoices'" (click)="activeTab = 'invoices'">Invoices</button>
                 <button type="button" class="tab-btn" [class.active]="activeTab === 'receipts'" (click)="activeTab = 'receipts'">Receipts</button>
-                <button type="button" class="tab-btn" [class.active]="activeTab === 'adjustments'" (click)="activeTab = 'adjustments'">Adjustments</button>
             </div>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2" *ngIf="activeTab === 'ledger'">
                 <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mat-compact-select mat-compact-select--wide">
-                    <mat-select value="FY 2025-26" aria-label="Financial year" panelClass="mat-compact-select-panel">
-                        <mat-option value="FY 2025-26">FY 2025-26</mat-option>
-                        <mat-option value="FY 2024-25">FY 2024-25</mat-option>
-                        <mat-option value="FY 2023-24">FY 2023-24</mat-option>
+                    <mat-select [(value)]="selectedYear" aria-label="Financial year" panelClass="mat-compact-select-panel">
+                        <mat-option *ngFor="let y of financialYears" [value]="y">{{ yearLabel(y) }}</mat-option>
                     </mat-select>
                 </mat-form-field>
                 <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
@@ -449,14 +451,6 @@
             </div>
         </ng-container>
 
-        <!-- Other tabs: empty state -->
-        <ng-container *ngIf="activeTab !== 'ledger' && activeTab !== 'receipts'">
-            <div class="no-records-container text-center py-5">
-                <div class="no-records-icon-shell"><img src="assets/icons/nodata.png" alt="" class="no-data-img" /></div>
-                <p class="no-records-title">No records found.</p>
-                <p class="no-records-subtitle">This section will show {{ activeTab }} records once available.</p>
-            </div>
-        </ng-container>
     </section>
 </div>
 

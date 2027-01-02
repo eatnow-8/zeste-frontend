@@ -137,6 +137,7 @@ export enum APIPath {
     COMPLAINT_SEARCH = "/zestecore/complaints/search",
 
     // TENANT FEE LEDGER
+    PAYMENT_SUMMARY = "/zestecore/payments/summary",
     TENANT_FEE_LEDGER_INQUIRY = "/zestecore/tenant-fee-ledger/inquiry",
     TENANT_FEE_LEDGER_GET_ALL = "/zestecore/tenant-fee-ledger/all",
     TENANT_FEE_LEDGER_SEARCH = "/zestecore/tenant-fee-ledger/search",
@@ -265,6 +266,7 @@ export enum APIPath {
     ANNOUNCEMENT_SEARCH = "/zestecore/announcements/search",
     ANNOUNCEMENT_INQUIRY = "/zestecore/announcements/inquiry",
     ANNOUNCEMENT_CANCEL = "/zestecore/announcements/cancel",
+    ANNOUNCEMENT_MARK_READ = "/zestecore/announcements/my/read",
     ANNOUNCEMENT_DASHBOARD = "/zestecore/announcements/dashboard",
 
     // DASHBOARD
@@ -426,6 +428,7 @@ export enum APIPath {
     // FINANCIAL TRANSACTIONS
     FINANCIAL_TX_CREATE = "/zestecore/financial-transactions/create",
     FINANCIAL_TX_UPDATE = "/zestecore/financial-transactions/update",
+    FINANCIAL_TX_CANCEL = "/zestecore/financial-transactions/cancel",
     FINANCIAL_TX_GET_ALL = "/zestecore/financial-transactions/all",
     FINANCIAL_TX_SEARCH = "/zestecore/financial-transactions/search",
     FINANCIAL_TX_INQUIRY = "/zestecore/financial-transactions/inquiry",

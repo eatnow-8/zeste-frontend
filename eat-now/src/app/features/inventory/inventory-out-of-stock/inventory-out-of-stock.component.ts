@@ -46,6 +46,7 @@ export class InventoryOutOfStockComponent implements OnInit {
   public selectedStatusFilter: OOSStatusFilter = 'All';
   public searchText = '';
   public isLoading = false;
+  public loadError = false;
 
   public pageSizeOptions: number[] = [5, 10, 25];
   public pageSize = 10;
@@ -81,6 +82,7 @@ export class InventoryOutOfStockComponent implements OnInit {
 
   loadAlerts(): void {
     this.isLoading = true;
+    this.loadError = false;
     const criteria: any[] = [];
     if (this.selectedStatusFilter !== 'All') {
       criteria.push({ field: 'status', operator: 'EQUALS', value: this.selectedStatusFilter });
@@ -97,13 +99,9 @@ export class InventoryOutOfStockComponent implements OnInit {
       next: (res: any) => {
         if (res?.success) {
           const records: OutOfStockAlert[] = res.responseObject || [];
-          const poCreatedIds = this.getPoCreatedIds();
-          // Remove IDs from storage that are no longer in the list (resolved/removed alerts)
-          const currentIds = new Set(records.map(r => r.id));
-          this.prunePoCreatedIds(poCreatedIds, currentIds);
-
           this.alerts = records.map(a => {
-            const poCreated = poCreatedIds.has(a.id);
+            // The server status decides: a cancelled (ALERT) or REJECTED order can be ordered again.
+            const poCreated = a.status === 'PO_CREATED' || a.status === 'IN_PROGRESS';
             return {
               ...a,
               _checked: poCreated,
@@ -117,33 +115,12 @@ export class InventoryOutOfStockComponent implements OnInit {
           });
           this.totalCount = res.totalCount ?? this.alerts.length;
         }
+        this.loadError = !res?.success;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
-      error: () => { this.isLoading = false; this.cdr.markForCheck(); }
+      error: () => { this.loadError = true; this.isLoading = false; this.cdr.markForCheck(); }
     });
-  }
-
-  private getPoCreatedIds(): Set<string> {
-    try {
-      const raw = localStorage.getItem('oos_po_created_ids');
-      return new Set<string>(raw ? JSON.parse(raw) : []);
-    } catch { return new Set<string>(); }
-  }
-
-  private savePoCreatedId(id: string): void {
-    try {
-      const ids = this.getPoCreatedIds();
-      ids.add(id);
-      localStorage.setItem('oos_po_created_ids', JSON.stringify([...ids]));
-    } catch {}
-  }
-
-  private prunePoCreatedIds(stored: Set<string>, current: Set<string>): void {
-    try {
-      const pruned = [...stored].filter(id => current.has(id));
-      localStorage.setItem('oos_po_created_ids', JSON.stringify(pruned));
-    } catch {}
   }
 
   onRowCheckChange(alert: OutOfStockAlert, checked: boolean): void {
@@ -205,7 +182,7 @@ export class InventoryOutOfStockComponent implements OnInit {
 
     // No amount: the bill is entered when the order is received (PoReceiving requires amount > 0 then).
     const payload = {
-      narration: `Auto-generated PO from Out of Stock Alert for ${alert.itemName || alert.itemId}`,
+      narration: `Auto-generated PO from Out of Stock Alert for ${alert.itemName || 'an item'}`,
       items: [{
         itemId: alert.itemId,
         warehouseId: alert.warehouseId,
@@ -218,7 +195,7 @@ export class InventoryOutOfStockComponent implements OnInit {
       next: (res: any) => {
         if (res?.success) {
           this.apiService.openSnackBar(res.message || 'Purchase order created successfully.', 'SUCCESS');
-          this.savePoCreatedId(alert.id);
+          alert.status = 'PO_CREATED';
           alert._poCreated = true;
           alert._checked = true;
           alert._isCreatingPO = false;

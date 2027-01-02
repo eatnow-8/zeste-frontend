@@ -117,6 +117,12 @@ export class TourService {
     this.steps$.next(steps);
   }
 
+  /** A screen's help card belongs to that screen: close it when the user leaves (browser Back). */
+  leftScreen(url: string): void {
+    const t = SCREEN_TOURS.find(x => x.id === this.current);
+    if (this.steps$.value && t && !t.url.test(url)) this.steps$.next(null);
+  }
+
   finish(): void {
     try { localStorage.setItem(this.key(this.current), '1'); } catch { /* ignore */ }
     const wasApp = this.current === 'app';

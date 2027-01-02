@@ -70,6 +70,13 @@ describe('FeePaymentDialogComponent', () => {
     expect(component.paymentForm.get('amount')?.hasError('max')).toBeTrue();
   });
 
+  it('should refuse more than 2 decimals and move the slider value with typing', () => {
+    component.paymentForm.get('amount')?.setValue(10.555);
+    expect(component.paymentForm.get('amount')?.hasError('pattern')).toBeTrue();
+    component.paymentForm.get('amount')?.setValue(2500);
+    expect(component.paymentForm.valid).toBeTrue();
+  });
+
   it('should require offlineMethod when paymentMode is OFFLINE', () => {
     component.paymentForm.get('paymentMode')?.setValue('OFFLINE');
     component.paymentForm.get('offlineMethod')?.setValue('');

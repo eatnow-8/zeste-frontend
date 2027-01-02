@@ -59,6 +59,8 @@ export class TourComponent implements OnInit {
 
   ngOnInit(): void {
     this.tour.steps$.subscribe(s => { this.steps = s; this.index = 0; this.place(); });
+    this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe(e => this.tour.leftScreen(e.urlAfterRedirects));
     // First time on a signed-in screen (not login or the password-change step): offer the tour once the layout has drawn.
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),

@@ -1,4 +1,4 @@
-<div class="modal-slide-in">
+<form class="modal-slide-in" #warehouseForm="ngForm" (ngSubmit)="warehouseForm.valid && onSave()" novalidate>
   <!-- Header -->
   <div class="modal-header d-flex align-items-center justify-content-between">
     <div>
@@ -20,7 +20,8 @@
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <mat-icon matPrefix>warehouse</mat-icon>
           <input matInput type="text" placeholder="e.g. South Hub Logistics"
-            [(ngModel)]="form.warehouseName" maxlength="100">
+            [(ngModel)]="form.warehouseName" name="warehouseName" #warehouseNameField="ngModel" required maxlength="100">
+          <mat-error *ngIf="warehouseNameField.errors?.['required']">Warehouse name is required.</mat-error>
         </mat-form-field>
       </div>
 
@@ -28,51 +29,66 @@
         <label class="field-label required">City</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <mat-icon matPrefix>location_city</mat-icon>
-          <input matInput type="text" placeholder="e.g. Hyderabad" [(ngModel)]="form.city" maxlength="100">
+          <input matInput type="text" placeholder="e.g. Hyderabad" [(ngModel)]="form.city" name="city" #cityField="ngModel" required [pattern]="placePattern" maxlength="100">
+          <mat-error *ngIf="cityField.errors?.['required']">City is required.</mat-error>
+          <mat-error *ngIf="cityField.errors?.['pattern']">City can contain letters and spaces only.</mat-error>
         </mat-form-field>
       </div>
       <div class="col-md-6">
-        <label class="field-label">State</label>
+        <label class="field-label required">State</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <mat-icon matPrefix>map</mat-icon>
-          <input matInput type="text" placeholder="e.g. Telangana" [(ngModel)]="form.state" maxlength="100">
+          <input matInput type="text" placeholder="e.g. Telangana" [(ngModel)]="form.state" name="state" #stateField="ngModel" required [pattern]="placePattern" maxlength="100">
+          <mat-error *ngIf="stateField.errors?.['required']">State is required.</mat-error>
+          <mat-error *ngIf="stateField.errors?.['pattern']">State can contain letters and spaces only.</mat-error>
         </mat-form-field>
       </div>
 
       <div class="col-md-6">
-        <label class="field-label">Country</label>
+        <label class="field-label required">Country</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <mat-icon matPrefix>public</mat-icon>
-          <input matInput type="text" placeholder="e.g. India" [(ngModel)]="form.country" maxlength="100">
+          <input matInput type="text" placeholder="e.g. India" [(ngModel)]="form.country" name="country" #countryField="ngModel" required [pattern]="placePattern" maxlength="100">
+          <mat-error *ngIf="countryField.errors?.['required']">Country is required.</mat-error>
+          <mat-error *ngIf="countryField.errors?.['pattern']">Country can contain letters and spaces only.</mat-error>
         </mat-form-field>
       </div>
       <div class="col-md-6">
         <label class="field-label">Pin Code</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <mat-icon matPrefix>pin_drop</mat-icon>
-          <input matInput type="text" placeholder="e.g. 500081" [(ngModel)]="form.pinCode" maxlength="10">
+          <input matInput type="text" placeholder="e.g. 500081" [(ngModel)]="form.pinCode" name="pinCode" #pinCodeField="ngModel" [pattern]="pinPattern" maxlength="10">
+          <mat-error *ngIf="pinCodeField.errors?.['pattern']">PIN code must be 6 digits.</mat-error>
         </mat-form-field>
       </div>
 
       <div class="col-12">
-        <label class="field-label">Address</label>
+        <label class="field-label required">Address</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <mat-icon matPrefix>location_on</mat-icon>
           <textarea matInput rows="2" placeholder="Street address, area..."
-            [(ngModel)]="form.address" maxlength="300"></textarea>
+            [(ngModel)]="form.address" name="address" #addressField="ngModel" required maxlength="300"></textarea>
+          <mat-error *ngIf="addressField.errors?.['required']">Address is required.</mat-error>
         </mat-form-field>
       </div>
+    </div>
+
+    <div class="mt-3" *ngIf="isEditMode">
+      <mat-slide-toggle color="primary" [(ngModel)]="form.active" name="active">Active</mat-slide-toggle>
+      <small class="d-block text-muted">Inactive warehouses are kept but cannot be picked for new entries.</small>
     </div>
 
     <div class="form-section-title f-14-m mb-3 mt-2">Contact Details</div>
 
     <div class="row g-3">
       <div class="col-12">
-        <label class="field-label">Contact Name</label>
+        <label class="field-label required">Contact Name</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <mat-icon matPrefix>person</mat-icon>
           <input matInput type="text" placeholder="e.g. Gowtham Shankar"
-            [(ngModel)]="form.contactName" maxlength="100">
+            [(ngModel)]="form.contactName" name="contactName" #contactNameField="ngModel" required [pattern]="placePattern" maxlength="100">
+          <mat-error *ngIf="contactNameField.errors?.['required']">Contact name is required.</mat-error>
+          <mat-error *ngIf="contactNameField.errors?.['pattern']">Contact name can contain letters and spaces only.</mat-error>
         </mat-form-field>
       </div>
 
@@ -108,12 +124,10 @@
     <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving || isLoadingDetails">
       <i class="bi bi-x-lg"></i> Cancel
     </button>
-    <button type="button" class="btn-save"
-      (click)="onSave()"
-      [disabled]="isSaving || isLoadingDetails || !form.warehouseName?.trim() || !form.city?.trim() || mobileField.invalid || emailField.invalid">
+    <button type="submit" class="btn-save" [disabled]="isSaving || isLoadingDetails">
       <span *ngIf="isSaving || isLoadingDetails" class="spinner-border spinner-border-sm" role="status"></span>
       <i *ngIf="!isSaving && !isLoadingDetails" class="bi bi-check2"></i>
       {{ isSaving ? 'Saving...' : (isLoadingDetails ? 'Loading...' : (isEditMode ? 'Update' : 'Create')) }}
     </button>
   </div>
-</div>
+</form>

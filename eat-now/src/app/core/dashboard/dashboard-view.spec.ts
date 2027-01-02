@@ -1,4 +1,4 @@
-import { buildDashboardView } from './dashboard-view';
+import { buildDashboardView, formatInr } from './dashboard-view';
 import { DashboardSummary } from './dashboard.model';
 
 describe('buildDashboardView', () => {
@@ -45,5 +45,17 @@ describe('buildDashboardView', () => {
     expect(view.table.title).toBe('Monthly collections');
     expect(view.donut?.title).toBe('Collection status');
     expect(view.kpis.map(k => k.value)).toContain('₹70');
+  });
+});
+
+describe('dashboard texts', () => {
+  it('puts the minus before the rupee sign and uses the singular for one', () => {
+    expect(formatInr(-13182)).toBe('-₹13,182');
+    const view = buildDashboardView({ focus: 'owner', inventory: null, orders: [], payments: [], summary: {
+      bookingStatus: { totalCapacity: 1 },
+      bedOccupancy: { totalBeds: 1, occupiedBeds: 0, reservedBeds: 0, vacantBeds: 1, occupiedPercentage: 0, reservedPercentage: 0, vacantPercentage: 100 }
+    } });
+    expect(view.donut?.slices[2].display).toBe('1 bed');
+    expect(view.kpis.map(k => k.value)).toContain('1 Bed');
   });
 });

@@ -1,6 +1,24 @@
 .pay-rent-page {
+    // One scroller for the whole page: the shared .screen-content rule would give each block its own.
+    overflow-y: auto;
+
+    .app-bar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        flex-shrink: 0;
+    }
+
     .screen-content {
-        padding-bottom: calc(var(--bottom-nav-height) + 100px); // clears the fixed Proceed button and bottom nav
+        flex: none;
+        overflow: visible;
+        padding-bottom: 0;
+    }
+
+    &::after { // clears the bottom navigation
+        content: '';
+        flex: none;
+        height: calc(var(--bottom-nav-height) + 24px);
     }
 
     .section {
@@ -17,11 +35,8 @@
     }
 
     .bottom-footer {
-        position: fixed;
-        left: 16px;
-        right: 16px;
-        bottom: calc(var(--bottom-nav-height) + 16px);
-        z-index: 99;
+        flex: none;
+        padding: 0 16px;
     }
 
     .btn-primary-mobile {

@@ -45,7 +45,12 @@
             <div class="spinner"></div>
         </div>
 
-        <div class="empty-state py-5" *ngIf="!isLoading && filteredAnnouncements.length === 0">
+        <div class="text-center text-muted py-5" *ngIf="!isLoading && loadFailed" role="alert">
+            <p class="mb-2">Could not load announcements.</p>
+            <button type="button" class="btn btn-primary btn-sm" (click)="refreshAnnouncements()">Try again</button>
+        </div>
+
+        <div class="empty-state py-5" *ngIf="!isLoading && !loadFailed && filteredAnnouncements.length === 0">
             <i class="bi mb-3 d-block text-muted" [class.bi-search]="searchTerm || selectedFilter !== 'all'"
                [class.bi-megaphone]="!searchTerm && selectedFilter === 'all'" style="font-size: 3rem; opacity: 0.3;"></i>
             <p class="f-16-m mb-2">

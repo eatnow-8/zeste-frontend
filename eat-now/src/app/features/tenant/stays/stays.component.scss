@@ -3,6 +3,11 @@
   gap: 4px;
   border-bottom: 1px solid var(--card-border);
 
+  @media (max-width: 480px) {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
   button {
     display: inline-flex;
     align-items: center;
@@ -15,6 +20,17 @@
     font-size: 14px;
     font-weight: 500;
     color: var(--text-muted);
+    white-space: nowrap;
+
+    @media (max-width: 480px) {
+      flex: 1 1 auto;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 4px;
+      font-size: 12px;
+
+      i { display: none; }
+    }
 
     &:hover { color: var(--text-color); }
 

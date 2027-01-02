@@ -4,6 +4,7 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { MealTypeService, MealType } from '../menu/services/meal-type.service';
 import { ApiService } from '../../common-library/services/api.service';
 import { FileService } from '../../shared/services/file.service';
+import { ITEM_IMAGE_TYPES, isItemImage } from '../menu/image-check';
 import { firstValueFrom } from 'rxjs';
 
 export type ItemType = 'VEG' | 'NON_VEG' | 'EGG';
@@ -192,12 +193,13 @@ export class MenuModalComponent implements OnInit {
     this.closeConfig();
   }
 
-  onImageSelected(event: Event): void {
+  readonly itemImageTypes = ITEM_IMAGE_TYPES;
+
+  async onImageSelected(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
 
-    if (file && file.type.startsWith('image/') && file.size <= 2 * 1024 * 1024) {
-      this.menu.imageFile = file;
+    if (file && await isItemImage(file)) {
       const reader = new FileReader();
       reader.onload = (e: ProgressEvent<FileReader>) => {
         if (e.target?.result) {
@@ -208,7 +210,8 @@ export class MenuModalComponent implements OnInit {
       };
       reader.readAsDataURL(file);
     } else if (file) {
-      this.apiService.openSnackBar('Please select a valid image under 2MB', 'ERROR');
+      input.value = '';
+      this.apiService.openSnackBar('Please select a JPEG, PNG or WEBP image under 2MB', 'ERROR');
     }
   }
 

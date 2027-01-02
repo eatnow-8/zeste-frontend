@@ -58,6 +58,8 @@
     <div class="toolbar-divider d-none d-md-block"></div>
 
     <!-- Desktop/Tablet: Table View -->
+    <app-load-error *ngIf="loadError && !isLoading" message="Could not load item types." (retry)="loadCategories()"></app-load-error>
+    <div [class.d-none]="loadError && !isLoading">
     <div class="desktop-view">
       <div class="table-container mat-elevation-z0 position-relative">
         <!-- Refresh with rows already shown: dim the rows, keep them in place -->
@@ -116,9 +118,6 @@
               <div class="table-action-icons">
                 <button class="table-action-btn edit-btn" (click)="onEditCategory(category); $event.stopPropagation()">
                   <i class="bi bi-pencil-square"></i>
-                </button>
-                <button class="table-action-btn delete-btn" (click)="onDeleteCategory(category); $event.stopPropagation()">
-                  <i class="bi bi-trash"></i>
                 </button>
               </div>
             </td>
@@ -190,9 +189,6 @@
           <button type="button" class="icon-btn" (click)="onEditCategory(category)">
             <i class="bi bi-pencil-square"></i>
           </button>
-          <button type="button" class="icon-btn" (click)="onDeleteCategory(category)">
-            <i class="bi bi-trash text-danger"></i>
-          </button>
         </div>
       </div>
 
@@ -255,6 +251,7 @@
           </li>
         </ul>
       </nav>
+    </div>
     </div>
   </section>
 </div>

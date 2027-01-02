@@ -20,12 +20,14 @@ describe('PaymentManagementComponent', () => {
   let paymentServiceSpy: jasmine.SpyObj<PaymentService>;
 
   beforeEach(async () => {
-    paymentServiceSpy = jasmine.createSpyObj('PaymentService', ['getAllPayments', 'getPaymentInquiry']);
+    paymentServiceSpy = jasmine.createSpyObj('PaymentService', ['getAllPayments', 'getPaymentInquiry', 'getPaymentSummary', 'searchPayments']);
     const confirmSpy = jasmine.createSpyObj('ConfirmService', ['confirmDelete']);
     const exportSpy = jasmine.createSpyObj('ExportService', ['exportToExcel', 'exportToPdf']);
     const dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
 
     paymentServiceSpy.getAllPayments.and.returnValue(of({ success: true, data: { records: [], totalCount: 0 }, message: '' }));
+
+    paymentServiceSpy.getPaymentSummary.and.returnValue(of({ success: true, message: '', data: { collected: 90000, count: 18, pending: 0, pendingTenants: 0 } }));
 
     await TestBed.configureTestingModule({
       declarations: [PaymentManagementComponent],
@@ -92,5 +94,14 @@ describe('PaymentManagementComponent', () => {
     
     expect(component.pagedPayments()).toEqual(mockPayments);
     expect(component.totalCount()).toBe(1);
+  });
+
+  it('should take the totals from the server and send filters to it', () => {
+    expect(component.summary()?.collected).toBe(90000);
+    paymentServiceSpy.searchPayments.and.returnValue(of({ success: false, message: 'x' } as any));
+    component.selectedModeFilter.set('CASH');
+    component.fetchPayments();
+    expect(paymentServiceSpy.searchPayments).toHaveBeenCalledWith({ paymentChannel: 'CASH' }, 0, 10);
+    expect(component.loadFailed()).toBeTrue();
   });
 });

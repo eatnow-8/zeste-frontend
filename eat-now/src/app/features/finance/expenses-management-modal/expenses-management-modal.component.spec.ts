@@ -3,7 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { of, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 
 import { ExpensesManagementModalComponent, EXPENSE_CATEGORIES } from './expenses-management-modal.component';
 import { ApiService } from '../../../common-library/services/api.service';
@@ -30,7 +31,9 @@ describe('ExpensesManagementModalComponent', () => {
   } as FinancialTransaction;
 
   async function setup(data: unknown): Promise<void> {
-    dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
+    dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close', 'backdropClick', 'keydownEvents']);
+    dialogRefSpy.backdropClick.and.returnValue(EMPTY);
+    dialogRefSpy.keydownEvents.and.returnValue(EMPTY);
     apiSpy = jasmine.createSpyObj('ApiService', ['openSnackBar']);
     txSpy = jasmine.createSpyObj('FinancialTransactionService', ['create', 'update']);
 
@@ -41,6 +44,7 @@ describe('ExpensesManagementModalComponent', () => {
         { provide: MatDialogRef, useValue: dialogRefSpy },
         { provide: MAT_DIALOG_DATA, useValue: data },
         { provide: ApiService, useValue: apiSpy },
+        { provide: ConfirmService, useValue: { confirm: () => of(true) } },
         { provide: FinancialTransactionService, useValue: txSpy }
       ],
       schemas: [NO_ERRORS_SCHEMA]
@@ -56,7 +60,7 @@ describe('ExpensesManagementModalComponent', () => {
     component.expense.category = 'MAINTENANCE_EXPENSE';
     component.expense.amount = 500;
     component.expense.paymentMode = 'CASH';
-    component.expense.date = new Date(2026, 0, 5);
+    component.expense.date = new Date();
   }
 
   describe('create mode', () => {
@@ -87,6 +91,14 @@ describe('ExpensesManagementModalComponent', () => {
       expect(txSpy.create).not.toHaveBeenCalled();
     });
 
+    it('should refuse more than 2 decimals', () => {
+      fillValid();
+      component.expense.amount = 10.555;
+      component.onSave();
+      expect(apiSpy.openSnackBar).toHaveBeenCalledWith('Amount can have at most 2 decimals.', 'WARN');
+      expect(txSpy.create).not.toHaveBeenCalled();
+    });
+
     it('should require a payment method', () => {
       fillValid();
       component.expense.paymentMode = '';
@@ -102,7 +114,7 @@ describe('ExpensesManagementModalComponent', () => {
         transactionType: 'EXPENSE',
         category: 'MAINTENANCE_EXPENSE',
         amount: 500,
-        transactionDate: '2026-01-05',
+        transactionDate: jasmine.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
         paymentMode: 'CASH',
         referenceType: 'MANUAL_ENTRY',
         narration: 'Plumbing'
@@ -139,9 +151,10 @@ describe('ExpensesManagementModalComponent', () => {
       expect(txSpy.update).toHaveBeenCalledWith({
         id: 'EXP001',
         category: 'ELECTRICITY_BILL',
-        customCategory: undefined,
+        customCategory: '',
         narration: 'Power Bill Jan',
-        paymentMode: 'UPI'
+        paymentMode: 'UPI',
+        referenceId: 'R-1'
       });
       expect(apiSpy.openSnackBar).toHaveBeenCalledWith('Expense updated successfully.', 'SUCCESS');
       expect(dialogRefSpy.close).toHaveBeenCalledWith(existing);

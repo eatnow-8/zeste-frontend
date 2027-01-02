@@ -43,10 +43,9 @@ export class InventoryMovementsModalComponent implements OnInit {
   items: DropdownOption[] = [];
   warehouses: DropdownOption[] = [];
 
-  // Backend MovementType (inventorycore enums/MovementType.java). 'EXPIRY' is a UI-only alias:
-  // the backend has no EXPIRY type, so an expiry write-off is sent as DAMAGE with remarks "Expired".
+  // Backend MovementType (inventorycore enums/MovementType.java).
   form = {
-    type: 'OUT' as 'IN' | 'OUT' | 'TRANSFER' | 'ADJUST' | 'DAMAGE' | 'EXPIRY',
+    type: 'OUT' as StockMovementType,
     purpose: '',
     referenceId: '',
     remarks: '',
@@ -86,7 +85,7 @@ export class InventoryMovementsModalComponent implements OnInit {
 
   /** Suggest a source store only when stock leaves a store (issue, write-off, transfer), not when it arrives. */
   get suggestsSourceStore(): boolean {
-    return this.form.type === 'OUT' || this.form.type === 'DAMAGE' || this.form.type === 'EXPIRY' || this.form.type === 'TRANSFER';
+    return this.form.type === 'OUT' || this.form.type === 'DAMAGE' || this.form.type === 'EXPIRED' || this.form.type === 'TRANSFER';
   }
 
   /** ADJUST takes the counted quantity, which may be 0; every other type needs > 0. */
@@ -182,7 +181,7 @@ export class InventoryMovementsModalComponent implements OnInit {
             return this.inventoryService.getNearestInventoryStock(req);
           }),
           map(res => (res?.success && res.responseObject && res.responseObject.warehouseId ? res.responseObject : null)),
-          catchError(() => of(null))
+          catchError(() => of(undefined)) // a failed lookup is not "no stock"
         );
       }),
       takeUntilDestroyed(this.destroyRef)
@@ -287,8 +286,8 @@ export class InventoryMovementsModalComponent implements OnInit {
 
   trackByIndex(i: number): number { return i; }
 
-  getItemLabel(id: string): string { return this.items.find(i => i.id === id)?.label || id; }
-  getWarehouseLabel(id: string): string { return this.warehouses.find(w => w.id === id)?.label || id; }
+  getItemLabel(id: string): string { return this.items.find(i => i.id === id)?.label || 'Unknown item'; }
+  getWarehouseLabel(id: string): string { return this.warehouses.find(w => w.id === id)?.label || 'Unknown store'; }
 
   onCancel(): void { this.dialogRef.close(false); }
 
@@ -320,12 +319,11 @@ export class InventoryMovementsModalComponent implements OnInit {
 
     this.isSaving = true;
 
-    const isExpiry = this.form.type === 'EXPIRY';
     const remarks = this.form.remarks.trim();
     const body: Omit<StockMovementRequest, 'idempotencyKey'> = {
-      type: (isExpiry ? 'DAMAGE' : this.form.type) as StockMovementType,
+      type: this.form.type,
       referenceId: this.form.referenceId.trim() || undefined,
-      remarks: isExpiry ? (remarks ? 'Expired - ' + remarks : 'Expired') : remarks,
+      remarks,
       // Backend (StockMovementBatchRequest.items[].toWarehouseId) reads the destination per item.
       items: this.movementItems.map(item => {
         const line: StockMovementLine = {

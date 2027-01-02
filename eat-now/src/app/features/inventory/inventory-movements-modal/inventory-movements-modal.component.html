@@ -58,9 +58,9 @@
       </div>
 
       <!-- To Warehouse -->
-      <div class="view-field" *ngIf="movementDetail.type === 'TRANSFER'">
+      <div class="view-field" *ngIf="movementDetail.type === 'TRANSFER' && movementDetail.toWarehouseName">
         <span class="view-label">To Warehouse</span>
-        <span class="view-value">{{ movementDetail.toWarehouseName || '-' }}</span>
+        <span class="view-value">{{ movementDetail.toWarehouseName }}</span>
       </div>
 
       <!-- Quantity -->
@@ -131,7 +131,7 @@
               <mat-option value="TRANSFER">TRANSFER — Transferring stock</mat-option>
               <mat-option value="ADJUST">ADJUST — Stock count correction</mat-option>
               <mat-option value="DAMAGE">DAMAGE — Damaged stock</mat-option>
-              <mat-option value="EXPIRY">EXPIRY — Expired stock write-off</mat-option>
+              <mat-option value="EXPIRED">EXPIRED — Expired stock write-off</mat-option>
             </mat-select>
           </mat-form-field>
         </div>
@@ -250,12 +250,12 @@
       <div class="nearest-suggestion f-13-r mb-3" *ngIf="suggestsSourceStore && itemForm.selectedItemId && (nearestLoading || nearestStock !== undefined)">
         <ng-container *ngIf="nearestLoading">
           <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
-          <span>Finding the nearest store with this item...</span>
+          <span>Finding a store with this item...</span>
         </ng-container>
         <ng-container *ngIf="!nearestLoading && nearestStock">
           <i class="bi bi-geo-alt"></i>
           <span class="flex-grow-1">
-            Nearest store with stock: <strong>{{ nearestStock.warehouseName || getWarehouseLabel(nearestStock.warehouseId) }}</strong>
+            Store with the most stock: <strong>{{ nearestStock.warehouseName || getWarehouseLabel(nearestStock.warehouseId) }}</strong>
             &middot; {{ nearestStock.availableQty | number }} {{ nearestStock.uom || '' }} available
           </span>
           <span *ngIf="itemForm.selectedWarehouseId === nearestStock.warehouseId" class="text-success">

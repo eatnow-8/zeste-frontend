@@ -4,6 +4,7 @@ import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStr
 import { Router } from '@angular/router';
 import { Subject, firstValueFrom } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
+import { ApiService } from '../../../common-library/services/api.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { FileService } from '../../../shared/services/file.service';
 import { ComplaintService } from '../../../shared/services/complaint.service';
@@ -68,6 +69,9 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
 
   isLoading = false;
   isSubmitting = false;
+  loadError = false;
+  /** Photo previews by file key. */
+  photos: Record<string, string> = {};
 
   defaultImage = 'assets/images/default-damage.jpg';
 
@@ -77,6 +81,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
     private complaintTypeService: ComplaintTypeService,
     private notificationService: NotificationService,
     private breadcrumbService: BreadcrumbService,
+    private apiService: ApiService,
     private cdr: ChangeDetectorRef,
     private router: Router
   ) {}
@@ -119,8 +124,10 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
 
   loadMyComplaints(): void {
     this.isLoading = true;
+    this.loadError = false;
     this.complaintService.getComplaints(0, 100).subscribe({
       next: (res) => {
+        this.loadError = !res.success;
         if (res.success) {
           this.myComplaints = res.data.records || [];
           this.applyFilters();
@@ -131,6 +138,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.isLoading = false;
+        this.loadError = true;
         this.cdr.markForCheck();
       }
     });
@@ -191,6 +199,18 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
 
   viewComplaintDetail(complaint: Complaint): void {
     this.selectedComplaint = complaint;
+    for (const key of complaint.attachmentNames ?? []) {
+      if (this.photos[key]) continue;
+      this.fileService.imageSrc(key).subscribe({
+        next: src => { this.photos[key] = src; this.cdr.markForCheck(); },
+        error: () => { /* the name and download stay */ }
+      });
+    }
+  }
+
+  /** "tenants/CLI-1/<uuid>_broken_fan.jpg" -> "broken_fan.jpg". */
+  shortName(key: string): string {
+    return key.slice(key.lastIndexOf('/') + 1).replace(/^[0-9a-f-]{36}_/i, '');
   }
 
   closeComplaintDetail(): void {
@@ -237,7 +257,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       this.complaintService.createComplaint(payload).subscribe({
         next: (res) => {
           if (res.success) {
-            alert('Complaint submitted successfully!');
+            this.apiService.openSnackBar('Complaint submitted successfully', 'SUCCESS');
             // Owners/staff are notified by the backend (ComplaintServiceImpl.notifyCreated);
             // tenants may not call /communication/notify (no ANNOUNCEMENTS:CREATE).
 
@@ -249,7 +269,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           console.error('Submission error:', err);
-          alert('Failed to submit complaint. Please try again.');
+          this.apiService.openSnackBar('Failed to submit complaint. Please try again.', 'ERROR');
           this.isSubmitting = false;
           this.cdr.markForCheck();
         }
@@ -257,7 +277,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
 
     } catch (error) {
       console.error('Error during submission:', error);
-      alert('An error occurred. Please check your connection.');
+      this.apiService.openSnackBar('An error occurred. Please check your connection.', 'ERROR');
       this.isSubmitting = false;
       this.cdr.markForCheck();
     }
@@ -267,7 +287,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
     return !!(
       this.newComplaint.complaintTypeId &&
       this.newComplaint.priority &&
-      this.newComplaint.description
+      this.newComplaint.description?.trim()
     );
   }
 
@@ -277,12 +297,12 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       const file = input.files[0];
 
       if (file.size > 10 * 1024 * 1024) {
-        alert('File size should not exceed 10MB');
+        this.apiService.openSnackBar('File size should not exceed 10MB', 'ERROR');
         return;
       }
 
       if (!file.type.startsWith('image/')) {
-        alert('Please select a valid image file');
+        this.apiService.openSnackBar('Please select a valid image file', 'ERROR');
         return;
       }
 
@@ -374,7 +394,7 @@ export class TenantComplaintsComponent implements OnInit, OnDestroy {
       }, 100);
     } catch (error) {
       console.error('Error accessing camera:', error);
-      alert('Unable to access camera. Please check permissions.');
+      this.apiService.openSnackBar('Unable to access camera. Please check permissions.', 'ERROR');
     }
   }
 

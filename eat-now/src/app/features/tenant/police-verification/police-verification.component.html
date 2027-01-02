@@ -46,7 +46,7 @@
           aria-label="Search name or phone"
           maxlength="60"
           [(ngModel)]="search"
-          (keyup.enter)="load(1)"
+          (keyup.enter)="load(1)" (appLiveSearch)="load(1)"
         />
         <button
           type="button"
@@ -92,7 +92,13 @@
       </div>
     </div>
 
+    <div *ngIf="loadFailed" class="text-center py-5">
+      <p class="text-muted">We could not load this list.</p>
+      <button type="button" class="btn btn-secondary btn-sm px-4" (click)="load()">Try again</button>
+    </div>
+
     <app-en-common-table
+      *ngIf="!loadFailed"
       [mobileCardTemplate]="mobileCard"
       [columns]="columns"
       [data]="rows"
@@ -104,8 +110,8 @@
       [showDeleteAction]="false"
       ariaLabel="Police verification"
       mobileTitleKey="fullName"
-      noDataTitle="No tenants here"
-      noDataSubtitle="Tenants appear from their check-in date."
+      [noDataTitle]="search.trim() ? 'No results found' : 'No tenants here'"
+      [noDataSubtitle]="search.trim() ? 'Try another name or phone number.' : 'Tenants appear from their check-in date.'"
       (pageChanged)="load($event)"
       (pageSizeChanged)="pageSize = $event; load(1)"
     ></app-en-common-table>

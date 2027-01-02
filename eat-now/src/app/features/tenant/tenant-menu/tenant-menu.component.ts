@@ -11,6 +11,7 @@ import { FileService } from '../../../shared/services/file.service';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
+import { menusForDate } from '../../../core/menu/menus-for-date';
 
 import { trackRow } from '../../../common-library/utils/track-by';
 interface MenuItem {
@@ -69,21 +70,22 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
     { value: 'EGG', label: 'Egg' }
   ] as const;
 
-  // Days of week
+  // Days of week, Monday first like the owner's planner
   daysOfWeek = [
-    { value: 0, label: 'Sunday', short: 'Sun', expanded: false },
     { value: 1, label: 'Monday', short: 'Mon', expanded: false },
     { value: 2, label: 'Tuesday', short: 'Tue', expanded: false },
     { value: 3, label: 'Wednesday', short: 'Wed', expanded: false },
     { value: 4, label: 'Thursday', short: 'Thu', expanded: false },
     { value: 5, label: 'Friday', short: 'Fri', expanded: false },
-    { value: 6, label: 'Saturday', short: 'Sat', expanded: false }
+    { value: 6, label: 'Saturday', short: 'Sat', expanded: false },
+    { value: 0, label: 'Sunday', short: 'Sun', expanded: false }
   ];
 
   currentDayOfWeek: number = new Date().getDay();
 
   // Loading state
   isLoading: boolean = false;
+  loadFailed = false;
 
   // Default image
   defaultImage = 'assets/images/default-food.jpg';
@@ -122,87 +124,52 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  /** Loads the current Monday-Sunday week, resolved exactly like the owner's planner. */
   async loadTodayMenus() {
     this.isLoading = true;
+    this.loadFailed = false;
     try {
-      const res: any = await firstValueFrom(this.hostelMenuService.listMenu(0, 100));
-      if (res && res.success && res.data) {
-        const records = res.data.records || [];
-        
-        // Fetch meal types and items for mapping
-        const mealTypesRes: any = await firstValueFrom(this.mealTypeService.listMealType(0, 100));
-        const allMealTypes = mealTypesRes?.data?.records || [];
-        // Filter chips follow the hostel's own meal types (the default list is only the pre-load placeholder).
-        if (allMealTypes.length) this.mealTypes = ['all', ...allMealTypes.map((t: any) => t.name)];
+      const [res, mealTypesRes, itemsRes]: any[] = await Promise.all([
+        firstValueFrom(this.hostelMenuService.listAllMenus()),
+        firstValueFrom(this.mealTypeService.listMealType(0, 100)),
+        firstValueFrom(this.menuItemService.listMenuItem(0, 500))
+      ]);
+      if (!res?.success) throw new Error(res?.message);
 
-        const mappedMenus = await Promise.all(records.map(async (rec: any) => {
-          // Get items for this menu
-          const items = await this.fetchMenuItems(rec.itemIds);
-          
-          return {
-            id: rec.id,
-            mealType: allMealTypes.find((t: any) => t.id === rec.mealTypeId)?.name || 'Unknown',
-            date: rec.menuDate ? new Date(rec.menuDate) : undefined,
-            dayOfWeek: this.mapDayOfWeekToNumber(rec.dayOfWeek),
-            serveFrom: rec.fromTime?.substring(0, 5),
-            serveTo: rec.tillTime?.substring(0, 5),
-            status: rec.active ? 'AVAILABLE' : 'COMPLETED',
-            items: items,
-            menuMode: rec.menuType === 'WEEKLY' ? 'DAY_OF_WEEK' : 'DATE',
-            recurrence: rec.menuType
-          } as Menu;
-        }));
+      const records = res.data?.records || [];
+      const allMealTypes = mealTypesRes?.data?.records || [];
+      // Filter chips follow the hostel's own meal types (the default list is only the pre-load placeholder).
+      if (allMealTypes.length) this.mealTypes = ['all', ...allMealTypes.map((t: any) => t.name)];
+      const items = new Map<string, any>((itemsRes?.data?.records || [])
+        .filter((i: any) => i.active !== false && i.available !== false)
+        .map((i: any) => [i.id, i]));
 
-        const today = new Date().toDateString();
-        this.todayMenus = mappedMenus.filter(m => {
-          if (m.menuMode === 'DATE') {
-            return m.date?.toDateString() === today;
-          }
-          return m.dayOfWeek === this.currentDayOfWeek;
-        });
+      const now = new Date();
+      const week = Array.from({ length: 7 }, (_, n) =>
+        new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) + n));
 
-        // /menuitem/list is a catalogue with no date: show items for meal types with no schedule today.
-        const scheduled = new Set(records.filter((r: any) => this.todayMenus.some(m => m.id === r.id)).map((r: any) => r.mealTypeId));
-        const itemsRes: any = await firstValueFrom(this.menuItemService.listMenuItem(0, 500));
-        const byType = new Map<string, MenuItem[]>();
-        const unscheduled = (itemsRes?.data?.records || [])
-          .filter((i: any) => i.active && i.available && !scheduled.has(i.mealTypeId));
-        const shown = await Promise.all(unscheduled.map((i: any) => this.toMenuItem(i)));
-        shown.forEach((item, n) => {
-          const typeId = unscheduled[n].mealTypeId;
-          byType.set(typeId, [...(byType.get(typeId) || []), item]);
-        });
-        byType.forEach((items, typeId) => this.todayMenus.push({
-          id: 'items-' + typeId,
-          mealType: allMealTypes.find((t: any) => t.id === typeId)?.name || 'Unknown',
-          status: 'AVAILABLE', items, menuMode: 'DAY_OF_WEEK', dayOfWeek: this.currentDayOfWeek
-        }));
+      const menus = await Promise.all(week.flatMap(date => menusForDate<any>(records, date).map(async rec => ({
+        id: rec.id,
+        mealType: allMealTypes.find((t: any) => t.id === rec.mealTypeId)?.name || 'Unknown',
+        date,
+        dayOfWeek: date.getDay(),
+        serveFrom: rec.fromTime?.substring(0, 5),
+        serveTo: rec.tillTime?.substring(0, 5),
+        status: 'AVAILABLE',
+        items: await Promise.all((rec.itemIds || []).filter((id: string) => items.has(id))
+          .map((id: string) => this.toMenuItem(items.get(id)))),
+        menuMode: 'DATE'
+      } as Menu))));
 
-        this.weeklyMenus = mappedMenus.filter(m => m.menuMode === 'DAY_OF_WEEK');
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      }
+      this.weeklyMenus = menus.filter(m => m.items.length)
+        .sort((a, b) => (a.serveFrom || '').localeCompare(b.serveFrom || ''));
+      this.todayMenus = this.weeklyMenus.filter(m => m.dayOfWeek === this.currentDayOfWeek);
     } catch (error) {
       console.error('Failed to load menus:', error);
+      this.loadFailed = true;
+    } finally {
       this.isLoading = false;
       this.cdr.markForCheck();
-    }
-  }
-
-  private async fetchMenuItems(itemIds: string[]): Promise<MenuItem[]> {
-    if (!itemIds || itemIds.length === 0) return [];
-    
-    // In a real scenario, we might want an 'findByIds' endpoint. 
-    // For now, we list all and filter or fetch one by one.
-    try {
-      const itemsRes: any = await firstValueFrom(this.menuItemService.listMenuItem(0, 1000));
-      const allItems = itemsRes?.data?.records || [];
-      const filtered = allItems.filter((i: any) => itemIds.includes(i.id));
-
-      return await Promise.all(filtered.map((i: any) => this.toMenuItem(i)));
-    } catch (e) {
-      console.error('Failed to fetch menu items:', e);
-      return [];
     }
   }
 
@@ -236,14 +203,6 @@ export class TenantMenuComponent implements OnInit, OnDestroy {
       this.images.set(key, image);
     }
     return image;
-  }
-
-  private mapDayOfWeekToNumber(day: string): number {
-    const days: any = {
-      'SUNDAY': 0, 'MONDAY': 1, 'TUESDAY': 2, 'WEDNESDAY': 3,
-      'THURSDAY': 4, 'FRIDAY': 5, 'SATURDAY': 6
-    };
-    return days[day?.toUpperCase()] ?? 0;
   }
 
   loadWeeklyMenus(): void {

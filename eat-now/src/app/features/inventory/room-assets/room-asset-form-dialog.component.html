@@ -113,9 +113,10 @@
         <label class="field-label">Purchase Date</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <mat-icon matPrefix>calendar_today</mat-icon>
-          <input matInput [matDatepicker]="purchasePicker" formControlName="purchaseDate" placeholder="Select date">
+          <input matInput [matDatepicker]="purchasePicker" formControlName="purchaseDate" placeholder="Select date" [max]="today">
           <mat-datepicker-toggle matIconSuffix [for]="purchasePicker"></mat-datepicker-toggle>
           <mat-datepicker #purchasePicker></mat-datepicker>
+          <mat-error *ngIf="form.controls.purchaseDate.hasError('matDatepickerMax')">Purchase date cannot be in the future.</mat-error>
         </mat-form-field>
       </div>
       <div class="col-md-4">
@@ -134,6 +135,7 @@
             [min]="form.controls.purchaseDate.value">
           <mat-datepicker-toggle matIconSuffix [for]="warrantyPicker"></mat-datepicker-toggle>
           <mat-datepicker #warrantyPicker></mat-datepicker>
+          <mat-error *ngIf="form.controls.warrantyUntil.hasError('matDatepickerMin')">Warranty cannot end before the purchase date.</mat-error>
         </mat-form-field>
       </div>
       <div class="col-12">

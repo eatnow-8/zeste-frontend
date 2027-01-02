@@ -24,6 +24,7 @@ import { TextFieldModule } from '@angular/cdk/text-field';
 import { CommunicationTemplateListComponent } from './communication-template-list/communication-template-list.component';
 import { CommunicationTemplateDetailComponent } from './communication-template-detail/communication-template-detail.component';
 import { CommunicationTemplateDialogComponent } from './communication-template-dialog/communication-template-dialog.component';
+import { LiveSearchDirective } from '../../common-library/directives/live-search.directive';
 
 @NgModule({
     declarations: [
@@ -31,7 +32,7 @@ import { CommunicationTemplateDialogComponent } from './communication-template-d
         CommunicationTemplateDetailComponent,
         CommunicationTemplateDialogComponent
     ],
-    imports: [
+    imports: [LiveSearchDirective, 
         CommonModule,
         CommunicationRoutingModule,
         SharedModule,

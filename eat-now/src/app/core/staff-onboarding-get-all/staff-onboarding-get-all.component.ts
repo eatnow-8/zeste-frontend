@@ -1,3 +1,4 @@
+import { Subscription } from 'rxjs';
 import { PageSizeSelectComponent } from '../../shared/page-size-select/page-size-select.component';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
 import { Router } from '@angular/router';
@@ -19,6 +20,7 @@ import { SelectionModel } from '@angular/cdk/collections';
 import { StaffService, StaffMember } from '../staff-onboarding/services/staff.service';
 import { ApiService } from '../../common-library/services/api.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import { FileService } from '../../shared/services/file.service';
 import {
   SearchFilterDialogComponent,
   SearchFilterDialogData,
@@ -26,6 +28,7 @@ import {
 } from '../../shared/search-filter-dialog/search-filter-dialog.component';
 import { onSearchParam } from '../../common-library/utils/search-param';
 import { ActivatedRoute } from '@angular/router';
+import { LiveSearchDirective } from '../../common-library/directives/live-search.directive';
 
 
 @Component({
@@ -34,7 +37,7 @@ import { ActivatedRoute } from '@angular/router';
   styleUrl: './staff-onboarding-get-all.component.scss',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageSizeSelectComponent, 
+  imports: [LiveSearchDirective, PageSizeSelectComponent, 
     CommonModule,
     FormsModule,
     MatCardModule,
@@ -76,6 +79,9 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
   public staffRecords: StaffMember[] = [];
   public totalRecords = 0;
   public isLoading = false;
+  public loadFailed = false;
+  /** Photo data URL by storage key. */
+  public photos: Record<string, string> = {};
   public displayedColumns: string[] = ['name', 'role', 'hostel', 'phone', 'joined', 'status', 'actions'];
   public selection = new SelectionModel<StaffMember>(true, []);
 
@@ -88,6 +94,7 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) { }
 
+  private readonly files = inject(FileService);
   private readonly searchRoute = inject(ActivatedRoute);
   private readonly searchDestroy = inject(DestroyRef);
 
@@ -107,20 +114,26 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
     this.searchSubject.complete();
   }
 
+  private loadSub?: Subscription;
+
   loadStaff(): void {
+    // Typing searches again: a slow earlier answer must not overwrite the newer one.
+    this.loadSub?.unsubscribe();
     this.isLoading = true;
+    this.loadFailed = false;
     const text = this.searchText.trim();
     const filters = { ...this.activeFilters, ...(text ? { q: text } : {}) };
     const request$ = Object.keys(filters).length > 0
       ? this.staffService.searchStaff(filters, this.currentPage - 1, this.pageSize)
       : this.staffService.getAllStaff(this.currentPage - 1, this.pageSize);
 
-    request$.subscribe({
+    this.loadSub = request$.subscribe({
       next: (res) => {
         this.isLoading = false;
         if (res.success && res.data) {
           this.staffRecords = res.data.records || [];
           this.totalRecords = res.data.totalCount || 0;
+          this.loadPhotos();
         } else {
           // Handle "No data found" or other non-success responses without snackbar
           this.staffRecords = [];
@@ -130,9 +143,8 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
                           res.message?.toLowerCase().includes('not found') ||
                           !res.message;
 
-          if (!isNoData) {
-            this.apiService.openSnackBar(res.message || 'Failed to load staff records', 'ERROR');
-          }
+          // The interceptor shows the reason.
+          this.loadFailed = !isNoData;
         }
         this.cdr.markForCheck();
       },
@@ -140,10 +152,24 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
         this.isLoading = false;
         this.staffRecords = [];
         this.totalRecords = 0;
-        this.apiService.openSnackBar(err.message || 'Error fetching staff', 'ERROR');
+        this.loadFailed = true;
         this.cdr.markForCheck();
       }
     });
+  }
+
+  private loadPhotos(): void {
+    for (const key of this.staffRecords.map(s => s.profilePhotoUrl || '')) {
+      if (!key || this.photos[key]) continue;
+      // A stored key is not a URL. Without the picture the initials are shown.
+      this.files.imageSrc(key).subscribe({
+        next: src => {
+          this.photos[key] = src;
+          this.cdr.markForCheck();
+        },
+        error: () => {}
+      });
+    }
   }
 
   /* -------------------  Pagination getters  ------------------- */
@@ -290,12 +316,29 @@ export class StaffOnboardingGetAllComponent implements OnInit, OnDestroy {
     });
   }
 
-  onDeleteStaff(staff: StaffMember): void {
-    this.confirmService.confirmDelete(`${staff.firstName} ${staff.lastName}`).subscribe(confirmed => {
-      if (confirmed) {
-        // API call to delete needed, but not provided. Will simulate/refresh for now.
-        this.apiService.openSnackBar('Delete functionality pending API', 'INFO');
-      }
-    });
+  /** Marks a person as left, or back again. Their record is kept. */
+  onToggleActive(staff: StaffMember): void {
+    const leaving = staff.active !== false;
+    const name = `${staff.firstName} ${staff.lastName}`;
+    this.confirmService
+      .confirm(
+        leaving ? 'Mark as left' : 'Mark as active',
+        leaving
+          ? `Mark ${name} as left? This does not block their sign-in: also deactivate their login under Users.`
+          : `Mark ${name} as active again?`,
+        { confirmText: leaving ? 'Mark as left' : 'Mark as active' }
+      )
+      .subscribe(confirmed => {
+        if (!confirmed || !staff.id) return;
+        this.staffService.updateStaff({ id: staff.id, active: !leaving }).subscribe({
+          next: res => {
+            if (!res?.success) return;
+            this.apiService.openSnackBar(leaving ? `${name} marked as left` : `${name} marked as active`, 'SUCCESS');
+            this.loadStaff();
+          },
+          // ApiService already showed the reason.
+          error: () => {}
+        });
+      });
   }
 }

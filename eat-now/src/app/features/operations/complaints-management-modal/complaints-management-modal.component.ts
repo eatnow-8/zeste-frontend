@@ -266,6 +266,12 @@ export class ComplaintsManagementModalComponent implements OnInit, OnDestroy {
     return !!(this.issue.imageFile || this.issue.imagePreview || (this.issue.attachmentNames && this.issue.attachmentNames.length > 0));
   }
 
+  /** CLOSED and REJECTED have no next status: the complaint can only be read. */
+  get readOnly(): boolean {
+    const saved = this.data?.issue?.status as ComplaintStatus | undefined;
+    return !!saved && COMPLAINT_STATUS_TRANSITIONS[saved]?.length === 0;
+  }
+
   get isRejecting(): boolean {
     return !!this.data?.issue && this.issue.status === 'REJECTED' && this.data.issue.status !== 'REJECTED';
   }

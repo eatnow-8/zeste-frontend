@@ -22,7 +22,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { UamService } from '../../uam/services/uam.service';
 import { LoginService } from '../../auth/login.service';
 import { NotificationService } from '../services/notification.service';
-import { Notification as AppNotification } from '../models/notification.model';
+import { Notification as AppNotification, complaintNumberOf } from '../models/notification.model';
 import { PreferenceService, PreferenceType, PreferenceConfig, Preference, BRANCH_PREFIX, branchIdOf } from '../../common-library/services/preference.service';
 import { BranchService } from '../../common-library/services/branch.service';
 import { ClientOnboardingService } from '../../core/outlet-onboarding/services/client-onboarding.service';
@@ -359,9 +359,17 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.notificationService.markAllAsRead();
   }
 
-  onNotificationClick(notification: AppNotification): void {
+  onNotificationClick(notification: AppNotification, menu?: MatMenuTrigger): void {
     if (!notification.isRead && notification.id) {
       this.notificationService.markAsReadLocal(notification.id);
+    }
+    const complaint = complaintNumberOf(notification);
+    if (!complaint) return;
+    menu?.closeMenu();
+    if (this.loginService.hasAnyRole(['TENANT'])) {
+      this.router.navigate(['/core/tenant/complaints']);
+    } else {
+      this.router.navigate(['/core/operations/complaints'], { queryParams: { q: complaint, open: complaint } });
     }
   }
 

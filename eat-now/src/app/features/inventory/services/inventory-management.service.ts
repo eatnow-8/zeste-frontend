@@ -84,7 +84,7 @@ export class InventoryManagementService {
   }
 
   searchItemTypes(criteriaList: any[], page = 0, size = 10): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_ITEM_TYPE_SEARCH, { page, size, criteriaList });
+    return this.apiService.doPost(APIPath.INV_ITEM_TYPE_SEARCH, { page, size, sortField: 'createdAt', sortOrder: 'DESC', criteriaList });
   }
 
   inquiryItemType(id: string): Observable<any> {
@@ -105,7 +105,7 @@ export class InventoryManagementService {
   }
 
   searchItems(criteriaList: any[], page = 0, size = 10): Observable<any> {
-    return this.apiService.doPost(APIPath.INV_ITEM_SEARCH, { page, size, criteriaList });
+    return this.apiService.doPost(APIPath.INV_ITEM_SEARCH, { page, size, sortField: 'createdAt', sortOrder: 'DESC', criteriaList });
   }
 
   inquiryItem(id: string): Observable<any> {

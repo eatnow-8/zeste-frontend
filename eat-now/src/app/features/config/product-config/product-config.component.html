@@ -235,7 +235,7 @@
                             <div class="search-input-wrapper flex-grow-1">
                                 <i class="bi bi-search search-icon text-muted"></i>
                                 <input type="text" class="custom-search-input f-14-r" [placeholder]="'Search ' + currentSubItemLabel?.toLowerCase() + '...'"
-                                    [(ngModel)]="searchQuery" (keyup.enter)="onSearch(searchQuery)">
+                                    [(ngModel)]="searchQuery" (keyup.enter)="onSearch(searchQuery)" (appLiveSearch)="onSearch(searchQuery)">
                                 <button *ngIf="searchQuery" class="clear-btn text-muted" (click)="onClearSearch()">
                                     <i class="bi bi-x-circle"></i>
                                 </button>
@@ -346,7 +346,7 @@
                                 <ng-container matColumnDef="description">
                                     <th mat-header-cell *matHeaderCellDef>DESCRIPTION</th>
                                     <td mat-cell *matCellDef="let element" class="f-14-r text-muted">
-                                        {{element.description || '--'}}
+                                        <span class="desc-cut" [title]="element.description || ''">{{element.description || '--'}}</span>
                                     </td>
                                 </ng-container>
 
@@ -396,7 +396,7 @@
                                 </ng-container>
                                 <ng-container matColumnDef="menuMealType">
                                     <th mat-header-cell *matHeaderCellDef>MEAL TYPE</th>
-                                    <td mat-cell *matCellDef="let element" class="f-14-r">{{ element.mealTypeName || '--' }}</td>
+                                    <td mat-cell *matCellDef="let element" class="f-14-r">{{ mealTypeName(element.mealTypeId) || '--' }}</td>
                                 </ng-container>
                                 <ng-container matColumnDef="menuItemType">
                                     <th mat-header-cell *matHeaderCellDef>TYPE</th>
@@ -781,7 +781,7 @@
                                     <p class="f-14-m mb-2 text-dark">Item Image</p>
                                     <div class="file-upload-dropzone mb-3" [class.has-file]="menuImagePreviewUrl">
                                         <input type="file" #menuItemImageInput (change)="onMenuImageSelected($event)"
-                                            accept="image/*" />
+                                            [accept]="itemImageTypes" />
 
                                         <!-- Empty state -->
                                         <div class="dropzone-content" *ngIf="!menuImagePreviewUrl">
@@ -789,7 +789,7 @@
                                                 <i class="bi bi-cloud-arrow-up"></i>
                                             </div>
                                             <p class="dropzone-title"><span>Click to upload</span> or drag & drop</p>
-                                            <p class="dropzone-hint">JPEG, PNG, GIF, SVG — Max 2MB — 200×200 px recommended</p>
+                                            <p class="dropzone-hint">JPEG, PNG, WEBP — Max 2MB — 200×200 px recommended</p>
                                         </div>
 
                                         <!-- Preview state -->
@@ -818,8 +818,10 @@
                                     <p class="f-14-m mb-2 text-dark">Description</p>
                                     <mat-form-field appearance="outline" class="w-100 mb-3">
                                         <mat-icon matPrefix>notes</mat-icon>
-                                        <textarea matInput formControlName="description" rows="3"
+                                        <textarea #descBox matInput formControlName="description" rows="3"
+                                            [attr.maxlength]="selectedSubItem === 'complaints-category' ? 500 : null"
                                             placeholder="Enter brief details..."></textarea>
+                                        <mat-hint align="end" *ngIf="selectedSubItem === 'complaints-category'">{{ descBox.value.length }}/500</mat-hint>
                                     </mat-form-field>
                                 </ng-template>
 

@@ -184,3 +184,16 @@
     background-color: var(--slate-50) !important;
   }
 }
+// Long free text is cut in the list (full text on hover); a table cell needs a pixel limit to ellipsize.
+.mat-mdc-table .text-truncate-cell {
+  max-width: 260px;
+}
+
+.mobile-card-header .expense-title {
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}

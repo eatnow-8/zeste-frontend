@@ -37,12 +37,13 @@ describe('InventoryItemsComponent', () => {
   beforeEach(async () => {
     dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
     confirmSpy = jasmine.createSpyObj('ConfirmService', ['confirmDelete']);
-    inventorySpy = jasmine.createSpyObj('InventoryManagementService', ['getAllItems', 'searchItems', 'deleteItem']);
+    inventorySpy = jasmine.createSpyObj('InventoryManagementService', ['searchItems', 'deleteItem']);
     apiSpy = jasmine.createSpyObj('ApiService', ['openSnackBar']);
     breadcrumbSpy = jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']);
 
-    inventorySpy.getAllItems.and.returnValue(pageResponse(mockItems));
-    inventorySpy.searchItems.and.returnValue(pageResponse([mockItems[0]]));
+    // Stands in for the server search: filters on the "active" and name criteria.
+    inventorySpy.searchItems.and.callFake((criteria: any[]) => pageResponse(
+      mockItems.filter(i => criteria.every(c => c.field === 'active' ? i.active === c.value : i.itemName === c.value))));
 
     await TestBed.configureTestingModule({
       imports: [MatDialogModule, NoopAnimationsModule, FormsModule],
@@ -68,7 +69,7 @@ describe('InventoryItemsComponent', () => {
 
   it('should set breadcrumbs and load items on init', () => {
     expect(breadcrumbSpy.setBreadcrumbs).toHaveBeenCalled();
-    expect(inventorySpy.getAllItems).toHaveBeenCalledWith(0, 10);
+    expect(inventorySpy.searchItems).toHaveBeenCalledWith([], 0, 10);
     expect(component.items.length).toBe(2);
     expect(component.totalCount).toBe(2);
     expect(component.isLoading).toBeFalse();
@@ -100,10 +101,10 @@ describe('InventoryItemsComponent', () => {
   });
 
   it('should handle server-side pagination on onPageSizeChange', () => {
-    inventorySpy.getAllItems.and.returnValue(pageResponse([mockItems[0]], 2));
+    inventorySpy.searchItems.and.returnValue(pageResponse([mockItems[0]], 2));
     component.onPageSizeChange(1);
     expect(component.pageSize).toBe(1);
-    expect(inventorySpy.getAllItems).toHaveBeenCalledWith(0, 1);
+    expect(inventorySpy.searchItems).toHaveBeenCalledWith([], 0, 1);
     expect(component.items.length).toBe(1);
     expect(component.totalPages).toBe(2);
     expect(component.pageNumbers).toEqual([1, 2]);
@@ -131,14 +132,14 @@ describe('InventoryItemsComponent', () => {
   it('should delete item after confirmation and reload', () => {
     confirmSpy.confirmDelete.and.returnValue(of(true));
     inventorySpy.deleteItem.and.returnValue(of({ success: true, message: 'Deleted' }));
-    inventorySpy.getAllItems.calls.reset();
+    inventorySpy.searchItems.calls.reset();
 
     component.onDeleteItem(mockItems[0]);
 
     expect(confirmSpy.confirmDelete).toHaveBeenCalledWith('Item A');
     expect(inventorySpy.deleteItem).toHaveBeenCalledWith('1');
     expect(apiSpy.openSnackBar).toHaveBeenCalledWith('Deleted', 'SUCCESS');
-    expect(inventorySpy.getAllItems).toHaveBeenCalledTimes(1);
+    expect(inventorySpy.searchItems).toHaveBeenCalledTimes(1);
   });
 
   it('should not delete item when confirmation is declined', () => {
@@ -149,23 +150,23 @@ describe('InventoryItemsComponent', () => {
 
   it('should open modal to add new item and reload when saved', () => {
     dialogSpy.open.and.returnValue(dialogRefReturning(true));
-    inventorySpy.getAllItems.calls.reset();
+    inventorySpy.searchItems.calls.reset();
 
     component.onAddNewItem();
 
     expect(dialogSpy.open).toHaveBeenCalledWith(InventoryItemsModalComponent, jasmine.objectContaining({
       data: { item: null }
     }));
-    expect(inventorySpy.getAllItems).toHaveBeenCalledTimes(1);
+    expect(inventorySpy.searchItems).toHaveBeenCalledTimes(1);
   });
 
   it('should open the edit modal with a copy of the item', () => {
     dialogSpy.open.and.returnValue(dialogRefReturning(false));
-    inventorySpy.getAllItems.calls.reset();
+    inventorySpy.searchItems.calls.reset();
     component.onEditItem(mockItems[1]);
     const config = dialogSpy.open.calls.mostRecent().args[1] as { data: { item: InventoryItem } };
     expect(config.data.item).toEqual(mockItems[1]);
     expect(config.data.item).not.toBe(mockItems[1]);
-    expect(inventorySpy.getAllItems).not.toHaveBeenCalled();
+    expect(inventorySpy.searchItems).not.toHaveBeenCalled();
   });
 });

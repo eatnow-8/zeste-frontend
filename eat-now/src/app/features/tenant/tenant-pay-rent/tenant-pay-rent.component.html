@@ -57,7 +57,7 @@
             <h2 class="section-title">Enter Amount to Pay</h2>
             <div class="amount-input-wrapper">
                 <span class="currency">₹</span>
-                <input type="number" [(ngModel)]="payableAmount" class="amount-input" placeholder="0.00">
+                <input type="number" [(ngModel)]="payableAmount" class="amount-input" placeholder="0.00" aria-label="Amount to pay">
                 <button class="btn-clear" (click)="payableAmount = currentLedger.dueAmount">Full Amount</button>
             </div>
         </div>
@@ -72,6 +72,14 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- Pay button: in the page flow, right under the amount -->
+    <div class="bottom-footer" *ngIf="currentLedger">
+        <button class="btn-primary-mobile" (click)="onPayNow()" [disabled]="isProcessing || !!payingLedgerId || payableAmount <= 0">
+            <span *ngIf="!isProcessing">Proceed to Pay {{ payableAmount | inr }}</span>
+            <span *ngIf="isProcessing" class="spinner-border"></span>
+        </button>
     </div>
 
     <!-- Electricity / water bills: separate dues from the rent, each with the reading behind it -->
@@ -136,14 +144,6 @@
             <p>Fetching rent details...</p>
         </div>
     </ng-template>
-
-    <!-- Bottom Action -->
-    <div class="bottom-footer" *ngIf="currentLedger">
-        <button class="btn-primary-mobile" (click)="onPayNow()" [disabled]="isProcessing || !!payingLedgerId || payableAmount <= 0">
-            <span *ngIf="!isProcessing">Proceed to Pay {{ payableAmount | inr }}</span>
-            <span *ngIf="isProcessing" class="spinner-border"></span>
-        </button>
-    </div>
 
     <!-- Success Modal -->
     <div class="modal-overlay" *ngIf="paymentSuccess">

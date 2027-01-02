@@ -1,3 +1,4 @@
+import { Subscription } from 'rxjs';
 import { PlanLimitService } from '../../../shared/services/plan-limit.service';
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef, inject, DestroyRef } from '@angular/core';
 import { Subject } from 'rxjs';
@@ -41,6 +42,7 @@ import { StayDateDialogComponent, StayDateDialogData } from '../stay-date-dialog
 import { RentRevisionDialogComponent, RentRevisionDialogData } from '../rent-revision-dialog/rent-revision-dialog.component';
 import { onSearchParam } from '../../../common-library/utils/search-param';
 import { ActivatedRoute } from '@angular/router';
+import { LiveSearchDirective } from '../../../common-library/directives/live-search.directive';
 
 @Component({
   selector: 'app-tenant-management',
@@ -48,7 +50,7 @@ import { ActivatedRoute } from '@angular/router';
   styleUrl: './tenant-management.component.scss',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [LiveSearchDirective, 
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -106,7 +108,7 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
   public loadError = '';
 
   // Filter: Fixed typo — "Inactive Chine" → "Inactive"
-  public selectedCaseFilter: 'All' | 'Active' | 'Inactive' | 'Pending' = 'All';
+  public selectedCaseFilter: 'All' | 'Active' | 'Inactive' | 'Pending' | 'Left' = 'All';
 
   // Mobile search text
   public searchText: string = '';
@@ -134,7 +136,8 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
       options: [
         { value: 'ACTIVE', label: 'Active' },
         { value: 'INACTIVE', label: 'Inactive' },
-        { value: 'PENDING', label: 'Pending' }
+        { value: 'PENDING', label: 'Pending' },
+        { value: 'LEFT', label: 'Left (moved out)' }
       ],
       icon: 'bi-check-circle'
     }
@@ -191,7 +194,11 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
     });
   }
 
+  private loadSub?: Subscription;
+
   loadTenants(): void {
+    // Typing searches again: a slow earlier answer must not overwrite the newer one.
+    this.loadSub?.unsubscribe();
     this.loading = true;
     this.loadError = '';
     this.loadSummary();
@@ -211,12 +218,12 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
       ? this.tenantService.searchTenants(filters, page, this.pageSize)
       : this.tenantService.getTenants(page, this.pageSize);
 
-    call$.subscribe({
+    this.loadSub = call$.subscribe({
       next: (res: any) => {
         if (res.success && res.data?.records) {
           this.allTenants = res.data.records.map((t: any) => ({
             ...t,
-            status: t.status === 'INACTIVE' || !t.active ? 'Inactive' : t.status === 'PENDING' ? 'Pending' : 'Active',
+            status: !t.active ? 'Left' : t.status === 'INACTIVE' ? 'Inactive' : t.status === 'PENDING' ? 'Pending' : 'Active',
             enabled: t.status !== 'INACTIVE' && t.active !== false,
             kyc: t.idProofPath ? 'On file' : 'Pending'
           }));
@@ -301,7 +308,7 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
 
   private applyStatusFilter(
     list: Tenant[],
-    selected: 'All' | 'Active' | 'Inactive' | 'Pending'
+    selected: 'All' | 'Active' | 'Inactive' | 'Pending' | 'Left'
   ): Tenant[] {
     if (selected === 'All') return [...list];
     return list.filter(t => t.status === selected);
@@ -450,6 +457,7 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
   }
 
   onEditTenant(tenant: Tenant): void {
+    if (this.hasLeft(tenant)) return;
     const dialogRef = this.dialog.open(TenantManagementModalComponent, {
       width: '800px',
       maxWidth: '100vw',
@@ -464,6 +472,13 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
     dialogRef.afterClosed().subscribe(saved => {
       if (saved) this.loadTenants();
     });
+  }
+
+  /** A moved-out record is read only; says so when someone tries to change it. */
+  private hasLeft(tenant: Tenant): boolean {
+    if (tenant.active !== false) return false;
+    this.snackBar.open(`${tenant.fullName} has moved out, so the record cannot be changed.`, 'Close', { duration: 4000 });
+    return true;
   }
 
   /** Resident > Security deposit: view the deposit ledger, or create it for older residents. */
@@ -557,6 +572,10 @@ export class TenantManagementComponent implements OnInit, OnDestroy {
   /** Disable = the tenant can no longer sign in; bed and rent stay until Move out. */
   onToggleStatus(tenant: Tenant & { enabled?: boolean }): void {
     if (!tenant.id) return;
+    if (this.hasLeft(tenant)) {
+      this.loadTenants(); // puts the switch back
+      return;
+    }
     const enable = !tenant.enabled;
     const message = enable
       ? `Enable ${tenant.fullName}? They can sign in again.`

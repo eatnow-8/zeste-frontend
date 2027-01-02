@@ -1,3 +1,5 @@
 .vis-filters { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
 .vis-field { display: flex; flex-direction: column; gap: 4px; min-width: 200px; }
 .clock-open { cursor: pointer; }
+.vis-cut { display: block; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vis-wrap { display: inline-block; max-width: 220px; white-space: normal; overflow-wrap: anywhere; }

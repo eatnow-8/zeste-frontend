@@ -32,7 +32,8 @@ describe('StaffOnboardingComponent', () => {
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
     const snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
     const locationSpy = jasmine.createSpyObj('Location', ['back']);
-    const fileServiceSpy = jasmine.createSpyObj('FileService', ['uploadFiles']);
+    const fileServiceSpy = jasmine.createSpyObj('FileService', ['uploadFiles', 'imageSrc']);
+    fileServiceSpy.imageSrc.and.returnValue(of(''));
     const apiSpy = jasmine.createSpyObj('ApiService', ['openSnackBar']);
 
     staffServiceSpy.searchStaff.and.returnValue(of({
@@ -174,7 +175,7 @@ describe('StaffOnboardingComponent', () => {
     expect(component.isStepValid(1)).toBeFalse();
   });
 
-  it('isStepValid(3) requires role and salary (shift defaults to Day Shift)', () => {
+  it('isStepValid(3) requires role and salary (shift defaults to DAY)', () => {
     expect(component.isStepValid(3)).toBeFalse();
     component.staffForm.get('role')?.setValue('Cook / Chef');
     component.staffForm.get('basicSalary')?.setValue(15000);
@@ -256,7 +257,7 @@ describe('StaffOnboardingComponent (edit mode)', () => {
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: Location, useValue: jasmine.createSpyObj('Location', ['back']) },
         { provide: MatSnackBar, useValue: jasmine.createSpyObj('MatSnackBar', ['open']) },
-        { provide: FileService, useValue: jasmine.createSpyObj('FileService', ['uploadFiles']) },
+        { provide: FileService, useValue: jasmine.createSpyObj('FileService', { uploadFiles: of({}), imageSrc: of('') }) },
         { provide: ApiService, useValue: jasmine.createSpyObj('ApiService', ['openSnackBar']) },
         ValidationPatternsService,
         ErrorMessagesService,
@@ -288,5 +289,21 @@ describe('StaffOnboardingComponent (edit mode)', () => {
     expect(component.staffForm.get('lastName')?.value).toBe('Doe');
     expect(component.staffForm.get('gender')?.value).toBe('Male');
     expect(component.staffForm.get('role')?.value).toBe('Cook / Chef');
+  });
+
+  it('refuses blank names and under-age birth dates, and accepts apostrophes', () => {
+    const first = component.staffForm.get('firstName')!;
+    first.setValue('   ');
+    expect(first.hasError('required')).toBeTrue();
+    first.setValue("O'Brien-Rao");
+    expect(first.valid).toBeTrue();
+    expect(component.maxBirthDate.getFullYear()).toBe(new Date().getFullYear() - 18);
+  });
+
+  it('counts the bank fields only for payment by bank', () => {
+    component.staffForm.patchValue({ role: 'Caretaker', basicSalary: 1, paymentType: 'Bank', accountNumber: '12' });
+    expect(component.isStepValid(3)).toBeFalse();
+    component.staffForm.patchValue({ paymentType: 'Cash' });
+    expect(component.isStepValid(3)).toBeTrue();
   });
 });

@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { InventoryManagementService } from '../services/inventory-management.service';
+import { toShortOrderRows } from '../services/short-order-rows';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 
 export interface PartialOrder {
@@ -28,6 +29,7 @@ export interface PartialOrder {
 export class InventoryPartialOrdersComponent implements OnInit {
   public searchText = '';
   public isLoading = false;
+  public loadError = false;
 
   public pageSizeOptions: number[] = [5, 10, 25];
   public pageSize = 10;
@@ -61,6 +63,7 @@ export class InventoryPartialOrdersComponent implements OnInit {
 
   loadOrders(): void {
     this.isLoading = true;
+    this.loadError = false;
     const obs = this.searchText.trim()
       ? this.inventoryService.searchPartialPOs(
           [{ field: 'itemName', operator: 'LIKE', value: this.searchText.trim() }],
@@ -71,13 +74,15 @@ export class InventoryPartialOrdersComponent implements OnInit {
     obs.subscribe({
       next: (res: any) => {
         if (res?.success) {
-          this.orders = res.responseObject || [];
-          this.totalCount = res.totalCount ?? this.orders.length;
+          const records = res.responseObject || [];
+          this.orders = toShortOrderRows(records);
+          this.totalCount = res.totalCount ?? records.length;
         }
+        this.loadError = !res?.success;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
-      error: () => { this.isLoading = false; this.cdr.markForCheck(); }
+      error: () => { this.loadError = true; this.isLoading = false; this.cdr.markForCheck(); }
     });
   }
 

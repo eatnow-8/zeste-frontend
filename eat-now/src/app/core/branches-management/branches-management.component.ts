@@ -29,6 +29,7 @@ import {
     SearchFilterDialogData,
     FilterField
 } from '../../shared/search-filter-dialog/search-filter-dialog.component';
+import { LiveSearchDirective } from '../../common-library/directives/live-search.directive';
 
 @Component({
     selector: 'app-branches-management',
@@ -36,7 +37,7 @@ import {
     styleUrls: ['./branches-management.component.scss'],
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PageSizeSelectComponent, 
+    imports: [LiveSearchDirective, PageSizeSelectComponent, 
         CommonModule,
         FormsModule,
         MatCardModule,

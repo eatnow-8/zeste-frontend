@@ -31,6 +31,7 @@ export interface InventoryStock {
 export class InventoryStocksComponent implements OnInit {
   public searchText = '';
   public isLoading = false;
+  public loadError = false;
 
   public pageSizeOptions: number[] = [5, 10, 25];
   public pageSize = 10;
@@ -76,6 +77,7 @@ export class InventoryStocksComponent implements OnInit {
 
   loadStocks(): void {
     this.isLoading = true;
+    this.loadError = false;
     const obs = this.searchText.trim()
       ? this.inventoryService.searchStocks(
           [{ field: 'itemName', operator: 'LIKE', value: this.searchText.trim() }],
@@ -89,11 +91,12 @@ export class InventoryStocksComponent implements OnInit {
           this.stocks = res.responseObject || [];
           this.totalCount = res.totalCount ?? this.stocks.length;
         }
+        this.loadError = !res?.success;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
       error: () => {
-        this.isLoading = false;
+        this.loadError = true; this.isLoading = false;
         this.cdr.markForCheck();
       }
     });

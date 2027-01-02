@@ -16,17 +16,18 @@ describe('TenantMenuComponent', () => {
 
   const DAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
   const todayDow = DAYS[new Date().getDay()];
-  const otherDow = DAYS[(new Date().getDay() + 1) % 7];
-  const otherDowNum = (new Date().getDay() + 1) % 7;
+  // another day of the same Monday-Sunday week
+  const otherDowNum = new Date().getDay() === 1 ? 2 : 1;
+  const otherDow = DAYS[otherDowNum];
   const menuRecords = [
     { id: 'w1', mealTypeId: 'mt1', menuType: 'WEEKLY', dayOfWeek: otherDow, fromTime: '08:00:00', tillTime: '10:00:00', active: true, itemIds: ['i1'] },
-    { id: 'w2', mealTypeId: 'mt2', menuType: 'WEEKLY', dayOfWeek: todayDow, fromTime: '12:00:00', tillTime: '14:00:00', active: true, itemIds: [] },
-    { id: 'd1', mealTypeId: 'mt2', menuType: 'DATE', menuDate: new Date().toISOString(), active: false, itemIds: [] }
+    { id: 'w2', mealTypeId: 'mt2', menuType: 'WEEKLY', dayOfWeek: todayDow, fromTime: '12:00:00', tillTime: '14:00:00', active: true, itemIds: ['i1'] },
+    { id: 'd1', mealTypeId: 'mt2', menuType: 'DATE', menuDate: new Date().toISOString(), active: false, itemIds: ['i1'] }
   ];
 
   beforeEach(async () => {
-    hostelMenuSpy = jasmine.createSpyObj('HostelMenuService', ['listMenu']);
-    hostelMenuSpy.listMenu.and.returnValue(of({ success: true, data: { records: menuRecords } } as any));
+    hostelMenuSpy = jasmine.createSpyObj('HostelMenuService', ['listAllMenus']);
+    hostelMenuSpy.listAllMenus.and.returnValue(of({ success: true, data: { records: menuRecords } } as any));
     const mealTypeSpy = jasmine.createSpyObj('MealTypeService', ['listMealType']);
     mealTypeSpy.listMealType.and.returnValue(of({ success: true, data: { records: [{ id: 'mt1', name: 'Breakfast' }, { id: 'mt2', name: 'Lunch' }] } }));
     const menuItemSpy = jasmine.createSpyObj('MenuItemService', ['listMenuItem']);
@@ -85,7 +86,7 @@ describe('TenantMenuComponent', () => {
   });
 
   it('should map weekly menus (meal type names, times, items) on init', () => {
-    expect(hostelMenuSpy.listMenu).toHaveBeenCalledWith(0, 100);
+    expect(hostelMenuSpy.listAllMenus).toHaveBeenCalled();
     expect(component.weeklyMenus.length).toBe(2);
     const other = component.weeklyMenus.find(m => m.id === 'w1')!;
     expect(other.mealType).toBe('Breakfast');
@@ -96,8 +97,8 @@ describe('TenantMenuComponent', () => {
     expect(component.isLoading).toBeFalse();
   });
 
-  it("should put today's weekly and dated menus in todayMenus", () => {
-    expect(component.todayMenus.map(m => m.id).sort()).toEqual(['d1', 'w2']);
+  it("should put only today's active menus in todayMenus", () => {
+    expect(component.todayMenus.map(m => m.id)).toEqual(['w2']);
   });
 
   it('should change viewMode on changeViewMode()', () => {
@@ -167,19 +168,20 @@ describe('TenantMenuComponent', () => {
   it('should destroy cleanly', () => {
     expect(() => component.ngOnDestroy()).not.toThrow();
   });
-  it('shows the photo of a dish that has no schedule today, downloading it once', async () => {
+  it('shows only planned dishes, downloading each photo once', async () => {
     const files = TestBed.inject(FileService) as jasmine.SpyObj<FileService>;
     const items = TestBed.inject(MenuItemService) as jasmine.SpyObj<MenuItemService>;
     files.downloadFile.and.returnValue(of({ success: true, data: { content: 'QUJD' } }));
     items.listMenuItem.and.returnValue(of({ success: true, data: { records: [
-      { id: 'i9', mealTypeId: 'mt3', itemNameEn: 'Dosa', itemType: 'VEG', imageUrl: 'tenants/c/dosa.jpg', active: true, available: true }
+      { id: 'i1', itemNameEn: 'Dosa', itemType: 'VEG', imageUrl: 'tenants/c/dosa.jpg', available: true },
+      { id: 'i9', itemNameEn: 'Never planned', itemType: 'VEG', available: true }
     ] } }));
 
     await component.loadTodayMenus();
     await component.loadTodayMenus();
 
-    const dosa = component.todayMenus.find(m => m.id === 'items-mt3')!.items[0];
-    expect(dosa.imageUrl).toBe('data:image/png;base64,QUJD');
+    expect(component.todayMenus.flatMap(m => m.items.map(i => i.itemName))).toEqual(['Dosa']);
+    expect(component.todayMenus[0].items[0].imageUrl).toBe('data:image/png;base64,QUJD');
     expect(files.downloadFile).toHaveBeenCalledTimes(1);
   });
 

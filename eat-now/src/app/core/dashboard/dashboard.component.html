@@ -59,16 +59,20 @@
         <span class="card-subtitle">{{ view.donut?.subtitle }}</span>
       </mat-card-header>
       <mat-card-content>
-        <p class="empty-state-text" *ngIf="!view.donut">{{ isSummaryLoading ? 'Loading...' : 'Nothing to show yet.' }}</p>
-        <div class="donut-layout" *ngIf="view.donut">
+        <div class="load-error" role="alert" *ngIf="loadFailed">
+          <p class="empty-state-text">Could not load this.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="retry()">Try again</button>
+        </div>
+        <p class="empty-state-text" *ngIf="!view.donut && !loadFailed">{{ isSummaryLoading ? 'Loading...' : 'Nothing to show yet.' }}</p>
+        <div class="donut-layout" *ngIf="view.donut && !loadFailed">
           <div class="donut-chart-wrapper">
             <canvas baseChart
               [type]="overviewChartType"
               [data]="overviewChartData"
               [options]="overviewChartOptions"></canvas>
             <div class="donut-center">
-              <span class="center-label">{{ view.donut?.centerLabel }}</span>
-              <span class="center-value">{{ view.donut?.centerValue }}</span>
+              <span class="center-label">{{ view.donut.centerLabel }}</span>
+              <span class="center-value">{{ view.donut.centerValue }}</span>
             </div>
           </div>
 
@@ -118,11 +122,15 @@
       <mat-card-header [class.feed-head]="view.table.viewAll">
         <h3>{{ view.table.title | translate }}</h3>
         <button type="button" class="btn btn-outline-primary btn-sm feed-view-all" *ngIf="view.table.viewAll && view.table.rows.length"
-          (click)="navigateTo(view.table.viewAll)">View all</button>
+          (click)="navigateTo(view.table.viewAll)">View all<ng-container *ngIf="view.table.total"> ({{ view.table.total }} open)</ng-container></button>
       </mat-card-header>
       <mat-card-content>
 
-        <div class="table-responsive">
+        <div class="load-error" role="alert" *ngIf="loadFailed">
+          <p class="empty-state-text">Could not load this.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="retry()">Try again</button>
+        </div>
+        <div class="table-responsive" *ngIf="!loadFailed">
           <table class="products-table" *ngIf="view.table.rows.length">
             <thead>
               <tr>
@@ -138,7 +146,7 @@
               </tr>
             </tbody>
           </table>
-          <p class="empty-state-text" *ngIf="!view.table.rows.length">{{ view.table.empty }}</p>
+          <p class="empty-state-text" *ngIf="!view.table.rows.length">{{ isSummaryLoading ? 'Loading...' : view.table.empty }}</p>
         </div>
 
       </mat-card-content>
@@ -150,19 +158,23 @@
         <div class="header-text">
           <h3>{{ view.bar.title }}</h3>
         </div>
-        <div class="time-filter" *ngIf="view.bar.hasPeriod">
-          <span class="filter-item" *ngFor="let opt of periodOptions" [class.active]="selectedPeriod === opt.value"
-            (click)="selectPeriod(opt.value)">{{ opt.label }}</span>
+        <div class="time-filter" role="group" aria-label="Period" *ngIf="view.bar.hasPeriod">
+          <button type="button" class="filter-item" *ngFor="let opt of periodOptions" [class.active]="selectedPeriod === opt.value"
+            [attr.aria-pressed]="selectedPeriod === opt.value" (click)="selectPeriod(opt.value)">{{ opt.label }}</button>
         </div>
       </mat-card-header>
       <mat-card-content>
-        <div class="bar-chart-container">
+        <div class="load-error" role="alert" *ngIf="loadFailed">
+          <p class="empty-state-text">Could not load this.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="retry()">Try again</button>
+        </div>
+        <div class="bar-chart-container" [hidden]="loadFailed">
           <canvas baseChart
             [type]="projectStatsChartType"
             [data]="projectStatsChartData"
             [options]="projectStatsChartOptions"></canvas>
         </div>
-        <div class="chart-footer-stats" *ngIf="view.bar.footer.length">
+        <div class="chart-footer-stats" *ngIf="view.bar.footer.length && !loadFailed">
           <div class="footer-stat" *ngFor="let stat of view.bar.footer; trackBy: trackByIndex" [class.highlight-red]="stat.highlight">
             <span class="stat-label">{{ stat.label }}</span>
             <span class="stat-value">{{ stat.value }}</span>
@@ -180,7 +192,11 @@
         <h3>{{ view.line.title | translate }}</h3>
       </mat-card-header>
       <mat-card-content>
-        <div class="line-chart-container">
+        <div class="load-error" role="alert" *ngIf="loadFailed">
+          <p class="empty-state-text">Could not load this.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="retry()">Try again</button>
+        </div>
+        <div class="line-chart-container" [hidden]="loadFailed">
           <canvas baseChart
             [type]="reportsChartType"
             [data]="reportsChartData"
@@ -197,7 +213,11 @@
           (click)="navigateTo(view.feed.viewAll)">View all</button>
       </mat-card-header>
       <mat-card-content>
-        <div class="table-responsive">
+        <div class="load-error" role="alert" *ngIf="feedFailed">
+          <p class="empty-state-text">Could not load this.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="retry()">Try again</button>
+        </div>
+        <div class="table-responsive" *ngIf="!feedFailed">
           <table class="products-table" *ngIf="view.feed.rows.length">
             <thead>
               <tr>
@@ -213,7 +233,7 @@
               </tr>
             </tbody>
           </table>
-          <p class="empty-state-text" *ngIf="!view.feed.rows.length">{{ view.feed.empty }}</p>
+          <p class="empty-state-text" *ngIf="!view.feed.rows.length">{{ isSummaryLoading ? 'Loading...' : view.feed.empty }}</p>
         </div>
       </mat-card-content>
     </mat-card>

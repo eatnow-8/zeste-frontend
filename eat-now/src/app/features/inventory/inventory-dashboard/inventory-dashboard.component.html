@@ -18,8 +18,10 @@
     </button>
   </div>
 
+  <app-load-error *ngIf="hasLoadError && !isLoading" message="Some dashboard figures could not be loaded." (retry)="loadAll()"></app-load-error>
+
   <!-- ── Stat cards ── -->
-  <div class="inv-stats">
+  <div class="inv-stats" *ngIf="summaryState !== 'error'">
     <div class="inv-stat-card">
       <div class="inv-stat-top">
         <span class="inv-stat-label">Total items</span>
@@ -160,17 +162,17 @@
       </div>
 
       <div class="inv-widget-body">
-        <div class="inv-widget-loading" *ngIf="movementWidgetState === 'loading'">
+        <div class="inv-widget-loading" *ngIf="summaryState === 'loading'">
           <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
           <span>Loading movements…</span>
         </div>
 
-        <div class="inv-empty" *ngIf="movementWidgetState === 'error'">
+        <div class="inv-empty" *ngIf="summaryState === 'error'">
           <i class="bi bi-exclamation-circle"></i>
           <p>Stock movements could not be loaded.</p>
         </div>
 
-        <ng-container *ngIf="movementWidgetState === 'ready'">
+        <ng-container *ngIf="summaryState === 'ready'">
           <div class="inv-move-row" *ngFor="let b of movementBuckets; trackBy: trackByBucket">
             <span class="inv-move-label" [title]="b.label">{{ b.label }}</span>
             <div class="inv-move-bars">
@@ -310,7 +312,7 @@
               <ng-container *ngIf="item.warehouseName">&middot; {{ item.warehouseName }}</ng-container>
             </span>
           </div>
-          <button class="inv-po-btn" type="button" (click)="onCreatePO()">PO</button>
+          <a class="inv-po-btn" routerLink="/core/inventory/out-of-stock" aria-label="Create a purchase order from stock alerts">PO</a>
         </div>
         <div class="inv-empty" *ngIf="alertItems.length === 0 && (alertsState === 'ready' || summaryState === 'ready')">
           <i class="bi bi-check-circle"></i>

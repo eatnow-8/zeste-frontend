@@ -32,6 +32,7 @@ export class InventoryItemsCategoriesComponent implements OnInit {
   public selectedStatusFilter: CategoryStatusFilter = 'All';
   public searchText = '';
   public isLoading = false;
+  public loadError = false;
 
   public pageSizeOptions: number[] = [5, 10, 25];
   public pageSize = 10;
@@ -93,22 +94,21 @@ export class InventoryItemsCategoriesComponent implements OnInit {
 
   loadCategories(): void {
     this.isLoading = true;
+    this.loadError = false;
 
-    const obs = this.searchText.trim()
-      ? this.inventoryService.searchItemTypes(
-          [{ field: 'itemTypeName', operator: 'LIKE', value: this.searchText.trim() }],
-          this.currentPage, this.pageSize
-        )
-      : this.inventoryService.getAllItemTypes(this.currentPage, this.pageSize);
+    // The server search covers every page and includes inactive rows; get-all (used by pickers) does not.
+    const criteria: { field: string; operator: string; value: string | boolean }[] = [];
+    if (this.searchText.trim()) {
+      criteria.push({ field: 'itemTypeName', operator: 'LIKE', value: this.searchText.trim() });
+    }
+    if (this.selectedStatusFilter !== 'All') {
+      criteria.push({ field: 'active', operator: 'EQUALS', value: this.selectedStatusFilter === 'Active' });
+    }
 
-    obs.subscribe({
+    this.inventoryService.searchItemTypes(criteria, this.currentPage, this.pageSize).subscribe({
       next: (res: any) => {
         if (res?.success) {
-          let data: InventoryCategory[] = (res.responseObject || []).map((item: any) => this.mapToCategory(item));
-          if (this.selectedStatusFilter !== 'All') {
-            const active = this.selectedStatusFilter === 'Active';
-            data = data.filter(c => c.isActive === active);
-          }
+          const data: InventoryCategory[] = (res.responseObject || []).map((item: any) => this.mapToCategory(item));
           this.allCategories = data;
           this.pagedCategories = data;
           this.totalCount = res.totalCount ?? data.length;
@@ -116,12 +116,13 @@ export class InventoryItemsCategoriesComponent implements OnInit {
           this.apiService.openSnackBar(res.message, 'ERROR');
         }
         this.hasLoaded = true;
+        this.loadError = !res?.success;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
       error: () => {
         this.hasLoaded = true;
-        this.isLoading = false;
+        this.loadError = true; this.isLoading = false;
         this.cdr.markForCheck();
       }
     });
@@ -318,9 +319,5 @@ export class InventoryItemsCategoriesComponent implements OnInit {
         this.loadCategories();
       }
     });
-  }
-
-  onDeleteCategory(_category: InventoryCategory): void {
-    this.apiService.openSnackBar('Delete is not supported for Item Types.', 'WARN');
   }
 }

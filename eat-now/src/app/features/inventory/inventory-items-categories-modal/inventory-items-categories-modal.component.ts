@@ -16,7 +16,8 @@ export class InventoryItemsCategoriesModalComponent {
 
   form = {
     itemTypeName: '',
-    description: ''
+    description: '',
+    active: true
   };
 
   suggestedTypes = [
@@ -39,6 +40,7 @@ export class InventoryItemsCategoriesModalComponent {
     if (data?.category) {
       this.form.itemTypeName = data.category.itemTypeName || data.category.name || '';
       this.form.description = data.category.description || '';
+      this.form.active = data.category.isActive !== false;
     }
   }
 
@@ -66,6 +68,7 @@ export class InventoryItemsCategoriesModalComponent {
 
     if (this.isEditMode && this.data.category?.id) {
       payload.id = this.data.category.id;
+      payload.active = this.form.active;
     }
 
     const obs = this.isEditMode

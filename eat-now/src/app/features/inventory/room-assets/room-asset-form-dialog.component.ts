@@ -16,6 +16,7 @@ import { BedsService } from '../../../shared/services/beds.service';
 import { RoomAssetService } from '../services/room-asset.service';
 import {
   ROOM_ASSET_CONDITION_OPTIONS,
+  assetPlacement,
   RoomAsset,
   RoomAssetResponse,
   RoomAssetSaveRequest,
@@ -40,6 +41,7 @@ export class RoomAssetFormDialogComponent implements OnInit {
 
   readonly isEditMode: boolean;
   isSaving = false;
+  readonly today = new Date();
   isLoadingDetails = false;
   rooms: RoomOption[] = [];
   beds: BedOption[] = [];
@@ -138,10 +140,7 @@ export class RoomAssetFormDialogComponent implements OnInit {
   }
 
   get placementLabel(): string {
-    const a = this.data.asset;
-    if (!a) return '';
-    if (a.roomNumber) return `Room ${a.roomNumber}${a.bedNumber ? ' / Bed ' + a.bedNumber : ''}`;
-    return a.location || 'Store';
+    return this.data.asset ? assetPlacement(this.data.asset) : '';
   }
 
   onCancel(): void {
@@ -171,6 +170,8 @@ export class RoomAssetFormDialogComponent implements OnInit {
       payload.assetTag = clean(v.assetTag);
       payload.roomId = v.roomId || undefined;
       payload.bedId = v.bedId || undefined;
+      payload.roomNumber = this.rooms.find(r => r.id === v.roomId)?.roomNumber;
+      payload.bedNumber = this.beds.find(b => b.id === v.bedId)?.bedNumber;
     }
 
     this.isSaving = true;

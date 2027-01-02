@@ -32,6 +32,8 @@ export class StayDateDialogComponent {
   private readonly api = inject(ApiService);
 
   readonly today = isoToday();
+  /** One year ahead, as the server allows. */
+  readonly latest = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
   saving = false;
   readonly form = this.fb.nonNullable.group({
     date: [this.data.date || this.today, Validators.required],

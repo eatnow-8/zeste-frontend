@@ -26,8 +26,8 @@
 
                     <div class="amount-slider-container">
                         <mat-slider class="w-100" min="0" [max]="maxAmount" step="1" discrete>
-                            <input matSliderThumb formControlName="amount" [min]="0" [max]="maxAmount"
-                                (input)="onSliderChange($event)">
+                            <!-- Not bound with formControlName: sharing it with the number input stops the slider following typing. -->
+                            <input matSliderThumb [value]="paymentForm.get('amount')?.value || 0" (input)="onSliderChange($event)">
                         </mat-slider>
                     </div>
 
@@ -39,6 +39,8 @@
                             required</mat-error>
                         <mat-error *ngIf="paymentForm.get('amount')?.errors?.['min']">Amount must be greater than
                             0</mat-error>
+                        <mat-error *ngIf="paymentForm.get('amount')?.errors?.['pattern']">Use at most 2 decimal
+                            places</mat-error>
                         <mat-error *ngIf="paymentForm.get('amount')?.errors?.['max']">Amount cannot exceed balance
                             (₹{{maxAmount}})</mat-error>
                     </mat-form-field>

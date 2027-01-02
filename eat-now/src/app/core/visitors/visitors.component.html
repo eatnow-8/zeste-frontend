@@ -32,6 +32,7 @@
             <mat-option value="EXPECTED">Expected</mat-option>
             <mat-option value="IN">Inside</mat-option>
             <mat-option value="OUT">Left</mat-option>
+            <mat-option value="CANCELLED">Cancelled</mat-option>
           </mat-select>
         </mat-form-field>
       </div>
@@ -46,7 +47,13 @@
       </div>
     </div>
 
+    <div *ngIf="!isLoading && loadError" class="no-records-container text-center py-5">
+      <p class="no-records-title">Could not load visitors.</p>
+      <button type="button" class="btn btn-secondary btn-sm px-4" (click)="load()">Try again</button>
+    </div>
+
     <app-en-common-table
+      *ngIf="!loadError"
       [columns]="columns"
       [data]="pagedRows" [searchable]="true" [searchText]="search" (searchChanged)="search = $event; currentPage = 1"
       [totalItems]="filtered.length"
@@ -61,13 +68,17 @@
       noDataSubtitle="Add a visitor or change the filters to see the gate log."
       (pageChanged)="goToPage($event)"
       (pageSizeChanged)="onPageSizeChange($event)"
-      (editRow)="onEditRow($event)">
+      (editRow)="edit($event)">
     </app-en-common-table>
   </section>
 </div>
 
+<ng-template #purposeTpl let-row>
+  <span class="vis-cut" [title]="row.purpose || ''">{{ row.purpose || '-' }}</span>
+</ng-template>
+
 <ng-template #visitorTpl let-row>
-  <span class="f-14-m">{{ row.visitorName }}</span>
+  <span class="f-14-m vis-wrap">{{ row.visitorName }}</span>
   <small class="d-block text-muted" *ngIf="row.idNote">{{ row.idNote }}</small>
 </ng-template>
 
@@ -102,14 +113,15 @@
           <label class="field-label">Phone</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>phone</mat-icon>
-            <input matInput name="phone" [(ngModel)]="f.phone" maxlength="15" />
+            <input matInput type="tel" name="phone" [(ngModel)]="f.phone" maxlength="15" />
           </mat-form-field>
+          <small class="text-danger" role="alert" *ngIf="phoneInvalid">Enter a 10 digit mobile number.</small>
         </div>
         <div class="col-md-6">
           <label class="field-label">Purpose</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>edit_note</mat-icon>
-            <input matInput name="purpose" [(ngModel)]="f.purpose" />
+            <input matInput name="purpose" [(ngModel)]="f.purpose" maxlength="100" />
           </mat-form-field>
         </div>
         <div class="col-md-6">
@@ -134,7 +146,7 @@
           <label class="field-label">{{ f.expected ? 'Expected date' : 'In date' }}</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>event</mat-icon>
-            <input matInput [matDatepicker]="inPicker" name="inTimeDate" [ngModel]="toDate(f.inTime)" (ngModelChange)="setDateTime('inTime', $event, timePart(f.inTime))" />
+            <input matInput [matDatepicker]="inPicker" [min]="f.expected ? today : null" [max]="f.expected ? null : today" name="inTimeDate" [ngModel]="toDate(f.inTime)" (ngModelChange)="setDateTime('inTime', $event, timePart(f.inTime))" />
             <mat-datepicker-toggle matIconSuffix [for]="inPicker"></mat-datepicker-toggle>
             <mat-datepicker #inPicker></mat-datepicker>
           </mat-form-field>

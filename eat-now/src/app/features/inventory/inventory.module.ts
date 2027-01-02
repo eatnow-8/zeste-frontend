@@ -45,6 +45,7 @@ import { InventoryVendorMappingComponent } from './inventory-vendor-mapping/inve
 import { VendorDashboardComponent } from './vendor-dashboard/vendor-dashboard.component';
 import { VendorOrdersComponent } from './vendor-orders/vendor-orders.component';
 import { VendorPartialOrdersComponent } from './vendor-partial-orders/vendor-partial-orders.component';
+import { LoadErrorComponent } from './load-error/load-error.component';
 
 @NgModule({
     declarations: [
@@ -73,7 +74,8 @@ import { VendorPartialOrdersComponent } from './vendor-partial-orders/vendor-par
         InventoryVendorMappingComponent,
         VendorDashboardComponent,
         VendorOrdersComponent,
-        VendorPartialOrdersComponent
+        VendorPartialOrdersComponent,
+        LoadErrorComponent
     ],
     imports: [
         CommonModule,

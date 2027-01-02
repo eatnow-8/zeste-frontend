@@ -34,7 +34,10 @@ export class FinancialTransactionService {
         return this.apiService.doPost<FinancialTransactionResponse>(APIPath.FINANCIAL_TX_UPDATE, payload);
     }
 
-    // No delete: zestecore has no /financial-transactions/delete endpoint (ledger entries are immutable).
+    // No delete: ledger entries are kept. A wrong one is reversed and marked CANCELLED by the server.
+    cancel(id: string): Observable<FinancialTransactionResponse> {
+        return this.apiService.doPost<FinancialTransactionResponse>(APIPath.FINANCIAL_TX_CANCEL, { requestObject: { id } });
+    }
 
     getAll(
         page: number,

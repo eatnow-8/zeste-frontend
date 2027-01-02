@@ -105,7 +105,7 @@
                 <div class="col-12 mt-4">
                     <mat-label class="f-14-m">Item Image</mat-label>
                     <div class="file-upload-dropzone mt-2" [class.has-file]="imagePreviewUrl">
-                        <input type="file" #itemImageInput (change)="onImageSelected($event)" accept="image/*" />
+                        <input type="file" #itemImageInput (change)="onImageSelected($event)" [accept]="itemImageTypes" />
 
                         <!-- Empty state -->
                         <div class="dropzone-content" *ngIf="!imagePreviewUrl">
@@ -113,7 +113,7 @@
                                 <i class="bi bi-cloud-arrow-up"></i>
                             </div>
                             <p class="dropzone-title"><span>Click to upload</span> or drag & drop</p>
-                            <p class="dropzone-hint">JPEG, PNG, GIF, SVG — Max 2MB — 200×200 px recommended</p>
+                            <p class="dropzone-hint">JPEG, PNG, WEBP — Max 2MB — 200×200 px recommended</p>
                         </div>
 
                         <!-- Preview state -->

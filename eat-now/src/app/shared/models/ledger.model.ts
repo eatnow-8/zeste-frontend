@@ -7,9 +7,8 @@ export interface TenantFeeLedger {
     clientId: string;
     childClientId: string;
     tenantId: string;
-    /** Not on the backend ledger; filled in on the client from the tenant list when available. */
+    /** Not stored: filled in by the server for the Fee Ledger list (billsOnly search). */
     tenantName?: string;
-    /** Not on the backend ledger; filled in on the client from the tenant list when available. */
     roomNumber?: string;
     /** totalAmount = this month's rent + oldDueAmount (balance carried forward from the previous month). */
     totalAmount: number;

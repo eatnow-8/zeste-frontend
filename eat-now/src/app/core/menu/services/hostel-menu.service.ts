@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { EMPTY, Observable } from 'rxjs';
+import { expand, reduce } from 'rxjs/operators';
 import { ApiService } from '../../../common-library/services/api.service';
 import { APIPath } from '../../../common-library/api-enum';
 import { PreferenceService } from '../../../common-library/services/preference.service';
@@ -17,6 +18,8 @@ export interface HostelMenuRequest {
     tillTime: string; // HH:mm
     itemIds: string[];
     active?: boolean;
+    recurrence?: 'ONE_TIME' | 'DAILY' | 'WEEKLY' | 'MONTHLY';
+    validTill?: string | null; // YYYY-MM-DD
 }
 
 @Injectable({
@@ -52,6 +55,19 @@ export class HostelMenuService {
             }
         };
         return this.apiService.doPost(APIPath.HOSTEL_MENU_LIST, request, silent);
+    }
+
+    /** Every active menu: the planner and the tenant screens resolve dates from the whole set. */
+    listAllMenus(silent = false): Observable<any> {
+        const size = 500; // server maximum
+        const page = (n: number) => this.listMenu(n, size, silent);
+        return page(0).pipe(
+            expand((res: any) => res?.success && (res.data.page + 1) * size < res.data.totalCount
+                ? page(res.data.page + 1) : EMPTY),
+            reduce((all: any, res: any) => all
+                ? { ...res, data: { ...res.data, records: [...all.data.records, ...res.data.records] } }
+                : res, null)
+        );
     }
 
     /**

@@ -1,5 +1,8 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { ExportService } from '../../../shared/services/export.service';
+import { SearchFilterDialogComponent, SearchFilterDialogData } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { ApiService } from '../../../common-library/services/api.service';
 import { SubscriptionService, ApiSubscriptionInvoice } from '../services/subscription.service';
@@ -32,10 +35,17 @@ export class SubscriptionBillingHistoryComponent implements OnInit {
     private breadcrumbService: BreadcrumbService,
     private subscriptionService: SubscriptionService,
     private apiService: ApiService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private dialog: MatDialog,
+    private exportService: ExportService
   ) { }
 
   isLoading = false;
+  /** The plan or the invoices could not be loaded: an error with Try again, never "No Plan". */
+  planFailed = false;
+  invoicesFailed = false;
+  sortKey: 'date' | 'amount' | '' = '';
+  sortDesc = false;
   downloadingId: string | null = null;
   private invoicesRaw: ApiSubscriptionInvoice[] = [];
   private planNames = new Map<string, string>();
@@ -45,17 +55,11 @@ export class SubscriptionBillingHistoryComponent implements OnInit {
     this.breadcrumbService.setBreadcrumbs([
       { label: 'Home', url: '/core/dashboard' },
       { label: 'Finance', url: '/core/finance' },
-      { label: 'Subscription', url: '/core/finance/subscription-packages' },
+      { label: 'Subscription', url: '/core/finance/subscription-upgrade' },
       { label: 'Billing History', url: '/core/finance/subscription-billing-history' }
     ]);
 
-    this.subscriptionService.fetchCurrentSubscriptionFromApi().subscribe(res => {
-      if (res?.success && res.data) {
-        const end = res.data.subscription?.billingEndDate;
-        this.currentPlan = { name: res.data.packageName || 'Free plan', renewal: end ? new Date(end) : null };
-        this.cdr.markForCheck();
-      }
-    });
+    this.loadPlan();
 
     // Plan names for invoice rows (an invoice only carries planPackageId).
     this.subscriptionService.fetchAvailablePlansFromApi().subscribe(res => {
@@ -69,11 +73,34 @@ export class SubscriptionBillingHistoryComponent implements OnInit {
     this.loadInvoices();
   }
 
+  get loadFailed(): boolean {
+    return this.planFailed || this.invoicesFailed;
+  }
+
+  retry(): void {
+    this.loadPlan();
+    this.loadInvoices();
+  }
+
+  private loadPlan(): void {
+    this.planFailed = false;
+    this.subscriptionService.fetchCurrentSubscriptionFromApi().subscribe(res => {
+      this.planFailed = !res?.success; // an owner without a paid plan still gets a successful "Free plan" answer
+      if (res?.success && res.data) {
+        const end = res.data.subscription?.billingEndDate;
+        this.currentPlan = { name: res.data.packageName || 'Free plan', renewal: end ? new Date(end) : null };
+      }
+      this.cdr.markForCheck();
+    });
+  }
+
   loadInvoices(): void {
     this.isLoading = true;
+    this.invoicesFailed = false;
     this.cdr.markForCheck();
     this.subscriptionService.fetchInvoicesFromApi().subscribe(res => {
       this.isLoading = false;
+      this.invoicesFailed = !res?.success;
       this.invoicesRaw = res?.success && Array.isArray(res.data) ? res.data : [];
       this.records = this.invoicesRaw.map(t => this.toRecord(t));
       this.cdr.markForCheck();
@@ -142,15 +169,16 @@ export class SubscriptionBillingHistoryComponent implements OnInit {
       .reduce((sum, r) => sum + r.amount, 0);
   }
 
+  /** Only what must still be paid: a failed or expired attempt is not a debt. */
   get totalOutstandingAmount(): number {
     return this.records
-      .filter((r) => r.status === 'pending' || r.status === 'failed')
+      .filter((r) => r.status === 'pending')
       .reduce((sum, r) => sum + r.amount, 0);
   }
 
   get filteredRecords(): BillingRecord[] {
     const term = this.searchTerm.trim().toLowerCase();
-    return this.records.filter((r) => {
+    const found = this.records.filter((r) => {
       const matchesSearch =
         !term ||
         r.invoiceNumber.toLowerCase().includes(term) ||
@@ -159,6 +187,42 @@ export class SubscriptionBillingHistoryComponent implements OnInit {
         this.statusFilter === 'all' || r.status === this.statusFilter;
       return matchesSearch && matchesStatus;
     });
+    const key = this.sortKey;
+    if (!key) return found;
+    const value = (r: BillingRecord) => key === 'amount' ? r.amount : r.date?.getTime() ?? 0;
+    return found.sort((a, b) => (value(a) - value(b)) * (this.sortDesc ? -1 : 1));
+  }
+
+  get isFiltered(): boolean {
+    return !!this.searchTerm.trim() || this.statusFilter !== 'all';
+  }
+
+  sortBy(key: 'date' | 'amount'): void {
+    this.sortDesc = this.sortKey === key ? !this.sortDesc : false;
+    this.sortKey = key;
+    this.pageIndex = 0;
+  }
+
+  onSearchChange(term: string): void {
+    this.searchTerm = term;
+    this.pageIndex = 0;
+  }
+
+  /** Every invoice matching the search and filter, not only the open page. */
+  exportCsv(): void {
+    const rows = this.filteredRecords.map(r => ({
+      date: r.date?.toLocaleDateString('en-IN') ?? '', invoice: r.invoiceNumber, plan: r.planName, amount: r.amount,
+      gst: r.gstAmount, status: this.getStatusLabel(r.status), method: r.method
+    }));
+    if (!rows.length) {
+      this.apiService.openSnackBar('There is nothing to export.', 'ERROR');
+      return;
+    }
+    this.exportService.exportCsv(rows, [
+      { header: 'Date', key: 'date' }, { header: 'Invoice', key: 'invoice' }, { header: 'Plan', key: 'plan' },
+      { header: 'Amount', key: 'amount' }, { header: 'GST', key: 'gst' }, { header: 'Status', key: 'status' },
+      { header: 'Method', key: 'method' }
+    ], 'billing-history');
   }
 
   get paginatedRecords(): BillingRecord[] {
@@ -176,10 +240,23 @@ export class SubscriptionBillingHistoryComponent implements OnInit {
   }
 
   onFilter(): void {
-    const statuses: Array<BillingStatus | 'all'> = ['all', 'paid', 'pending', 'failed', 'refunded'];
-    const currentIdx = statuses.indexOf(this.statusFilter);
-    this.statusFilter = statuses[(currentIdx + 1) % statuses.length];
-    this.pageIndex = 0;
+    const data: SearchFilterDialogData = {
+      title: 'Filter invoices',
+      fields: [{ key: 'status', label: 'Status', type: 'select', icon: 'bi-check-circle',
+        options: (['paid', 'pending', 'failed'] as const).map(value => ({ value, label: this.getStatusLabel(value) })) }],
+      currentFilters: { status: this.statusFilter === 'all' ? '' : this.statusFilter }
+    };
+    this.dialog.open(SearchFilterDialogComponent, {
+      width: '420px', maxWidth: '100vw', height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: ['custom-dialog-container', 'full-screen-on-mobile'],
+      autoFocus: false, data
+    }).afterClosed().subscribe((result: Record<string, string> | null | undefined) => {
+      if (!result) return;
+      this.statusFilter = (result['status'] as BillingStatus) || 'all';
+      this.pageIndex = 0;
+      this.cdr.markForCheck();
+    });
   }
 
   onReset(): void {

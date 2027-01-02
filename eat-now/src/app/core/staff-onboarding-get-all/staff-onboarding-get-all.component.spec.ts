@@ -3,6 +3,7 @@ import { StaffOnboardingGetAllComponent } from './staff-onboarding-get-all.compo
 import { StaffService } from '../staff-onboarding/services/staff.service';
 import { ApiService } from '../../common-library/services/api.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import { FileService } from '../../shared/services/file.service';
 import { Router } from '@angular/router';
 import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
@@ -17,7 +18,7 @@ describe('StaffOnboardingGetAllComponent', () => {
   beforeEach(async () => {
     staffServiceSpy = jasmine.createSpyObj('StaffService', ['getAllStaff', 'searchStaff', 'deleteStaff']);
     const apiSpy = jasmine.createSpyObj('ApiService', ['openSnackBar']);
-    const confirmSpy = jasmine.createSpyObj('ConfirmService', ['confirmDelete']);
+    const confirmSpy = jasmine.createSpyObj('ConfirmService', ['confirm']);
     const routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
     staffServiceSpy.getAllStaff = jasmine.createSpy().and.returnValue(of({
@@ -33,6 +34,7 @@ describe('StaffOnboardingGetAllComponent', () => {
         { provide: StaffService, useValue: staffServiceSpy },
         { provide: ApiService, useValue: apiSpy },
         { provide: ConfirmService, useValue: confirmSpy },
+        { provide: FileService, useValue: { imageSrc: () => of('') } },
         { provide: Router, useValue: routerSpy },
         ChangeDetectorRef
       ],

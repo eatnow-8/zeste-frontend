@@ -1,5 +1,5 @@
+import { Subscription } from 'rxjs';
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -11,11 +11,6 @@ import {
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
-import {
-  MatPaginator,
-  MatPaginatorIntl,
-  PageEvent
-} from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import {
   Announcement,
@@ -40,29 +35,6 @@ import {
 } from '../../../shared/search-filter-dialog/search-filter-dialog.component';
 
 import { trackRow } from '../../../common-library/utils/track-by';
-/** Custom labels: "Rows per page" + "Showing 1 to 5 of 7 entries" */
-export class AnnouncementPaginatorIntl extends MatPaginatorIntl {
-  override itemsPerPageLabel = 'Rows per page:';
-
-  override getRangeLabel = (
-    page: number,
-    pageSize: number,
-    length: number
-  ): string => {
-    if (length === 0 || pageSize === 0) {
-      return 'Showing 0 of 0 entries';
-    }
-
-    const startIndex = page * pageSize;
-    const endIndex =
-      startIndex < length
-        ? Math.min(startIndex + pageSize, length)
-        : startIndex + pageSize;
-
-    return `Showing ${startIndex + 1} to ${endIndex} of ${length} entries`;
-  };
-}
-
 interface ScheduleEntry {
   date: Date | null;
   hour: string;
@@ -80,16 +52,17 @@ interface QuickChannels {
   selector: 'app-announcements',
   templateUrl: './announcements.component.html',
   styleUrls: ['./announcements.component.scss'],
-  providers: [{ provide: MatPaginatorIntl, useClass: AnnouncementPaginatorIntl }],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AnnouncementsComponent implements OnInit, AfterViewInit, OnDestroy {
+export class AnnouncementsComponent implements OnInit, OnDestroy {
   /** Reuse row DOM across reloads (see common-library/utils/track-by). */
   readonly trackRow = trackRow;
 
   announcements: Announcement[] = [];
 
   isLoading: boolean = false;
+  loadFailed = false;
+  readonly today = new Date(new Date().setHours(0, 0, 0, 0));
 
   // Quick announcement form
   quickOpen = false; // phones: the quick form is a pop-up card opened by the New announcement button
@@ -141,12 +114,17 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit, OnDestroy 
     { value: 'NEW_TENANTS_ONLY' as AnnouncementAudienceType, label: 'New tenants only', icon: 'bi-person-plus' }
   ];
 
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild('quickCol') quickCol!: ElementRef<HTMLElement>;
   private quickAnchor: Comment | null = null;
 
   /** Phones: the form is moved to <body> while open, so it covers the whole screen (the page's own wrapper clips fixed content). */
   openQuick(): void {
+    // The form is already on screen beside the list on a computer: moving it would take it off screen.
+    if (window.innerWidth >= 992) {
+      this.quickCol.nativeElement.querySelector<HTMLInputElement>('.quick-input')?.focus();
+      return;
+    }
+    if (this.quickOpen) return;
     const el = this.quickCol.nativeElement;
     this.quickAnchor = document.createComment('quick-announcement');
     el.parentNode?.insertBefore(this.quickAnchor, el);
@@ -221,10 +199,6 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit, OnDestroy 
     this.loadRoomsAndFloors();
   }
 
-  ngAfterViewInit(): void {
-    this.syncPaginatorLength();
-  }
-
   onSearchChange(text: string): void {
     this.searchSubject.next(text);
   }
@@ -264,8 +238,13 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit, OnDestroy 
     });
   }
 
+  private loadSub?: Subscription;
+
   loadAnnouncements(): void {
+    // Typing searches again: a slow earlier answer must not overwrite the newer one.
+    this.loadSub?.unsubscribe();
     this.isLoading = true;
+    this.loadFailed = false;
     this.cdr.markForCheck();
 
     const hasFilters = Object.keys(this.activeFilters).length > 0;
@@ -280,7 +259,7 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit, OnDestroy 
         } as AnnouncementFilter & { page: number, size: number })
       : this.announcementService.getAllAnnouncements(this.pageIndex, this.pageSize);
 
-    request$.subscribe({
+    this.loadSub = request$.subscribe({
       next: (response) => {
         this.isLoading = false;
         if (response.success && response.data) {
@@ -289,39 +268,18 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit, OnDestroy 
         } else {
           this.announcements = [];
           this.totalItems = 0;
-
-          const isNoData = response.message?.toLowerCase().includes('no data') ||
-            response.message?.toLowerCase().includes('not found') ||
-            !response.message;
-
-          if (!isNoData) {
-            this.showSnackBar(response.message || 'Failed to load announcements', 'error');
-          }
+          this.loadFailed = !response.success && !/no data|not found/i.test(response.message || '');
         }
-        this.syncPaginatorLength();
         this.cdr.markForCheck();
       },
       error: () => {
         this.isLoading = false;
         this.announcements = [];
         this.totalItems = 0;
-        this.showSnackBar('Error loading announcements. Please try again.', 'error');
-        this.syncPaginatorLength();
+        this.loadFailed = true;
         this.cdr.markForCheck();
       }
     });
-  }
-
-  private syncPaginatorLength(): void {
-    if (this.paginator) {
-      this.paginator.length = this.totalItems;
-    }
-  }
-
-  onMatPageChange(event: PageEvent): void {
-    this.pageIndex = event.pageIndex;
-    this.pageSize = event.pageSize;
-    this.loadAnnouncements();
   }
 
   get paginatedAnnouncements(): Announcement[] {
@@ -448,14 +406,11 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit, OnDestroy 
           this.pageIndex = 0;
           this.loadAnnouncements();
           this.loadDashboard();
-        } else {
-          this.showSnackBar(response.message || 'Failed to create announcement.', 'error');
         }
         this.cdr.markForCheck();
       },
       error: () => {
-        this.isQuickSubmitting = false;
-        this.showSnackBar('Error creating announcement. Please try again.', 'error');
+        this.isQuickSubmitting = false; // ApiService already showed the server's reason
         this.cdr.markForCheck();
       }
     });
@@ -486,10 +441,9 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   getAnnouncementChannels(ann: Announcement): string[] {
-    const tags: string[] = [];
-    if (ann.pushEnabled) tags.push('push');
-    (ann.channels || []).forEach(c => tags.push(c.toLowerCase()));
-    return tags;
+    const tags = new Set<string>(ann.pushEnabled ? ['push'] : []);
+    (ann.channels || []).forEach(c => tags.add(c === 'PUSH_NOTIFICATION' ? 'push' : c.toLowerCase()));
+    return [...tags];
   }
 
   openEditDialog(announcement: Announcement): void {
@@ -586,66 +540,31 @@ export class AnnouncementsComponent implements OnInit, AfterViewInit, OnDestroy 
     return item.id;
   }
 
-  // ---------- Custom paginator helpers ----------
+  // ---------- Pagination ----------
 
-  getPageNumbers(paginator: MatPaginator | null | undefined): number[] {
-    if (!paginator) return [];
-    const length = paginator.length ?? 0;
-    const pageSize = paginator.pageSize || 0;
-    if (length === 0 || pageSize === 0) return [];
-    const totalPages = Math.ceil(length / pageSize);
-    return Array.from({ length: totalPages }, (_, i) => i);
+  get totalPages(): number {
+    return Math.ceil(this.totalItems / this.pageSize);
   }
 
-  hasPreviousPage(paginator: MatPaginator | null | undefined): boolean {
-    return !!paginator && paginator.pageIndex > 0;
+  get pageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, i) => i);
   }
 
-  hasNextPage(paginator: MatPaginator | null | undefined): boolean {
-    if (!paginator) return false;
-    const length = paginator.length ?? 0;
-    const pageSize = paginator.pageSize || 0;
-    if (length === 0 || pageSize === 0) return false;
-    const totalPages = Math.ceil(length / pageSize);
-    return paginator.pageIndex < totalPages - 1;
+  get rangeLabel(): string {
+    const start = this.pageIndex * this.pageSize;
+    return `Showing ${start + 1} to ${Math.min(start + this.pageSize, this.totalItems)} of ${this.totalItems} entries`;
   }
 
-  goToPreviousPage(paginator: MatPaginator | null | undefined): void {
-    if (paginator && this.hasPreviousPage(paginator)) {
-      paginator.previousPage();
-    }
+  goToPage(page: number): void {
+    if (page < 0 || page >= this.totalPages) return;
+    this.pageIndex = page;
+    this.loadAnnouncements();
   }
 
-  goToNextPage(paginator: MatPaginator | null | undefined): void {
-    if (paginator && this.hasNextPage(paginator)) {
-      paginator.nextPage();
-    }
-  }
-
-  goToPage(paginator: MatPaginator | null | undefined, pageIndex: number): void {
-    if (!paginator) return;
-    const length = paginator.length ?? 0;
-    const pageSize = paginator.pageSize || 0;
-    if (length === 0 || pageSize === 0) return;
-    const totalPages = Math.ceil(length / pageSize);
-    if (pageIndex < 0 || pageIndex >= totalPages) return;
-    paginator.pageIndex = pageIndex;
-    (paginator as any)._changePageSize(paginator.pageSize);
-    return;
-  }
-
-  onCustomPageSizeChange(paginator: MatPaginator | null | undefined, value: any): void {
-    if (!paginator) return;
-    const newSize = Number(value);
-    if (!newSize) return;
-    (paginator as any)._changePageSize(newSize);
-  }
-
-  getCustomRangeLabel(paginator: MatPaginator | null | undefined): string {
-    if (!paginator || !paginator.length) return 'Showing 0 to 0 of 0 entries';
-    const startIndex = paginator.pageIndex * paginator.pageSize;
-    const endIndex = Math.min(startIndex + paginator.pageSize, paginator.length);
-    return `Showing ${startIndex + 1} to ${endIndex} of ${paginator.length} entries`;
+  onPageSizeChange(value: number): void {
+    this.pageSize = Number(value) || this.pageSize;
+    this.pageIndex = 0;
+    this.loadAnnouncements();
   }
 
   onFilter(): void {

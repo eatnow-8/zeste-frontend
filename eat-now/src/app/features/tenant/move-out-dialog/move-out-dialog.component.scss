@@ -54,6 +54,11 @@
   &.warn {
     background: var(--status-error-bg);
   }
+
+  // The shared deposit styles make notes a flex row; the suggested settlement is a list.
+  &.suggestion {
+    display: block;
+  }
 }
 
 .deduction-row {

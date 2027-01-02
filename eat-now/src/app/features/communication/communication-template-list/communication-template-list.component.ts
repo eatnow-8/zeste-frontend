@@ -1,3 +1,4 @@
+import { Subscription } from 'rxjs';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
@@ -158,10 +159,14 @@ export class CommunicationTemplateListComponent implements OnInit, OnDestroy {
         this.destroy$.complete();
     }
 
+    private loadSub?: Subscription;
+
     loadTemplates(): void {
+      // Typing searches again: a slow earlier answer must not overwrite the newer one.
+      this.loadSub?.unsubscribe();
         this.loading = true;
         this.cdr.markForCheck();
-        this.communicationService.getAllCommunication(this.searchText)
+        this.loadSub = this.communicationService.getAllCommunication(this.searchText)
             .pipe(takeUntil(this.destroy$))
             .subscribe({
                 next: (res: any) => {

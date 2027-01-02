@@ -59,6 +59,8 @@
     </div>
 
     <!-- Desktop Table -->
+    <app-load-error *ngIf="loadError && !isLoading" message="Could not load stock movements." (retry)="loadMovements()"></app-load-error>
+    <div [class.d-none]="loadError && !isLoading">
     <div class="desktop-view">
       <div class="table-container mat-elevation-z0 position-relative">
         <!-- Refresh with rows already shown: dim the rows, keep them in place -->
@@ -83,8 +85,8 @@
           <ng-container matColumnDef="warehouseName">
             <th mat-header-cell *matHeaderCellDef>Warehouse</th>
             <td mat-cell *matCellDef="let m" class="f-14-r">
-              <span *ngIf="m.type !== 'TRANSFER'">{{ m.warehouseName || '-' }}</span>
-              <span *ngIf="m.type === 'TRANSFER'">{{ m.warehouseName || '-' }} &rarr; {{ m.toWarehouseName || '-' }}</span>
+              <span *ngIf="m.type !== 'TRANSFER' || !m.toWarehouseName">{{ m.warehouseName || '-' }}</span>
+              <span *ngIf="m.type === 'TRANSFER' && m.toWarehouseName">{{ m.warehouseName || '-' }} &rarr; {{ m.toWarehouseName }}</span>
             </td>
           </ng-container>
 
@@ -167,8 +169,8 @@
           <p class="f-14-r info-row">
             <span class="info-label"><strong>Warehouse:</strong></span>
             <span class="info-value">
-              <span *ngIf="m.type !== 'TRANSFER'">{{ m.warehouseName || '-' }}</span>
-              <span *ngIf="m.type === 'TRANSFER'">{{ m.warehouseName || '-' }} &rarr; {{ m.toWarehouseName || '-' }}</span>
+              <span *ngIf="m.type !== 'TRANSFER' || !m.toWarehouseName">{{ m.warehouseName || '-' }}</span>
+              <span *ngIf="m.type === 'TRANSFER' && m.toWarehouseName">{{ m.warehouseName || '-' }} &rarr; {{ m.toWarehouseName }}</span>
             </span>
           </p>
           <p class="f-14-r info-row">
@@ -222,6 +224,7 @@
           </li>
         </ul>
       </nav>
+    </div>
     </div>
   </section>
 </div>

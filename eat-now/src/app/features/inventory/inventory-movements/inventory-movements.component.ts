@@ -27,7 +27,7 @@ export interface StockMovement {
 }
 
 // Backend MovementType (inventorycore enums/MovementType.java).
-export type MovementTypeFilter = 'All' | 'IN' | 'OUT' | 'TRANSFER' | 'ADJUST' | 'DAMAGE' | 'RTO' | 'RESERVED' | 'CONFIRMED' | 'RELEASED';
+export type MovementTypeFilter = 'All' | 'IN' | 'OUT' | 'TRANSFER' | 'ADJUST' | 'DAMAGE' | 'EXPIRED' | 'RTO' | 'RESERVED' | 'CONFIRMED' | 'RELEASED';
 
 @Component({
   selector: 'app-inventory-movements',
@@ -39,6 +39,7 @@ export class InventoryMovementsComponent implements OnInit {
   public selectedTypeFilter: MovementTypeFilter = 'All';
   public searchText = '';
   public isLoading = false;
+  public loadError = false;
 
   public pageSizeOptions: number[] = [5, 10, 25];
   public pageSize = 10;
@@ -73,6 +74,7 @@ export class InventoryMovementsComponent implements OnInit {
 
   loadMovements(): void {
     this.isLoading = true;
+    this.loadError = false;
     const criteria: any[] = [];
     if (this.selectedTypeFilter !== 'All') {
       criteria.push({ field: 'type', operator: 'EQUALS', value: this.selectedTypeFilter });
@@ -91,10 +93,11 @@ export class InventoryMovementsComponent implements OnInit {
           this.movements = res.responseObject || [];
           this.totalCount = res.totalCount ?? this.movements.length;
         }
+        this.loadError = !res?.success;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
-      error: () => { this.isLoading = false; this.cdr.markForCheck(); }
+      error: () => { this.loadError = true; this.isLoading = false; this.cdr.markForCheck(); }
     });
   }
 
@@ -111,7 +114,8 @@ export class InventoryMovementsComponent implements OnInit {
             { value: 'OUT', label: 'OUT — Dispatching stock' },
             { value: 'TRANSFER', label: 'TRANSFER — Transferring stock' },
             { value: 'ADJUST', label: 'ADJUST — Stock count correction' },
-            { value: 'DAMAGE', label: 'DAMAGE — Damaged / expired stock' },
+            { value: 'DAMAGE', label: 'DAMAGE — Damaged stock' },
+            { value: 'EXPIRED', label: 'EXPIRED — Expired stock write-off' },
             { value: 'RTO', label: 'RTO — Returned stock' },
             { value: 'RESERVED', label: 'RESERVED — Reserved stock' },
             { value: 'CONFIRMED', label: 'CONFIRMED — Reservation confirmed' },
@@ -144,7 +148,7 @@ export class InventoryMovementsComponent implements OnInit {
     if (type === 'IN') return 'status-available';
     if (type === 'OUT') return 'status-terminated';
     if (type === 'TRANSFER') return 'status-occupied';
-    if (type === 'DAMAGE') return 'status-terminated';
+    if (type === 'DAMAGE' || type === 'EXPIRED') return 'status-terminated';
     return 'status-occupied';
   }
 

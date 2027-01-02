@@ -23,8 +23,13 @@
 
   <section class="case-card">
 
+  <div *ngIf="loadError && !loading" class="alert alert-danger d-flex align-items-center justify-content-between gap-3 m-3" role="alert">
+    <span>{{ loadError }}</span>
+    <button type="button" class="btn btn-outline-danger btn-sm" (click)="reload()">Try again</button>
+  </div>
+
   <!-- Check-outs -->
-  <app-en-common-table *ngIf="tab === 'CHECKOUTS'"
+  <app-en-common-table *ngIf="tab === 'CHECKOUTS' && !loadError"
     [columns]="checkoutColumns" [data]="pagedCheckouts" [searchable]="true" [searchText]="search" (searchChanged)="search = $event; page = 1" [totalItems]="filteredCheckouts.length"
     [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="page" [loading]="loading"
     [showDeleteAction]="false" ariaLabel="Planned check-outs" mobileTitleKey="fullName"
@@ -33,7 +38,7 @@
   </app-en-common-table>
 
   <!-- Beds -->
-  <ng-container *ngIf="tab === 'BEDS'">
+  <ng-container *ngIf="tab === 'BEDS' && !loadError">
     <mat-checkbox class="mb-2" color="primary" [checked]="onlyReservable" (change)="onlyReservable = $event.checked; page = 1">
       Only beds that are free or checking out
     </mat-checkbox>
@@ -66,8 +71,8 @@
       <i class="bi bi-plus-lg" aria-hidden="true"></i>Book without a bed
     </button>
   </div>
-  <app-en-common-table *ngIf="tab === 'RESERVATIONS'"
-    [columns]="reservationColumns" [data]="pagedReservations" [searchable]="false" [totalItems]="filteredReservations.length"
+  <app-en-common-table *ngIf="tab === 'RESERVATIONS' && !loadError"
+    [columns]="reservationColumns" [data]="pagedReservations" [searchable]="false" [searchText]="search" [totalItems]="filteredReservations.length"
     [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [currentPage]="page" [loading]="loading"
     [showDeleteAction]="false" ariaLabel="Bed reservations" mobileTitleKey="fullName"
     noDataTitle="No reservations yet" noDataSubtitle="Reserve a bed from the Bed availability tab, or book without a bed."
@@ -88,6 +93,7 @@
   <span class="status-pill status-overdue" *ngIf="r.overdue">Overdue</span>
   <span class="status-pill status-pending" *ngIf="r.shortNotice">Short notice</span>
   <span class="status-pill status-pending" *ngIf="r.withinLockIn">In lock-in</span>
+  <span class="status-pill status-overdue" *ngIf="isClash(r)">Booked before they leave</span>
 </ng-template>
 
 <ng-template #checkoutActionTpl let-r>
@@ -127,7 +133,7 @@
   <div class="d-flex flex-wrap gap-1 justify-content-center" *ngIf="canEdit && isOpen(r)">
     <button type="button" class="btn btn-primary btn-sm" *ngIf="r.bedId" (click)="close(r, 'CHECKED_IN')">Moved in</button>
     <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="r.status !== 'EXPIRED'" (click)="assignBed(r)">{{ r.bedId ? 'Change bed' : 'Assign bed' }}</button>
-    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="close(r, 'CANCELLED_REFUND')">Cancel, refund</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="close(r, 'CANCELLED_REFUND')">{{ r.advanceAmount ? 'Cancel, refund' : 'Cancel reservation' }}</button>
     <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="r.advanceAmount" (click)="close(r, 'CANCELLED_FORFEIT')">Cancel, keep advance</button>
   </div>
 </ng-template>

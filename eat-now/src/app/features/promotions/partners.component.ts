@@ -15,6 +15,7 @@ import { SIDE_PANEL_CONFIG } from '../../shared/utils/form-panel';
 import { FileService } from '../../shared/services/file.service';
 import { PromotionsAdminService } from './promotions-admin.service';
 import { PromoPartner } from './promotions.models';
+import { LiveSearchDirective } from '../../common-library/directives/live-search.directive';
 
 const blank = (): PromoPartner => ({ name: '', contactName: '', contactEmail: '', contactPhone: '', website: '', notes: '', active: true, logoKey: null, documents: [] });
 
@@ -27,7 +28,7 @@ const DOC_MIME = (key: string): string => (key.toLowerCase().endsWith('.pdf') ? 
 @Component({
   selector: 'app-promo-partners',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatSlideToggleModule, MatProgressSpinnerModule, MatDialogModule, EnCommonTableComponent],
+  imports: [LiveSearchDirective, CommonModule, FormsModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatSlideToggleModule, MatProgressSpinnerModule, MatDialogModule, EnCommonTableComponent],
   templateUrl: './partners.component.html',
   styleUrls: ['./promotions.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

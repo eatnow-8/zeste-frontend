@@ -22,16 +22,13 @@
             <mat-icon matPrefix>title</mat-icon>
             <input matInput formControlName="title" placeholder="Enter announcement title" />
             <mat-hint>
-              {{ f['title'].value?.length || 0 }}/100 characters
+              {{ f['title'].value?.length || 0 }}/200 characters
             </mat-hint>
-            <mat-error *ngIf="f['title'].hasError('required')">
+            <mat-error *ngIf="f['title'].hasError('required') || f['title'].hasError('pattern')">
               Title is required
             </mat-error>
-            <mat-error *ngIf="f['title'].hasError('minlength')">
-              Minimum 5 characters required
-            </mat-error>
             <mat-error *ngIf="f['title'].hasError('maxlength')">
-              Maximum 100 characters allowed
+              Maximum 200 characters allowed
             </mat-error>
           </mat-form-field>
         </div>
@@ -58,11 +55,11 @@
             <mat-hint>
               {{ f['message'].value?.length || 0 }}/1000 characters
             </mat-hint>
-            <mat-error *ngIf="f['message'].hasError('required')">
+            <mat-error *ngIf="f['message'].hasError('required') || f['message'].hasError('pattern')">
               Message is required
             </mat-error>
-            <mat-error *ngIf="f['message'].hasError('minlength')">
-              Minimum 10 characters required
+            <mat-error *ngIf="f['message'].hasError('maxlength')">
+              Maximum 1000 characters allowed
             </mat-error>
           </mat-form-field>
         </div>
@@ -142,7 +139,7 @@
               <div class="schedule-entry-row">
                 <mat-form-field appearance="outline" class="schedule-date-field" subscriptSizing="dynamic">
                   <mat-icon matPrefix>calendar_today</mat-icon>
-                  <input matInput [matDatepicker]="picker" formControlName="date" placeholder="Select date" readonly>
+                  <input matInput [matDatepicker]="picker" formControlName="date" placeholder="Select date" [min]="canEditDispatchSettings ? today : null" readonly>
                   <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
                   <mat-datepicker #picker></mat-datepicker>
                 </mat-form-field>

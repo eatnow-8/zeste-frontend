@@ -55,7 +55,12 @@
                 </div>
 
                 <!-- Empty State -->
-                <div class="empty-state text-center" *ngIf="!isLoading && filteredComplaints.length === 0">
+                <div class="empty-state text-center" *ngIf="!isLoading && loadError">
+                    <p class="f-16-m mb-3">Could not load your complaints.</p>
+                    <button type="button" class="raise-btn raise-btn-inline" (click)="loadMyComplaints()">Try again</button>
+                </div>
+
+                <div class="empty-state text-center" *ngIf="!isLoading && !loadError && filteredComplaints.length === 0">
                     <div class="empty-icon-wrapper mb-3">
                         <i class="bi bi-chat-square-text text-muted" style="font-size: 3rem; opacity: 0.3;"></i>
                     </div>
@@ -92,8 +97,9 @@
                 </div>
                 <div class="form-group">
                     <label class="required">Description</label>
-                    <textarea class="mobile-textarea" [(ngModel)]="newComplaint.description" rows="6"
-                        placeholder="Detailed description of the issue"></textarea>
+                    <textarea class="mobile-textarea" [(ngModel)]="newComplaint.description" rows="6" maxlength="500"
+                        placeholder="Detailed description of the issue" aria-label="Description"></textarea>
+                    <small class="text-muted text-end">{{ newComplaint.description.length }}/500</small>
                 </div>
 
                 <!-- Image Section -->
@@ -154,8 +160,9 @@
                 <div class="detail-attachments" *ngIf="selectedComplaint.attachmentNames && selectedComplaint.attachmentNames.length > 0">
                     <label>Attachments</label>
                     <div class="attachment-item" *ngFor="let fileName of selectedComplaint.attachmentNames" (click)="downloadImage(fileName)">
-                        <i class="bi bi-file-earmark-image"></i>
-                        <span class="file-name">{{ fileName }}</span>
+                        <img class="attachment-photo" *ngIf="photos[fileName]; else fileIcon" [src]="photos[fileName]" alt="Complaint photo">
+                        <ng-template #fileIcon><i class="bi bi-file-earmark-image"></i></ng-template>
+                        <span class="file-name">{{ shortName(fileName) }}</span>
                         <i class="bi bi-download"></i>
                     </div>
                 </div>
@@ -163,7 +170,7 @@
                 <div class="admin-reply" *ngIf="selectedComplaint.actionTaken">
                     <label>Admin Action/Response</label>
                     <p>{{ selectedComplaint.actionTaken }}</p>
-                    <small class="text-muted" *ngIf="selectedComplaint.actionBy">By: {{ selectedComplaint.actionBy }} at {{ formatDate(selectedComplaint.actionAt) }}</small>
+                    <small class="text-muted" *ngIf="selectedComplaint.actionBy">By: {{ selectedComplaint.actionByName || 'Hostel team' }} at {{ formatDate(selectedComplaint.actionAt) }}</small>
                 </div>
             </div>
         </div>

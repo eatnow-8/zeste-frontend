@@ -11,6 +11,7 @@ import { RoleDetailsComponent } from './role-details/role-details.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UserDetailsComponent } from './user-details/user-details.component';
 import { UamService } from './services/uam.service';
+import { LiveSearchDirective } from '../common-library/directives/live-search.directive';
 
 @NgModule({
   declarations: [
@@ -19,7 +20,7 @@ import { UamService } from './services/uam.service';
     RoleDetailsComponent,
     UserDetailsComponent
   ],
-  imports: [
+  imports: [LiveSearchDirective, 
     CommonModule,
     UamRoutingModule,
     HttpClientModule,

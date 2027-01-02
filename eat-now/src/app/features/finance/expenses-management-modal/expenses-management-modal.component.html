@@ -55,9 +55,10 @@
           <mat-form-field appearance="outline" class="w-100 mt-1">
             <span matTextPrefix>₹&nbsp;</span>
             <input matInput type="number" [(ngModel)]="expense.amount" name="amount" #amount="ngModel"
-              required min="0.01" placeholder="0.00" [disabled]="isEditMode" />
+              required min="0.01" step="0.01" pattern="\d+(\.\d{1,2})?" placeholder="0.00" [disabled]="isEditMode" />
             <mat-error *ngIf="amount.errors?.['required']">Amount is required</mat-error>
             <mat-error *ngIf="amount.errors?.['min']">Amount must be greater than zero</mat-error>
+            <mat-error *ngIf="amount.errors?.['pattern'] && !amount.errors?.['min']">At most 2 decimals</mat-error>
           </mat-form-field>
         </div>
 
@@ -66,10 +67,13 @@
           <mat-label class="required">Date</mat-label>
           <mat-form-field appearance="outline" class="w-100 mt-1">
             <mat-icon matPrefix>calendar_today</mat-icon>
-            <input matInput [matDatepicker]="datePicker" [(ngModel)]="expense.date" name="date"
+            <input matInput [matDatepicker]="datePicker" [(ngModel)]="expense.date" name="date" #date="ngModel"
+              [min]="isEditMode ? null : minDate" [max]="isEditMode ? null : maxDate"
               [required]="!isEditMode" [disabled]="isEditMode" />
             <mat-datepicker-toggle matIconSuffix [for]="datePicker"></mat-datepicker-toggle>
             <mat-datepicker #datePicker></mat-datepicker>
+            <mat-error *ngIf="date.errors?.['required']">Date is required</mat-error>
+            <mat-error *ngIf="date.errors?.['matDatepickerMin'] || date.errors?.['matDatepickerMax']">Enter a date between 2000 and one year from today</mat-error>
           </mat-form-field>
         </div>
 
@@ -118,13 +122,13 @@
           <mat-form-field appearance="outline" class="w-100 mt-1">
             <mat-icon matPrefix>tag</mat-icon>
             <input matInput [(ngModel)]="expense.referenceId" name="referenceId"
-              maxlength="100" placeholder="e.g. INV-2024-001" [disabled]="isEditMode" />
+              maxlength="64" placeholder="e.g. INV-2024-001" />
           </mat-form-field>
         </div>
 
         <div class="col-12" *ngIf="isEditMode">
           <p class="f-12-r text-muted mb-0">
-            Only the description, category and payment method can be changed after an expense is recorded.
+            Amount, date and vendor cannot be changed. If they are wrong, cancel this expense and add it again.
           </p>
         </div>
       </div>
@@ -132,6 +136,9 @@
   </div>
 
   <div class="modal-footer d-flex justify-content-end gap-3">
+    <button type="button" class="btn btn-outline-danger me-auto" *ngIf="isEditMode" (click)="onVoid()" [disabled]="isSaving">
+      Cancel expense
+    </button>
     <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isSaving">
       <i class="bi bi-x-lg"></i>
       Cancel

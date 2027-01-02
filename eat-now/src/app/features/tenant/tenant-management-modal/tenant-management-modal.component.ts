@@ -370,7 +370,8 @@ export class TenantManagementModalComponent implements OnInit {
         bedId: this.tenant.bedId,
         paymentMode: this.tenant.paymentMode,
         paymentDueDate: this.formatDate(this.tenant.paymentDueDate),
-        checkInDate: this.formatDate(this.tenant.checkInDate),
+        // Fixed once onboarded (the server refuses a change), so an edit does not send it.
+        checkInDate: this.tenant.id ? undefined : this.formatDate(this.tenant.checkInDate),
         emergencyContactName: this.tenant.emergencyContactName,
         emergencyContactRelation: this.tenant.emergencyContactRelation,
         idProofNumber: this.tenant.idProofNumber,

@@ -23,7 +23,7 @@ describe('InventoryPurchaseOrdersModalComponent', () => {
     dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
     apiSpy = jasmine.createSpyObj('ApiService', ['openSnackBar']);
     inventorySpy = jasmine.createSpyObj('InventoryManagementService', [
-      'getAllItems', 'getAllWarehouses', 'inquiryPurchaseOrder', 'createPurchaseOrder', 'updatePurchaseOrder'
+      'getAllItems', 'getAllWarehouses', 'searchVendorMappings', 'inquiryPurchaseOrder', 'createPurchaseOrder', 'updatePurchaseOrder'
     ]);
     inventorySpy.getAllItems.and.returnValue(of({ success: true, responseObject: [{ id: 'i1', itemName: 'Rice' }] } as any));
     inventorySpy.getAllWarehouses.and.returnValue(of({ success: true, responseObject: [{ id: 'w1', warehouseName: 'Main' }] } as any));
@@ -56,7 +56,7 @@ describe('InventoryPurchaseOrdersModalComponent', () => {
       expect(component.warehouses).toEqual([{ id: 'w1', label: 'Main' }]);
       expect(component.isLoadingDropdowns).toBeFalse();
       expect(component.getItemLabel('i1')).toBe('Rice');
-      expect(component.getWarehouseLabel('unknown')).toBe('unknown');
+      expect(component.getWarehouseLabel('unknown')).toBe('Unknown store');
     });
 
     it('should add a line and merge quantities for the same item and warehouse', () => {
@@ -75,6 +75,18 @@ describe('InventoryPurchaseOrdersModalComponent', () => {
 
       component.removeCreateItem(0);
       expect(component.createItems).toEqual([]);
+    });
+
+    it('should take the only mapped vendor, and ask when there are several', () => {
+      component.createForm.selectedItemId = 'i1';
+      component.createForm.selectedWarehouseId = 'w1';
+      inventorySpy.searchVendorMappings.and.returnValue(of({ success: true, responseObject: [{ vendorId: 'v1', vendorName: 'A' }] } as any));
+      component.onLinePicked();
+      expect(component.createForm.selectedVendorId).toBe('v1');
+
+      inventorySpy.searchVendorMappings.and.returnValue(of({ success: true, responseObject: [{ vendorId: 'v1' }, { vendorId: 'v2' }] } as any));
+      component.onLinePicked();
+      expect(component.canAddLine).toBeFalse();
     });
 
     it('should refuse to save without any line', () => {

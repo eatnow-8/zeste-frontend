@@ -51,6 +51,8 @@
     </div>
 
     <!-- Desktop Table -->
+    <app-load-error *ngIf="loadError && !isLoading" message="Could not load stock levels." (retry)="loadStocks()"></app-load-error>
+    <div [class.d-none]="loadError && !isLoading">
     <div class="desktop-view">
       <div class="table-container mat-elevation-z0 position-relative">
         <!-- Refresh with rows already shown: dim the rows, keep them in place -->
@@ -201,6 +203,7 @@
           </li>
         </ul>
       </nav>
+    </div>
     </div>
   </section>
 </div>

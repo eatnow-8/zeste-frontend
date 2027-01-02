@@ -1,9 +1,14 @@
 <!-- complaint-modal.component.html -->
 <div class="modal-slide-in">
   <div class="modal-header d-flex align-items-center justify-content-between">
-    <p class="f-18-m mb-0">
-      {{ data.issue ? 'Edit' : 'Report New' }} Complaint
-    </p>
+    <div>
+      <p class="f-18-m mb-0">
+        {{ readOnly ? 'View' : data.issue ? 'Edit' : 'Report New' }} Complaint
+      </p>
+      <small class="text-muted" *ngIf="data.issue">
+        #{{ data.issue.complaintNumber }} · {{ data.issue.raisedByName || data.issue.raisedByUsername }} · Room {{ data.issue.roomNumber || '—' }}
+      </small>
+    </div>
     <button mat-icon-button type="button" (click)="onCancel()" class="text-muted">
       <i class="bi bi-x-lg"></i>
     </button>
@@ -245,7 +250,7 @@
           <label class="form-label required">Update Status</label>
           <mat-form-field appearance="outline" class="w-100">
             <mat-icon matPrefix>flag</mat-icon>
-            <mat-select [(ngModel)]="issue.status" name="status" required>
+            <mat-select [(ngModel)]="issue.status" name="status" required [disabled]="readOnly">
               <mat-option *ngFor="let s of statuses" [value]="s">
                 {{ s.replace('_', ' ') }}
               </mat-option>
@@ -258,7 +263,7 @@
           <label class="form-label required">{{ isRejecting ? 'Reason for Rejection' : 'Action Taken' }}</label>
           <mat-form-field appearance="outline" class="w-100">
             <mat-icon matPrefix>notes</mat-icon>
-            <textarea matInput rows="4" [(ngModel)]="issue.actionTaken" name="actionTaken" required
+            <textarea matInput rows="4" [(ngModel)]="issue.actionTaken" name="actionTaken" required [readonly]="readOnly"
               [placeholder]="isRejecting ? 'Explain why this complaint is being rejected...' : 'Record any actions taken or progress notes...'"></textarea>
           </mat-form-field>
         </div>
@@ -278,9 +283,9 @@
   <div class="modal-footer d-flex justify-content-end gap-3">
     <button type="button" class="btn-cancel" (click)="onCancel()">
       <i class="bi bi-x-lg"></i>
-      Cancel
+      {{ readOnly ? 'Close' : 'Cancel' }}
     </button>
-    <button type="button" class="btn btn-primary btn-sm" (click)="onSave()"
+    <button type="button" class="btn btn-primary btn-sm" (click)="onSave()" *ngIf="!readOnly"
       [disabled]="!f.valid || isSubmitting">
       <i class="bi bi-check2 me-1"></i>
       <span *ngIf="!isSubmitting">

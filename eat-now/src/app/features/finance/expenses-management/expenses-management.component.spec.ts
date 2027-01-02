@@ -80,6 +80,15 @@ describe('ExpensesManagementComponent', () => {
     expect(component.totalItems).toBe(0);
   });
 
+  it('should show a failed load as an error and keep system or cancelled entries read-only', () => {
+    txServiceSpy.search.and.returnValue(of({ success: false, message: 'Server error', status: 500, data: { records: [], totalCount: 0 } }));
+    component.onSearch();
+    expect(component.loadFailed).toBeTrue();
+    expect(component.canEdit(mockExpenses[0])).toBeTrue();
+    expect(component.canEdit({ ...mockExpenses[0], referenceType: 'REFUND' })).toBeFalse();
+    expect(component.canEdit({ ...mockExpenses[0], status: 'CANCELLED' })).toBeFalse();
+  });
+
   it('should stop loading on a search error', () => {
     txServiceSpy.search.and.returnValue(throwError(() => new Error('boom')));
     component.onSearch();

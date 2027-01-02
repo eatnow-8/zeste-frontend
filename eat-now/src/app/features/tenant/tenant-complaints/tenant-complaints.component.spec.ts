@@ -6,6 +6,7 @@ import { NotificationService } from '../../../shared/services/notification.servi
 import { FileService } from '../../../shared/services/file.service';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { of } from 'rxjs';
+import { ApiService } from '../../../common-library/services/api.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 
 describe('TenantComplaintsComponent', () => {
@@ -38,6 +39,7 @@ describe('TenantComplaintsComponent', () => {
         { provide: ComplaintTypeService, useValue: complaintTypeServiceSpy },
         { provide: NotificationService, useValue: notifSpy },
         { provide: FileService, useValue: fileSpy },
+        { provide: ApiService, useValue: jasmine.createSpyObj('ApiService', ['openSnackBar']) },
         { provide: BreadcrumbService, useValue: jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']) }
       ],
       schemas: [NO_ERRORS_SCHEMA]

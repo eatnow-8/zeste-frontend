@@ -84,7 +84,7 @@ export interface NearestStockRequest {
 }
 
 // ─── Stock movement ───────────────────────────────────────────
-export type StockMovementType = 'IN' | 'OUT' | 'TRANSFER' | 'ADJUST' | 'DAMAGE';
+export type StockMovementType = 'IN' | 'OUT' | 'TRANSFER' | 'ADJUST' | 'DAMAGE' | 'EXPIRED';
 export type StockMovementPurpose =
   'KITCHEN' | 'HOUSEKEEPING' | 'ROOM' | 'COMPLAINT' | 'MAINTENANCE' | 'STAFF' | 'EVENT' | 'OTHER';
 export const STOCK_MOVEMENT_PURPOSES: StockMovementPurpose[] =

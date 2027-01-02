@@ -1,3 +1,4 @@
+import { Subscription } from 'rxjs';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -63,7 +64,11 @@ export class RolesComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  private loadSub?: Subscription;
+
   loadRoles(): void {
+    // Typing searches again: a slow earlier answer must not overwrite the newer one.
+    this.loadSub?.unsubscribe();
     this.loading = true;
     const page = this.currentPage - 1;
 
@@ -79,7 +84,7 @@ export class RolesComponent implements OnInit, OnDestroy {
       ? this.uamService.searchRoles(searchParams, page, this.pageSize)
       : this.uamService.getAllRoles(page, this.pageSize);
 
-    request$.pipe(
+    this.loadSub = request$.pipe(
       takeUntil(this.destroy$),
       finalize(() => {
         this.loading = false;

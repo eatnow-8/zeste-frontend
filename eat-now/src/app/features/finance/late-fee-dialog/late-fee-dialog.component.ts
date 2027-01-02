@@ -9,6 +9,8 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ApiService } from '../../../common-library/services/api.service';
 import { LateFeeRule, PaymentService } from '../../../shared/services/payment.service';
 
+const TWO_DECIMALS = /^\d+(\.\d{1,2})?$/;
+
 /** Late-fee rule of the signed-in hostel: closes with true once saved. */
 @Component({
   selector: 'app-late-fee-dialog',
@@ -31,12 +33,16 @@ export class LateFeeDialogComponent implements OnInit {
 
   readonly form = this.fb.nonNullable.group({
     enabled: [false],
-    perDay: [0, [Validators.min(0), Validators.max(10000)]],
-    graceDays: [3, [Validators.required, Validators.min(0), Validators.max(60)]],
-    maxAmount: [0, [Validators.min(0)]]
+    perDay: [0, [Validators.min(0), Validators.max(10000), Validators.pattern(TWO_DECIMALS)]],
+    graceDays: [3, [Validators.required, Validators.min(0), Validators.max(60), Validators.pattern(/^\d+$/)]],
+    maxAmount: [0, [Validators.min(0), Validators.pattern(TWO_DECIMALS)]]
   });
 
   ngOnInit(): void {
+    // Drops the "more than 0" error when the rule is switched off or on.
+    this.form.controls.enabled.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.form.controls.perDay.updateValueAndValidity());
+
     this.paymentService.getLateFeeRule().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => {
         if (res?.success && res.data) {
@@ -72,7 +78,7 @@ export class LateFeeDialogComponent implements OnInit {
   onSave(): void {
     const value = this.form.getRawValue();
     if (value.enabled && !(value.perDay > 0)) {
-      this.form.controls.perDay.setErrors({ required: true });
+      this.form.controls.perDay.setErrors({ notPositive: true });
       this.form.controls.perDay.markAsTouched();
       return;
     }

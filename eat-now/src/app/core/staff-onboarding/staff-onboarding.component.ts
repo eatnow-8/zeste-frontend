@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common';
@@ -27,6 +27,19 @@ import { ErrorMessagesService } from '../../common-library/services/error-messag
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { OtpDialogComponent } from '../outlet-onboarding/otp-dialog/otp-dialog.component';
 import { ClientOnboardingService } from '../outlet-onboarding/services/client-onboarding.service';
+
+/** Only spaces counts as empty. */
+const notBlank = (control: AbstractControl): ValidationErrors | null =>
+  typeof control.value === 'string' && control.value && !control.value.trim() ? { required: true } : null;
+
+const yearsAgo = (years: number): Date => {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - years);
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 
 @Component({
   selector: 'app-staff-onboarding',
@@ -69,8 +82,15 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
   isSaving = false;
   profilePhotoFile: File | null = null;
   profilePhotoPreview: string | null = null;
+  photoError = '';
+  loadFailed = false;
+
+  /** Staff are adults. */
+  readonly maxBirthDate = yearsAgo(18);
+  readonly minBirthDate = yearsAgo(100);
 
   isEmailVerified = false;
+  emailLocked = false;
   verifyingEmail = false;
 
   hostelRoles = [
@@ -127,30 +147,36 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
     }
   }
 
-  private fetchStaffData(): void {
+  fetchStaffData(): void {
     if (!this.staffId) return;
 
     this.isLoading = true;
+    this.loadFailed = false;
     this.staffService.getStaffById(this.staffId).subscribe({
       next: (res) => {
         this.isLoading = false;
         if (res.success && res.data) {
           this.patchStaffData(res.data);
         } else {
-          this.apiService.openSnackBar('Staff record not found', 'ERROR');
+          // The interceptor shows the reason. An empty form here could be saved over the record.
+          this.loadFailed = true;
         }
         this.cdr.markForCheck();
       },
       error: (err) => {
         this.isLoading = false;
-        this.apiService.openSnackBar('Error fetching staff data', 'ERROR');
+        this.loadFailed = true;
         this.cdr.markForCheck();
       }
     });
   }
 
   private patchStaffData(staff: StaffMember): void {
-    this.profilePhotoPreview = staff.profilePhotoUrl || null;
+    // The stored value is a file key, not a URL.
+    this.fileService.imageSrc(staff.profilePhotoUrl || '').subscribe(src => {
+      if (!this.profilePhotoFile) this.profilePhotoPreview = src || null;
+      this.cdr.markForCheck();
+    });
 
     // Helper to map backend roles to our display roles
     const roleMapping: { [key: string]: string } = {
@@ -177,8 +203,10 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
       emergencyContactName: staff.emergencyContactName,
       emergencyContactPhone: staff.emergencyContactMobile,
       role: mappedRole,
-      assignedShift: staff.shiftType,
+      // Some old records hold the label "Day Shift" instead of DAY.
+      assignedShift: String(staff.shiftType || 'DAY').toUpperCase().replace(' SHIFT', ''),
       basicSalary: staff.salary,
+      paymentType: staff.paymentType || (staff.accountNumber ? 'Bank' : 'Cash'),
       bankName: staff.bankName,
       accountNumber: staff.accountNumber,
       ifscCode: staff.ifscCode,
@@ -195,9 +223,9 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
       profilePhotoUrl: staff.profilePhotoUrl
     });
 
-    if (staff.email) {
-      this.isEmailVerified = true;
-    }
+    this.isEmailVerified = !!staff.emailVerified;
+    // The email is the sign-in name and cannot be changed.
+    this.emailLocked = !!staff.email;
 
     // Check if addresses are same
     const isSame = 
@@ -217,8 +245,8 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
   private initializeForm(): void {
     this.staffForm = this.fb.group({
       // Identity
-      firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
-      lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
+      firstName: ['', [notBlank, Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.PERSON_NAME)]],
+      lastName: ['', [notBlank, Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.PERSON_NAME)]],
       dateOfBirth: [null, Validators.required],
       gender: ['', Validators.required],
       aadharNumber: ['', [Validators.required, Validators.pattern(this.validationPatterns.IDENTITY.AADHAR)]],
@@ -226,13 +254,13 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
       // Contact
       phone: ['', [Validators.required, Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
       email: ['', [Validators.required, Validators.email, Validators.pattern(this.validationPatterns.EMAIL.STANDARD)]],
-      emergencyContactName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(this.validationPatterns.NAME.FULL_NAME)]],
+      emergencyContactName: ['', [notBlank, Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(this.validationPatterns.NAME.PERSON_NAME)]],
       emergencyContactPhone: ['', [Validators.required, Validators.pattern(this.validationPatterns.PHONE.INDIAN_MOBILE)]],
 
       // Employment
       role: ['', Validators.required],
       employmentType: ['Full-time', Validators.required],
-      assignedShift: ['Day Shift', Validators.required],
+      assignedShift: ['DAY', Validators.required],
       joiningDate: [new Date(), Validators.required],
       basicSalary: [null, [Validators.required, Validators.min(0)]],
       paymentType: ['Cash', Validators.required],
@@ -244,13 +272,13 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
 
       // Address
       currentAddress: this.fb.group({
-        street: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(200)]],
-        city: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
+        street: ['', [notBlank, Validators.required, Validators.minLength(5), Validators.maxLength(200)]],
+        city: ['', [notBlank, Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
         pincode: ['', [Validators.required, Validators.pattern(this.validationPatterns.ADDRESS.PINCODE)]]
       }),
       permanentAddress: this.fb.group({
-        street: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(200)]],
-        city: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
+        street: ['', [notBlank, Validators.required, Validators.minLength(5), Validators.maxLength(200)]],
+        city: ['', [notBlank, Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(this.validationPatterns.NAME.SIMPLE_NAME)]],
         pincode: ['', [Validators.required, Validators.pattern(this.validationPatterns.ADDRESS.PINCODE)]]
       }),
       sameAsCurrentAddress: [false],
@@ -277,6 +305,22 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
       }
     });
     if (emailSub) this.subscriptions.push(emailSub);
+
+    // Hidden bank fields must not block the form, so they count only for payment by bank.
+    const paymentType = this.staffForm.get('paymentType')!;
+    const toggleBank = (type: string) => ['bankName', 'accountNumber', 'ifscCode'].forEach(name => {
+      const control = this.staffForm.get(name)!;
+      if (type === 'Bank') control.enable();
+      else control.disable();
+    });
+    toggleBank(paymentType.value);
+    this.subscriptions.push(paymentType.valueChanges.subscribe(toggleBank));
+
+    // The field shows capitals, so keep them in the value too.
+    const ifsc = this.staffForm.get('ifscCode')!;
+    this.subscriptions.push(ifsc.valueChanges.subscribe((v: string) => {
+      if (v && v !== v.toUpperCase()) ifsc.setValue(v.toUpperCase());
+    }));
   }
 
   /**
@@ -292,14 +336,27 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
 
     if (control && control.errors && control.touched) {
       const errorKey = Object.keys(control.errors)[0];
+      if (errorKey === 'pattern' && ['firstName', 'lastName', 'emergencyContactName'].includes(controlName)) {
+        return "Use only letters, spaces, apostrophes ('), hyphens (-) and dots";
+      }
       return this.errorMessages.getErrorMessage(controlName, errorKey, control.errors[errorKey]);
     }
     return '';
   }
 
+  get birthDateError(): string {
+    const control = this.staffForm.get('dateOfBirth');
+    // A date that does not exist also reads as empty, so this comes first.
+    if (control?.hasError('matDatepickerParse')) return 'Enter a valid date';
+    if (control?.hasError('matDatepickerMax')) return 'Staff must be at least 18 years old';
+    if (control?.hasError('matDatepickerMin')) return 'Enter a birth date within the last 100 years';
+    return 'Date of birth is required';
+  }
+
   // Navigation
   setStep(stepId: number) {
-    if (stepId < this.activeStep || this.isStepValid(this.activeStep)) {
+    // Going forward, every earlier step has to be right.
+    if (stepId < this.activeStep || this.steps.every(s => s.id >= stepId || this.isStepValid(s.id))) {
       this.activeStep = stepId;
       this.updateStepStatus();
     }
@@ -324,11 +381,9 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
       );
     }
     if (stepId === 3) {
-      return !!(
-        this.staffForm.get('role')?.valid &&
-        this.staffForm.get('assignedShift')?.valid &&
-        this.staffForm.get('basicSalary')?.valid
-      );
+      // "not invalid": the bank fields are disabled unless paying by bank.
+      return ['role', 'assignedShift', 'basicSalary', 'paymentType', 'bankName', 'accountNumber', 'ifscCode']
+        .every(name => !this.staffForm.get(name)?.invalid);
     }
     if (stepId === 4) {
       return this.staffForm.valid;
@@ -422,9 +477,14 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
       // 1. Upload Profile Photo if selected
       if (this.profilePhotoFile) {
         const uploadRes = await firstValueFrom(this.fileService.uploadFiles([this.profilePhotoFile]));
-        if (uploadRes && uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
-          this.staffForm.patchValue({ profilePhotoUrl: uploadRes.data[0] });
+        if (!uploadRes?.success || !uploadRes.data?.length) {
+          // The interceptor shows the reason. Saving now would silently drop the chosen photo.
+          this.isSaving = false;
+          this.cdr.markForCheck();
+          return;
         }
+        this.staffForm.patchValue({ profilePhotoUrl: uploadRes.data[0] });
+        this.profilePhotoFile = null;
       }
 
       // 2. Prepare Payload
@@ -443,9 +503,10 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
         'Store keeper': 'STORE_KEEPER'
       };
 
+      const byBank = formValue.paymentType === 'Bank';
       const staffPayload: StaffMember = {
-        firstName: formValue.firstName,
-        lastName: formValue.lastName,
+        firstName: formValue.firstName.trim(),
+        lastName: formValue.lastName.trim(),
         dateOfBirth: this.formatDate(formValue.dateOfBirth),
         gender: formValue.gender.toUpperCase(),
         aadharNumber: formValue.aadharNumber,
@@ -457,9 +518,11 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
         role: roleMappingInv[formValue.role] || formValue.role,
         shiftType: formValue.assignedShift,
         salary: formValue.basicSalary,
-        bankName: formValue.bankName,
-        accountNumber: formValue.accountNumber,
-        ifscCode: formValue.ifscCode,
+        paymentType: formValue.paymentType,
+        // Not sent for cash or online, so stored bank details stay as they are.
+        bankName: byBank ? formValue.bankName : undefined,
+        accountNumber: byBank ? formValue.accountNumber : undefined,
+        ifscCode: byBank ? formValue.ifscCode : undefined,
         currentStreet: formValue.currentAddress.street,
         currentCity: formValue.currentAddress.city,
         currentPincode: formValue.currentAddress.pincode,
@@ -500,8 +563,9 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
 
     } catch (error) {
       console.error('Submission failed:', error);
+      // ApiService already showed the reason.
       this.isSaving = false;
-      this.snackBar.open('File upload or processing failed.', 'Close', { duration: 3000 });
+      this.cdr.markForCheck();
     }
   }
 
@@ -523,8 +587,13 @@ export class StaffOnboardingComponent implements OnInit, OnDestroy {
   }
 
   onProfilePhotoSelect(event: any) {
-    const file = event.target.files[0];
+    const file: File | undefined = event.target.files[0];
+    event.target.value = '';
     if (file) {
+      this.photoError = !['image/jpeg', 'image/png'].includes(file.type)
+        ? 'Choose a JPG or PNG picture'
+        : file.size > MAX_PHOTO_BYTES ? 'The picture must be 2 MB or smaller' : '';
+      if (this.photoError) return;
       this.profilePhotoFile = file;
       const reader = new FileReader();
       reader.onload = () => {

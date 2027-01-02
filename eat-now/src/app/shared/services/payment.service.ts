@@ -20,6 +20,14 @@ export interface LateFeeRule {
     maxAmount: number;
 }
 
+/** POST /payments/summary: this month's collection and what is pending, over all rows. */
+export interface PaymentSummary {
+    collected: number;
+    count: number;
+    pending: number;
+    pendingTenants: number;
+}
+
 @Injectable({
     providedIn: 'root'
 })
@@ -92,6 +100,11 @@ export class PaymentService {
             preference: preference
         };
         return this.apiService.doPost<PaymentResponse>(query ? APIPath.PAYMENT_SEARCH : APIPath.PAYMENT_GET_ALL, payload);
+    }
+
+    getPaymentSummary(): Observable<ApiResponse<PaymentSummary>> {
+        return this.apiService.doPost<ApiResponse<PaymentSummary>>(APIPath.PAYMENT_SUMMARY,
+            { requestObject: {}, preference: PreferenceType.YOURS });
     }
 
     /** /payments/search with field filters, e.g. {tenantId, ledgerId, status, purpose, type}. */

@@ -4,7 +4,9 @@ import { Subject } from 'rxjs';
 import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { takeUntil } from 'rxjs/operators';
 import { NotificationService } from '../../shared/services/notification.service';
-import { Notification } from '../../shared/models/notification.model';
+import { Notification, complaintNumberOf } from '../../shared/models/notification.model';
+import { Router } from '@angular/router';
+import { LoginService } from '../../auth/login.service';
 
 import { trackRow } from '../../common-library/utils/track-by';
 @Component({
@@ -15,6 +17,8 @@ import { trackRow } from '../../common-library/utils/track-by';
 })
 export class NotificationsPageComponent implements OnInit, OnDestroy {
   private readonly confirmService = inject(ConfirmService);
+  private readonly router = inject(Router);
+  private readonly login = inject(LoginService);
   /** Reuse row DOM across reloads (see common-library/utils/track-by). */
   readonly trackRow = trackRow;
 
@@ -76,6 +80,13 @@ export class NotificationsPageComponent implements OnInit, OnDestroy {
   markAsRead(notification: Notification): void {
     if (!notification.isRead && notification.id) {
       this.notificationService.markAsReadLocal(notification.id);
+    }
+    const complaint = complaintNumberOf(notification);
+    if (!complaint) return;
+    if (this.login.hasAnyRole(['TENANT'])) {
+      this.router.navigate(['/core/tenant/complaints']);
+    } else {
+      this.router.navigate(['/core/operations/complaints'], { queryParams: { q: complaint, open: complaint } });
     }
   }
 

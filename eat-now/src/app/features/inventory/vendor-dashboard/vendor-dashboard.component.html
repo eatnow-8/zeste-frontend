@@ -1,4 +1,5 @@
 <div class="vd-container">
+  <app-load-error *ngIf="loadError && !isLoading" message="Some dashboard figures could not be loaded." (retry)="loadDashboard()"></app-load-error>
 
   <!-- ── Top Grid: Welcome + Sparkline + Doughnut ──────────────── -->
   <div class="vd-top-grid">

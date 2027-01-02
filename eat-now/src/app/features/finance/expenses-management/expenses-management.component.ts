@@ -30,6 +30,7 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
   public currentPage = 0;
   public totalItems = 0;
   public loading = false;
+  public loadFailed = false;
   public hasActiveFilters = false;
 
   public expenses: FinancialTransaction[] = [];
@@ -116,6 +117,7 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
   // --- Data Loading ---
   private loadExpenses(): void {
     this.loading = true;
+    this.loadFailed = false;
     this.cdr.markForCheck();
 
     // /financial-transactions/all ignores searchText and also returns income, so always use
@@ -135,7 +137,8 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.financialTxService.search(request, 'ALL').subscribe({
         next: (res) => {
-          // success:false "No data found" means an empty page.
+          // success:false "No data found" means an empty page; any other failure is an error.
+          this.loadFailed = !res?.success && !/no data/i.test(res?.message ?? '');
           this.expenses = res?.success ? (res?.data?.records ?? []) : [];
           this.totalItems = res?.success ? (res?.data?.totalCount ?? 0) : 0;
           this.loading = false;
@@ -143,10 +146,22 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
         },
         error: () => {
           this.loading = false;
+          this.loadFailed = true;
+          this.expenses = [];
+          this.totalItems = 0;
           this.cdr.markForCheck();
         }
       })
     );
+  }
+
+  retry(): void {
+    this.loadExpenses();
+  }
+
+  /** System postings (payments, refunds, orders) and cancelled entries are read-only. */
+  canEdit(e: FinancialTransaction): boolean {
+    return (!e.referenceType || e.referenceType === 'MANUAL_ENTRY') && e.status !== 'CANCELLED';
   }
 
   // --- UI Actions ---
@@ -230,7 +245,7 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
       },
       hasBackdrop: true,
       backdropClass: 'cdk-overlay-dark-backdrop',
-      disableClose: false,
+      disableClose: true, // the dialog asks before discarding typed text
       autoFocus: false,
     });
 
@@ -257,6 +272,7 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
       },
       hasBackdrop: true,
       backdropClass: 'cdk-overlay-dark-backdrop',
+      disableClose: true,
     });
 
     dialogRef.afterClosed().subscribe((result: FinancialTransaction | null) => {
@@ -266,5 +282,5 @@ export class ExpensesManagementComponent implements OnInit, OnDestroy {
     });
   }
 
-  // No delete action: zestecore has no /financial-transactions/delete endpoint.
+  // No delete action: a wrong expense is cancelled (reversed) from the edit dialog.
 }

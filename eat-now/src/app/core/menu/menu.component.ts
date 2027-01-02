@@ -1,3 +1,4 @@
+import { Subscription } from 'rxjs';
 import { PageSizeSelectComponent } from '../../shared/page-size-select/page-size-select.component';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Subject, firstValueFrom } from 'rxjs';
@@ -32,6 +33,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { LiveSearchDirective } from '../../common-library/directives/live-search.directive';
 
 @Component({
   selector: 'app-menu',
@@ -39,7 +41,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   styleUrl: './menu.component.scss',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageSizeSelectComponent, 
+  imports: [LiveSearchDirective, PageSizeSelectComponent, 
     CommonModule,
     FormsModule,
     MatCardModule,
@@ -117,9 +119,13 @@ export class MenuComponent implements OnInit, OnDestroy {
     }
   }
 
+  private loadSub?: Subscription;
+
   loadMenuItems() {
+    // Typing searches again: a slow earlier answer must not overwrite the newer one.
+    this.loadSub?.unsubscribe();
     this.isLoading = true;
-    this.menuItemService.listMenuItem(this.currentPage - 1, this.pageSize, this.searchText).subscribe({
+    this.loadSub = this.menuItemService.listMenuItem(this.currentPage - 1, this.pageSize, this.searchText).subscribe({
       next: (res) => {
         if (res.success && res.data?.records) {
           const records = res.data.records || [];
@@ -274,10 +280,18 @@ export class MenuComponent implements OnInit, OnDestroy {
         const uploadRes = await firstValueFrom(this.fileService.uploadFiles([data.imageFile]));
         if (uploadRes && uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
           imageUrl = uploadRes.data[0]; // The API returns an array of filenames
+        } else {
+          this.apiService.openSnackBar('Image upload failed. The item was not saved.', 'ERROR');
+          this.isLoading = false;
+          this.cdr.markForCheck();
+          return;
         }
       } catch (error) {
         console.error('Image upload failed:', error);
-        this.apiService.openSnackBar('Image upload failed, saving without image', 'WARN');
+        this.apiService.openSnackBar('Image upload failed. The item was not saved.', 'ERROR');
+        this.isLoading = false;
+        this.cdr.markForCheck();
+        return;
       }
     }
 
@@ -286,7 +300,8 @@ export class MenuComponent implements OnInit, OnDestroy {
       descriptionEn: data.description,
       mealTypeId: data.mealTypeId,
       itemType: data.itemType,
-      imageUrl: imageUrl
+      imageUrl: imageUrl,
+      available: data.isAvailable
     };
 
     this.menuItemService.saveMenuItem(request).subscribe({
@@ -298,9 +313,8 @@ export class MenuComponent implements OnInit, OnDestroy {
           this.isLoading = false;
         }
       },
-      error: (err) => {
-        this.isLoading = false;
-        this.apiService.openSnackBar('Error saving menu item', 'ERROR');
+      error: () => {
+        this.isLoading = false; // ApiService already showed the server's reason
       }
     });
   }
@@ -336,10 +350,18 @@ export class MenuComponent implements OnInit, OnDestroy {
         const uploadRes = await firstValueFrom(this.fileService.uploadFiles([data.imageFile]));
         if (uploadRes && uploadRes.success && uploadRes.data && uploadRes.data.length > 0) {
           imageUrl = uploadRes.data[0];
+        } else {
+          this.apiService.openSnackBar('Image upload failed. The item was not saved.', 'ERROR');
+          this.isLoading = false;
+          this.cdr.markForCheck();
+          return;
         }
       } catch (error) {
         console.error('Image upload failed:', error);
-        this.apiService.openSnackBar('Image upload failed, using old image if available', 'WARN');
+        this.apiService.openSnackBar('Image upload failed. The item was not saved.', 'ERROR');
+        this.isLoading = false;
+        this.cdr.markForCheck();
+        return;
       }
     }
 
@@ -349,7 +371,8 @@ export class MenuComponent implements OnInit, OnDestroy {
       descriptionEn: data.description,
       mealTypeId: data.mealTypeId,
       itemType: data.itemType,
-      imageUrl: imageUrl
+      imageUrl: imageUrl,
+      available: data.isAvailable
     };
 
     this.menuItemService.updateMenuItem(request).subscribe({
@@ -361,14 +384,13 @@ export class MenuComponent implements OnInit, OnDestroy {
           this.isLoading = false;
         }
       },
-      error: (err) => {
-        this.isLoading = false;
-        this.apiService.openSnackBar('Error updating menu item', 'ERROR');
+      error: () => {
+        this.isLoading = false; // ApiService already showed the server's reason
       }
     });
   }
 
-  // No delete: zestecore has no menu-item delete endpoint and its update ignores active/available.
+  // No delete: zestecore has no menu-item delete endpoint; "Is Available: No" takes an item off new menus.
 
   onFilter() {
     // This could be updated to call the API with mealTypeId filter

@@ -16,6 +16,7 @@ import { BedsService } from '../../../shared/services/beds.service';
 import { RoomAssetService } from '../services/room-asset.service';
 import {
   ROOM_ASSET_CONDITION_OPTIONS,
+  assetPlacement,
   RoomAsset,
   RoomAssetMaintenanceAction,
   RoomAssetResponse,
@@ -63,7 +64,7 @@ export class RoomAssetActionDialogComponent implements OnInit {
     action: ['' as RoomAssetMaintenanceAction | '', Validators.required],
     condition: [''],
     cost: [null as number | null, Validators.min(0)],
-    complaintId: ['', Validators.maxLength(100)],
+    complaintId: ['', Validators.pattern(/^\s*(CMP-\d{1,20}|[0-9a-f]{24})\s*$/i)],
     note: ['', Validators.maxLength(5000)],
   });
 
@@ -154,9 +155,7 @@ export class RoomAssetActionDialogComponent implements OnInit {
   }
 
   get currentPlacement(): string {
-    const a = this.asset;
-    if (a.roomNumber) return `Room ${a.roomNumber}${a.bedNumber ? ' / Bed ' + a.bedNumber : ''}`;
-    return a.location || 'Store';
+    return assetPlacement(this.asset);
   }
 
   get activeFormInvalid(): boolean {
@@ -189,7 +188,9 @@ export class RoomAssetActionDialogComponent implements OnInit {
         : this.assetService.assign({
             id,
             roomId: v.roomId,
+            roomNumber: this.rooms.find(r => r.id === v.roomId)?.roomNumber,
             bedId: v.bedId || undefined,
+            bedNumber: this.beds.find(b => b.id === v.bedId)?.bedNumber,
             location: v.location.trim() || undefined,
           });
       successMsg = v.target === 'STORE' ? 'Asset moved back to the store.' : 'Asset assigned.';

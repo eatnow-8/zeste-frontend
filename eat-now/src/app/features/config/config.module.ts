@@ -11,6 +11,7 @@ import { PaymentConfigComponent } from './payment-config/payment-config.componen
 import { PlatformGatewayComponent } from '../finance/platform-gateway/platform-gateway.component';
 import { WhatsappConfigComponent } from './whatsapp-config/whatsapp-config.component';
 import { BusinessAcknowledgementComponent } from '../../core/business-acknowledgement/business-acknowledgement.component';
+import { LiveSearchDirective } from '../../common-library/directives/live-search.directive';
 
 /**
  * Admin configuration screens. Lazy-loaded from `features/config` so the ~200 kB of
@@ -33,7 +34,7 @@ const routes: Routes = [
     PaymentConfigComponent,
     WhatsappConfigComponent
   ],
-  imports: [
+  imports: [LiveSearchDirective, 
     CommonModule,
     RouterModule.forChild(routes),
     SharedModule,

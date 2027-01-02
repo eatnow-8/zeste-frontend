@@ -18,6 +18,9 @@ export class InventoryWarehouseModalComponent implements OnInit {
 
   phonePattern = this.validationPatterns.PHONE.INDIAN_MOBILE;
   emailPattern = this.validationPatterns.EMAIL.STANDARD;
+  // Same rules as the server (WarehouseServiceImpl.validate).
+  readonly placePattern = /^\s*\p{L}[\p{L}\p{M} .'()-]*\s*$/u;
+  readonly pinPattern = /^\s*\d{6}\s*$/;
 
   form: Partial<Warehouse> = {
     warehouseName: '',
@@ -28,7 +31,8 @@ export class InventoryWarehouseModalComponent implements OnInit {
     contactName: '',
     address: '',
     phone: '',
-    email: ''
+    email: '',
+    active: true
   };
 
   constructor(
@@ -81,20 +85,10 @@ export class InventoryWarehouseModalComponent implements OnInit {
   }
 
   onSave(): void {
-    if (this.isLoadingDetails) return;
-    if (!this.form.warehouseName?.trim() || !this.form.city?.trim()) return;
+    if (this.isSaving || this.isLoadingDetails) return;
 
     const trimmedPhone = this.form.phone?.trim();
     const trimmedEmail = this.form.email?.trim();
-
-    if (trimmedPhone && !this.phonePattern.test(trimmedPhone)) {
-      this.apiService.openSnackBar('Please enter a valid 10-digit mobile number.', 'ERROR');
-      return;
-    }
-    if (trimmedEmail && !this.emailPattern.test(trimmedEmail)) {
-      this.apiService.openSnackBar('Please enter a valid email address.', 'ERROR');
-      return;
-    }
 
     this.isSaving = true;
 
@@ -108,7 +102,8 @@ export class InventoryWarehouseModalComponent implements OnInit {
       contactName: this.form.contactName?.trim(),
       address: this.form.address?.trim(),
       phone: trimmedPhone,
-      email: trimmedEmail
+      email: trimmedEmail,
+      ...(this.isEditMode ? { active: this.form.active !== false } : {})
     };
 
     const obs = this.isEditMode

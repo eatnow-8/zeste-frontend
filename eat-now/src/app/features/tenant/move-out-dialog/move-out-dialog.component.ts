@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inject, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, filter, of, startWith, switchMap } from 'rxjs';
 import {
   AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators
 } from '@angular/forms';
@@ -102,7 +103,6 @@ export class MoveOutDialogComponent implements OnInit {
     this.minCheckoutDate = this.tenant?.checkInDate ? new Date(this.tenant.checkInDate) : null;
     // A resident who gave notice has the reason on file: start from it.
     if (this.tenant?.checkOutReason) this.checkoutForm.controls.reason.setValue(this.tenant.checkOutReason);
-    if (this.tenant?.noticeGivenOn) this.checkoutForm.controls.noticeServed.setValue(true);
   }
 
   ngOnInit(): void {
@@ -160,14 +160,39 @@ export class MoveOutDialogComponent implements OnInit {
 
   /* --------------------------- Settlement --------------------------- */
 
+  /** Worked out for the date on screen, and again whenever that date changes. */
   private loadSettlement(): void {
-    if (!this.tenant?.id) return;
-    this.settlementService.preview(this.tenant.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    const id = this.tenant?.id;
+    if (!id) return;
+    const date = this.checkoutForm.controls.checkoutDate;
+    date.valueChanges
+      .pipe(
+        startWith(date.value),
+        filter(() => date.valid),
+        // A failed preview clears the figures but keeps listening for the next date.
+        switchMap(d => this.settlementService.preview(id, this.toIsoDate(d as Date)).pipe(catchError(() => of(null)))),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe(res => {
         this.settlement = res?.success ? res.data ?? null : null;
+        // Ticked only when the notice really was long enough, unless staff have already chosen.
+        const served = this.checkoutForm.controls.noticeServed;
+        if (served.pristine) {
+          served.setValue(!!this.tenant.noticeGivenOn && this.settlement?.noticeShortfallDays === 0);
+        }
         this.cdr.markForCheck();
       });
+  }
+
+  /** Charges the deposit deductions do not cover. */
+  get stillOwed(): number {
+    const s = this.settlement;
+    if (!s) return 0;
+    if (this.alreadySettled) return s.unpaidDues;
+    const notice = this.checkoutForm.controls.noticeServed.value ? s.noticeShortfallCharge : 0;
+    const waived = this.waiveDues ? s.unpaidDues : 0;
+    const covered = this.needsSettlement ? this.deductionTotal : 0;
+    return Math.max(0, Math.round((s.totalCharges - notice - waived - covered) * 100) / 100);
   }
 
   /** Charges of the settlement that can be deducted: label and amount, zero lines left out. */
@@ -184,7 +209,7 @@ export class MoveOutDialogComponent implements OnInit {
 
   /** Fills the deductions with the suggested charges (editable), never more than the deposit held. */
   useSettlementAsDeductions(): void {
-    if (this.deductionsLocked) return;
+    if (this.deductionsLocked || this.heldAmount <= 0) return;
     this.deductions.clear();
     let leftPaise = Math.round(this.heldAmount * 100);
     for (const l of this.settlementLines) {
@@ -381,7 +406,9 @@ export class MoveOutDialogComponent implements OnInit {
       checkOutDate: this.toIsoDate(date),
       reason: f.reason.trim() || undefined,
       noticeServed: f.noticeServed,
-      notes: f.note.trim() || undefined
+      // Nothing else records charges the deposit did not cover, so keep the figure with the check-out.
+      notes: [this.stillOwed > 0 ? `Still owed at move-out: ₹${this.stillOwed}.` : '', f.note.trim()]
+        .filter(Boolean).join(' ').slice(0, 5000) || undefined
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

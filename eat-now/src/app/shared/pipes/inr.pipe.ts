@@ -9,7 +9,7 @@ export class InrPipe implements PipeTransform {
     if (value === null || value === undefined || value === '') return '₹0.00';
     const num = typeof value === 'string' ? parseFloat(value) : value;
     if (isNaN(num)) return '₹0.00';
-    return '₹' + num.toLocaleString('en-IN', {
+    return (num < 0 ? '-₹' : '₹') + Math.abs(num).toLocaleString('en-IN', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     });

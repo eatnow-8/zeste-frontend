@@ -12,7 +12,8 @@
                 </div>
             </div>
             <div class="heading-actions d-flex gap-2">
-                <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 import-btn">
+                <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 import-btn"
+                    (click)="exportCsv()" [disabled]="isLoading || loadFailed">
                     <i class="bi bi-download"></i>
                     <span class="f-14-m">Export CSV</span>
                 </button>
@@ -20,6 +21,12 @@
         </mat-card-content>
     </mat-card>
 
+    <div *ngIf="loadFailed" class="case-card text-center py-5" role="alert">
+        <p class="f-14-m mb-2">Billing history could not be loaded.</p>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="retry()">Try again</button>
+    </div>
+
+    <ng-container *ngIf="!loadFailed">
     <!-- Summary Section (Individual Cards) -->
     <div class="row mb-4 stats-row">
         <div class="col-12 col-md-4 mb-3">
@@ -82,13 +89,13 @@
                 <div class="search-input-wrapper flex-grow-1">
                     <i class="bi bi-search search-icon text-muted"></i>
                     <input type="text" class="custom-search-input f-14-r" placeholder="Search invoice or plan..."
-                        [(ngModel)]="searchTerm">
-                    <button *ngIf="searchTerm" class="clear-btn text-muted" (click)="searchTerm=''">
+                        [ngModel]="searchTerm" (ngModelChange)="onSearchChange($event)" aria-label="Search invoice or plan">
+                    <button *ngIf="searchTerm" type="button" class="clear-btn text-muted" (click)="onSearchChange('')" aria-label="Clear search">
                         <i class="bi bi-x-circle"></i>
                     </button>
                 </div>
 
-                <button *ngIf="searchTerm" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+                <button *ngIf="isFiltered" type="button" class="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
                     (click)="onReset()">
                     <i class="bi bi-arrow-counterclockwise"></i>
                     <span class="btn-text f-14-m">Reset</span>
@@ -102,7 +109,7 @@
                 <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 filter-btn"
                     (click)="onFilter()">
                     <i class="bi bi-funnel"></i>
-                    <span class="btn-text f-14-m">Filter {{ statusFilter !== 'all' ? '(' + statusFilter + ')' : '' }}</span>
+                    <span class="btn-text f-14-m">Filter {{ statusFilter !== 'all' ? '(' + getStatusLabel(statusFilter) + ')' : '' }}</span>
                 </button>
             </div>
         </div>
@@ -116,10 +123,13 @@
                 <div *ngIf="isLoading && paginatedRecords.length > 0" class="table-refresh-overlay">
                     <mat-spinner diameter="36"></mat-spinner>
                 </div>
-                <table mat-table [dataSource]="paginatedRecords" matSort class="mat-mdc-table">
+                <table mat-table [dataSource]="paginatedRecords" class="mat-mdc-table">
                     <!-- Date Column -->
                     <ng-container matColumnDef="date">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header> Date </th>
+                        <th mat-header-cell *matHeaderCellDef [attr.aria-sort]="sortKey === 'date' ? (sortDesc ? 'descending' : 'ascending') : null">
+                            <button type="button" class="sort-btn" (click)="sortBy('date')">Date
+                                <i class="bi" *ngIf="sortKey === 'date'" [ngClass]="sortDesc ? 'bi-sort-down' : 'bi-sort-up'"></i></button>
+                        </th>
                         <td mat-cell *matCellDef="let row" class="f-14-m"> {{ row.date | date: 'MMM d, y' }} </td>
                     </ng-container>
 
@@ -142,7 +152,10 @@
 
                     <!-- Amount Column -->
                     <ng-container matColumnDef="amount">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header> Amount </th>
+                        <th mat-header-cell *matHeaderCellDef [attr.aria-sort]="sortKey === 'amount' ? (sortDesc ? 'descending' : 'ascending') : null">
+                            <button type="button" class="sort-btn" (click)="sortBy('amount')">Amount
+                                <i class="bi" *ngIf="sortKey === 'amount'" [ngClass]="sortDesc ? 'bi-sort-down' : 'bi-sort-up'"></i></button>
+                        </th>
                         <td mat-cell *matCellDef="let row" class="f-14-b">
                             {{ row.amount | inr }}
                             <div class="f-11-r-07" *ngIf="row.gstAmount">incl. GST {{ row.gstAmount | inr }}</div>
@@ -199,8 +212,8 @@
                                 <div class="no-records-icon-shell">
                                     <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                                 </div>
-                                <p class="no-records-title">{{ searchTerm ? 'No results found.' : 'No invoices found.' }}</p>
-                                <p class="no-records-subtitle">{{ searchTerm ? 'Try adjusting your search criteria.' : 'Your subscription invoices will appear here after your first payment.' }}</p>
+                                <p class="no-records-title">{{ isFiltered ? 'No results found.' : 'No invoices found.' }}</p>
+                                <p class="no-records-subtitle">{{ isFiltered ? 'Try another search, or Reset to see all invoices.' : 'Your subscription invoices will appear here after your first payment.' }}</p>
                             </div>
                         </td>
                     </tr>
@@ -210,8 +223,7 @@
 
         <!-- Mobile Cards View -->
         <div class="mobile-cards px-3 py-2">
-            <cdk-virtual-scroll-viewport itemSize="200" class="mobile-virtual-scroll-viewport">
-                <div *cdkVirtualFor="let row of filteredRecords" class="mobile-card mb-3">
+                <div *ngFor="let row of paginatedRecords; trackBy: trackByRecordId" class="mobile-card mb-3">
                     <div class="mobile-card-header d-flex justify-content-between align-items-center">
                         <div class="f-16-b text-high-contrast">{{ row.invoiceNumber }}</div>
                         <span class="status-pill sm" [ngClass]="'status-' + row.status">
@@ -237,10 +249,10 @@
                         </div>
                     </div>
                     <div class="mobile-card-footer">
-                        <button class="icon-btn" (click)="viewInvoice(row)">
+                        <button class="icon-btn" aria-label="View invoice" (click)="viewInvoice(row)">
                             <i class="bi bi-eye"></i>
                         </button>
-                        <button class="icon-btn" (click)="downloadInvoice(row)">
+                        <button class="icon-btn" aria-label="Download invoice" (click)="downloadInvoice(row)">
                             <i class="bi bi-download"></i>
                         </button>
                     </div>
@@ -254,9 +266,8 @@
                     <div class="no-records-icon-shell">
                         <img src="assets/icons/nodata.png" alt="" class="no-data-img" />
                     </div>
-                    <p class="no-records-title">{{ searchTerm ? 'No results found.' : 'No invoices found.' }}</p>
+                    <p class="no-records-title">{{ isFiltered ? 'No results found.' : 'No invoices found.' }}</p>
                 </div>
-            </cdk-virtual-scroll-viewport>
         </div>
 
         <div class="table-footer px-3 py-2">
@@ -296,4 +307,5 @@
             </nav>
         </div>
     </section>
+    </ng-container>
 </div>

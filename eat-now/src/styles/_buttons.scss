@@ -261,7 +261,8 @@
     display: none !important;
   }
 
-  .page-header-actions .btn-primary {
+  /* Only a button whose label is hidden above becomes an icon square; "Search" keeps its text. */
+  .page-header-actions .btn-primary:has(.btn-text-primary) {
     width: 38px !important;
     height: 38px !important;
     padding: 0 !important;

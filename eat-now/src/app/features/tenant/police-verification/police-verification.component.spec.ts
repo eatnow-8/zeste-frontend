@@ -1,5 +1,7 @@
 import { PoliceVerificationComponent } from './police-verification.component';
 import { PoliceRow } from './police-verification.service';
+import { PoliceUpdateDialogComponent } from './police-update-dialog.component';
+import { missingDetails } from '../police-form';
 
 describe('PoliceVerificationComponent rules', () => {
   const rules = PoliceVerificationComponent.prototype;
@@ -25,5 +27,20 @@ describe('PoliceVerificationComponent rules', () => {
     expect(page.allSelected).toBeTrue();
     page.toggle('a', false);
     expect([...page.selected]).toEqual(['b']);
+  });
+
+  it('asks before verifying a tenant with no date, number or file', () => {
+    const dialog = (over: object) => Object.assign(Object.create(PoliceUpdateDialogComponent.prototype), {
+      status: 'VERIFIED', submittedOn: '', referenceNumber: '', file: null, bulk: false, data: { rows: [row({})] }, ...over
+    }) as PoliceUpdateDialogComponent;
+    expect(dialog({}).lacksProof).toBeTrue();
+    expect(dialog({ submittedOn: '2026-01-01' }).lacksProof).toBeFalse();
+    expect(dialog({ referenceNumber: 'A1' }).lacksProof).toBeFalse();
+    expect(dialog({ status: 'SUBMITTED' }).lacksProof).toBeFalse();
+  });
+
+  it('names the details missing from the police form', () => {
+    expect(missingDetails({ fullName: 'A', nationality: 'Indian' })).toEqual(
+      ['gender', 'permanent address', 'ID proof', 'ID number', 'emergency contact']);
   });
 });

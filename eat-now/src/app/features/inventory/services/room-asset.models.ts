@@ -59,7 +59,9 @@ export interface RoomAssetSaveRequest {
   assetTag?: string;
   serialNumber?: string;
   roomId?: string;
+  roomNumber?: string;
   bedId?: string;
+  bedNumber?: string;
   location?: string;
   condition?: RoomAssetCondition;
   purchaseDate?: string;
@@ -73,6 +75,8 @@ export interface RoomAssetAssignRequest {
   id: string;
   toStore?: boolean;
   roomId?: string;
+  roomNumber?: string;
+  bedNumber?: string;
   bedId?: string;
   location?: string;
 }
@@ -118,10 +122,9 @@ export interface QrDecodedPayload {
 
 export const ROOM_ASSET_STATUS_OPTIONS: { value: string; label: string }[] = [
   { value: 'IN_STORE', label: 'In store' },
-  { value: 'ASSIGNED', label: 'Assigned' },
+  { value: 'IN_USE', label: 'In use' },
   { value: 'UNDER_REPAIR', label: 'Under repair' },
   { value: 'DISPOSED', label: 'Disposed' },
-  { value: 'PENDING', label: 'Pending' },
 ];
 
 export const ROOM_ASSET_CONDITION_OPTIONS: { value: RoomAssetCondition; label: string }[] = [
@@ -139,4 +142,11 @@ export function isAssetDisposed(a: Pick<RoomAsset, 'status'>): boolean {
 export function isAssetUnderRepair(a: Pick<RoomAsset, 'status'>): boolean {
   const s = (a.status || '').toUpperCase();
   return s === 'UNDER_REPAIR' || s === 'IN_REPAIR' || s === 'REPAIR';
+}
+
+/** Room and bed first, then the free-text note; "Store" only when it is not placed anywhere. */
+export function assetPlacement(a: Pick<RoomAsset, 'roomId' | 'roomNumber' | 'bedNumber' | 'location'>): string {
+  if (!a.roomId && !a.roomNumber) return a.location || 'Store';
+  const room = `Room ${a.roomNumber || '(number not recorded)'}${a.bedNumber ? ' / Bed ' + a.bedNumber : ''}`;
+  return a.location ? `${room} - ${a.location}` : room;
 }

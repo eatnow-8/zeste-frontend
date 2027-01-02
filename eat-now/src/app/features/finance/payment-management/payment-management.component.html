@@ -8,7 +8,8 @@
         </div>
         <div class="heading-content">
           <h1 class="heading-title">Transactions</h1>
-          <p class="heading-subtitle">{{ collectedAmount() | inr }} collected · {{ transactionCount() }} transactions this month</p>
+          <p class="heading-subtitle" *ngIf="summary() as s; else noSummary">{{ s.collected | inr }} collected · {{ s.count }} transactions this month</p>
+          <ng-template #noSummary><p class="heading-subtitle">Rent and deposit payments</p></ng-template>
         </div>
       </div>
       <div class="heading-actions d-flex gap-2">
@@ -42,32 +43,18 @@
 
   <!-- Widget Stat Cards -->
   <div class="row g-3 mb-3">
-    <div class="col-6 col-md-3">
+    <div class="col-6">
       <div class="payment-stat-card">
         <p class="payment-stat-label">Collected · {{ currentMonth }}</p>
-        <h3 class="payment-stat-value">{{ collectedAmount() | inr }}</h3>
-        <p class="payment-stat-trend trend-up">↑ {{ totalItems() }} transactions</p>
+        <h3 class="payment-stat-value">{{ summary() ? (summary()!.collected | inr) : '--' }}</h3>
+        <p class="payment-stat-trend trend-up" *ngIf="summary() as s">↑ {{ s.count }} transactions</p>
       </div>
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-6">
       <div class="payment-stat-card">
         <p class="payment-stat-label">Pending</p>
-        <h3 class="payment-stat-value">{{ pendingAmount() | inr }}</h3>
-        <p class="payment-stat-trend trend-warn">↓ {{ pendingCount() }} tenants</p>
-      </div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="payment-stat-card">
-        <p class="payment-stat-label">Avg time to pay</p>
-        <h3 class="payment-stat-value">-- days</h3>
-        <p class="payment-stat-trend trend-neutral">Awaiting data</p>
-      </div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="payment-stat-card">
-        <p class="payment-stat-label">Auto-debit success</p>
-        <h3 class="payment-stat-value">--%</h3>
-        <p class="payment-stat-trend trend-neutral">Awaiting data</p>
+        <h3 class="payment-stat-value">{{ summary() ? (summary()!.pending | inr) : '--' }}</h3>
+        <p class="payment-stat-trend trend-warn" *ngIf="summary() as s">{{ s.pendingTenants }} tenants with unpaid bills</p>
       </div>
     </div>
   </div>
@@ -109,9 +96,14 @@
       </div>
     </div>
 
-    <app-en-common-table
+    <div *ngIf="loadFailed()" class="text-center py-5" role="alert">
+      <p class="f-14-m mb-2">Payments could not be loaded.</p>
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="reload()">Try again</button>
+    </div>
+
+    <app-en-common-table *ngIf="!loadFailed()"
       [columns]="tableColumns()"
-      [data]="visiblePayments()"
+      [data]="pagedPayments()"
       [totalItems]="totalItems()"
       [pageSize]="pageSize()"
       [pageSizeOptions]="pageSizeOptions"

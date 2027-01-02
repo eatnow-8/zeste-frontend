@@ -86,7 +86,7 @@
         <div class="search-input-wrapper flex-grow-1">
           <i class="bi bi-search search-icon text-muted"></i>
           <input type="text" class="custom-search-input f-14-r" placeholder="Search by name..."
-            [(ngModel)]="searchText" (keyup.enter)="onSearch()">
+            [(ngModel)]="searchText" (keyup.enter)="onSearch()" (appLiveSearch)="onSearch()">
           <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
             <i class="bi bi-x-circle"></i>
           </button>
@@ -131,7 +131,7 @@
       [showMessageAction]="false"
       mobileTitleKey="fullName"
       mobileStatusKey="status"
-      [mobileStatusClassMap]="{ 'Active': 'status-active', 'Inactive': 'status-inactive', 'Pending': 'status-pending' }"
+      [mobileStatusClassMap]="{ 'Active': 'status-active', 'Inactive': 'status-inactive', 'Pending': 'status-pending', 'Left': 'status-inactive' }"
       [mobileCardTemplate]="tenantMobileCardTpl"
       ariaLabel="Tenants"
       noDataTitle="No tenant records found."
@@ -185,7 +185,7 @@
   <div class="mobile-card">
     <div class="mobile-card-header d-flex justify-content-between align-items-start">
       <div class="room-title f-16-m fw-semibold">{{ row.fullName }}</div>
-      <span class="status-pill" [ngClass]="'status-' + row.status.toLowerCase()">
+      <span class="status-pill" [ngClass]="row.status === 'Left' ? 'status-inactive' : 'status-' + row.status.toLowerCase()">
         <span class="status-dot"></span>{{ row.status }}
       </span>
     </div>

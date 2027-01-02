@@ -25,6 +25,7 @@ import { ComplaintsManagementComponent } from './complaints-management/complaint
 import { ComplaintsManagementModalComponent } from './complaints-management-modal/complaints-management-modal.component';
 import { AnnouncementsComponent } from './announcements/announcements.component';
 import { AnnouncementsModalComponent } from './announcements-modal/announcements-modal.component';
+import { LiveSearchDirective } from '../../common-library/directives/live-search.directive';
 
 @NgModule({
     declarations: [
@@ -33,7 +34,7 @@ import { AnnouncementsModalComponent } from './announcements-modal/announcements
         AnnouncementsComponent,
         AnnouncementsModalComponent
     ],
-    imports: [
+    imports: [LiveSearchDirective, 
         CommonModule,
         OperationsRoutingModule,
         SharedModule,

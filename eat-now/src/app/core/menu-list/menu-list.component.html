@@ -21,9 +21,6 @@
           <button mat-stroked-button class="btn-print" (click)="printMenu()">
             <i class="bi bi-printer me-2"></i> Print
           </button>
-          <button mat-flat-button class="btn-publish-tenants" (click)="publishToTenants()">
-            <i class="bi bi-volume-up me-2"></i> Publish to tenants
-          </button>
           <button mat-flat-button class="btn-create-menu" (click)="openCreateMenu()">
             <i class="bi bi-plus-lg me-2"></i> Create menu
           </button>
@@ -54,8 +51,13 @@
       </div>
     </div>
 
+    <div class="no-records-container text-center py-5" *ngIf="loadFailed" role="alert">
+      <p class="no-records-title">Could not load the menu.</p>
+      <button type="button" class="btn btn-secondary btn-sm px-4" (click)="loadInitialData()">Try again</button>
+    </div>
+
     <!-- Weekly Planner Grid -->
-    <div class="planner-grid-wrapper mat-elevation-z1 position-relative">
+    <div class="planner-grid-wrapper mat-elevation-z1 position-relative" *ngIf="!loadFailed">
       <!-- Loading / saving: dim the planner with a centred spinner (the grid keeps its header) -->
       <div *ngIf="isLoading" class="table-refresh-overlay">
         <div class="table-loader">
@@ -83,6 +85,7 @@
                      (click)="getPlannerCellMenu(day.name, meal) ? editCellMenu(getPlannerCellMenu(day.name, meal)) : createCellMenu(day.name, meal)">
                   <span class="card-dot" [ngClass]="getCellDotClass(cellItem.itemType)"></span>
                   <div class="meal-item-name" [title]="cellItem.itemName">{{ cellItem.itemName }}</div>
+                  <small class="text-muted d-block">{{ servingTime(getPlannerCellMenu(day.name, meal)) }}</small>
                   
                   <div class="cell-action-overlay">
                     <ng-container *ngIf="getPlannerCellMenu(day.name, meal) as cellMenu; else createNewCell">
@@ -129,7 +132,7 @@
                     <p>Select items from your configured list to show in tenants app.</p>
                     <div class="editing-badge" *ngIf="editingMenuId">
                         <mat-icon>edit</mat-icon>
-                        <span>Editing Mode: All changes will update the existing menu.</span>
+                        <span>Editing Mode: All changes will update the existing menu{{ menuForm.get('recurrence')?.value !== 'ONE_TIME' ? ' on every day it repeats' : '' }}.</span>
                     </div>
                 </div>
             </div>
@@ -173,9 +176,12 @@
                         <label class="field-label">Menu Date <span class="required-mark">*</span></label>
                         <mat-form-field appearance="outline" class="w-100">
                             <mat-icon matPrefix>calendar_today</mat-icon>
-                            <input matInput [matDatepicker]="datePicker" formControlName="date" />
+                            <!-- pick-only: typed text such as 30 February was silently turned into another date -->
+                            <input matInput [matDatepicker]="datePicker" formControlName="date" readonly
+                                (click)="datePicker.open()" [min]="editingMenuId ? null : today" />
                             <mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
                             <mat-datepicker #datePicker></mat-datepicker>
+                            <mat-error>{{ menuForm.get('date')?.hasError('matDatepickerMin') ? 'Past dates cannot be planned' : 'Choose a date' }}</mat-error>
                         </mat-form-field>
                     </div>
 
@@ -191,12 +197,14 @@
                     </div>
 
                     <div class="filter-field" *ngIf="menuForm.get('recurrence')?.value !== 'ONE_TIME'">
-                        <label class="field-label">Valid Till</label>
+                        <label class="field-label">Valid Till <span class="required-mark">*</span></label>
                         <mat-form-field appearance="outline" class="w-100">
                             <mat-icon matPrefix>calendar_today</mat-icon>
-                            <input matInput [matDatepicker]="validTillPicker" formControlName="validTill" />
+                            <input matInput [matDatepicker]="validTillPicker" formControlName="validTill" readonly
+                                (click)="validTillPicker.open()" [min]="menuForm.get('date')?.value" />
                             <mat-datepicker-toggle matSuffix [for]="validTillPicker"></mat-datepicker-toggle>
                             <mat-datepicker #validTillPicker></mat-datepicker>
+                            <mat-error>Choose a date on or after the menu date</mat-error>
                         </mat-form-field>
                     </div>
                 </ng-container>
@@ -238,6 +246,7 @@
                                 {{ isLoading ? 'Loading...' : 'No meal types found' }}
                             </mat-option>
                         </mat-select>
+                        <mat-error>Choose a meal type</mat-error>
                     </mat-form-field>
                 </div>
 
@@ -265,6 +274,7 @@
                         </mat-form-field>
                     </div>
                 </div>
+                <div class="text-danger small w-100" role="alert" *ngIf="menuForm.get('serveFrom')?.touched && timeError">{{ timeError }}</div>
             </form>
 
             <div class="search-row">
@@ -344,8 +354,8 @@
                             </div>
                             <div class="time-range">
                                 <mat-icon>schedule</mat-icon>
-                                <span>{{ m.serveFrom }} - {{ m.serveTo }}</span>
-                                <span *ngIf="m.recurrence !== 'ONE_TIME'" class="fw-bold">• {{
+                                <span>{{ servingTime(m) || '-' }}</span>
+                                <span *ngIf="m.recurrence && m.recurrence !== 'ONE_TIME'" class="fw-bold">• {{
                                     getRecurrenceLabel(m.recurrence) }}</span>
                             </div>
                         </div>
@@ -373,7 +383,7 @@
 
                 <div class="empty-right" *ngIf="!menusForSelectedDate.length">
                     <mat-icon>notifications_paused</mat-icon>
-                    <h3>No menus for today</h3>
+                    <h3>No menus for this date</h3>
                     <p>Use the builder to publish a new menu.</p>
                 </div>
             </ng-container>
@@ -407,7 +417,7 @@
                             </div>
                             <div class="time-range">
                                 <mat-icon>schedule</mat-icon>
-                                <span>{{ m.serveFrom }} - {{ m.serveTo }}</span>
+                                <span>{{ servingTime(m) || '-' }}</span>
                                 <span class="fw-bold">• Every {{ getDayLabel(m.dayOfWeek) }}</span>
                             </div>
                         </div>

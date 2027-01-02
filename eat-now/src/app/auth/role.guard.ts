@@ -31,7 +31,7 @@ export const roleGuard: CanActivateFn = (route, state) => {
     // resident-only user may open only routes that name TENANT, plus these staff pages that have no guard data.
     const rolesOnly = loginService.getUserRoles().map(r => r.replace('ROLE_', '').toUpperCase());
     const residentOnly = rolesOnly.length > 0 && rolesOnly.every(r => r === 'TENANT');
-    const unguardedStaffPages = /^\/core\/(outlet-onboarding|outlet-getAll|category|menu|menu-list|hostel-details)(\/|\?|$)/;
+    const unguardedStaffPages = /^\/core\/(dashboard|outlet-onboarding|outlet-getAll|category|menu|menu-list|hostel-details)(\/|\?|$)/;
     if (residentOnly && (unguardedStaffPages.test(state.url) || (requiredRoles.length + requiredPermissions.length > 0 && !requiredRoles.map(r => r.toUpperCase()).includes('TENANT')))) {
         router.navigate([loginService.homeRoute()]);
         return false;

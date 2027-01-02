@@ -68,6 +68,7 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
   public selectedStatusFilter: PurchaseOrderFilter = 'All';
   public searchText = '';
   public isLoading = false;
+  public loadError = false;
 
   public pageSizeOptions: number[] = [5, 10, 25];
   public pageSize = 10;
@@ -104,6 +105,7 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
 
   loadOrders(): void {
     this.isLoading = true;
+    this.loadError = false;
     const criteria: any[] = [];
     if (this.selectedStatusFilter !== 'All') {
       criteria.push({ field: 'status', operator: 'EQUALS', value: this.selectedStatusFilter });
@@ -122,10 +124,11 @@ export class InventoryPurchaseOrdersComponent implements OnInit {
           this.orders = res.responseObject || res.data || [];
           this.totalCount = res.totalCount ?? res.total ?? this.orders.length;
         }
+        this.loadError = !res?.success;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
-      error: () => { this.isLoading = false; this.cdr.markForCheck(); }
+      error: () => { this.loadError = true; this.isLoading = false; this.cdr.markForCheck(); }
     });
   }
 

@@ -36,7 +36,7 @@ export class FeePaymentDialogComponent implements OnInit {
         this.canRecordOffline = this.loginService.hasPermission('BILLING', 'APPROVE');
         this.maxAmount = data.ledger.dueAmount;
         this.paymentForm = this.fb.group({
-            amount: [this.maxAmount, [Validators.required, Validators.min(1), Validators.max(this.maxAmount)]],
+            amount: [this.maxAmount, [Validators.required, Validators.min(1), Validators.max(this.maxAmount), Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
             paymentMode: ['ONLINE', Validators.required],
             offlineMethod: ['CASH'],
             transactionId: ['']
@@ -75,7 +75,7 @@ export class FeePaymentDialogComponent implements OnInit {
 
     onSliderChange(event: any): void {
         const val = Number(event.target.value);
-        this.paymentForm.get('amount')?.setValue(val, { emitEvent: false });
+        this.paymentForm.get('amount')?.setValue(val);
         this.paymentForm.get('amount')?.markAsTouched();
     }
 

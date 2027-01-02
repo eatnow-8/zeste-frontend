@@ -27,6 +27,7 @@ export interface DialogData {
 })
 export class AnnouncementsModalComponent implements OnInit {
   announcementForm!: FormGroup;
+  readonly today = new Date(new Date().setHours(0, 0, 0, 0));
   announcement!: Announcement;
   isLoading: boolean = false;
 
@@ -86,8 +87,8 @@ export class AnnouncementsModalComponent implements OnInit {
 
   initForm(): void {
     this.announcementForm = this.fb.group({
-      title: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(100)]],
-      message: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(1000)]],
+      title: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200)]],
+      message: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(1000)]],
       priority: ['NORMAL', Validators.required],
       audienceType: ['ALL_TENANTS', Validators.required],
       audienceRoomIds: [[]],
@@ -134,7 +135,8 @@ export class AnnouncementsModalComponent implements OnInit {
       channelEmail: (announcement.channels || []).includes('EMAIL'),
       channelSms: (announcement.channels || []).includes('SMS'),
       channelWhatsapp: (announcement.channels || []).includes('WHATSAPP'),
-      pushEnabled: announcement.pushEnabled
+      // older records carry Push only in the channel list
+      pushEnabled: announcement.pushEnabled || (announcement.channels || []).includes('PUSH_NOTIFICATION')
     });
 
     const sendsArray = this.fb.array((announcement.scheduledSends || []).map(s => this.createScheduleGroup(s)));
@@ -218,6 +220,13 @@ export class AnnouncementsModalComponent implements OnInit {
       if (formValue.channelSms) channels.push('SMS');
       if (formValue.channelWhatsapp) channels.push('WHATSAPP');
       if (formValue.pushEnabled) channels.push('PUSH_NOTIFICATION');
+      if (!channels.length) {
+        this.isLoading = false;
+        this.snackBar.open('Select at least one channel.', 'Close', {
+          duration: 3000, horizontalPosition: 'end', verticalPosition: 'top', panelClass: 'snackbar-error'
+        });
+        return;
+      }
       payload.channels = channels;
       payload.pushEnabled = formValue.pushEnabled;
 

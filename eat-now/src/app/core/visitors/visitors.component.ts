@@ -21,7 +21,8 @@ import { BreadcrumbService } from '../../shared/services/breadcrumb.service';
 import { VisitorPassDialogComponent } from '../../features/tenant/tenant-visitors/visitor-pass-dialog.component';
 import { GatePassDialogComponent } from './gate-pass-dialog.component';
 import { TenantService } from '../../shared/services/tenant.service';
-import { Visitor, VisitorService, VisitorStatus } from '../../shared/services/visitor.service';
+import { Visitor, VisitorService, VisitorStatus, VISITOR_PHONE, VISITOR_STATUS_LABEL } from '../../shared/services/visitor.service';
+import { ConfirmService } from '../../shared/services/confirm.service';
 import { trackRow } from '../../common-library/utils/track-by';
 import { filterRows } from '../../common-library/utils/search';
 
@@ -39,6 +40,7 @@ export class VisitorsComponent implements OnInit {
   private readonly tenantService = inject(TenantService);
   private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly snack = inject(MatSnackBar);
+  private readonly confirm = inject(ConfirmService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -51,36 +53,44 @@ export class VisitorsComponent implements OnInit {
   @ViewChild('visitorTpl', { static: true }) visitorTpl!: TemplateRef<unknown>;
   @ViewChild('outTpl', { static: true }) outTpl!: TemplateRef<unknown>;
   @ViewChild('rowActionsTpl', { static: true }) rowActionsTpl!: TemplateRef<unknown>;
+  @ViewChild('purposeTpl', { static: true }) purposeTpl!: TemplateRef<unknown>;
   readonly pageSizeOptions = [5, 10, 25];
   pageSize = 10;
   currentPage = 1;
   columns: TableColumn[] = [];
 
   private buildColumns(): TableColumn[] {
-    const label: Record<string, string> = { IN: 'Inside', EXPECTED: 'Expected', CANCELLED: 'Cancelled', OUT: 'Left' };
     return [
       { key: 'visitorName', header: 'Visitor', type: 'template', cellTemplate: this.visitorTpl },
       { key: 'phone', header: 'Phone', type: 'text', valueGetter: r => r.phone || null },
-      { key: 'purpose', header: 'Purpose', type: 'text', truncate: true, valueGetter: r => r.purpose || null },
-      { key: 'tenantName', header: 'Visiting', type: 'text', valueGetter: r => r.tenantName ? r.tenantName + (r.roomNumber ? ` · Room ${r.roomNumber}` : '') + (r.bedNumber ? ` · Bed ${r.bedNumber}` : '') : null },
+      { key: 'purpose', header: 'Purpose', type: 'template', cellTemplate: this.purposeTpl },
+      { key: 'tenantName', header: 'Visiting', type: 'text', valueGetter: r => this.visiting(r) },
       { key: 'inTime', header: 'In', type: 'date', dateFormat: 'dd MMM, HH:mm' },
       { key: 'outTime', header: 'Out', type: 'template', cellTemplate: this.outTpl },
       {
-        key: 'status', header: 'Status', type: 'status', valueGetter: r => label[r.status] ?? 'Left',
+        key: 'status', header: 'Status', type: 'status', valueGetter: r => this.statusLabel(r),
         statusClassMap: { 'Inside': 'status-active', 'Expected': 'status-pending', 'Left': 'status-inactive', 'Cancelled': 'status-inactive' }
       },
       { key: 'gate', header: 'Gate', type: 'template', cellTemplate: this.rowActionsTpl, cssClass: 'text-center', headerClass: 'text-center' },
-      { key: 'actions', header: 'Actions', type: 'actions' }
+      { key: 'actions', header: 'Actions', type: 'actions', canEdit: (r: Visitor) => r.status !== 'CANCELLED' }
     ];
   }
 
   search = '';
-  get filtered() { return filterRows(this.rows, this.search); }
+  /** Searches what the list shows (status word, dates, room), not the stored record. */
+  get filtered(): Visitor[] {
+    return this.rows.filter(r => filterRows([{
+      name: r.visitorName, idNote: r.idNote, phone: r.phone, purpose: r.purpose, visiting: this.visiting(r),
+      passCode: r.passCode, status: this.statusLabel(r), in: r.inTime, out: r.outTime
+    }], this.search).length);
+  }
+  private statusLabel(r: Visitor): string { return VISITOR_STATUS_LABEL[r.status ?? 'OUT']; }
+  private visiting(r: Visitor): string | null {
+    return r.tenantName ? r.tenantName + (r.roomNumber ? ` · Room ${r.roomNumber}` : '') + (r.bedNumber ? ` · Bed ${r.bedNumber}` : '') : null;
+  }
   get pagedRows(): Visitor[] { return this.filtered.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize); }
   goToPage(page: number): void { this.currentPage = page; this.cdr.markForCheck(); }
   onPageSizeChange(size: number): void { this.pageSize = size; this.currentPage = 1; this.cdr.markForCheck(); }
-  /** Cancelled visits cannot be edited (same rule as before). */
-  onEditRow(row: Visitor): void { if (row.status !== 'CANCELLED') this.edit(row); }
   status: VisitorStatus | '' = '';
   date = '';
   rows: Visitor[] = [];
@@ -89,6 +99,10 @@ export class VisitorsComponent implements OnInit {
   form: Visitor | null = null;
   isLoading = false;
   isSaving = false;
+  loadError = false;
+  readonly today = new Date();
+  /** The values the entry was opened with: old bad values must not block Mark out. */
+  private original: Visitor | null = null;
 
   ngOnInit(): void {
     this.columns = this.buildColumns();
@@ -108,10 +122,11 @@ export class VisitorsComponent implements OnInit {
 
   load(): void {
     this.isLoading = true;
+    this.loadError = false;
     this.currentPage = 1;
     this.service.list(this.status, this.date).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: res => { this.rows = res.data ?? []; this.isLoading = false; this.cdr.markForCheck(); },
-      error: () => { this.rows = []; this.isLoading = false; this.cdr.markForCheck(); }
+      next: res => { this.rows = res.data ?? []; this.loadError = res.success === false; this.isLoading = false; this.cdr.markForCheck(); },
+      error: () => { this.rows = []; this.loadError = true; this.isLoading = false; this.cdr.markForCheck(); }
     });
   }
 
@@ -138,14 +153,26 @@ export class VisitorsComponent implements OnInit {
     if (on) this.form.outTime = null;
   }
 
-  add(): void { this.form = { visitorName: '', inTime: this.nowLocal() }; this.openForm(); }
+  add(): void { this.original = null; this.form = { visitorName: '', inTime: this.nowLocal() }; this.openForm(); }
   edit(row: Visitor): void {
-    this.form = { ...row, inTime: row.inTime?.slice(0, 16) ?? null, outTime: row.outTime?.slice(0, 16) ?? null };
+    this.original = row;
+    this.form = {
+      ...row, inTime: row.inTime?.slice(0, 16) ?? null, outTime: row.outTime?.slice(0, 16) ?? null,
+      expected: row.status === 'EXPECTED' // editing must not mark the guest in
+    };
     this.openForm();
   }
-  /** Guest arrived: an expected visit becomes IN with the arrival time now. */
-  markIn(row: Visitor): void { this.form = { ...row, inTime: this.nowLocal(), outTime: null }; this.openForm(); }
+  /** Guest arrived: an expected visit becomes IN with the arrival time now. Warns like Check pass does for another day. */
+  markIn(row: Visitor): void {
+    const open = () => { this.original = row; this.form = { ...row, inTime: this.nowLocal(), outTime: null }; this.openForm(); };
+    if (!row.inTime || row.inTime.slice(0, 10) === this.nowLocal().slice(0, 10)) { open(); return; }
+    const day = new Date(row.inTime).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    this.confirm.confirm('Pass is for another day', `This pass is for ${day}. Let ${row.visitorName} in today?`,
+      { confirmText: 'Mark in', type: 'warning' })
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe(ok => { if (ok) open(); });
+  }
   markOut(row: Visitor): void {
+    this.original = row;
     this.form = { ...row, inTime: row.inTime?.slice(0, 16) ?? null, outTime: this.nowLocal() };
     this.openForm();
   }
@@ -168,11 +195,17 @@ export class VisitorsComponent implements OnInit {
     this.form[field] = d ? `${d}T${time || '00:00'}` : null;
   }
 
-  get canSave(): boolean { return !!this.form && !!this.form.visitorName?.trim() && !this.isSaving; }
+  get phoneInvalid(): boolean {
+    const phone = this.form?.phone?.trim();
+    return !!phone && phone !== this.original?.phone && !VISITOR_PHONE.test(phone);
+  }
+
+  get canSave(): boolean { return !!this.form && !!this.form.visitorName?.trim() && !this.phoneInvalid && !this.isSaving; }
 
   save(): void {
     if (!this.form || !this.canSave) return;
     this.isSaving = true;
+    const isNew = !this.form.id;
     this.service.save(this.form).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => {
         this.isSaving = false;
@@ -180,7 +213,7 @@ export class VisitorsComponent implements OnInit {
           this.snack.open('Visitor saved', undefined, { duration: 3000 });
           this.closeForm();
           this.load();
-          if (res.data?.passCode && res.data.status === 'EXPECTED') this.showPass(res.data);
+          if (isNew && res.data?.passCode && res.data.status === 'EXPECTED') this.showPass(res.data);
         }
         this.cdr.markForCheck();
       },

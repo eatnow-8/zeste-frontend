@@ -5,7 +5,7 @@ import { DashboardSummary, InventoryOrder, InventorySummary } from './dashboard.
  * the sections the caller may see (null otherwise) and each card shows the best data available.
  */
 export interface ViewCell { text: string; badge?: string; css?: string; }
-export interface ViewTable { title: string; headers: string[]; rows: ViewCell[][]; empty: string; viewAll?: string; }
+export interface ViewTable { title: string; headers: string[]; rows: ViewCell[][]; empty: string; viewAll?: string; total?: number; }
 export interface ViewChart { title: string; labels: string[]; series: { label: string; data: number[] }[]; }
 export interface ViewStat { label: string; value: string; highlight?: boolean; }
 export interface ViewKpi { title: string; value: string; icon: string; tone: 'success' | 'info' | 'error' | 'primary'; }
@@ -53,7 +53,8 @@ const KPI_ORDER: Record<DashboardFocus, KpiKey[]> = {
 const showsMoney = (focus: DashboardFocus): boolean => focus === 'owner' || focus === 'manager' || focus === 'finance';
 
 export function formatInr(amount: number | null | undefined): string {
-  return '₹' + Math.round(amount ?? 0).toLocaleString('en-IN');
+  const rupees = Math.round(amount ?? 0);
+  return (rupees < 0 ? '-₹' : '₹') + Math.abs(rupees).toLocaleString('en-IN');
 }
 
 function titleCase(status: string): string {
@@ -61,7 +62,7 @@ function titleCase(status: string): string {
 }
 
 const count = (n: number | null | undefined, unit = ''): string =>
-  n == null ? '—' : `${n.toLocaleString('en-IN')}${unit ? ' ' + unit : ''}`;
+  n == null ? '—' : `${n.toLocaleString('en-IN')}${unit ? ' ' + (n === 1 ? unit.replace(/s$/, '') : unit) : ''}`;
 
 function slices(parts: [string, number][], display: (n: number) => string): ViewSlice[] {
   const total = parts.reduce((t, [, n]) => t + n, 0);
@@ -125,13 +126,13 @@ function donut(s: DashboardSummary | null, inv: InventorySummary | null): Dashbo
   const beds = s?.bedOccupancy;
   if (beds) {
     return {
-      title: 'Bed occupancy', subtitle: 'Across all hostels', centerLabel: `of ${beds.totalBeds} beds`,
+      title: 'Bed occupancy', subtitle: 'Across all hostels', centerLabel: `of ${count(beds.totalBeds, 'beds')}`,
       centerValue: String(beds.occupiedBeds),
       slices: [
-        { label: 'Occupied', value: beds.occupiedBeds, display: `${beds.occupiedBeds} beds`, percent: beds.occupiedPercentage },
-        { label: 'Reserved', value: beds.reservedBeds, display: `${beds.reservedBeds} beds`, percent: beds.reservedPercentage },
-        { label: 'Vacant', value: beds.vacantBeds, display: `${beds.vacantBeds} beds`, percent: beds.vacantPercentage },
-        { label: 'Maintenance', value: beds.maintenanceBeds ?? 0, display: `${beds.maintenanceBeds ?? 0} beds`, percent: beds.maintenancePercentage ?? 0 }
+        { label: 'Occupied', value: beds.occupiedBeds, display: count(beds.occupiedBeds, 'beds'), percent: beds.occupiedPercentage },
+        { label: 'Reserved', value: beds.reservedBeds, display: count(beds.reservedBeds, 'beds'), percent: beds.reservedPercentage },
+        { label: 'Vacant', value: beds.vacantBeds, display: count(beds.vacantBeds, 'beds'), percent: beds.vacantPercentage },
+        { label: 'Maintenance', value: beds.maintenanceBeds ?? 0, display: count(beds.maintenanceBeds ?? 0, 'beds'), percent: beds.maintenancePercentage ?? 0 }
       ]
     };
   }
@@ -171,7 +172,8 @@ function table(data: DashboardViewData): ViewTable {
       { text: titleCase(r.status), badge: r.status === 'IN_PROGRESS' ? 'badge-good' : 'pending' }
     ]),
     empty: 'No open service requests right now.',
-    viewAll: '/core/operations/complaints'
+    viewAll: '/core/operations/complaints',
+    total: s?.complaintStats ? s.complaintStats.open + s.complaintStats.inProgress : undefined
   };
 }
 

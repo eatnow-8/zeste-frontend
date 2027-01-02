@@ -20,11 +20,9 @@
             <div class="rent-due-row">
                 <div class="rent-due-text">
                     <span class="rent-due-label">
-                        {{ dueMonthLabel }} rent {{ ledger.status === 'OVERDUE' ? 'overdue by' : 'due in' }}
+                        {{ dueMonthLabel }} rent{{ (daysUntilDue ?? 0) > 0 ? ' due in' : (daysUntilDue === 0 ? ' due' : '') }}
                     </span>
-                    <span class="rent-due-value">
-                        {{ getDueDaysDisplay() }} {{ getDueDaysDisplay() === 1 ? 'day' : 'days' }}
-                    </span>
+                    <span class="rent-due-value">{{ dueText }}</span>
                 </div>
                 <div class="rent-due-amount">
                     <span class="rent-due-amount-label">Amount</span>
@@ -122,9 +120,14 @@
             </div>
         </div>
 
-        <div class="empty-inline" *ngIf="!isLoadingMeals && !todayMeals.length">
+        <div class="empty-inline" *ngIf="!isLoadingMeals && !mealsFailed && !todayMeals.length">
             <i class="bi bi-egg-fried"></i>
-            <span>No menu published for today.</span>
+            <span>No menu published for today</span>
+        </div>
+
+        <div class="empty-inline" *ngIf="!isLoadingMeals && mealsFailed" role="alert">
+            <span>Could not load today's menu.</span>
+            <button type="button" class="btn btn-link btn-sm" (click)="loadTodayMeals()">Try again</button>
         </div>
 
         <!-- Meal attendance: only when the owner has switched mess attendance on -->

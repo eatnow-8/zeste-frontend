@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { InventoryManagementService } from '../services/inventory-management.service';
+import { toShortOrderRows } from '../services/short-order-rows';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 
 @Component({
@@ -13,6 +14,7 @@ import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 export class VendorPartialOrdersComponent implements OnInit {
   searchText = '';
   isLoading = false;
+  loadError = false;
 
   pageSizeOptions = [5, 10, 25];
   pageSize = 10;
@@ -52,6 +54,7 @@ export class VendorPartialOrdersComponent implements OnInit {
 
   loadOrders(): void {
     this.isLoading = true;
+    this.loadError = false;
     this.cdr.markForCheck();
 
     const obs = this.searchText.trim()
@@ -64,13 +67,15 @@ export class VendorPartialOrdersComponent implements OnInit {
     obs.subscribe({
       next: (res: any) => {
         if (res?.success) {
-          this.orders = res.responseObject || res.data || [];
-          this.totalCount = res.totalCount ?? res.total ?? this.orders.length;
+          const records = res.responseObject || res.data || [];
+          this.orders = toShortOrderRows(records);
+          this.totalCount = res.totalCount ?? res.total ?? records.length;
         }
+        this.loadError = !res?.success;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
-      error: () => { this.isLoading = false; this.cdr.markForCheck(); }
+      error: () => { this.loadError = true; this.isLoading = false; this.cdr.markForCheck(); }
     });
   }
 

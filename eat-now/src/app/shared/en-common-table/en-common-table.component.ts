@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { LiveSearchDirective } from '../../common-library/directives/live-search.directive';
 
 export class OPSMenu {
   name!: string;
@@ -30,6 +31,10 @@ export interface TableColumn {
   priorityClassMap?: Record<string, string>;
   badgeClassMap?: Record<string, string>;
   deleteIcon?: string;
+  /** Per-row name of the second action button; '' hides it (default: "Delete"). */
+  deleteLabel?: (row: any) => string;
+  /** Per-row: false hides the Edit button. */
+  canEdit?: (row: any) => boolean;
   cellTemplate?: TemplateRef<any>;
   valueGetter?: (row: any) => any;
   showInMobile?: boolean;
@@ -41,7 +46,7 @@ export interface TableColumn {
 @Component({
   selector: 'app-en-common-table',
   standalone: true,
-  imports: [PageSizeSelectComponent, CommonModule, FormsModule, MatTableModule, MatSlideToggleModule, MatProgressSpinnerModule],
+  imports: [LiveSearchDirective, PageSizeSelectComponent, CommonModule, FormsModule, MatTableModule, MatSlideToggleModule, MatProgressSpinnerModule],
   templateUrl: './en-common-table.component.html',
   styleUrl: './en-common-table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -107,7 +112,11 @@ export class EnCommonTableComponent {
   }
 
   get hasActionsColumn(): boolean {
-    return this.columns.some(c => c.type === 'actions');
+    return !!this.actionsColumn;
+  }
+
+  get actionsColumn(): TableColumn | undefined {
+    return this.columns.find(c => c.type === 'actions');
   }
 
   get isFiltered(): boolean {

@@ -23,7 +23,7 @@ describe('MenuListComponent', () => {
   let preferenceServiceSpy: jasmine.SpyObj<PreferenceService>;
 
   beforeEach(async () => {
-    hostelMenuServiceSpy = jasmine.createSpyObj('HostelMenuService', ['listMenu', 'createMenu', 'updateMenu', 'deleteMenu']);
+    hostelMenuServiceSpy = jasmine.createSpyObj('HostelMenuService', ['listAllMenus', 'createMenu', 'updateMenu', 'deleteMenu']);
     menuItemServiceSpy = jasmine.createSpyObj('MenuItemService', ['listMenuItem']);
     mealTypeServiceSpy = jasmine.createSpyObj('MealTypeService', ['listMealType']);
     branchServiceSpy = jasmine.createSpyObj('BranchService', ['getAllBranches', 'listBranch']);
@@ -31,7 +31,7 @@ describe('MenuListComponent', () => {
     const apiSpy = jasmine.createSpyObj('ApiService', ['openSnackBar']);
     const confirmSpy = jasmine.createSpyObj('ConfirmService', ['confirmDelete']);
 
-    hostelMenuServiceSpy.listMenu = jasmine.createSpy().and.returnValue(of({
+    hostelMenuServiceSpy.listAllMenus = jasmine.createSpy().and.returnValue(of({
       success: true, data: { records: [], totalCount: 0 }, message: ''
     }));
     menuItemServiceSpy.listMenuItem.and.returnValue(of({

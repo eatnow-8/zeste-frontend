@@ -30,7 +30,7 @@
             </div>
 
             <form [formGroup]="filterForm" class="report-filters">
-                <div class="report-filter-group">
+                <div class="report-filter-group" *ngIf="selectedReportType !== 'stock'">
                     <label class="report-field-label">Date From</label>
                     <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
                         <mat-icon matPrefix>calendar_today</mat-icon>
@@ -40,7 +40,7 @@
                     </mat-form-field>
                 </div>
 
-                <div class="report-filter-group">
+                <div class="report-filter-group" *ngIf="selectedReportType !== 'stock'">
                     <label class="report-field-label">Date To</label>
                     <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
                         <mat-icon matPrefix>calendar_today</mat-icon>
@@ -50,7 +50,7 @@
                     </mat-form-field>
                 </div>
 
-                <div class="report-filter-group" *ngIf="selectedReportType === 'stock'">
+                <div class="report-filter-group" *ngIf="selectedReportType === 'stock' || selectedReportType === 'consumption'">
                     <label class="report-field-label">Warehouse</label>
                     <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
                         <mat-icon matPrefix>warehouse</mat-icon>
@@ -63,7 +63,7 @@
                     </mat-form-field>
                 </div>
 
-                <div class="report-filter-group">
+                <div class="report-filter-group" *ngIf="selectedReportType === 'stock' || selectedReportType === 'consumption'">
                     <label class="report-field-label">Item Type</label>
                     <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
                         <mat-icon matPrefix>category</mat-icon>
@@ -72,6 +72,28 @@
                             <mat-option *ngFor="let type of reportItemTypes" [value]="type.id">
                                 {{ type.name }}
                             </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <div class="report-filter-group" *ngIf="selectedReportType === 'purchase' || selectedReportType === 'supplier'">
+                    <label class="report-field-label">Vendor</label>
+                    <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+                        <mat-icon matPrefix>local_shipping</mat-icon>
+                        <mat-select formControlName="supplierId">
+                            <mat-option [value]="null">All Vendors</mat-option>
+                            <mat-option *ngFor="let vendor of reportVendors" [value]="vendor.id">{{ vendor.name }}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <div class="report-filter-group" *ngIf="selectedReportType === 'purchase'">
+                    <label class="report-field-label">Order Status</label>
+                    <mat-form-field appearance="outline" class="report-date-field" subscriptSizing="dynamic">
+                        <mat-icon matPrefix>flag</mat-icon>
+                        <mat-select formControlName="poStatus">
+                            <mat-option [value]="null">All Statuses</mat-option>
+                            <mat-option *ngFor="let s of poStatusOptions" [value]="s">{{ s.split('_').join(' ') }}</mat-option>
                         </mat-select>
                     </mat-form-field>
                 </div>
@@ -127,10 +149,4 @@
             <p class="f-12-r mb-0" *ngFor="let line of previewTable.summaryLines">{{ line }}</p>
         </mat-card-content>
     </mat-card>
-
-    <!-- Loading Overlay -->
-    <div *ngIf="isLoading" class="loading-overlay">
-        <mat-spinner diameter="40"></mat-spinner>
-        <p class="mt-2 f-14-m">Gathering report data...</p>
-    </div>
 </div>

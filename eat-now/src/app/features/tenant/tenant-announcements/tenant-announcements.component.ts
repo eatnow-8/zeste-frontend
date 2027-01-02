@@ -41,6 +41,7 @@ export class TenantAnnouncementsComponent implements OnInit, OnDestroy {
   searchTerm: string = '';
 
   isLoading: boolean = false;
+  loadFailed = false;
 
   stats = {
     total: 0,
@@ -87,6 +88,7 @@ export class TenantAnnouncementsComponent implements OnInit, OnDestroy {
 
   loadAnnouncements(): void {
     this.isLoading = true;
+    this.loadFailed = false;
     this.cdr.markForCheck();
 
     this.announcementService.getAllAnnouncements(0, 100).pipe(
@@ -104,11 +106,12 @@ export class TenantAnnouncementsComponent implements OnInit, OnDestroy {
             createdAt: item.createdAt ? new Date(item.createdAt) : new Date(),
             expiryDate: item.endDate ? new Date(item.endDate) : undefined,
             isActive: item.status !== 'CANCELLED',
-            isRead: false,
+            isRead: !!item.read,
             author: item.createdByUsername || 'SuperAdmin / Hostel Admin'
           }));
           this.announcements = apiAnnouncements;
         } else {
+          this.loadFailed = !res?.success;
           this.announcements = []; // never show sample data to residents
         }
         this.applyFilters();
@@ -118,6 +121,7 @@ export class TenantAnnouncementsComponent implements OnInit, OnDestroy {
       error: (err) => {
         console.warn('Failed to load announcements:', err);
         this.isLoading = false;
+        this.loadFailed = true;
         this.announcements = []; // never show sample data to residents
         this.applyFilters();
         this.calculateStats();
@@ -171,10 +175,7 @@ export class TenantAnnouncementsComponent implements OnInit, OnDestroy {
   viewAnnouncement(announcement: Announcement): void {
     this.selectedAnnouncement = announcement;
     
-    if (!announcement.isRead) {
-      announcement.isRead = true;
-      this.calculateStats();
-    }
+    this.setRead(announcement);
   }
 
   closeAnnouncementDetail(): void {
@@ -185,15 +186,23 @@ export class TenantAnnouncementsComponent implements OnInit, OnDestroy {
     if (event) {
       event.stopPropagation();
     }
-    announcement.isRead = true;
-    this.calculateStats();
+    this.setRead(announcement);
     this.applyFilters();
   }
 
   markAllAsRead(): void {
-    this.announcements.forEach(a => a.isRead = true);
-    this.calculateStats();
+    this.announcements.forEach(a => this.setRead(a));
     this.applyFilters();
+  }
+
+  /** Remembered on the server, so it stays read after a reload. */
+  private setRead(announcement: Announcement): void {
+    if (announcement.isRead) return;
+    announcement.isRead = true;
+    this.calculateStats();
+    // not tied to destroy$: leaving the screen at once must not cancel the save
+    this.announcementService.markRead(announcement.id)
+      .subscribe({ error: err => console.warn('Could not save the read mark:', err) });
   }
 
   getPriorityIcon(priority: string): string {

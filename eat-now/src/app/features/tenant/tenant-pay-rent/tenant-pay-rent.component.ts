@@ -163,6 +163,10 @@ export class TenantPayRentComponent implements OnInit {
       this.snackBar.open('Please enter a valid amount to pay.', 'Close', { duration: 3000 });
       return;
     }
+    if (!/^\d+(\.\d{1,2})?$/.test(String(this.payableAmount))) {
+      this.snackBar.open('Use at most 2 decimal places.', 'Close', { duration: 3000 });
+      return;
+    }
     if (this.payableAmount > this.currentLedger.dueAmount) {
       this.snackBar.open('Amount cannot be more than the amount due.', 'Close', { duration: 3000 });
       return;

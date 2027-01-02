@@ -32,7 +32,7 @@
         <div class="search-input-wrapper flex-grow-1">
           <i class="bi bi-search search-icon text-muted"></i>
           <input type="text" class="custom-search-input f-14-r" placeholder="Search roles by name..."
-            [(ngModel)]="searchText" (keyup.enter)="onSearch()">
+            [(ngModel)]="searchText" (keyup.enter)="onSearch()" (appLiveSearch)="onSearch()">
           <button *ngIf="searchText" class="clear-btn text-muted" (click)="searchText=''; onSearch()">
             <i class="bi bi-x-circle"></i>
           </button>

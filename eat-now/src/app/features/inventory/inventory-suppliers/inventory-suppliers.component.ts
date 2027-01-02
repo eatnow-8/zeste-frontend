@@ -45,6 +45,7 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
   public currentPage = 1;
   public totalCount = 0;
   public isLoading = false;
+  public loadError = false;
 
   // Data
   public pagedVendors: Vendor[] = [];
@@ -121,30 +122,35 @@ export class InventorySuppliersComponent implements OnInit, OnDestroy {
   /* ------------------- Core loading ------------------- */
   loadVendors(): void {
     this.isLoading = true;
+    this.loadError = false;
     this.cdr.markForCheck();
 
-    const obs = this.searchText.trim()
-      ? this.inventoryService.searchVendors(
-          [{ field: 'vendorName', operator: 'LIKE', value: this.searchText.trim() }],
-          this.currentPage - 1, this.pageSize
-        )
+    // Server-side criteria, so the filter and search cover every page.
+    const criteria: { field: string; operator: string; value: string | boolean }[] = [];
+    if (this.searchText.trim()) {
+      criteria.push({ field: 'keyword', operator: 'LIKE', value: this.searchText.trim() });
+    }
+    if (this.selectedStatusFilter !== 'All') {
+      criteria.push({ field: 'active', operator: 'EQUALS', value: this.selectedStatusFilter === 'Active' });
+    }
+    const obs = criteria.length
+      ? this.inventoryService.searchVendors(criteria, this.currentPage - 1, this.pageSize)
       : this.inventoryService.getAllVendors(this.currentPage - 1, this.pageSize);
 
     obs.subscribe({
       next: (res: { success: boolean; responseObject?: unknown; data?: unknown; totalCount?: number }) => {
         if (res?.success) {
-          let data = (res.responseObject || res.data || []) as Vendor[];
-          if (this.selectedStatusFilter !== 'All') {
-            const active = this.selectedStatusFilter === 'Active';
-            data = data.filter(s => s.isActive === active);
-          }
-          this.pagedVendors = data;
+          const data = (res.responseObject || res.data || []) as (Vendor & { active?: boolean })[];
+          // The server field is `active`.
+          this.pagedVendors = data.map(v => ({ ...v, isActive: v.active ?? v.isActive ?? true }));
           this.totalCount = res.totalCount ?? data.length;
         }
+        this.loadError = !res?.success;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
       error: () => {
+        this.loadError = true;
         this.isLoading = false;
         this.cdr.markForCheck();
       }

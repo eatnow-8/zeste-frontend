@@ -13,6 +13,7 @@ import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 export class VendorDashboardComponent implements OnInit {
   vendorId = '';
   isLoading = false;
+  loadError = false;
   userName = '';
   currentDate = new Date();
 
@@ -139,6 +140,7 @@ export class VendorDashboardComponent implements OnInit {
 
   loadDashboard(): void {
     this.isLoading = true;
+    this.loadError = false;
     this.cdr.markForCheck();
 
     let pending = 5;
@@ -166,29 +168,31 @@ export class VendorDashboardComponent implements OnInit {
       }
     };
 
+    const failed = () => { this.loadError = true; done(); };
+
     this.inventoryService.getVendorDashboardSummary(this.vendorId).subscribe({
-      next: (res: any) => { if (res?.success) this.summary = res.responseObject || res.data || null; done(); },
-      error: () => done()
+      next: (res: any) => { if (res?.success) this.summary = res.responseObject || res.data || null; else this.loadError = true; done(); },
+      error: failed
     });
 
     this.inventoryService.getAllPurchaseOrders(0, 50).subscribe({
-      next: (res: any) => { if (res?.success) this.recentOrders = res.responseObject || res.data || []; done(); },
-      error: () => done()
+      next: (res: any) => { if (res?.success) this.recentOrders = res.responseObject || res.data || []; else this.loadError = true; done(); },
+      error: failed
     });
 
     this.inventoryService.getVendorStatusBreakdown(this.vendorId).subscribe({
-      next: (res: any) => { if (res?.success) this.statusBreakdown = res.responseObject || res.data || []; done(); },
-      error: () => done()
+      next: (res: any) => { if (res?.success) this.statusBreakdown = res.responseObject || res.data || []; else this.loadError = true; done(); },
+      error: failed
     });
 
     this.inventoryService.getVendorDashboardPartialOrders(this.vendorId).subscribe({
-      next: (res: any) => { if (res?.success) this.partialOrders = res.responseObject || res.data || []; done(); },
-      error: () => done()
+      next: (res: any) => { if (res?.success) this.partialOrders = res.responseObject || res.data || []; else this.loadError = true; done(); },
+      error: failed
     });
 
     this.inventoryService.getVendorItemMappings(this.vendorId).subscribe({
-      next: (res: any) => { if (res?.success) this.itemMappings = res.responseObject || res.data || []; done(); },
-      error: () => done()
+      next: (res: any) => { if (res?.success) this.itemMappings = res.responseObject || res.data || []; else this.loadError = true; done(); },
+      error: failed
     });
   }
 

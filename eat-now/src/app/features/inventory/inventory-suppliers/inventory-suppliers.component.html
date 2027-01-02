@@ -54,7 +54,9 @@
       </div>
     </div>
 
+    <app-load-error *ngIf="loadError && !isLoading" message="Could not load vendors." (retry)="loadVendors()"></app-load-error>
     <app-en-common-table
+      [class.d-none]="loadError && !isLoading"
       [columns]="tableColumns"
       [data]="pagedVendors"
       [loading]="isLoading"

@@ -78,6 +78,8 @@ export class ValidationPatternsService {
         FULL_NAME: /^[\p{L}\p{M}\s'.]+$/u,
         // Name without special chars
         SIMPLE_NAME: /^[\p{L}\p{M}\s]+$/u,
+        // One person's name: letters of any script, spaces, dots, apostrophes and hyphens
+        PERSON_NAME: /^(?=.*\p{L})[\p{L}\p{M}\s'’.-]+$/u,
         // Business name: allows alphanumeric, spaces, some special chars
         BUSINESS_NAME: /^[\p{L}\p{M}0-9\s&.,'-]+$/u
     };

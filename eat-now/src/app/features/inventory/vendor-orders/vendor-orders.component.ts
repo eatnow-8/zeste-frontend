@@ -17,6 +17,7 @@ export class VendorOrdersComponent implements OnInit {
   searchText = '';
   selectedStatusFilter = 'All';
   isLoading = false;
+  loadError = false;
 
   pageSizeOptions = [5, 10, 25];
   pageSize = 10;
@@ -84,6 +85,7 @@ export class VendorOrdersComponent implements OnInit {
 
   loadOrders(): void {
     this.isLoading = true;
+    this.loadError = false;
     this.cdr.markForCheck();
 
     const criteria: any[] = [];
@@ -104,10 +106,11 @@ export class VendorOrdersComponent implements OnInit {
           this.orders = res.responseObject || res.data || [];
           this.totalCount = res.totalCount ?? res.total ?? this.orders.length;
         }
+        this.loadError = !res?.success;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
-      error: () => { this.isLoading = false; this.cdr.markForCheck(); }
+      error: () => { this.loadError = true; this.isLoading = false; this.cdr.markForCheck(); }
     });
   }
 

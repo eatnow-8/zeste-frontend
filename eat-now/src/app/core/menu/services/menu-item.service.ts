@@ -4,10 +4,7 @@ import { ApiService } from '../../../common-library/services/api.service';
 import { APIPath } from '../../../common-library/api-enum';
 import { PreferenceService } from '../../../common-library/services/preference.service';
 
-/**
- * zestecore MenuItemRequest (strict: unknown fields are rejected). There is no `active` /
- * `available` field and no delete endpoint, so items cannot be deactivated or deleted from the UI.
- */
+/** zestecore MenuItemRequest. There is no delete endpoint; `available: false` keeps an item off new menus. */
 export interface MenuItemRequest {
     id?: string;
     mealTypeId?: string;
@@ -15,6 +12,7 @@ export interface MenuItemRequest {
     descriptionEn?: string;
     itemType?: 'VEG' | 'NON_VEG' | 'EGG';
     imageUrl?: string;
+    available?: boolean;
 }
 
 /** Copy only the fields the backend DTO declares. */
@@ -26,6 +24,7 @@ function toMenuItemDto(menuItem: Partial<MenuItemRequest>): MenuItemRequest {
     if (menuItem.descriptionEn !== undefined) dto.descriptionEn = menuItem.descriptionEn;
     if (menuItem.itemType !== undefined) dto.itemType = menuItem.itemType;
     if (menuItem.imageUrl !== undefined) dto.imageUrl = menuItem.imageUrl;
+    if (menuItem.available !== undefined) dto.available = menuItem.available;
     return dto;
 }
 

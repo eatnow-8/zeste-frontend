@@ -9,6 +9,7 @@ import { ConfirmService } from '../../../shared/services/confirm.service';
 import { RoomService } from '../../../shared/services/room.service';
 import { ProductConfigDataService } from './product-config-data.service';
 import { MealType, MealTypeService } from '../../../core/menu/services/meal-type.service';
+import { ITEM_IMAGE_TYPES, isItemImage } from '../../../core/menu/image-check';
 import { FileService } from '../../../shared/services/file.service';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { finalize, firstValueFrom } from 'rxjs';
@@ -935,9 +936,16 @@ export class ProductConfigComponent implements OnInit {
 
     // ─── Menu item image handling ─────────────────────────────────────────────
 
-    onMenuImageSelected(event: Event): void {
-        const file = (event.target as HTMLInputElement).files?.[0];
-        if (file && file.type.startsWith('image/') && file.size <= 2 * 1024 * 1024) {
+    readonly itemImageTypes = ITEM_IMAGE_TYPES;
+
+    mealTypeName(id: string): string {
+        return this.availableMealTypes.find(t => t.id === id)?.name || '';
+    }
+
+    async onMenuImageSelected(event: Event): Promise<void> {
+        const input = event.target as HTMLInputElement;
+        const file = input.files?.[0];
+        if (file && await isItemImage(file)) {
             this.menuImageFile = file;
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -949,7 +957,8 @@ export class ProductConfigComponent implements OnInit {
             };
             reader.readAsDataURL(file);
         } else if (file) {
-            this.data.apiService.openSnackBar('Please select a valid image under 2MB', 'ERROR');
+            input.value = '';
+            this.data.apiService.openSnackBar('Please select a JPEG, PNG or WEBP image under 2MB', 'ERROR');
         }
     }
 
@@ -983,13 +992,23 @@ export class ProductConfigComponent implements OnInit {
 
         let imageUrl = v.imageUrl || '';
         if (this.menuImageFile) {
+            let failure = '';
             try {
                 const uploadRes = await firstValueFrom(this.fileService.uploadFiles([this.menuImageFile]));
                 if (uploadRes?.success && uploadRes.data?.length > 0) imageUrl = uploadRes.data[0];
-            } catch { }
+                else failure = uploadRes?.message || 'Image upload failed';
+            } catch (err: any) {
+                failure = err?.message || 'Image upload failed';
+            }
+            if (failure) { // saving now would drop the picture and still report success
+                this.isLoading = this.isSaving = false;
+                this.data.apiService.openSnackBar(`${failure} The item was not saved.`, 'ERROR');
+                this.cdr.markForCheck();
+                return;
+            }
         }
 
-        this.data.saveMenuItem({ id, itemNameEn: v.itemName, descriptionEn: v.description, mealTypeId: v.mealTypeId, itemType: v.itemType, imageUrl }, !!id).pipe(
+        this.data.saveMenuItem({ id, itemNameEn: v.itemName, descriptionEn: v.description, mealTypeId: v.mealTypeId, itemType: v.itemType, imageUrl, available: v.isAvailable }, !!id).pipe(
             finalize(() => { this.isSaving = false; this.cdr.markForCheck(); })
         ).subscribe({
             next: (res: any) => {
@@ -999,9 +1018,8 @@ export class ProductConfigComponent implements OnInit {
                 if (res.success) { this.fetchSection(this.selectedSubItem!); this.resetForm(); }
                 this.cdr.markForCheck();
             },
-            error: (err: any) => {
-                this.isLoading = false;
-                this.data.apiService.openSnackBar(err.error?.message || 'Error saving', 'ERROR');
+            error: () => {
+                this.isLoading = false; // ApiService already showed the server's reason
                 this.cdr.markForCheck();
             }
         });

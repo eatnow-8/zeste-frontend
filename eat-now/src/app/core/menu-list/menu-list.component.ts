@@ -1,10 +1,11 @@
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { NgxMaterialTimepickerTheme } from 'ngx-material-timepicker';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { HostelMenuService, HostelMenuRequest, MenuType, DayOfWeek } from '../menu/services/hostel-menu.service';
 import { MenuItemService } from '../menu/services/menu-item.service';
+import { menusForDate } from '../menu/menus-for-date';
 import { MealTypeService, MealType } from '../menu/services/meal-type.service';
 import { ApiService } from '../../common-library/services/api.service';
 import { firstValueFrom } from 'rxjs';
@@ -105,6 +106,7 @@ export class MenuListComponent implements OnInit {
   };
 
   menuForm!: FormGroup;
+  readonly today = new Date(new Date().setHours(0, 0, 0, 0));
 
   // Mode toggle
   menuMode: MenuMode = 'DATE';
@@ -220,7 +222,9 @@ export class MenuListComponent implements OnInit {
       dayOfWeek: [1],
       mealTypeId: ['', Validators.required],
       recurrence: ['ONE_TIME' as MenuRecurrence, Validators.required],
-      validTill: [null],
+      // required only for a repeating dated menu; the field is not on screen otherwise
+      validTill: [null, (c: AbstractControl) => this.menuMode === 'DATE' && c.parent?.get('recurrence')?.value !== 'ONE_TIME' && !c.value
+        ? { required: true } : null],
       serveFrom: [''],
       serveTo: ['']
     });
@@ -238,6 +242,12 @@ export class MenuListComponent implements OnInit {
       if (this.menuMode === 'DATE') {
         this.refreshMenusForSelectedDate();
       }
+    });
+
+    this.menuForm.get('recurrence')!.valueChanges.subscribe((recurrence: MenuRecurrence) => {
+      const validTill = this.menuForm.get('validTill')!;
+      if (recurrence === 'ONE_TIME') validTill.setValue(null);
+      else validTill.updateValueAndValidity();
     });
 
     this.menuForm.get('dayOfWeek')!.valueChanges.subscribe((day: number) => {
@@ -271,8 +281,11 @@ export class MenuListComponent implements OnInit {
     });
   }
 
+  loadFailed = false;
+
   async loadInitialData() {
     this.isLoading = true;
+    this.loadFailed = false;
     this.cdr.markForCheck();
     try {
       // 1. Load Menu Items
@@ -288,7 +301,7 @@ export class MenuListComponent implements OnInit {
           mealTypeId: rec.mealTypeId,
           mealType: rec.mealTypeName || 'Not Assigned',
           itemType: rec.itemType || 'VEG',
-          isAvailable: rec.active !== undefined ? rec.active : (rec.available !== undefined ? rec.available : true),
+          isAvailable: rec.available !== false && rec.active !== false,
           originalImageUrl: rec.imageUrl,
           imageUrl: rec.imageUrl
         }));
@@ -307,7 +320,7 @@ export class MenuListComponent implements OnInit {
       }
 
       // 3. Load Published Menus
-      const menuRes: any = await firstValueFrom(this.hostelMenuService.listMenu(0, 100));
+      const menuRes: any = await firstValueFrom(this.hostelMenuService.listAllMenus());
       if (menuRes?.success) {
         this.publishedMenus = Array.isArray(menuRes.data)
           ? menuRes.data
@@ -321,7 +334,7 @@ export class MenuListComponent implements OnInit {
 
     } catch (error) {
       console.error('Error loading initial data:', error);
-      this.apiService.openSnackBar('Failed to load menu configuration', 'ERROR');
+      this.loadFailed = true;
     } finally {
       this.isLoading = false;
       this.cdr.detectChanges();
@@ -444,7 +457,7 @@ export class MenuListComponent implements OnInit {
   }
 
   loadPublishedMenus() {
-    this.hostelMenuService.listMenu(0, 100).subscribe({
+    this.hostelMenuService.listAllMenus().subscribe({
       next: (res: any) => {
         if (res?.success) {
           this.publishedMenus = Array.isArray(res.data)
@@ -621,7 +634,7 @@ export class MenuListComponent implements OnInit {
     this.selectedItemIds.clear();
 
     if (mode === 'DAY_OF_WEEK') {
-      this.menuForm.patchValue({ recurrence: 'WEEKLY' });
+      this.menuForm.patchValue({ recurrence: 'WEEKLY', date: new Date(), validTill: null }); // drop hidden errors
       this.selectedViewDay = this.menuForm.get('dayOfWeek')!.value;
       this.refreshMenusForSelectedDay();
     } else {
@@ -642,7 +655,8 @@ export class MenuListComponent implements OnInit {
     const text = this.searchText.trim().toLowerCase();
 
     this.filteredItems = this.allMenuItems
-      .filter(i => i.isAvailable)
+      // an item switched off after it was planned stays listed on that menu, so it can be unticked
+      .filter(i => i.isAvailable || this.selectedItemIds.has(i.id))
       .filter(i => !mealTypeId || i.mealTypeId === mealTypeId)
       .filter(i => {
         if (!text) return true;
@@ -688,13 +702,13 @@ export class MenuListComponent implements OnInit {
 
   clearAll(preserveMode: boolean = false): void {
     const today = new Date();
-    const currentMode = this.menuMode;
 
     this.editingMenuId = null;
     this.setScheduleKeyLocked(false);
     if (!preserveMode) {
       this.menuMode = 'DATE';
     }
+    const currentMode = this.menuMode;
 
     this.menuForm.reset({
       date: today,
@@ -738,6 +752,13 @@ export class MenuListComponent implements OnInit {
       return;
     }
 
+    const timeError = this.timeError;
+    if (timeError) {
+      this.menuForm.get('serveFrom')!.markAsTouched();
+      this.apiService.openSnackBar(timeError, 'WARN');
+      return;
+    }
+
     // getRawValue: meal type / date / day are disabled (but still needed for the view) while editing.
     const formValue = this.menuForm.getRawValue();
 
@@ -758,6 +779,10 @@ export class MenuListComponent implements OnInit {
     if (this.menuMode === 'DATE') {
       payload.menuDate = this.datePipe.transform(formValue.date, 'yyyy-MM-dd')!;
       payload.dayOfWeek = null as any;
+      payload.recurrence = formValue.recurrence;
+      if (formValue.recurrence !== 'ONE_TIME') {
+        payload.validTill = this.datePipe.transform(formValue.validTill, 'yyyy-MM-dd');
+      }
     } else {
       payload.dayOfWeek = this.dayMap[formValue.dayOfWeek];
       payload.menuDate = null as any;
@@ -790,9 +815,7 @@ export class MenuListComponent implements OnInit {
         this.cdr.markForCheck();
       },
       error: (err: any) => {
-        const msg = err.error?.message || 'Error saving menu schedule';
-        this.apiService.openSnackBar(msg, 'ERROR');
-        this.cdr.markForCheck();
+        this.cdr.markForCheck(); // ApiService already showed the server's reason
       }
     });
   }
@@ -806,10 +829,7 @@ export class MenuListComponent implements OnInit {
       return;
     }
 
-    const dateStr = this.datePipe.transform(selectedDate, 'yyyy-MM-dd');
-
-    const list = this.publishedMenus
-      .filter(m => m.menuType === 'DATE' && m.menuDate && m.menuDate.startsWith(dateStr!) && m.active !== false)
+    const list = menusForDate(this.publishedMenus, selectedDate)
       .map(m => ({
         ...m,
         mealTypeName: this.availableMealTypesData.find(t => t.id === m.mealTypeId)?.name || 'Unknown'
@@ -872,31 +892,30 @@ export class MenuListComponent implements OnInit {
     this.editingMenuId = menu.id;
     this.menuMode = menu.menuType === 'WEEKLY' ? 'DAY_OF_WEEK' : menu.menuType;
 
+    const times = { serveFrom: menu.fromTime?.substring(0, 5) || '', serveTo: menu.tillTime?.substring(0, 5) || '' };
     if (menu.menuType === 'DATE') {
       this.menuForm.patchValue(
         {
-          date: menu.menuDate ? new Date(menu.menuDate) : new Date(),
+          date: menu.menuDate ? this.localDate(menu.menuDate) : new Date(),
           mealTypeId: menu.mealTypeId,
-          serveFrom: menu.fromTime?.substring(0, 5) || '',
-          serveTo: menu.tillTime?.substring(0, 5) || ''
+          recurrence: menu.recurrence || 'ONE_TIME',
+          validTill: menu.validTill ? this.localDate(menu.validTill) : null,
+          ...times
         },
         { emitEvent: false }
       );
+      this.refreshMenusForSelectedDate();
     } else {
       this.menuForm.patchValue(
-        {
-          dayOfWeek: this.reverseDayMap[menu.dayOfWeek],
-          mealTypeId: menu.mealTypeId,
-          serveFrom: menu.fromTime?.substring(0, 5) || '',
-          serveTo: menu.tillTime?.substring(0, 5) || ''
-        },
+        { dayOfWeek: this.reverseDayMap[menu.dayOfWeek], mealTypeId: menu.mealTypeId, recurrence: 'WEEKLY', validTill: null, ...times },
         { emitEvent: false }
       );
       this.selectedViewDay = this.reverseDayMap[menu.dayOfWeek];
+      this.refreshMenusForSelectedDay();
     }
 
-    this.applyFilters();
     this.selectedItemIds = new Set(menu.itemIds);
+    this.applyFilters();
     this.setScheduleKeyLocked(true);
   }
 
@@ -905,7 +924,7 @@ export class MenuListComponent implements OnInit {
    * so those controls are read-only (to change them, remove the menu and create a new one).
    */
   private setScheduleKeyLocked(locked: boolean): void {
-    ['mealTypeId', 'date', 'dayOfWeek'].forEach(name => {
+    ['mealTypeId', 'date', 'dayOfWeek', 'recurrence', 'validTill'].forEach(name => {
       const control = this.menuForm?.get(name);
       if (!control) return;
       if (locked) {
@@ -917,7 +936,10 @@ export class MenuListComponent implements OnInit {
   }
 
   onDeletePublished(id: string): void {
-    this.confirmService.confirm('Remove Menu', 'Remove this menu from the schedule?', { confirmText: 'Remove', type: 'warning' }).subscribe(confirmed => {
+    const repeats = this.publishedMenus.some(m => m.id === id
+      && (m.menuType === 'WEEKLY' || (m.recurrence && m.recurrence !== 'ONE_TIME')));
+    this.confirmService.confirm('Remove Menu',
+      repeats ? 'Remove this repeating menu from every day it is on?' : 'Remove this menu from the schedule?', { confirmText: 'Remove', type: 'warning' }).subscribe(confirmed => {
       if (confirmed) {
         this.isLoading = true;
         this.hostelMenuService.updateMenu({ id, active: false }).subscribe({
@@ -944,9 +966,26 @@ export class MenuListComponent implements OnInit {
 
   // ---------- HELPERS ----------
 
-  getDayLabel(dayValue: number | null | undefined): string {
+  /** "2027-01-04" as a local date (new Date(string) would read it as UTC). */
+  private localDate(value: string): Date {
+    return new Date(`${value.slice(0, 10)}T00:00:00`);
+  }
+
+  get timeError(): string {
+    const from = this.toTime24h(this.menuForm.get('serveFrom')!.value);
+    const till = this.toTime24h(this.menuForm.get('serveTo')!.value);
+    if (!from || !till) return 'Choose the From and Till times.';
+    return till > from ? '' : 'Till must be later than From.';
+  }
+
+  servingTime(menu: any): string {
+    return menu?.fromTime && menu?.tillTime ? `${menu.fromTime.substring(0, 5)} - ${menu.tillTime.substring(0, 5)}` : '';
+  }
+
+  getDayLabel(dayValue: number | string | null | undefined): string {
     if (dayValue == null) return '';
-    const day = this.daysOfWeek.find(d => d.value === dayValue);
+    const value = typeof dayValue === 'string' ? this.reverseDayMap[dayValue] : dayValue;
+    const day = this.daysOfWeek.find(d => d.value === value);
     return day ? day.label : '';
   }
 
@@ -1042,7 +1081,7 @@ export class MenuListComponent implements OnInit {
     const activeMenus = this.publishedMenus.filter(m => m.active !== false && m.active !== 'false');
     if (activeMenus.length === 0) return;
 
-    const hasDataCurrentWeek = this.weekDays.some(day => 
+    const hasDataCurrentWeek = this.weekDays.some(day =>
       this.meals.some(meal => !!this.getPlannerCellMenu(day.name, meal))
     );
 
@@ -1125,54 +1164,12 @@ export class MenuListComponent implements OnInit {
     return false;
   }
 
-  private isDayAndDateMatching(menu: any, dayName: string, targetDayDate: Date): boolean {
-    if (!menu) return false;
-
-    if (menu.active === false || menu.active === 'false' || menu.active === 0) {
-      return false;
-    }
-
-    const type = (menu.menuType || menu.recurrence || '').toUpperCase();
-
-    if (type === 'DATE' || type === 'ONE_TIME' || (menu.menuDate && type !== 'WEEKLY' && type !== 'DAY_OF_WEEK')) {
-      if (!menu.menuDate) return false;
-      const targetDateStr = this.datePipe.transform(targetDayDate, 'yyyy-MM-dd');
-      const menuDateStr = this.datePipe.transform(menu.menuDate, 'yyyy-MM-dd');
-      return menuDateStr === targetDateStr;
-    }
-
-    if (type === 'WEEKLY' || type === 'DAY_OF_WEEK' || menu.dayOfWeek) {
-      const targetDbDay = (this.dayNameToDbDay[dayName] || '').toUpperCase();
-      const menuDayStr = String(menu.dayOfWeek || '').toUpperCase();
-
-      if (menuDayStr === targetDbDay) return true;
-      if (targetDbDay && menuDayStr.substring(0, 3) === targetDbDay.substring(0, 3)) return true;
-
-      const dayIndexMap: Record<string, number> = { 'Mon': 1, 'Tue': 2, 'Wed': 3, 'Thu': 4, 'Fri': 5, 'Sat': 6, 'Sun': 0 };
-      if (typeof menu.dayOfWeek === 'number' && menu.dayOfWeek === dayIndexMap[dayName]) {
-        return true;
-      }
-    }
-
-    if (type === 'DAILY') {
-      return true;
-    }
-
-    return false;
-  }
-
   getPlannerCellMenu(dayName: string, mealLabel: string): any {
-    if (!this.publishedMenus || this.publishedMenus.length === 0) {
-      return null;
-    }
-
     const targetDay = this.weekDays.find(d => d.name === dayName);
     if (!targetDay) return null;
 
-    return this.publishedMenus.find(menu =>
-      this.isMealTypeMatching(menu, mealLabel) &&
-      this.isDayAndDateMatching(menu, dayName, targetDay.date)
-    ) || null;
+    return menusForDate(this.publishedMenus, targetDay.date)
+      .find(menu => this.isMealTypeMatching(menu, mealLabel)) || null;
   }
 
   getPlannerCellItem(dayName: string, mealLabel: string): { itemName: string; itemType: 'VEG' | 'NON_VEG' | 'EGG' } | null {
@@ -1234,6 +1231,7 @@ export class MenuListComponent implements OnInit {
    * on the planner cell's own Edit Menu pencil (editCellMenu), never on this button.
    */
   openCreateMenu(): void {
+    this.menuMode = 'DATE';
     this.clearAll(true);
     this.enterCreateMenuView();
   }
@@ -1266,6 +1264,7 @@ export class MenuListComponent implements OnInit {
       targetMealType = this.availableMealTypesData[0];
     }
     
+    this.menuMode = 'DATE';
     this.clearAll(true);
     
     if (targetDay) {
@@ -1316,9 +1315,5 @@ export class MenuListComponent implements OnInit {
 
   printMenu(): void {
     window.print();
-  }
-
-  publishToTenants(): void {
-    this.apiService.openSnackBar('Menu published to all tenants successfully!', 'SUCCESS');
   }
 }

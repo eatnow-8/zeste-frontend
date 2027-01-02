@@ -10,6 +10,7 @@ import { AnnouncementsService } from '../../../shared/services/announcements.ser
 import { HostelMenuService } from '../../../core/menu/services/hostel-menu.service';
 import { MealTypeService } from '../../../core/menu/services/meal-type.service';
 import { MenuItemService } from '../../../core/menu/services/menu-item.service';
+import { menusForDate } from '../../../core/menu/menus-for-date';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { LoginService } from '../../../auth/login.service';
 import { FeatureService } from '../../../shared/services/feature.service';
@@ -31,6 +32,13 @@ interface HomeAnnouncement {
   message: string;
   priority: string;
   createdAt: Date;
+}
+
+/** Whole calendar days from today to a yyyy-MM-dd due date; negative once it is past. */
+export function calendarDaysUntil(dueDate: string | Date, today = new Date()): number {
+  const due = typeof dueDate === 'string' ? new Date(`${dueDate.slice(0, 10)}T00:00:00`) : dueDate;
+  const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  return Math.round((midnight(due) - midnight(today)) / 86_400_000);
 }
 
 @Component({
@@ -59,6 +67,7 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
 
   todayMeals: TodayMeal[] = [];
   isLoadingMeals = false;
+  mealsFailed = false;
 
   /** Today's meals the resident can mark, shown only when the owner switched on mess attendance. */
   myMeals: MyMeal[] = [];
@@ -187,7 +196,7 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
           this.roomNumber = this.ledger?.roomNumber || null;
           if (this.ledger) {
             const due = new Date(this.ledger.dueDate);
-            this.daysUntilDue = Math.ceil((due.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+            this.daysUntilDue = calendarDaysUntil(this.ledger.dueDate);
             this.dueMonthLabel = due.toLocaleString('en-US', { month: 'long' });
           }
         }
@@ -202,33 +211,22 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
 
   async loadTodayMeals(): Promise<void> {
     this.isLoadingMeals = true;
+    this.mealsFailed = false;
     try {
       const [menuRes, mealTypeRes, itemRes]: any = await Promise.all([
-        firstValueFrom(this.hostelMenuService.listMenu(0, 100, true)),
+        firstValueFrom(this.hostelMenuService.listAllMenus(true)),
         firstValueFrom(this.mealTypeService.listMealType(0, 100, true)),
         firstValueFrom(this.menuItemService.listMenuItem(0, 500))
       ]);
+      if (!menuRes?.success) throw new Error(menuRes?.message);
 
-      const records = menuRes?.data?.records || [];
       const allMealTypes = mealTypeRes?.data?.records || [];
-      // Menu items grouped by meal type id: /menuitem/list is the catalogue, not a dated schedule.
-      const itemsByType = new Map<string, string[]>();
-      for (const it of itemRes?.data?.records || []) {
-        if (!it.active || !it.available) continue;
-        itemsByType.set(it.mealTypeId, [...(itemsByType.get(it.mealTypeId) || []), it.itemNameEn]);
-      }
+      const itemNames = new Map<string, string>((itemRes?.data?.records || [])
+        .filter((i: any) => i.active !== false && i.available !== false)
+        .map((i: any) => [i.id, i.itemNameEn]));
       const today = new Date();
-      const todayStr = today.toDateString();
-      const currentDayOfWeek = today.getDay();
-      const dayMap: any = { SUNDAY: 0, MONDAY: 1, TUESDAY: 2, WEDNESDAY: 3, THURSDAY: 4, FRIDAY: 5, SATURDAY: 6 };
-
-      const todays = records.filter((rec: any) => {
-        if (!rec.active) return false;
-        if (rec.menuType === 'WEEKLY') {
-          return dayMap[rec.dayOfWeek?.toUpperCase()] === currentDayOfWeek;
-        }
-        return rec.menuDate && new Date(rec.menuDate).toDateString() === todayStr;
-      });
+      // Only what is planned for today, resolved like the owner's planner.
+      const todays = menusForDate<any>(menuRes.data?.records || [], today);
 
       const nowMinutes = today.getHours() * 60 + today.getMinutes();
       this.todayMeals = todays
@@ -250,20 +248,14 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
             serveFrom,
             serveTo,
             timingStatus,
-            items: itemsByType.get(rec.mealTypeId) || []
+            items: (rec.itemIds || []).map((id: string) => itemNames.get(id)).filter(Boolean)
           } as TodayMeal;
         })
+        .filter((m: TodayMeal) => m.items.length)
         .sort((a: TodayMeal, b: TodayMeal) => (a.serveFrom || '').localeCompare(b.serveFrom || ''));
-
-      // Meal types with items but no schedule for today still show, so items are never hidden.
-      const scheduled = new Set(todays.map((r: any) => r.mealTypeId));
-      for (const [typeId, items] of itemsByType) {
-        if (scheduled.has(typeId)) continue;
-        const name = allMealTypes.find((t: any) => t.id === typeId)?.name || 'Meal';
-        this.todayMeals.push({ mealType: name, timingStatus: 'upcoming', items });
-      }
     } catch (e) {
       console.error('Failed to load today meals:', e);
+      this.mealsFailed = true;
     } finally {
       this.isLoadingMeals = false;
       this.cdr.markForCheck();
@@ -293,9 +285,12 @@ export class TenantHomeComponent implements OnInit, OnDestroy {
     });
   }
 
-  getDueDaysDisplay(): number {
-    if (!this.ledger || this.daysUntilDue === null) return 0;
-    return this.ledger.status === 'OVERDUE' ? Math.abs(this.daysUntilDue) : this.daysUntilDue;
+  /** "3 days", "today" or "2 days overdue". */
+  get dueText(): string {
+    const days = this.daysUntilDue ?? 0;
+    if (days === 0) return 'today';
+    const count = `${Math.abs(days)} ${Math.abs(days) === 1 ? 'day' : 'days'}`;
+    return days < 0 ? `${count} overdue` : count;
   }
 
   getMealIcon(mealType: string): string {

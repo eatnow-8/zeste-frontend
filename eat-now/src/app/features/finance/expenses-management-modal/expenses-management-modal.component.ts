@@ -1,11 +1,15 @@
 import {
-  ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject
+  ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit, ViewChild
 } from '@angular/core';
+import { NgForm } from '@angular/forms';
+import { filter } from 'rxjs';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ApiService } from '../../../common-library/services/api.service';
 import { FinancialTransactionService } from '../../../shared/services/financial-transaction.service';
 import {
   FinancialTransaction,
+  FinancialTransactionResponse,
   TransactionCategory,
   PaymentMethodType,
   PartyType
@@ -54,7 +58,13 @@ export const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
   styleUrls: ['./expenses-management-modal.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ExpensesManagementModalComponent {
+export class ExpensesManagementModalComponent implements OnInit {
+
+  @ViewChild('expenseForm') private form?: NgForm;
+
+  /** The picker limits; the server refuses the same range. */
+  readonly minDate = new Date(2000, 0, 1);
+  readonly maxDate = new Date(new Date().getFullYear() + 1, new Date().getMonth(), new Date().getDate());
 
   isEditMode = false;
   isSaving = false;
@@ -106,7 +116,8 @@ export class ExpensesManagementModalComponent {
     @Inject(MAT_DIALOG_DATA) public data: any,
     private apiService: ApiService,
     private financialTxService: FinancialTransactionService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private confirm: ConfirmService
   ) {
     const existing: FinancialTransaction | null = data?.expense ?? null;
     if (existing) {
@@ -133,8 +144,53 @@ export class ExpensesManagementModalComponent {
     if (data?.paymentMethodLabels) this.paymentMethodLabels = { ...this.paymentMethodLabels, ...data.paymentMethodLabels };
   }
 
+  ngOnInit(): void {
+    // The dialog is opened with disableClose: outside click and Escape go through the same question as Cancel.
+    this.dialogRef.backdropClick().subscribe(() => this.onCancel());
+    this.dialogRef.keydownEvents().pipe(filter(e => e.key === 'Escape')).subscribe(() => this.onCancel());
+  }
+
   onCancel(): void {
-    this.dialogRef.close(null);
+    if (!this.form?.dirty) {
+      this.dialogRef.close(null);
+      return;
+    }
+    this.confirm.confirm('Discard changes?', 'What you typed will be lost.', { confirmText: 'Discard', type: 'warning' })
+      .subscribe(ok => { if (ok) this.dialogRef.close(null); });
+  }
+
+  /** Reverses a wrong expense; the server keeps both entries as the record of it. */
+  onVoid(): void {
+    if (!this.existingId) return;
+    const id = this.existingId;
+    this.confirm.confirm('Cancel this expense?',
+      'A reversal of the same amount is recorded and the expense is marked Cancelled. This cannot be undone.',
+      { confirmText: 'Cancel expense', cancelText: 'Keep', type: 'danger' })
+      .subscribe(ok => {
+        if (!ok) return;
+        this.isSaving = true;
+        this.cdr.markForCheck();
+        this.financialTxService.cancel(id).subscribe(this.afterSave('Expense cancelled.'));
+      });
+  }
+
+  private afterSave(okMsg: string) {
+    return {
+      next: (res: FinancialTransactionResponse) => {
+        this.isSaving = false;
+        if (res?.success) {
+          this.apiService.openSnackBar(okMsg, 'SUCCESS');
+          this.dialogRef.close(res.data);
+        } else {
+          // Backend message is already toasted by the global interceptor.
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {
+        this.isSaving = false;
+        this.cdr.markForCheck();
+      }
+    };
   }
 
   /** Local date as yyyy-MM-dd (LocalDate on the backend); avoids the UTC shift of toISOString(). */
@@ -158,40 +214,45 @@ export class ExpensesManagementModalComponent {
       this.apiService.openSnackBar('Amount must be greater than zero.', 'WARN');
       return;
     }
+    if (!this.isEditMode && !/^\d+(\.\d{1,2})?$/.test(String(this.expense.amount))) {
+      this.apiService.openSnackBar('Amount can have at most 2 decimals.', 'WARN');
+      return;
+    }
+    const date = this.expense.date;
+    if (!this.isEditMode && (!date || date < this.minDate || date > this.maxDate)) {
+      this.apiService.openSnackBar(date ? 'Enter a date between 2000 and one year from today.' : 'Date is required.', 'WARN');
+      return;
+    }
     if (!this.expense.paymentMode) {
       this.apiService.openSnackBar('Payment method is required.', 'WARN');
       return;
     }
 
+    const now = new Date();
+    const yearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+    // Unusual but possible (an old bill, a post-dated cheque): ask, the date cannot be changed later.
+    if (!this.isEditMode && date && (date > now || date < yearAgo)) {
+      this.confirm.confirm('Check the date', `The date is ${date > now ? 'in the future' : 'more than a year old'} and cannot be changed later. Save it?`,
+        { confirmText: 'Save', type: 'warning' }).subscribe(ok => { if (ok) this.save(); });
+      return;
+    }
+    this.save();
+  }
+
+  private save(): void {
     this.isSaving = true;
     this.cdr.markForCheck();
 
-    const handle = (okMsg: string) => ({
-      next: (res: any) => {
-        this.isSaving = false;
-        if (res?.success) {
-          this.apiService.openSnackBar(okMsg, 'SUCCESS');
-          this.dialogRef.close(res.data);
-        } else {
-          // Backend message is already toasted by the global interceptor.
-          this.cdr.markForCheck();
-        }
-      },
-      error: () => {
-        this.isSaving = false;
-        this.cdr.markForCheck();
-      }
-    });
-
     if (this.isEditMode && this.existingId) {
-      // zestecore update only changes category, customCategory, narration and paymentMode.
+      // zestecore update only changes category, customCategory, narration, paymentMode and referenceId.
       this.financialTxService.update({
         id: this.existingId,
         category: this.expense.category as TransactionCategory,
-        customCategory: this.expense.customCategory?.trim() || undefined,
+        customCategory: (this.expense.customCategory ?? '').trim(), // '' removes it
         narration: this.expense.narration.trim(),
         paymentMode: this.expense.paymentMode,
-      }).subscribe(handle('Expense updated successfully.'));
+        referenceId: (this.expense.referenceId ?? '').trim(),
+      }).subscribe(this.afterSave('Expense updated successfully.'));
     } else {
       const referenceId = this.expense.referenceId?.trim();
       const payload: Partial<FinancialTransaction> = {
@@ -207,7 +268,7 @@ export class ExpensesManagementModalComponent {
         referenceId: referenceId || undefined,
         narration: this.expense.narration.trim(),
       };
-      this.financialTxService.create(payload).subscribe(handle('Expense added successfully.'));
+      this.financialTxService.create(payload).subscribe(this.afterSave('Expense added successfully.'));
     }
   }
 }

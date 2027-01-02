@@ -8,7 +8,6 @@ import { ChartConfiguration, ChartData, ChartOptions } from 'chart.js';
 import {
   DashboardActiveAlert,
   DashboardMovementBucket,
-  DashboardStockMovementRow,
   DashboardWarehouseCapacityRow,
   InvResponse
 } from '../services/inventory.models';
@@ -137,8 +136,7 @@ export class InventoryDashboardComponent implements OnInit {
   summaryState: WidgetState = 'loading';
   recentOrdersState: WidgetState = 'loading';
 
-  // ── Widget: stock in vs out per time bucket (dashboard/stock-movements) ──
-  movementWidgetState: WidgetState = 'loading';
+  // ── Widget: stock in vs out per time bucket (summary.stockMovementTrend) ──
   movementBuckets: DashboardMovementBucket[] = [];
   movementBucketMax = 0;
 
@@ -148,6 +146,12 @@ export class InventoryDashboardComponent implements OnInit {
 
   // ── Widget: active alerts (dashboard/active-alerts) ──
   alertsState: WidgetState = 'loading';
+
+  /** Any failed widget gets one banner with "Try again"; zeros must not pass for real figures. */
+  get hasLoadError(): boolean {
+    return [this.summaryState, this.recentOrdersState, this.capacityState].includes('error') ||
+      (this.alertsState === 'error' && this.summaryState !== 'ready');
+  }
 
   get alertItems(): LowStockAlertItem[] {
     return this.activeAlerts ?? this.summaryAlerts;
@@ -210,6 +214,7 @@ export class InventoryDashboardComponent implements OnInit {
     this.isLoading = true;
     this.cdr.markForCheck();
 
+    this.summaryState = 'loading';
     this.loadWidget(
       this.inventoryService.getDashboardSummary(this.granularity, this.formatDateParam(this.selectedDate)),
       (res: InvResponse<DashboardSummaryResponse | null>) => {
@@ -226,16 +231,6 @@ export class InventoryDashboardComponent implements OnInit {
         this.recentOrdersState = res?.success ? 'ready' : 'error';
       },
       () => { this.recentPurchaseOrders = []; this.recentOrdersState = 'error'; }
-    );
-
-    this.movementWidgetState = 'loading';
-    this.loadWidget(
-      this.inventoryService.getDashboardStockMovements(this.granularity),
-      res => {
-        this.applyMovementBuckets(res?.success ? this.normaliseMovementRows(res.responseObject) : []);
-        this.movementWidgetState = res?.success ? 'ready' : 'error';
-      },
-      () => { this.applyMovementBuckets([]); this.movementWidgetState = 'error'; }
     );
 
     this.capacityState = 'loading';
@@ -292,38 +287,12 @@ export class InventoryDashboardComponent implements OnInit {
     return [];
   }
 
-  /**
-   * dashboard/stock-movements groups movements by time bucket. Rows may come pivoted
-   * ({ timeBucket, IN, OUT }) or one per type ({ _id: { timeBucket, type }, total }); both are folded here.
-   */
-  normaliseMovementRows(raw: unknown): DashboardMovementBucket[] {
-    let rows = this.asArray<DashboardStockMovementRow>(raw);
-    if (!rows.length && raw && typeof raw === 'object' && !Array.isArray(raw)) {
-      const obj = raw as DashboardStockMovementRow;
-      if (obj.IN != null || obj.OUT != null) rows = [{ ...obj, timeBucket: obj.timeBucket || obj.period || 'Total' }];
-    }
-    const byLabel = new Map<string, DashboardMovementBucket>();
-    for (const row of rows) {
-      const id = row._id;
-      const idObj = typeof id === 'object' && id ? id : null;
-      const label = String(row.timeBucket ?? idObj?.timeBucket ?? (typeof id === 'string' ? id : undefined) ?? row.period ?? '-');
-      const bucket = byLabel.get(label) ?? { label, inQty: 0, outQty: 0 };
-      if (row.IN != null || row.OUT != null) {
-        bucket.inQty += Number(row.IN) || 0;
-        bucket.outQty += Number(row.OUT) || 0;
-      } else {
-        const type = String(row.type ?? idObj?.type ?? '').toUpperCase();
-        if (type === 'IN') bucket.inQty += Number(row.total) || 0;
-        if (type === 'OUT') bucket.outQty += Number(row.total) || 0;
-      }
-      byLabel.set(label, bucket);
-    }
-    return Array.from(byLabel.values()).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
-  }
-
-  private applyMovementBuckets(buckets: DashboardMovementBucket[]): void {
+  /** One row per period of the trend, so this card always agrees with the chart above it. */
+  private applyMovementBuckets(trend: StockMovementTrend | undefined): void {
     // Keep the most recent 12 buckets so the card stays readable.
-    this.movementBuckets = buckets.slice(-12);
+    this.movementBuckets = (trend?.labels || []).map((label, i) => ({
+      label: String(label), inQty: Number(trend?.inValues?.[i]) || 0, outQty: Number(trend?.outValues?.[i]) || 0
+    })).slice(-12);
     this.movementBucketMax = this.movementBuckets.reduce((m, b) => Math.max(m, b.inQty, b.outQty), 0);
   }
 
@@ -384,6 +353,7 @@ export class InventoryDashboardComponent implements OnInit {
     this.buildCategoryPie(summary.itemsByCategory || []);
     this.buildPoStatusChart(summary.purchaseOrdersByStatus || []);
     this.buildMovementTrend(summary.stockMovementTrend, summary.totalIn, summary.totalOut);
+    this.applyMovementBuckets(summary.stockMovementTrend);
   }
 
   private buildCategoryPie(breakdown: CategoryBreakdown[]): void {
@@ -514,5 +484,4 @@ export class InventoryDashboardComponent implements OnInit {
   onAddSupplier(): void {}
   onAddUnit(): void {}
   onStockMovement(): void {}
-  onCreatePO(): void {}
 }

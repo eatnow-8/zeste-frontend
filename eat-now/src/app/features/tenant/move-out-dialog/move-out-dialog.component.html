@@ -84,17 +84,19 @@
           </button>
         </div>
 
-        <div class="info-note f-12-r mb-3" *ngIf="settlement && settlementLines.length">
+        <div class="info-note suggestion f-12-r mb-3" *ngIf="settlement && settlementLines.length">
           <div class="f-14-m mb-1">Suggested settlement (till {{ settlement.checkOutDate | date: 'dd MMM yyyy' }})</div>
-          <div class="d-flex justify-content-between" *ngFor="let l of settlementLines; trackBy: trackByIndex">
+          <div class="d-flex justify-content-between gap-3" *ngFor="let l of settlementLines; trackBy: trackByIndex">
             <span>{{ l.reason }}</span><span>{{ l.amount | inr }}</span>
           </div>
-          <div class="d-flex justify-content-between f-14-m mt-1">
+          <div class="d-flex justify-content-between gap-3 f-14-m mt-1">
             <span>{{ settlement.amountDue > 0 ? 'Tenant still owes' : 'Refund after charges' }}</span>
             <span>{{ (settlement.amountDue > 0 ? settlement.amountDue : settlement.refundAmount) | inr }}</span>
           </div>
           <button type="button" class="btn btn-outline-secondary btn-sm mt-2" (click)="useSettlementAsDeductions()"
-            [disabled]="deductionsLocked">Use as deductions</button>
+            [disabled]="deductionsLocked || heldAmount <= 0">Use as deductions</button>
+          <div class="mt-1" *ngIf="heldAmount <= 0">No deposit money is held, so nothing can be deducted. The charges stay owed by the tenant.</div>
+          <div class="mt-1" *ngIf="heldAmount > 0 && settlement.amountDue > 0">Only the {{ heldAmount | inr }} held can be deducted. The rest stays owed by the tenant.</div>
         </div>
 
         <div class="info-note warn f-12-r mb-3" *ngIf="deductionsLocked && failure">
@@ -162,11 +164,15 @@
               <mat-icon matPrefix>calendar_today</mat-icon>
               <input matInput [matDatepicker]="picker" formControlName="checkoutDate" [min]="minCheckoutDate" [max]="maxCheckoutDate"
                 [readonly]="isWorking" />
+              <mat-hint>Today or earlier. For a later date use Planned check-out.</mat-hint>
               <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
               <mat-datepicker #picker></mat-datepicker>
               <mat-error *ngIf="checkoutForm.controls.checkoutDate.hasError('required')">Pick the check-out date</mat-error>
               <mat-error *ngIf="checkoutForm.controls.checkoutDate.hasError('matDatepickerMin')">
                 Cannot be before the check-in date
+              </mat-error>
+              <mat-error *ngIf="checkoutForm.controls.checkoutDate.hasError('matDatepickerMax')">
+                Move out is for today or earlier. For a later date use Planned check-out.
               </mat-error>
             </mat-form-field>
           </div>
@@ -208,6 +214,7 @@
         <div class="total-line f-14-r" *ngIf="!needsSettlement">
           <span>Deposit</span><span>{{ alreadySettled ? 'Already settled' : 'None' }}</span>
         </div>
+        <div class="total-line f-14-r text-danger" *ngIf="stillOwed > 0"><span>Tenant still owes</span><span>{{ stillOwed | inr }}</span></div>
         <div class="total-line f-14-r"><span>Tenant</span><span>Marked checked out, bed freed</span></div>
       </div>
 

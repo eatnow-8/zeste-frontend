@@ -3,7 +3,7 @@
     <i class="bi bi-search search-icon text-muted" aria-hidden="true"></i>
     <input type="text" class="custom-search-input f-14-r" maxlength="100" [value]="searchText"
       (input)="searchText = $any($event.target).value; searchChanged.emit(searchText)"
-      (keyup.enter)="searchChanged.emit(searchText)"
+      (keyup.enter)="searchChanged.emit(searchText)" (appLiveSearch)="searchChanged.emit(searchText)"
       placeholder="Search by any detail" [attr.aria-label]="'Search ' + ariaLabel">
     <button type="button" class="clear-btn text-muted" *ngIf="searchText" (click)="searchText = ''; searchChanged.emit('')" aria-label="Clear search">
       <i class="bi bi-x-circle"></i>
@@ -107,10 +107,10 @@
             <!-- actions -->
             <ng-container *ngSwitchCase="'actions'">
               <div class="table-action-icons">
-                <button class="table-action-btn edit-btn" aria-label="Edit" title="Edit" (click)="onEdit(row); $event.stopPropagation()">
+                <button *ngIf="col.canEdit?.(row) ?? true" class="table-action-btn edit-btn" aria-label="Edit" title="Edit" (click)="onEdit(row); $event.stopPropagation()">
                   <i class="bi bi-pencil-square"></i>
                 </button>
-                <button *ngIf="showDeleteAction" class="table-action-btn delete-btn" aria-label="Delete" title="Delete" (click)="onDelete(row); $event.stopPropagation()">
+                <button *ngIf="showDeleteAction && (col.deleteLabel?.(row) ?? 'Delete') as label" class="table-action-btn delete-btn" [attr.aria-label]="label" [title]="label" (click)="onDelete(row); $event.stopPropagation()">
                   <i [class]="col.deleteIcon || 'bi bi-trash'"></i>
                 </button>
                 <button *ngIf="showMessageAction" class="table-action-btn message-btn" (click)="onMessage(row); $event.stopPropagation()" title="Message">
@@ -182,7 +182,13 @@
 
         <!-- Body: remaining columns as label-value pairs -->
         <div class="mobile-card-body">
-          <p *ngFor="let col of mobileBodyColumns" class="f-14-r info-row">
+          <ng-container *ngFor="let col of mobileBodyColumns">
+          <!-- a column with no header is a row of buttons: no label, and no space when it is empty -->
+          <div *ngIf="!(col.mobileLabel || col.header); else labelled">
+            <ng-container *ngTemplateOutlet="col.cellTemplate || null; context: { $implicit: row, col: col }"></ng-container>
+          </div>
+          <ng-template #labelled>
+          <p class="f-14-r info-row">
             <span class="info-label"><strong>{{ col.mobileLabel || col.header }}:</strong></span>
             <span class="info-value">
               <ng-container [ngSwitch]="col.type || 'text'">
@@ -206,19 +212,25 @@
                     <span *ngFor="let item of row[col.key]" class="role-badge" [ngClass]="getBadgeClass(item, col)">{{ item }}</span>
                   </div>
                 </ng-container>
+                <ng-container *ngSwitchCase="'template'">
+                  <ng-container *ngTemplateOutlet="col.cellTemplate || null; context: { $implicit: row, col: col }"></ng-container>
+                </ng-container>
                 <ng-container *ngSwitchDefault>{{ getColValue(row, col) ?? '-' }}</ng-container>
               </ng-container>
             </span>
           </p>
+          </ng-template>
+          </ng-container>
         </div>
 
         <!-- Footer: action buttons -->
-        <div *ngIf="hasActionsColumn" class="mobile-card-footer d-flex justify-content-end gap-3">
-          <button type="button" class="icon-btn" aria-label="Edit" (click)="onEdit(row)">
+        <div *ngIf="actionsColumn as actions" class="mobile-card-footer d-flex justify-content-end gap-3">
+          <button *ngIf="actions.canEdit?.(row) ?? true" type="button" class="icon-btn" aria-label="Edit" (click)="onEdit(row)">
             <i class="bi bi-pencil-square"></i>
           </button>
-          <button *ngIf="showDeleteAction" type="button" class="icon-btn" aria-label="Delete" (click)="onDelete(row)">
-            <i class="bi bi-trash text-danger"></i>
+          <button *ngIf="showDeleteAction && (actions.deleteLabel?.(row) ?? 'Delete') as label" type="button" class="icon-btn" [attr.aria-label]="label" [title]="label" [style.width]="actions.deleteLabel ? 'auto' : null" (click)="onDelete(row)">
+            <i [class]="actions.deleteIcon || 'bi bi-trash text-danger'"></i>
+            <span class="f-12-m ms-1" *ngIf="actions.deleteLabel">{{ label }}</span>
           </button>
           <button *ngIf="showMessageAction" type="button" class="icon-btn" (click)="onMessage(row)" title="Message">
             <i class="bi" [ngClass]="messageIcon"></i>

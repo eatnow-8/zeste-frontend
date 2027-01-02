@@ -12,9 +12,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
-import { TIMEPICKER_THEME, toDate, toIsoDate } from '../../../shared/utils/form-panel';
+import { TIMEPICKER_THEME, toIsoDate } from '../../../shared/utils/form-panel';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Visitor, VisitorService } from '../../../shared/services/visitor.service';
+import { Visitor, VisitorService, VISITOR_PHONE } from '../../../shared/services/visitor.service';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 import { VisitorPassDialogComponent } from './visitor-pass-dialog.component';
 import { trackRow } from '../../../common-library/utils/track-by';
 
@@ -31,19 +32,22 @@ export class TenantVisitorsComponent implements OnInit {
   private readonly location = inject(Location);
   private readonly service = inject(VisitorService);
   private readonly snack = inject(MatSnackBar);
+  private readonly confirm = inject(ConfirmService);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly trackRow = trackRow;
-  readonly toDate = toDate;
   readonly timeTheme = TIMEPICKER_THEME;
   activeView: 'list' | 'create' = 'list';
   /** Earliest day the date picker allows. */
   readonly today = new Date();
   rows: Visitor[] = [];
-  form: Visitor = { visitorName: '', phone: '', purpose: '', inTime: '' };
+  form: Visitor = { visitorName: '', phone: '', purpose: '' };
+  visitDate: Date | null = null;
+  visitTime = '';
+  loadError = false;
   isLoading = false;
   isSaving = false;
 
@@ -55,7 +59,9 @@ export class TenantVisitorsComponent implements OnInit {
   }
 
   openCreate(): void {
-    this.form = { visitorName: '', phone: '', purpose: '', inTime: '' };
+    this.form = { visitorName: '', phone: '', purpose: '' };
+    this.visitDate = null;
+    this.visitTime = '';
     this.activeView = 'create';
   }
 
@@ -69,40 +75,31 @@ export class TenantVisitorsComponent implements OnInit {
   statusLabel(r: Visitor): string { return r.status === 'IN' ? 'Inside' : r.status === 'OUT' ? 'Left' : (r.status ?? '').toLowerCase().replace(/^./, c => c.toUpperCase()); }
   statusClass(r: Visitor): string { return r.status === 'EXPECTED' ? 'status-pending' : r.status === 'IN' || r.status === 'OUT' ? 'status-active' : 'status-inactive'; }
 
-  timePart(v: string | null | undefined): string { return v?.slice(11, 16) ?? ''; }
-  /** Recombine the picked date and time into "yyyy-MM-ddTHH:mm"; no date clears it. */
-  setDateTime(date: Date | null, time: string): void {
-    const d = toIsoDate(date);
-    this.form.inTime = d ? `${d}T${time || '09:00'}` : '';
-    this.cdr.markForCheck();
+  /** "yyyy-MM-ddTHH:mm", or '' until both date and time are chosen. */
+  get inTime(): string {
+    const d = toIsoDate(this.visitDate);
+    return d && this.visitTime ? `${d}T${this.visitTime}` : '';
   }
-
-  /** Same as setDateTime for the expected leaving time (optional). */
-  setOutDateTime(date: Date | null, time: string): void {
-    const d = toIsoDate(date);
-    this.form.outTime = d ? `${d}T${time || '18:00'}` : null;
-    this.cdr.markForCheck();
-  }
-
-  get outBeforeIn(): boolean { return !!this.form.outTime && !!this.form.inTime && this.form.outTime < this.form.inTime; }
-  get canSave(): boolean { return !!this.form.visitorName.trim() && !!this.form.inTime && !this.outBeforeIn && !this.isSaving; }
+  get inPast(): boolean { return !!this.inTime && new Date(this.inTime).getTime() < Date.now() - 60_000; }
+  get phoneInvalid(): boolean { const p = this.form.phone?.trim(); return !!p && !VISITOR_PHONE.test(p); }
+  get canSave(): boolean { return !!this.form.visitorName.trim() && !!this.inTime && !this.inPast && !this.phoneInvalid && !this.isSaving; }
 
   load(): void {
     this.isLoading = true;
+    this.loadError = false;
     this.service.myList().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: res => { this.rows = res.data ?? []; this.isLoading = false; this.cdr.markForCheck(); },
-      error: () => { this.rows = []; this.isLoading = false; this.cdr.markForCheck(); }
+      next: res => { this.rows = res.data ?? []; this.loadError = res.success === false; this.isLoading = false; this.cdr.markForCheck(); },
+      error: () => { this.rows = []; this.loadError = true; this.isLoading = false; this.cdr.markForCheck(); }
     });
   }
 
   save(): void {
     if (!this.canSave) return;
     this.isSaving = true;
-    this.service.mySave(this.form).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.service.mySave({ ...this.form, inTime: this.inTime }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: res => {
         this.isSaving = false;
         if (res.success) {
-          this.form = { visitorName: '', phone: '', purpose: '', inTime: '' };
           this.activeView = 'list';
           this.load();
           if (res.data?.passCode) this.showPass(res.data); // the pass is made as soon as the guest is added
@@ -119,8 +116,13 @@ export class TenantVisitorsComponent implements OnInit {
   }
 
   cancel(row: Visitor): void {
-    this.service.mySave({ id: row.id, status: 'CANCELLED' }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: res => { if (res.success) { this.snack.open('Visit cancelled', undefined, { duration: 3000 }); this.load(); } }
-    });
+    this.confirm.confirm('Cancel this visit?', `The pass for ${row.visitorName} will stop working. This cannot be undone.`,
+      { confirmText: 'Cancel visit', cancelText: 'Keep it', type: 'danger' })
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe(ok => {
+        if (!ok) return;
+        this.service.mySave({ id: row.id, status: 'CANCELLED' }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+          next: res => { if (res.success) { this.snack.open('Visit cancelled', undefined, { duration: 3000 }); this.load(); } }
+        });
+      });
   }
 }

@@ -22,6 +22,15 @@ export class LedgerService {
         return this.apiService.doPost(APIPath.TENANT_FEE_LEDGER_GET_ALL, payload, silent);
     }
 
+    /** Fee Ledger list: every bill but deposits; the server searches (name, room, status, date) and pages all rows. */
+    searchBills(q: string, page: number, size: number): Observable<LedgerListResponse> {
+        const payload = {
+            requestObject: { billsOnly: true, q, page, size },
+            preference: 'YOURS'
+        };
+        return this.apiService.doPost(APIPath.TENANT_FEE_LEDGER_SEARCH, payload);
+    }
+
     getLedgerById(id: string): Observable<LedgerResponse> {
         const payload = {
             requestObject: {

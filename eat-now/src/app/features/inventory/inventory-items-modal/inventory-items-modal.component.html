@@ -49,6 +49,11 @@
         </mat-form-field>
       </div>
 
+      <div class="col-12 mb-3" *ngIf="isEditMode">
+        <mat-slide-toggle color="primary" [(ngModel)]="form.active" name="active">Active</mat-slide-toggle>
+        <small class="d-block text-muted">Inactive items are kept but cannot be picked for new entries.</small>
+      </div>
+
       <!-- Expiry tracking -->
       <div class="col-md-6 mb-3 d-flex align-items-center">
         <mat-checkbox [(ngModel)]="form.trackExpiry" name="trackExpiry">Track expiry</mat-checkbox>

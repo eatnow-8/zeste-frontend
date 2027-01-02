@@ -5,6 +5,7 @@ Chart.register(...registerables);
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { InventoryDashboardComponent } from './inventory-dashboard.component';
+import { LoadErrorComponent } from '../load-error/load-error.component';
 import { InventoryManagementService } from '../services/inventory-management.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { BaseChartDirective } from 'ng2-charts';
@@ -58,20 +59,12 @@ describe('InventoryDashboardComponent', () => {
   beforeEach(async () => {
     inventoryServiceSpy = jasmine.createSpyObj('InventoryManagementService', [
       'getDashboardSummary', 'getRecentPurchaseOrdersForDashboard',
-      'getDashboardStockMovements', 'getDashboardWarehouseCapacity', 'getDashboardActiveAlerts'
+      'getDashboardWarehouseCapacity', 'getDashboardActiveAlerts'
     ]);
     breadcrumbServiceSpy = jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']);
 
     inventoryServiceSpy.getDashboardSummary.and.returnValue(of({ success: true, responseObject: mockSummary, totalCount: 1 }));
     inventoryServiceSpy.getRecentPurchaseOrdersForDashboard.and.returnValue(of({ success: true, responseObject: mockRecentOrders, totalCount: mockRecentOrders.length }));
-    inventoryServiceSpy.getDashboardStockMovements.and.returnValue(of({
-      success: true,
-      responseObject: [
-        { _id: { timeBucket: '2026-12-01', type: 'IN' }, total: 40 },
-        { _id: { timeBucket: '2026-12-01', type: 'OUT' }, total: 10 },
-        { timeBucket: '2026-12-02', IN: 5, OUT: 20 }
-      ]
-    }));
     inventoryServiceSpy.getDashboardWarehouseCapacity.and.returnValue(of({
       success: true,
       responseObject: [
@@ -89,7 +82,7 @@ describe('InventoryDashboardComponent', () => {
         FormsModule,
         BaseChartDirective
       ],
-      declarations: [InventoryDashboardComponent],
+      declarations: [InventoryDashboardComponent, LoadErrorComponent],
       providers: [
         { provide: InventoryManagementService, useValue: inventoryServiceSpy },
         { provide: BreadcrumbService, useValue: breadcrumbServiceSpy }
@@ -149,12 +142,9 @@ describe('InventoryDashboardComponent', () => {
     expect(inventoryServiceSpy.getDashboardSummary).toHaveBeenCalledWith('YEAR', jasmine.any(String));
   });
 
-  it('should fold stock-movement rows into IN/OUT buckets', () => {
-    expect(component.movementBuckets).toEqual([
-      { label: '2026-12-01', inQty: 40, outQty: 10 },
-      { label: '2026-12-02', inQty: 5, outQty: 20 }
-    ]);
-    expect(component.movementWidgetState).toBe('ready');
+  it('should show one stock in/out row per period of the summary trend', () => {
+    expect(component.movementBuckets.length).toBe(4);
+    expect(component.movementBuckets[0]).toEqual({ label: '01', inQty: 40, outQty: 20 });
   });
 
   it('should compute store capacity percentages, leaving stores without a max unscored', () => {

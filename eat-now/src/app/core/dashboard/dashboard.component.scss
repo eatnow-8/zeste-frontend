@@ -571,6 +571,9 @@
   gap: 4px;
 
   .filter-item {
+    border: 0;
+    background: transparent;
+    font-family: inherit;
     padding: 6px 12px;
     font-size: 12px;
     font-weight: 600;
@@ -1120,4 +1123,16 @@
   display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px;
   h3 { margin: 0 !important; flex: 1 1 auto; text-align: left !important; }
   .feed-view-all { flex-shrink: 0; white-space: nowrap; height: 36px !important; min-height: 36px !important; }
+}
+
+.load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.donut-chart-wrapper canvas {
+  max-width: 100% !important;
+  max-height: 100% !important;
 }

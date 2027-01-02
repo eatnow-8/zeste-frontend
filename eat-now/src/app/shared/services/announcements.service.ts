@@ -112,6 +112,10 @@ export class AnnouncementsService {
     return this.apiService.doPost<ApiResponse<Announcement>>(APIPath.ANNOUNCEMENT_CANCEL, payload);
   }
 
+  markRead(id: string): Observable<ApiResponse<void>> {
+    return this.apiService.doPost<ApiResponse<void>>(APIPath.ANNOUNCEMENT_MARK_READ, { requestObject: { id } }, true);
+  }
+
   getDashboard(): Observable<ApiResponse<AnnouncementDashboard>> {
     return this.apiService.doPost<ApiResponse<AnnouncementDashboard>>(APIPath.ANNOUNCEMENT_DASHBOARD, {});
   }

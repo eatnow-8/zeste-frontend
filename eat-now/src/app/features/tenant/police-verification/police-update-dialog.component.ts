@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { PoliceStatus } from '../../../common-library/model';
 import { ApiService } from '../../../common-library/services/api.service';
 import { FileService } from '../../../shared/services/file.service';
+import { ConfirmService } from '../../../shared/services/confirm.service';
 import { PoliceRow, PoliceVerificationService } from './police-verification.service';
 
 export interface PoliceDialogData {
@@ -156,13 +157,14 @@ export interface PoliceDialogData {
               </mat-select>
             </mat-form-field>
           </div>
-          <div class="col-12">
+          <div class="col-12" *ngIf="status !== 'NOT_STARTED'">
             <label class="field-label" [class.required]="status === 'SUBMITTED'">Submitted on</label>
             <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
               <mat-icon matPrefix>event</mat-icon>
               <input
                 matInput
                 [matDatepicker]="picker"
+                [min]="minDate"
                 [max]="todayDate"
                 readonly
                 placeholder="Select date"
@@ -261,8 +263,11 @@ export class PoliceUpdateDialogComponent {
   private readonly files = inject(FileService);
   private readonly api = inject(ApiService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly confirm = inject(ConfirmService);
 
   readonly todayDate = new Date();
+  /** The police cannot be told about a tenant before they arrive. */
+  readonly minDate = toDate(this.data.rows.map(r => r.checkInDate).sort().pop() ?? '');
   readonly toDate = toDate;
   readonly toIsoDate = toIsoDate;
   dragging = false;
@@ -320,8 +325,25 @@ export class PoliceUpdateDialogComponent {
     }
   }
 
+  /** Verified although nothing shows that anything was ever submitted. */
+  get lacksProof(): boolean {
+    if (this.status !== 'VERIFIED' || this.submittedOn) return false;
+    if (!this.bulk && (this.referenceNumber.trim() || this.file)) return false;
+    return this.data.rows.some(r => !r.submittedOn && !r.referenceNumber && !r.ackPath);
+  }
+
   async save(): Promise<void> {
     if (this.saving) return;
+    if (this.lacksProof) {
+      const ok = await firstValueFrom(
+        this.confirm.confirm(
+          'Verify without proof?',
+          'There is no submission date, acknowledgement number or file.',
+          { confirmText: 'Mark verified' }
+        )
+      );
+      if (!ok) return;
+    }
     this.saving = true;
     try {
       let ackPath: string | undefined;
@@ -338,12 +360,15 @@ export class PoliceUpdateDialogComponent {
           ids: this.data.rows.map(r => r.id),
           status: this.status,
           ...(this.bulk ? {} : { referenceNumber: this.referenceNumber }),
-          submittedOn: this.submittedOn || null,
+          submittedOn: this.status === 'NOT_STARTED' ? null : this.submittedOn || null,
           ...(ackPath ? { ackPath } : {})
         })
       );
       // A refusal is already shown by the global interceptor.
-      if (res?.success) this.ref.close(true);
+      if (res?.success) {
+        this.api.openSnackBar('Police verification updated', 'SUCCESS');
+        this.ref.close(true);
+      }
     } catch {
       // Network and HTTP errors are reported by the interceptor too.
     } finally {

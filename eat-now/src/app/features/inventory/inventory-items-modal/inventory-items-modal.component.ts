@@ -25,7 +25,8 @@ export class InventoryItemsModalComponent implements OnInit {
     itemTypeId: '',
     uom: '' as InventoryUom | '',
     trackExpiry: false,
-    shelfLifeDays: null as number | null
+    shelfLifeDays: null as number | null,
+    active: true
   };
 
   readonly uomOptions = INVENTORY_UOMS;
@@ -46,6 +47,7 @@ export class InventoryItemsModalComponent implements OnInit {
       this.form.uom = data.item.uom || '';
       this.form.trackExpiry = !!data.item.trackExpiry;
       this.form.shelfLifeDays = data.item.shelfLifeDays ?? null;
+      this.form.active = data.item.active !== false;
     }
   }
 
@@ -97,6 +99,7 @@ export class InventoryItemsModalComponent implements OnInit {
 
     if (this.isEditMode && this.data.item?.id) {
       payload.id = this.data.item.id;
+      payload.active = this.form.active;
     }
 
     const obs = this.isEditMode

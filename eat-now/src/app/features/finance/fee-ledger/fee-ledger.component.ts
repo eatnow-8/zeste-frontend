@@ -1,13 +1,16 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, DestroyRef, inject } from '@angular/core';
+import { firstValueFrom, Subscription } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ExportService } from '../../../shared/services/export.service';
+import { ConfirmService } from '../../../shared/services/confirm.service';
+import { ReminderService } from '../../../shared/services/reminder.service';
+import { FeatureService } from '../../../shared/services/feature.service';
 import { LedgerService } from '../../../shared/services/ledger.service';
 import { PaymentService } from '../../../shared/services/payment.service';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { TenantFeeLedger, StatementEntry, isDepositLedger, isPayableLedger, PaymentOrder, PaymentVerifyResult } from '../../../shared/models/ledger.model';
 import { PaymentItem } from '../finance.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatPaginator, PageEvent } from '@angular/material/paginator';
-import { MatTableDataSource } from '@angular/material/table';
 import { MatDialog } from '@angular/material/dialog';
 import { FeePaymentDialogComponent, PaymentDialogResult } from './fee-payment-dialog/fee-payment-dialog.component';
 
@@ -21,16 +24,26 @@ import { LateFeeDialogComponent } from '../late-fee-dialog/late-fee-dialog.compo
     styleUrls: ['./fee-ledger.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class FeeLedgerComponent implements OnInit, AfterViewInit {
+export class FeeLedgerComponent implements OnInit {
   /** Reuse row DOM across reloads (see common-library/utils/track-by). */
   readonly trackRow = trackRow;
 
 
     ledgers: TenantFeeLedger[] = [];
-    dataSource: MatTableDataSource<TenantFeeLedger> = new MatTableDataSource<TenantFeeLedger>([]);
     isLoading: boolean = false;
     isProcessingPayment: boolean = false;
     searchText: string = '';
+    /** The list could not be loaded: an error with Try again stays on the page. */
+    loadFailed = false;
+    private listSub?: Subscription;
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly exportService = inject(ExportService);
+    private readonly confirmService = inject(ConfirmService);
+    private readonly reminderService = inject(ReminderService);
+    private readonly features = inject(FeatureService);
+    isSendingReminder = false;
+    /** Start year of the financial year (April to March) shown in the statement. */
+    selectedYear = financialYear(new Date());
 
     // Detail view state
     selectedLedger: TenantFeeLedger | null = null;
@@ -41,15 +54,13 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
     /** Payments of the selected resident (Receipts tab). */
     tenantPayments: PaymentItem[] = [];
 
-    displayedColumns: string[] = ['dueDate', 'totalAmount', 'paidAmount', 'dueAmount', 'status', 'actions'];
+    displayedColumns: string[] = ['tenantName', 'dueDate', 'totalAmount', 'paidAmount', 'dueAmount', 'status', 'actions'];
 
     // Pagination
     pageSize = 10;
     pageSizeOptions: number[] = [5, 10, 25, 50];
     totalRecords = 0;
     currentPage = 0;
-
-    @ViewChild(MatPaginator) paginator!: MatPaginator;
 
     constructor(
         private ledgerService: LedgerService,
@@ -86,54 +97,31 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
             { label: 'Finance', url: '/core/finance' },
             { label: 'Fee Ledger', url: '/core/finance/fee-ledger' }
         ]);
-        this.loadLedgers(this.currentPage, this.pageSize);
+        this.loadLedgers();
+        this.features.load().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+            next: () => this.cdr.markForCheck(),
+            error: () => undefined
+        });
     }
 
-    ngAfterViewInit(): void {
-        if (this.dataSource) {
-            this.dataSource.paginator = this.paginator;
-        }
-    }
-
-    loadLedgers(page: number = 0, size: number = 10) {
+    loadLedgers(): void {
         this.isLoading = true;
-        // Optimization: If searchText is present, we might need a different API or filter locally.
-        // For now, I'll filter locally if serverside search isn't available, or just reload.
-        this.ledgerService.getLedgerAll(page, size).subscribe({
+        this.loadFailed = false;
+        this.listSub?.unsubscribe(); // an older, slower answer must not replace a newer one
+        this.listSub = this.ledgerService.searchBills(this.searchText.trim(), this.currentPage, this.pageSize).subscribe({
             next: (res) => {
-                if (res.success && res.data) {
-                    // Rent list only: deposit ledgers (ledgerType DEPOSIT) are not rent dues.
-                    // The backend /all has no ledgerType filter, so this is done per page.
-                    let records = (res.data.records || []).filter(r => !isDepositLedger(r));
-                    
-                    if (this.searchText.trim()) {
-                        const q = this.searchText.trim().toLowerCase();
-                        records = records.filter((r: any) => 
-                            (r.status || '').toLowerCase().includes(q) ||
-                            (r.dueDate || '').toString().toLowerCase().includes(q)
-                        );
-                    }
-
-                    this.ledgers = records;
-                    this.dataSource = new MatTableDataSource(this.ledgers);
-                    this.totalRecords = res.data.totalCount;
-                    this.currentPage = res.data.page;
-                    this.pageSize = res.data.size;
-
-                    if (this.paginator) {
-                        this.paginator.length = this.totalRecords;
-                        this.paginator.pageIndex = this.currentPage;
-                    }
-                }
+                this.loadFailed = !res.success || !res.data;
+                this.ledgers = res.data?.records ?? [];
+                this.totalRecords = res.data?.totalCount ?? 0;
                 this.isLoading = false;
                 this.cdr.markForCheck();
             },
-            error: (err) => {
-                this.isLoading = false;
+            error: () => {
+                this.loadFailed = true;
                 this.ledgers = [];
-                this.dataSource = new MatTableDataSource<TenantFeeLedger>([]);
+                this.totalRecords = 0;
+                this.isLoading = false;
                 this.cdr.markForCheck();
-                this.snackBar.open('Failed to load fee ledger', 'Close', { duration: 3000 });
             }
         });
     }
@@ -141,13 +129,11 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
     onSearchChange(text: string): void {
         this.searchText = text;
         this.currentPage = 0;
-        this.loadLedgers(this.currentPage, this.pageSize);
+        this.loadLedgers();
     }
 
     onReset(): void {
-        this.searchText = '';
-        this.currentPage = 0;
-        this.loadLedgers(this.currentPage, this.pageSize);
+        this.onSearchChange('');
     }
 
     /** Only open rent ledgers can be paid (backend rejects PAID, CARRY_FORWARD and SETTLED). */
@@ -217,7 +203,7 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
                     this.showReceiptSnack(
                         txn?.receiptNumber ? `Payment recorded. Receipt ${txn.receiptNumber}` : 'Offline payment recorded successfully!',
                         txn);
-                    this.loadLedgers(this.currentPage, this.pageSize);
+                    this.loadLedgers();
                 }
                 // success:false: the backend message is already shown by the global interceptor.
             }
@@ -277,7 +263,7 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
             // HTTP errors (e.g. "Payment could not be verified") are toasted by ApiService.
             console.error('Verification error:', err);
         } finally {
-            this.loadLedgers(this.currentPage, this.pageSize);
+            this.loadLedgers();
             this.isLoading = false;
             this.cdr.markForCheck();
         }
@@ -288,6 +274,8 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
         this.activeTab = 'ledger';
         this.depositHeld = null;
         this.tenantPayments = [];
+        this.filters = { type: '', month: '' }; // each ledger starts unfiltered, on the current year
+        this.selectedYear = financialYear(new Date());
         this.loadTenantLedgerHistory(ledger.tenantId);
         this.loadTenantDeposit(ledger.tenantId);
         this.loadTenantPayments(ledger.tenantId);
@@ -304,11 +292,11 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
 
     loadTenantLedgerHistory(tenantId: string): void {
         this.isLoading = true;
-        this.ledgerService.searchLedgers(tenantId, undefined, 0, 50).subscribe({
+        this.ledgerService.searchLedgers(tenantId, undefined, 0, 500).subscribe({
             next: (res) => {
                 if (res.success && res.data?.records) {
-                    // Rent statement only; the deposit is shown separately.
-                    this.tenantLedgerHistory = res.data.records.filter(r => !isDepositLedger(r)).sort((a, b) =>
+                    // An unpaid deposit is money owed too; a settled one is closed and only shown as the held amount.
+                    this.tenantLedgerHistory = res.data.records.filter(r => !(isDepositLedger(r) && r.status === 'SETTLED')).sort((a, b) =>
                         new Date(a.dueDate as string).getTime() - new Date(b.dueDate as string).getTime()
                     );
                 } else {
@@ -366,14 +354,16 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
         const records = this.tenantLedgerHistory.length ? this.tenantLedgerHistory
                       : this.selectedLedger ? [this.selectedLedger] : [];
 
-        records.forEach((record, index) => {
+        const firstRent = records.find(r => !isDepositLedger(r));
+
+        records.forEach(record => {
             const date = new Date(record.dueDate as string);
             const month = date.toLocaleString('default', { month: 'long' });
             const year = date.getFullYear();
             const oldDue = Number(record.oldDueAmount) || 0;
 
             // Opening balance carried in from a month that is not in this list.
-            if (index === 0 && oldDue > 0) {
+            if (record === firstRent && oldDue > 0) {
                 runningBalance += oldDue;
                 entries.push({ date: record.dueDate, description: 'Balance brought forward', debit: oldDue, credit: null, balance: runningBalance });
             }
@@ -383,7 +373,8 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
             const rent = Math.max(0, (Number(record.totalAmount) || 0) - oldDue - lateFee - utility);
             runningBalance += rent;
             if (rent > 0 || !utility) { // an electricity / water bill is a ledger of its own: no rent line
-                entries.push({ date: record.dueDate, description: `Rent — ${month} ${year}`, debit: rent, credit: null, balance: runningBalance });
+                const label = isDepositLedger(record) ? 'Security deposit' : `Rent — ${month} ${year}`;
+                entries.push({ date: record.dueDate, description: label, debit: rent, credit: null, balance: runningBalance });
             }
 
             if (utility > 0) {
@@ -404,10 +395,21 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
         return entries;
     }
 
-    /** Statement rows after the Filter popup (type and month). Balances stay as computed over the full history. */
+    /** Financial years that have entries, plus the current one, newest first. */
+    get financialYears(): number[] {
+        const years = this.buildStatementEntries().map(e => financialYear(new Date(e.date)));
+        return [...new Set([financialYear(new Date()), ...years])].sort((a, b) => b - a);
+    }
+
+    yearLabel(year: number): string {
+        return `FY ${year}-${String((year + 1) % 100).padStart(2, '0')}`;
+    }
+
+    /** Statement rows of the chosen year after the Filter popup. Balances stay as computed over the full history. */
     getStatementEntries(): StatementEntry[] {
         const all = this.buildStatementEntries();
         return all.filter(e =>
+            financialYear(new Date(e.date)) === this.selectedYear &&
             (!this.filters.type || (this.filters.type === 'charges' ? e.debit !== null : e.credit !== null)) &&
             (!this.filters.month || this.monthKey(e.date) === this.filters.month));
     }
@@ -424,7 +426,8 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
     }
 
     onFilter(): void {
-        const months = [...new Set(this.buildStatementEntries().map(e => this.monthKey(e.date)))].sort().reverse();
+        const months = [...new Set(this.buildStatementEntries().filter(e => financialYear(new Date(e.date)) === this.selectedYear)
+            .map(e => this.monthKey(e.date)))].sort().reverse();
         const data: SearchFilterDialogData = {
             title: 'Filter ledger',
             fields: [
@@ -448,18 +451,71 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
         });
     }
 
-    /** Sum of open dues. A CARRY_FORWARD ledger's due is already inside the next ledger's total. */
+    /** Sum of open dues, deposit included. A CARRY_FORWARD ledger's due is already inside the next ledger's total. */
     get detailOutstanding(): number {
-        const open = (r: TenantFeeLedger) => r.status !== 'CARRY_FORWARD' && r.status !== 'SETTLED' && !isDepositLedger(r);
-        return this.tenantLedgerHistory.length
-            ? this.tenantLedgerHistory.filter(open).reduce((s, r) => s + (Number(r.dueAmount) || 0), 0)
-            : (this.selectedLedger && open(this.selectedLedger) ? this.selectedLedger.dueAmount : 0);
+        return this.openLedgers().reduce((s, r) => s + (Number(r.dueAmount) || 0), 0);
     }
 
+    get depositDue(): number {
+        return this.openLedgers().filter(isDepositLedger).reduce((s, r) => s + (Number(r.dueAmount) || 0), 0);
+    }
+
+    private openLedgers(): TenantFeeLedger[] {
+        const records = this.tenantLedgerHistory.length ? this.tenantLedgerHistory
+            : this.selectedLedger ? [this.selectedLedger] : [];
+        return records.filter(r => r.status !== 'CARRY_FORWARD' && r.status !== 'SETTLED');
+    }
+
+    /** Rent and bills paid; the deposit has its own card. */
     get detailLifetimePaid(): number {
         return this.tenantLedgerHistory.length
-            ? this.tenantLedgerHistory.reduce((s, r) => s + (Number(r.paidAmount) || 0), 0)
+            ? this.tenantLedgerHistory.filter(r => !isDepositLedger(r)).reduce((s, r) => s + (Number(r.paidAmount) || 0), 0)
             : (this.selectedLedger?.paidAmount ?? 0);
+    }
+
+    /** Reminders need the module, billing approval and unpaid rent (that is what the server reminds about). */
+    get canSendReminder(): boolean {
+        return this.canSetLateFee && this.features.isEnabled('REMINDERS')
+            && this.openLedgers().some(r => (!r.ledgerType || r.ledgerType === 'RENT') && r.dueAmount > 0);
+    }
+
+    sendReminder(): void {
+        const ledger = this.selectedLedger;
+        if (!ledger || this.isSendingReminder) return;
+        this.confirmService.confirm('Send reminder', `Remind ${ledger.tenantName || 'this tenant'} about the unpaid rent?`,
+            { confirmText: 'Send' })
+            .pipe(takeUntilDestroyed(this.destroyRef)).subscribe(ok => {
+                if (!ok) return;
+                this.isSendingReminder = true;
+                this.cdr.markForCheck();
+                this.reminderService.send({
+                    message: 'Hi {name}, your rent of Rs {amount} is due on {dueDate}. Please pay on time.',
+                    allTenants: false, tenantIds: [ledger.tenantId]
+                }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+                    next: res => {
+                        this.isSendingReminder = false;
+                        if (res.success) this.snackBar.open(res.message || 'Reminder sent', 'Close', { duration: 4000 });
+                        this.cdr.markForCheck();
+                    },
+                    error: () => { this.isSendingReminder = false; this.cdr.markForCheck(); }
+                });
+            });
+    }
+
+    /** The rows on screen as a PDF. */
+    downloadStatement(): void {
+        const money = (n: number | null) => n == null ? '' : n.toFixed(2);
+        const rows = this.getStatementEntries().map(e => ({
+            date: new Date(e.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+            description: e.description.replace('—', '-'),
+            debit: money(e.debit), credit: money(e.credit), balance: money(e.balance)
+        }));
+        rows.push({ date: '', description: 'Outstanding balance', debit: '', credit: '', balance: money(this.detailOutstanding) });
+        const name = this.selectedLedger?.tenantName || 'tenant';
+        this.exportService.exportPdf(rows, [
+            { header: 'Date', key: 'date' }, { header: 'Description', key: 'description' },
+            { header: 'Debit (Rs)', key: 'debit' }, { header: 'Credit (Rs)', key: 'credit' }, { header: 'Balance (Rs)', key: 'balance' }
+        ], `statement-${name.replace(/[^\w-]+/g, '-')}`, `Fee statement ${this.yearLabel(this.selectedYear)} - ${name}`);
     }
 
     getStatusLabel(status: string): string {
@@ -478,81 +534,31 @@ export class FeeLedgerComponent implements OnInit, AfterViewInit {
         }
     }
 
-    // ---------- Paginator helpers ----------
-    onMatPageChange(event: PageEvent): void {
-        this.pageSize = event.pageSize;
-        this.currentPage = event.pageIndex;
-        this.loadLedgers(this.currentPage, this.pageSize);
+    // ---------- Paging ----------
+    get pageNumbers(): number[] {
+        return Array.from({ length: Math.ceil(this.totalRecords / this.pageSize) }, (_, i) => i);
     }
 
-    getPageNumbers(paginator: MatPaginator | null | undefined): number[] {
-        if (!paginator) return [];
-        const length = paginator.length ?? 0;
-        const pageSize = paginator.pageSize || 0;
-        if (length === 0 || pageSize === 0) return [];
-        const totalPages = Math.ceil(length / pageSize);
-        return Array.from({ length: totalPages }, (_, i) => i);
+    get rangeLabel(): string {
+        if (!this.totalRecords) return 'Showing 0 to 0 of 0 entries';
+        const start = this.currentPage * this.pageSize;
+        return `Showing ${start + 1} to ${Math.min(start + this.pageSize, this.totalRecords)} of ${this.totalRecords} entries`;
     }
 
-    hasPreviousPage(paginator: MatPaginator | null | undefined): boolean {
-        return !!paginator && paginator.pageIndex > 0;
+    goToPage(page: number): void {
+        if (page < 0 || page >= this.pageNumbers.length) return;
+        this.currentPage = page;
+        this.loadLedgers();
     }
 
-    hasNextPage(paginator: MatPaginator | null | undefined): boolean {
-        if (!paginator) return false;
-        const length = paginator.length ?? 0;
-        const pageSize = paginator.pageSize || 0;
-        if (length === 0 || pageSize === 0) return false;
-        const totalPages = Math.ceil(length / pageSize);
-        return paginator.pageIndex < totalPages - 1;
+    onPageSizeChange(size: number): void {
+        this.pageSize = Number(size) || this.pageSize;
+        this.currentPage = 0;
+        this.loadLedgers();
     }
+}
 
-    goToPreviousPage(paginator: MatPaginator | null | undefined): void {
-        if (paginator && this.hasPreviousPage(paginator)) {
-            paginator.previousPage();
-        }
-    }
-
-    goToNextPage(paginator: MatPaginator | null | undefined): void {
-        if (paginator && this.hasNextPage(paginator)) {
-            paginator.nextPage();
-        }
-    }
-
-    goToPage(paginator: MatPaginator | null | undefined, pageIndex: number): void {
-        if (!paginator) return;
-        const length = paginator.length ?? 0;
-        const pageSize = paginator.pageSize || 0;
-        if (length === 0 || pageSize === 0) return;
-        const totalPages = Math.ceil(length / pageSize);
-        if (pageIndex < 0 || pageIndex >= totalPages) return;
-        paginator.pageIndex = pageIndex;
-
-        // Manually trigger page change
-        this.onMatPageChange({
-            pageIndex: pageIndex,
-            pageSize: paginator.pageSize,
-            length: length
-        });
-    }
-
-    onCustomPageSizeChange(paginator: MatPaginator | null | undefined, value: any): void {
-        if (!paginator) return;
-        const newSize = Number(value);
-        if (!newSize) return;
-
-        // Manually trigger page change
-        this.onMatPageChange({
-            pageIndex: 0, // Reset to first page
-            pageSize: newSize,
-            length: paginator.length
-        });
-    }
-
-    getCustomRangeLabel(paginator: MatPaginator | null | undefined): string {
-        if (!paginator || !paginator.length) return 'Showing 0 to 0 of 0 entries';
-        const startIndex = paginator.pageIndex * paginator.pageSize;
-        const endIndex = Math.min(startIndex + paginator.pageSize, paginator.length);
-        return `Showing ${startIndex + 1} to ${endIndex} of ${paginator.length} entries`;
-    }
+/** April to March: 2027-01-02 belongs to 2026. */
+export function financialYear(date: Date): number {
+    return date.getMonth() >= 3 ? date.getFullYear() : date.getFullYear() - 1;
 }

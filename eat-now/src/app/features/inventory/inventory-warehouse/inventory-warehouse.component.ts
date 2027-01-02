@@ -34,6 +34,7 @@ export class InventoryWarehouseComponent implements OnInit {
   public selectedStatusFilter: WarehouseStatusFilter = 'All';
   public searchText = '';
   public isLoading = false;
+  public loadError = false;
 
   public pageSizeOptions: number[] = [5, 10, 25];
   public pageSize = 10;
@@ -77,29 +78,29 @@ export class InventoryWarehouseComponent implements OnInit {
 
   loadWarehouses(): void {
     this.isLoading = true;
-    const obs = this.searchText.trim()
-      ? this.inventoryService.searchWarehouses(
-          [{ field: 'warehouseName', operator: 'LIKE', value: this.searchText.trim() }],
-          this.currentPage, this.pageSize
-        )
-      : this.inventoryService.getAllWarehouses(this.currentPage, this.pageSize);
+    this.loadError = false;
+    // The server search covers every page and includes inactive rows; get-all (used by pickers) does not.
+    const criteria: { field: string; operator: string; value: string | boolean }[] = [];
+    if (this.searchText.trim()) {
+      criteria.push({ field: 'warehouseName', operator: 'LIKE', value: this.searchText.trim() });
+    }
+    if (this.selectedStatusFilter !== 'All') {
+      criteria.push({ field: 'active', operator: 'EQUALS', value: this.selectedStatusFilter === 'Active' });
+    }
 
-    obs.subscribe({
+    this.inventoryService.searchWarehouses(criteria, this.currentPage, this.pageSize).subscribe({
       next: (res: any) => {
         if (res?.success) {
-          let data: Warehouse[] = res.responseObject || [];
-          if (this.selectedStatusFilter !== 'All') {
-            const active = this.selectedStatusFilter === 'Active';
-            data = data.filter(w => w.active === active);
-          }
+          const data: Warehouse[] = res.responseObject || [];
           this.warehouses = data;
           this.totalCount = res.totalCount ?? data.length;
         }
+        this.loadError = !res?.success;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
       error: () => {
-        this.isLoading = false;
+        this.loadError = true; this.isLoading = false;
         this.cdr.markForCheck();
       }
     });

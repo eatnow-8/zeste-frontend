@@ -11,6 +11,11 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { LoginService } from '../../../auth/login.service';
+import { ExportService } from '../../../shared/services/export.service';
+import { ConfirmService } from '../../../shared/services/confirm.service';
+import { ReminderService } from '../../../shared/services/reminder.service';
+import { FeatureService } from '../../../shared/services/feature.service';
+import { financialYear } from './fee-ledger.component';
 
 describe('FeeLedgerComponent', () => {
   let component: FeeLedgerComponent;
@@ -35,19 +40,24 @@ describe('FeeLedgerComponent', () => {
   };
 
   beforeEach(async () => {
-    ledgerServiceSpy = jasmine.createSpyObj('LedgerService', ['getLedgerAll']);
+    ledgerServiceSpy = jasmine.createSpyObj('LedgerService', ['searchBills', 'searchLedgers']);
     paymentServiceSpy = jasmine.createSpyObj('PaymentService', ['initiateRazorpayPayment', 'recordOfflinePayment']);
     snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
     dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
     breadcrumbSpy = jasmine.createSpyObj('BreadcrumbService', ['setBreadcrumbs']);
 
-    ledgerServiceSpy.getLedgerAll.and.returnValue(of(listResponse));
+    ledgerServiceSpy.searchBills.and.returnValue(of({ ...listResponse,
+      data: { records: mockLedgers.slice(0, 2), totalCount: 2, page: 0, size: 10 } }));
 
     await TestBed.configureTestingModule({
       declarations: [FeeLedgerComponent],
       imports: [NoopAnimationsModule, InrPipe],
       providers: [
         { provide: LedgerService, useValue: ledgerServiceSpy },
+        { provide: ExportService, useValue: jasmine.createSpyObj('ExportService', ['exportPdf']) },
+        { provide: ConfirmService, useValue: jasmine.createSpyObj('ConfirmService', ['confirm']) },
+        { provide: ReminderService, useValue: jasmine.createSpyObj('ReminderService', ['send']) },
+        { provide: FeatureService, useValue: { load: () => of(null), isEnabled: () => true } },
         { provide: PaymentService, useValue: paymentServiceSpy },
         { provide: MatSnackBar, useValue: snackBarSpy },
         { provide: MatDialog, useValue: dialogSpy },
@@ -66,24 +76,25 @@ describe('FeeLedgerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set breadcrumbs and load rent ledgers (deposits excluded) on init', () => {
+  it('should set breadcrumbs and load the bills from the server on init', () => {
     expect(breadcrumbSpy.setBreadcrumbs).toHaveBeenCalled();
-    expect(ledgerServiceSpy.getLedgerAll).toHaveBeenCalledWith(0, 10);
-    expect(component.ledgers.map(l => l.id)).toEqual(['l1', 'l2']);
+    expect(ledgerServiceSpy.searchBills).toHaveBeenCalledWith('', 0, 10);
+    expect(component.totalRecords).toBe(2);
+    expect(component.rangeLabel).toBe('Showing 1 to 2 of 2 entries');
   });
 
-  it('should set total records and paging from API response', () => {
-    expect(component.totalRecords).toBe(3);
-    expect(component.currentPage).toBe(0);
-    expect(component.pageSize).toBe(10);
+  it('should search all bills on the server, from the first page', () => {
+    component.currentPage = 1;
+    component.onSearchChange('pending');
+    expect(ledgerServiceSpy.searchBills).toHaveBeenCalledWith('pending', 0, 10);
   });
 
-  it('should filter the loaded page locally by status on search', () => {
-    component.onSearchChange('paid');
-    expect(component.ledgers.map(l => l.id)).toEqual(['l2']);
-    component.onReset();
-    expect(component.searchText).toBe('');
-    expect(component.ledgers.length).toBe(2);
+  it('should count an unpaid deposit as outstanding and start each financial year in April', () => {
+    component.tenantLedgerHistory = [mockLedgers[0], { ...mockLedgers[2], status: 'PENDING', paidAmount: 0, dueAmount: 30000 }];
+    expect(component.detailOutstanding).toBe(45000);
+    expect(component.depositDue).toBe(30000);
+    expect(financialYear(new Date(2027, 0, 2))).toBe(2026);
+    expect(component.yearLabel(2026)).toBe('FY 2026-27');
   });
 
   it('should only allow paying open rent ledgers with a due amount', () => {

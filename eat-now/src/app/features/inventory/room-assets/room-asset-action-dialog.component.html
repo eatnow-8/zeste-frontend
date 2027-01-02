@@ -94,10 +94,11 @@
           </mat-form-field>
         </div>
         <div class="col-md-6">
-          <label class="field-label">Complaint ID</label>
+          <label class="field-label">Complaint number</label>
           <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
             <mat-icon matPrefix>tag</mat-icon>
-            <input matInput type="text" placeholder="Optional linked complaint" formControlName="complaintId" maxlength="100">
+            <input matInput type="text" placeholder="Optional, e.g. CMP-1718000000000" formControlName="complaintId" maxlength="100">
+            <mat-error *ngIf="maintenanceForm.controls.complaintId.hasError('pattern')">Enter the complaint number as shown on the complaint.</mat-error>
           </mat-form-field>
         </div>
         <div class="col-12">

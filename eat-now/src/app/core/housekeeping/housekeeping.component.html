@@ -39,7 +39,14 @@
       </div>
     </div>
 
+    <div *ngIf="!isLoading && loadError" class="no-records-container text-center py-5">
+      <p class="no-records-title">Could not load tasks.</p>
+      <button type="button" class="btn btn-secondary btn-sm px-4" (click)="load()">Try again</button>
+    </div>
+
     <app-en-common-table
+      *ngIf="!loadError"
+      [hasActiveFilters]="!!filterStatus || !!filterType"
       [columns]="columns"
       [data]="pagedRows" [searchable]="true" [searchText]="search" (searchChanged)="search = $event; currentPage = 1"
       [totalItems]="filtered.length"
@@ -59,12 +66,12 @@
 </div>
 
 <ng-template #formDialog>
-  <div class="side-panel">
+  <div class="side-panel" *ngIf="form">
     <div class="side-panel-header d-flex align-items-center justify-content-between">
       <div><p class="f-18-m mb-0">{{ form?.id ? 'Edit task' : 'Add task' }}</p><small class="text-muted">Cleaning, repair or inspection job</small></div>
       <button type="button" class="dialog-close-btn" (click)="closeForm()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
     </div>
-    <form class="side-panel-body" *ngIf="form" (ngSubmit)="save()">
+    <form class="side-panel-body" (ngSubmit)="!dueModel.invalid && save()">
 
       <div class="row g-3">
         <div class="col-12">
@@ -116,17 +123,20 @@
           <label class="field-label">Due date</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>event</mat-icon>
-            <input matInput [matDatepicker]="duePicker" name="dueDate" [ngModel]="toDate(form.dueDate)" (ngModelChange)="form.dueDate = toIsoDate($event)" />
+            <input matInput #dueModel="ngModel" [matDatepicker]="duePicker" name="dueDate" [ngModel]="toDate(form.dueDate)" (ngModelChange)="form.dueDate = toIsoDate($event)" />
             <mat-datepicker-toggle matIconSuffix [for]="duePicker"></mat-datepicker-toggle>
             <mat-datepicker #duePicker></mat-datepicker>
           </mat-form-field>
+          <small class="text-danger" role="alert" *ngIf="dueModel.invalid">Enter a valid date.</small>
+          <small class="text-muted" *ngIf="!dueModel.invalid && form.status !== 'DONE' && isPast(form.dueDate)">This date has passed: the task will show as overdue.</small>
         </div>
         <div class="col-12 col-md-6">
           <label class="field-label">Damage charge (₹)</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
             <mat-icon matPrefix>payments</mat-icon>
-            <input matInput type="number" min="0" name="damageCharge" [(ngModel)]="form.damageCharge" />
+            <input matInput type="number" min="0" step="0.01" name="damageCharge" [(ngModel)]="form.damageCharge" />
           </mat-form-field>
+          <small class="text-danger" role="alert" *ngIf="damageInvalid">Enter 0 to 1,00,00,000 with at most 2 decimals.</small>
         </div>
         <div class="col-12 col-md-6">
           <label class="field-label">Tenant charged</label>
@@ -150,14 +160,18 @@
     </form>
     <div class="side-panel-footer d-flex justify-content-end gap-3">
       <button type="button" class="btn-cancel" (click)="closeForm()" [disabled]="isSaving"><i class="bi bi-x-lg"></i> Cancel</button>
-      <button type="button" class="btn-save" (click)="save()" [disabled]="!canSave"><i class="bi bi-check-lg"></i> Save</button>
+      <button type="button" class="btn-save" (click)="save()" [disabled]="!canSave || dueModel.invalid"><i class="bi bi-check-lg"></i> Save</button>
     </div>
   </div>
 </ng-template>
 
 <ng-template #taskTpl let-row>
-  <span class="f-14-m">{{ row.title }}</span><small class="d-block text-muted" *ngIf="row.notes">{{ row.notes }}</small>
+  <div class="hk-long"><span class="f-14-m">{{ row.title }}</span><small class="d-block text-muted" *ngIf="row.notes">{{ row.notes }}</small></div>
+</ng-template>
+<ng-template #dueTpl let-row>
+  <span [class.text-danger]="isOverdue(row)">{{ row.dueDate ? (row.dueDate | date: 'MMM d, y') : '-' }}</span>
+  <small class="d-block text-danger fw-semibold" *ngIf="isOverdue(row)">Overdue</small>
 </ng-template>
 <ng-template #damageTpl let-row>
-  {{ row.damageCharge ?? '–' }}<small class="d-block text-muted" *ngIf="row.tenantName">{{ row.tenantName }}</small>
+  {{ money(row.damageCharge) }}<small class="d-block text-muted" *ngIf="row.tenantName">{{ row.tenantName }}</small>
 </ng-template>

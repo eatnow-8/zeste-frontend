@@ -41,25 +41,27 @@
         <label class="field-label required">Reserved from</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <mat-icon matPrefix>event</mat-icon>
-          <input matInput [matDatepicker]="fromPicker" formControlName="reservedFrom" [min]="minFrom" placeholder="Select date" readonly (click)="fromPicker.open()" aria-label="Reserved from" />
+          <input matInput [matDatepicker]="fromPicker" formControlName="reservedFrom" [min]="minFrom" [max]="maxDate" placeholder="Select date" readonly (click)="fromPicker.open()" aria-label="Reserved from" />
           <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
           <mat-datepicker #fromPicker></mat-datepicker>
         <mat-error *ngIf="form.controls.reservedFrom.hasError('required')">Start date is required</mat-error>
           <mat-error *ngIf="form.controls.reservedFrom.hasError('matDatepickerMin')">Date is before the bed is free</mat-error>
+          <mat-error *ngIf="form.controls.reservedFrom.hasError('matDatepickerMax')">At most one year ahead</mat-error>
         </mat-form-field>
       </div>
       <div class="col-12 col-md-6">
         <label class="field-label">Hold until</label>
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <mat-icon matPrefix>event_available</mat-icon>
-          <input matInput [matDatepicker]="holdPicker" formControlName="holdUntil" [min]="form.controls.reservedFrom.value" placeholder="Select date" readonly (click)="holdPicker.open()" aria-label="Hold until" />
+          <input matInput [matDatepicker]="holdPicker" formControlName="holdUntil" [min]="form.controls.reservedFrom.value" [max]="maxDate" placeholder="Select date" readonly (click)="holdPicker.open()" aria-label="Hold until" />
           <mat-datepicker-toggle matIconSuffix [for]="holdPicker"></mat-datepicker-toggle>
           <mat-datepicker #holdPicker></mat-datepicker>
         <mat-error *ngIf="form.controls.holdUntil.hasError('matDatepickerMin')">Must be on or after the start date</mat-error>
+          <mat-error *ngIf="form.controls.holdUntil.hasError('matDatepickerMax')">At most one year ahead</mat-error>
         </mat-form-field>
       </div>
       <div class="col-12">
-        <small class="text-muted">Hold until empty: 3 days after the start date. The reservation lapses after this date if the person has not moved in.</small>
+        <small class="text-muted">Dates can be up to one year ahead. Hold until empty: 3 days after the start date. The reservation lapses after this date if the person has not moved in.</small>
       </div>
       <div class="col-12 col-md-6">
         <label class="field-label">Advance received (₹)</label>

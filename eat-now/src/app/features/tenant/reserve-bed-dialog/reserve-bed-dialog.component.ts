@@ -39,6 +39,8 @@ export class ReserveBedDialogComponent {
   readonly bed = this.data.bed;
   /** Earliest allowed start: today for a free bed, the resident's check-out date otherwise. */
   readonly minFrom = toDate(this.bed?.availableFrom || isoOf(new Date()));
+  /** One year ahead, as the server allows. */
+  readonly maxDate = new Date(Date.now() + 365 * 86400000);
   readonly modes = ['CASH', 'UPI', 'BANK_TRANSFER', 'CARD'];
   saving = false;
 

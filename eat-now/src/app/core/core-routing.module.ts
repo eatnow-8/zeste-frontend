@@ -19,7 +19,7 @@ import { featureGuard } from '../auth/feature.guard';
 import { planModuleGuard } from '../shared/services/plan-module.guard';
 
 const routes: Routes = [
-  { path: 'dashboard', component: DashboardComponent, data: { breadcrumb: 'Dashboard', icon: 'dashboard' } },
+  { path: 'dashboard', component: DashboardComponent, canActivate: [roleGuard], data: { breadcrumb: 'Dashboard', icon: 'dashboard' } },
   { path: 'hostel-applications', loadComponent: () => import('./hostel-applications/hostel-applications.component').then(m => m.HostelApplicationsComponent), canActivate: [roleGuard], data: { roles: ['CEO'], breadcrumb: 'Applications' } },
   { path: 'outlet-onboarding', component: OutletOnboardingComponent, canDeactivate: [leaveGuard], data: { breadcrumb: 'Hostel Onboarding' } },
   {

@@ -5,6 +5,7 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { of, throwError } from 'rxjs';
 import { BreadcrumbService } from '../../../shared/services/breadcrumb.service';
 import { ApiService } from '../../../common-library/services/api.service';
+import { MatDialog } from '@angular/material/dialog';
 import { InrPipe } from '../../../shared/pipes/inr.pipe';
 import {
   ApiAvailablePlan,
@@ -64,6 +65,7 @@ describe('SubscriptionBillingHistoryComponent', () => {
       imports: [InrPipe],
       providers: [
         { provide: Router, useValue: routerSpy },
+        { provide: MatDialog, useValue: jasmine.createSpyObj('MatDialog', ['open']) },
         { provide: BreadcrumbService, useValue: breadcrumbSpy },
         { provide: ApiService, useValue: apiServiceSpy },
         { provide: SubscriptionService, useValue: subscriptionSpy }
@@ -136,12 +138,18 @@ describe('SubscriptionBillingHistoryComponent', () => {
     expect(component.filteredRecords.map(r => r.id)).toEqual(['i3']);
   });
 
-  it('should cycle statusFilter on onFilter()', () => {
-    expect(component.statusFilter).toBe('all');
-    component.onFilter();
-    expect(component.statusFilter).toBe('paid');
-    component.onFilter();
-    expect(component.statusFilter).toBe('pending');
+  it('should search from the first page and sort by amount', () => {
+    component.pageIndex = 2;
+    component.onSearchChange('inv');
+    expect(component.pageIndex).toBe(0);
+    component.sortBy('amount');
+    expect(component.filteredRecords.map(r => r.amount)).toEqual([0, 200, 500, 1000]);
+  });
+
+  it('should report a failed load instead of "No Plan"', () => {
+    subscriptionSpy.fetchInvoicesFromApi.and.returnValue(of({ success: false, message: 'err', status: 500, data: [] }));
+    component.retry();
+    expect(component.loadFailed).toBeTrue();
   });
 
   it('should reset to defaults on onReset()', () => {
@@ -168,8 +176,8 @@ describe('SubscriptionBillingHistoryComponent', () => {
     expect(component.totalPaidAmount).toBe(1000);
   });
 
-  it('should calculate totalOutstandingAmount for pending/failed', () => {
-    expect(component.totalOutstandingAmount).toBe(700);
+  it('should count only pending invoices as outstanding', () => {
+    expect(component.totalOutstandingAmount).toBe(500);
   });
 
   it('should return correct status label', () => {

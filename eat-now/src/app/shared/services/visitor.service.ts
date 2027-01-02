@@ -6,6 +6,10 @@ import { APIPath } from '../../common-library/api-enum';
 
 export type VisitorStatus = 'IN' | 'OUT' | 'EXPECTED' | 'CANCELLED';
 
+/** Same rule as zestecore: a 10 digit mobile number, optionally with +91. */
+export const VISITOR_PHONE = /^(\+91[ -]?)?[6-9]\d{9}$/;
+export const VISITOR_STATUS_LABEL: Record<VisitorStatus, string> = { IN: 'Inside', EXPECTED: 'Expected', CANCELLED: 'Cancelled', OUT: 'Left' };
+
 /** A gate entry (zestecore VisitorLogServiceImpl). Times are local "yyyy-MM-ddTHH:mm". */
 export interface Visitor {
   id?: string;
@@ -22,6 +26,8 @@ export interface Visitor {
   idNote?: string | null;
   /** Printed on the pass as a QR code; the gate finds the visit by it. */
   passCode?: string | null;
+  hostelName?: string | null;
+  hostelCity?: string | null;
   /** Staff: save as an expected visit with a pass instead of logging the guest as already in. */
   expected?: boolean;
 }

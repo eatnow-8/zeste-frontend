@@ -3,10 +3,12 @@ const HIDDEN_KEY = /^_?id$|Ids?$|[Tt]humb|photo|picture|signature|base64|^terms$
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** An ISO date is also searchable the way tables show it, e.g. "05 Jan 2027". */
+/** An ISO date is also searchable the way screens show it: "05 Jan, 2027", "05 Jan 2027", "Jan 5, 2027". */
 function shownDate(value: string): string {
   const [, y, m, d] = /^(\d{4})-(\d{2})-(\d{2})/.exec(value) ?? [];
-  return y ? ` ${d} ${MONTHS[Number(m) - 1]} ${y}` : '';
+  if (!y) return '';
+  const month = MONTHS[Number(m) - 1];
+  return ` ${d} ${month} ${y} ${d} ${month}, ${y} ${month} ${Number(d)}, ${y}`;
 }
 
 function textOf(value: unknown): string {

@@ -86,10 +86,11 @@
                     <label class="form-label-out" for="co-date">Leaving on <span class="req">*</span></label>
                     <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
                         <mat-icon matPrefix>event</mat-icon>
-                        <input matInput id="co-date" [matDatepicker]="coPicker" [min]="minDate" [(ngModel)]="checkoutDate"
+                        <input matInput id="co-date" [matDatepicker]="coPicker" [min]="minDate" [max]="maxDate" [(ngModel)]="checkoutDate"
                             name="checkoutDate" placeholder="Select a date" readonly required (click)="coPicker.open()">
                         <mat-datepicker-toggle matIconSuffix [for]="coPicker"></mat-datepicker-toggle>
                         <mat-datepicker #coPicker></mat-datepicker>
+                        <mat-hint>Today or later, up to one year ahead.</mat-hint>
                     </mat-form-field>
 
                     <label class="form-label-out" for="co-reason">Reason <span class="opt">(optional)</span></label>
